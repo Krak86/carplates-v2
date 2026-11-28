@@ -23,8 +23,8 @@ export default function HomeStatsSkeleton({ variant }: Props): ReactNode {
       aria-label={t('result.loading')}
       className={
         isTop
-          ? 'mb-6 grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'
-          : 'mb-6 grid w-full gap-3 md:grid-cols-2'
+          ? 'mb-6 grid w-full max-w-6xl grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'
+          : 'mb-6 grid w-full max-w-6xl gap-3 md:grid-cols-2'
       }
     >
       {Array.from({ length: isTop ? 4 : 2 }, (_, i) => (

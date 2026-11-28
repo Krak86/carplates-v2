@@ -6,6 +6,8 @@
  * Hand-written overrides (a CSV) are merged per cell by the caller. No I/O here.
  */
 
+import { stripTags } from '@carplates/shared'
+
 export type Lead = {
   /** Native-language IPA, no brackets or slashes. */
   ipa: string | null
@@ -87,8 +89,8 @@ function args(inner: string): { pos: string[]; named: Record<string, string> } {
 
 /** `[pø.ʒo]` / `/pø.ʒo/` -> `pø.ʒo`; stray markup removed. */
 export function cleanIpa(raw: string): string | null {
-  const s = raw
-    .replace(/<[^>]+>/g, '')
+  // Linear tag stripper: no `<` / `>` survives (CodeQL js/incomplete-multi-character-sanitization).
+  const s = stripTags(raw)
     .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1')
     .replace(/^[[/]+|[\]/]+$/g, '')
     .trim()

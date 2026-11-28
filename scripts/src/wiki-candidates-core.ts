@@ -2,7 +2,7 @@
  * Pure rules of the candidate-photo scan (docs/wiki-recolor-plan.md step 7): which Commons search hits qualify as extra photos
  * of a model, the model year read from the title, and the quality rank. No network, no DB.
  */
-import { isDetailShot, isModelYearTitle, titleMentionsModel, type CommonsImageInfo } from '@carplates/shared'
+import { isDetailShot, isModelYearTitle, stripHtml, titleMentionsModel, type CommonsImageInfo } from '@carplates/shared'
 
 export const CANDIDATE_MIN_WIDTH = 1000
 const MIN_ASPECT = 1.2
@@ -67,7 +67,8 @@ export function qualifyingCandidates(hits: CandidateHit[], model: string): Candi
       height: info.thumbheight ?? height,
       photoYear: candidatePhotoYear(title),
       titleScore,
-      author: meta?.Artist?.value.replace(/<[^>]+>/g, '').trim() || null,
+      // Linear tag stripper (CodeQL js/incomplete-multi-character-sanitization, CWE-20/80/116).
+      author: stripHtml(meta?.Artist?.value),
       license: meta?.LicenseShortName?.value ?? null,
       licenseUrl: meta?.LicenseUrl?.value ?? null
     })

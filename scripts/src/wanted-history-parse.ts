@@ -1,5 +1,7 @@
 /** Parsers for the stolen.in.ua pages (month cards, per-vehicle detail). Pure — the fetching lives in `wanted-history.ts`. */
 
+import { stripTags } from '@carplates/shared'
+
 export type MonthCard = {
   /** The `/v/<ident>` id: a plate, a VIN or a placeholder (`XXXXXXXX`, `0000`, `*`). */
   ident: string
@@ -52,10 +54,11 @@ const decode = (s: string): string =>
   s
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&nbsp;/g, ' ')
+    // Last, or `&amp;lt;` would be unescaped twice (CodeQL js/double-escaping, CWE-20/116).
+    .replace(/&amp;/g, '&')
 
 /** `aug-20` → `{ year: 2020, month: 8 }`. */
 export function parseMonthSlug(slug: string): { year: number; month: number } | null {
@@ -118,13 +121,38 @@ export function parseMonthCards(html: string, year: number): MonthCard[] {
   return cards
 }
 
+/**
+ * Cuts every `<name …>…</name …>` block, any case, end tag with any attributes (`</script\t\n bar>`), using `indexOf` scans
+ * instead of a regex: nothing is left to reassemble into a tag and nothing backtracks. An unterminated block drops the rest.
+ * (CodeQL js/bad-tag-filter, js/incomplete-multi-character-sanitization, CWE-20/80/116/184/185/186.)
+ */
+function dropBlocks(html: string, name: string): string {
+  const open = `<${name}`
+  const close = `</${name}`
+  let out = ''
+  let pos = 0
+  while (pos < html.length) {
+    const lt = html.indexOf('<', pos)
+    if (lt < 0) break
+    if (html.slice(lt, lt + open.length).toLowerCase() !== open) {
+      out += html.slice(pos, lt + 1)
+      pos = lt + 1
+      continue
+    }
+    out += html.slice(pos, lt)
+    let end = -1
+    for (let c = html.indexOf('</', lt + open.length); c >= 0 && end < 0; c = html.indexOf('</', c + 2)) {
+      if (html.slice(c, c + close.length).toLowerCase() === close) end = html.indexOf('>', c)
+    }
+    pos = end < 0 ? html.length : end + 1
+  }
+  return out + html.slice(pos)
+}
+
 function tokens(html: string): string[] {
-  return decode(
-    html
-      .replace(/<svg[\s\S]*?<\/svg>/g, '')
-      .replace(/<script[\s\S]*?<\/script>/g, '')
-      .replace(/<[^>]+>/g, '|')
-  )
+  // Script / svg bodies are cut first; the remaining tags go through the linear stripper, which leaves no `<` or `>` behind.
+  // Output is plain text, never rendered as HTML.
+  return decode(stripTags(dropBlocks(dropBlocks(html, 'svg'), 'script'), '|'))
     .split('|')
     .map(t => t.trim())
     .filter(Boolean)

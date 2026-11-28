@@ -452,7 +452,25 @@ export function shapeWikiExtract(raw: string): { intro: string; more: string | n
   return { intro, more: more || null }
 }
 
-export const stripHtml = (value: string | undefined): string | null => value?.replace(/<[^>]+>/g, '').trim() || null
+/**
+ * Removes every `<…>` span (each tag replaced by `replacement`) with one linear scan. No regex, so nothing backtracks, and
+ * no `<` / `>` survives: a tag cannot be rebuilt from the pieces left behind, and an unterminated `<` drops the rest, as a
+ * browser would read it (CodeQL js/incomplete-multi-character-sanitization, js/polynomial-redos, CWE-20/80/116/1333).
+ */
+export function stripTags(value: string, replacement = ''): string {
+  let out = ''
+  let inTag = false
+  for (const ch of value) {
+    if (ch === '<') {
+      if (!inTag) out += replacement
+      inTag = true
+    } else if (ch === '>') inTag = false
+    else if (!inTag) out += ch
+  }
+  return out
+}
+
+export const stripHtml = (value: string | undefined): string | null => (value ? stripTags(value).trim() || null : null)
 
 export function attributionFromMeta(meta: ExtMetadata | undefined): WikiImageAttribution | null {
   if (!meta) return null
