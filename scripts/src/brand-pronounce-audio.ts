@@ -3,6 +3,8 @@
  * country, licence / author clean-up of the Commons `extmetadata`, and the strict match of a search hit to a make.
  */
 
+import { stripTags } from '@carplates/shared'
+
 /** ISO 639-3 (Lingua Libre `LL-Q188 (deu)-…`) and 639-1 codes -> the 2-letter code used by the app. */
 const LANG3: Record<string, string> = {
   deu: 'de',
@@ -81,10 +83,8 @@ export function fileLang(name: string): string | null {
 }
 
 const stripHtml = (s: string): string =>
-  s
-    .replace(/<[^>]*>/g, '')
-    // Stray `<` / `>` dropped so removing one tag cannot leave another behind (CodeQL js/incomplete-multi-character-sanitization).
-    .replace(/[<>]/g, '')
+  // Linear tag stripper: no `<` / `>` survives (CodeQL js/incomplete-multi-character-sanitization).
+  stripTags(s)
     .replace(/&quot;/g, '"')
     .replace(/&#0?39;/g, "'")
     // Last, or `&amp;quot;` would be unescaped twice (CodeQL js/double-escaping, CWE-20/116).

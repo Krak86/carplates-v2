@@ -319,6 +319,7 @@ export {
   retryDelayMs,
   shapeWikiExtract,
   stripHtml,
+  stripTags,
   wikiImageFromInfo,
   wikiImageFromRow,
   wikiImageKey,

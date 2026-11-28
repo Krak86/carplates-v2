@@ -1,5 +1,7 @@
 /** Parsers for the stolen.in.ua pages (month cards, per-vehicle detail). Pure — the fetching lives in `wanted-history.ts`. */
 
+import { stripTags } from '@carplates/shared'
+
 export type MonthCard = {
   /** The `/v/<ident>` id: a plate, a VIN or a placeholder (`XXXXXXXX`, `0000`, `*`). */
   ident: string
@@ -120,13 +122,11 @@ export function parseMonthCards(html: string, year: number): MonthCard[] {
 }
 
 function tokens(html: string): string[] {
-  // Case-insensitive, whitespace-tolerant end tags: `<SCRIPT>` / `</script >` slipped past the old filters
-  // (CodeQL js/bad-tag-filter, CWE-20/80/116/184/185/186). Output is plain text, never rendered as HTML.
+  // End tags may carry anything up to `>` (`</script\t\n bar>`) and any case, so `<script>` / `<svg>` bodies are cut with
+  // `[^>]*` and the `i` flag (CodeQL js/bad-tag-filter, CWE-20/80/116/184/185/186). The remaining tags go through the
+  // linear stripper, which leaves no `<` or `>` behind (js/incomplete-multi-character-sanitization). Output is plain text.
   return decode(
-    html
-      .replace(/<svg[\s\S]*?<\/svg\s*>/gi, '')
-      .replace(/<script[\s\S]*?<\/script\s*>/gi, '')
-      .replace(/<[^>]+>/g, '|')
+    stripTags(html.replace(/<svg[\s\S]*?<\/svg[^>]*>/gi, '').replace(/<script[\s\S]*?<\/script[^>]*>/gi, ''), '|')
   )
     .split('|')
     .map(t => t.trim())
