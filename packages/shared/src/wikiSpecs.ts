@@ -4,6 +4,8 @@
  * anything else stays a raw string for a "details" view. Facts only — Wikipedia text is CC BY-SA.
  */
 
+import { stripComments, stripRefs } from './wikimedia.js'
+
 const LINK = /\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g
 const RANGE_WORDS = new Set(['-', '–', '—', 'to', 'and', 'or', 'ndash'])
 
@@ -75,11 +77,11 @@ export type WikiSpecs = {
   rawOnly: Partial<Record<'wheelbase' | 'length' | 'width' | 'height' | 'weight' | 'fuel_capacity', string>>
 }
 
-/** Wikitext → plain lines: refs and comments dropped, templates expanded (`convert` keeps the first unit), list items split. */
+/**
+ * Wikitext → plain lines: refs and comments dropped (`stripRefs` / `stripComments`: linear, idempotent; single-pass regexes
+ * left `<!--` fragments, CWE-116, and backtracked on unclosed `<ref`, CWE-1333, see wikimedia.ts), templates expanded (`convert` keeps the first unit), list items split. */
 export function expandWikitext(raw: string): string[] {
-  let s = raw
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, '')
+  let s = stripRefs(stripComments(raw))
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/?(?:span|small|sup|sub|div|b|i|nowiki)\b[^>]*>/gi, '')
     .replace(LINK, '$1')
@@ -379,7 +381,7 @@ function templateAt(raw: string, start: number): string {
 function templateParam(body: string, names: string[]): string {
   for (const name of names) {
     const m = new RegExp(`^\\s*\\|\\s*${escapeRegExp(name)}\\s*=([^\\n]*)`, 'imu').exec(body)
-    const value = m?.[1]?.replace(/<!--[\s\S]*?-->/g, '').trim()
+    const value = m?.[1] ? stripComments(m[1]).trim() : undefined
     if (value) return value
   }
   return ''

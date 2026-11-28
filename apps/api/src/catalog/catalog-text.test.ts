@@ -200,8 +200,9 @@ describe('renderCatalogData', () => {
       data: { makes: [{ make: 'x', makeName: '</script><b>', n: 1, modelCount: 1, topBrand: 'X', indexable: true }] }
     })
     expect(html.match(/<[/]script>/g)).toHaveLength(1)
-    expect(JSON.parse(html.replace(/^<script[^>]*>/, '').replace(/<[/]script>$/, '')).data.makes[0].makeName).toBe(
-      '</script><b>'
-    )
+    // indexOf/slice, not `/^<script[^>]*>/` (CodeQL js/bad-tag-filter): such a regex misses `<SCRIPT>` and `</script foo>`, the
+    // gap behind filter bypasses like CVE-2020-11022 (jQuery) and CVE-2020-7656 (jQuery `.load()`).
+    const body = html.slice(html.indexOf('>') + 1, html.lastIndexOf('</script>'))
+    expect(JSON.parse(body).data.makes[0].makeName).toBe('</script><b>')
   })
 })

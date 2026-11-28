@@ -1,3 +1,4 @@
+import { withoutEngineSize } from './engineSize.js'
 import { modelFamily } from './modelFamily.js'
 import { brandCandidateKey, modelKey } from './vehicleKey.js'
 
@@ -200,9 +201,6 @@ function zazDaewooFamilyKeys(mk: string, model: string): string[] {
 /** "NEW SX4" / "NUOVO DOBLO" is the same nameplate as "SX4" / "DOBLO"; the marketing prefix only gets in the way. */
 const MARKETING_PREFIX_RE = /^(new|nuovo)\s+(?=\S)/i
 
-/** Registry engine figure after the nameplate ("A4 1.8", "6 2.5"). */
-const ENGINE_SIZE_RE = /\s+\d\.\d.*$/
-
 /** Make keys whose catalog rows can hold this registry model: its own make first, then any curated cross-make home. */
 export function vdbRelatedMakeKeys(mk: string, model: string): string[] {
   const collapsed = collapseDoubledModel(model).replace(MARKETING_PREFIX_RE, '')
@@ -235,7 +233,8 @@ export function vdbCandidateKeys(mk: string, model: string): { key: string; how:
   if (series !== key) push(series, 'series')
   const letters = SPACED_NAMEPLATE_RE.exec(collapsed)?.[1]?.toLowerCase()
   if (letters && letters !== key) push(letters, 'prefix')
-  const base = modelKey(collapsed.replace(ENGINE_SIZE_RE, ''))
+  // Linear scan: the old `/\s+\d\.\d.*$/` was a ReDoS on long whitespace runs (see engineSize.ts).
+  const base = modelKey(withoutEngineSize(collapsed))
   if (base && base !== key) {
     push(base, 'prefix')
     push(brandCandidateKey(mk, base), 'series')

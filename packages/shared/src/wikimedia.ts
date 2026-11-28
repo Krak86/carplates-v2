@@ -405,9 +405,41 @@ export type WikipediaSearch = { query?: { pages?: Record<string, WikipediaPage> 
 const INTRO_MAX_CHARS = 1800
 const MORE_MAX_CHARS = 6000
 // A parenthetical full of IPA brackets, CJK/Hangul script or a "(listen)" cue — noise in the first sentence.
-const NOISY_PARENTHETICAL = /\s*\((?=[^()]*(?:\[[^\]]*\]|[぀-ヿ㐀-鿿가-힯]|listen))[^()]*\)/giu
+const NOISY_CUE = /[぀-ヿ㐀-鿿가-힯]|listen/iu
 const SECTION_HEADING = /\n+={2,}[^=\n]+={2,}[ \t]*\n/u
 const HEADING_LINE = /^={2,}\s*(.+?)\s*={2,}$/u
+
+/** True for the inside of a parenthetical holding IPA brackets, CJK/Hangul script or a "listen" cue. */
+function isNoisyParenthetical(inner: string): boolean {
+  const open = inner.indexOf('[')
+  return (open !== -1 && inner.includes(']', open)) || NOISY_CUE.test(inner)
+}
+
+/**
+ * Drops each innermost `(…)` that is noisy, with the whitespace before it. One linear scan, no regex backtracking.
+ *
+ * Vulnerability (ReDoS, CWE-1333): the regex this replaces, `/\s*\((?=[^()]*(?:\[[^\]]*\]|…))[^()]*\)/`, retried an unbounded
+ * `\s*` at every position and a `[^()]*` lookahead at every `(`, so `' '.repeat(n)` or `'(['.repeat(n)` ran in O(n²).
+ * Same shape as the 2016 Stack Overflow outage (a `^[\s]+|[\s]+$` trim on a long whitespace post, no CVE) and
+ * CVE-2021-23382 (postcss `\s*` backtracking).
+ */
+function dropNoisyParentheticals(text: string): string {
+  let out = ''
+  let last = 0
+  let open = -1
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (ch === '(') open = i
+    else if (ch === ')' && open !== -1) {
+      if (isNoisyParenthetical(text.slice(open + 1, i))) {
+        out = (out + text.slice(last, open)).trimEnd()
+        last = i + 1
+      }
+      open = -1
+    }
+  }
+  return out + text.slice(last)
+}
 
 /** Cuts at the last paragraph (else sentence, else word) boundary at or before `max`. */
 function cutAtBoundary(text: string, max: number): string {
@@ -426,8 +458,7 @@ function cutAtBoundary(text: string, max: number): string {
  * and empty sections left by stripped tables or lists are collapsed.
  */
 export function shapeWikiExtract(raw: string): { intro: string; more: string | null } {
-  const text = raw
-    .replace(NOISY_PARENTHETICAL, '')
+  const text = dropNoisyParentheticals(raw)
     .replace(/\(\s*\)/gu, '')
     .replace(/[ \t]{2,}/gu, ' ')
     .trim()
@@ -468,6 +499,57 @@ export function stripTags(value: string, replacement = ''): string {
     else if (!inTag) out += ch
   }
   return out
+}
+
+/**
+ * Removes every `<!-- … -->` comment by indexOf scans, repeated until no `<!--` is left, so a comment cannot be rebuilt from
+ * the pieces (`<!<!---->-->`). An unterminated `<!--` drops the rest, as a browser reads it
+ * (CodeQL js/incomplete-multi-character-sanitization, js/polynomial-redos).
+ *
+ * Vulnerability: a single `.replace(/<!--[\s\S]*?-->/g, '')` pass is not idempotent. `<!<!---->-->` loses the inner comment
+ * and the leftover characters join into a new `<!-->` / `<!--`, and `<scr<!---->ipt>` becomes a live `<script>`. The same
+ * single-pass-replace class is CWE-116 / CWE-80 (e.g. CVE-2020-7656, jQuery `.load()` stripping `<script>` with one regex
+ * pass; CVE-2020-11022, jQuery `htmlPrefilter` regex rewriting that let crafted markup through). The `[\s\S]*?` form is also
+ * quadratic on many `<!--` with no `-->` (CWE-1333).
+ */
+export function stripComments(value: string): string {
+  let s = value
+  for (let at = s.indexOf('<!--'); at !== -1; at = s.indexOf('<!--')) {
+    const end = s.indexOf('-->', at + 4)
+    s = end === -1 ? s.slice(0, at) : s.slice(0, at) + s.slice(end + 3)
+  }
+  return s
+}
+
+const endOfRef = (value: string, from: number): number => {
+  const close = value.indexOf('</ref>', from)
+  return close === -1 ? -1 : close + 6
+}
+
+/**
+ * Removes wikitext `<ref …/>` and `<ref …>…</ref>` with indexOf scans; an unclosed `<ref` is left as it is (no backtracking).
+ *
+ * Vulnerability (ReDoS, CWE-1333): `/<ref[\s\S]*?<\/ref>/g` rescans to the end of the input from every `<ref` that has no
+ * `</ref>`, so n unclosed tags cost O(n²): `'<ref '.repeat(50_000)` stalls the event loop for seconds. Real examples of
+ * the same class in widely used packages: CVE-2021-3807 (ansi-regex), CVE-2020-28469 (glob-parent), CVE-2022-25883 (semver),
+ * CVE-2017-18214 (moment). The article text is third-party (Wikipedia), so it counts as uncontrolled input.
+ */
+export function stripRefs(value: string): string {
+  let out = ''
+  let from = 0
+  for (let at = value.indexOf('<ref'); at !== -1; at = value.indexOf('<ref', from)) {
+    const tagEnd = value.indexOf('>', at)
+    if (tagEnd === -1) break
+    const closeAt = value[tagEnd - 1] === '/' ? tagEnd + 1 : endOfRef(value, tagEnd + 1)
+    if (closeAt === -1) {
+      out += value.slice(from, tagEnd + 1)
+      from = tagEnd + 1
+    } else {
+      out += value.slice(from, at)
+      from = closeAt
+    }
+  }
+  return out + value.slice(from)
 }
 
 export const stripHtml = (value: string | undefined): string | null => (value ? stripTags(value).trim() || null : null)

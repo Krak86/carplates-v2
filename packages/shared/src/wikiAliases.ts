@@ -5,6 +5,7 @@
  * and the title matching use the alias.
  */
 
+import { engineSizeStart } from './engineSize.js'
 import { ZAZ_FAMILY_SEARCH, zazFactoryFamily } from './modelFamily.js'
 
 export type WikiSearchName = {
@@ -63,15 +64,15 @@ export function wikiSearchName(registryBrandRaw: string, modelRaw: string): Wiki
   const alias = brandAlias(brand, model)
   if (alias) return alias
   // "corolla 1.33l", "a4 1.8", "mazda 6 2.5": the engine size is not part of the model name.
-  const base = ENGINE_SIZE_SUFFIX.exec(model)?.[1]
+  // `engineSizeStart` is a linear scan: the old lazy `^(.*?[a-z0-9])\s+\d\.\d.*$` was a ReDoS (see engineSize.ts).
+  const sizeAt = engineSizeStart(model, /[a-zа-я0-9]/)
+  const base = sizeAt === -1 ? '' : model.slice(0, sizeAt)
   if (base) return named(brand, base.replace(/^nuovo /, ''))
   // "seat leon" + "leon": the model is repeated in the brand, and a search for "seat leon leon" finds nothing.
   const rest = registryBrand.slice(brand.length).trim()
   if (rest && (model === rest || model.startsWith(`${rest} `))) return named(brand, model)
   return null
 }
-
-const ENGINE_SIZE_SUFFIX = /^(.*?[a-zа-я0-9])\s+\d\.\d.*$/
 
 function brandAlias(brand: string, model: string): WikiSearchName | null {
   if (brand === 'geely') {

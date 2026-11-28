@@ -3,6 +3,7 @@
  * article titles) → generation rows. No network, no DB. Facts only (years, codes, body styles) — Wikipedia text is CC BY-SA.
  */
 
+import { stripComments, stripRefs } from '@carplates/shared'
 import { parse as parseCsv } from 'csv-parse/sync'
 
 export type Generation = {
@@ -25,9 +26,8 @@ const MAX_YEAR = 2035
 
 /** Wikitext → plain text: refs, comments and templates dropped (template arguments kept), links unwrapped. */
 export function cleanWikitext(raw: string): string {
-  let s = raw
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, '')
+  // Not `.replace(/<!--[\s\S]*?-->/g, '')`: one pass lets `<!<!---->-->` rebuild a comment opener (CWE-116, CVE-2020-7656 class).
+  let s = stripRefs(stripComments(raw))
     .replace(/<br\s*\/?>/gi, ', ')
     .replace(/<\/?(?:span|small|sup|sub|div|b|i)\b[^>]*>/gi, '')
   // Innermost templates first; `{{nowrap|1996}}` → `1996`, `{{plainlist|* a\n* b}}` → `a b`.
