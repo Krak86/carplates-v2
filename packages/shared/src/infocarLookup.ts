@@ -48,7 +48,11 @@ export const slugify = (text: string): string =>
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    // The step above leaves at most one dash at each end. Vulnerability (ReDoS, CWE-1333): `/^-+|-+$/g` re-scans every dash run
+    // for a `$` that never matches (`'-'.repeat(n) + 'a'`), O(n²); the Stack Overflow 2016 outage (no CVE) and CVE-2021-3807
+    // (ansi-regex) are the same trailing-run backtracking.
+    .replace(/^-/, '')
+    .replace(/-$/, '')
 
 const squash = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]/g, '')
 

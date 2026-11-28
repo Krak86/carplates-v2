@@ -107,7 +107,7 @@ export default function AdminLogsTab(): ReactNode {
             aria-label={t('admin.logs.container')}
             value={filters.container ?? ''}
             onChange={e => setContainer(e.target.value)}
-            className={CONTROL}
+            className={cn(CONTROL, 'w-full sm:w-auto')}
           >
             <option value="">{t('admin.logs.allContainers')}</option>
             {containers.map(name => (
@@ -124,7 +124,7 @@ export default function AdminLogsTab(): ReactNode {
             onBlur={() => setQuery(draft)}
             placeholder={t('admin.logs.search')}
             aria-label={t('admin.logs.search')}
-            className={cn(CONTROL, 'min-w-48 flex-1')}
+            className={cn(CONTROL, 'w-full sm:w-auto sm:min-w-48 sm:flex-1')}
           />
           <div role="group" aria-label={t('admin.logs.levels')} className="flex gap-1">
             {LOG_LEVELS.map(level => {
