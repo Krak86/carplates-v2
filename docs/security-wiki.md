@@ -402,21 +402,23 @@ done: 1-9, 11, 13-18, 21-23, 30, 33. Remaining, in order:
 
 ### E. VPS and backups
 
-### Step 19 - Host hardening [ ] · M · 🤖👤 · layer 5, 6
+### Step 19 - Host hardening [x] · M · 🤖👤 · layer 5, 6
 
 - **What:** `restrict,command=` on the CI key in `authorized_keys`; `/etc/docker/daemon.json` (`no-new-privileges`, `live-restore`, `icc: false`, log options); unattended-upgrades `Automatic-Reboot "true"` at 04:00; auditd with basic rules; logrotate for `backup.log` and `cf-firewall.log`; sshd `LoginGraceTime`.
 - **Files:** `infra/vps/bootstrap.sh`; owner re-runs the relevant parts on the VPS.
 - **Why:** CVE-2024-6387 (`LoginGraceTime 0` mitigation), CVE-2022-0847 Dirty Pipe (kernel patches need a reboot), CWE-250 (docker group = root).
 - **Alternatives:** userns-remap (container root ≠ host root; volume ownership pain) · Livepatch (no reboot; Ubuntu Pro, free on up to 5 machines).
 - **Verify:** `sshd -T`, `docker info`, a forced CI deploy still works, `lynis` index rises (step 25).
+- **Done 2026-11-28 (code; the VPS re-run and checks are open in PLAN.md):** `bootstrap.sh` now installs `auditd`, `logrotate`, `age` and writes: `/usr/local/bin/carsua-ci-gate` + `restrict,command=` on the CI key (allowlist = the exact remote commands of the deploy workflows: `bash -s -- …`, `rsync --server …`, the three cert `cat >` writes, the `docker compose up -d postgres` line); `/etc/docker/daemon.json` (`no-new-privileges`, `live-restore`, `icc:false`, json-file 10m x 5; dockerd restarts only when the file changed); `/etc/apt/apt.conf.d/52carsua-unattended` (reboot 04:00); `/etc/audit/rules.d/carsua.rules`; `/etc/logrotate.d/carsua` (backup + cf-firewall logs); sshd `LoginGraceTime 30`. **Limit:** `bash -s` runs the stdin script, so a stolen CI key can still deploy arbitrary code; the gate removes shells, forwarding and every other command shape. A new workflow ssh command must be added to the gate. The deploy user's own key is unrestricted.
 
-### Step 20 - Encrypted, immutable backups [ ] · M · 🤖👤 · layer 9
+### Step 20 - Encrypted, immutable backups [x] · M · 🤖👤 · layer 9
 
 - **What:** dumps go to R2 as plain `pg_dump -Fc` with no encryption, versioning or object lock. Encrypt with `age` (private key offline), turn on R2 versioning or object lock, do a decrypt-and-restore drill.
 - **Files:** `infra/vps/backup.sh`, `docs/deploy.md`.
 - **Why:** LastPass (2022), backups stolen from cloud storage.
 - **Alternatives:** rclone crypt (transparent; key sits on the VPS) · gpg (clunky) · second provider such as Backblaze B2 (provider redundancy).
 - **Verify:** a downloaded dump is unreadable without the key; restore into a scratch DB passes.
+- **Done 2026-11-28 (code; owner setup and the drill are open in PLAN.md):** `backup.sh nightly|full` pipes `pg_dump` through `age -r $AGE_RECIPIENT` (public key in `backup.env`, private key offline) and uploads `*.dump.age`. **Deviations:** (1) R2 has no object versioning: immutability is a **bucket lock rule** (14 days on `nightly/`, 35 days on `full/`); the retention deletes in the script tolerate locked objects. (2) An unset `AGE_RECIPIENT` uploads plaintext with a warning instead of failing, so backups keep running between the deploy and the key setup; set it right away. (3) `archive` (public source ZIPs) and `logs` stay unencrypted. Restore steps in `docs/deploy.md` decrypt first.
 
 ### F. Supply chain and CI
 

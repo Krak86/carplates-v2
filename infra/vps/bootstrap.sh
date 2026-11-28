@@ -11,7 +11,7 @@ set -euo pipefail
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
-apt-get install -y --no-install-recommends ca-certificates curl gnupg ufw ipset fail2ban unattended-upgrades rsync rclone
+apt-get install -y --no-install-recommends ca-certificates curl gnupg ufw ipset fail2ban unattended-upgrades rsync rclone auditd logrotate age
 
 # --- Docker Engine + compose plugin (official repo) ---
 if ! command -v docker >/dev/null; then
@@ -27,7 +27,24 @@ fi
 id deploy >/dev/null 2>&1 || adduser --disabled-password --gecos "" deploy
 usermod -aG docker deploy
 install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
-printf '%s\n%s\n' "$DEPLOY_PUBKEY" "$CI_PUBKEY" > /home/deploy/.ssh/authorized_keys
+# CI key: no forwarding / pty (restrict) plus a forced command that only lets through what the deploy workflows run.
+# Your own DEPLOY_PUBKEY stays unrestricted.
+cat > /usr/local/bin/carsua-ci-gate <<'GATE'
+#!/bin/sh
+# Forced command of the CI key. Allowlist = the remote commands in .github/workflows/*.
+# Honest limit: `bash -s` runs the script on stdin, so a stolen CI key can still deploy arbitrary code; the gate removes
+# interactive shells, port/agent forwarding and every other command shape.
+case "$SSH_ORIGINAL_COMMAND" in
+  "bash -s -- "*) exec sh -c "$SSH_ORIGINAL_COMMAND" ;;
+  "rsync --server "*) exec sh -c "$SSH_ORIGINAL_COMMAND" ;;
+  "umask 077; cat > /opt/carsua/env/certs/origin.pem" | "umask 077; cat > /opt/carsua/env/certs/origin.key" | "umask 077; cat > /opt/carsua/env/certs/cf-aop.pem")
+    exec sh -c "$SSH_ORIGINAL_COMMAND" ;;
+  ". /opt/carsua/compose/lib.sh && docker compose up -d postgres") exec bash -c "$SSH_ORIGINAL_COMMAND" ;;
+  *) echo "carsua-ci-gate: command not allowed" >&2; exit 126 ;;
+esac
+GATE
+chmod 755 /usr/local/bin/carsua-ci-gate
+printf '%s\n%s\n' "$DEPLOY_PUBKEY" "restrict,command=\"/usr/local/bin/carsua-ci-gate\" $CI_PUBKEY" > /home/deploy/.ssh/authorized_keys
 chown deploy:deploy /home/deploy/.ssh/authorized_keys
 chmod 600 /home/deploy/.ssh/authorized_keys
 
@@ -41,6 +58,7 @@ KbdInteractiveAuthentication no
 PubkeyAuthentication yes
 AllowUsers deploy
 MaxAuthTries 3
+LoginGraceTime 30
 EOF
 sshd -t && systemctl reload ssh
 
@@ -56,6 +74,57 @@ ufw --force enable
 
 systemctl enable --now fail2ban
 dpkg-reconfigure -f noninteractive unattended-upgrades
+# Kernel patches need a reboot (Dirty Pipe class): reboot at 04:00 when an upgrade asks for it (containers come back via restart policy).
+cat > /etc/apt/apt.conf.d/52carsua-unattended <<'EOF'
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "04:00";
+EOF
+
+# --- Docker daemon: no-new-privileges, live-restore, no default-bridge icc (compose uses its own networks), log rotation ---
+# dockerd restarts only when the file changed (the first switch restarts running containers once).
+install -d /etc/docker
+cat > /etc/docker/daemon.json.new <<'EOF'
+{
+  "no-new-privileges": true,
+  "live-restore": true,
+  "icc": false,
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "10m", "max-file": "5" }
+}
+EOF
+if ! cmp -s /etc/docker/daemon.json.new /etc/docker/daemon.json 2>/dev/null; then
+  mv /etc/docker/daemon.json.new /etc/docker/daemon.json
+  systemctl restart docker
+else
+  rm -f /etc/docker/daemon.json.new
+fi
+
+# --- auditd: identity files, sshd config, deploy keys, cron, docker ---
+cat > /etc/audit/rules.d/carsua.rules <<'EOF'
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/sudoers -p wa -k identity
+-w /etc/sudoers.d -p wa -k identity
+-w /etc/ssh/sshd_config -p wa -k sshd
+-w /etc/ssh/sshd_config.d -p wa -k sshd
+-w /home/deploy/.ssh -p wa -k deploy-ssh
+-w /etc/cron.d -p wa -k cron
+-w /etc/docker -p wa -k docker
+EOF
+systemctl enable --now auditd
+augenrules --load >/dev/null || true
+
+# --- logrotate for the job logs the cron jobs append to ---
+cat > /etc/logrotate.d/carsua <<'EOF'
+/opt/carsua/backups/backup.log /opt/carsua/compose/cf-firewall.log /var/log/cf-firewall.log {
+  weekly
+  rotate 8
+  compress
+  missingok
+  notifempty
+  copytruncate
+}
+EOF
 
 # --- swap (the ingest index rebuild can spike memory) ---
 if ! swapon --show | grep -q /swapfile; then
