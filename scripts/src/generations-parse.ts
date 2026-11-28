@@ -3,7 +3,7 @@
  * article titles) → generation rows. No network, no DB. Facts only (years, codes, body styles) — Wikipedia text is CC BY-SA.
  */
 
-import { stripComments, stripRefs } from '@carplates/shared'
+import { stripComments, stripRefs, stripTags } from '@carplates/shared'
 import { parse as parseCsv } from 'csv-parse/sync'
 
 export type Generation = {
@@ -27,9 +27,9 @@ const MAX_YEAR = 2035
 /** Wikitext → plain text: refs, comments and templates dropped (template arguments kept), links unwrapped. */
 export function cleanWikitext(raw: string): string {
   // Not `.replace(/<!--[\s\S]*?-->/g, '')`: one pass lets `<!<!---->-->` rebuild a comment opener (CWE-116, CVE-2020-7656 class).
-  let s = stripRefs(stripComments(raw))
-    .replace(/<br\s*\/?>/gi, ', ')
-    .replace(/<\/?(?:span|small|sup|sub|div|b|i)\b[^>]*>/gi, '')
+  // `<br>` becomes ", " first; stripTags then drops every other tag. A listed-tags regex is one pass: `<<span>iframe>` leaves
+  // `<iframe>` behind (CWE-80/116, CVE-2020-11022 class); stripTags leaves no `<`, so nothing can be rebuilt.
+  let s = stripTags(stripRefs(stripComments(raw)).replace(/<br\s*\/?>/gi, ', '))
   // Innermost templates first; `{{nowrap|1996}}` → `1996`, `{{plainlist|* a\n* b}}` → `a b`.
   for (let i = 0; i < 6 && /\{\{[^{}]*\}\}/.test(s); i++) {
     s = s.replace(/\{\{([^{}]*)\}\}/g, (_m, body: string) => {

@@ -4,7 +4,7 @@
  * anything else stays a raw string for a "details" view. Facts only — Wikipedia text is CC BY-SA.
  */
 
-import { stripComments, stripRefs } from './wikimedia.js'
+import { stripComments, stripRefs, stripTags } from './wikimedia.js'
 
 const LINK = /\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g
 const RANGE_WORDS = new Set(['-', '–', '—', 'to', 'and', 'or', 'ndash'])
@@ -81,10 +81,10 @@ export type WikiSpecs = {
  * Wikitext → plain lines: refs and comments dropped (`stripRefs` / `stripComments`: linear, idempotent; single-pass regexes
  * left `<!--` fragments, CWE-116, and backtracked on unclosed `<ref`, CWE-1333, see wikimedia.ts), templates expanded (`convert` keeps the first unit), list items split. */
 export function expandWikitext(raw: string): string[] {
-  let s = stripRefs(stripComments(raw))
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/?(?:span|small|sup|sub|div|b|i|nowiki)\b[^>]*>/gi, '')
-    .replace(LINK, '$1')
+  // `<br>` becomes a line break first; then stripTags drops every other tag (span, small, sup, sub, div, b, i, nowiki, ...). A
+  // listed-tags regex is a single pass: `<<span>iframe>` leaves `<iframe>` behind (CodeQL js/incomplete-multi-character-sanitization,
+  // CWE-80/116; the CVE-2020-11022 jQuery class). stripTags leaves no `<`, so nothing can be rebuilt.
+  let s = stripTags(stripRefs(stripComments(raw)).replace(/<br\s*\/?>/gi, '\n')).replace(LINK, '$1')
   for (let i = 0; i < 8 && /\{\{[^{}]*\}\}/.test(s); i++) {
     s = s.replace(/\{\{([^{}]*)\}\}/g, (_m, body: string) => expandTemplate(body))
   }
