@@ -40,8 +40,12 @@ case "$SSH_ORIGINAL_COMMAND" in
   "umask 077; cat > /opt/carsua/env/certs/origin.pem" | "umask 077; cat > /opt/carsua/env/certs/origin.key" | "umask 077; cat > /opt/carsua/env/certs/cf-aop.pem")
     exec sh -c "$SSH_ORIGINAL_COMMAND" ;;
   ". /opt/carsua/compose/lib.sh && docker compose up -d postgres") exec bash -c "$SSH_ORIGINAL_COMMAND" ;;
-  *) echo "carsua-ci-gate: command not allowed" >&2; exit 126 ;;
 esac
+# push_env (infra/ci/lib.sh): atomic write of one env file directly inside /opt/carsua/env (no slash in the name, nothing else after it).
+if printf '%s' "$SSH_ORIGINAL_COMMAND" | grep -Eq "^umask 077; cat > '/opt/carsua/env/[A-Za-z0-9._-]+\.new' && mv '/opt/carsua/env/[A-Za-z0-9._-]+\.new' '/opt/carsua/env/[A-Za-z0-9._-]+'$"; then
+  exec sh -c "$SSH_ORIGINAL_COMMAND"
+fi
+echo "carsua-ci-gate: command not allowed" >&2; exit 126
 GATE
 chmod 755 /usr/local/bin/carsua-ci-gate
 printf '%s\n%s\n' "$DEPLOY_PUBKEY" "restrict,command=\"/usr/local/bin/carsua-ci-gate\" $CI_PUBKEY" > /home/deploy/.ssh/authorized_keys
