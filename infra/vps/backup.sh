@@ -6,7 +6,10 @@
 #   backup.sh logs      03:50 — yesterday's and older Vector log archives (/opt/carsua/logs/*.ndjson.gz) to the separate Backblaze B2 bucket
 # Everything else in the DB is rebuildable from the source ZIPs or the committed seed CSVs (PLAN.md "Backup policy").
 # Config: /opt/carsua/env/backup.env  →  RCLONE_CONFIG_R2_{TYPE,PROVIDER,NO_CHECK_BUCKET,ACCESS_KEY_ID,SECRET_ACCESS_KEY,ENDPOINT}, BACKUP_BUCKET,
-#         optional HC_PING_BACKUP (healthchecks.io ping URL).
+#         optional HC_PING_BACKUP (healthchecks.io ping URL), AGE_RECIPIENT (age public key "age1…": nightly/full dumps are encrypted to it,
+#         the private key stays offline; unset = plaintext + a warning). Dumps become *.dump.age: decrypt with `age -d -i key.txt`.
+#         R2 bucket lock rules on nightly/ and full/ make the dumps immutable; the retention deletes below then fail until a dump
+#         ages out, which is expected (tolerated, retried next run). docs/deploy.md "Encrypted, immutable backups".
 # Mode `logs` uses its own file instead: /opt/carsua/env/logs-archive.env  →  RCLONE_CONFIG_B2_{TYPE,ACCOUNT,KEY,ENDPOINT…}, LOGS_BUCKET,
 #         optional HC_PING_LOGS. The B2 key is write-only (writeFiles + listBuckets) and never lives in backup.env.
 set -euo pipefail
@@ -33,6 +36,11 @@ ping() { [ -z "$HC_URL" ] || curl -fsS -m 10 --retry 3 "$HC_URL$1" >/dev/null 2>
 trap 'ping /fail' ERR
 ping /start
 
+# Encrypts stdin to AGE_RECIPIENT (suffix `.age`), or passes it through with a warning when no key is configured.
+SUFFIX=""
+encrypt() { if [ -n "${AGE_RECIPIENT:-}" ]; then age -r "$AGE_RECIPIENT"; else cat; fi; }
+if [ -n "${AGE_RECIPIENT:-}" ]; then SUFFIX=".age"; else echo "warn: AGE_RECIPIENT unset, uploading UNENCRYPTED dumps" >&2; fi
+
 # Tables that exist only in this database (feeds roll over / history is ours); kept in the nightly dump.
 IRREPLACEABLE=(wanted_vehicles wanted_plates news_items social_posts owner_posts missed_lookups ingested_resources)
 
@@ -41,18 +49,18 @@ case "$MODE" in
     # Not --schema=app: pg_dump ignores -n/--schema once any -t is given, which would silently drop every app table.
     args=(-t "'app.*'")
     for t in "${IRREPLACEABLE[@]}"; do args+=(-t "registry.$t"); done
-    f="$STAGE/nightly-$STAMP.dump"
-    $PG sh -c 'pg_dump -Fc -Z 6 -U "$POSTGRES_USER" "$POSTGRES_DB" '"${args[*]}" > "$f"
+    f="$STAGE/nightly-$STAMP.dump$SUFFIX"
+    $PG sh -c 'pg_dump -Fc -Z 6 -U "$POSTGRES_USER" "$POSTGRES_DB" '"${args[*]}" | encrypt > "$f"
     rclone copyto "$f" "R2:$BACKUP_BUCKET/nightly/$(basename "$f")"
-    rclone delete "R2:$BACKUP_BUCKET/nightly" --min-age 14d
+    rclone delete "R2:$BACKUP_BUCKET/nightly" --min-age 14d || echo "warn: some old nightlies are locked, retry next run" >&2
     rm -f "$f"
     ;;
   full)
-    f="$STAGE/full-$STAMP.dump"
-    $PG sh -c 'pg_dump -Fc -Z 6 --exclude-schema=app -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$f"
+    f="$STAGE/full-$STAMP.dump$SUFFIX"
+    $PG sh -c 'pg_dump -Fc -Z 6 --exclude-schema=app -U "$POSTGRES_USER" "$POSTGRES_DB"' | encrypt > "$f"
     rclone copyto "$f" "R2:$BACKUP_BUCKET/full/$(basename "$f")"
     # keep the 2 newest full dumps (lexical = chronological thanks to the UTC stamp)
-    rclone lsf "R2:$BACKUP_BUCKET/full" | sort | head -n -2 | while read -r old; do rclone deletefile "R2:$BACKUP_BUCKET/full/$old"; done
+    rclone lsf "R2:$BACKUP_BUCKET/full" | sort | head -n -2 | while read -r old; do rclone deletefile "R2:$BACKUP_BUCKET/full/$old" || echo "warn: $old is locked, retry next run" >&2; done
     rm -f "$f"
     ;;
   archive)

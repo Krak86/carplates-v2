@@ -30,13 +30,22 @@ async function bootstrap(): Promise<void> {
     { logger: new RedactingLogger({ json: env.NODE_ENV === 'production' }) }
   )
   app.enableShutdownHooks()
-  // Baseline hardening. No CSP/HSTS here: the CSP needs the embed allowlist (YouTube, Sketchfab, Maps, PostHog)
-  // and HSTS belongs on the TLS-terminating proxy — see PLAN.md "Deploy-time security checklist".
+  // Baseline hardening. The full CSP (embed allowlist: YouTube, Sketchfab, Maps, PostHog) and HSTS belong on the
+  // TLS-terminating proxy (Caddy). Here only a minimal fallback, set when absent, for a request that reaches the
+  // origin without Caddy (security-wiki step 10). Caddy's `header` replaces values, so nothing is doubled.
+  const isProd = env.NODE_ENV === 'production'
   app
     .getHttpAdapter()
     .getInstance()
     .addHook('onSend', async (_req, reply) => {
       reply.header('x-content-type-options', 'nosniff')
+      if (isProd && !reply.hasHeader('strict-transport-security')) {
+        reply.header('strict-transport-security', 'max-age=31536000; includeSubDomains')
+      }
+      // No script-src/style-src: the SPA and Swagger UI would break. Only the directives that never do.
+      if (!reply.hasHeader('content-security-policy')) {
+        reply.header('content-security-policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'")
+      }
       // Not when a route chose its own: shared-photo links send `no-referrer` (the token is in the URL).
       if (!reply.hasHeader('referrer-policy')) reply.header('referrer-policy', 'strict-origin-when-cross-origin')
       reply.header('x-frame-options', 'SAMEORIGIN')

@@ -323,11 +323,15 @@ Sharing is off (503) until all of `SHARES_R2_ENDPOINT`, `SHARES_R2_ACCESS_KEY_ID
 R2 free tier = 10 GB (no egress fees). ZIPs + one full dump may exceed it — if so, keep one full dump or rely on ZIPs + re-ingest. Contabo
 snapshots are an extra, not the backup. `pg_dump` caveat (verified): `--schema` is ignored once `-t` is used, so the script lists `-t 'app.*'`.
 
+### Encrypted, immutable dumps (wiki step 20)
+
+`nightly` and `full` dumps are encrypted with `age` when `AGE_RECIPIENT` is in `backup.env`. One-time: on a trusted machine `age-keygen -o carsua-backup.key`, put the **public** key (`age1…`) in `backup.env` as `AGE_RECIPIENT=`, keep the **private** file offline (password manager + one offline copy; without it every dump is lost). In the R2 dashboard add bucket lock rules: prefix `nightly/` 14 days, `full/` 35 days. Drill: download the newest dump, `age -d -i carsua-backup.key -o x.dump x.dump.age`, `pg_restore` into a scratch Postgres.
+
 ## Restore from R2
 
 Setup on the VPS (a new server first needs First-time setup steps 1-3: Docker, `deploy-api` with `sync_only`, empty Postgres, `backup.env`):
 `cd /opt/carsua/compose && export COMPOSE_FILE=docker-compose.prod.yml; set -a; . /opt/carsua/env/backup.env; set +a`.
-Dumps carry no roles; the server role keeps the `POSTGRES_PASSWORD` secret.
+Dumps carry no roles; the server role keeps the `POSTGRES_PASSWORD` secret. **Encrypted dumps (`*.dump.age`) must be decrypted first:** copy the private key to the VPS only for the restore (`age -d -i /root/carsua-backup.key -o restore.dump restore.dump.age`) and delete it afterwards. Older plaintext `*.dump` need no decryption.
 
 **A. Lost or corrupted app data (VPS alive): nightly tables only.** Stop the api (or use maintenance mode) first.
 
