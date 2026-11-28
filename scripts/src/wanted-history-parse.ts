@@ -121,13 +121,38 @@ export function parseMonthCards(html: string, year: number): MonthCard[] {
   return cards
 }
 
+/**
+ * Cuts every `<name …>…</name …>` block, any case, end tag with any attributes (`</script\t\n bar>`), using `indexOf` scans
+ * instead of a regex: nothing is left to reassemble into a tag and nothing backtracks. An unterminated block drops the rest.
+ * (CodeQL js/bad-tag-filter, js/incomplete-multi-character-sanitization, CWE-20/80/116/184/185/186.)
+ */
+function dropBlocks(html: string, name: string): string {
+  const open = `<${name}`
+  const close = `</${name}`
+  let out = ''
+  let pos = 0
+  while (pos < html.length) {
+    const lt = html.indexOf('<', pos)
+    if (lt < 0) break
+    if (html.slice(lt, lt + open.length).toLowerCase() !== open) {
+      out += html.slice(pos, lt + 1)
+      pos = lt + 1
+      continue
+    }
+    out += html.slice(pos, lt)
+    let end = -1
+    for (let c = html.indexOf('</', lt + open.length); c >= 0 && end < 0; c = html.indexOf('</', c + 2)) {
+      if (html.slice(c, c + close.length).toLowerCase() === close) end = html.indexOf('>', c)
+    }
+    pos = end < 0 ? html.length : end + 1
+  }
+  return out + html.slice(pos)
+}
+
 function tokens(html: string): string[] {
-  // End tags may carry anything up to `>` (`</script\t\n bar>`) and any case, so `<script>` / `<svg>` bodies are cut with
-  // `[^>]*` and the `i` flag (CodeQL js/bad-tag-filter, CWE-20/80/116/184/185/186). The remaining tags go through the
-  // linear stripper, which leaves no `<` or `>` behind (js/incomplete-multi-character-sanitization). Output is plain text.
-  return decode(
-    stripTags(html.replace(/<svg[\s\S]*?<\/svg[^>]*>/gi, '').replace(/<script[\s\S]*?<\/script[^>]*>/gi, ''), '|')
-  )
+  // Script / svg bodies are cut first; the remaining tags go through the linear stripper, which leaves no `<` or `>` behind.
+  // Output is plain text, never rendered as HTML.
+  return decode(stripTags(dropBlocks(dropBlocks(html, 'svg'), 'script'), '|'))
     .split('|')
     .map(t => t.trim())
     .filter(Boolean)
