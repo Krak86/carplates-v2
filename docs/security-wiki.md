@@ -316,13 +316,14 @@ done: 1-9, 11, 13-18, 21-23, 30, 33. Remaining, in order:
 - **Verify:** test: an off-list host is refused.
 - **Done 2026-11-27:** `LISTING_HOSTS` and `isListingUrl` in `market/carapis-parse.ts`; `GET /api/market/go/:id` answers 204 (the web falls back to a search link) unless the stored URL is https, has no credentials and its host is a listed domain or a subdomain of one (`evilauto.ria.com`, `auto.ria.com.evil.example` and `auto.ria.com@evil.example` are refused). The check runs at redirect time, so URLs already stored in the Postgres cache are covered. The list is built from the 17 source names in `MARKET_SOURCE_NAMES` and is **a best guess of each source's domain, not verified against live CarAPIS answers** (only `auto.ria.com` was in the fixtures): after deploy, open the listing link of one card per source and add any domain that answers 204.
 
-### Step 10 - Origin fallback headers [ ] · S · 🤖 · layer 8
+### Step 10 - Origin fallback headers [x] · S · 🤖 · layer 8
 
 - **What:** if a request reaches the API without Caddy, HSTS and CSP are missing. Set a minimal HSTS and CSP in the Fastify `onSend` hook only when absent, so `csp/caddyfile-headers.test.ts` "no duplicates" stays green.
 - **Files:** `apps/api/src/main.ts:34-42`.
 - **Why:** defence in depth; origin is already behind mTLS (D13).
 - **Alternatives:** `@fastify/helmet` (complete; duplicates Caddy, breaks the no-duplicates test).
 - **Verify:** direct hit on the API port locally shows the headers; behind Caddy they are not doubled.
+- **Done 2026-11-28:** the `onSend` hook in `apps/api/src/main.ts` adds `Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'` when no CSP is set, and (production only) `Strict-Transport-Security: max-age=31536000; includeSubDomains` when absent. The fallback CSP deliberately has no `script-src`/`style-src` (the SPA and Swagger UI would break); the full policy stays in Caddy. Not unit-tested; still to check: `curl -I` on the API port shows both headers, and `curl -I https://carsua.app` shows one of each (Caddy's `header` replaces, so no duplicates expected).
 
 ### C. Database
 
