@@ -1587,6 +1587,7 @@ Before: a push could start api, web and ingest deploys in parallel (3 CI runs); 
 - [ ] On the VPS: the web release came from the artifact (`ls -a /opt/carsua/web/releases/<sha>/` has `.well-known/`, `current` points at it).
 - [ ] Failure drill: dispatch with `image_tag` = a valid-looking SHA not in GHCR -> `deploy-api` fails, `deploy-web` shows skipped, the old api keeps serving.
 - [ ] A docs-only commit starts nothing; a `packages/shared` commit builds api + ingest + web and skips alpr; the next push after a failed run redeploys what failed (diff against the last successful push run).
+- [ ] Chain atomicity (proposals in `docs/deploy.md` "Whole-chain atomicity", 2026-11-29; today a failure after `deploy-api` leaves the api new and later components old): (1) a final `if: failure()` rollback job that restores the previous api colour, web release and ingest / alpr tags (each `deploy-*.sh` records what it replaces); (2) optional: split each deploy into prepare (side by side, health-checked) and a short commit step that flips traffic. Database migrations stay expand/contract either way.
 - [ ] Optional: the `production` environment asks for approval per deploy job (up to four per full run); remove required reviewers there if that is too much, the PR checks already gate `main`.
 
 ## CI log cleanup - lint warnings + noisy test output (found in Deploy Web #111 logs, 2026-11-13)

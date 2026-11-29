@@ -66,7 +66,7 @@ changes -> ci (once) -> build api | ingest | alpr | web (parallel) -> deploy api
   the steps that already succeeded. That is safe only because releases stay backward compatible: migrations expand/contract, API changes additive, and the api already serves old web builds (open tabs, PWA).
 - **What counts as changed.** `auto` (push, or manual `auto`) diffs against the last **successful push** run of `deploy.yml`, not against the previous commit, so
   components a failed or replaced run never shipped are picked up by the next run. No successful run yet, or the commit is gone: everything is deployed. The path lists
-  are the old per-workflow filters and live in the `changes` job of `deploy.yml` (editing a `deploy-<component>.yml` redeploys that component, editing `deploy.yml` redeploys all).
+  are the old per-workflow filters and live in `infra/ci/detect-changes.sh` (run by the `changes` job of `deploy.yml`; editing a `deploy-<component>.yml` redeploys that component, editing `deploy.yml` redeploys all).
 - **One production deploy at a time**: concurrency group `deploy-production` (a newer push replaces a queued run; the next run's diff covers it).
 - **Manual runs**: `components` = `auto` / `all` / `api` / `web` / `ingest` / `alpr`; `image_tag` = api rollback (see "Rollback"); `sync_only` = first-setup api step.
   After a run with failed jobs, "Re-run failed jobs" continues the same chain; a fresh `auto` run redeploys the components that did not finish.
@@ -250,6 +250,21 @@ Migrations are backward compatible (blue/green rule), so the previous image runs
   `caddy` is pinned to an exact `2.x.y` (PLAN.md "Version pins"); bump it deliberately.
 - **Stop window:** api containers get `stop_grace_period: 30s` (Fastify `requestTimeout` is 60 s for 4 MB uploads, Docker's default is 10 s).
 - **Logs:** in production the api writes one JSON object per line (`{"level":"log","context":…,"message":…}`): `docker compose logs api-<colour> | jq -c 'select(.level=="error")'`.
+
+### Whole-chain atomicity (proposals, 2026-11-29, nothing built)
+
+Today each component deploys atomically on its own, but the chain does not: if `deploy-alpr` fails after `deploy-api` succeeded, the api stays on the new version and the
+web stays on the old one (see "Deploy order"). There is no staging VPS and one Postgres, so a fully atomic deploy is not possible; these are the options, cheapest first.
+
+1. **Automatic rollback job (recommended first).** Each `deploy-*.sh` records what it replaces (api: previous colour + image tag; web: previous `releases/<id>`; ingest / alpr: previous image
+   tag) in a small state file on the VPS or as a job output. A last job with `if: failure()` restores them: flip the api back to the old colour, `ln -sfn` + `mv -T` the web `current`, retag ingest / alpr.
+   Restores code only, not data (see 3). Small change, covers most of the risk.
+2. **Two-phase deploy (prepare, then commit).** *Prepare* starts everything new beside the old and checks health without touching live traffic (new api colour + migrations, new ingest / alpr containers,
+   web release unpacked but not linked). *Commit* is a short last step that flips traffic (Caddy upstream, web symlink). A failure in prepare leaves production untouched. Needs each `deploy-*.sh` split
+   into prepare / commit and a side-by-side mode for ingest and alpr, so it is the larger change.
+3. **The database is the hard limit.** Migrations cannot be undone safely once data changes, so 1 and 2 restore code only. Keep migrations expand/contract (backward compatible) so the previous
+   image runs against the new schema; a destructive migration has no rollback (see "Recovery cases").
+4. **Not worth it for atomicity:** a staging VPS. It catches problems earlier but does not make the production deploy atomic.
 
 ## Mail queue (BullMQ on the shared Redis, 2026-11-22)
 
