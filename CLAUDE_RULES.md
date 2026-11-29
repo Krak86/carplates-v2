@@ -5,6 +5,8 @@ Lint and Prettier already cover formatting and common React/Drizzle/TanStack rul
 ## Environment
 
 **No Python on this machine** — for bulk edits use Edit (`replace_all`) or a Node/`tsx` one-off, never `python`; don't announce it.
+**VPS: no passwords anywhere** (SSH key-only, `deploy` has no sudo password): never suggest `sudo …`. For root on the host give
+`docker run --rm -it --privileged --pid=host alpine nsenter -t 1 -m -u -n -i bash` (docs/deploy.md first-time setup 7) and run the commands inside it without `sudo`.
 pnpm here forwards a literal `--`: run `pnpm ingest:mot --dir …`, not `pnpm ingest:mot -- --dir …`.
 
 ## Code standards
