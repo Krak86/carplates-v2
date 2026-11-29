@@ -1,0 +1,7 @@
+# ZAP rules for infra/ci/zap-scan.mjs (baseline and active). Format: <rule id><TAB><IGNORE|WARN|FAIL><TAB><reason>.
+# The scan hits the bare API without Caddy, so only headers that Caddy alone sets are ignored (docs/security-wiki.md step 24).
+# Never add a blanket ignore for HSTS (10035) or the basic CSP (10038 is ignored only because the API fallback CSP has no script-src/style-src).
+10038	IGNORE	CSP script-src/style-src: the full policy with the embed allowlist is set by Caddy only; the API fallback carries base-uri, object-src and frame-ancestors
+10055	IGNORE	CSP directive checks (unsafe-inline, missing fallbacks): same, the real policy lives in infra/Caddyfile and is checked by the live header checks
+10063	IGNORE	Permissions-Policy: set by Caddy only
+90004	IGNORE	Cross-Origin-Embedder/Opener/Resource-Policy (site isolation): set by Caddy only
