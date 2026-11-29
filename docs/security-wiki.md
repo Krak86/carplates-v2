@@ -19,7 +19,7 @@ Legend: ✅ done · ❌ open (step #) · 🔍 verify · 🤖 code/config (diff s
 | 5   | Ubuntu host          | D16-D19          | 19, 25         |
 | 6   | Docker               | D20-D23          | 13, 14, 15, 19 |
 | 7   | Caddy                | D24-D26          | 18             |
-| 8   | API (NestJS)         | D27-D40, D57-D58 | 7-10           |
+| 8   | API (NestJS)         | D27-D40, D57-D58 | 7-10, 24b, 24c |
 | 9   | Postgres and Redis   | D41-D44          | 12, 15, 20     |
 | 10  | ALPR (Python)        | D45, D51         | -              |
 | 11  | Supply chain and CI  | D46-D49, D52-D55 | 24, 26         |
@@ -63,7 +63,7 @@ Yardsticks: **OWASP Top 10** and **ASVS 5.0 L2** (mapped in security-checklist �
 docker-bench-security covers the gap between them (CIS Docker daemon and runtime) and runs on the VPS with Lynis.
 
 - **Lynis in CI: no.** Monthly cron on the VPS (step 25).
-- **ZAP baseline in CI: yes**, weekly and `workflow_dispatch`, against the local stack inside CI, never carsua.app (step 24). `.zap/rules.tsv` ignores only the header rules Caddy alone sets, not HSTS/CSP, which the API now also sends (step 10) (guarded by `caddyfile-headers.test.ts`). Active scans stay manual, local only.
+- **ZAP baseline in CI: yes**, weekly and `workflow_dispatch`, against the local stack inside CI, never carsua.app (step 24). `.zap/rules.tsv` ignores only the header rules Caddy alone sets, not HSTS/CSP, which the API now also sends (step 10) (guarded by `caddyfile-headers.test.ts`). One script (`infra/ci/zap-scan.mjs`) serves both CI and the laptop. Active scans never run against production: local via `pnpm pentest` (step 24b) or `workflow_dispatch` on the ephemeral runner.
 
 | Need                 | Tool                                    | Licence             | Alternatives (pros / cons)                                                                                                                                                                                               |
 | -------------------- | --------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -204,16 +204,16 @@ Open: none.
 
 ### Layer 11 - Supply chain and CI
 
-| ID  | Control                                                                                                                                                                                                                                                                       | Where                                                            | Why it matters                                        |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------- |
-| D46 | Frozen lockfile in CI and both Dockerfiles (`ci.yml`, `deploy-web.yml`, `apps/api/Dockerfile`, `scripts/Dockerfile`; checked 2026-11-25); the lockfile holds a sha512 per package and also pins pnpm itself (`@pnpm/exe`); `allowBuilds` (install scripts blocked by default) | `pnpm-workspace.yaml:7-16`                                       | event-stream (2018), ua-parser-js (2021)              |
-| D47 | `pnpm audit --prod --audit-level=high` in CI, Dependabot npm/docker/actions                                                                                                                                                                                                   | `ci.yml:28`, `.github/dependabot.yml`                            | Log4Shell (CVE-2021-44228) is why SCA exists          |
-| D48 | `permissions: contents: read`, `production` environment, pinned SSH host key, `umask 077` env files, 40-char SHA regex for rollback                                                                                                                                           | `.github/workflows`, `infra/ci/lib.sh`                           | Least privilege in CI                                 |
-| D49 | No secret ever committed (history checked), `.gitignore` and `.dockerignore` cover env, keys, secrets                                                                                                                                                                         | `.gitignore`                                                     | Uber (2016) keys on GitHub                            |
-| D52 | pnpm `minimumReleaseAge: 1440` (new releases wait 24 h)                                                                                                                                                                                                                       | `pnpm-workspace.yaml`                                            | Shai-Hulud worm, chalk/debug compromise (2025)        |
-| D53 | Third-party Actions pinned to commit SHAs; Dependabot `cooldown` on every ecosystem (npm: 3 days, minor 5, major 14)                                                                                                                                                          | `.github/workflows`, `.github/actions`, `.github/dependabot.yml` | tj-actions/changed-files (CVE-2025-30066)             |
-| D54 | Dependabot also covers `pip` (alpr), docker (`/scripts`, `/infra`); key globs in `.gitignore`                                                                                                                                                                                 | `.github/dependabot.yml`, `.gitignore`                           | Stale images and leaked keys                          |
-| D55 | `security.yml`: gitleaks (full history), `trivy fs`/`config`, OSV-Scanner, Opengrep (SARIF), CodeQL per PR, push to main and weekly; `trivy image` weekly and on demand (own workflow `security-images.yml`). Scanners are release binaries with a pinned SHA-256, `pnpm security:check` runs them locally                       | `.github/workflows/security.yml`, `infra/ci/security-check.mjs`  | Codecov uploader (2021), Toyota key (2022), Log4Shell |
+| ID  | Control                                                                                                                                                                                                                                                                                                    | Where                                                            | Why it matters                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------- |
+| D46 | Frozen lockfile in CI and both Dockerfiles (`ci.yml`, `deploy-web.yml`, `apps/api/Dockerfile`, `scripts/Dockerfile`; checked 2026-11-25); the lockfile holds a sha512 per package and also pins pnpm itself (`@pnpm/exe`); `allowBuilds` (install scripts blocked by default)                              | `pnpm-workspace.yaml:7-16`                                       | event-stream (2018), ua-parser-js (2021)              |
+| D47 | `pnpm audit --prod --audit-level=high` in CI, Dependabot npm/docker/actions                                                                                                                                                                                                                                | `ci.yml:28`, `.github/dependabot.yml`                            | Log4Shell (CVE-2021-44228) is why SCA exists          |
+| D48 | `permissions: contents: read`, `production` environment, pinned SSH host key, `umask 077` env files, 40-char SHA regex for rollback                                                                                                                                                                        | `.github/workflows`, `infra/ci/lib.sh`                           | Least privilege in CI                                 |
+| D49 | No secret ever committed (history checked), `.gitignore` and `.dockerignore` cover env, keys, secrets                                                                                                                                                                                                      | `.gitignore`                                                     | Uber (2016) keys on GitHub                            |
+| D52 | pnpm `minimumReleaseAge: 1440` (new releases wait 24 h)                                                                                                                                                                                                                                                    | `pnpm-workspace.yaml`                                            | Shai-Hulud worm, chalk/debug compromise (2025)        |
+| D53 | Third-party Actions pinned to commit SHAs; Dependabot `cooldown` on every ecosystem (npm: 3 days, minor 5, major 14)                                                                                                                                                                                       | `.github/workflows`, `.github/actions`, `.github/dependabot.yml` | tj-actions/changed-files (CVE-2025-30066)             |
+| D54 | Dependabot also covers `pip` (alpr), docker (`/scripts`, `/infra`); key globs in `.gitignore`                                                                                                                                                                                                              | `.github/dependabot.yml`, `.gitignore`                           | Stale images and leaked keys                          |
+| D55 | `security.yml`: gitleaks (full history), `trivy fs`/`config`, OSV-Scanner, Opengrep (SARIF), CodeQL per PR, push to main and weekly; `trivy image` weekly and on demand (own workflow `security-images.yml`). Scanners are release binaries with a pinned SHA-256, `pnpm security:check` runs them locally | `.github/workflows/security.yml`, `infra/ci/security-check.mjs`  | Codecov uploader (2021), Toyota key (2022), Log4Shell |
 
 Open: 24, 26, 30.
 
@@ -449,15 +449,34 @@ done: 1-9, 11, 13-18, 21-23, 30, 33. Remaining, in order:
 - **Verify:** a planted test secret on a branch fails gitleaks; a known-vulnerable dev dependency fails OSV; run `pnpm security:check` locally.
 - **First CI run (PR #270, 2026-11-25):** ✅ gitleaks, trivy fs and config, CodeQL (js/ts, python). ❌ **OSV-Scanner**: 5 advisories in `pnpm-lock.yaml` (zod 4.6.0 → 4.6.6 is High 8.2; minimatch 10.2.6 → 11.0.1; glob 11.1.0 → 14.0.2; esbuild 0.18.20 → 0.25.0; serialize-javascript 7.1.2 → 7.1.3), so `pnpm audit` in CI may fail too. ❌ **Opengrep**: 6 ERROR findings, all reviewed as accepted dev tooling: `spawn-shell-true` in `infra/ci/security-check.mjs`, `scripts/src/{derived-refresh,ingest-full,run-job,tunnel}.ts` (static args, `shell` needed on Windows) and `subprocess.run` in `services/alpr/test_app_config.py` (test). Plan: inline `nosemgrep` with a reason per site, not a directory exclude. ❌ **CI lint** failed on `security-check.mjs` (`no-undef`): fixed by adding `infra/ci/*.mjs` to the node-globals block in `eslint.config.mjs`. ⏭ `trivy image` skipped on PRs by design. All checks green on PR #270 after the fixes below, so the step is `[x]`. **Fixes (same day):** (1) `pnpm audit --prod --audit-level=high` reports nothing: all five packages are dev or build-time only (zod 4.6.0 via `eslint-plugin-react-hooks`; esbuild 0.18.20 via drizzle-kit's legacy `@esbuild-kit`; glob, minimatch and serialize-javascript via `workbox-build`/`vite-plugin-pwa`, plus minimatch via `eslint-plugin-import-x`), so `--prod` skips them by design. A plain `pnpm audit` finds all five, so it was not feed lag; OSV scans the whole lockfile including dev deps. The app's own zod is 4.6.7 (not affected; GHSA-mrhx-c7xc-m3w5 is a memory exhaustion on oversized constrained collections, and the vulnerable copy only parses eslint rule options). (2) Added `pnpm.overrides` in `pnpm-workspace.yaml` (zod ^4.6.7, minimatch ^11.0.5, glob ^14.0.4, esbuild ^0.25.12, serialize-javascript ^7.1.3); lint, type-check, 2721 tests, web build with PWA generateSW all pass, `pnpm audit` and `--prod` both clean. (3) Opengrep: inline `nosemgrep: <rule-id> - <reason>` at each of the 6 sites. (4) `actions/checkout` (v7.0.1) and `actions/setup-node` (v7.1.0) pinned to commit SHAs in all workflows (step 22). (5) **Severity baseline (all dependency scanners):** fixable High/Critical (CVSS >= 7.0) blocks the PR, Medium/Low only warns. `pnpm audit` runs without `--prod` (dev and build-time deps run in CI too), trivy keeps `HIGH,CRITICAL --ignore-unfixed`, OSV goes through `infra/ci/osv-gate.mjs` (osv-scanner has no severity flag; unknown severity blocks). (6) Opengrep keeps `nosemgrep`-waived findings in the SARIF, so the workflow drops results with `suppressions` (jq) before upload; otherwise the Security-tab alert stays open and "Code scanning results / Opengrep" fails although the scan passes. Confirmed: all PR #270 checks green (only `trivy image` skipped on PRs, by design).
 
-### Step 24 - ZAP baseline workflow [ ] · M · 🤖 · layer 8, 2
+### Step 24 - ZAP scan runner + weekly workflow [ ] · M · 🤖 · layer 8, 2
 
-- **What:** weekly and `workflow_dispatch`. CI starts Postgres with `db:seed` (synthetic data only) and the API serving the built SPA, then runs `zaproxy/action-baseline` against localhost. `.zap/rules.tsv` ignores only the header rules that Caddy alone sets (full CSP incl. `script-src`/`style-src`, Permissions-Policy, COEP/COOP); never a blanket ignore of HSTS or CSP, because the API has fallback HSTS + CSP since step 10. The API runs with `NODE_ENV=production` so the fallback HSTS is present; plain-HTTP localhost noise (HSTS, secure-cookie warnings) is decided per rule id in `rules.tsv`, each with a reason. Report kept as an artifact. Never targets carsua.app.
-- **Files:** `.github/workflows/zap-baseline.yml`, `.zap/rules.tsv`.
-- **Pinning:** `zaproxy/action-baseline`, `actions/checkout`, `actions/setup-node` and `pnpm/action-setup` pinned to commit SHAs (step 22).
-- **Independent of the deploy chain:** no `workflow_call`, `ssh-setup`, `build-image` or `cf-purge`; the 2026-11 deploy.yml/ci.yml rework does not affect it. `ci.yml` has no Postgres service, so this workflow brings its own.
-- **Why:** OWASP Top 10 classes, passive only.
-- **Alternatives:** Nuclei (fast templates; more CVE-oriented than app-oriented).
-- **Verify:** manual dispatch produces a report; no finding on the SPA or API is new noise; a scan aimed at the API port directly confirms the step 10 fallback CSP and HSTS headers are seen.
+- **What:** one Node script, `infra/ci/zap-scan.mjs` (same pattern as `security-check.mjs`), is the single implementation; the workflow and the laptop both call it, so they cannot drift. It (1) starts a **throwaway** Postgres container (own name, own port, own DB `carplates_pentest`; never the dev DB), runs migrations and `db:seed` (synthetic only; it refuses to seed if the target DB holds more than a few thousand registrations, per CLAUDE.md), (2) builds and starts the API with `NODE_ENV=production` serving the built SPA on a spare port (so the step 10 fallback HSTS is present), (3) runs the pinned ZAP image (`ghcr.io/zaproxy/zaproxy`, digest-pinned) against it, (4) writes HTML/JSON/MD reports, (5) tears everything down. Refuses any target that is not localhost. Modes: `--mode baseline` (passive, default, CI) and `--mode active` (attack payloads; local or `workflow_dispatch` only; ephemeral stack and synthetic data, so safe). Docker networking: `--network host` on the Linux runner, `host.docker.internal` on Docker Desktop (Windows/macOS), chosen by platform.
+- **Local:** `pnpm pentest:zap` (baseline) · `pnpm pentest:zap --mode active`. Needs Docker. Reports in `.pentest/<date>/` (git-ignored).
+- **GitHub:** `.github/workflows/zap-baseline.yml`, `schedule` (weekly, UTC, default branch only; GitHub pauses schedules after 60 days without repo activity) + `workflow_dispatch` with a `mode` input (`baseline` | `active`). Runs `node infra/ci/zap-scan.mjs --mode "$MODE"` and uploads the reports as an artifact. No `zaproxy/action-baseline`: the script calls the ZAP image directly, so one fewer third-party action to pin and identical behaviour local and CI. Trade-off: no automatic GitHub issue (the artifact and the job's exit code are the signal).
+- **`.zap/rules.tsv`:** ignores only header rules that Caddy alone sets (full CSP incl. `script-src`/`style-src`, Permissions-Policy, COEP/COOP). Never a blanket ignore of HSTS or CSP, because the API has fallback HSTS + CSP since step 10. Plain-HTTP localhost noise (HSTS, secure-cookie warnings) is decided per rule id, each with a reason. Shared by the baseline and the active scan.
+- **Files:** `infra/ci/zap-scan.mjs`, `.zap/rules.tsv`, `.github/workflows/zap-baseline.yml`, root `package.json` (`pentest:zap`), `.gitignore` (`.pentest/`).
+- **Pinning:** `actions/checkout`, `actions/setup-node`, `pnpm/action-setup` pinned to commit SHAs (step 22); the ZAP and Postgres images pinned by digest. Any `spawnSync(..., { shell: true })` carries an inline `nosemgrep` with a reason (step 23).
+- **Independent of the deploy chain:** no `workflow_call`, `ssh-setup`, `build-image` or `cf-purge`; the 2026-11 deploy.yml/ci.yml rework does not affect it. `ci.yml` has no Postgres service, so the script brings its own.
+- **Why:** the only dynamic test in the plan (response headers, cookie flags, info leaks, error pages as served, not as coded). Layered on purpose: the **pure app** is scanned without Caddy or Cloudflare, because a WAF can hide an app bug without fixing it and attackers find WAF bypasses; the edge (Caddy, Cloudflare) is checked separately by the passive live checks and nmap (section 8d).
+- **Alternatives:** Nuclei (template/CVE-oriented; almost nothing matches a custom NestJS app, so low value; its one useful job is the public edge, which this plan does not scan) · Burp Suite (manual only; its CI scanner is paid enterprise; keep for ad hoc manual pentests) · `zaproxy/action-baseline` (simpler YAML, auto issue; more third-party surface) · the real api image plus Caddy in a CI compose stack (higher fidelity for headers; later upgrade, would let `rules.tsv` shrink).
+- **Verify:** `pnpm pentest:zap` produces a report locally; manual dispatch produces the same artifact; no finding on the SPA or API is new noise; a scan aimed at the API port directly shows the step 10 fallback CSP and HSTS headers; a `--target https://carsua.app` run is refused.
+
+### Step 24b - One-command local pentest (`pnpm pentest`) [ ] · M · 🤖 · layer 8, 2 (after step 24)
+
+- **What:** `pnpm pentest` runs everything the quarterly pentest needs, in order, on your machine: build, throwaway stack (same function as step 24), **scripted probes**, the **ZAP active scan**, then a combined `summary.md`; the stack is torn down at the end, and the exit code is non-zero if a probe got an unexpected result or ZAP reports a new medium+ alert. Probes are `docs/pentest-lab.md` turned into code (`infra/ci/pentest-probes.mjs`, plain `fetch`, no dependencies): headers baseline, reflected XSS into `<meta>`, cross-site CSRF (expects 403 from `OriginGuard`), SQLi strings, SSRF on the crash-video endpoint, open-redirect params, SPA path traversal, a 200-request burst with throttling ON (expects 429), a `/api/csp-report` sample. Each probe prints payload, expected and actual.
+- **Local, not GitHub:** quarterly, owner-triggered, wants a person reading the output, costs no CI minutes. The same engine still runs on GitHub via `workflow_dispatch` of step 24 (`mode=active`) when you want it off your laptop. Never against carsua.app or the VPS (Cloudflare WAF and the throttler treat it as an attack; see `pentest-lab.md`).
+- **Files:** `infra/ci/pentest.mjs` (orchestrator, reuses the step 24 start/stop), `infra/ci/pentest-probes.mjs`, root `package.json` (`pentest`), `docs/pentest-lab.md` ("Automated run" section).
+- **Manual leftovers** (a script cannot judge them): file upload with a real image and EXIF, clickjacking in a browser `<iframe>`, enforced-CSP console walk, embeds, anything needing https (Google, Telegram, Turnstile via `pnpm tunnel`).
+- **Why:** turns a copy-paste runbook into one repeatable command, so the quarterly run actually happens and results are comparable between runs.
+- **Verify:** `pnpm pentest` on a clean machine runs end to end and leaves `.pentest/<date>/summary.md`; reverting one control (for example `OriginGuard`) makes the matching probe fail.
+
+### Step 24c - Logic-bug integration tests (IDOR, auth, sudo) [ ] · M-L · 🤖 · layer 8
+
+- **What:** Vitest integration tests over HTTP against a real Postgres (the suite described in [TESTING_PLAN.md](TESTING_PLAN.md)), per PR: user B cannot read or delete user A's shares or account data (expects 404, scoped to `userId`); random or sequential share tokens return 410; sudo-mode endpoints refuse a session without a fresh step-up; session cookie flags (`HttpOnly`, `SameSite=Lax`, `Secure` in production); a logged-out request to an owner route is 401.
+- **Why:** ZAP and the probe script cannot know that user B must not see user A's data. These are the business-logic bugs that remain after every scanner is green, so they belong in the regression suite, not only in a quarterly manual pass.
+- **Files:** `apps/api/src/**/*.integration.test.ts` (naming per TESTING_PLAN.md), CI wiring in `ci.yml` once it has a Postgres service.
+- **Verify:** removing the `userId` scope from one query makes a test fail.
 
 ### Step 25 - Host audit cron [ ] · S · 🤖👤 · layer 5, 6
 
@@ -574,9 +593,9 @@ CWE references (CWE-79, 89, 20, 209, 250, 284, 307, 352, 400, 494, 532, 598, 601
 ## 7. Cadence
 
 - **Per PR:** CI gates (`pnpm audit`, step 23 scanners, Vitest, lint).
-- **Weekly:** `trivy image` on built images, ZAP baseline, Dependabot.
+- **Weekly:** `trivy image` on built images, ZAP baseline (`zap-baseline.yml`, step 24), Dependabot.
 - **Monthly:** Lynis and docker-bench (step 25), CSP reports in Sentry, live header review (Observatory, securityheaders.com, SSL Labs).
-- **Quarterly:** `pentest-lab.md` probes and a ZAP active scan on the local stack, backup restore drill, outside port scan of the origin.
+- **Quarterly:** `pnpm pentest` (step 24b: scripted `pentest-lab.md` probes + ZAP active scan on a throwaway local stack), backup restore drill, outside port scan of the origin.
 - **Twice a year:** rollback and redeploy drill, account 2FA and GitHub settings audit.
 
 ## 8. Tests left after the steps are done
@@ -592,6 +611,7 @@ Existing: `origin.guard`, `caddyfile-headers`, `csp.controller`, `throttle`, `th
 | 4     | pytest: ALPR exits without a key, `/docs` is 404              |
 | 5     | recognize rejects wrong magic bytes, 502 body is generic      |
 | 6     | hostile-plate meta escaping, SPA path traversal               |
+| 24c   | integration: IDOR, share tokens, sudo mode, cookie flags      |
 | 7     | `fetchJson` timeout, byte cap, schema failure (done)          |
 | 8-9   | throttle decorators present, redirect allowlist (done)        |
 | 10    | fallback headers only when absent                             |
@@ -610,7 +630,7 @@ Monthly `host-audit.sh` diff; nightly backup pings (healthchecks.io); CSP report
 
 ### 8d. Manual, still needed
 
-1. `pentest-lab.md` probes plus a ZAP **active** scan on the local stack (quarterly). Covers business logic: IDOR on share tokens and account endpoints, auth flows, sudo mode.
+1. `pnpm pentest` (step 24b, quarterly) runs the scripted probes and a ZAP **active** scan; the owner reads `.pentest/<date>/summary.md` and does the manual leftovers listed in step 24b. Business logic (IDOR on share tokens and account endpoints, auth flows, sudo mode) is covered per PR by step 24c, not by the scanner.
 2. Backup restore drill with age decryption (quarterly).
 3. Outside `nmap` of the origin, IPv4 and IPv6: only 443, only for Cloudflare (after step 32 H7, then quarterly).
 4. Origin-bypass check: `curl` straight at the origin IP must fail without Cloudflare's mTLS (after every Caddy change).
@@ -626,16 +646,17 @@ DDoS and load tests against prod (Cloudflare absorbs; never load-test prod); soc
 
 ### 8f. Test inventory
 
-| Test                           | Layer | Type            | Frequency                   | Owner         | Added by                    |
-| ------------------------------ | ----- | --------------- | --------------------------- | ------------- | --------------------------- |
-| Vitest security suites         | 2, 8  | unit            | per PR                      | CI            | existing, steps 1-12, 16-17 |
-| pytest ALPR fail-closed        | 10    | unit            | per PR                      | CI            | step 4                      |
-| gitleaks, Trivy, OSV, Opengrep | 11    | CI scan         | per PR                      | CI            | step 23                     |
-| `trivy image`                  | 6, 11 | CI scan         | weekly                      | CI            | step 23                     |
-| ZAP baseline                   | 2, 8  | CI DAST         | weekly                      | CI            | step 24                     |
-| Lynis, docker-bench            | 5, 6  | VPS cron        | monthly                     | owner reviews | step 25                     |
-| pentest-lab, ZAP active        | 2, 8  | manual          | quarterly                   | owner         | existing                    |
-| Restore drill                  | 9     | manual          | quarterly                   | owner         | step 20                     |
-| Origin nmap, mTLS bypass       | 3, 4  | manual          | quarterly, per Caddy change | owner         | step 32                     |
-| Live header and TLS checks     | 3, 7  | manual, passive | monthly                     | owner         | existing                    |
-| 2FA and GitHub audit           | 12    | manual          | six-monthly                 | owner         | step 32                     |
+| Test                                 | Layer | Type            | Frequency                   | Owner         | Added by                    |
+| ------------------------------------ | ----- | --------------- | --------------------------- | ------------- | --------------------------- |
+| Vitest security suites               | 2, 8  | unit            | per PR                      | CI            | existing, steps 1-12, 16-17 |
+| pytest ALPR fail-closed              | 10    | unit            | per PR                      | CI            | step 4                      |
+| gitleaks, Trivy, OSV, Opengrep       | 11    | CI scan         | per PR                      | CI            | step 23                     |
+| `trivy image`                        | 6, 11 | CI scan         | weekly                      | CI            | step 23                     |
+| ZAP baseline                         | 2, 8  | CI DAST         | weekly                      | CI            | step 24                     |
+| IDOR / auth integration tests        | 8     | integration     | per PR                      | CI            | step 24c                    |
+| Lynis, docker-bench                  | 5, 6  | VPS cron        | monthly                     | owner reviews | step 25                     |
+| `pnpm pentest` (probes + ZAP active) | 2, 8  | local script    | quarterly                   | owner         | step 24b                    |
+| Restore drill                        | 9     | manual          | quarterly                   | owner         | step 20                     |
+| Origin nmap, mTLS bypass             | 3, 4  | manual          | quarterly, per Caddy change | owner         | step 32                     |
+| Live header and TLS checks           | 3, 7  | manual, passive | monthly                     | owner         | existing                    |
+| 2FA and GitHub audit                 | 12    | manual          | six-monthly                 | owner         | step 32                     |

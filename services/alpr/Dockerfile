@@ -1,13 +1,15 @@
 # Self-hosted ALPR (own model, no token, no per-lookup billing) — see PLAN.md's
 # "Own ALPR model" section. CPU-only ONNX Runtime, sized for the Phase 4 VPS
 # (no GPU there — see PLAN.md's VPS sizing table).
-FROM python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 WORKDIR /app
 
 # libgl1/libglib2.0-0: OpenCV (pulled in by open-image-models) needs these at
 # import time on a slim base image, even for headless CPU inference.
+# `upgrade` also pulls Debian security fixes the pinned base lacks (libzstd1); drop it once the base digest carries them.
 RUN apt-get update \
+  && apt-get upgrade -y --no-install-recommends \
   && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
   && rm -rf /var/lib/apt/lists/*
 

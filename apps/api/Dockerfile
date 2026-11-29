@@ -25,8 +25,10 @@ RUN pnpm --filter @carplates/api deploy --prod --legacy /deployed \
 
 FROM node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
 ENV NODE_ENV=production PORT=3000
+# Pull Debian security fixes the pinned base does not have yet (libpam, libzstd). Drop once the base digest carries them.
 # npm/npx/corepack are not used at runtime (CMD and HEALTHCHECK are plain node); their bundled deps only add trivy findings.
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 WORKDIR /app
 COPY --from=build --chown=node:node /out ./
 USER node
