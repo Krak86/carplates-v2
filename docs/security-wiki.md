@@ -63,7 +63,7 @@ Yardsticks: **OWASP Top 10** and **ASVS 5.0 L2** (mapped in security-checklist �
 docker-bench-security covers the gap between them (CIS Docker daemon and runtime) and runs on the VPS with Lynis.
 
 - **Lynis in CI: no.** Monthly cron on the VPS (step 25).
-- **ZAP baseline in CI: yes**, weekly and `workflow_dispatch`, against the local stack inside CI, never carsua.app (step 24). `.zap/rules.tsv` ignores the header rules Caddy owns (guarded by `caddyfile-headers.test.ts`). Active scans stay manual, local only.
+- **ZAP baseline in CI: yes**, weekly and `workflow_dispatch`, against the local stack inside CI, never carsua.app (step 24). `.zap/rules.tsv` ignores only the header rules Caddy alone sets, not HSTS/CSP, which the API now also sends (step 10) (guarded by `caddyfile-headers.test.ts`). Active scans stay manual, local only.
 
 | Need                 | Tool                                    | Licence             | Alternatives (pros / cons)                                                                                                                                                                                               |
 | -------------------- | --------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -213,7 +213,7 @@ Open: none.
 | D52 | pnpm `minimumReleaseAge: 1440` (new releases wait 24 h)                                                                                                                                                                                                                       | `pnpm-workspace.yaml`                                            | Shai-Hulud worm, chalk/debug compromise (2025)        |
 | D53 | Third-party Actions pinned to commit SHAs; Dependabot `cooldown` on every ecosystem (npm: 3 days, minor 5, major 14)                                                                                                                                                          | `.github/workflows`, `.github/actions`, `.github/dependabot.yml` | tj-actions/changed-files (CVE-2025-30066)             |
 | D54 | Dependabot also covers `pip` (alpr), docker (`/scripts`, `/infra`); key globs in `.gitignore`                                                                                                                                                                                 | `.github/dependabot.yml`, `.gitignore`                           | Stale images and leaked keys                          |
-| D55 | `security.yml`: gitleaks (full history), `trivy fs`/`config`, OSV-Scanner, Opengrep (SARIF), CodeQL per PR, push to main and weekly; `trivy image` weekly. Scanners are release binaries with a pinned SHA-256, `pnpm security:check` runs them locally                       | `.github/workflows/security.yml`, `infra/ci/security-check.mjs`  | Codecov uploader (2021), Toyota key (2022), Log4Shell |
+| D55 | `security.yml`: gitleaks (full history), `trivy fs`/`config`, OSV-Scanner, Opengrep (SARIF), CodeQL per PR, push to main and weekly; `trivy image` weekly and on demand (own workflow `security-images.yml`). Scanners are release binaries with a pinned SHA-256, `pnpm security:check` runs them locally                       | `.github/workflows/security.yml`, `infra/ci/security-check.mjs`  | Codecov uploader (2021), Toyota key (2022), Log4Shell |
 
 Open: 24, 26, 30.
 
@@ -451,11 +451,13 @@ done: 1-9, 11, 13-18, 21-23, 30, 33. Remaining, in order:
 
 ### Step 24 - ZAP baseline workflow [ ] · M · 🤖 · layer 8, 2
 
-- **What:** weekly and `workflow_dispatch`. CI starts Postgres with `db:seed` (synthetic data only) and the API serving the built SPA, then runs `zaproxy/action-baseline` against localhost. `.zap/rules.tsv` ignores header rules Caddy owns. Report kept as an artifact. Never targets carsua.app.
+- **What:** weekly and `workflow_dispatch`. CI starts Postgres with `db:seed` (synthetic data only) and the API serving the built SPA, then runs `zaproxy/action-baseline` against localhost. `.zap/rules.tsv` ignores only the header rules that Caddy alone sets (full CSP incl. `script-src`/`style-src`, Permissions-Policy, COEP/COOP); never a blanket ignore of HSTS or CSP, because the API has fallback HSTS + CSP since step 10. The API runs with `NODE_ENV=production` so the fallback HSTS is present; plain-HTTP localhost noise (HSTS, secure-cookie warnings) is decided per rule id in `rules.tsv`, each with a reason. Report kept as an artifact. Never targets carsua.app.
 - **Files:** `.github/workflows/zap-baseline.yml`, `.zap/rules.tsv`.
+- **Pinning:** `zaproxy/action-baseline`, `actions/checkout`, `actions/setup-node` and `pnpm/action-setup` pinned to commit SHAs (step 22).
+- **Independent of the deploy chain:** no `workflow_call`, `ssh-setup`, `build-image` or `cf-purge`; the 2026-11 deploy.yml/ci.yml rework does not affect it. `ci.yml` has no Postgres service, so this workflow brings its own.
 - **Why:** OWASP Top 10 classes, passive only.
 - **Alternatives:** Nuclei (fast templates; more CVE-oriented than app-oriented).
-- **Verify:** manual dispatch produces a report; no finding on the SPA or API is new noise.
+- **Verify:** manual dispatch produces a report; no finding on the SPA or API is new noise; a scan aimed at the API port directly confirms the step 10 fallback CSP and HSTS headers are seen.
 
 ### Step 25 - Host audit cron [ ] · S · 🤖👤 · layer 5, 6
 

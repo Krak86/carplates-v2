@@ -1,0 +1,42 @@
+name: Security images
+
+# Split from security.yml so the image scan can be run alone from the Actions tab ("Run workflow").
+# Scans the images in GHCR (packages are public, docs/deploy.md): OS-package CVEs that a rebuild would fix.
+# Weekly + on demand. Keep TRIVY_VERSION / TRIVY_SHA256 in sync with security.yml.
+
+on:
+  schedule:
+    - cron: '17 4 * * 1' # Mondays 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-images-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TRIVY_VERSION: 0.76.2
+  TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
+
+jobs:
+  trivy-image:
+    name: trivy image (${{ matrix.image }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [carsua-api, carsua-alpr, carsua-ingest]
+    steps:
+      - name: Install trivy
+        run: |
+          curl -fsSL -o trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  trivy.tgz" | sha256sum -c -
+          tar -xzf trivy.tgz trivy
+          sudo install trivy /usr/local/bin/trivy
+      - name: Scan the image of the latest build
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "ghcr.io/${OWNER}/${{ matrix.image }}:latest"
