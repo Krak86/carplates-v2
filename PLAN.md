@@ -360,7 +360,7 @@ above once scoped, or dropped if research says no.
 
 ### Actual — ready or in progress
 
-- [ ] **UI / integration / e2e tests (researched 2026-11-04, nothing built)** — real-Postgres integration suite, Playwright smoke (~10 specs), both gating deploy via `ci.yml`. Steps 1-7 (step 1 done: `pnpm test:int` plumbing): [docs/TESTING_PLAN.md](docs/TESTING_PLAN.md).
+- [ ] **UI / integration / e2e tests (researched 2026-11-04, steps 1-3 built)** — real-Postgres integration suite, Playwright smoke (~10 specs), both gating deploy via `ci.yml`. Steps 1-7 (steps 1-3 done: `pnpm test:int` plumbing, DB specs, CI `integration` job): [docs/TESTING_PLAN.md](docs/TESTING_PLAN.md).
 - ✅ History, favorites, camera/photo search, registry stats (table + map), brand breakdown, kind icon + logo — done, see Phase 1.5 / "Plate image recognition" in `docs/plan-done.md`.
 - ⏳ **Speed round: advanced search + photo recognition on 4G** (researched 2026-10-29; nothing measured yet, estimates from code). Indexes are already
   complete (0012–0015, 0042, 0059), so the cost is the query shape: every page/sort click re-fetches up to 10k wide rows (`SEARCH_COUNT_CAP`) and sorts in Node.
@@ -1150,7 +1150,7 @@ Security wiki (per-layer status, 33 numbered steps (20 done, rest open) with alt
 - [ ] First `lynis` + `docker-bench-security` baseline on the VPS (wiki step 25).
 - [x] ZAP + pentest automation (wiki steps 24, 24b, done 2026-11-29): `infra/ci/zap-scan.mjs` + `.zap/rules.tsv` + `zap-baseline.yml` (weekly + dispatch), `pnpm pentest` one-command local run (11 scripted probes + ZAP active, throwaway DB, localhost only); verified locally, details in `docs/security-wiki.md` steps 24/24b.
 - [x] Logic-bug integration tests (wiki step 24c: IDOR, auth, sudo, cookie flags): `apps/api/src/auth/access-control.int.test.ts`, 26 tests, done 2026-11-29.
-- [ ] After deploy: first PR run of the CI `integration` job is green and adds under ~2 min (TESTING_PLAN.md step 3).
+- [x] After deploy: first run of the CI `integration` job green in 1m 2s, deploy builds waited for it (deploy #15, PR #298, 2026-11-29).
 - [ ] After deploy (wiki step 24, 2026-11-29): trigger `zap-baseline.yml` once with `workflow_dispatch` (mode baseline, then active) and confirm the `zap-reports` artifact downloads with the `.html/.json/.md` files.
 
 Code-level audit findings and the full pre-deploy gate: [docs/security-checklist.md](docs/security-checklist.md) (re-verified 2026-11-05; §1b has the infra settings status, finding #2 the CSP report-sink design). Local pentest runbook (never against production): [docs/pentest-lab.md](docs/pentest-lab.md).
