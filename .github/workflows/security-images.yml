@@ -1,7 +1,7 @@
 name: Security images
 
 # Split from security.yml so the image scan can be run alone from the Actions tab ("Run workflow").
-# Scans the images in GHCR (packages are public, docs/deploy.md): OS-package CVEs that a rebuild would fix.
+# Scans the newest SHA-tagged image in GHCR (no `:latest` is pushed any more; packages are public, docs/deploy.md): OS-package CVEs that a rebuild would fix.
 # Weekly + on demand. Keep TRIVY_VERSION / TRIVY_SHA256 in sync with security.yml.
 
 on:
@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: security-images-${{ github.ref }}
@@ -37,6 +38,18 @@ jobs:
           tar -xzf trivy.tgz trivy
           sudo install trivy /usr/local/bin/trivy
       - name: Scan the image of the latest build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ matrix.image }}
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
-          trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "ghcr.io/${OWNER}/${{ matrix.image }}:latest"
+          # Newest package version that carries a full-commit-SHA tag (attestation `sha256-*` tags are skipped).
+          TAG=""
+          for scope in users orgs; do
+            TAG="$(gh api --paginate "/${scope}/${OWNER}/packages/container/${IMAGE}/versions?per_page=30" \
+              --jq '.[].metadata.container.tags[] | select(test("^[0-9a-f]{40}$"))' 2>/dev/null | head -n 1)" || true
+            [ -n "${TAG}" ] && break
+          done
+          [ -n "${TAG}" ] || { echo "no SHA-tagged version of ${IMAGE} found" >&2; exit 1; }
+          echo "Scanning ${IMAGE}:${TAG}"
+          trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "ghcr.io/${OWNER}/${IMAGE}:${TAG}"

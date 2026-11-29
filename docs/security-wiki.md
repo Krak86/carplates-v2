@@ -36,7 +36,7 @@ about authentication, input handling, least privilege, the network or the supply
 | II   | Dependencies        | Partly           | `pnpm-lock.yaml` frozen, `packageManager` pinned. ALPR `requirements.txt` hash-pinned (step 21)        | Reproducible builds, supply chain  |
 | III  | Config              | Fully, with gaps | Zod `env.ts` + `assertProductionEnv`, ALPR fails closed. Secrets visible in `docker inspect` → step 15 | Secrets out of code                |
 | IV   | Backing services    | Fully            | Postgres, Redis, ALPR, mail, R2 all by URL                                                             | Swappable and isolatable → step 13 |
-| V    | Build, release, run | Fully            | SHA-tagged images, rollback by `image_tag`, immutable web build. `:latest` also pushed → step 26       | Integrity, provenance              |
+| V    | Build, release, run | Fully            | SHA-tagged images, rollback by `image_tag`, immutable web build. signed provenance + SBOM (step 26)    | Integrity, provenance              |
 | VI   | Processes           | Partly           | Stateless API, sessions in DB, throttle counters in Redis. `contact-limiter` in memory by design       | Scale without sticky state         |
 | VII  | Port binding        | Fully            | `PORT`; only Caddy publishes 443                                                                       | Small exposed surface              |
 | VIII | Concurrency         | Partly           | Ingest is its own process (advisory lock). Timers run inside the API (fine at one replica)             | n/a                                |
@@ -514,12 +514,13 @@ done: 1-9, 11, 13-18, 21-23, 30, 33. Remaining, in order:
 | docker-bench 5.12 (read-only rootfs: caddy, postgres, redis), 5.26 (no health check: caddy, loki)                                                                        | Open: decide whether `read_only` + tmpfs is worth it; add health checks for caddy and loki                                            |
 | DEB-0280/0810/0811, PKGS-7370/7394, NETW-3200 x4, FIRE-4513, FILE-7524, FINT-4350, HRDN-7230, LYNIS (release old)                                                        | Optional: low value, skipped for now                                                                                                  |
 
-### Step 26 - Release integrity [ ] · S-M · 🤖 · layer 11
+### Step 26 - Release integrity [~] · S-M · 🤖 · layer 11
 
 - **What:** stop pushing `:latest` to GHCR; add `actions/attest-build-provenance` and a Syft SBOM to `build-image/action.yml`. 👤 optional: private GHCR (needs a pull token on the VPS; packages are public today, `deploy.md:123`).
 - **Why:** SolarWinds (2020, build tampering).
 - **Alternatives:** cosign keyless signing with verification on the VPS (deploy rejects unsigned images; more scripting).
 - **Verify:** `gh attestation verify` on a built image; prod compose still pins by SHA.
+- **Done in code (2026-11-29), verify after the next deploy:** `build-image/action.yml` pushes only `:<sha>`, then `actions/attest-build-provenance` (v4.2.2) and `anchore/sbom-action` (v0.24.4, SPDX JSON) + `actions/attest-sbom` (v4.1.0) attach signed attestations to the pushed digest in GHCR (all pinned by commit SHA). The build jobs and their callers in `deploy.yml` got `id-token: write` + `attestations: write`. `security-images.yml` no longer scans `:latest`: it looks up the newest 40-hex-tagged package version through the API (`packages: read`). Nothing in the compose or deploy scripts used `:latest`. **Still open:** run a deploy, then `gh attestation verify oci://ghcr.io/<owner>/carsua-api:<sha> --repo <owner>/<repo>` and run Security images by hand; optional private GHCR (owner). Old `:latest` tags stay in GHCR, delete them in the package settings.
 
 ### G. Frontend guards
 
