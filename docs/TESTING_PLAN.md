@@ -60,7 +60,7 @@ Sources: [Vitest Browser Mode vs Playwright](https://epicweb.dev/vitest-browser-
     Gotchas: editing an already-applied migration does not fail the suite (applied by name), only a new broken file does; VINs in specs must
     be valid (no I/O/Q); NHTSA is stubbed via `vi.stubGlobal('fetch')`.
 
-- [x] **3. CI `integration` job** (written 2026-11-29; first PR run still to confirm green and < 2 min, see PLAN.md "After deploy")
+- [x] **3. CI `integration` job** (done 2026-11-29; first real run, deploy #15 of PR #298: `ci / integration` green in 1m 2s, and every `build-*` job waited for it)
   - Goal: DB integration blocks deploy.
   - Edit `.github/workflows/ci.yml`: new job `integration` (needs `check`), `services: postgres` with the same major as
     `infra/docker-compose.prod.yml`, env `DATABASE_URL` for `carplates_test`, run `pnpm test:int`. `deploy-*.yml` already reuse `ci.yml`.
