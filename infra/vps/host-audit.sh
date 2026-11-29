@@ -34,7 +34,7 @@ case "$cmd" in
 
   status)
     [ -r "$HISTORY" ] && cat "$HISTORY" || echo "no runs yet"
-    ls -1 "$AUDIT_DIR" 2>/dev/null | grep -E '^[0-9]{8}T' | tail -n 5 || true
+    find "$AUDIT_DIR" -mindepth 1 -maxdepth 1 -type d -name '2*T*Z' 2>/dev/null | sort | tail -n 5 || true
     ;;
 
   run)
