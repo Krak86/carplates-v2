@@ -481,12 +481,13 @@ done: 1-9, 11, 13-18, 21-23, 30, 33. Remaining, in order:
 - **Verify:** removing the `userId` scope from one query makes a test fail.
 - **Done (2026-11-29):** `apps/api/src/auth/access-control.int.test.ts` (26 tests, real Postgres, runs in the CI `integration` job): owner routes 401 without or with a bogus cookie, IDOR on shares and sessions (B gets 404 / no effect on A, A still works), share tokens (random, sequential, malformed, expired, revoked all 410; only the hash is stored), sudo mode (stale session 403 REAUTH_REQUIRED on `DELETE /api/auth/methods/:provider` and `DELETE /api/auth/me`, no deletion scheduled), cookie flags (HttpOnly, SameSite=Lax, Path, Secure in the production variant). Verified: dropping the `userId` scope from `deleteOwned` and the window check from `SudoGuard` each fail 4-8 tests. Not covered: `retouch` IDOR (sharing is disabled without R2, so the route answers 503 first); name uses `.int.test.ts` like TESTING_PLAN.md, not `.integration.test.ts`.
 
-### Step 25 - Host audit cron [ ] · S · 🤖👤 · layer 5, 6
+### Step 25 - Host audit cron [~] · S · 🤖👤 · layer 5, 6
 
 - **What:** `infra/vps/host-audit.sh` runs `lynis audit system --quick --cronjob` and `docker-bench-security` monthly, saves reports under `/opt/carsua/audit/`, diffs the Hardening Index against the last run, pings healthchecks.io. Owner records the first baseline and the waiver list.
 - **Why:** drift detection against CIS.
 - **Alternatives:** OpenSCAP + CIS profile (formal; heavy).
 - **Verify:** first run produces a report; second run shows a diff line.
+- **Done in code (2026-11-29), owner steps pending:** `infra/vps/host-audit.sh` with `enable` (apt `lynis` + `git`, docker-bench cloned at pinned tag `v1.6.0`, `/etc/cron.d/carsua-host-audit`, 1st of the month 05:00 as root, flock), `run` (reports in `/opt/carsua/audit/<stamp>/`, `index-history.csv`, `summary.txt` with the index delta and new/resolved findings vs the previous run, keeps 12 reports, healthchecks `/start` `/fail` and success, fails if either tool left no report) and `status`; `deploy-api.yml` rsyncs it to `/opt/carsua/compose/`. Reports stay on the box (never uploaded). **Owner:** after the next api deploy run `sudo bash /opt/carsua/compose/host-audit.sh enable`, then `sudo bash /opt/carsua/compose/host-audit.sh run` for the baseline (and again for the diff line), create a healthchecks.io check (period 35 days, grace 2 days) with `HC_PING_AUDIT=...` in `/opt/carsua/env/audit.env`, triage the findings and record the waivers here. Not run on a real VPS yet: confirm the tag exists and the lynis report path works on first run.
 
 ### Step 26 - Release integrity [ ] · S-M · 🤖 · layer 11
 
