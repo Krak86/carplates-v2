@@ -15,6 +15,8 @@ pnpm here forwards a literal `--`: run `pnpm ingest:mot --dir …`, not `pnpm in
 - Statics → `feature/helpers.ts` + `feature/types.ts`; side effects / data fetching → a `use-[feature]-actions.ts` hook.
 - **A literal union + its runtime list: derive one**, `as const` array + `type X = (typeof XS)[number]`. **`DEFAULT_*` stay explicit,
   never `LIST[0]`** (order is presentation, the default is semantics).
+- **Workflow `run:` blocks: inline only for ~15 lines of plain glue.** Longer, branching, heredoc-heavy or reused shell goes to `infra/ci/<name>.sh`
+  (`bash infra/ci/<name>.sh`, secrets/inputs via the step's `env:`, never `${{ }}` inside the script); `ci.yml` shellchecks `infra/ci` + `infra/vps`.
 - URLs / env vars live in one module (`apps/web/src/lib/api.ts`, `apps/api/src/env.ts`). Remove unused code.
 - Zod for **all** cross-boundary data (API responses, env, CSV rows, route params); `?.` / `??` for anything that crossed one.
   Upstream HTTP JSON in `apps/api` goes through `common/fetch-json.ts` `fetchJson` (timeout, byte cap, Zod), never a bare `fetch` + `as`.
