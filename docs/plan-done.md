@@ -5090,3 +5090,7 @@ Same day: About page lists Backblaze B2 under sources (log archive; supersedes t
 ## Security wiki step 18: single source for the Cloudflare IP list (2026-11-28)
 
 Infra only, no user-visible change. `cf-firewall.sh apply` writes the Caddy `trusted_proxies` snippet (`compose/cloudflare-ips.caddy`) from the same ranges as the firewall ipsets and reloads Caddy only on change; the Caddyfile imports it, compose mounts it, and a committed baseline (`infra/cloudflare-ips.caddy`, deployed with `--ignore-existing`) covers the first deploy. Details in `docs/security-wiki.md` step 18; deploy checks in PLAN.md.
+
+## CI shell extraction: infra/ci/sync-env.sh + shellcheck (2026-11-29)
+
+Infra only, no user-visible change. The 67-line "Write env files and origin certificate" `run:` of `deploy-api.yml` is now `infra/ci/sync-env.sh` (same logic, `set -euo pipefail`; the step keeps its `env:` block). `ci.yml` runs `shellcheck --severity=warning` (excluding SC1090, SC1091, SC2164) over `infra/ci/*.sh` and `infra/vps/*.sh`. Rule written down in `CLAUDE_RULES.md`, `docs/checklists.md` "Deploy" and `docs/deploy.md` (shared plumbing): inline `run:` up to ~15 lines of glue, longer or branching or reused logic goes to `infra/ci/`.

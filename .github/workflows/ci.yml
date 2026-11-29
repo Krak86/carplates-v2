@@ -32,3 +32,6 @@ jobs:
           node infra/gen-vector-tests.mjs --check
           docker run --rm -v "$PWD/infra:/etc/vector:ro" timberio/vector:0.62.0-alpine test /etc/vector/vector.yaml
       - run: pnpm audit --audit-level=high
+      # CI and VPS scripts live in their own files (not inline run: blocks) so they can be linted; shellcheck ships on the runner image.
+      - name: shellcheck (infra/ci, infra/vps)
+        run: shellcheck --severity=warning --exclude=SC1090,SC1091,SC2164 infra/ci/*.sh infra/vps/*.sh

@@ -87,7 +87,7 @@ changes -> ci (once) -> build api | ingest | alpr | web (parallel) -> deploy api
 Shared deploy plumbing, so a fix lands in one place (all code, no manual GitHub/VPS setup):
 
 - `.github/actions/`: `ssh-setup` (`ssh vps`), `build-image` (GHCR build + push, outputs `owner`), `cf-purge` (Cloudflare purge by `files` / `prefixes`, skips when unconfigured).
-- `infra/ci/lib.sh` (runner side: `emit`, `push_env`) and `infra/vps/lib.sh` (VPS side: `set_env`, `wait_healthy`; rsynced to `/opt/carsua/compose/` by each deploy before the script sourcing it runs).
+- `infra/ci/`: runner-side scripts (`lib.sh` with `emit` / `push_env`, `detect-changes.sh`, `sync-env.sh` = the `deploy-api` env-file step, `osv-gate.mjs`). **Rule: a workflow `run:` stays inline up to ~15 lines of plain glue; anything longer, with branching / functions / heredocs, or reused, is a script here, called as `bash infra/ci/<name>.sh` with inputs passed through the step's `env:` block** (editable with shell highlighting, runnable locally, linted by the `shellcheck` step in `ci.yml`). And `infra/vps/lib.sh` and `infra/vps/lib.sh` (VPS side: `set_env`, `wait_healthy`; rsynced to `/opt/carsua/compose/` by each deploy before the script sourcing it runs).
 - The VPS steps are scripts piped into `ssh vps bash -s`: `deploy-api.sh`, `deploy-web.sh`, `deploy-ingest.sh`, `deploy-alpr.sh`. A new deploy script sources `lib.sh` by absolute path and adds it to its workflow's `paths`.
 
 A change in `packages/shared` triggers web **and** api in parallel. New API fields are additive (`.nullable().optional()`), so either order is
