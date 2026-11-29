@@ -40,7 +40,7 @@ Sources: [Vitest Browser Mode vs Playwright](https://epicweb.dev/vitest-browser-
 
 ## Steps
 
-- [ ] **1. Test DB plumbing**
+- [x] **1. Test DB plumbing**
   - Goal: a Vitest project that runs against real Postgres, kept out of the default `pnpm test` so local runs need no Docker.
   - New: `apps/api/vitest.int.config.ts` (include `src/**/*.int.test.ts`), `apps/api/src/test/int-setup.ts` (connect `DATABASE_URL`,
     run `packages/db` migrate, load the synthetic seed, real-data guard from the Rules above).
