@@ -4943,6 +4943,13 @@ Trigger: Lighthouse on `/BC6743PH` (mobile, slow 4G): performance 42, FCP 7.0 s,
 - `PlateCardButton` ("Save as image") moved from the links row into the end of `CollapsibleChips` in `ResultCard` (hidden until "Show more").
 - Tests: `WikiHeroImage.test.tsx` (dots, thumbnails, arrows, swipe, single photo). Version `v2.1455`.
 
+## Security images workflow green (2026-11-29) ✅
+
+- First manual run of `security-images.yml` failed on fixable HIGH findings: libpam (CVE-2025-6020) and libzstd1 (CVE-2026-124851) in api/ingest (Debian 12.15) and alpr (Debian 13.8), Go stdlib CVEs in ingest, undici/brace-expansion in the bundled npm and corepack cache.
+- The pinned `node:24-slim` digest was already the newest upstream and still unpatched, so the fix is `apt-get upgrade` in the runtime stage of `apps/api/Dockerfile` and `scripts/Dockerfile`, plus the same in `services/alpr/Dockerfile` together with a `python:3.12-slim` digest bump. The `upgrade` lines are a stopgap (open box in PLAN.md Phase 4).
+- ingest: npm, corepack and the pnpm store are removed after the build (runtime is plain `tsx`); the pnpm override `esbuild@<0.28.2: ^0.28.2` replaced `^0.25.12`, because the 0.25 binary embeds a Go 1.23 stdlib.
+- The scan reads `:latest` in GHCR, so it stays red until `deploy.yml` has pushed the rebuilt images (merge to `main`, PR #296). All three jobs green afterwards. No release entry: no app change.
+
 ## Dependabot config tightened (2026-11-25) ✅
 
 - `.github/dependabot.yml`: all five ecosystems target `stage`, use the `chore(deps)` prefix, a `cooldown` and a minor-and-patch group. Security PRs still go to `main` (GitHub limitation).

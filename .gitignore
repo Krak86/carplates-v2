@@ -62,3 +62,6 @@ secrets/*
 id_*
 ci_key
 ci_key.pub
+
+# local pentest / ZAP reports (infra/ci/zap-scan.mjs, pentest.mjs)
+.pentest/
