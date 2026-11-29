@@ -230,6 +230,9 @@ Afterwards, once by hand and optional, the live feeds that have no seed (the VPS
 
 ```bash
 pnpm test:coverage   # all Vitest projects with v8 coverage; writes coverage/lcov.info (git-ignored) and prints a summary
+pnpm test:int        # api Postgres integration project (*.int.test.ts); needs `pnpm db:up`, uses the dedicated DB carplates_test (TEST_DATABASE_URL overrides)
 ```
+
+`test:int` creates `carplates_test` if missing, migrates, loads the synthetic seed, and aborts unless the DB name is `carplates_test` with under 100k registrations. It is not part of `pnpm test`.
 
 CI runs it in `.github/workflows/quality.yml` and sends the result to SonarQube Cloud (`sonar-project.properties`). Needs the repo secret `SONAR_TOKEN` (GitHub Actions only, never in an `.env`); Sonar's Automatic Analysis must be off.

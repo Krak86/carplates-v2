@@ -259,8 +259,8 @@ web stays on the old one (see "Deploy order"). There is no staging VPS and one P
 1. **Automatic rollback job (recommended first).** Each `deploy-*.sh` records what it replaces (api: previous colour + image tag; web: previous `releases/<id>`; ingest / alpr: previous image
    tag) in a small state file on the VPS or as a job output. A last job with `if: failure()` restores them: flip the api back to the old colour, `ln -sfn` + `mv -T` the web `current`, retag ingest / alpr.
    Restores code only, not data (see 3). Small change, covers most of the risk.
-2. **Two-phase deploy (prepare, then commit).** *Prepare* starts everything new beside the old and checks health without touching live traffic (new api colour + migrations, new ingest / alpr containers,
-   web release unpacked but not linked). *Commit* is a short last step that flips traffic (Caddy upstream, web symlink). A failure in prepare leaves production untouched. Needs each `deploy-*.sh` split
+2. **Two-phase deploy (prepare, then commit).** _Prepare_ starts everything new beside the old and checks health without touching live traffic (new api colour + migrations, new ingest / alpr containers,
+   web release unpacked but not linked). _Commit_ is a short last step that flips traffic (Caddy upstream, web symlink). A failure in prepare leaves production untouched. Needs each `deploy-*.sh` split
    into prepare / commit and a side-by-side mode for ingest and alpr, so it is the larger change.
 3. **The database is the hard limit.** Migrations cannot be undone safely once data changes, so 1 and 2 restore code only. Keep migrations expand/contract (backward compatible) so the previous
    image runs against the new schema; a destructive migration has no rollback (see "Recovery cases").

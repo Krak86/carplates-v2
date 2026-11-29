@@ -35,3 +35,35 @@ jobs:
       # CI and VPS scripts live in their own files (not inline run: blocks) so they can be linted; shellcheck ships on the runner image.
       - name: shellcheck (infra/ci, infra/vps)
         run: shellcheck --severity=warning --exclude=SC1090,SC1091,SC2164 infra/ci/*.sh infra/vps/*.sh
+
+  # Real-Postgres API specs (docs/TESTING_PLAN.md). deploy.yml's `ci` job reuses this file, so deploys wait for it too.
+  integration:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        # Same image as infra/docker-compose.prod.yml. POSTGRES_USER is a superuser, so the setup can CREATE DATABASE carplates_test.
+        image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+        env:
+          POSTGRES_USER: carplates
+          POSTGRES_PASSWORD: carplates
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U carplates"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://carplates:carplates@localhost:5432/carplates_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # was pnpm/action-setup@v6 # version comes from package.json "packageManager"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @carplates/shared --filter @carplates/db build # other packages consume dist/
+      - run: pnpm test:int
