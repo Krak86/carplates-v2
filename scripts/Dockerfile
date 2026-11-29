@@ -2,7 +2,9 @@
 # Runs one-shot `tsx src/run-job.ts <job>` commands started by host cron (infra/vps/run-ingest.sh); no long-running process.
 FROM node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
-RUN corepack enable
+# Debian security fixes the pinned base does not have yet (libpam, libzstd). Drop once the base digest carries them.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* \
+  && corepack enable
 WORKDIR /repo
 
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
@@ -27,5 +29,8 @@ RUN pnpm --filter @carplates/shared --filter @carplates/db build
 RUN mkdir -p /archive scripts/.data && chmod 777 /archive scripts/.data
 ENV NODE_ENV=production PATH=/repo/scripts/node_modules/.bin:$PATH HOME=/tmp
 WORKDIR /repo/scripts
+# Runtime is plain `tsx`; npm and the corepack pnpm cache (used only by the build above) just add trivy findings (undici, brace-expansion).
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+  /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /root/.cache/node/corepack /pnpm/store
 USER node
 CMD ["tsx", "src/run-job.ts"]
