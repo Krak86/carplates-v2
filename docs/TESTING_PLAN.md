@@ -48,12 +48,17 @@ Sources: [Vitest Browser Mode vs Playwright](https://epicweb.dev/vitest-browser-
   - Local DB: `pnpm db:up` (`infra/docker-compose.yml`), create `carplates_test`.
   - Done when: `pnpm db:up && pnpm test:int` runs an empty/placeholder suite green, `pnpm test` is unchanged, the guard aborts on a big DB.
 
-- [ ] **2. DB integration specs**
+- [x] **2. DB integration specs**
   - Goal: real-SQL coverage of the core lookups.
   - Pattern: `Test.createTestingModule` + Fastify `inject`, as in `spa.controller.test.ts`, but with the real DB module and explicit `@Inject(...)` tokens.
   - Cases: plate search (normalized key, Cyrillic/Latin input), VIN search, nullable-plate rows keyed on `vin`
     (`plate.service.ts`, `vin.service.ts`), one ingest `ON CONFLICT DO NOTHING` round trip, migrations apply idempotently, one stats rollup.
   - Done when: `pnpm test:int` green; breaking a migration or the plate key makes it fail.
+  - Done (13 tests, ~9 s): helper `apps/api/src/test/int-app.ts` (`createIntApp([modules])`, `openTestDb()`, `assertTestDatabaseEnv()`),
+    specs `plate/plate.int.test.ts`, `vin/vin.int.test.ts`, `test/registry.int.test.ts` (migrations idempotent, ON CONFLICT round trip,
+    plateless rows keyed on vin, `stats_summary` rollup). Specs use unique source id `int-test` / VIN `ZZZVN000000000042` and clean up.
+    Gotchas: editing an already-applied migration does not fail the suite (applied by name), only a new broken file does; VINs in specs must
+    be valid (no I/O/Q); NHTSA is stubbed via `vi.stubGlobal('fetch')`.
 
 - [ ] **3. CI `integration` job**
   - Goal: DB integration blocks deploy.
