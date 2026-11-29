@@ -120,7 +120,7 @@ augenrules --load >/dev/null || true
 
 # --- logrotate for the job logs the cron jobs append to ---
 cat > /etc/logrotate.d/carsua <<'EOF'
-/opt/carsua/backups/backup.log /opt/carsua/compose/cf-firewall.log /var/log/cf-firewall.log {
+/opt/carsua/backups/backup.log /opt/carsua/compose/cf-firewall.log /var/log/cf-firewall.log /opt/carsua/audit/audit.log {
   weekly
   rotate 8
   compress
@@ -148,6 +148,8 @@ cat > /etc/cron.d/carsua-backup <<'EOF'
 50 3 * * * deploy bash /opt/carsua/compose/backup.sh logs >> /opt/carsua/backups/backup.log 2>&1
 EOF
 chmod 644 /etc/cron.d/carsua-backup
+# monthly host audit (lynis + docker-bench, wiki step 25): host-audit.sh arrives with the api deploy, so as with cf-firewall.sh run
+# ONCE after the first deploy, as root: `bash /opt/carsua/compose/host-audit.sh enable`, then `run` for the baseline.
 # scheduled ingest jobs: the ingest deploy installs infra/vps/ingest.cron as the deploy user's crontab (no root needed)
 # pgdata is owned by the postgres container's uid (set on first start); leave it root-owned.
 install -d /opt/carsua/pgdata

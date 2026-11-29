@@ -73,25 +73,39 @@ case "$cmd" in
     [ -n "$NEW_IDX" ] || { echo "no hardening_index in the lynis report" >&2; false; }
     echo "$STAMP,$NEW_IDX,$(warns "$OUT"),$(sugg "$OUT"),$(bench_warn "$OUT")" >> "$HISTORY"
 
+    # REGRESSION=1 when the index dropped or a finding appeared that the previous run did not have (">" lines of the diffs).
+    REGRESSION=0
     {
       echo "Hardening Index: $NEW_IDX  (lynis warnings $(warns "$OUT"), suggestions $(sugg "$OUT"), docker-bench WARN $(bench_warn "$OUT"))"
       if [ -n "$PREV" ] && [ -r "$PREV/lynis-report.dat" ]; then
         OLD_IDX="$(idx "$PREV")"
         echo "vs $(basename "$PREV"): ${OLD_IDX:-?} -> $NEW_IDX ($((NEW_IDX - ${OLD_IDX:-$NEW_IDX})))"
-        # New findings only: test ids (and docker-bench check ids) present now but not in the previous run.
-        diff <(grep -E '^(warning|suggestion)\[\]=' "$PREV/lynis-report.dat" | cut -d'|' -f1 | sort -u) \
-             <(grep -E '^(warning|suggestion)\[\]=' "$OUT/lynis-report.dat" | cut -d'|' -f1 | sort -u) | grep '^[<>]' || echo "no lynis finding changes"
-        diff <(grep -o '\[WARN\] [0-9.]* ' "$PREV/docker-bench.txt" | sort -u) \
-             <(grep -o '\[WARN\] [0-9.]* ' "$OUT/docker-bench.txt" | sort -u) | grep '^[<>]' || echo "no docker-bench finding changes"
+        [ "$NEW_IDX" -ge "${OLD_IDX:-$NEW_IDX}" ] || REGRESSION=1
+        # Changed findings only: test ids (and docker-bench check ids); "<" = resolved, ">" = new.
+        LDIFF="$(diff <(grep -E '^(warning|suggestion)\[\]=' "$PREV/lynis-report.dat" | cut -d'|' -f1 | sort -u) \
+                      <(grep -E '^(warning|suggestion)\[\]=' "$OUT/lynis-report.dat" | cut -d'|' -f1 | sort -u) | grep '^[<>]' || true)"
+        BDIFF="$(diff <(grep -o '\[WARN\] [0-9.]* ' "$PREV/docker-bench.txt" | sort -u) \
+                      <(grep -o '\[WARN\] [0-9.]* ' "$OUT/docker-bench.txt" | sort -u) | grep '^[<>]' || true)"
+        echo "${LDIFF:-no lynis finding changes}"
+        echo "${BDIFF:-no docker-bench finding changes}"
+        ! grep -q '^>' <<< "$LDIFF"$'\n'"$BDIFF" || REGRESSION=1
       else
         echo "first run: this is the baseline (no previous report to diff)"
       fi
-    } | tee "$OUT/summary.txt"
+      [ "$REGRESSION" = 0 ] || echo "REGRESSION: the host got worse since the previous run, see the lines above"
+    } > "$OUT/summary.txt"
+    cat "$OUT/summary.txt"
 
     # Keep the last 12 reports (a year); the CSV history stays.
     find "$AUDIT_DIR" -mindepth 1 -maxdepth 1 -type d -name '2*T*Z' | sort | head -n -12 | xargs -r rm -rf
 
-    ping ""
+    if [ "$REGRESSION" = 1 ]; then
+      # healthchecks.io stores the body of a /fail ping and includes it in the alert, so the summary reaches you without a login.
+      trap - ERR
+      [ -z "$HC_URL" ] || curl -fsS -m 10 --retry 3 --data-binary @"$OUT/summary.txt" "$HC_URL/fail" >/dev/null 2>&1 || true
+    else
+      ping ""
+    fi
     ;;
 
   *)
