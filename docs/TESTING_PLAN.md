@@ -25,6 +25,12 @@ migrations, nullable-plate rows keyed on VIN.
 - Real Postgres (Testcontainers or a CI `services: postgres`) beats mocks. Image is cached after the first pull.
 - Later: a few visual snapshots, synthetic prod monitoring, AI-assisted authoring via Playwright MCP / codegen.
 
+**Why Playwright, not Cypress (decided 2026-11-30; do not run both).** Our specs need first-class offline/service-worker control (PWA spec 8),
+console/CSP event listeners (spec 1), a mobile device project, plain HTTP assertions for server-rendered meta (spec 4, `request` fixture),
+and free parallelism in CI. Playwright also carries the rest of the plan with one dependency: `@axe-core/playwright`, `toHaveScreenshot`,
+traces, and the Vitest Browser Mode provider. Cypress would add a second runner, config, CI install and component-test path for no coverage gain.
+Revisit only if a concrete Cypress-only need appears.
+
 **Is integration worth it?** Yes, for the DB layer (cheap, no browser, catches what mocks hide). E2E: main features only, about 10 specs.
 
 Sources: [Vitest Browser Mode vs Playwright](https://epicweb.dev/vitest-browser-mode-vs-playwright), [Vitest vs Playwright](https://www.browserstack.com/guide/vitest-vs-playwright), [Vitest Browser Mode guide](https://www.frugaltesting.com/blog/vitest-browser-mode-testing-real-browsers), [Testcontainers + Postgres + Node](https://qaskills.sh/blog/testcontainers-postgresql-node-complete-guide), [Node.js Testcontainers](https://flaviocopes.com/nodejs-testcontainers/)
