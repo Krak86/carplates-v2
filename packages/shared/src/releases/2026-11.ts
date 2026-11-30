@@ -4,6 +4,18 @@ import type { ReleaseDay } from './core.js'
 /** 2026-11: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-11-30',
+    version: 'v2.1598',
+    items: [
+      item(
+        'improved',
+        'Вбудовані відео, карти та 3D-моделі від сторонніх сервісів тепер працюють в ізольованій рамці: вони не можуть перенаправити сторінку чи відкрити її вміст, а їхні запити не передають повну адресу вашої сторінки',
+        'Встроенные видео, карты и 3D-модели сторонних сервисов теперь работают в изолированной рамке: они не могут перенаправить страницу или открыть её содержимое, а их запросы не передают полный адрес вашей страницы',
+        'Embedded videos, maps and 3D models from outside services now run in an isolated frame: they cannot redirect the page or reach its content, and their requests no longer carry the full address of your page'
+      )
+    ]
+  },
+  {
     date: '2026-11-28',
     version: 'v2.1570',
     items: [

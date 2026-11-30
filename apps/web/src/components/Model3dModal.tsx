@@ -7,6 +7,7 @@ import type { Model3d } from '@carplates/shared'
 import ShareButton from '@/components/ShareButton'
 import ThirdPartyNote from '@/components/ThirdPartyNote'
 import { cn } from '@/lib/cn'
+import { EMBED_REFERRER_POLICY, EMBED_SANDBOX } from '@/lib/iframe-sandbox'
 import ExternalLink from '@/components/ExternalLink'
 
 type Props = {
@@ -73,6 +74,8 @@ export default function Model3dModal({ models, label, initialUid, hideShare, onC
           title={current.name}
           className="aspect-video max-h-[60dvh] w-full rounded-lg sm:max-h-[68dvh]"
           allow="autoplay; fullscreen; xr-spatial-tracking; accelerometer; gyroscope"
+          sandbox={EMBED_SANDBOX}
+          referrerPolicy={EMBED_REFERRER_POLICY}
         />
 
         <p className="mt-2 text-sm text-[var(--color-muted)]">

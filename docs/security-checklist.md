@@ -10,7 +10,7 @@ instance to confirm the controls below; never against production.
 
 Legend: ✅ in place · ⚠️ gap, fix before deploy · 🔜 not applicable yet (feature not built) · ➖ not applicable.
 
-**Status 2026-11-05:** the app is hardened well beyond a typical baseline. Of the ten findings only #2 (CSP enforcement) is a real gap; #6, #9 and
+**Status 2026-11-05:** the app is hardened well beyond a typical baseline. Of the ten findings only #2 (CSP enforcement) is a real gap; #6, #9 (its lint guard shipped 2026-11-30, wiki step 27) and
 the rest of the open items are infra/lint polish (see §1b and the backlog in PLAN.md).
 
 ## 1. Findings to fix (ordered by priority)

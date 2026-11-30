@@ -525,19 +525,21 @@ done: 1-9, 11, 13-18, 21-23, 30, 33. Remaining, in order:
 
 ### G. Frontend guards
 
-### Step 27 - ESLint security rules [ ] · S-M · 🤖 · layer 2
+### Step 27 - ESLint security rules [x] · S-M · 🤖 · layer 2
 
 - **What:** `no-eval`, `no-implied-eval`, `no-new-func`, `no-script-url`, and a local `jsx-no-target-blank` rule (`eslint-plugin-react` does not support ESLint 10, see `eslint.config.mjs:112`). Fix whatever they flag. Also closes security-checklist finding #9 guard.
 - **Why:** CWE-95, CWE-1022.
 - **Alternatives:** `@eslint-react/eslint-plugin` `dom/no-unsafe-target-blank` (check ESLint 10 support first).
 - **Verify:** `pnpm lint` fails on a planted `eval` and on a `target="_blank"` without `rel`.
+- **Done (2026-11-30):** `no-eval`, `no-implied-eval`, `no-new-func`, `no-script-url` on all TypeScript (`no-script-url` off in `*.test.*`, which feed `javascript:` to sanitizers on purpose) plus the local rule `eslint-rules/jsx-no-target-blank.mjs` (`jsx-rules/no-target-blank`, `a`/`area` in `apps/web`; a dynamic `rel={…}` is trusted, so `ExternalLink` passes). **Verified:** a planted `eval`, `setTimeout("…")`, `target="_blank"` without `rel` and with `rel="nofollow"` all failed lint; nothing in the existing code was flagged.
 
-### Step 28 - Sandbox the iframes [ ] · S · 🤖 · layer 2 (bundle with step 27)
+### Step 28 - Sandbox the iframes [x] · S · 🤖 · layer 2 (bundle with step 27)
 
 - **What:** only `routes/play/ExternalGameModal.tsx:60` is sandboxed. Add `sandbox` and `referrerpolicy="strict-origin-when-cross-origin"` to YouTube, Maps, Model360, Model3d, RegionMap, LiveBackground; check each embed by hand since `sandbox` can break them.
 - **Why:** CWE-1021 (clickjacking, embed abuse).
 - **Alternatives:** click-to-load facade, e.g. lite-youtube (privacy and speed; one extra click).
 - **Verify:** manual embed walk (section 8d item 6).
+- **Done (2026-11-30):** `apps/web/src/lib/iframe-sandbox.ts` exports `EMBED_SANDBOX` (`allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox`) and `EMBED_REFERRER_POLICY`. Applied to YouTubeModal, Model360Modal, Model3dModal, NearbyServices, LiveBackground (both frames) and RegionMap (keeps `no-referrer`, stricter). Top navigation, forms and modals are blocked. Lint, tsc and the web tests pass. **Verified by hand (2026-11-30, localhost):** YouTube modal, nearby-services map, Sketchfab 3D, CarShow360 360 and the live background (YouTube stream and Google map) all load and work under the sandbox. The region map (OpenStreetMap, Advanced search) works too, so every sandboxed embed is verified. If a future embed breaks, add the missing `allow-*` flag for that frame only.
 
 ### Step 29 - Opt-in "clear this device" on sign-out [ ] · M · 🤖 · layer 1
 

@@ -8,12 +8,14 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 import { noExternalAfterInternal } from './eslint-rules/import-order.mjs'
+import { jsxNoTargetBlank } from './eslint-rules/jsx-no-target-blank.mjs'
 import { noBareUseStore } from './eslint-rules/no-bare-usestore.mjs'
 import { noRawConsole } from './eslint-rules/no-raw-console.mjs'
 
 const localPlugins = {
   'import-rules': { rules: { 'no-external-after-internal': noExternalAfterInternal } },
   'store-rules': { rules: { 'no-bare-usestore': noBareUseStore } },
+  'jsx-rules': { rules: { 'no-target-blank': jsxNoTargetBlank } },
   'console-rules': { rules: { 'no-raw-console': noRawConsole } }
 }
 
@@ -56,6 +58,11 @@ export default tseslint.config(
       }
     },
     rules: {
+      // CWE-95: code from strings (CSP forbids it at runtime, this catches it at commit time)
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error',
+      'no-script-url': 'error',
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/explicit-function-return-type': 'warn',
       '@typescript-eslint/consistent-type-imports': [
@@ -93,6 +100,12 @@ export default tseslint.config(
         }
       ]
     }
+  },
+
+  // Tests feed `javascript:` URLs to sanitizers on purpose.
+  {
+    files: ['**/*.test.{ts,tsx}'],
+    rules: { 'no-script-url': 'off' }
   },
 
   // apps/web has an @/ alias, so parent-relative traversal there is a smell.
@@ -133,7 +146,9 @@ export default tseslint.config(
       // off to avoid churn on legacy patterns — enforced by hand per CLAUDE_RULES.md
       'react-hooks/set-state-in-effect': 'off',
       'react-hooks/refs': 'off',
-      'store-rules/no-bare-usestore': 'error'
+      'store-rules/no-bare-usestore': 'error',
+      // CWE-1022 reverse tabnabbing (local: eslint-plugin-react lacks ESLint 10 support)
+      'jsx-rules/no-target-blank': 'error'
     }
   },
   {

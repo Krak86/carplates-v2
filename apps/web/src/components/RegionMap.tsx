@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import ThirdPartyNote from '@/components/ThirdPartyNote'
+import { EMBED_SANDBOX } from '@/lib/iframe-sandbox'
 import { regionMapUrl } from '@/lib/region-centers'
 
 type Props = { region: string }
@@ -37,6 +38,7 @@ export default function RegionMap({ region }: Props): ReactNode {
       title={region}
       loading="lazy"
       referrerPolicy="no-referrer"
+      sandbox={EMBED_SANDBOX}
       className="mt-3 h-64 w-full rounded-lg border border-[var(--color-border)]"
     />
   )

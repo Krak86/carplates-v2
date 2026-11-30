@@ -890,6 +890,8 @@ One glyph per destination: `→` a route of this app · `↗` another site (new 
 `▶` stays for "watch video" (opens `YouTubeModal` / `CrashVideoModal`), content emoji stay as the leading icon of chips.
 
 - **External links use `components/ExternalLink.tsx`**: `target="_blank"`, `rel`, trailing `↗`, `sr-only` `field.opensNewTab`. `marker={false}` for image / card links; pass `rel="noopener noreferrer nofollow"` for third-party content.
+- **Lint guards (2026-11-30):** `no-eval` / `no-implied-eval` / `no-new-func` / `no-script-url` (off in tests) and the local `jsx-rules/no-target-blank` (`eslint-rules/jsx-no-target-blank.mjs`) fail `pnpm lint` on a `target="_blank"` link without `rel="noopener"` / `noreferrer` (a dynamic `rel={...}` passes).
+- **Third-party iframes** (YouTube, Maps, Sketchfab, CarShow360, OSM, live background) take `sandbox={EMBED_SANDBOX}` + `referrerPolicy` from `lib/iframe-sandbox.ts`; a new embed that breaks gets its missing `allow-*` flag added for that frame only. `RegionMap` keeps `no-referrer`.
   The old `SizeExternalLink` and the local `ExternalLink` copies are gone. Hand-written `<a target="_blank">` that already carry `↗` (card-style links) were left as is.
 - Modal openers (buttons) end in `⤢`: AUTO.RIA / auction-site rows, MOT car calculator, translate dialog, market "show more", 3D / 360° chips, race chip and banner.
 - Not marked on purpose: footer (`QuickLinks`), header, sidebar, inline list rows, image/photo links, the losses infographic download.

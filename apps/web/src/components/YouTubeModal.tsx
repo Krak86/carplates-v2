@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import ThirdPartyNote from '@/components/ThirdPartyNote'
+import { EMBED_REFERRER_POLICY, EMBED_SANDBOX } from '@/lib/iframe-sandbox'
 
 type Props = {
   youtubeId: string
@@ -49,6 +50,8 @@ export default function YouTubeModal({ youtubeId, description, title, onClose }:
           className="aspect-video w-full rounded-lg"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
+          sandbox={EMBED_SANDBOX}
+          referrerPolicy={EMBED_REFERRER_POLICY}
         />
 
         <p className="mt-2 text-xs text-[var(--color-muted)]">

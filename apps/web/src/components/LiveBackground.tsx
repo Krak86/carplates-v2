@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { useBackgroundMode } from '@/hooks/useBackgroundMode'
+import { EMBED_REFERRER_POLICY, EMBED_SANDBOX } from '@/lib/iframe-sandbox'
 import { STREAM_PLAYER_SIZE, isStreamMode, mapUrl, streamEmbedUrl } from '@/lib/live-background'
 import { useLiveBackgroundStore } from '@/store/live-background-store'
 
@@ -45,7 +46,8 @@ export default function LiveBackground(): ReactNode {
           src={src}
           title={`${mode} live`}
           allow="autoplay; encrypted-media"
-          referrerPolicy="strict-origin-when-cross-origin"
+          sandbox={EMBED_SANDBOX}
+          referrerPolicy={EMBED_REFERRER_POLICY}
           tabIndex={-1}
           className="absolute top-1/2 left-1/2 max-w-none border-0"
           style={{
@@ -55,7 +57,15 @@ export default function LiveBackground(): ReactNode {
           }}
         />
       ) : (
-        <iframe key={src} src={src} title="Map" tabIndex={-1} className="absolute inset-0 h-full w-full border-0" />
+        <iframe
+          key={src}
+          src={src}
+          title="Map"
+          sandbox={EMBED_SANDBOX}
+          referrerPolicy={EMBED_REFERRER_POLICY}
+          tabIndex={-1}
+          className="absolute inset-0 h-full w-full border-0"
+        />
       )}
       {/* Same readability veil as the photo layer, so foreground text keeps its contrast. */}
       <div
