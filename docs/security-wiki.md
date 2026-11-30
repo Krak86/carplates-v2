@@ -88,7 +88,7 @@ Each row: what is in place, where, and the real-world reason it matters. CVE sta
 | D1  | Session cookie `carsua_sid` HttpOnly, SameSite=Lax; DB stores only a SHA-256 of a 256-bit token | `apps/api/src/auth/session-cookie.ts`    | Firesheep (2010) cookie hijack; CWE-1004      |
 | D2  | No auth token in JS storage; share tokens cleared on sign-out                                   | `components/auth/use-auth-actions.ts:58` | Malware or extensions cannot read the session |
 
-Open: history, favorites and offline cache survive sign-out → step 29.
+Done: sign-out can clear this device (step 29), history, favorites and offline cache are dropped on request.
 
 ### Layer 2 - Browser and frontend
 

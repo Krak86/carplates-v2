@@ -5,7 +5,7 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-11-30',
-    version: 'v2.1600',
+    version: 'v2.1601',
     items: [
       item(
         'improved',
@@ -24,6 +24,12 @@ export const DAYS: readonly ReleaseDay[] = [
         'Вбудовані відео, карти та 3D-моделі від сторонніх сервісів тепер працюють в ізольованій рамці: вони не можуть перенаправити сторінку чи відкрити її вміст, а їхні запити не передають повну адресу вашої сторінки',
         'Встроенные видео, карты и 3D-модели сторонних сервисов теперь работают в изолированной рамке: они не могут перенаправить страницу или открыть её содержимое, а их запросы не передают полный адрес вашей страницы',
         'Embedded videos, maps and 3D models from outside services now run in an isolated frame: they cannot redirect the page or reach its content, and their requests no longer carry the full address of your page'
+      ),
+      item(
+        'improved',
+        'У розділі «Про застосунок» оновлено пункти про обліковий запис (очищення пристрою при виході) і безпеку (ізольовані вбудовування, підписані образи сервера, зашифровані резервні копії)',
+        'В разделе «О приложении» обновлены пункты об аккаунте (очистка устройства при выходе) и безопасности (изолированные встраивания, подписанные образы сервера, зашифрованные резервные копии)',
+        'The About page entries for the account (clearing the device on sign-out) and security (isolated embeds, signed server images, encrypted backups) are up to date'
       )
     ]
   },
