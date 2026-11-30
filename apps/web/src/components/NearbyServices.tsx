@@ -17,6 +17,7 @@ import SectionHeader from '@/components/SectionHeader'
 import ShareButton from '@/components/ShareButton'
 import { useNearbyLocationActions } from '@/components/use-nearby-location-actions'
 import { cn } from '@/lib/cn'
+import { EMBED_REFERRER_POLICY, EMBED_SANDBOX } from '@/lib/iframe-sandbox'
 import { nearbyEmbedUrl, nearbyMapsUrl } from '@/lib/maps'
 import { scrollElementIntoView } from '@/lib/share-section'
 
@@ -142,6 +143,8 @@ export default function NearbyServices({ brand }: Props): ReactNode {
                 src={nearbyEmbedUrl(query, coords, i18n.language)}
                 loading="lazy"
                 allowFullScreen
+                sandbox={EMBED_SANDBOX}
+                referrerPolicy={EMBED_REFERRER_POLICY}
                 className="aspect-video w-full rounded-md border border-[var(--color-border)]"
               />
             )}

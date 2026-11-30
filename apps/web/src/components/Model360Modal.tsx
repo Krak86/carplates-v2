@@ -7,6 +7,7 @@ import type { Model360, Winner360 } from '@carplates/shared'
 import ShareButton from '@/components/ShareButton'
 import ThirdPartyNote from '@/components/ThirdPartyNote'
 import { cn } from '@/lib/cn'
+import { EMBED_REFERRER_POLICY, EMBED_SANDBOX } from '@/lib/iframe-sandbox'
 import {
   model360ChipLabel,
   model360ShareTab,
@@ -218,6 +219,8 @@ export default function Model360Modal({
           title={name}
           className="h-[52dvh] w-full rounded-lg border-0 sm:h-[68dvh]"
           allow="web-share; fullscreen; accelerometer; gyroscope"
+          sandbox={EMBED_SANDBOX}
+          referrerPolicy={EMBED_REFERRER_POLICY}
         />
 
         <p className="mt-2 text-sm text-[var(--color-muted)]">
