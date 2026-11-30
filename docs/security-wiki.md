@@ -30,20 +30,15 @@ Legend: ✅ done · ❌ open (step #) · 🔍 verify · 🤖 code/config (diff s
 Twelve-Factor is about **operability**, not security. It helps only through III (config), V (build/release/run), X (parity), XI (logs). It says nothing
 about authentication, input handling, least privilege, the network or the supply chain. The app is compliant (audit: PLAN.md "Twelve-Factor audit").
 
-| #    | Factor              | Status           | How the app uses it                                                                                    | Security relevance                 |
-| ---- | ------------------- | ---------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| I    | Codebase            | Fully            | One monorepo, many deploys (blue/green, `stage` branch)                                                | Traceable code, one place to scan  |
-| II   | Dependencies        | Partly           | `pnpm-lock.yaml` frozen, `packageManager` pinned. ALPR `requirements.txt` hash-pinned (step 21)        | Reproducible builds, supply chain  |
-| III  | Config              | Fully, with gaps | Zod `env.ts` + `assertProductionEnv`, ALPR fails closed. Secrets visible in `docker inspect` → step 15 | Secrets out of code                |
-| IV   | Backing services    | Fully            | Postgres, Redis, ALPR, mail, R2 all by URL                                                             | Swappable and isolatable → step 13 |
-| V    | Build, release, run | Fully            | SHA-tagged images, rollback by `image_tag`, immutable web build. signed provenance + SBOM (step 26)    | Integrity, provenance              |
-| VI   | Processes           | Partly           | Stateless API, sessions in DB, throttle counters in Redis. `contact-limiter` in memory by design       | Scale without sticky state         |
-| VII  | Port binding        | Fully            | `PORT`; only Caddy publishes 443                                                                       | Small exposed surface              |
-| VIII | Concurrency         | Partly           | Ingest is its own process (advisory lock). Timers run inside the API (fine at one replica)             | n/a                                |
-| IX   | Disposability       | Fully            | `enableShutdownHooks`, exec-form `CMD`, healthchecks, `stop_grace_period: 30s`                         | Fast patch rollout                 |
-| X    | Dev/prod parity     | Fully            | Same Postgres 18.6 and Redis in dev and prod; dev binds 127.0.0.1                                      | Bugs reproducible locally          |
-| XI   | Logs                | Partly           | stdout JSON, rotated json-file, Sentry. PII scrubbed (D56, D57). Caddy access log on stdout (step 16)  | Audit trail vs PII leak            |
-| XII  | Admin processes     | Fully            | Migrations, seed, ingest as one-off `compose run --rm` with the release image                          | Same audited image for admin tasks |
+Full per-factor table (status, how the app uses it, gaps): `docs/twelve-factor.md`. Security-relevant rows only:
+
+| #    | Factor              | Status           | Security relevance                                                                      |
+| ---- | ------------------- | ---------------- | --------------------------------------------------------------------------------------- |
+| II   | Dependencies        | Partly           | Frozen lockfile, hash-pinned ALPR requirements (step 21): reproducible builds           |
+| III  | Config              | Fully, with gaps | Zod env, fail-fast; secrets visible in `docker inspect` → step 15                       |
+| V    | Build, release, run | Fully            | SHA-tagged images, signed provenance + SBOM (step 26): integrity                        |
+| X    | Dev/prod parity     | Fully            | Bugs reproducible locally                                                               |
+| XI   | Logs                | Partly           | Audit trail vs PII leak: scrubbed (D56, D57), Caddy access log on stdout (step 16)      |
 
 "Beyond the Twelve-Factor App" (Hoffman, 2016) adds **API first**, **Telemetry**, **Authentication and authorization**. Mapped here: curated public OpenAPI
 subset (D36); Sentry + PostHog (D56, D57); sessions, guards, sudo mode (D28-D30).
