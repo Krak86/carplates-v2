@@ -1,0 +1,43 @@
+name: Verify release
+
+# Step 26 check: the newest SHA-tagged image of each service in GHCR must carry signed build provenance and an SBOM
+# attestation made by this repo's workflows. Weekly + on demand (optionally for a given commit SHA). Read-only.
+
+on:
+  schedule:
+    - cron: '43 4 * * 1' # Mondays 04:43 UTC
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Full commit SHA to verify (empty = newest SHA-tagged image)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: verify-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify (${{ matrix.image }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [carsua-api, carsua-alpr, carsua-ingest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: infra/ci
+      - name: Verify provenance and SBOM
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ matrix.image }}
+          TAG: ${{ inputs.tag }}
+        run: bash infra/ci/verify-release.sh

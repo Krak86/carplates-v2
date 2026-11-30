@@ -10,20 +10,20 @@ As of **2026-11-25**. Repo: **public** (confirmed 2026-11-25), so CodeQL, the Se
 
 Legend: ✅ done · ❌ open (step #) · 🔍 verify · 🤖 code/config (diff shown first) · 👤 owner action (dashboard, VPS, account) · effort **S** < 1 h, **M** half a day, **L** 1-2 days.
 
-| #   | Layer                | Done             | Open steps     |
-| --- | -------------------- | ---------------- | -------------- |
-| 1   | User OS and device   | D1-D2            | 29             |
-| 2   | Browser and frontend | D3-D11, D56      | 27, 28, 31, 32 |
-| 3   | Cloudflare, CDN, DNS | D12-D14          | 32             |
-| 4   | Network and provider | D15              | 32             |
-| 5   | Ubuntu host          | D16-D19          | 19, 25         |
-| 6   | Docker               | D20-D23          | 13, 14, 15, 19 |
-| 7   | Caddy                | D24-D26          | 18             |
-| 8   | API (NestJS)         | D27-D40, D57-D58 | 7-10, 24b, 24c |
-| 9   | Postgres and Redis   | D41-D44          | 12, 15, 20     |
-| 10  | ALPR (Python)        | D45, D51         | -              |
-| 11  | Supply chain and CI  | D46-D49, D52-D55 | 24, 26         |
-| 12  | Accounts and people  | D50              | 32             |
+| #   | Layer                | Done                  | Open steps     |
+| --- | -------------------- | --------------------- | -------------- |
+| 1   | User OS and device   | D1-D2                 | 29             |
+| 2   | Browser and frontend | D3-D11, D56           | 27, 28, 31, 32 |
+| 3   | Cloudflare, CDN, DNS | D12-D14               | 32             |
+| 4   | Network and provider | D15                   | 32             |
+| 5   | Ubuntu host          | D16-D19               | 19, 25         |
+| 6   | Docker               | D20-D23               | 13, 14, 15, 19 |
+| 7   | Caddy                | D24-D26               | 18             |
+| 8   | API (NestJS)         | D27-D40, D57-D58      | 7-10, 24b, 24c |
+| 9   | Postgres and Redis   | D41-D44               | 12, 15, 20     |
+| 10  | ALPR (Python)        | D45, D51              | -              |
+| 11  | Supply chain and CI  | D46-D49, D52-D55, D61 | 24             |
+| 12  | Accounts and people  | D50                   | 32             |
 
 ## 2. Twelve-Factor and security
 
@@ -204,16 +204,17 @@ Open: none.
 
 ### Layer 11 - Supply chain and CI
 
-| ID  | Control                                                                                                                                                                                                                                                                                                    | Where                                                            | Why it matters                                        |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------- |
-| D46 | Frozen lockfile in CI and both Dockerfiles (`ci.yml`, `deploy-web.yml`, `apps/api/Dockerfile`, `scripts/Dockerfile`; checked 2026-11-25); the lockfile holds a sha512 per package and also pins pnpm itself (`@pnpm/exe`); `allowBuilds` (install scripts blocked by default)                              | `pnpm-workspace.yaml:7-16`                                       | event-stream (2018), ua-parser-js (2021)              |
-| D47 | `pnpm audit --prod --audit-level=high` in CI, Dependabot npm/docker/actions                                                                                                                                                                                                                                | `ci.yml:28`, `.github/dependabot.yml`                            | Log4Shell (CVE-2021-44228) is why SCA exists          |
-| D48 | `permissions: contents: read`, `production` environment, pinned SSH host key, `umask 077` env files, 40-char SHA regex for rollback                                                                                                                                                                        | `.github/workflows`, `infra/ci/lib.sh`                           | Least privilege in CI                                 |
-| D49 | No secret ever committed (history checked), `.gitignore` and `.dockerignore` cover env, keys, secrets                                                                                                                                                                                                      | `.gitignore`                                                     | Uber (2016) keys on GitHub                            |
-| D52 | pnpm `minimumReleaseAge: 1440` (new releases wait 24 h)                                                                                                                                                                                                                                                    | `pnpm-workspace.yaml`                                            | Shai-Hulud worm, chalk/debug compromise (2025)        |
-| D53 | Third-party Actions pinned to commit SHAs; Dependabot `cooldown` on every ecosystem (npm: 3 days, minor 5, major 14)                                                                                                                                                                                       | `.github/workflows`, `.github/actions`, `.github/dependabot.yml` | tj-actions/changed-files (CVE-2025-30066)             |
-| D54 | Dependabot also covers `pip` (alpr), docker (`/scripts`, `/infra`); key globs in `.gitignore`                                                                                                                                                                                                              | `.github/dependabot.yml`, `.gitignore`                           | Stale images and leaked keys                          |
-| D55 | `security.yml`: gitleaks (full history), `trivy fs`/`config`, OSV-Scanner, Opengrep (SARIF), CodeQL per PR, push to main and weekly; `trivy image` weekly and on demand (own workflow `security-images.yml`). Scanners are release binaries with a pinned SHA-256, `pnpm security:check` runs them locally | `.github/workflows/security.yml`, `infra/ci/security-check.mjs`  | Codecov uploader (2021), Toyota key (2022), Log4Shell |
+| ID  | Control                                                                                                                                                                                                                                                                                                    | Where                                                                             | Why it matters                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| D46 | Frozen lockfile in CI and both Dockerfiles (`ci.yml`, `deploy-web.yml`, `apps/api/Dockerfile`, `scripts/Dockerfile`; checked 2026-11-25); the lockfile holds a sha512 per package and also pins pnpm itself (`@pnpm/exe`); `allowBuilds` (install scripts blocked by default)                              | `pnpm-workspace.yaml:7-16`                                                        | event-stream (2018), ua-parser-js (2021)              |
+| D47 | `pnpm audit --prod --audit-level=high` in CI, Dependabot npm/docker/actions                                                                                                                                                                                                                                | `ci.yml:28`, `.github/dependabot.yml`                                             | Log4Shell (CVE-2021-44228) is why SCA exists          |
+| D48 | `permissions: contents: read`, `production` environment, pinned SSH host key, `umask 077` env files, 40-char SHA regex for rollback                                                                                                                                                                        | `.github/workflows`, `infra/ci/lib.sh`                                            | Least privilege in CI                                 |
+| D49 | No secret ever committed (history checked), `.gitignore` and `.dockerignore` cover env, keys, secrets                                                                                                                                                                                                      | `.gitignore`                                                                      | Uber (2016) keys on GitHub                            |
+| D52 | pnpm `minimumReleaseAge: 1440` (new releases wait 24 h)                                                                                                                                                                                                                                                    | `pnpm-workspace.yaml`                                                             | Shai-Hulud worm, chalk/debug compromise (2025)        |
+| D53 | Third-party Actions pinned to commit SHAs; Dependabot `cooldown` on every ecosystem (npm: 3 days, minor 5, major 14)                                                                                                                                                                                       | `.github/workflows`, `.github/actions`, `.github/dependabot.yml`                  | tj-actions/changed-files (CVE-2025-30066)             |
+| D54 | Dependabot also covers `pip` (alpr), docker (`/scripts`, `/infra`); key globs in `.gitignore`                                                                                                                                                                                                              | `.github/dependabot.yml`, `.gitignore`                                            | Stale images and leaked keys                          |
+| D55 | `security.yml`: gitleaks (full history), `trivy fs`/`config`, OSV-Scanner, Opengrep (SARIF), CodeQL per PR, push to main and weekly; `trivy image` weekly and on demand (own workflow `security-images.yml`). Scanners are release binaries with a pinned SHA-256, `pnpm security:check` runs them locally | `.github/workflows/security.yml`, `infra/ci/security-check.mjs`                   | Codecov uploader (2021), Toyota key (2022), Log4Shell |
+| D61 | Release integrity: images pushed as `:<sha>` only (no `:latest`), signed SLSA build provenance and a Syft SPDX SBOM attested to the digest in GHCR, all actions pinned by SHA; `security-images.yml` scans the newest SHA-tagged version                                                                   | `.github/actions/build-image/action.yml`, `.github/workflows/security-images.yml` | SolarWinds (2020)                                     |
 
 Open: 24, 26, 30.
 
@@ -514,13 +515,13 @@ done: 1-9, 11, 13-18, 21-23, 30, 33. Remaining, in order:
 | docker-bench 5.12 (read-only rootfs: caddy, postgres, redis), 5.26 (no health check: caddy, loki)                                                                        | Open: decide whether `read_only` + tmpfs is worth it; add health checks for caddy and loki                                            |
 | DEB-0280/0810/0811, PKGS-7370/7394, NETW-3200 x4, FIRE-4513, FILE-7524, FINT-4350, HRDN-7230, LYNIS (release old)                                                        | Optional: low value, skipped for now                                                                                                  |
 
-### Step 26 - Release integrity [~] · S-M · 🤖 · layer 11
+### Step 26 - Release integrity [x] · S-M · 🤖 · layer 11
 
 - **What:** stop pushing `:latest` to GHCR; add `actions/attest-build-provenance` and a Syft SBOM to `build-image/action.yml`. 👤 optional: private GHCR (needs a pull token on the VPS; packages are public today, `deploy.md:123`).
 - **Why:** SolarWinds (2020, build tampering).
 - **Alternatives:** cosign keyless signing with verification on the VPS (deploy rejects unsigned images; more scripting).
 - **Verify:** `gh attestation verify` on a built image; prod compose still pins by SHA.
-- **Done in code (2026-11-29), verify after the next deploy:** `build-image/action.yml` pushes only `:<sha>`, then `actions/attest-build-provenance` (v4.2.2) and `anchore/sbom-action` (v0.24.4, SPDX JSON) + `actions/attest-sbom` (v4.1.0) attach signed attestations to the pushed digest in GHCR (all pinned by commit SHA). The build jobs and their callers in `deploy.yml` got `id-token: write` + `attestations: write`. `security-images.yml` no longer scans `:latest`: it looks up the newest 40-hex-tagged package version through the API (`packages: read`). Nothing in the compose or deploy scripts used `:latest`. **Still open:** run a deploy, then `gh attestation verify oci://ghcr.io/<owner>/carsua-api:<sha> --repo <owner>/<repo>` and run Security images by hand; optional private GHCR (owner). Old `:latest` tags stay in GHCR, delete them in the package settings.
+- **Done (2026-11-29, deploy #18, PR #301):** `build-image/action.yml` pushes only `:<sha>`, then `actions/attest-build-provenance` (v4.2.2) and `anchore/sbom-action` (v0.24.4, SPDX JSON) + `actions/attest-sbom` (v4.1.0) attach signed attestations to the pushed digest in GHCR (all pinned by commit SHA). The build jobs and their callers in `deploy.yml` got `id-token: write` + `attestations: write`. `security-images.yml` no longer scans `:latest`: it looks up the newest 40-hex-tagged package version through the API (`packages: read`). Nothing in the compose or deploy scripts used `:latest`. **Verified:** `gh attestation verify oci://ghcr.io/krak86/carsua-api:<sha> --repo Krak86/carplates-v2` succeeds (SLSA provenance v1, build workflow `deploy.yml@refs/heads/main`, signer `deploy-api.yml`). **Verified 2026-11-30:** the SBOM check (`--predicate-type https://spdx.dev/Document/v2.3`) also succeeds on `carsua-api` (the tag is the commit SHA of the `main` deploy run, here the merge commit of PR #301, not the `stage` commit), and the scheduled Security images run passed. Images built before deploy #18 have a digest but no attestations, so verifying them fails. **Recurring check:** `.github/workflows/verify-release.yml` + `infra/ci/verify-release.sh` (Mondays 04:43 UTC and `workflow_dispatch` with an optional full commit SHA) run both `gh attestation verify` calls on the newest SHA-tagged `carsua-api`, `carsua-alpr` and `carsua-ingest`; read-only, runs on GitHub, no VPS. Not yet done: verifying on the VPS before a deploy (the cosign alternative below). Left on purpose: the old `:latest` tags in GHCR (GHCR deletes whole versions, so removing it would also delete the last pre-step-26 SHA tag; nothing pulls `:latest` any more); private GHCR (optional, needs a VPS pull token).
 
 ### G. Frontend guards
 
@@ -623,7 +624,7 @@ CWE references (CWE-79, 89, 20, 209, 250, 284, 307, 352, 400, 494, 532, 598, 601
 ## 7. Cadence
 
 - **Per PR:** CI gates (`pnpm audit`, step 23 scanners, Vitest, lint).
-- **Weekly:** `trivy image` on built images, ZAP baseline (`zap-baseline.yml`, step 24), Dependabot.
+- **Weekly:** `trivy image` on built images, signed provenance + SBOM check of the newest images (`verify-release.yml`, step 26), ZAP baseline (`zap-baseline.yml`, step 24), Dependabot.
 - **Monthly:** Lynis and docker-bench (step 25), CSP reports in Sentry, live header review (Observatory, securityheaders.com, SSL Labs).
 - **Quarterly:** `pnpm pentest` (step 24b: scripted `pentest-lab.md` probes + ZAP active scan on a throwaway local stack), backup restore drill, outside port scan of the origin.
 - **Twice a year:** rollback and redeploy drill, account 2FA and GitHub settings audit.
