@@ -1726,6 +1726,24 @@ Order (2026-11-19): after the Twelve-Factor P2/P3 items and the Redis throttler 
 - [ ] Optional: publish the generic plate normalizer as a public npm package (`packages/ua-plate`, provenance), idea 8
 - [ ] Optional: custom SMTP relay instead of Resend (DNS SPF/DKIM/DMARC checklist in idea 1)
 
+## Accessibility (WCAG 2.2 AA) (plan 2026-11-30, nothing built)
+
+Static scan of `apps/web` found strengths (`lang` sync, reduced motion, landmarks, many `aria-*`, live regions) and leads to confirm: no jsx-a11y/axe, no global focus ring or skip link, unverified modals, charts/maps without text alternatives, no `prefers-contrast`/`forced-colors`. Full audit leads, per-criterion table, steps with acceptance and effort: [docs/accessibility-plan.md](docs/accessibility-plan.md). Build order is steps 1 to 12 there; steps 1-2 first (baseline + guard rails).
+
+- [ ] Step 1: baseline audit (Lighthouse + axe on 9 pages x 3 themes x 2 widths), replace the guessed gap table with facts
+- [ ] Step 2: guard rails - `eslint-plugin-jsx-a11y` (pinned, add to "Version pins"), `vitest-axe` tests on 5-8 components, optional Lighthouse/axe CI job
+- [ ] Step 3: global `:focus-visible` ring token, remove/replace the 12 `outline-none`, skip link, heading/landmark audit
+- [ ] Step 4: one shared modal behavior (trap, `inert`, Escape, focus return, name) for ~20 dialogs; popover/menu `aria-expanded` + keys
+- [ ] Step 5: route-change focus + single live announcer for search state
+- [ ] Step 6: forms - labels, `autocomplete`, `aria-describedby`/`aria-invalid`, error summary, plate/VIN input hints
+- [ ] Step 7: charts, maps, tables - text alternative + data table, no color-only, keyboard-operable regions (per feature: shared charts, maps, compare, stats)
+- [ ] Step 8: pause control for ticker/carousel/live backgrounds, reduced motion starts paused
+- [ ] Step 9: `rem` text, 200%/400% zoom and 320px reflow, text spacing, 24px hit areas, single-pointer alternatives, `theme-color` per theme
+- [ ] Step 10: contrast script over `@theme` tokens (3 themes), scrims over photos, `prefers-contrast: more`, `forced-colors`
+- [ ] Step 11: `lang` on inline foreign fragments, alt policy (+ lint), media/3D/AR fallbacks, iframe titles
+- [ ] Step 12: ⏳ owner screen-reader pass (NVDA, VoiceOver, TalkBack), accessibility statement
+- [ ] Decide: AA only vs selected AAA; native `<dialog>` vs custom trap; CI gate blocking or report-only
+
 ## Later, conditional
 
 Checked and skipped: Derzhstat "Транспорт України" yearbook (2026-11-05) - national transport activity totals, no vehicle/fleet/accident data; see `docs/DATASETS_PLAN.md` "Skipped (with reason)".
