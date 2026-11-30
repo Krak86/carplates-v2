@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-11-30',
-    version: 'v2.1599',
+    version: 'v2.1600',
     items: [
+      item(
+        'improved',
+        'При виході з акаунта можна позначити «Також очистити цей пристрій»: історія, обране, збережені порівняння й офлайн-дані зникнуть з цього пристрою (на спільному комп’ютері чи телефоні), а в акаунті залишаться',
+        'При выходе из аккаунта можно отметить «Также очистить это устройство»: история, избранное, сохранённые сравнения и офлайн-данные исчезнут с этого устройства (на общем компьютере или телефоне), а в аккаунте останутся',
+        'When signing out you can tick "Also clear this device": history, favorites, saved comparisons and offline data are removed from this device (handy on a shared computer or phone) while your account keeps them'
+      ),
       item(
         'fix',
         'На карті областей у розділі безпеки руху підпис джерела меж більше не показується технічним ключем',

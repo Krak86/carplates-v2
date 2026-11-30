@@ -133,7 +133,7 @@ import type { FavoriteKind } from '@/lib/favorites-db'
 import { listVisits } from '@/lib/history-db'
 import { NEWS_PAGE_SIZE } from '@/lib/news'
 import { upperBrand } from '@/lib/display-brand'
-import { getStorageEstimate } from '@/lib/offline-storage'
+import { getLocalDataSummary, getStorageEstimate } from '@/lib/offline-storage'
 
 /** The bundle is a nicety: past this it is dropped and the chips ask for their data themselves. */
 const CARD_BUNDLE_TIMEOUT_MS = 4000
@@ -224,6 +224,15 @@ export function storageEstimateQuery() {
   return queryOptions({
     queryKey: ['storage-estimate'],
     queryFn: getStorageEstimate,
+    staleTime: 0,
+    networkMode: 'always'
+  })
+}
+
+export function localDataSummaryQuery() {
+  return queryOptions({
+    queryKey: ['local-data-summary'],
+    queryFn: getLocalDataSummary,
     staleTime: 0,
     networkMode: 'always'
   })

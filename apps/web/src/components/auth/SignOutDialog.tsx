@@ -1,12 +1,14 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import ClearDeviceCheckbox from '@/components/auth/ClearDeviceCheckbox'
+
 type Props = {
   pending: boolean
   failed: boolean
-  onConfirm: () => void
+  onConfirm: (clearDevice: boolean) => void
   onClose: () => void
 }
 
@@ -14,6 +16,7 @@ type Props = {
 export default function SignOutDialog({ pending, failed, onConfirm, onClose }: Props): ReactNode {
   const { t } = useTranslation()
   const stayRef = useRef<HTMLButtonElement>(null)
+  const [clearDevice, setClearDevice] = useState(false)
 
   useEffect(() => {
     stayRef.current?.focus()
@@ -62,6 +65,7 @@ export default function SignOutDialog({ pending, failed, onConfirm, onClose }: P
               <li>{t('auth.logout.leaveSafe')}</li>
             </ul>
           </div>
+          <ClearDeviceCheckbox checked={clearDevice} disabled={pending} onChange={setClearDevice} />
         </div>
 
         {failed && (
@@ -74,7 +78,7 @@ export default function SignOutDialog({ pending, failed, onConfirm, onClose }: P
           <button
             type="button"
             disabled={pending}
-            onClick={onConfirm}
+            onClick={() => onConfirm(clearDevice)}
             className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm hover:bg-[var(--color-bg)] disabled:opacity-50"
           >
             {t('auth.signOut')}

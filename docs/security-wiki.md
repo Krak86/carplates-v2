@@ -541,12 +541,13 @@ done: 1-9, 11, 13-18, 21-23, 30, 33. Remaining, in order:
 - **Verify:** manual embed walk (section 8d item 6).
 - **Done (2026-11-30):** `apps/web/src/lib/iframe-sandbox.ts` exports `EMBED_SANDBOX` (`allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox`) and `EMBED_REFERRER_POLICY`. Applied to YouTubeModal, Model360Modal, Model3dModal, NearbyServices, LiveBackground (both frames) and RegionMap (keeps `no-referrer`, stricter). Top navigation, forms and modals are blocked. Lint, tsc and the web tests pass. **Verified by hand (2026-11-30, localhost):** YouTube modal, nearby-services map, Sketchfab 3D, CarShow360 360 and the live background (YouTube stream and Google map) all load and work under the sandbox. The region map (OpenStreetMap, Advanced search) works too, so every sandboxed embed is verified. If a future embed breaks, add the missing `allow-*` flag for that frame only.
 
-### Step 29 - Opt-in "clear this device" on sign-out [ ] · M · 🤖 · layer 1
+### Step 29 - Opt-in "clear this device" on sign-out [x] · M · 🤖 · layer 1
 
 - **What:** a checkbox in the sign-out dialog that also clears history, favorites and the offline cache (today these survive deliberately, `SignOutDialog.tsx:51-62`). Needs i18n keys in the matching pack and a release version bump.
 - **Why:** shared-device privacy, CWE-922.
 - **Alternatives:** always clear (users lose offline data) · a "don't save history" toggle.
 - **Verify:** component test; manual: after sign-out with the box ticked, IndexedDB `carplates.*` stores are empty.
+- **Done (2026-11-30, release v2.1600):** `ClearDeviceCheckbox` (unchecked by default) in `SignOutDialog` and `LogoutRoute`; `signOut.mutate({ clearDevice })` in `use-auth-actions.ts` empties the in-memory query cache, then `lib/clear-device-data.ts` drops the `carplates.history|favorites|compare|offline` databases and the runtime image caches. Databases are **dropped, not tombstoned**: a tombstone would sync as a deletion and erase the account's data on the server; dropped, the next sign-in pulls it back. Keys `auth.logout.clearDevice*` in en/ru/ua (core, `auth` is not a pack). Unit test `clear-device-data.test.ts`; lint, tsc and i18n tests pass. **Manual check still to do:** tick the box, sign out, confirm in DevTools > Application > IndexedDB that the four databases are gone (the offline one may reappear empty after a second), then sign in and see favorites and history return.
 
 ### Step 30 - `SECURITY.md` and `security.txt` [x] · S · 🤖 · layer 11
 

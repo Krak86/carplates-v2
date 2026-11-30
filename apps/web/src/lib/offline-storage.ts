@@ -3,7 +3,9 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { PersistedClient, Persister } from '@tanstack/react-query-persist-client'
 
 import { getDataVersion } from '@/lib/api'
+import { listComparisons } from '@/lib/compare-db'
 import { listFavorites } from '@/lib/favorites-db'
+import { listVisits } from '@/lib/history-db'
 import { getOne, openDb, runTx } from '@/lib/idb'
 import { OFFLINE_LIMITS, offlineGroup, pruneOfflineClient } from '@/lib/offline-cache'
 import type { OfflineGroup } from '@/lib/offline-cache'
@@ -23,7 +25,10 @@ const RUNTIME_CACHE_PREFIX = 'carplates-rt-'
 
 type CacheRecord = { id: string; client: PersistedClient }
 
-export type StorageEstimate = { usage: number; quota: number }
+/** `cachesBytes` (Cache Storage: app shell + cached images) and `indexedDbBytes` (saved data) are Chromium-only. */
+export type StorageEstimate = { usage: number; quota: number; cachesBytes?: number; indexedDbBytes?: number }
+
+export type LocalDataSummary = { history: number; favorites: number; comparisons: number; images: number }
 
 let pending: PersistedClient | null = null
 let timer: ReturnType<typeof setTimeout> | null = null
@@ -114,8 +119,37 @@ export async function clearCachedImages(): Promise<void> {
 
 export async function getStorageEstimate(): Promise<StorageEstimate | null> {
   if (!navigator.storage?.estimate) return null
-  const { usage = 0, quota = 0 } = await navigator.storage.estimate()
-  return { usage, quota }
+  // `usageDetails` is Chromium-only; elsewhere only the total is known.
+  const {
+    usage = 0,
+    quota = 0,
+    usageDetails
+  } = (await navigator.storage.estimate()) as StorageEstimate & {
+    usageDetails?: { caches?: number; indexedDB?: number }
+  }
+  return { usage, quota, cachesBytes: usageDetails?.caches, indexedDbBytes: usageDetails?.indexedDB }
+}
+
+/** What this device keeps, by store: counts from our IndexedDB databases and the number of cached images. */
+export async function getLocalDataSummary(): Promise<LocalDataSummary> {
+  const [history, favorites, comparisons, images] = await Promise.all([
+    listVisits().then(list => list.length),
+    listFavorites().then(list => list.length),
+    listComparisons().then(list => list.length),
+    countCachedImages()
+  ])
+  return { history, favorites, comparisons, images }
+}
+
+async function countCachedImages(): Promise<number> {
+  if (!('caches' in window)) return 0
+  try {
+    const names = (await caches.keys()).filter(name => name.startsWith(RUNTIME_CACHE_PREFIX))
+    const lists = await Promise.all(names.map(async name => (await (await caches.open(name)).keys()).length))
+    return lists.reduce((sum, n) => sum + n, 0)
+  } catch {
+    return 0
+  }
 }
 
 /** At most once a day — the data for tuning OFFLINE_LIMITS. No-op unless telemetry is enabled. */
