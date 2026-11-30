@@ -60,7 +60,7 @@ export default function AccountMenu({ user, onNavigate }: Props): ReactNode {
         <SignOutDialog
           pending={signOut.isPending}
           failed={signOut.isError}
-          onConfirm={() => signOut.mutate(undefined, { onSuccess: onNavigate })}
+          onConfirm={clearDevice => signOut.mutate({ clearDevice }, { onSuccess: onNavigate })}
           onClose={() => setConfirmOpen(false)}
         />
       )}

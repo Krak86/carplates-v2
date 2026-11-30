@@ -30,20 +30,15 @@ Legend: ✅ done · ❌ open (step #) · 🔍 verify · 🤖 code/config (diff s
 Twelve-Factor is about **operability**, not security. It helps only through III (config), V (build/release/run), X (parity), XI (logs). It says nothing
 about authentication, input handling, least privilege, the network or the supply chain. The app is compliant (audit: PLAN.md "Twelve-Factor audit").
 
-| #    | Factor              | Status           | How the app uses it                                                                                    | Security relevance                 |
-| ---- | ------------------- | ---------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| I    | Codebase            | Fully            | One monorepo, many deploys (blue/green, `stage` branch)                                                | Traceable code, one place to scan  |
-| II   | Dependencies        | Partly           | `pnpm-lock.yaml` frozen, `packageManager` pinned. ALPR `requirements.txt` hash-pinned (step 21)        | Reproducible builds, supply chain  |
-| III  | Config              | Fully, with gaps | Zod `env.ts` + `assertProductionEnv`, ALPR fails closed. Secrets visible in `docker inspect` → step 15 | Secrets out of code                |
-| IV   | Backing services    | Fully            | Postgres, Redis, ALPR, mail, R2 all by URL                                                             | Swappable and isolatable → step 13 |
-| V    | Build, release, run | Fully            | SHA-tagged images, rollback by `image_tag`, immutable web build. signed provenance + SBOM (step 26)    | Integrity, provenance              |
-| VI   | Processes           | Partly           | Stateless API, sessions in DB, throttle counters in Redis. `contact-limiter` in memory by design       | Scale without sticky state         |
-| VII  | Port binding        | Fully            | `PORT`; only Caddy publishes 443                                                                       | Small exposed surface              |
-| VIII | Concurrency         | Partly           | Ingest is its own process (advisory lock). Timers run inside the API (fine at one replica)             | n/a                                |
-| IX   | Disposability       | Fully            | `enableShutdownHooks`, exec-form `CMD`, healthchecks, `stop_grace_period: 30s`                         | Fast patch rollout                 |
-| X    | Dev/prod parity     | Fully            | Same Postgres 18.6 and Redis in dev and prod; dev binds 127.0.0.1                                      | Bugs reproducible locally          |
-| XI   | Logs                | Partly           | stdout JSON, rotated json-file, Sentry. PII scrubbed (D56, D57). Caddy access log on stdout (step 16)  | Audit trail vs PII leak            |
-| XII  | Admin processes     | Fully            | Migrations, seed, ingest as one-off `compose run --rm` with the release image                          | Same audited image for admin tasks |
+Full per-factor table (status, how the app uses it, gaps): `docs/twelve-factor.md`. Security-relevant rows only:
+
+| #   | Factor              | Status           | Security relevance                                                                 |
+| --- | ------------------- | ---------------- | ---------------------------------------------------------------------------------- |
+| II  | Dependencies        | Partly           | Frozen lockfile, hash-pinned ALPR requirements (step 21): reproducible builds      |
+| III | Config              | Fully, with gaps | Zod env, fail-fast; secrets visible in `docker inspect` → step 15                  |
+| V   | Build, release, run | Fully            | SHA-tagged images, signed provenance + SBOM (step 26): integrity                   |
+| X   | Dev/prod parity     | Fully            | Bugs reproducible locally                                                          |
+| XI  | Logs                | Partly           | Audit trail vs PII leak: scrubbed (D56, D57), Caddy access log on stdout (step 16) |
 
 "Beyond the Twelve-Factor App" (Hoffman, 2016) adds **API first**, **Telemetry**, **Authentication and authorization**. Mapped here: curated public OpenAPI
 subset (D36); Sentry + PostHog (D56, D57); sessions, guards, sudo mode (D28-D30).
@@ -88,7 +83,7 @@ Each row: what is in place, where, and the real-world reason it matters. CVE sta
 | D1  | Session cookie `carsua_sid` HttpOnly, SameSite=Lax; DB stores only a SHA-256 of a 256-bit token | `apps/api/src/auth/session-cookie.ts`    | Firesheep (2010) cookie hijack; CWE-1004      |
 | D2  | No auth token in JS storage; share tokens cleared on sign-out                                   | `components/auth/use-auth-actions.ts:58` | Malware or extensions cannot read the session |
 
-Open: history, favorites and offline cache survive sign-out → step 29.
+Done: sign-out can clear this device (step 29), history, favorites and offline cache are dropped on request.
 
 ### Layer 2 - Browser and frontend
 
@@ -541,12 +536,13 @@ done: 1-9, 11, 13-18, 21-23, 30, 33. Remaining, in order:
 - **Verify:** manual embed walk (section 8d item 6).
 - **Done (2026-11-30):** `apps/web/src/lib/iframe-sandbox.ts` exports `EMBED_SANDBOX` (`allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox`) and `EMBED_REFERRER_POLICY`. Applied to YouTubeModal, Model360Modal, Model3dModal, NearbyServices, LiveBackground (both frames) and RegionMap (keeps `no-referrer`, stricter). Top navigation, forms and modals are blocked. Lint, tsc and the web tests pass. **Verified by hand (2026-11-30, localhost):** YouTube modal, nearby-services map, Sketchfab 3D, CarShow360 360 and the live background (YouTube stream and Google map) all load and work under the sandbox. The region map (OpenStreetMap, Advanced search) works too, so every sandboxed embed is verified. If a future embed breaks, add the missing `allow-*` flag for that frame only.
 
-### Step 29 - Opt-in "clear this device" on sign-out [ ] · M · 🤖 · layer 1
+### Step 29 - Opt-in "clear this device" on sign-out [x] · M · 🤖 · layer 1
 
 - **What:** a checkbox in the sign-out dialog that also clears history, favorites and the offline cache (today these survive deliberately, `SignOutDialog.tsx:51-62`). Needs i18n keys in the matching pack and a release version bump.
 - **Why:** shared-device privacy, CWE-922.
 - **Alternatives:** always clear (users lose offline data) · a "don't save history" toggle.
 - **Verify:** component test; manual: after sign-out with the box ticked, IndexedDB `carplates.*` stores are empty.
+- **Done (2026-11-30, release v2.1600):** `ClearDeviceCheckbox` (unchecked by default) in `SignOutDialog` and `LogoutRoute`; `signOut.mutate({ clearDevice })` in `use-auth-actions.ts` empties the in-memory query cache, then `lib/clear-device-data.ts` drops the `carplates.history|favorites|compare|offline` databases and the runtime image caches. Databases are **dropped, not tombstoned**: a tombstone would sync as a deletion and erase the account's data on the server; dropped, the next sign-in pulls it back. Keys `auth.logout.clearDevice*` in en/ru/ua (core, `auth` is not a pack). Unit test `clear-device-data.test.ts`; lint, tsc and i18n tests pass. **Manual check still to do:** tick the box, sign out, confirm in DevTools > Application > IndexedDB that the four databases are gone (the offline one may reappear empty after a second), then sign in and see favorites and history return.
 
 ### Step 30 - `SECURITY.md` and `security.txt` [x] · S · 🤖 · layer 11
 

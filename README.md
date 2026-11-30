@@ -321,9 +321,20 @@ host to the Turnstile widget's hostnames.
 
 See [CLAUDE.md](CLAUDE.md) for conventions and [PLAN.md](PLAN.md) for the roadmap.
 
+## Security and testing
+
+- **Tests:** `pnpm test` (Vitest unit), `pnpm test:int` (API integration against a dedicated `carplates_test` Postgres, runs in CI), coverage to SonarQube Cloud.
+- **Pentest:** `pnpm pentest` runs 11 scripted probes plus a ZAP active scan against a throwaway local stack; ZAP baseline also runs weekly in GitHub CI
+  ([docs/pentest-lab.md](docs/pentest-lab.md)). Localhost only, never the live site.
+- **Supply chain and images:** Trivy image scans, ESLint injection rules, sandboxed third-party embeds, signed provenance + SBOM for released images,
+  verified weekly and before deploy.
+- **Host:** monthly Lynis + docker-bench audit on the VPS (not in CI).
+- **Twelve-Factor** status per factor: [docs/twelve-factor.md](docs/twelve-factor.md). Everything above, with threat model and steps:
+  [docs/security-wiki.md](docs/security-wiki.md), [docs/security-checklist.md](docs/security-checklist.md), [SECURITY.md](SECURITY.md).
+
 ## Scripts
 
-`pnpm dev · preview:prod · build · lint · type-check · test · format` ·
+`pnpm dev · preview:prod · build · lint · type-check · test · test:int · test:coverage · pentest · pentest:zap · format` ·
 `pnpm db:up · db:down · db:reset · db:migrate · db:seed · db:refresh-stats · db:refresh-weight-stats · db:refresh-spec-stats · db:refresh-origin-stats · ingest · ingest:full` ·
 `pnpm ingest:euroncap · ingest:euroncap:csv · export:euroncap:csv` ·
 `pnpm ingest:jncap · ingest:jncap:csv · export:jncap:csv` ·

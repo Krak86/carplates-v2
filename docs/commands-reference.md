@@ -235,4 +235,14 @@ pnpm test:int        # api Postgres integration project (*.int.test.ts); needs `
 
 `test:int` creates `carplates_test` if missing, migrates, loads the synthetic seed, and aborts unless the DB name is `carplates_test` with under 100k registrations. It is not part of `pnpm test`.
 
-CI runs it in `.github/workflows/quality.yml` and sends the result to SonarQube Cloud (`sonar-project.properties`). Needs the repo secret `SONAR_TOKEN` (GitHub Actions only, never in an `.env`); Sonar's Automatic Analysis must be off.
+## Security checks
+
+```bash
+pnpm pentest         # 11 scripted probes + ZAP active scan against a throwaway DB and a localhost API (needs Docker; --skip-build reuses dist/)
+pnpm pentest:zap     # only the ZAP part: baseline by default, --mode active for attack payloads (localhost only)
+```
+
+Details and the probe list: [pentest-lab.md](pentest-lab.md). CI runs the ZAP baseline weekly (`zap-baseline.yml`). The host audit (Lynis + docker-bench)
+is `infra/vps/host-audit.sh`, a monthly cron on the VPS only (security-wiki step 25), not in CI.
+
+CI runs the integration project in `.github/workflows/quality.yml` and sends the result to SonarQube Cloud (`sonar-project.properties`). Needs the repo secret `SONAR_TOKEN` (GitHub Actions only, never in an `.env`); Sonar's Automatic Analysis must be off.

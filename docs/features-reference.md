@@ -198,6 +198,7 @@ now: sprites ~365 KB + one ~100 KB backdrop + the engine).
 ## Accounts
 
 - **Telegram login (2026-11-08):** the widget runs in `public/telegram-frame.html` (same origin, own CSP with `unsafe-eval`); `lib/telegram-login` accepts `postMessage` only from that frame and our origin and Zod-validates the payload. Never load `telegram-widget.js` in the main page.
+- **Clear this device (2026-11-30):** the sign-out dialog and `/logout` have an opt-in `ClearDeviceCheckbox`; `lib/clear-device-data.ts` drops (never tombstones, a tombstone would sync as a deletion) the `carplates.history|favorites|compare|offline` IndexedDB databases and runtime image caches.
 
 Files: `apps/api/src/auth/`, `features/`; web `components/auth/`, `routes/features|admin/`.
 

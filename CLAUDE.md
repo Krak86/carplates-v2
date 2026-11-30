@@ -4,14 +4,12 @@
 
 `carsua.app` v2 — Ukrainian vehicle lookup by plate or VIN (pnpm monorepo, Postgres, NHTSA). v1 is `../carplates/` (do not modify).
 
-Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` backlog + pins · `docs/plan-done.md` · `README.md` · `docs/features-reference.md` (**read the matching section before touching a feature**) · `docs/commands-reference.md` · other `docs/*.md` on request.
+Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` backlog + version pins (never `latest`) · `docs/plan-done.md` · `README.md` · `docs/features-reference.md` (**read the matching section before touching a feature**) · `docs/commands-reference.md` · other `docs/*.md` on request.
 
 ## Layout
 
 `packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**) · `packages/db` ·
 `apps/api` (`src/<feature>/`; serves the SPA + per-plate `<meta>`) · `apps/web` · `scripts/` (ingest/export CLIs, `seed-data/` gzipped CSVs) · `infra/` · `services/alpr/` · `secrets/` (local-only, git-ignored certs/keys, see its README; never commit).
-
-Version pins (PLAN.md "Version pins"): never use `latest`.
 
 ## Conventions
 
@@ -29,8 +27,8 @@ Version pins (PLAN.md "Version pins"): never use `latest`.
 - **NestJS**: Zod-validated inputs, no logic in controllers, never `@Res()` (except SPA catch-all). Link previews
   come from the API, never Vite.
 - **i18n: per-language lazy packs** (`i18n/packs.ts`; read `docs/features-reference.md` "Language dictionaries" first; `packs.test.ts` enforces pack `owners`/`keep`). Routes load packs via `lazyWithPacks`; a language with gaps needs a `DELTAS` entry; tests `await i18nReady`, never `import '@/i18n'`.
-- **Zod `jitless`**: `@/lib/zod-config` stays the first import of `main.tsx`; `vendor-zod` / `zod-config` stay separate chunks (else CSP `eval`).
-- **Checklists** (`docs/checklists.md`, read the item first): new `/api/*` endpoint, `LazySection`s, deploy, new public route, docs after a feature, app version.
+- **Zod `jitless`**: `@/lib/zod-config` stays the first import of `main.tsx`, own chunk (else CSP `eval`).
+- **Checklists** (`docs/checklists.md`, read the item first): new endpoint/route, `LazySection`s, deploy, docs after a feature, app version.
 
 ## Workflow
 
@@ -38,6 +36,5 @@ Version pins (PLAN.md "Version pins"): never use `latest`.
 - After a big update suggest a commit message (subject + bullet per change; **no `Co-Authored-By` / agent attribution line**). Never `git commit` / `git push` unless asked.
 - Seed CSVs mirror scraped tables: after changing one, re-run its `pnpm export:*:csv`.
 - `pnpm format` first (not `scripts/src/fixtures`). Tests: colocated `*.test.ts(x)`.
-- Web app change ⇒ bump the day's release `version`; docs after a feature: both in `docs/checklists.md`.
 
 @CLAUDE_RULES.md
