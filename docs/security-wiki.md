@@ -32,13 +32,13 @@ about authentication, input handling, least privilege, the network or the supply
 
 Full per-factor table (status, how the app uses it, gaps): `docs/twelve-factor.md`. Security-relevant rows only:
 
-| #    | Factor              | Status           | Security relevance                                                                      |
-| ---- | ------------------- | ---------------- | --------------------------------------------------------------------------------------- |
-| II   | Dependencies        | Partly           | Frozen lockfile, hash-pinned ALPR requirements (step 21): reproducible builds           |
-| III  | Config              | Fully, with gaps | Zod env, fail-fast; secrets visible in `docker inspect` → step 15                       |
-| V    | Build, release, run | Fully            | SHA-tagged images, signed provenance + SBOM (step 26): integrity                        |
-| X    | Dev/prod parity     | Fully            | Bugs reproducible locally                                                               |
-| XI   | Logs                | Partly           | Audit trail vs PII leak: scrubbed (D56, D57), Caddy access log on stdout (step 16)      |
+| #   | Factor              | Status           | Security relevance                                                                 |
+| --- | ------------------- | ---------------- | ---------------------------------------------------------------------------------- |
+| II  | Dependencies        | Partly           | Frozen lockfile, hash-pinned ALPR requirements (step 21): reproducible builds      |
+| III | Config              | Fully, with gaps | Zod env, fail-fast; secrets visible in `docker inspect` → step 15                  |
+| V   | Build, release, run | Fully            | SHA-tagged images, signed provenance + SBOM (step 26): integrity                   |
+| X   | Dev/prod parity     | Fully            | Bugs reproducible locally                                                          |
+| XI  | Logs                | Partly           | Audit trail vs PII leak: scrubbed (D56, D57), Caddy access log on stdout (step 16) |
 
 "Beyond the Twelve-Factor App" (Hoffman, 2016) adds **API first**, **Telemetry**, **Authentication and authorization**. Mapped here: curated public OpenAPI
 subset (D36); Sentry + PostHog (D56, D57); sessions, guards, sudo mode (D28-D30).
