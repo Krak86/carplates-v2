@@ -47,6 +47,7 @@ export const PACKS = {
       'stats.noRows',
       'stats.filterPlaceholder',
       'stats.map.noData',
+      'stats.map.attribution',
       'stats.map.fuel.',
       'stats.map.mode',
       'stats.view.',
