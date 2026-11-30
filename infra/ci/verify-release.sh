@@ -7,6 +7,11 @@ set -euo pipefail
 OWNER="${GITHUB_REPOSITORY_OWNER,,}"
 TAG="${TAG:-}"
 
+if [ -n "${TAG}" ] && ! [[ "${TAG}" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "tag must be a full 40-character commit SHA (not a short SHA or an image digest): ${TAG}" >&2
+  exit 1
+fi
+
 if [ -z "${TAG}" ]; then
   # Newest package version with a full-commit-SHA tag (attestation `sha256-*` tags are skipped).
   for scope in users orgs; do
