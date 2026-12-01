@@ -104,4 +104,4 @@ Sources: [Vitest Browser Mode vs Playwright](https://epicweb.dev/vitest-browser-
   - 2-3 visual snapshots of stable pages.
   - Synthetic prod monitoring (UptimeRobot keyword check or Checkly), since runner-side checks are blocked by Cloudflare.
   - [x] Docs (CLAUDE.md rules): "Testing" section in `docs/features-reference.md`, `docs/commands-reference.md`, write-up in `docs/plan-done.md`,
-    one-line ✅ in `PLAN.md`.
+        one-line ✅ in `PLAN.md`.
