@@ -129,7 +129,19 @@ jobs:
           IMAGE_TAG: ${{ inputs.image_tag || github.sha }}
         run: |
           [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::image_tag must be a 40-character commit SHA"; exit 1; }
-          ssh vps bash -s -- "$IMAGE_TAG" < infra/vps/deploy-api.sh
+          set -o pipefail
+          ssh vps bash -s -- "$IMAGE_TAG" < infra/vps/deploy-api.sh 2>&1 | tee "$RUNNER_TEMP/deploy-api.log"
+
+      # The colour switch and the pre-switch smoke lines (infra/vps/deploy-api.sh) in the run summary, so no need to open the step log.
+      - name: Switch and smoke result in summary
+        if: ${{ !cancelled() && !inputs.sync_only }}
+        run: |
+          {
+            echo '### Blue/green switch'
+            echo '```'
+            grep -E '^(deploy |smoke |api-[a-z]+ is live)' "$RUNNER_TEMP/deploy-api.log" || echo 'no deploy lines (the switch step did not start)'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # Advisory only (warns, never fails): see infra/ci/health-check.sh.
       - name: Public health check

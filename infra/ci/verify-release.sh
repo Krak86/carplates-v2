@@ -30,3 +30,7 @@ gh attestation verify "${REF}" --repo "${GITHUB_REPOSITORY}"
 
 echo "--- SBOM (SPDX)"
 gh attestation verify "${REF}" --repo "${GITHUB_REPOSITORY}" --predicate-type https://spdx.dev/Document/v2.3
+
+# Run summary (GITHUB_STEP_SUMMARY is unset when run by hand). Reached only when both checks passed (set -e).
+printf '| image | commit | provenance (SLSA) | SBOM (SPDX) |\n| --- | --- | --- | --- |\n| `%s` | `%s` | verified | verified |\n' \
+  "${IMAGE}" "${TAG::12}" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"

@@ -9,7 +9,7 @@
 //   --target URL   scan an already running LOCAL server instead of starting a stack (baseline only)
 import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -325,6 +325,13 @@ async function main() {
   log(
     `ZAP exit ${result.status}; alerts: high ${high}, medium ${medium}, low ${low}; report ${join(reportDir(), result.report)}`
   )
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(
+      process.env.GITHUB_STEP_SUMMARY,
+      `### ZAP ${opts.mode}\n| exit | high | medium | low | info |\n| --- | --- | --- | --- | --- |\n` +
+        `| ${result.status} | ${high} | ${medium} | ${low} | ${result.alerts.informational} |\n\nReports: \`zap-reports\` artifact (${result.report}).\n`
+    )
+  }
   process.exit(result.status === 1 || result.status === 3 ? 1 : 0)
 }
 

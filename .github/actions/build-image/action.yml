@@ -62,3 +62,17 @@ runs:
         subject-digest: ${{ steps.build.outputs.digest }}
         sbom-path: ${{ runner.temp }}/sbom-${{ inputs.image }}.spdx.json
         push-to-registry: true
+    - shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+        DIGEST: ${{ steps.build.outputs.digest }}
+        OWNER: ${{ steps.meta.outputs.owner }}
+      run: |
+        {
+          echo "### Image \`$IMAGE\`"
+          echo "| tag | digest |"
+          echo "| --- | --- |"
+          echo "| \`${GITHUB_SHA::12}\` | \`${DIGEST:0:19}…\` |"
+          echo
+          echo "Pushed to \`ghcr.io/$OWNER/$IMAGE\` with signed provenance and SBOM attestations. Verify: \`gh attestation verify oci://ghcr.io/$OWNER/$IMAGE:$GITHUB_SHA --repo $GITHUB_REPOSITORY\`"
+        } >> "$GITHUB_STEP_SUMMARY"

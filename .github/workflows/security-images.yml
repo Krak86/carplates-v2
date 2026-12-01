@@ -53,3 +53,5 @@ jobs:
           [ -n "${TAG}" ] || { echo "no SHA-tagged version of ${IMAGE} found" >&2; exit 1; }
           echo "Scanning ${IMAGE}:${TAG}"
           trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "ghcr.io/${OWNER}/${IMAGE}:${TAG}"
+          # Reached only when the scan found nothing fixable at HIGH/CRITICAL (a finding exits the step above).
+          printf '| image | commit | result |\n| --- | --- | --- |\n| `%s` | `%s` | no fixable HIGH/CRITICAL |\n' "${IMAGE}" "${TAG::12}" >> "$GITHUB_STEP_SUMMARY"
