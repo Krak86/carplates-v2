@@ -74,6 +74,18 @@ class BodyRgb(unittest.TestCase):
         self.assertIsNotNone(result)
         self.assertEqual(result[0], (45, 45, 45))
 
+    def test_car_band_is_capped_by_the_plate_width_but_a_bus_keeps_full_height(self) -> None:
+        frame = _frame(400, 600, (30, 30, 200))  # red paint right above the plate, ground colour higher up
+        frame[40:230, 100:500] = (120, 120, 120)
+        box, plate = (100, 20, 500, 380), (260, 300, 340, 330)
+        self.assertEqual(vehicle.body_rgb(frame, box, plate, "car")[0], (200, 30, 30))
+        self.assertNotEqual(vehicle.body_rgb(frame, box, plate, "bus")[0], (200, 30, 30))
+
+    def test_none_under_a_strong_colour_cast(self) -> None:
+        frame = _frame(400, 600, (30, 30, 200))
+        frame[300:330, 260:340] = (255, 210, 180)  # a strongly blue-lit "white" plate
+        self.assertIsNone(vehicle.body_rgb(frame, (100, 50, 500, 380), (260, 300, 340, 330)))
+
     def test_does_not_sample_the_plate_itself(self) -> None:
         frame = _frame(400, 600, (30, 30, 200))
         frame[300:330, 260:340] = (255, 255, 255)  # the plate: white
@@ -121,6 +133,12 @@ class DescribeVehicle(unittest.TestCase):
         self.assertEqual(described["rgb"], [200, 30, 30])
         self.assertAlmostEqual(described["box"]["x"], 100 / 600)
         self.assertAlmostEqual(described["box"]["h"], 330 / 400)
+
+    def test_no_colour_for_a_motorcycle(self) -> None:
+        frame = _frame(400, 600, (30, 30, 200))
+        described = vehicle.describe_vehicle(frame, (260, 300, 340, 330), [Vehicle((100, 50, 500, 380), "motorcycle", 0.9)])
+        self.assertEqual(described["cls"], "motorcycle")
+        self.assertNotIn("rgb", described)
 
     def test_none_without_a_holding_vehicle_and_no_colour_when_unreadable(self) -> None:
         frame = _frame(400, 600, (3, 3, 3))

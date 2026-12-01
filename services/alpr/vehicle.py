@@ -31,6 +31,9 @@ BAND_HALF_WIDTH = 1.5
 # Gap above the plate top and band height (both in vehicle heights); the band stops short of the glass.
 BAND_GAP = 0.04
 BAND_HEIGHT = 0.40
+# ...and, for a car only, never taller than this many plate widths: a vehicle box inflated by background (an angled car)
+# would otherwise put the band on the ground beside the boot. A bus / truck keeps the full height (its glass is low).
+BAND_MAX_PLATE_WIDTHS = 1.0
 # Pixels that are not paint: shadow / tyre (L* below), glare (L* above AND almost grey).
 MIN_LIGHTNESS = 12.0
 GLARE_LIGHTNESS = 96.0
@@ -47,6 +50,8 @@ PLATE_WHITE_SHARE = 0.25
 PLATE_MIN_LIGHTNESS = 55.0
 PLATE_MAX_CAST = 30.0
 CAST_STRENGTH = 1.0
+# A cast stronger than this (blue emergency lights, sodium lamps at night) cannot be corrected reliably: no colour reported.
+MAX_USABLE_CAST = 16.0
 
 _session: Any = None
 _session_lock = threading.Lock()
@@ -159,7 +164,10 @@ def plate_cast(frame: np.ndarray, plate: tuple[float, float, float, float]) -> t
 
 
 def body_rgb(
-    frame: np.ndarray, vehicle: tuple[float, float, float, float], plate: tuple[float, float, float, float]
+    frame: np.ndarray,
+    vehicle: tuple[float, float, float, float],
+    plate: tuple[float, float, float, float],
+    cls: str = "car",
 ) -> tuple[tuple[int, int, int], float] | None:
     """Median sRGB of the paint just above the plate and the share of that band that was usable paint, else None."""
     height, width = frame.shape[:2]
@@ -169,7 +177,10 @@ def body_rgb(
     x2 = int(min(vehicle[2], cx + BAND_HALF_WIDTH * plate_w, width))
     vehicle_h = vehicle[3] - vehicle[1]
     y2 = int(min(plate[1] - BAND_GAP * vehicle_h, height))
-    y1 = int(max(vehicle[1], plate[1] - (BAND_GAP + BAND_HEIGHT) * vehicle_h, 0))
+    band_h = BAND_HEIGHT * vehicle_h
+    if cls == "car":
+        band_h = min(band_h, BAND_MAX_PLATE_WIDTHS * plate_w)
+    y1 = int(max(vehicle[1], y2 - band_h, 0))
     if x2 - x1 < 4 or y2 - y1 < 4:
         return None
     band = frame[y1:y2, x1:x2]
@@ -185,6 +196,8 @@ def body_rgb(
         return None
     b, g, r = np.median(pixels, axis=0)
     cast_a, cast_b = plate_cast(frame, plate)
+    if np.hypot(cast_a, cast_b) > MAX_USABLE_CAST:
+        return None
     if cast_a or cast_b:
         lab = cv2.cvtColor(np.array([[[b, g, r]]], dtype=np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32)
         lab[0, 0, 1] = np.clip(lab[0, 0, 1] - CAST_STRENGTH * cast_a, 0, 255)
@@ -207,7 +220,8 @@ def describe_vehicle(
         "cls": found.cls,
         "clsScore": round(found.score, 3),
     }
-    if (paint := body_rgb(frame, found.box, plate)) is not None:
+    # A motorcycle has no body above its plate (wheel / ground / rider), so its sample is not paint: no colour.
+    if found.cls != "motorcycle" and (paint := body_rgb(frame, found.box, plate, found.cls)) is not None:
         described["rgb"] = list(paint[0])
         described["colorScore"] = round(paint[1], 3)
     return described

@@ -97,9 +97,9 @@ export type RegistrySide = { color?: string | null; kind?: string | null }
 
 /** What each class may legitimately be filed as in the registry (a van or pickup is `car` in the photo, `truck` in the registry). */
 const KINDS_FOR_CLASS: Readonly<Record<PhotoVehicleClass, ReadonlyArray<string>>> = {
-  car: ['passenger', 'truck', 'bus', 'specialized', 'special', 'undetermined'],
-  truck: ['truck', 'bus', 'passenger', 'specialized', 'special', 'undetermined'],
-  bus: ['bus', 'truck', 'passenger', 'specialized', 'special', 'undetermined'],
+  car: ['passenger', 'truck', 'bus', 'specialized', 'special', 'trailer', 'semiTrailer', 'undetermined'],
+  truck: ['truck', 'bus', 'passenger', 'specialized', 'special', 'trailer', 'semiTrailer', 'undetermined'],
+  bus: ['bus', 'truck', 'passenger', 'specialized', 'special', 'trailer', 'semiTrailer', 'undetermined'],
   motorcycle: ['motorcycle', 'moped', 'quad', 'tricycle', 'motoTricycle', 'undetermined']
 }
 
