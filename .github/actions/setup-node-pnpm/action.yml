@@ -1,0 +1,24 @@
+name: setup-node-pnpm
+description: Install pnpm (version from package.json "packageManager") and Node (version from .nvmrc, pnpm store cached), then `pnpm install --frozen-lockfile`. The caller checks out first. The pnpm/node action pins live only here.
+inputs:
+  filter:
+    description: Optional pnpm --filter selector for the install, e.g. "@carplates/web..." (empty = install the whole workspace)
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # was pnpm/action-setup@v6
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+    - shell: bash
+      env:
+        FILTER: ${{ inputs.filter }}
+      run: |
+        if [ -n "$FILTER" ]; then
+          pnpm install --frozen-lockfile --filter "$FILTER"
+        else
+          pnpm install --frozen-lockfile
+        fi
