@@ -96,7 +96,6 @@ function CardHeader({
             viewTransition
             to={`/${plate}`}
             onClick={() => plateCopy.copy(plate)}
-            aria-label={plate}
             draggable={false}
             className="align-middle select-text"
           >
@@ -279,6 +278,7 @@ export default function OtherSourcesFound({ plate, showPlate, hasAttachedPhoto =
 
             <div
               aria-hidden={!showBasic}
+              inert={!showBasic}
               className={cn(
                 'grid transition-[grid-template-rows] duration-300 ease-in-out',
                 showBasic ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'

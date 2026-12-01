@@ -12,7 +12,7 @@ type Props = {
 }
 
 const FIELD_CLASS =
-  'rounded-lg border border-border bg-[var(--color-bg)] px-3 py-1.5 text-sm outline-none focus:border-[var(--color-primary)]'
+  'rounded-lg border border-border bg-[var(--color-bg)] px-3 py-1.5 text-sm focus:border-[var(--color-primary)]'
 
 /** A final lot price typed here opens the customs calculator with that price and its currency already set. */
 export default function AuctionPriceCheck({ customsPath }: Props): ReactNode {

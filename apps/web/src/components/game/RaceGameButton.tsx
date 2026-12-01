@@ -80,7 +80,6 @@ export default function RaceGameButton({
             type="button"
             onClick={handleOpen}
             disabled={!online}
-            aria-label={t('race.open')}
             title={title}
             className="group flex w-40 cursor-pointer flex-col items-start gap-2 overflow-hidden rounded-2xl bg-linear-to-b from-sky-50 to-sky-200 p-4 text-left shadow-lg ring-1 ring-sky-900/10 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
           >

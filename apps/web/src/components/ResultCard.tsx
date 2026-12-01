@@ -341,7 +341,6 @@ export default function ResultCard({ data }: Props): ReactNode {
                   viewTransition
                   to={`/${data.plate}`}
                   onClick={() => plateCopy.copy(data.plate)}
-                  aria-label={data.plate}
                   draggable={false}
                   className="align-middle select-text"
                 >
@@ -524,6 +523,7 @@ export default function ResultCard({ data }: Props): ReactNode {
 
           <div
             aria-hidden={!showBasic}
+            inert={!showBasic}
             data-thread={showBasic || undefined}
             className={cn(
               'grid transition-[grid-template-rows] duration-300 ease-in-out',

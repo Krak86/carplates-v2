@@ -105,6 +105,12 @@ export default function Layout({ children }: Props): ReactNode {
 
   return (
     <div className="flex min-h-full flex-col pb-[env(safe-area-inset-bottom)]">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-[var(--color-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--color-fg)] focus:shadow-lg"
+      >
+        {t('a11y.skipToContent')}
+      </a>
       <BackgroundPhotos />
       {backgroundMode !== 'images' && (
         <Suspense fallback={null}>
@@ -180,7 +186,9 @@ export default function Layout({ children }: Props): ReactNode {
         {/* QuickLinks lives inside the sidebar's row: sticky is bounded by its container, so a footer
             outside it would push the sidebar up under the header at the bottom of the page. */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <main className="page-vt min-w-0 flex-1 p-2 md:p-8">{children}</main>
+          <main id="main" tabIndex={-1} className="page-vt min-w-0 flex-1 p-2 outline-none md:p-8">
+            {children}
+          </main>
 
           {!zen && <QuickLinks />}
         </div>

@@ -247,7 +247,7 @@ export default function StatsMap({ rows, logos = false, mode = DEFAULT_MAP_MODE,
                       onClick={quiz ? handlePick : undefined}
                       onKeyDown={quiz ? handleKeyDown : undefined}
                       tabIndex={quiz ? 0 : undefined}
-                      role={quiz ? 'button' : undefined}
+                      role={quiz ? 'button' : 'img'}
                       style={{ outline: 'none', cursor: 'pointer' }}
                     />
                   )

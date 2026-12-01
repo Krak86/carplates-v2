@@ -25,7 +25,7 @@ export default function VinEuBaseline({ year }: Props): ReactNode {
 
   return (
     <div className="space-y-2">
-      <h4 className="m-0 text-sm font-semibold">{t('vin.eu.title', { year })}</h4>
+      <h3 className="m-0 text-sm font-semibold">{t('vin.eu.title', { year })}</h3>
 
       <p className="m-0 text-xs text-[var(--color-muted)]">{t('vin.eu.note')}</p>
 

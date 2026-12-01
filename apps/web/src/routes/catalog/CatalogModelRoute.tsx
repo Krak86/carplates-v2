@@ -79,7 +79,7 @@ export default function CatalogModelRoute(): ReactNode {
   if (!model) return <CatalogPageSkeleton variant="model" />
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4">
       <CatalogBreadcrumb
         crumbs={[
           { label: t('catalog.crumbHome'), to: '/' },
@@ -142,6 +142,6 @@ export default function CatalogModelRoute(): ReactNode {
         <CatalogAdvancedSearchNote brand={model.topBrand} model={model.topModel} />
       </Card>
       <CompareTrayBar />
-    </main>
+    </div>
   )
 }

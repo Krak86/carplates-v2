@@ -284,7 +284,7 @@ export default function AlarmMap({
                         onSelectRegion(region)
                       }
                     }
-                  : {})}
+                  : { role: 'img' })}
               />
             )
           })}
@@ -300,6 +300,7 @@ export default function AlarmMap({
                 stroke="var(--color-bg)"
                 strokeWidth={0.4 / zoom}
                 className="alarm-pulse"
+                role="img"
                 aria-label={`${(feature.properties as unknown as AlarmGeoProperties).n ?? ''}: ${t('alarms.status.partial')}`}
               />
             )

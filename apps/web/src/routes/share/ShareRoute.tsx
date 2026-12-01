@@ -65,7 +65,7 @@ export default function ShareRoute(): ReactNode {
               placeholder="telegram"
               autoComplete="off"
               spellCheck={false}
-              className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1.5 outline-none focus:border-[var(--color-primary)]"
+              className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1.5 focus:border-[var(--color-primary)]"
             />
           </label>
         </div>

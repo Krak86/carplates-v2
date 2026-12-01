@@ -91,7 +91,7 @@ export default function SearchField({
             autoFocus={autoFocus}
             autoComplete="on"
             className={cn(
-              'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] py-2 pr-9 pl-9 outline-none focus:border-[var(--color-primary)]',
+              'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] py-2 pr-9 pl-9 focus:border-[var(--color-primary)]',
               (focus === 'plate' || focus === 'vin') && 'search-focus'
             )}
           />

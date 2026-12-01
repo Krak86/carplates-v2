@@ -8,7 +8,7 @@ import type { EmailErrorKind } from '@/components/auth/use-email-sign-in'
 import { authConfigQuery } from '@/lib/queries'
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm outline-none focus:border-[var(--color-primary)]'
+  'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm focus:border-[var(--color-primary)]'
 const BUTTON_CLASS =
   'w-full rounded-lg bg-[var(--color-primary)] px-3 py-2 text-sm font-semibold text-[var(--color-primary-fg)] disabled:opacity-50'
 const LINK_BUTTON_CLASS = 'text-xs text-[var(--color-muted)] underline disabled:no-underline disabled:opacity-60'

@@ -24,16 +24,18 @@ type Props = {
 export default function EstimatedValuePill({ value, trailing }: Props): ReactNode {
   const { t } = useTranslation()
   const { match, estimate, price, currency, fx, locale, rough } = value
+  const range = formatMoneyRange(price.low.totalEur, price.high.totalEur, currency, fx, locale)
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-1.5">
       <InfoPopover
-        label={t('value.chipHint')}
+        // Accessible name starts with the visible text (WCAG 2.5.3), then the caveat.
+        label={`${range}. ${t('value.chipHint')}`}
         title={t('value.title')}
         triggerClassName="inline-flex cursor-help items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-0.5 text-base font-semibold text-emerald-800 dark:text-emerald-300"
         trigger={
           <>
-            {formatMoneyRange(price.low.totalEur, price.high.totalEur, currency, fx, locale)}
+            {range}
             <span aria-hidden>💶</span>
             {rough && <span aria-hidden>⚠️</span>}
           </>

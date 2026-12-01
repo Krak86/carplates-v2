@@ -82,7 +82,7 @@ export default function CatalogMakeRoute(): ReactNode {
   const brandSiteUrl = dealerUrl(make.topBrand)
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4">
       <CatalogBreadcrumb
         crumbs={[
           { label: t('catalog.crumbHome'), to: '/' },
@@ -215,6 +215,6 @@ export default function CatalogMakeRoute(): ReactNode {
         <CatalogAdvancedSearchNote brand={make.topBrand} />
       </Card>
       <CompareTrayBar />
-    </main>
+    </div>
   )
 }

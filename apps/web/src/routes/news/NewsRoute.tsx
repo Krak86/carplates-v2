@@ -256,7 +256,7 @@ export default function NewsRoute(): ReactNode {
                 onChange={e => handleSearchChange(e.target.value)}
                 placeholder={t('news.searchPlaceholder')}
                 aria-label={t('news.searchPlaceholder')}
-                className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] py-2 pr-9 pl-3 outline-none focus:border-[var(--color-primary)] [&::-webkit-search-cancel-button]:hidden"
+                className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] py-2 pr-9 pl-3 focus:border-[var(--color-primary)] [&::-webkit-search-cancel-button]:hidden"
               />
               <button
                 type="button"
@@ -326,7 +326,7 @@ export default function NewsRoute(): ReactNode {
       )}
 
       {totalPages > 1 && (
-        <nav className="flex justify-center">
+        <nav aria-label={t('a11y.pagination')} className="flex justify-center">
           <div className="inline-flex items-center gap-3 rounded-lg bg-[var(--color-bg)]/85 p-2 text-sm backdrop-blur-sm">
             <button
               type="button"

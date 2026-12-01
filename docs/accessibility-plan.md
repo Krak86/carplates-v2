@@ -48,19 +48,14 @@ Limits, so the table is not read as "clean = accessible":
 
 Cell = node count; `L`/`D` = light/dark when they differ; `a / b` = 1280px / 360px when they differ. `-` = no violation.
 
-| Violation (axe rule, WCAG)                                                    | `/`           | Plate   | VIN   | `/compare` | `/stats` | `/settings` (= `/`) | `/alarms` | `/news`   | `/read/plates`      |
-| ----------------------------------------------------------------------------- | ------------- | ------- | ----- | ---------- | -------- | ------------------- | --------- | --------- | ------------------- |
-| `color-contrast` (1.4.3)                                                      | 24 L, 1 D / 0 | -       | -     | -          | -        | 4 L, 2 D / 0        | 1         | 19 L, 4 D | 8 L, 4 D / 6 L, 4 D |
-| `aria-hidden-focus` (4.1.2, A)                                                | -             | -       | 3     | -          | -        | -                   | -         | -         | -                   |
-| `label-content-name-mismatch` (2.5.3, A)                                      | -             | 3 / 2   | 2 / 1 | -          | -        | -                   | -         | -         | -                   |
-| `aria-prohibited-attr` (4.1.2, A)                                             | -             | -       | -     | -          | -        | -                   | 27 / 86   | -         | -                   |
-| `target-size` (2.5.8)                                                         | -             | 14 / 16 | 12    | -          | -        | -                   | -         | -         | 1 / -               |
-| `scrollable-region-focusable` (2.1.1, A)                                      | -             | -       | -     | -          | -        | -                   | - / 1     | -         | -                   |
-| `landmark-no-duplicate-main`, `landmark-main-is-top-level`, `landmark-unique` | -             | -       | -     | 1, 1, 1    | -        | -                   | -         | -         | -                   |
-| `landmark-unique` (`nav`)                                                     | -             | -       | -     | -          | -        | -                   | -         | 1         | -                   |
-| `page-has-heading-one` (best practice)                                        | -             | 1       | 1     | -          | -        | -                   | -         | -         | -                   |
-| `region` (content outside landmarks)                                          | -             | 1       | 1     | -          | -        | -                   | -         | -         | -                   |
-| `link-in-text-block` (1.4.1, A)                                               | -             | -       | -     | -          | -        | -                   | -         | -         | 1 D / 1 D           |
+| Violation (axe rule, WCAG)               | `/`           | Plate   | VIN | `/compare` | `/stats` | `/settings` (= `/`) | `/alarms` | `/news`   | `/read/plates`      |
+| ---------------------------------------- | ------------- | ------- | --- | ---------- | -------- | ------------------- | --------- | --------- | ------------------- |
+| `color-contrast` (1.4.3)                 | 24 L, 1 D / 0 | -       | -   | -          | -        | 24 L, 1 D / 0       | 1         | 19 L, 4 D | 8 L, 4 D / 6 L, 4 D |
+| `target-size` (2.5.8)                    | -             | 14 / 16 | 12  | -          | -        | -                   | -         | -         | 1 / -               |
+| `scrollable-region-focusable` (2.1.1, A) | -             | -       | -   | -          | -        | -                   | - / 1     | -         | -                   |
+| `link-in-text-block` (1.4.1, A)          | -             | -       | -   | -          | -        | -                   | -         | -         | 1 D / 1 D           |
+
+**Re-measured 2026-12-01 after N1-N4 and Step 3** (same method; 360px now via device emulation, because Chrome clamps a resized window to 500px). Gone since the first baseline: `aria-hidden-focus` (VIN 3), `label-content-name-mismatch` (plate 3/2, VIN 2/1), `aria-prohibited-attr` (`/alarms` 27/86), the three `landmark-*` rules on `/compare`, `landmark-unique` on `/news`, `page-has-heading-one` and `region` on both result pages. What is left is Step 6/9/10 material (contrast, target size) plus the cheap N5 (`link-in-text-block`) and N6 (`scrollable-region-focusable`). `/settings` still redirects to `/` signed out. Measuring noise: a live theme flip needs about 1.2 s to settle (at 0.3 s `/stats` showed 20 phantom contrast nodes in whichever theme was measured second); this table uses 1.2 s.
 
 `/stats` is clean at both widths and both themes (Lighthouse a11y 100 on 2026-11-05 agrees). Lighthouse 2026-12-01 (mobile snapshot, dark): `/read/plates` a11y 93 (color-contrast 4, link-in-text-block 1), plate result a11y 96 (label-content-name-mismatch 2, target-size 16); best practices, SEO and agentic browsing 100 on both.
 
@@ -134,13 +129,22 @@ Legend: size S/M/L; 🤖 = Claude can do alone, 👤 = needs the owner (screen r
   Add the matching axe test when a step fixes something jsdom can see (N1 `aria-hidden-focus`, N3 `aria-prohibited-attr`).
 - Test infra added: `vitest.config.ts` aliases `virtual:pwa-register/react` to `src/test/pwa-register-stub.ts` and defines `__APP_VERSION__` so `Layout` renders under jsdom.
 
-### Step 3 - Focus visibility, skip link, landmarks (S, 🤖)
+### Step 3 - Focus visibility, skip link, landmarks (S, 🤖) - DONE 2026-12-01 (see "As built" below)
 
 - One global `:focus-visible` ring token in `@theme` (3:1 against adjacent colors in all three themes, 2px offset); remove or replace each of the 12 `outline-none` uses
   with the token. Check focus is not hidden under sticky bars/headers (2.4.11): `scroll-padding` for the sticky header and compare tray.
 - Skip link as first focusable element in `Layout.tsx` ("Skip to content" -> `<main id=...>`), visually hidden until focused, i18n key in all packs.
 - Landmark audit: `nav` names (`aria-label` when more than one), `aside`, one `h1` per route, no skipped heading levels (`SectionHeader`, `CompareSectionHeading`).
 - Tests: skip link is first tab stop; axe `region`/`landmark-*` rules pass.
+- **As built (N1-N4 + Step 3):**
+  - N1: `inert` next to every `aria-hidden` collapse (13 files; the rest already had it).
+  - N2: the plate links lose their compact `aria-label` (the visible `ВН 4399 ЕМ` is the name); the price chip and compare chip labels start with their visible text; the race banner button loses its label.
+  - N3: `role="img"` on the read-only `AlarmMap` and `StatsMap` shapes (they had `aria-label` and no role; `StatsMap` is what `/alarms` shows at 360px).
+  - Focus: `--color-focus` (= `--color-primary`) and one `:focus-visible` rule in `@layer base`; the 9 text-field `outline-none` are removed (the 3 left are SVG shapes that stroke instead, and a programmatic-focus container); `scroll-padding` top 4.5rem and bottom 5rem.
+  - Skip link first in `Layout` (`a11y.skipToContent`) to `<main id="main" tabIndex={-1}>`.
+  - Landmarks: nested `<main>` on `/compare` and the 3 catalog routes + skeleton became `<div>`; `nav`s named (`a11y.siteMenu`, `footerLinks`, `pagination`); the background photo credit is a named `<aside>` (`a11y.photoCredit`); `SearchRoute` renders a `sr-only` `<h1>` once the visible title steps aside; `VinSection` h3 became h2 and `VinEuBaseline` h4 became h3 (the new h1 exposed the skipped level).
+  - Tests: `CollapsedSection.a11y.test.tsx` (N1), `AlarmMap.a11y.test.tsx` (N3), a skip-link test in `Layout.a11y.test.tsx`. They were **not** run against the pre-fix code (a revert check was declined), so treat them as unproven regression guards.
+- **Left over:** `SectionHeader` titles are not headings at all (section titles on plate/VIN results are missing from the heading outline; promote to h2 with the same classes); the header menu button has a hard-coded `aria-label="menu"`; the skip link was checked in a real browser with `focus()` and click (visible, moves focus to `<main>`), a full Tab walk is still manual; `BASELINE_GAPS` in `e2e/tests/a11y.spec.ts` still lists `label-content-name-mismatch`: remove it after an e2e run (needs the test DB).
 
 ### Step 4 - Modals and popovers (M, 🤖)
 
@@ -239,12 +243,11 @@ Rough effort: S about 0.5 day, M about 1 to 2 days, L about 3 to 5 days. Total a
 
 ## 5a. Next session handoff
 
-Done: Steps 1 and 2 (2026-12-01), not committed when written. Next action: the **P1 quick fixes N1-N3** (collapsed sections: `inert` instead of `aria-hidden` over focusable content; accessible
-names that contain the visible label on the plate link and price chip; the `/alarms` role-less `aria-*`), each with an axe test, then **Step 3** (focus ring token, skip link, N4 landmarks), then **Step 4**.
+Done: Steps 1-3 and N1-N4 (2026-12-01), not committed. Next action: **Step 4** (modals and popovers); the `SectionHeader` heading gap and N5/N6 (cheap) can ride along. Work in batches of 20-30 files when a change touches many components (owner preference).
 **Ask the owner before choosing native `<dialog>` vs a custom trap (Step 4)**; that decision is still open. Re-run the Step 1 baseline after each step with the same method (section 3.1) and update the table.
 Prompt to start a new session:
 
-> Continue the WCAG 2.2 AA work in carplates-v2. Read `docs/accessibility-plan.md` (sections 3, 4, 5, 5a) and the "Accessibility" block in `PLAN.md`; follow CLAUDE.md and CLAUDE_RULES.md. Steps 1-2 are done (baseline table in section 3, guard rails in place). Do the P1 quick fixes N1-N3 from section 3.3 (each with an axe test in the matching `*.a11y.test.tsx` where jsdom can see it), then Step 3 (focus-visible token, skip link, N4 landmarks). Re-measure with the section 3.1 method and update the table. Do not commit; suggest a commit message at the end (no Co-Authored-By). Ask me before choosing native `<dialog>` vs custom trap (Step 4).
+> Continue the WCAG 2.2 AA work in carplates-v2. Read `docs/accessibility-plan.md` (sections 3, 4, 5, 5a) and the "Accessibility" block in `PLAN.md`; follow CLAUDE.md and CLAUDE_RULES.md. Steps 1-3 and N1-N4 are done (table in section 3 re-measured, guard rails in place). Do Step 4 (modals and popovers), then re-measure with the section 3.1 method and update the table. Do not commit; suggest a commit message at the end (no Co-Authored-By). Ask me before choosing native `<dialog>` vs custom trap (Step 4).
 
 ## 6. Verification toolbox
 

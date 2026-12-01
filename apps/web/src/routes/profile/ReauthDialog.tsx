@@ -18,7 +18,7 @@ type Props = {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-center font-mono text-lg tracking-[0.4em] outline-none focus:border-[var(--color-primary)]'
+  'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-center font-mono text-lg tracking-[0.4em] focus:border-[var(--color-primary)]'
 const BUTTON_CLASS =
   'w-full rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm font-medium hover:bg-[var(--color-bg)] disabled:opacity-50'
 

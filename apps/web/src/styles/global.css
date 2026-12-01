@@ -13,6 +13,8 @@
   --color-muted: hsl(220 9% 46%);
   --color-primary: hsl(222 89% 55%);
   --color-primary-fg: hsl(0 0% 100%);
+  /* Keyboard focus ring (WCAG 2.4.7 / 2.4.11 / 1.4.11): follows the accent, which is >= 3:1 on --color-bg in light and dark. */
+  --color-focus: var(--color-primary);
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -303,6 +305,12 @@ body,
   height: 100%;
 }
 
+/* Sticky header (h-14) and the compare tray must not cover a focused or anchored element (WCAG 2.4.11). */
+html {
+  scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: 5rem;
+}
+
 body {
   margin: 0;
   background: var(--color-bg);
@@ -316,6 +324,12 @@ body {
    behaviour; every button here acts as a link/control, so restore the
    pointer affordance app-wide instead of per-component. */
 @layer base {
+  /* One ring for every focusable control; a component only overrides it with a utility (e.g. an SVG shape that strokes instead). */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
   button:not(:disabled),
   [role='button'] {
     cursor: pointer;

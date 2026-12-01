@@ -10,7 +10,7 @@ import { contactConfigQuery } from '@/lib/queries'
 import { warmUpTurnstile } from '@/lib/turnstile'
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm outline-none focus:border-[var(--color-primary)]'
+  'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm focus:border-[var(--color-primary)]'
 const LABEL_CLASS = 'mb-1 block text-xs font-medium text-[var(--color-muted)]'
 
 /** Contact form: the API mails the message to the owner's private inbox, so no address is shown here. */
