@@ -72,13 +72,14 @@ Sources: [Vitest Browser Mode vs Playwright](https://epicweb.dev/vitest-browser-
     `infra/docker-compose.prod.yml`, env `DATABASE_URL` for `carplates_test`, run `pnpm test:int`. `deploy-*.yml` already reuse `ci.yml`.
   - Done when: a PR shows the job green, adds under about 2 min, and deploy workflows still wait for it.
 
-- [ ] **4. Playwright scaffold**
+- [x] **4. Playwright scaffold** (done 2026-12-01)
   - Goal: a runnable e2e project with zero specs beyond one trivial load.
   - New workspace package `e2e/` (`package.json`, `playwright.config.ts`, `tests/`, `fixtures/`), add to `pnpm-workspace.yaml`.
   - Config: `@playwright/test` pinned, Chromium + one mobile project (Pixel), `retries: 2` in CI, `trace: 'on-first-retry'`, HTML report.
     `webServer` = the prod build served by the api (`pnpm preview:prod`) on the test DB with the synthetic seed.
   - Root script `pnpm e2e`. Check `docs/commands-reference.md` for `preview:prod` env needs.
   - Done when: `pnpm build && pnpm e2e` passes one "home returns 200 and renders" spec locally.
+  - Done: workspace `e2e/` (`@playwright/test` 1.65.1, projects `chromium` + `mobile` Pixel 7), `e2e/scripts/start-server.ts` (webServer: test-DB guard + migrate + seed via `int-setup.ts`, then the built api on 127.0.0.1:3217), spec `tests/home.spec.ts`. Gotchas: port 3100 is Loki; use `127.0.0.1` (api listens IPv4 only); the Node 24 type-stripping start script needs `.ts` import extensions; run `pnpm --filter @carplates/e2e install:browsers` once.
 
 - [ ] **5. Smoke specs 1-5**
   1. Home loads with no console errors and **no CSP violations** (guards jitless/zod chunks).

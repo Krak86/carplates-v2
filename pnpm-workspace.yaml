@@ -2,6 +2,7 @@ packages:
   - 'apps/*'
   - 'packages/*'
   - 'scripts'
+  - 'e2e'
 
 # Native postinstall builds we explicitly trust (pnpm 12 blocks all by default).
 allowBuilds:

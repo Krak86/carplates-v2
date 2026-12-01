@@ -65,3 +65,7 @@ ci_key.pub
 
 # local pentest / ZAP reports (infra/ci/zap-scan.mjs, pentest.mjs)
 .pentest/
+
+# e2e
+e2e/playwright-report/
+e2e/test-results/

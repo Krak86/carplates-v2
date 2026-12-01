@@ -1,0 +1,23 @@
+/**
+ * webServer for Playwright: prepares the dedicated test DB (same guard + migrations + synthetic seed as `pnpm test:int`),
+ * then boots the built api, which also serves `apps/web/dist`. Run by Node's type stripping, hence the `.ts` import.
+ */
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+import setup, { testDatabaseUrl } from '../../apps/api/src/test/int-setup.ts'
+
+await setup()
+
+const webDist = fileURLToPath(new URL('../../apps/web/dist', import.meta.url))
+const port = process.env.E2E_PORT ?? '3217'
+
+Object.assign(process.env, {
+  NODE_ENV: 'development', // production demands real mail/DB secrets (env.ts); the e2e api is local only
+  PORT: port,
+  DATABASE_URL: testDatabaseUrl(),
+  WEB_DIST_DIR: webDist,
+  PUBLIC_SITE_URL: `http://localhost:${port}`,
+  THROTTLE_DISABLED: 'true'
+})
+
+await import(pathToFileURL(fileURLToPath(new URL('../../apps/api/dist/main.js', import.meta.url))).href) // side effect: listens

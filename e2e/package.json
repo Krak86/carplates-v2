@@ -1,0 +1,17 @@
+{
+  "name": "@carplates/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "e2e:report": "playwright show-report",
+    "install:browsers": "playwright install chromium",
+    "type-check": "tsc"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3"
+  }
+}
