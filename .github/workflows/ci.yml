@@ -38,8 +38,8 @@ jobs:
 
   # Real-Postgres API specs + Playwright smoke specs on the production build (docs/TESTING_PLAN.md). deploy.yml's `ci` job reuses this
   # file, so deploys wait for both. e2e is skipped (steps, not the job) on docs-only PRs: infra/ci/e2e-needed.sh.
+  # No `needs: check`: the two jobs run in parallel (wall time = the slower one); a failure in either still fails the `ci` call.
   integration:
-    needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
