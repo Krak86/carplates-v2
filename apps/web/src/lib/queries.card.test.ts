@@ -93,6 +93,7 @@ describe('plateQuery', () => {
   it('still rejects when the plate is unknown', async () => {
     vi.mocked(lookupPlate).mockRejectedValue(new Error('404'))
     vi.mocked(getCardBundle).mockResolvedValue(bundle)
-    await expect(new QueryClient().fetchQuery(plateQuery('HC0500YC'))).rejects.toThrow('404')
+    // `rejects.toThrow` misreports in the jsdom project since vitest 5.1.2 - assert on the rejection value instead
+    await expect(new QueryClient().fetchQuery(plateQuery('HC0500YC'))).rejects.toMatchObject({ message: '404' })
   })
 })
