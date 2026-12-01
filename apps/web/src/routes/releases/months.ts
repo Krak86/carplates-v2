@@ -7,6 +7,7 @@ type MonthModule = { DAYS: readonly ReleaseDay[] }
 // One lazy chunk per month, loaded when the month is opened. `Record<ReleaseMonth, ...>` makes a month missing from
 // this map a type error, so a new `releases/<yyyy-mm>.ts` file cannot be forgotten here.
 const LOADERS: Record<ReleaseMonth, () => Promise<MonthModule>> = {
+  '2026-12': () => import('@carplates/shared/releases/2026-12'),
   '2026-11': () => import('@carplates/shared/releases/2026-11'),
   '2026-10': () => import('@carplates/shared/releases/2026-10'),
   '2026-09': () => import('@carplates/shared/releases/2026-09')

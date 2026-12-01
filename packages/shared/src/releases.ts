@@ -1,3 +1,4 @@
+import { DAYS as DEC_2026 } from './releases/2026-12.js'
 import { DAYS as NOV_2026 } from './releases/2026-11.js'
 import { DAYS as OCT_2026 } from './releases/2026-10.js'
 import { DAYS as SEP_2026 } from './releases/2026-09.js'
@@ -10,4 +11,4 @@ export * from './releases/core.js'
  * `releases/<yyyy-mm>.ts` chunk per month on demand. Add days to the newest month file (newest day at the top, one line
  * per item); the page sorts by date, so order is not significant.
  */
-export const RELEASES: readonly ReleaseDay[] = [...NOV_2026, ...OCT_2026, ...SEP_2026]
+export const RELEASES: readonly ReleaseDay[] = [...DEC_2026, ...NOV_2026, ...OCT_2026, ...SEP_2026]

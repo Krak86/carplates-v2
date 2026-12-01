@@ -37,7 +37,11 @@ export async function renderSample(
     return renderDigestMail({
       lang,
       month: lang === 'en' ? 'October 2026' : 'жовтень 2026',
-      features: ['Sample feature one', 'Sample feature two'],
+      features: [
+        { text: 'Sample feature one', image: 'https://carsua.app/og-race.png' },
+        { text: 'Sample feature two' }
+      ],
+      siteUrl: 'https://carsua.app',
       counts: { improved: 12, data: 4, fix: 3 },
       releasesUrl: 'https://carsua.app/releases',
       unsubscribeUrl: 'https://carsua.app/unsubscribe#t=sample'
