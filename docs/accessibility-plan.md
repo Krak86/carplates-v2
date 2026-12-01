@@ -17,47 +17,49 @@ Rules of the road for every step: UI strings in new keys use "-" not an em dash;
 
 ## 2. What is already in place (do not redo)
 
-| Area | Evidence |
-| --- | --- |
-| Page language | `<html lang="uk">` in `apps/web/index.html`, kept in sync by `hooks/useDocumentTitle.ts` (`HTML_LANG`) |
-| Reduced motion | about 23 `@media (prefers-reduced-motion: reduce)` blocks in `styles/global.css`; `useBackgroundParallax`, `useCardMotion`, `view-transition.ts` check it |
-| Landmarks | `<main>` in `components/Layout.tsx:183` |
-| Names and roles | about 1,100 `aria-*`/`role` usages in 388 files; icon buttons carry `aria-label` (e.g. `StatsMap` zoom) |
-| Live regions | `role="status"` / `aria-live` in about 40 files (skeletons, banners, quizzes, contact form, sign-out dialog) |
-| Modal pattern | `components/ui/ConfirmDialog.tsx`: `aria-modal`, Escape, Cancel focused by default, no close while pending |
-| External links | `target="_blank"` needs `rel`, lint-enforced via `ExternalLink` |
-| Themes | dark and a blue high-contrast-style theme (`global.css` about 1021-1042); light muted text `hsl(220 9% 46%)` on white is about 4.8:1 |
+| Area            | Evidence                                                                                                                                                  |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page language   | `<html lang="uk">` in `apps/web/index.html`, kept in sync by `hooks/useDocumentTitle.ts` (`HTML_LANG`)                                                    |
+| Reduced motion  | about 23 `@media (prefers-reduced-motion: reduce)` blocks in `styles/global.css`; `useBackgroundParallax`, `useCardMotion`, `view-transition.ts` check it |
+| Landmarks       | `<main>` in `components/Layout.tsx:183`                                                                                                                   |
+| Names and roles | about 1,100 `aria-*`/`role` usages in 388 files; icon buttons carry `aria-label` (e.g. `StatsMap` zoom)                                                   |
+| Live regions    | `role="status"` / `aria-live` in about 40 files (skeletons, banners, quizzes, contact form, sign-out dialog)                                              |
+| Modal pattern   | `components/ui/ConfirmDialog.tsx`: `aria-modal`, Escape, Cancel focused by default, no close while pending                                                |
+| External links  | `target="_blank"` needs `rel`, lint-enforced via `ExternalLink`                                                                                           |
+| Themes          | dark and a blue high-contrast-style theme (`global.css` about 1021-1042); light muted text `hsl(220 9% 46%)` on white is about 4.8:1                      |
 
 ## 3. Gaps (leads to confirm), by WCAG criterion
 
-| # | Lead | Criteria | Where to look |
-| --- | --- | --- | --- |
-| G1 | No `eslint-plugin-jsx-a11y`, no axe/vitest-axe/Playwright-axe, no Lighthouse a11y gate in CI | process | `eslint.config.mjs`, `.github/workflows/` |
-| G2 | No global `:focus-visible` rule (one `:focus-within` match in `global.css`); only about 6 files use `focus-visible:`/`focus:ring`; 12 files use `outline-none` | 2.4.7, 2.4.11, 1.4.11 | `global.css`, the 12 `outline-none` files |
-| G3 | No skip link before the sidebar/`<main>` | 2.4.1 | `Layout.tsx`, `Sidebar.tsx` |
-| G4 | About 38 files render modals; only `ConfirmDialog` is confirmed to trap/handle Escape. Others unverified: focus trap, `inert` background, focus return, accessible name | 2.1.2, 2.4.3, 4.1.2 | `YouTubeModal`, `Model360Modal`, `Model3dModal`, `MarketModal`, `MarketListModal`, `PhotoZoomDialog`, `SharePhotoDialog`, `TranslateDialog`, `ArCameraDialog`, `CameraCaptureDialog`, `AuctionVinModal`, `CrashVideoModal`, `MotCarModal`, `RaceGameModal`, `ExternalGameModal`, `Showroom*Modal`, `ReauthDialog`, `DeleteAccountDialog` |
-| G5 | SPA route change: title updates, but focus/announcement on navigation is unconfirmed | 2.4.3, 4.1.3 | `RouteProgress.tsx`, `useDocumentTitle.ts`, router root |
-| G6 | Charts and maps without confirmed text alternatives; color-only encoding; pointer-only map regions/scatter points | 1.1.1, 1.4.1, 1.4.11, 2.1.1 | `StatsMap`, `RegionMap`, `HazardMap`, `AlarmMap`, `FleetScatter`, `RhythmChart`, `MotFailChart`, `MotSparkline`, `StockChart`, `ValueLineChart`, `ValueByAgeChart`, `UaAuctionChart`, `compare/CompareRadars|CompareCurves|CompareRanges`, `charts/*`, `RankBars`, `WantedYearChart` |
-| G7 | Search results/errors announce inconsistently; form errors may not be tied with `aria-describedby`/`aria-invalid`; `autocomplete` unverified | 3.3.1, 3.3.2, 3.3.7, 4.1.3 | `SearchField`, `EmailSignInForm`, `ContactForm`, `CustomsCalculator`, `AdvancedSearchRoute`, `LoadErrorMessage`, banners |
-| G8 | About 600 `text-xs`/small-text usages: check `rem`, 200% zoom, 320px reflow; wide tables | 1.4.4, 1.4.10, 1.4.12 | `CompareTable`, `FitTable`, stats and region tables, `MobileCollapse` |
-| G9 | Small hit areas for chips/icon buttons; drag or gesture-only controls | 2.5.8, 2.5.7 | `ChipChevronButton`, `CopyButton`, `InfoPopover`, `FieldInfoButton`, `PhotoBlurEditor`, `PhotoZoomDialog`, `RaceTouchControls` |
-| G10 | Moving content without a pause control: news ticker/marquee, carousels, live/parallax backgrounds, game | 2.2.2, 2.3.3 | `NewsTicker`, `.news-marquee`, hero photo carousel, `LiveBackground`, `AlarmBackground` |
-| G11 | No `prefers-contrast` or `forced-colors` support; token pairs only partly verified (muted on `--color-surface`, chips over photos/live backgrounds) | 1.4.3, 1.4.11 | `global.css`, `BackgroundPhotos`, `LiveBackground` |
-| G12 | Inline foreign-language fragments without `lang` (ru/en review links, brand pronunciation, `LangBadge`); decorative images (flags, brand logos) may carry noisy alt text | 3.1.2, 1.1.1 | `ReviewLinks`, `BrandPronounce*`, `LangBadge`, `Flag`, `MarketFlag`, `BrandLogo`, `WikiHeroImage`, `VehiclePhotos` |
-| G13 | 3D/360/AR/video viewers have no confirmed non-visual fallback; iframes need titles | 1.1.1, 1.2.x, 4.1.2 | `Model360Modal`, `Model3dModal`, `ShowroomAr`, `ArCameraDialog`, `YouTubeModal`, `VideoReviews` |
-| G14 | `theme-color` fixed `#ffffff`; confirm viewport allows zoom | 1.4.4 | `apps/web/index.html` |
+| #   | Lead                                                                                                                                                                     | Criteria                    | Where to look                                                                                                                                                                                                                                                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1  | No `eslint-plugin-jsx-a11y`, no axe/vitest-axe/Playwright-axe, no Lighthouse a11y gate in CI                                                                             | process                     | `eslint.config.mjs`, `.github/workflows/`                                                                                                                                                                                                                                                                                                |
+| G2  | No global `:focus-visible` rule (one `:focus-within` match in `global.css`); only about 6 files use `focus-visible:`/`focus:ring`; 12 files use `outline-none`           | 2.4.7, 2.4.11, 1.4.11       | `global.css`, the 12 `outline-none` files                                                                                                                                                                                                                                                                                                |
+| G3  | No skip link before the sidebar/`<main>`                                                                                                                                 | 2.4.1                       | `Layout.tsx`, `Sidebar.tsx`                                                                                                                                                                                                                                                                                                              |
+| G4  | About 38 files render modals; only `ConfirmDialog` is confirmed to trap/handle Escape. Others unverified: focus trap, `inert` background, focus return, accessible name  | 2.1.2, 2.4.3, 4.1.2         | `YouTubeModal`, `Model360Modal`, `Model3dModal`, `MarketModal`, `MarketListModal`, `PhotoZoomDialog`, `SharePhotoDialog`, `TranslateDialog`, `ArCameraDialog`, `CameraCaptureDialog`, `AuctionVinModal`, `CrashVideoModal`, `MotCarModal`, `RaceGameModal`, `ExternalGameModal`, `Showroom*Modal`, `ReauthDialog`, `DeleteAccountDialog` |
+| G5  | SPA route change: title updates, but focus/announcement on navigation is unconfirmed                                                                                     | 2.4.3, 4.1.3                | `RouteProgress.tsx`, `useDocumentTitle.ts`, router root                                                                                                                                                                                                                                                                                  |
+| G6  | Charts and maps without confirmed text alternatives; color-only encoding; pointer-only map regions/scatter points                                                        | 1.1.1, 1.4.1, 1.4.11, 2.1.1 | `StatsMap`, `RegionMap`, `HazardMap`, `AlarmMap`, `FleetScatter`, `RhythmChart`, `MotFailChart`, `MotSparkline`, `StockChart`, `ValueLineChart`, `ValueByAgeChart`, `UaAuctionChart`, `compare/CompareRadars                                                                                                                             | CompareCurves | CompareRanges`, `charts/*`, `RankBars`, `WantedYearChart` |
+| G7  | Search results/errors announce inconsistently; form errors may not be tied with `aria-describedby`/`aria-invalid`; `autocomplete` unverified                             | 3.3.1, 3.3.2, 3.3.7, 4.1.3  | `SearchField`, `EmailSignInForm`, `ContactForm`, `CustomsCalculator`, `AdvancedSearchRoute`, `LoadErrorMessage`, banners                                                                                                                                                                                                                 |
+| G8  | About 600 `text-xs`/small-text usages: check `rem`, 200% zoom, 320px reflow; wide tables                                                                                 | 1.4.4, 1.4.10, 1.4.12       | `CompareTable`, `FitTable`, stats and region tables, `MobileCollapse`                                                                                                                                                                                                                                                                    |
+| G9  | Small hit areas for chips/icon buttons; drag or gesture-only controls                                                                                                    | 2.5.8, 2.5.7                | `ChipChevronButton`, `CopyButton`, `InfoPopover`, `FieldInfoButton`, `PhotoBlurEditor`, `PhotoZoomDialog`, `RaceTouchControls`                                                                                                                                                                                                           |
+| G10 | Moving content without a pause control: news ticker/marquee, carousels, live/parallax backgrounds, game                                                                  | 2.2.2, 2.3.3                | `NewsTicker`, `.news-marquee`, hero photo carousel, `LiveBackground`, `AlarmBackground`                                                                                                                                                                                                                                                  |
+| G11 | No `prefers-contrast` or `forced-colors` support; token pairs only partly verified (muted on `--color-surface`, chips over photos/live backgrounds)                      | 1.4.3, 1.4.11               | `global.css`, `BackgroundPhotos`, `LiveBackground`                                                                                                                                                                                                                                                                                       |
+| G12 | Inline foreign-language fragments without `lang` (ru/en review links, brand pronunciation, `LangBadge`); decorative images (flags, brand logos) may carry noisy alt text | 3.1.2, 1.1.1                | `ReviewLinks`, `BrandPronounce*`, `LangBadge`, `Flag`, `MarketFlag`, `BrandLogo`, `WikiHeroImage`, `VehiclePhotos`                                                                                                                                                                                                                       |
+| G13 | 3D/360/AR/video viewers have no confirmed non-visual fallback; iframes need titles                                                                                       | 1.1.1, 1.2.x, 4.1.2         | `Model360Modal`, `Model3dModal`, `ShowroomAr`, `ArCameraDialog`, `YouTubeModal`, `VideoReviews`                                                                                                                                                                                                                                          |
+| G14 | `theme-color` fixed `#ffffff`; confirm viewport allows zoom                                                                                                              | 1.4.4                       | `apps/web/index.html`                                                                                                                                                                                                                                                                                                                    |
 
 ## 4. Steps
 
 Legend: size S/M/L; 🤖 = Claude can do alone, 👤 = needs the owner (screen readers, devices, decisions). Each step is independently shippable.
 
 ### Step 1 - Baseline audit (S, 🤖) - do first
+
 - Run Lighthouse a11y (`mcp__chrome-devtools__lighthouse_audit`) and axe-core against a local `pnpm dev` on: `/` (search), a plate result, a VIN result, `/compare`, `/stats`,
   `/settings`, `/alarms`, `/news`, one `/read/*` article. Light, dark and blue themes; 360px and 1280px.
 - Output: a table in this file (page x violation x node count) replacing section 3 guesses with facts. Tag each as confirmed/not reproduced.
 - Done when: baseline table committed, G-items re-prioritised.
 
 ### Step 2 - Guard rails (S-M, 🤖) - stops regressions, so before the fixes
+
 - Add `eslint-plugin-jsx-a11y` (pinned version, never `latest`; record the pin in `PLAN.md` "Version pins") to `eslint.config.mjs` for `apps/web`, `recommended` first,
   fix or locally disable with a reason. Respect the existing `target="_blank"` rule.
 - Add `vitest-axe` (or `jest-axe` equivalent for the stack) with a small `a11y.test.tsx` helper; wire into 5 to 8 high-value component/route tests (`SearchField`,
@@ -67,6 +69,7 @@ Legend: size S/M/L; 🤖 = Claude can do alone, 👤 = needs the owner (screen r
 - Done when: lint + axe tests green in CI, new violations fail the build.
 
 ### Step 3 - Focus visibility, skip link, landmarks (S, 🤖)
+
 - One global `:focus-visible` ring token in `@theme` (3:1 against adjacent colors in all three themes, 2px offset); remove or replace each of the 12 `outline-none` uses
   with the token. Check focus is not hidden under sticky bars/headers (2.4.11): `scroll-padding` for the sticky header and compare tray.
 - Skip link as first focusable element in `Layout.tsx` ("Skip to content" -> `<main id=...>`), visually hidden until focused, i18n key in all packs.
@@ -74,6 +77,7 @@ Legend: size S/M/L; 🤖 = Claude can do alone, 👤 = needs the owner (screen r
 - Tests: skip link is first tab stop; axe `region`/`landmark-*` rules pass.
 
 ### Step 4 - Modals and popovers (M, 🤖)
+
 - Extract one shared behavior (focus trap, `inert` or `aria-modal` background, Escape, focus return to the trigger, scroll lock, `aria-labelledby`) used by all ~20 dialogs; model
   it on `ConfirmDialog`. Prefer native `<dialog>` + `showModal()` where the browser matrix allows (it gives trap and `inert` for free); keep React 19 ref-as-prop style, one
   component per file, a `use-dialog-actions.ts` hook for side effects.
@@ -83,6 +87,7 @@ Legend: size S/M/L; 🤖 = Claude can do alone, 👤 = needs the owner (screen r
 - Tests: per dialog, Tab stays inside, Escape closes, focus returns.
 
 ### Step 5 - Route changes and live announcements (S-M, 🤖)
+
 - On navigation: move focus to the route `h1` (or `<main tabIndex={-1}>`) and announce the new title through a single polite live region in `Layout`; skip on the initial load
   and on same-route param changes that keep the content.
 - One shared `LiveAnnouncer` for search state ("Searching...", "Found: ...", "Not found", offline) instead of ad-hoc `role="status"` per component; keep existing
@@ -90,6 +95,7 @@ Legend: size S/M/L; 🤖 = Claude can do alone, 👤 = needs the owner (screen r
 - Test: route change moves focus; announcer text is set once.
 
 ### Step 6 - Forms (S-M, 🤖)
+
 - Every control has a visible label (placeholder is not a label), `autocomplete` tokens on email/name fields, errors linked with `aria-describedby` + `aria-invalid`, an error
   summary or focus-to-first-error on submit (3.3.1), and no re-entry of already-entered data (3.3.7).
 - Plate/VIN input (`SearchField`): `inputMode`, `autocapitalize="characters"`, `spellcheck=false`, a hint that explains accepted formats and announces the normalization result
@@ -97,7 +103,9 @@ Legend: size S/M/L; 🤖 = Claude can do alone, 👤 = needs the owner (screen r
 - Auth (`EmailSignInForm`, `ReauthDialog`, `DeleteAccountDialog`) and `ContactForm`: no cognitive-test-only steps (3.3.8), paste allowed.
 
 ### Step 7 - Charts, maps, data tables (L, 🤖, split per feature)
+
 Pattern for each chart/map (start with the shared `charts/*`, `RankBars`, `BarList`, then maps and compare):
+
 - A text alternative: `role="img"` + `aria-label` summary **and** a "View data as table" disclosure with the real numbers (reuse the data already in the component).
 - No color-only encoding: add labels, patterns or markers; marks and borders reach 3:1; legends are text.
 - Interactive regions/points (`StatsMap`, `RegionMap`, `HazardMap`, `AlarmMap`, `FleetScatter`): reachable and operable by keyboard (roving `tabindex`, arrow keys, Enter), visible focus, tooltip content also available on focus.
@@ -107,12 +115,14 @@ Pattern for each chart/map (start with the shared `charts/*`, `RankBars`, `BarLi
 - Ship per feature (maps first, then compare, then stats), each with an axe test.
 
 ### Step 8 - Motion and moving content (S, 🤖)
+
 - Pause/stop/hide control for the news ticker/marquee, hero carousel autoplay and live backgrounds (2.2.2); under `prefers-reduced-motion` they start paused or static, not
   just shortened. `.news-marquee` keeps `:focus-within` pause; add hover pause and a visible button.
 - Game (`/race`) and quizzes: keyboard-playable or documented as not (`RaceControlsHelp`); nothing flashes more than 3 times a second (2.3.1).
 - Card tilt (`CardTiltToggle`) stays opt-in; confirm it is off under reduced motion.
 
 ### Step 9 - Zoom, reflow, text spacing, target size (M, 🤖)
+
 - Replace fixed `px` font sizes under 12px with `rem`; test at 200% and 400% zoom and at 320px width: no horizontal page scroll except inside data tables/maps (2.x 1.4.10).
 - Text-spacing override test (1.4.12: line height 1.5, letter 0.12em, word 0.16em, paragraph 2em): no clipped or overlapping text in chips, cards, tables.
 - Hit areas at least 24x24 CSS px (2.5.8), 44px on touch for primary actions (`ChipChevronButton`, `CopyButton`, `InfoPopover`, `ScrollButtons`, `RaceTouchButton`). Use padding
@@ -121,6 +131,7 @@ Pattern for each chart/map (start with the shared `charts/*`, `RankBars`, `BarLi
 - Confirm viewport meta allows zoom; make `theme-color` follow the theme (`media` variants or set from `ui-store`).
 
 ### Step 10 - Contrast, high-contrast and forced colors (M, 🤖)
+
 - Compute every text/background and UI-component token pair in light, dark and blue themes with a script (Node/`tsx` one-off; no Python on this machine): text 4.5:1
   (3:1 large), UI components and focus 3:1. Fix tokens in `@theme`, not component by component.
 - Check text over `BackgroundPhotos`, `LiveBackground`, `AlarmBackground`, wiki hero image and recolored photos: add a scrim or solid chip background where it fails.
@@ -129,6 +140,7 @@ Pattern for each chart/map (start with the shared `charts/*`, `RankBars`, `BarLi
 - Color is never the only status carrier (also G6).
 
 ### Step 11 - Language, images and media (S-M, 🤖)
+
 - `lang` attribute on inline fragments in another language: ru/en review and video links (`ReviewLinks`, `VideoReviews`), `BrandPronounce*` captions, `LangBadge` text.
   Map UI language codes to BCP 47 with the existing `HTML_LANG` table; `ua` is `uk`.
 - Alt policy: informative photos (vehicle, wiki hero, auction lots) get meaningful alt from existing data (make/model/year/plate); flags, brand logos beside a visible name,
@@ -137,6 +149,7 @@ Pattern for each chart/map (start with the shared `charts/*`, `RankBars`, `BarLi
   (`BrandSpeech`, `BrandAudio`) show a text transcript or the spoken text.
 
 ### Step 12 - Manual assistive-tech pass and sign-off (M, 👤 + 🤖)
+
 - Owner: NVDA + Firefox/Chrome (Windows), VoiceOver + Safari (iOS), TalkBack (Android) on: search, plate result, compare, one modal, one chart table, sign-in.
   Keyboard-only run of the same flows, with no mouse.
 - Record results as a short "what was tested, what fails" table here; open a follow-up per failure.

@@ -11,3 +11,5 @@ infra/db/migrations
 CHANGELOG.md
 scripts/src/fixtures
 infra/vector.yaml
+e2e/playwright-report
+e2e/test-results

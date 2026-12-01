@@ -231,8 +231,11 @@ Afterwards, once by hand and optional, the live feeds that have no seed (the VPS
 ```bash
 pnpm test:coverage   # all Vitest projects with v8 coverage; writes coverage/lcov.info (git-ignored) and prints a summary
 pnpm test:int        # api Postgres integration project (*.int.test.ts); needs `pnpm db:up`, uses the dedicated DB carplates_test (TEST_DATABASE_URL overrides)
+pnpm e2e             # Playwright smoke (e2e/): needs `pnpm build`, `pnpm db:up` and one-time `pnpm --filter @carplates/e2e install:browsers`; boots the built api on :3217 against carplates_test
+pnpm e2e:report      # open the last Playwright HTML report
 ```
 
+`e2e` reuses the `test:int` DB guard and seed (`e2e/scripts/start-server.ts`), then serves `apps/web/dist` from the api (NODE_ENV=development, throttle off). Port 3217 because 3100 is Loki. Specs import `test` from `e2e/fixtures/test.ts`, which injects the Caddyfile CSP (`infra/Caddyfile`) and exposes `problems` (console/page errors, CSP violations). Run one spec: `pnpm e2e --project=chromium search`. The api's NHTSA hosts point at a closed local port (fast 502, no network). In CI the `integration` job runs `pnpm build` + `pnpm e2e` after `test:int`, skipped on docs-only PRs (`infra/ci/e2e-needed.sh`); a failure uploads the `playwright-report` artifact (HTML report + traces). It is not part of `pnpm test`.
 `test:int` creates `carplates_test` if missing, migrates, loads the synthetic seed, and aborts unless the DB name is `carplates_test` with under 100k registrations. It is not part of `pnpm test`.
 
 ## Security checks
