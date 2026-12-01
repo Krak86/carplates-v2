@@ -10,6 +10,7 @@
     "type-check": "tsc"
   },
   "devDependencies": {
+    "@carplates/shared": "workspace:*",
     "@playwright/test": "1.65.1",
     "@types/node": "^24.0.0",
     "typescript": "~5.9.3"

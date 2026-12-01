@@ -81,13 +81,14 @@ Sources: [Vitest Browser Mode vs Playwright](https://epicweb.dev/vitest-browser-
   - Done when: `pnpm build && pnpm e2e` passes one "home returns 200 and renders" spec locally.
   - Done: workspace `e2e/` (`@playwright/test` 1.65.1, projects `chromium` + `mobile` Pixel 7), `e2e/scripts/start-server.ts` (webServer: test-DB guard + migrate + seed via `int-setup.ts`, then the built api on 127.0.0.1:3217), spec `tests/home.spec.ts`. Gotchas: port 3100 is Loki; use `127.0.0.1` (api listens IPv4 only); the Node 24 type-stripping start script needs `.ts` import extensions; run `pnpm --filter @carplates/e2e install:browsers` once.
 
-- [ ] **5. Smoke specs 1-5**
+- [x] **5. Smoke specs 1-5** (done 2026-12-01)
   1. Home loads with no console errors and **no CSP violations** (guards jitless/zod chunks).
   2. Plate search renders the result card; lazy sections load.
   3. VIN search renders a result.
   4. Deep link `/<plate>`: server-rendered `<title>` and `og:` meta present (SPA catch-all).
   5. Language switch ua -> en -> ru loads the i18n chunks and changes visible text.
   - Done when: all green locally; removing `@/lib/zod-config` from the top of `main.tsx` makes spec 1 fail (revert after).
+  - Done: specs in `e2e/tests/{home,search,deep-link,language}.spec.ts` (12 runs, chromium + mobile, ~13 s), shared `e2e/fixtures/{test,seed}.ts`. CSP: Caddy sets it, so the `problems` fixture rebuilds the enforced header from the Caddyfile `csp_site_*` rows (minus upgrade-insecure and report-uri) and injects it into document responses via `page.route`, and collects `securitypolicyviolation` events, console errors and page errors. Dropping the zod-config import fails spec 1 (`script-src blocked eval ... vendor-zod`). Gotchas: Playwright defaults to en-US, so the language spec pins `locale: uk-UA`; URLs show the Latin plate (`denormalizePlate`) while the title shows the normalized Cyrillic one; one `wanted` LazySection placeholder never mounts on a result page, so the lazy check asserts concrete section headers (`Show history`, `Show size`) instead of a zero placeholder count; the recalls section calls NHTSA from the api (not stubbed).
 
 - [ ] **6. Smoke specs 6-10 + e2e in CI** 6. Dark theme toggle persists after reload. 7. One static page per type (`/about`, `/stats`, `/showroom`) renders and is not `noindex`. 8. PWA: service worker registers; after one lookup, offline still shows the cached result (`lib/offline-cache.ts`). 9. `@axe-core/playwright` on home and the result page: no serious/critical issues. 10. 404 route.
   - CI: extend the `integration` job with `pnpm build`, `playwright install --with-deps chromium` (cached by version), `pnpm e2e`,
