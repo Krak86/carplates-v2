@@ -1,7 +1,7 @@
 """Vehicle around a plate: class and body colour, for the photo vs registry check (PLAN.md "Photo vs registry check").
 
 YOLOX-nano (Apache-2.0, 3.6 MB ONNX, COCO) finds cars / trucks / buses / motorcycles; the one that contains a plate is
-that plate's vehicle. The painted body is sampled in a band just above the plate. Only the raw median sRGB goes back:
+that plate's vehicle. The painted body is sampled in a band above the plate (past the bumper). Only the raw median sRGB goes back:
 turning it into a registry colour bucket (and every threshold on it) lives in `packages/shared/src/photoVehicle.ts`,
 the single place the web and the API share. Kept apart from app.py so it imports without loading the ALPR models.
 
@@ -25,14 +25,19 @@ COCO_VEHICLES = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}
 SCORE_THRESHOLD = 0.35
 NMS_THRESHOLD = 0.45
 
-# Body sample: a band above the plate (bumper / boot lid / bonnet), this wide (in plate widths, centred on the plate).
-BAND_HALF_WIDTH = 1.0
-# ... reaching this far above the plate top (in vehicle heights), stopping short of the glass.
-BAND_HEIGHT = 0.28
+# Body sample: a band above the plate, skipping the bumper / shadow right over it, up the bonnet / boot lid.
+# Half width of the band (in plate widths, centred on the plate).
+BAND_HALF_WIDTH = 1.5
+# Gap above the plate top and band height (both in vehicle heights); the band stops short of the glass.
+BAND_GAP = 0.04
+BAND_HEIGHT = 0.40
 # Pixels that are not paint: shadow / tyre (L* below), glare (L* above AND almost grey).
 MIN_LIGHTNESS = 12.0
 GLARE_LIGHTNESS = 96.0
 GLARE_MAX_CHROMA = 8.0
+# Dark and almost grey = bumper plastic / shadow, dropped while enough other pixels remain (black cars fall back).
+DARK_LIGHTNESS = 38.0
+DARK_MAX_CHROMA = 14.0
 # Fewer usable pixels than this and the colour is not reported.
 MIN_PIXELS = 150
 
@@ -136,8 +141,9 @@ def body_rgb(
     cx = (plate[0] + plate[2]) / 2
     x1 = int(max(vehicle[0], cx - BAND_HALF_WIDTH * plate_w, 0))
     x2 = int(min(vehicle[2], cx + BAND_HALF_WIDTH * plate_w, width))
-    y2 = int(min(plate[1], height))
-    y1 = int(max(vehicle[1], plate[1] - BAND_HEIGHT * (vehicle[3] - vehicle[1]), 0))
+    vehicle_h = vehicle[3] - vehicle[1]
+    y2 = int(min(plate[1] - BAND_GAP * vehicle_h, height))
+    y1 = int(max(vehicle[1], plate[1] - (BAND_GAP + BAND_HEIGHT) * vehicle_h, 0))
     if x2 - x1 < 4 or y2 - y1 < 4:
         return None
     band = frame[y1:y2, x1:x2]
@@ -145,6 +151,9 @@ def body_rgb(
     lightness = lab[:, 0] * 100.0 / 255.0
     chroma = np.hypot(lab[:, 1] - 128.0, lab[:, 2] - 128.0)
     usable = (lightness >= MIN_LIGHTNESS) & ~((lightness >= GLARE_LIGHTNESS) & (chroma <= GLARE_MAX_CHROMA))
+    paint = usable & ~((lightness < DARK_LIGHTNESS) & (chroma <= DARK_MAX_CHROMA))
+    if paint.sum() >= MIN_PIXELS:
+        usable = paint
     pixels = band.reshape(-1, 3)[usable]
     if len(pixels) < MIN_PIXELS:
         return None

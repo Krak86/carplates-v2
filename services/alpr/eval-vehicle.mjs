@@ -6,7 +6,10 @@
 // differs) measure recall. Read-only: the DB is only read through GET /api/plate/<plate>.
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
+
+const sharp = createRequire(new URL('../../scripts/package.json', import.meta.url))('sharp')
 
 const shared = await import(
   pathToFileURL(
@@ -43,6 +46,8 @@ for (const f of files) {
   const form = new FormData()
   form.append('image', new Blob([await readFile(join(dir, 'images', f))]), f)
   const t = Date.now()
+  let imgW = null
+  try { imgW = (await sharp(join(dir, 'images', f)).metadata()).width } catch {}
   try {
     const res = await fetch(`${ALPR}/recognize`, { method: 'POST', body: form })
     const results = (await res.json()).results ?? []
@@ -55,6 +60,7 @@ for (const f of files) {
         file: f,
         ms,
         plate: r.plate,
+        vehiclePx: imgW && v.box ? Math.round(v.box.w * imgW) : null,
         cls: v.cls ?? null,
         clsScore: v.clsScore ?? null,
         rgb: v.rgb ?? null,

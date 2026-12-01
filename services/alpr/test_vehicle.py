@@ -49,6 +49,19 @@ class BodyRgb(unittest.TestCase):
         frame = _frame(400, 600, (30, 30, 200))
         self.assertIsNone(vehicle.body_rgb(frame, (100, 0, 500, 380), (260, 0, 340, 20)))
 
+    def test_skips_a_dark_bumper_for_the_paint_above(self) -> None:
+        frame = _frame(400, 600, (30, 30, 200))
+        frame[270:300, 100:500] = (25, 25, 25)  # bumper strip right over the plate
+        frame[200:270, 100:500] = (30, 30, 200)
+        result = vehicle.body_rgb(frame, (100, 50, 500, 380), (260, 300, 340, 330))
+        self.assertEqual(result[0], (200, 30, 30))
+
+    def test_dark_grey_car_still_reads_dark(self) -> None:
+        frame = _frame(400, 600, (45, 45, 45))
+        result = vehicle.body_rgb(frame, (100, 50, 500, 380), (260, 300, 340, 330))
+        self.assertIsNotNone(result)
+        self.assertEqual(result[0], (45, 45, 45))
+
     def test_does_not_sample_the_plate_itself(self) -> None:
         frame = _frame(400, 600, (30, 30, 200))
         frame[300:330, 260:340] = (255, 255, 255)  # the plate: white
