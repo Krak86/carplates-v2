@@ -1731,7 +1731,7 @@ Order (2026-11-19): after the Twelve-Factor P2/P3 items and the Redis throttler 
 
 ## Accessibility (WCAG 2.2 AA) (plan 2026-11-30, nothing built)
 
-Static scan of `apps/web` found strengths (`lang` sync, reduced motion, landmarks, many `aria-*`, live regions) and leads to confirm: no jsx-a11y/axe, no global focus ring or skip link, unverified modals, charts/maps without text alternatives, no `prefers-contrast`/`forced-colors`. Full audit leads, per-criterion table, steps with acceptance and effort: [docs/accessibility-plan.md](docs/accessibility-plan.md). Build order is steps 1 to 12 there; steps 1-2 first (baseline + guard rails).
+Static scan of `apps/web` found strengths (`lang` sync, reduced motion, landmarks, many `aria-*`, live regions) and leads to confirm: no jsx-a11y/axe, no global focus ring or skip link, unverified modals, charts/maps without text alternatives, no `prefers-contrast`/`forced-colors`. Full audit leads, per-criterion table, steps with acceptance and effort: [docs/accessibility-plan.md](docs/accessibility-plan.md). Priorities: **P0** steps 1-2 (baseline + guard rails) · **P1** 3, 4, 5, 6 (keyboard/screen-reader core) · **P2** 8, 11, 7 (level A cheap wins, then charts/maps) · **P3** 9, 10 · **P4** 12 (owner). Step order is not numeric after 6; see section 5 there. Next-session prompt: section 5a.
 
 - [ ] Step 1: baseline audit (Lighthouse + axe on 9 pages x 3 themes x 2 widths), replace the guessed gap table with facts
 - [ ] Step 2: guard rails - `eslint-plugin-jsx-a11y` (pinned, add to "Version pins"), `vitest-axe` tests on 5-8 components, optional Lighthouse/axe CI job

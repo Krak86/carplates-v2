@@ -155,15 +155,27 @@ Pattern for each chart/map (start with the shared `charts/*`, `RankBars`, `BarLi
 - Record results as a short "what was tested, what fails" table here; open a follow-up per failure.
 - Publish an accessibility statement section (About or Legal): conformance target, known gaps, contact (`/discuss` link); i18n in all packs; log in the release notes.
 
-## 5. Order, dependencies and effort
+## 5. Priorities, order, dependencies and effort
 
-1. Step 1 (baseline), then Step 2 (guard rails) - everything after is verified by them.
-2. Steps 3, 4, 5, 6 are the keyboard and screen-reader core (highest user impact, smallest scope); ship as separate PRs.
-3. Step 7 is the biggest (about 20 visualizations); do shared chart components first, then maps, then compare/stats.
-4. Steps 8 to 11 are independent of each other and can run in any order.
-5. Step 12 last, plus after any large redesign.
+Priority rule: WCAG level A failures and keyboard/screen-reader blockers first, then AA visual, then polish. Re-rank after the Step 1 baseline.
+
+| Priority | Steps (in build order)                                                                                                              | Why                                                                                              |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **P0**   | 1 baseline, 2 guard rails                                                                                                           | Facts first; lint + axe stop regressions, everything after is verified by them                   |
+| **P1**   | 3 focus/skip link, 4 modals, 5 route announce, 6 forms                                                                              | Level A/AA keyboard and screen-reader blockers (2.1.2, 2.4.1, 2.4.3, 2.4.7, 3.3.x); separate PRs |
+| **P2**   | 8 motion (2.2.2 is level A, S), 11 lang/alt/media (S-M), 7 charts/maps/tables (L, per feature: shared charts, maps, compare, stats) | Level A items are cheap, so go early; Step 7 is largest (about 20 visualizations)                |
+| **P3**   | 9 zoom/reflow/target size, 10 contrast/forced-colors                                                                                | AA visual; Step 10 contrast script may promote to P1 if the baseline shows token failures        |
+| **P4**   | 12 manual assistive-tech pass + statement                                                                                           | Owner-only (👤); last, and again after any large redesign                                        |
+
+Notes: Steps 8 to 11 are independent of each other; Step 3 should precede Step 4 (the shared dialog reuses the focus token).
 
 Rough effort: S about 0.5 day, M about 1 to 2 days, L about 3 to 5 days. Total about 2 to 3 weeks of part-time work if done in full; steps 1 to 6 alone cover the largest risk.
+
+## 5a. Next session handoff
+
+Next action: **Step 1** (baseline). Nothing is built; no code changed yet. Update this file's status line and PLAN.md checkboxes as steps land. Prompt to start a new session:
+
+> Continue the WCAG 2.2 AA work in carplates-v2. Read `docs/accessibility-plan.md` (sections 3, 4, 5, 5a) and the "Accessibility" block in `PLAN.md`; follow CLAUDE.md and CLAUDE_RULES.md. Start with Step 1 (baseline audit): run `pnpm dev`, use `mcp__chrome-devtools__lighthouse_audit` plus axe-core on `/`, a plate result, a VIN result, `/compare`, `/stats`, `/settings`, `/alarms`, `/news`, one `/read/*` article, in light/dark/blue themes at 360px and 1280px. Replace the section 3 guesses with a table (page x violation x node count, confirmed / not reproduced), re-prioritise the G-items and section 5, tick Step 1 in PLAN.md. Then do Step 2 (pinned `eslint-plugin-jsx-a11y` recorded in PLAN.md "Version pins", `vitest-axe` helper and tests that `await i18nReady`). Do not commit; suggest a commit message at the end (no Co-Authored-By). Ask me before choosing native `<dialog>` vs custom trap (Step 4).
 
 ## 6. Verification toolbox
 
