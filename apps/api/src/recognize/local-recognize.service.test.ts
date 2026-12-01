@@ -8,6 +8,7 @@ import type { RegistryRankService } from './registry-rank.service.js'
 const passThroughRank = { rank: async (c: PlateCandidate[]) => c } as unknown as RegistryRankService
 
 vi.stubEnv('ALPR_LOCAL_URL', 'http://localhost:8088')
+vi.stubEnv('PHOTO_VEHICLE_CHECK', '1')
 
 const image = { buffer: Buffer.from('fake-image-bytes'), mimetype: 'image/jpeg' }
 
@@ -32,6 +33,69 @@ describe('LocalRecognizeService', () => {
     expect(url).toBe('http://localhost:8088/recognize')
     const form = init?.body as FormData
     expect(form.get('image')).toBeInstanceOf(Blob)
+  })
+
+  it('returns the car read around each plate, matched by the plate box', async () => {
+    const plateBox = { x: 0.4, y: 0.6, w: 0.1, h: 0.05 }
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse({
+        results: [
+          {
+            plate: 'BH01791C',
+            score: 0.92,
+            box: plateBox,
+            vehicle: { cls: 'car', clsScore: 0.9, rgb: [200, 10, 10], colorScore: 0.5 }
+          },
+          // an alternative read shares the primary's box: one vehicle, not two
+          { plate: 'BH01781C', score: 0.91, box: plateBox, vehicle: { cls: 'car', clsScore: 0.9 } }
+        ]
+      })
+    )
+
+    const result = await new LocalRecognizeService(passThroughRank).recognize(image)
+
+    expect(result.vehicles).toEqual([{ plateBox, cls: 'car', clsScore: 0.9, rgb: [200, 10, 10], colorScore: 0.5 }])
+  })
+
+  it('leaves vehicles out when the ALPR sent none', async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({ results: [{ plate: 'BH01791C', score: 0.92 }] }))
+    const result = await new LocalRecognizeService(passThroughRank).recognize(image)
+    expect(result).not.toHaveProperty('vehicles')
+  })
+
+  it('drops a malformed vehicle without failing the recognition', async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse({
+        results: [
+          {
+            plate: 'BH01791C',
+            score: 0.92,
+            box: { x: 0.4, y: 0.6, w: 0.1, h: 0.05 },
+            vehicle: { cls: 'boat', rgb: [999, 0, 0] }
+          }
+        ]
+      })
+    )
+    const result = await new LocalRecognizeService(passThroughRank).recognize(image)
+    expect(result.candidates).toHaveLength(1)
+    expect(result).not.toHaveProperty('vehicles')
+  })
+
+  it('sends no vehicles for a shared photo (documentFallback false)', async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse({
+        results: [
+          {
+            plate: 'BH01791C',
+            score: 0.92,
+            box: { x: 0.4, y: 0.6, w: 0.1, h: 0.05 },
+            vehicle: { cls: 'car', clsScore: 0.9 }
+          }
+        ]
+      })
+    )
+    const result = await new LocalRecognizeService(passThroughRank).recognize(image, { documentFallback: false })
+    expect(result).not.toHaveProperty('vehicles')
   })
 
   it('throws NotFoundException when the container returns no results', async () => {

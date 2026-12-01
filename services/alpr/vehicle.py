@@ -1,0 +1,172 @@
+"""Vehicle around a plate: class and body colour, for the photo vs registry check (PLAN.md "Photo vs registry check").
+
+YOLOX-nano (Apache-2.0, 3.6 MB ONNX, COCO) finds cars / trucks / buses / motorcycles; the one that contains a plate is
+that plate's vehicle. The painted body is sampled in a band just above the plate. Only the raw median sRGB goes back:
+turning it into a registry colour bucket (and every threshold on it) lives in `packages/shared/src/photoVehicle.ts`,
+the single place the web and the API share. Kept apart from app.py so it imports without loading the ALPR models.
+
+Best-effort by design: the caller treats any failure here as "no vehicle", never as a failed recognition.
+"""
+
+import threading
+from pathlib import Path
+from typing import Any, NamedTuple
+
+import cv2
+import numpy as np
+
+MODEL_PATH = Path(__file__).parent / "models" / "yolox_nano.onnx"
+# The nano export is fixed at 416x416 (BGR, 0-255, letterboxed with grey 114), strides 8 / 16 / 32.
+INPUT_SIZE = 416
+STRIDES = (8, 16, 32)
+PAD_VALUE = 114
+# COCO ids (0-based) -> the names of `PHOTO_VEHICLE_CLASSES` in packages/shared.
+COCO_VEHICLES = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}
+SCORE_THRESHOLD = 0.35
+NMS_THRESHOLD = 0.45
+
+# Body sample: a band above the plate (bumper / boot lid / bonnet), this wide (in plate widths, centred on the plate).
+BAND_HALF_WIDTH = 1.0
+# ... reaching this far above the plate top (in vehicle heights), stopping short of the glass.
+BAND_HEIGHT = 0.28
+# Pixels that are not paint: shadow / tyre (L* below), glare (L* above AND almost grey).
+MIN_LIGHTNESS = 12.0
+GLARE_LIGHTNESS = 96.0
+GLARE_MAX_CHROMA = 8.0
+# Fewer usable pixels than this and the colour is not reported.
+MIN_PIXELS = 150
+
+_session: Any = None
+_session_lock = threading.Lock()
+
+
+class Vehicle(NamedTuple):
+    box: tuple[float, float, float, float]  # x1, y1, x2, y2 in frame pixels
+    cls: str
+    score: float
+
+
+def _get_session() -> Any:
+    global _session
+    with _session_lock:
+        if _session is None:
+            import onnxruntime as ort
+
+            # One thread, no spin-waiting: this tiny model must not fight the plate detector / OCR sessions for cores
+            # (each ORT session brings its own spinning pool, which slowed the plate reads by ~150 ms when shared).
+            options = ort.SessionOptions()
+            options.intra_op_num_threads = 1
+            options.inter_op_num_threads = 1
+            options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+            _session = ort.InferenceSession(str(MODEL_PATH), options, providers=["CPUExecutionProvider"])
+        return _session
+
+
+def _grid() -> tuple[np.ndarray, np.ndarray]:
+    grids, strides = [], []
+    for stride in STRIDES:
+        cells = INPUT_SIZE // stride
+        xs, ys = np.meshgrid(np.arange(cells), np.arange(cells))
+        grid = np.stack((xs, ys), axis=2).reshape(-1, 2)
+        grids.append(grid)
+        strides.append(np.full((grid.shape[0], 1), stride))
+    return np.concatenate(grids, axis=0), np.concatenate(strides, axis=0)
+
+
+_GRID, _STRIDE = _grid()
+
+
+def _letterbox(frame: np.ndarray) -> tuple[np.ndarray, float]:
+    height, width = frame.shape[:2]
+    ratio = min(INPUT_SIZE / height, INPUT_SIZE / width)
+    resized = cv2.resize(frame, (max(1, int(width * ratio)), max(1, int(height * ratio))), interpolation=cv2.INTER_LINEAR)
+    canvas = np.full((INPUT_SIZE, INPUT_SIZE, 3), PAD_VALUE, dtype=np.uint8)
+    canvas[: resized.shape[0], : resized.shape[1]] = resized
+    return canvas, ratio
+
+
+def decode(raw: np.ndarray, ratio: float, frame_size: tuple[int, int]) -> list[Vehicle]:
+    """Raw YOLOX output (N, 85) -> vehicles in frame pixels, NMS applied. Pure numpy/cv2, testable without the model."""
+    out = raw.astype(np.float32).copy()
+    out[:, :2] = (out[:, :2] + _GRID) * _STRIDE
+    out[:, 2:4] = np.exp(out[:, 2:4]) * _STRIDE
+    class_ids = list(COCO_VEHICLES)
+    scores = out[:, 4:5] * out[:, [5 + c for c in class_ids]]
+    best = scores.argmax(axis=1)
+    best_score = scores[np.arange(len(best)), best]
+    keep = best_score >= SCORE_THRESHOLD
+    if not keep.any():
+        return []
+    out, best, best_score = out[keep], best[keep], best_score[keep]
+    height, width = frame_size
+    x1 = np.clip((out[:, 0] - out[:, 2] / 2) / ratio, 0, width)
+    y1 = np.clip((out[:, 1] - out[:, 3] / 2) / ratio, 0, height)
+    x2 = np.clip((out[:, 0] + out[:, 2] / 2) / ratio, 0, width)
+    y2 = np.clip((out[:, 1] + out[:, 3] / 2) / ratio, 0, height)
+    boxes = [[float(a), float(b), float(c - a), float(d - b)] for a, b, c, d in zip(x1, y1, x2, y2)]
+    picked = cv2.dnn.NMSBoxes(boxes, best_score.astype(float).tolist(), SCORE_THRESHOLD, NMS_THRESHOLD)
+    return [
+        Vehicle((float(x1[i]), float(y1[i]), float(x2[i]), float(y2[i])), COCO_VEHICLES[class_ids[best[i]]], float(best_score[i]))
+        for i in np.array(picked).reshape(-1)
+    ]
+
+
+def detect_vehicles(frame: np.ndarray) -> list[Vehicle]:
+    """Cars, trucks, buses and motorcycles in a BGR frame."""
+    canvas, ratio = _letterbox(frame)
+    blob = canvas.transpose(2, 0, 1)[None].astype(np.float32)
+    session = _get_session()
+    raw = session.run(None, {session.get_inputs()[0].name: blob})[0][0]
+    return decode(raw, ratio, frame.shape[:2])
+
+
+def vehicle_for_plate(plate: tuple[float, float, float, float], vehicles: list[Vehicle]) -> Vehicle | None:
+    """The smallest vehicle whose box contains the plate's centre (a car in front of a bigger truck wins)."""
+    cx, cy = (plate[0] + plate[2]) / 2, (plate[1] + plate[3]) / 2
+    holding = [v for v in vehicles if v.box[0] <= cx <= v.box[2] and v.box[1] <= cy <= v.box[3]]
+    return min(holding, key=lambda v: (v.box[2] - v.box[0]) * (v.box[3] - v.box[1]), default=None)
+
+
+def body_rgb(
+    frame: np.ndarray, vehicle: tuple[float, float, float, float], plate: tuple[float, float, float, float]
+) -> tuple[tuple[int, int, int], float] | None:
+    """Median sRGB of the paint just above the plate and the share of that band that was usable paint, else None."""
+    height, width = frame.shape[:2]
+    plate_w = plate[2] - plate[0]
+    cx = (plate[0] + plate[2]) / 2
+    x1 = int(max(vehicle[0], cx - BAND_HALF_WIDTH * plate_w, 0))
+    x2 = int(min(vehicle[2], cx + BAND_HALF_WIDTH * plate_w, width))
+    y2 = int(min(plate[1], height))
+    y1 = int(max(vehicle[1], plate[1] - BAND_HEIGHT * (vehicle[3] - vehicle[1]), 0))
+    if x2 - x1 < 4 or y2 - y1 < 4:
+        return None
+    band = frame[y1:y2, x1:x2]
+    lab = cv2.cvtColor(band, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
+    lightness = lab[:, 0] * 100.0 / 255.0
+    chroma = np.hypot(lab[:, 1] - 128.0, lab[:, 2] - 128.0)
+    usable = (lightness >= MIN_LIGHTNESS) & ~((lightness >= GLARE_LIGHTNESS) & (chroma <= GLARE_MAX_CHROMA))
+    pixels = band.reshape(-1, 3)[usable]
+    if len(pixels) < MIN_PIXELS:
+        return None
+    b, g, r = np.median(pixels, axis=0)
+    return (int(round(r)), int(round(g)), int(round(b))), float(usable.mean())
+
+
+def describe_vehicle(
+    frame: np.ndarray, plate: tuple[float, float, float, float], vehicles: list[Vehicle]
+) -> dict[str, Any] | None:
+    """The `vehicle` object of a /recognize result (box as 0-1 fractions), or None when no vehicle holds the plate."""
+    found = vehicle_for_plate(plate, vehicles)
+    if found is None:
+        return None
+    height, width = frame.shape[:2]
+    x1, y1, x2, y2 = found.box
+    described: dict[str, Any] = {
+        "box": {"x": x1 / width, "y": y1 / height, "w": (x2 - x1) / width, "h": (y2 - y1) / height},
+        "cls": found.cls,
+        "clsScore": round(found.score, 3),
+    }
+    if (paint := body_rgb(frame, found.box, plate)) is not None:
+        described["rgb"] = list(paint[0])
+        described["colorScore"] = round(paint[1], 3)
+    return described

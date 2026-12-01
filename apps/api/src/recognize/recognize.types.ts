@@ -5,6 +5,8 @@ export interface PlateReaderResult {
   score?: number
   /** Fractions (0-1) of the image; set by the self-hosted ALPR only. */
   box?: { x: number; y: number; w: number; h: number }
+  /** The car around this plate (self-hosted ALPR only, untrusted JSON: parsed with `photoVehicleSchema` before use). */
+  vehicle?: unknown
 }
 
 export interface PlateReaderResponse {

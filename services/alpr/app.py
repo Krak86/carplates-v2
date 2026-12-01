@@ -30,6 +30,7 @@ from PIL import Image, ImageOps
 from rapidocr_onnxruntime import RapidOCR
 
 from anonymize import UndecodableImage, anonymize
+from vehicle import describe_vehicle, detect_vehicles
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("alpr")
@@ -348,6 +349,20 @@ def _predict_tiled(frame: np.ndarray) -> list[dict[str, Any]]:
     return _predict_frame(cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC))
 
 
+def _vehicles(frame: np.ndarray) -> list[Any]:
+    """Vehicles in the frame for the photo vs registry check. Best-effort: a failure is logged, never fails a read.
+
+    `ALPR_VEHICLE=0` skips it (the API sends the result on only with `PHOTO_VEHICLE_CHECK`, so a deployment with that off can save the work).
+    """
+    if os.environ.get("ALPR_VEHICLE") == "0":
+        return []
+    try:
+        return detect_vehicles(frame)
+    except Exception:
+        logger.exception("Vehicle detection failed")
+        return []
+
+
 def _predict_frame(frame: np.ndarray) -> list[dict[str, Any]]:
     height, width = frame.shape[:2]
     # (box in full-frame coords, detection confidence, plate, score, every read tried for it)
@@ -383,6 +398,8 @@ def _predict_frame(frame: np.ndarray) -> list[dict[str, Any]]:
         x2, y2 = min(float(width), b[2]), min(float(height), b[3])
         return {"x": x1 / width, "y": y1 / height, "w": (x2 - x1) / width, "h": (y2 - y1) / height}
 
+    vehicles = _vehicles(frame) if kept else []
+
     results: list[dict[str, Any]] = []
     for box, _, plate, score, _ in kept:
         same_plate = [r for f in found if _overlap(f[0], box) >= DUPLICATE_OVERLAP for r in f[4]]
@@ -396,7 +413,9 @@ def _predict_frame(frame: np.ndarray) -> list[dict[str, Any]]:
             # Same text from both readers: keep the plate OCR's score so it doesn't drift.
             if _compact(plate) != rows[0] and (weak or rows[1] > score):
                 plate, score = rows
-        results.append({"plate": plate, "score": score, "box": _box(box)})
+        # The car around the plate rides on the primary read only; the API keys it by the shared plate box.
+        vehicle = describe_vehicle(frame, box, vehicles) if vehicles else None
+        results.append({"plate": plate, "score": score, "box": _box(box), **({"vehicle": vehicle} if vehicle else {})})
         # An alternative ranks just below its plate's own read, whatever it scored: the API sorts by
         # score and opens the top one, so an alternative must never take the primary's place.
         results.extend(

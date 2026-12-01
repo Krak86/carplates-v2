@@ -255,6 +255,20 @@ export {
   type Rgb
 } from './paintColor.js'
 export {
+  MIN_CLASS_SCORE,
+  MIN_COLOR_SCORE,
+  PHOTO_COLOR_CONFUSABLE,
+  PHOTO_VEHICLE_CLASSES,
+  comparePhotoToRegistry,
+  photoVehicleSchema,
+  photoVehiclesSchema,
+  vehicleForPlateBox,
+  type PhotoMismatch,
+  type PhotoVehicle,
+  type PhotoVehicleClass,
+  type RegistrySide
+} from './photoVehicle.js'
+export {
   wikiRecolorSchema,
   wikiRecolorResponseSchema,
   type WikiRecolor,

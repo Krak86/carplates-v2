@@ -186,6 +186,18 @@ not a parallel feature, hence the step order below.
 
 **Shared-secret auth (2026-11-01) ✅** — the ALPR container requires `x-alpr-key` (`ALPR_API_KEY`, shared with the api via `env/alpr.env`): `docs/plan-done.md` ("Own ALPR: shared-secret auth").
 
+### Photo vs registry check (AR measuring + make/model research, 2026-12-01)
+
+**Verdict:** AR measuring rejected (WebXR `immersive-ar` is Chrome-on-Android only, iOS Safari has none; hit-test error ±10-20 cm on a 4.5 m car while C-segment models differ by less; the plate/VIN already gives the catalogue size). Exact make/model recognition rejected (open datasets are US-centric, no VAZ/ZAZ/Lanos/Sens; paid VMMR or LLM-vision calls cost per photo, against the self-hosted ALPR). Built instead: a cheap "does the car match its plate?" hint (colour + vehicle class). Conventions: `docs/features-reference.md` "Photo vs registry check".
+
+- [x] Phase 1 ALPR: `services/alpr/vehicle.py` + committed YOLOX-nano, `vehicle` on each primary read, `ALPR_VEHICLE=0` opt-out, `pnpm alpr:test` green (2026-12-01; plate reads unchanged on the 90 eval photos, no measurable latency cost).
+- [x] Phase 2 shared contract + API: `photoVehicle.ts`, `PHOTO_VEHICLE_CHECK` (default off), `photo-vehicles.ts`.
+- [x] Phase 3 web hint: `photo-mismatch.ts`, `PhotoWarnings` first row, `photo.mismatch.*` strings.
+- [ ] Phase 0 eval: `services/alpr/eval-vehicle.mjs` exists; first run 2026-12-01 **FAILED the gate: colour false mismatch 15.1 % (8 of 53 genuine pairs), class 0 %, swap recall colour 16 % / class 0 %**. 7 of the 8 are registry red read as gray/brown: the band above the plate catches a dark bumper or shadow, not paint. Next: (1) fix the sampling in `vehicle.py` (band higher on the bonnet / boot lid, drop dark low-chroma pixels, larger share of the vehicle box), re-run; (2) only then tune `MIN_COLOR_SCORE` / `PHOTO_COLOR_CONFUSABLE` (do not just widen the pairs: swap recall drops further); (3) loosen `KINDS_FOR_CLASS` only if class swaps are worth catching (COCO truck/bus on car photos is noise); (4) add photos until 100+ genuine pairs exist (53 now). Gate = false mismatch < 2 % on 100+ genuine pairs, record the swap recall.
+- [ ] Manual check with `PHOTO_VEHICLE_CHECK=1`: a genuine photo shows no hint, a mismatching registry colour shows it (uk/en, light/dark, phone width).
+- [ ] Optional Phase 4: body shape with zero-shot CLIP (int8 ONNX ~90 MB, sha256-pinned download at image build), only if the eval passes and far-pair shape accuracy > 85 % at < 1 s/photo.
+- [ ] After deploy: set `PHOTO_VEHICLE_CHECK=1` in the VPS api env and redeploy ALPR (the new image carries `yolox_nano.onnx`), only after the eval gate passed.
+
 **Own ALPR — open actions (as of 2026-10-26, continue here):**
 
 - ⏳ **Ground truth for the eval — partly done.** `services/alpr/eval/labels.csv` (gitignored) has 3 plates, recall 3/3 (`forte_ft__645663814hd.webp` `AB1918AB`, `imz-ural_m-67-36__605381145hd.webp` `AH4018AC`, `ua_ai1920ja.jpg` `AI1920JA`). **Still to do:** the photos for `BX5213BO` (white-rack Mercedes 1940) and `BC3064XC` (red truck) are not in `eval/images/` (not found; copy them in and add the rows), and the other 85 photos are unlabelled, so recall is still measured on 3 files only. The `ALT_CONFIDENT_*` and `ALT_MIN_SCORE` values stay untuned until more are labelled.

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { normalizePlate } from '@carplates/shared'
-import type { PhotoMeta, PlateCandidate, ShareMetaResponse } from '@carplates/shared'
+import type { PhotoMeta, PhotoVehicle, PlateCandidate, ShareMetaResponse } from '@carplates/shared'
 
 import { ApiError, recognizePlate, recognizeVin, shareImageUrl } from '@/lib/api'
 import { shrinkImage } from '@/lib/image'
@@ -27,6 +27,8 @@ export type PhotoThumbnail = {
   file: File | null
   /** The plate was read from a registration certificate (name/address on it): the photo is never shareable. */
   fromDocument: boolean
+  /** The car the ALPR saw around each plate (matched to a candidate by its plate box); empty when the check is off. */
+  vehicles: PhotoVehicle[]
   /** Opened from someone's shared link: shown as is, nothing was recognized here. */
   shared: boolean
 }
@@ -51,7 +53,7 @@ type UsePlateRecognition = {
 }
 
 type Job = { file: File; mode: 'plate' | 'vin' }
-type Reads = { values: string[]; candidates: PlateCandidate[]; fromDocument?: boolean }
+type Reads = { values: string[]; candidates: PlateCandidate[]; fromDocument?: boolean; vehicles?: PhotoVehicle[] }
 
 /** A VIN barcode is read on-device when the browser can; otherwise the photo goes to the server OCR. */
 async function readVin(file: File, signal: AbortSignal): Promise<Reads> {
@@ -72,7 +74,12 @@ async function readVin(file: File, signal: AbortSignal): Promise<Reads> {
 // dropped: it lost plates the detector misses (docs/plan-done.md "Photo search: on-device plate crops").
 async function readPlate(file: File, signal: AbortSignal): Promise<Reads> {
   const res = await recognizePlate(await shrinkImage(file), signal)
-  return { values: res.candidates.map(c => c.plate), candidates: res.candidates, fromDocument: res.fromDocument }
+  return {
+    values: res.candidates.map(c => c.plate),
+    candidates: res.candidates,
+    fromDocument: res.fromDocument,
+    vehicles: res.vehicles
+  }
 }
 
 function errorKeyFor(error: Error | null, mode: Job['mode']): string | null {
@@ -117,6 +124,7 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
               connected: new Set([...prev.connected, ...data.values]),
               candidates: data.candidates,
               fromDocument: data.fromDocument === true,
+              vehicles: data.vehicles ?? [],
               settled: true
             }
           : prev
@@ -142,6 +150,7 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
         settled: false,
         file,
         fromDocument: false,
+        vehicles: [],
         shared: false
       }
     })
@@ -164,6 +173,7 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
         settled: true,
         file: null,
         fromDocument: false,
+        vehicles: [],
         shared: true
       }
     })

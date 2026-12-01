@@ -8,9 +8,10 @@ import {
   NotFoundException,
   ServiceUnavailableException
 } from '@nestjs/common'
-import type { PlateRecognizeResponse } from '@carplates/shared'
+import type { PhotoVehicle, PlateRecognizeResponse } from '@carplates/shared'
 
 import { alprLocalEnabled, loadEnv } from '../env.js'
+import { photoVehiclesOf } from './photo-vehicles.js'
 import { mapPlateReaderResults } from './recognize.mapper.js'
 import { RegistryRankService } from './registry-rank.service.js'
 import { ACCEPTED_MIME, UNSUPPORTED_IMAGE_MESSAGE } from './read-upload.js'
@@ -35,7 +36,7 @@ export class LocalRecognizeService {
   async recognize(
     image: UploadedImage,
     options: { documentFallback?: boolean } = {}
-  ): Promise<PlateRecognizeResponse & { source?: 'document' }> {
+  ): Promise<PlateRecognizeResponse & { source?: 'document'; vehicles?: PhotoVehicle[] }> {
     if (!alprLocalEnabled(this.env)) {
       throw new ServiceUnavailableException('Local plate recognition is not configured')
     }
@@ -70,10 +71,15 @@ export class LocalRecognizeService {
       fromDocument = candidates.length > 0
     }
     if (candidates.length === 0) throw new NotFoundException('No plate found in the image')
-    // `source` is outside the shared schema (editing it would discard offline data): the web reads it to hide Share.
+    // `source` and `vehicles` are outside the shared schema (editing it would discard offline data): the web reads them apart.
+    const vehicles =
+      options.documentFallback !== false && !fromDocument && this.env.PHOTO_VEHICLE_CHECK
+        ? photoVehiclesOf(payload.results ?? [])
+        : []
     return {
       candidates: await this.registryRank.rank(candidates),
-      ...(fromDocument && { source: 'document' as const })
+      ...(fromDocument && { source: 'document' as const }),
+      ...(vehicles.length > 0 && { vehicles })
     }
   }
 
