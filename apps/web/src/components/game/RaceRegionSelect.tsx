@@ -63,6 +63,7 @@ export default function RaceRegionSelect({ label, value, options, onChange }: Pr
   }
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- delegated key handler for the listbox below (arrows/Enter/Escape); the toggle is a real <button>
     <div ref={rootRef} onKeyDown={handleKeyDown} className="relative min-w-0 flex-1">
       <button
         type="button"
@@ -87,6 +88,7 @@ export default function RaceRegionSelect({ label, value, options, onChange }: Pr
           className="absolute inset-x-0 top-full z-10 mt-1 max-h-64 overflow-y-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] py-1 shadow-lg"
         >
           {list.map((name, i) => (
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- options are driven by the root onKeyDown (active index + Enter)
             <li
               key={name}
               role="option"

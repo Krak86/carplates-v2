@@ -21,7 +21,7 @@ import CustomsResult from '@/routes/customs/CustomsResult'
 import { formToInput, initialForm, presetHref, type FormState } from '@/routes/customs/helpers'
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-border bg-[var(--color-bg)] px-3 py-2 text-sm outline-none focus:border-[var(--color-primary)]'
+  'w-full rounded-lg border border-border bg-[var(--color-bg)] px-3 py-2 text-sm focus:border-[var(--color-primary)]'
 const LABEL_CLASS = 'mb-1 block text-xs font-medium text-[var(--color-muted)]'
 
 type TextField = 'value' | 'year' | 'kwh' | 'cc' | 'duty'

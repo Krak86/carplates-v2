@@ -42,7 +42,7 @@ export default function CatalogIndexRoute(): ReactNode {
   const total = makes.reduce((sum, m) => sum + m.n, 0)
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4">
       <CatalogBreadcrumb crumbs={[{ label: t('catalog.crumbHome'), to: '/' }, { label: t('catalog.crumbCars') }]} />
 
       <Card>
@@ -92,6 +92,6 @@ export default function CatalogIndexRoute(): ReactNode {
       <Card>
         <CatalogAdvancedSearchNote />
       </Card>
-    </main>
+    </div>
   )
 }

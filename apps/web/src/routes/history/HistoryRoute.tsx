@@ -100,6 +100,7 @@ export default function HistoryRoute(): ReactNode {
 
               <div
                 aria-hidden={isCollapsed}
+                inert={isCollapsed}
                 className={cn(
                   'grid transition-[grid-template-rows] duration-300 ease-in-out',
                   isCollapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'

@@ -43,7 +43,8 @@ export default function CompareChip({ from, label, showGo = true }: Props): Reac
         type="button"
         aria-pressed={picked}
         title={t(picked ? 'compare.tray.remove' : 'compare.tray.add', { name })}
-        aria-label={t(picked ? 'compare.tray.remove' : 'compare.tray.add', { name })}
+        // Starts with the visible text (WCAG 2.5.3), then says which car.
+        aria-label={`${t(picked ? 'compare.chip.remove' : 'compare.chip.add')}: ${name}`}
         onClick={() => toggle({ ref: from, label: name })}
         className={SIDE}
       >

@@ -63,6 +63,7 @@ export default function CrashVideoModal({ nhtsaVideoUrl, description, onClose }:
             </a>
           </div>
         ) : (
+          // eslint-disable-next-line jsx-a11y/media-has-caption -- NHTSA crash-test footage ships without caption tracks (Step 11 decides the fallback)
           <video
             src={safetyVideoUrl(nhtsaVideoUrl)}
             controls

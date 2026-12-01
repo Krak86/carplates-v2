@@ -17,12 +17,7 @@ export default function CatalogPageSkeleton({ variant }: Props): ReactNode {
   const { t } = useTranslation()
 
   return (
-    <main
-      role="status"
-      aria-busy="true"
-      aria-label={t('result.loading')}
-      className="mx-auto w-full max-w-6xl space-y-4"
-    >
+    <div role="status" aria-busy="true" aria-label={t('result.loading')} className="mx-auto w-full max-w-6xl space-y-4">
       <Skeleton className="h-5 w-1/2 max-w-sm" />
 
       <Card>
@@ -78,6 +73,6 @@ export default function CatalogPageSkeleton({ variant }: Props): ReactNode {
       <Card>
         <Skeleton className="h-10 w-full rounded-lg" />
       </Card>
-    </main>
+    </div>
   )
 }

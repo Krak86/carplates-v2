@@ -146,7 +146,7 @@ export default function CompareRoute(): ReactNode {
   }, [target, ready, pending])
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4">
       <Card>
         <h1 className="mb-1 text-xl font-semibold">{t('compare.title')}</h1>
         <p className="text-base text-[var(--color-muted)]">{t('compare.intro')}</p>
@@ -258,6 +258,6 @@ export default function CompareRoute(): ReactNode {
           <CompareSavedList />
         </Card>
       )}
-    </main>
+    </div>
   )
 }

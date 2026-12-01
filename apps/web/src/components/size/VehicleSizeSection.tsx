@@ -103,6 +103,7 @@ export default function VehicleSizeSection({
 
       <div
         aria-hidden={!open}
+        inert={!open}
         className={cn(
           'grid transition-[grid-template-rows] duration-300 ease-in-out',
           open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'

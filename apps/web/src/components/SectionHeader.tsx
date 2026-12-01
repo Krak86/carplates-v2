@@ -41,6 +41,7 @@ export default function SectionHeader({
   }
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- row click is a mouse convenience; the chevron <button> below is the keyboard and screen-reader control
     <div
       data-section-header
       data-open={open || undefined}
@@ -57,6 +58,7 @@ export default function SectionHeader({
         </span>
         {title}
         {info && (
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stops the row toggle; no action of its own
           <span onClick={handleStop} className="flex cursor-default items-center">
             {info}
           </span>
@@ -65,6 +67,7 @@ export default function SectionHeader({
 
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         {open && actions && (
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stops the row toggle; no action of its own
           <span onClick={handleStop} className="flex cursor-default items-center">
             {actions}
           </span>

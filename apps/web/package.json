@@ -54,6 +54,7 @@
     "@types/react-dom": "^19.3.0",
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "axe-core": "4.14.1",
     "jsdom": "~30.0.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
@@ -61,6 +62,7 @@
     "vite-imagetools": "12.0.2",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
+    "vitest-axe": "0.1.0",
     "workbox-build": "^7.4.1"
   }
 }

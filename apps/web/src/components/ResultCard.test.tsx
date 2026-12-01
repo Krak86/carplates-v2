@@ -65,7 +65,7 @@ describe('ResultCard', () => {
   it('shows every registration field immediately, with no local expand step', () => {
     renderWithProviders(<ResultCard data={data} />)
     expect(screen.getByText(/TOYOTA CAMRY/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'ВЕ7116АА' })).toHaveAttribute('href', '/ВЕ7116АА')
+    expect(screen.getByRole('link', { name: 'ВЕ 7116 АА' })).toHaveAttribute('href', '/ВЕ7116АА')
     // Also named in the plate explainer's default (region) description.
     expect(screen.getAllByText(/Mykolaiv Oblast/).length).toBeGreaterThan(0)
 

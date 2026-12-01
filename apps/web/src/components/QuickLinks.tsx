@@ -33,7 +33,7 @@ export default function QuickLinks(): ReactNode {
   const year = new Date().getFullYear()
 
   return (
-    <nav className="flex flex-col items-center gap-3 px-4 pb-6 md:pb-8">
+    <nav aria-label={t('a11y.footerLinks')} className="flex flex-col items-center gap-3 px-4 pb-6 md:pb-8">
       {ROWS.map(row => (
         <div key={row[0].to} className="flex flex-wrap justify-center gap-3">
           {row.map(link => (

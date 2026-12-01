@@ -109,7 +109,10 @@ export default function BackgroundPhotos(): ReactNode {
       {/* Outside the aria-hidden/pointer-events-none layer above — this is real, clickable
           attribution (Commons requires crediting CC-BY/CC-BY-SA images), not decoration. */}
       {creditParts.length > 0 && (
-        <div className="fixed right-2 bottom-1 z-0 text-[10px] text-white/50 hover:text-white/80">
+        <aside
+          aria-label={t('a11y.photoCredit')}
+          className="fixed right-2 bottom-1 z-0 text-[10px] text-white/50 hover:text-white/80"
+        >
           {t('wiki.imageCreditBg', { credit: creditParts.join(', ') })}
           {heroOverride?.sourceUrl && (
             <>
@@ -119,7 +122,7 @@ export default function BackgroundPhotos(): ReactNode {
               </ExternalLink>
             </>
           )}
-        </div>
+        </aside>
       )}
     </>
   )

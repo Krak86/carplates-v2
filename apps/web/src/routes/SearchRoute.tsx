@@ -337,6 +337,7 @@ export default function SearchRoute(): ReactNode {
         <div className={cn('w-full text-center', isHome && !photo ? 'max-w-2xl' : 'max-w-content')}>
           <div
             aria-hidden={hideTitle}
+            inert={hideTitle}
             className={cn(
               'grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none',
               hideTitle ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'
@@ -351,6 +352,12 @@ export default function SearchRoute(): ReactNode {
               </div>
             </div>
           </div>
+          {/* The visible title steps aside once something is searched; the page keeps one <h1> (WCAG 2.4.6, 1.3.1). */}
+          {hideTitle && (
+            <h1 className="sr-only">
+              {shownValue ? [shownValue, titleCar].filter(Boolean).join(' - ') : t('app.title')}
+            </h1>
+          )}
           <SearchField
             initialValue={raw}
             autoFocus={!isSharedSection}

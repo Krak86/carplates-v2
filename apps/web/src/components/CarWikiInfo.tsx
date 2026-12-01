@@ -74,6 +74,7 @@ export default function CarWikiInfo({ brand, model, year }: Props): ReactNode {
 
       <div
         aria-hidden={!open}
+        inert={!open}
         className={cn(
           'grid transition-[grid-template-rows] duration-300 ease-in-out',
           open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
@@ -129,7 +130,7 @@ export default function CarWikiInfo({ brand, model, year }: Props): ReactNode {
                         expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
                       )}
                     >
-                      <div aria-hidden={!expanded} className="overflow-hidden">
+                      <div aria-hidden={!expanded} inert={!expanded} className="overflow-hidden">
                         <div className="mt-2 space-y-2 text-base">
                           {data.more.split('\n\n').map(block =>
                             block.startsWith('## ') ? (

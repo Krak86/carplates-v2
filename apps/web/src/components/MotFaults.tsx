@@ -336,6 +336,7 @@ export default function MotFaults({ brand, model, year, kind, fuel }: Props): Re
                 <details className="text-xs text-[var(--color-muted)]">
                   <summary className="cursor-pointer">
                     {t('mot.table.show')}
+                    {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- only keeps the help button from toggling <details>; no action of its own */}
                     <span className="ml-1 inline-block align-middle" onClick={e => e.preventDefault()}>
                       <MotHelp term="table" />
                     </span>
