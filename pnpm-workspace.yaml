@@ -32,6 +32,7 @@ overrides:
   brace-expansion@<5.0.12: '>=5.0.12'
   js-yaml@<5.4.1: '>=5.4.1'
   dompurify@<3.4.16: '>=3.4.16'
+  cross-spawn@<7.1.0: '^7.1.0' # eslint (dev-only); GHSA-ghv9-86vm-4v8m
   fast-uri: '>=4.2.3'
   undici@>=7.18.0 <7.30.1: '^7.30.1'
   zod@<4.6.6: '^4.6.7' # dev-only (eslint-plugin-react-hooks); GHSA-mrhx-c7xc-m3w5
