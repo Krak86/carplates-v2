@@ -20,8 +20,11 @@ const axe = configureAxe({
 })
 
 export async function expectNoA11yViolations(container: Element): Promise<void> {
-  const results = await axe(container)
+  const results = await axe(container).catch((e: unknown) => {
+    // Surface what axe itself threw (CI once showed an empty message here), instead of a bare rejection.
+    const err = e as { name?: string; message?: string; stack?: string } | undefined
+    throw new Error(`axe failed to run: ${err?.name ?? typeof e} ${err?.message ?? String(e)}\n${err?.stack ?? ''}`)
+  })
   const lines = results.violations.map(v => `${v.id}: ${v.nodes.length} node(s) - ${v.help}`)
-  // Plain Error: vitest's AssertionError can come back with an empty message on CI, which hid the rule id.
   if (lines.length > 0) throw new Error(`axe violations:\n${lines.join('\n')}`)
 }
