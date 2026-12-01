@@ -1,5 +1,4 @@
 import { configureAxe } from 'vitest-axe'
-import { expect } from 'vitest'
 
 /**
  * axe for component tests (docs/accessibility-plan.md Step 2). jsdom has no layout engine, so the rules that need
