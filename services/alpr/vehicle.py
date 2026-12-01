@@ -40,6 +40,13 @@ DARK_LIGHTNESS = 38.0
 DARK_MAX_CHROMA = 14.0
 # Fewer usable pixels than this and the colour is not reported.
 MIN_PIXELS = 150
+# Colour-cast reference: the brightest share of the plate's own pixels is its white background, a neutral lit by the same
+# light as the paint. Its offset from grey (CIELAB a / b) is subtracted from the paint. Skipped when that "white" is not
+# bright / neutral enough to be trusted (a yellow plate, a dark crop), and the correction is capped.
+PLATE_WHITE_SHARE = 0.25
+PLATE_MIN_LIGHTNESS = 55.0
+PLATE_MAX_CAST = 30.0
+CAST_STRENGTH = 1.0
 
 _session: Any = None
 _session_lock = threading.Lock()
@@ -132,6 +139,25 @@ def vehicle_for_plate(plate: tuple[float, float, float, float], vehicles: list[V
     return min(holding, key=lambda v: (v.box[2] - v.box[0]) * (v.box[3] - v.box[1]), default=None)
 
 
+def plate_cast(frame: np.ndarray, plate: tuple[float, float, float, float]) -> tuple[float, float]:
+    """CIELAB (a, b) offset from grey of the plate's bright background, (0, 0) when it cannot be trusted."""
+    height, width = frame.shape[:2]
+    x1, y1 = int(max(plate[0], 0)), int(max(plate[1], 0))
+    x2, y2 = int(min(plate[2], width)), int(min(plate[3], height))
+    if x2 - x1 < 4 or y2 - y1 < 4:
+        return 0.0, 0.0
+    lab = cv2.cvtColor(frame[y1:y2, x1:x2], cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
+    lightness = lab[:, 0] * 100.0 / 255.0
+    cut = np.quantile(lightness, 1.0 - PLATE_WHITE_SHARE)
+    if cut < PLATE_MIN_LIGHTNESS:
+        return 0.0, 0.0
+    white = lab[lightness >= cut]
+    a, b = float(np.median(white[:, 1]) - 128.0), float(np.median(white[:, 2]) - 128.0)
+    if np.hypot(a, b) > PLATE_MAX_CAST:
+        return 0.0, 0.0
+    return a, b
+
+
 def body_rgb(
     frame: np.ndarray, vehicle: tuple[float, float, float, float], plate: tuple[float, float, float, float]
 ) -> tuple[tuple[int, int, int], float] | None:
@@ -158,6 +184,12 @@ def body_rgb(
     if len(pixels) < MIN_PIXELS:
         return None
     b, g, r = np.median(pixels, axis=0)
+    cast_a, cast_b = plate_cast(frame, plate)
+    if cast_a or cast_b:
+        lab = cv2.cvtColor(np.array([[[b, g, r]]], dtype=np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32)
+        lab[0, 0, 1] = np.clip(lab[0, 0, 1] - CAST_STRENGTH * cast_a, 0, 255)
+        lab[0, 0, 2] = np.clip(lab[0, 0, 2] - CAST_STRENGTH * cast_b, 0, 255)
+        b, g, r = cv2.cvtColor(lab.astype(np.uint8), cv2.COLOR_LAB2BGR)[0, 0]
     return (int(round(r)), int(round(g)), int(round(b))), float(usable.mean())
 
 

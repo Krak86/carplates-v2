@@ -30,6 +30,18 @@ class VehicleForPlate(unittest.TestCase):
         self.assertIsNone(vehicle.vehicle_for_plate((1, 1, 2, 2), []))
 
 
+class PlateCast(unittest.TestCase):
+    def test_neutral_white_plate_means_no_cast(self) -> None:
+        frame = _frame(400, 600, (255, 255, 255))
+        self.assertEqual(vehicle.plate_cast(frame, (260, 300, 340, 330)), (0.0, 0.0))
+
+    def test_bluish_white_plate_gives_a_cast_and_dark_plate_is_ignored(self) -> None:
+        bluish = _frame(400, 600, (255, 235, 225))  # BGR
+        a, b = vehicle.plate_cast(bluish, (260, 300, 340, 330))
+        self.assertLess(b, -3.0)
+        self.assertEqual(vehicle.plate_cast(_frame(400, 600, (60, 60, 60)), (260, 300, 340, 330)), (0.0, 0.0))
+
+
 class BodyRgb(unittest.TestCase):
     def test_reads_the_paint_above_the_plate(self) -> None:
         frame = _frame(400, 600, (30, 30, 200))  # BGR: a red car

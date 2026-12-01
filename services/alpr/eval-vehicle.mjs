@@ -47,7 +47,9 @@ for (const f of files) {
   form.append('image', new Blob([await readFile(join(dir, 'images', f))]), f)
   const t = Date.now()
   let imgW = null
-  try { imgW = (await sharp(join(dir, 'images', f)).metadata()).width } catch {}
+  try {
+    imgW = (await sharp(join(dir, 'images', f)).metadata()).width
+  } catch {}
   try {
     const res = await fetch(`${ALPR}/recognize`, { method: 'POST', body: form })
     const results = (await res.json()).results ?? []

@@ -15,6 +15,7 @@ const paint = (hex: string): PhotoVehicle['rgb'] => [...hexToRgb(hex)] as [numbe
 const seen = (hex: string, extra: Partial<PhotoVehicle> = {}): PhotoVehicle => ({
   rgb: paint(hex),
   colorScore: 0.6,
+  clsScore: 0.9,
   ...extra
 })
 
@@ -33,6 +34,10 @@ describe('comparePhotoToRegistry colour', () => {
       photo: 'green',
       registry: 'red'
     })
+  })
+
+  it('ignores the colour of a shaky vehicle match', () => {
+    expect(comparePhotoToRegistry(seen(PAINT_HEX.red, { clsScore: 0.36 }), { color: 'БІЛИЙ' })).toBeNull()
   })
 
   it('never flags colours a camera cannot tell apart', () => {

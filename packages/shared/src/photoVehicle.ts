@@ -38,10 +38,11 @@ export const photoVehiclesSchema = z.object({ vehicles: z.array(photoVehicleSche
 /** Below this share of usable paint pixels the colour read is not trusted. Tuned by `services/alpr/eval-vehicle.mjs`. */
 export const MIN_COLOR_SCORE = 0.25
 /**
- * Below this CIELAB chroma the photo colour is "unknown" and never flagged: the sampled paint is washed out (a cast
- * from sky / road / glare), so nearly every car reads grey whatever the registry says. Eval: 4 of 5 red cars read at C 8-18.
+ * Below this CIELAB chroma the photo colour is "unknown" and never flagged: even after the plate-white cast correction
+ * (`vehicle.py` `plate_cast`) the sampled paint is washed out by sky / bonnet reflections. Eval (47 genuine pairs): 10 gives 0 % false
+ * mismatch and ~13 % swap recall; 6-8 starts flagging genuine cars (2.1-4.3 %), 30 left only 2 % recall.
  */
-export const MIN_PHOTO_CHROMA = 30
+export const MIN_PHOTO_CHROMA = 10
 /** A chromatic photo colour must be this many degrees of CIELAB hue away from a chromatic registry colour to be flagged. */
 export const MIN_HUE_CLASH_DEG = 60
 
@@ -110,7 +111,13 @@ export function comparePhotoToRegistry(photo: PhotoVehicle, registry: RegistrySi
   const mismatch: PhotoMismatch = {}
 
   const registryColor = resolveVehicleColor(registry.color)
-  if (registryColor && photo.rgb && (photo.colorScore ?? 0) >= MIN_COLOR_SCORE) {
+  // A shaky vehicle match (low class score) may be the wrong object: its paint is not trusted either.
+  if (
+    registryColor &&
+    photo.rgb &&
+    (photo.colorScore ?? 0) >= MIN_COLOR_SCORE &&
+    (photo.clsScore ?? 0) >= MIN_CLASS_SCORE
+  ) {
     const lab = labOf(photo.rgb)
     const bucket = paintBucketOf(lab)
     const chromatic = Math.hypot(lab[1], lab[2]) >= MIN_PHOTO_CHROMA
