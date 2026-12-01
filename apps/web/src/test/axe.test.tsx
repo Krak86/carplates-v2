@@ -6,7 +6,12 @@ import { expectNoA11yViolations } from '@/test/axe'
 describe('axe helper (guards the guard)', () => {
   it('fails, naming the rule, on a button without an accessible name', async () => {
     const { container } = render(<button type="button" />)
-    await expect(expectNoA11yViolations(container)).rejects.toThrow(/button-name/)
+    // Catch + assert on the message (not .rejects.toThrow): a failure then prints exactly what was thrown.
+    const message = await expectNoA11yViolations(container).then(
+      () => 'did not throw',
+      (e: unknown) => (e instanceof Error ? e.message : String(e))
+    )
+    expect(message).toMatch(/button-name/)
   })
 
   it('passes a named button', async () => {
