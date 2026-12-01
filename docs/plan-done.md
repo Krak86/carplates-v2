@@ -5117,3 +5117,7 @@ Step 27: `no-eval`, `no-implied-eval`, `no-new-func`, `no-script-url` on all Typ
 ## Docs + About + releases refresh (2026-11-30)
 
 Review of 2026-11-26..30 (about 70 commits: admin logs, security wiki steps 7-29, deploy chain, CI hardening). User-visible items were already in the releases log; added a 2026-11-30 entry (`v2.1601`) for the About refresh. About `about.feature.account` (clear device on sign-out) and `about.feature.security` (isolated embeds, signed provenance + SBOM, encrypted backups) extended in ua/ru/en. No new data sources since Backblaze B2 (2026-11-27). The About page already has the brief card (all 58 features) between the main card and Sources. CLAUDE.md trimmed (see git history) to cut per-session size.
+
+## Testing plan step 7: deploy smoke + docs (2026-12-01)
+
+Infra and docs only, no user-visible change. `infra/vps/deploy-api.sh` smoke-tests the new colour before stopping the old one (unknown plate API is 200/404, SPA `/<plate>` is 200 with `og:title`), run inside the container as a stdin heredoc because the script itself is piped over SSH. Failure stops the new colour and exits 1; the old one keeps serving. "Testing" section added to `docs/features-reference.md`; `docs/deploy.md` flow line updated. Left open on purpose: Vitest Browser Mode, visual snapshots, synthetic prod monitoring (see `docs/TESTING_PLAN.md` step 7).

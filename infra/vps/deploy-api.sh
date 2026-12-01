@@ -39,6 +39,37 @@ if ! wait_healthy "api-$NEW"; then
   exit 1
 fi
 
+# Smoke the new colour before the old one stops: one plate API call and one SPA meta page, run inside the container (no published
+# port, no curl in the image). Data-independent: an unknown plate must answer 404 (route + DB reachable); a 5xx or a page without
+# og:title fails. The script arrives as a heredoc on the exec's stdin (the deploy script itself is piped, so no sibling file exists).
+if ! docker compose exec -T "api-$NEW" node --input-type=module - 2>&1 <<'JS'
+const base = `http://127.0.0.1:${process.env.PORT}`
+const plate = 'AA0000AA'
+const checks = [
+  ['plate API', `/api/plate/${plate}`, (r) => r.status === 200 || r.status === 404],
+  ['SPA meta', `/${plate}`, (r) => r.status === 200 && r.body.includes('og:title')]
+]
+let failed = false
+for (const [name, path, ok] of checks) {
+  try {
+    const res = await fetch(base + path, { signal: AbortSignal.timeout(8000) })
+    const r = { status: res.status, body: await res.text() }
+    console.log(`smoke ${ok(r) ? 'ok' : 'FAIL'} ${name} ${path} -> ${r.status}`)
+    if (!ok(r)) failed = true
+  } catch (err) {
+    console.log(`smoke FAIL ${name} ${path} -> ${err.message}`)
+    failed = true
+  }
+}
+process.exit(failed ? 1 : 0)
+JS
+then
+  echo "smoke test failed on api-$NEW; keeping $OLD" >&2
+  docker compose logs --tail 80 "api-$NEW" >&2 || true
+  docker compose stop "api-$NEW" || true
+  exit 1
+fi
+
 # Caddy sees the new upstream as healthy within ~2 s; give it time before dropping the old one.
 sleep 6
 [ "$OLD" = none ] || docker compose stop "api-$OLD"

@@ -939,6 +939,16 @@ Redacted VPS container logs in the admin page. Design and security model: `docs/
 - **`common/fetch-json.ts` `fetchJson(url, schema, { timeoutMs, maxBytes, init })`** is the way to read upstream JSON: one timeout over connect and body, `Content-Length` pre-check plus a streamed byte cap, then `safeParse`. Throws `FetchJsonError` (`kind`, `status`), message free of response content: log it, answer with a fixed string. Used by VIN decode, photos, safety ratings, Turnstile; other `fetch` callers are not migrated yet (new code uses the helper). Tests stub `fetch` with a real `Response`.
 - Expensive routes get their own `@Throttle` in `common/throttle.ts` (`PHOTOS_THROTTLE`, `SAFETY_VIDEO_THROTTLE`).
 
+## Testing (unit, integration, e2e, deploy smoke, 2026-12-01)
+
+Plan and per-step notes: `docs/TESTING_PLAN.md`. Commands: `docs/commands-reference.md` "Quality / coverage".
+
+- **Three layers.** Unit (`pnpm test`, colocated `*.test.ts(x)`, jsdom for web). Integration (`pnpm test:int`, `*.int.test.ts`, real Postgres `carplates_test`, guard: name + under 100k registrations). e2e (`pnpm e2e`, Playwright, `e2e/`, chromium + mobile, 28 runs, built api on 127.0.0.1:3217 against the same test DB). Neither of the last two is part of `pnpm test`.
+- **e2e fixtures:** specs import `test` from `e2e/fixtures/test.ts` (Caddyfile CSP injected into document responses, `problems` collects console/page errors and CSP violations). Seed rows in `e2e/fixtures/seed.ts`. NHTSA hosts point at a closed port. axe gates serious/critical minus `BASELINE_GAPS` in `a11y.spec.ts`.
+- **CI:** the `integration` job runs `test:int`, then `pnpm build` + `pnpm e2e` unless `infra/ci/e2e-needed.sh` says docs-only (deploy runs always run e2e); every run uploads the `playwright-report` artifact (traces on first retry).
+- **Deploy smoke:** `infra/vps/deploy-api.sh` runs a node heredoc inside the new colour (`docker compose exec`, no curl in the image) after it is healthy and before the old one stops: `GET /api/plate/AA0000AA` must be 200 or 404 and `GET /AA0000AA` must be 200 with `og:title`. Data-independent on purpose (prod has real data, no pinned plate). A failure stops the new colour and keeps the old one, like an unhealthy start. First real run: next `deploy-api`.
+- **Not built (optional):** Vitest Browser Mode, visual snapshots, synthetic prod monitoring (runner-side checks are blocked by Cloudflare).
+
 ## Cache layers
 
 One map of every cache between the browser and Postgres (read it before adding a cache or changing a TTL). Details live in the linked sections.
