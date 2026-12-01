@@ -93,6 +93,7 @@ Sources: [Vitest Browser Mode vs Playwright](https://epicweb.dev/vitest-browser-
 - [ ] **6. Smoke specs 6-10 + e2e in CI** 6. Dark theme toggle persists after reload. 7. One static page per type (`/about`, `/stats`, `/showroom`) renders and is not `noindex`. 8. PWA: service worker registers; after one lookup, offline still shows the cached result (`lib/offline-cache.ts`). 9. `@axe-core/playwright` on home and the result page: no serious/critical issues. 10. 404 route.
   - CI: extend the `integration` job with `pnpm build`, `playwright install --with-deps chromium` (cached by version), `pnpm e2e`,
     upload the report/trace as an artifact on failure, skip e2e on docs-only changes (paths filter or `git diff`).
+  - Starting point (after step 5): `ci.yml` `integration` job already has the postgres service and `TEST_DATABASE_URL`, and runs `pnpm install`, a `shared`+`db` build, then `pnpm test:int`. e2e also needs the full `pnpm build` (api + web dist). `playwright.config.ts` already switches on `CI` (retries 2, 1 worker, github + html reporters, no server reuse). Specs import `test` from `e2e/fixtures/test.ts` (Caddyfile CSP + `problems`). Consider stubbing or disabling the api NHTSA recalls call to avoid flakiness. `infra/ci/detect-changes.sh` may already cover the docs-only skip.
   - Skip: login, contact/Turnstile, ALPR upload, admin (third-party dependent, low return).
   - Done when: PR CI is green in about 4-6 min total and a deliberately failing spec uploads its trace.
 
