@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { isClosePaint, labOf, paintBucketOf } from './paintColor.js'
+import { isClosePaint, labOf, paintBucketOf, PAINT_HEX } from './paintColor.js'
 import { resolveVehicleColor, type VehicleColor } from './vehicleColor.js'
 import { resolveVehicleKind } from './vehicleKind.js'
 
@@ -37,6 +37,24 @@ export const photoVehiclesSchema = z.object({ vehicles: z.array(photoVehicleSche
 
 /** Below this share of usable paint pixels the colour read is not trusted. Tuned by `services/alpr/eval-vehicle.mjs`. */
 export const MIN_COLOR_SCORE = 0.25
+/**
+ * Below this CIELAB chroma the photo colour is "unknown" and never flagged: the sampled paint is washed out (a cast
+ * from sky / road / glare), so nearly every car reads grey whatever the registry says. Eval: 4 of 5 red cars read at C 8-18.
+ */
+export const MIN_PHOTO_CHROMA = 30
+/** A chromatic photo colour must be this many degrees of CIELAB hue away from a chromatic registry colour to be flagged. */
+export const MIN_HUE_CLASH_DEG = 60
+
+const CHROMATIC_COLORS: ReadonlyArray<VehicleColor> = ['red', 'orange', 'yellow', 'green', 'blue', 'purple']
+
+const hueOf = (lab: readonly [number, number, number]): number => (Math.atan2(lab[2], lab[1]) * 180) / Math.PI
+
+/** Smallest angle between two hues, 0-180 degrees. */
+const hueGap = (a: number, b: number): number => {
+  const d = Math.abs(a - b) % 360
+  return d > 180 ? 360 - d : d
+}
+
 /** Below this detector score the class is not trusted. */
 export const MIN_CLASS_SCORE = 0.6
 
@@ -95,7 +113,11 @@ export function comparePhotoToRegistry(photo: PhotoVehicle, registry: RegistrySi
   if (registryColor && photo.rgb && (photo.colorScore ?? 0) >= MIN_COLOR_SCORE) {
     const lab = labOf(photo.rgb)
     const bucket = paintBucketOf(lab)
-    if (!isClosePaint(lab, registryColor) && !isConfusable(bucket, registryColor)) {
+    const chromatic = Math.hypot(lab[1], lab[2]) >= MIN_PHOTO_CHROMA
+    const hueClash =
+      !CHROMATIC_COLORS.includes(registryColor) ||
+      hueGap(hueOf(lab), hueOf(labOf(PAINT_HEX[registryColor]))) > MIN_HUE_CLASH_DEG
+    if (chromatic && hueClash && !isClosePaint(lab, registryColor) && !isConfusable(bucket, registryColor)) {
       mismatch.color = { photo: bucket, registry: registryColor }
     }
   }

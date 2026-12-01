@@ -49,6 +49,27 @@ describe('comparePhotoToRegistry colour', () => {
   })
 })
 
+describe('comparePhotoToRegistry hue-only', () => {
+  it('treats a washed-out photo colour as unknown', () => {
+    // Registry red read as bluish grey (C ~8): no flag.
+    expect(comparePhotoToRegistry(seen('#7d7f8a'), { color: 'ЧЕРВОНИЙ' })).toBeNull()
+    expect(comparePhotoToRegistry(seen('#808080'), { color: 'ЧЕРВОНИЙ' })).toBeNull()
+  })
+
+  it('flags a saturated photo colour on a clear hue clash only', () => {
+    expect(comparePhotoToRegistry(seen(PAINT_HEX.blue), { color: 'ЧЕРВОНИЙ' })?.color).toEqual({
+      photo: 'blue',
+      registry: 'red'
+    })
+    // Saturated red on a white registry record: achromatic registry, chromatic photo.
+    expect(comparePhotoToRegistry(seen(PAINT_HEX.red), { color: 'БІЛИЙ' })?.color?.photo).toBe('red')
+  })
+
+  it('stays quiet when the hue is near the registry colour', () => {
+    expect(comparePhotoToRegistry(seen('#d8452a'), { color: 'ЧЕРВОНИЙ' })).toBeNull()
+  })
+})
+
 describe('comparePhotoToRegistry class', () => {
   it('flags a motorcycle registered as a passenger car and the other way round', () => {
     expect(comparePhotoToRegistry({ cls: 'car', clsScore: 0.9 }, { kind: 'МОТОЦИКЛ' })?.cls).toEqual({
