@@ -17,7 +17,10 @@ Object.assign(process.env, {
   DATABASE_URL: testDatabaseUrl(),
   WEB_DIST_DIR: webDist,
   PUBLIC_SITE_URL: `http://localhost:${port}`,
-  THROTTLE_DISABLED: 'true'
+  THROTTLE_DISABLED: 'true',
+  // NHTSA is a live third party: point it at a closed local port so its blocks fail fast (502, section hides) instead of flaking on the network.
+  NHTSA_BASE_URL: 'http://127.0.0.1:1',
+  NHTSA_SAFETY_RATINGS_BASE_URL: 'http://127.0.0.1:1'
 })
 
 await import(pathToFileURL(fileURLToPath(new URL('../../apps/api/dist/main.js', import.meta.url))).href) // side effect: listens
