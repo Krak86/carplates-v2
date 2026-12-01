@@ -21,3 +21,14 @@ test('deep link /<plate> has a server-rendered title and og: meta', async ({ req
   }
   expect(html).toContain(`<meta property="og:title" content="${title}">`)
 })
+
+// Mirrors the deploy smoke in `infra/vps/deploy-api.sh` (which cannot use a pinned plate: prod has real data): a plate that is not
+// in the registry must still be a 404 from the API and a 200 SPA page with og:title. Keep the two in sync.
+test('unknown plate: API 404, SPA page still 200 with og:title (deploy smoke contract)', async ({ request }) => {
+  const api = await request.get('/api/plate/AA0000AA')
+  expect(api.status()).toBe(404)
+
+  const page = await request.get('/AA0000AA')
+  expect(page.status()).toBe(200)
+  expect(await page.text()).toContain('og:title')
+})
