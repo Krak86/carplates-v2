@@ -7,10 +7,13 @@ import { i18nFallback } from './i18n-fallback-plugin.ts'
 import { latestReleaseDate } from './latest-release-date.ts'
 
 export default defineProject({
-  define: { __LATEST_RELEASE_DATE__: JSON.stringify(latestReleaseDate()) },
+  define: { __LATEST_RELEASE_DATE__: JSON.stringify(latestReleaseDate()), __APP_VERSION__: JSON.stringify('test') },
   plugins: [react(), i18nFallback()],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      'virtual:pwa-register/react': fileURLToPath(new URL('./src/test/pwa-register-stub.ts', import.meta.url))
+    }
   },
   test: {
     name: 'web',

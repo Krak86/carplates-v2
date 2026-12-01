@@ -95,6 +95,7 @@ export default function GoogleTranslateLink({ text, from }: Props): ReactNode {
         {failed && <span className="text-[var(--color-mot-fail)]">{t('translate.failed')}</span>}
       </span>
       {inPlace && (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- only stops a click from activating the parent link; no action of its own
         <span
           onClick={e => e.preventDefault()}
           className="mt-1 block cursor-text rounded-lg bg-[var(--color-border)]/30 p-2 text-sm font-normal whitespace-pre-line text-[var(--color-fg)]"

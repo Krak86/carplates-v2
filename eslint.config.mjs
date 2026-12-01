@@ -3,6 +3,7 @@ import pluginQuery from '@tanstack/eslint-plugin-query'
 import prettier from 'eslint-config-prettier'
 import drizzle from 'eslint-plugin-drizzle'
 import importX from 'eslint-plugin-import-x'
+import jsxA11y from 'eslint-plugin-jsx-a11y'
 import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
@@ -149,6 +150,45 @@ export default tseslint.config(
       'store-rules/no-bare-usestore': 'error',
       // CWE-1022 reverse tabnabbing (local: eslint-plugin-react lacks ESLint 10 support)
       'jsx-rules/no-target-blank': 'error'
+    }
+  },
+  // WCAG 2.2 AA guard rail (docs/accessibility-plan.md Step 2): jsx-a11y `recommended`, scoped to apps/web.
+  // 6.10.2 declares eslint <=9 in its peers; it runs on ESLint 10 (see PLAN.md "Version pins").
+  {
+    ...jsxA11y.flatConfigs.recommended,
+    files: ['apps/web/**/*.{ts,tsx}']
+  },
+  {
+    files: ['apps/web/**/*.{ts,tsx}'],
+    rules: {
+      // First-field focus in dialogs/forms is deliberate (docs/accessibility-plan.md Step 4/5 own the focus policy);
+      // WCAG has no criterion against it.
+      'jsx-a11y/no-autofocus': 'off',
+      // Labels built from nested <span>{t('key')}</span> are text the rule cannot see at the default depth.
+      'jsx-a11y/label-has-associated-control': ['error', { assert: 'either', depth: 4 }]
+    }
+  },
+  // Known debt, shrink only: overlay dialogs that close on a backdrop click (+ stopPropagation on the panel). Keyboard
+  // close (Escape / close button) exists, but the markup is replaced by the shared modal in Step 4 (accessibility-plan.md);
+  // delete each file from this list as it migrates. New files must pass the rules.
+  {
+    files: [
+      'apps/web/src/components/AuctionVinModal.tsx',
+      'apps/web/src/components/SharePhotoDialog.tsx',
+      'apps/web/src/components/TranslateDialog.tsx',
+      'apps/web/src/components/PhotoZoomDialog.tsx',
+      'apps/web/src/components/auth/DeleteAccountDialog.tsx',
+      'apps/web/src/components/auth/SignOutDialog.tsx',
+      'apps/web/src/components/market/MarketListModal.tsx',
+      'apps/web/src/components/market/MarketModal.tsx',
+      'apps/web/src/components/ui/ConfirmDialog.tsx',
+      'apps/web/src/routes/alarms/LossesSection.tsx',
+      'apps/web/src/routes/profile/ReauthDialog.tsx'
+    ],
+    rules: {
+      'jsx-a11y/click-events-have-key-events': 'off',
+      'jsx-a11y/no-static-element-interactions': 'off',
+      'jsx-a11y/no-noninteractive-element-interactions': 'off'
     }
   },
   {

@@ -1,12 +1,11 @@
 # Accessibility (WCAG 2.2 AA) - audit leads and step plan
 
-Status 2026-11-30: **plan only, nothing built.** Linked from `PLAN.md` "Accessibility (WCAG 2.2 AA)".
+Status 2026-12-01: **Steps 1 (baseline) and 2 (guard rails) done; no user-facing fix yet.** Linked from `PLAN.md` "Accessibility (WCAG 2.2 AA)".
 
 ## 1. Context and method
 
-The findings below come from a **static scan of `apps/web`** (grep of `aria-*`, roles, CSS media queries, focus styles, dialogs, lint config) on 2026-11-30.
-No browser, axe or screen reader was run, so every item is a **lead to confirm**, not a proven defect. Step 1 produces the real baseline; the rest of the plan is ordered so
-that later steps can be re-scoped by that baseline.
+The original leads came from a **static scan of `apps/web`** on 2026-11-30. Step 1 (2026-12-01) replaced the guesses with a measured baseline (section 3): axe-core in a real browser
+plus Lighthouse. No screen reader has been run yet (Step 12), and axe covers only part of WCAG, so "not reproduced" means "axe did not see it", not "fine".
 
 Target: **WCAG 2.2 level AA** for the core flows (search, result, compare, stats, settings, auth). Not a legal requirement today; reasons to do it: a data-heavy public
 app, a mobile/PWA audience, and cheap regression guards (lint + axe) once the baseline is clean. Language note: UI ships in several languages with lazy packs, so every
@@ -28,37 +27,95 @@ Rules of the road for every step: UI strings in new keys use "-" not an em dash;
 | External links  | `target="_blank"` needs `rel`, lint-enforced via `ExternalLink`                                                                                           |
 | Themes          | dark and a blue high-contrast-style theme (`global.css` about 1021-1042); light muted text `hsl(220 9% 46%)` on white is about 4.8:1                      |
 
-## 3. Gaps (leads to confirm), by WCAG criterion
+## 3. Baseline (measured 2026-12-01) and the gap leads
 
-| #   | Lead                                                                                                                                                                     | Criteria                    | Where to look                                                                                                                                                                                                                                                                                                                            |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| G1  | No `eslint-plugin-jsx-a11y`, no axe/vitest-axe/Playwright-axe, no Lighthouse a11y gate in CI                                                                             | process                     | `eslint.config.mjs`, `.github/workflows/`                                                                                                                                                                                                                                                                                                |
-| G2  | No global `:focus-visible` rule (one `:focus-within` match in `global.css`); only about 6 files use `focus-visible:`/`focus:ring`; 12 files use `outline-none`           | 2.4.7, 2.4.11, 1.4.11       | `global.css`, the 12 `outline-none` files                                                                                                                                                                                                                                                                                                |
-| G3  | No skip link before the sidebar/`<main>`                                                                                                                                 | 2.4.1                       | `Layout.tsx`, `Sidebar.tsx`                                                                                                                                                                                                                                                                                                              |
-| G4  | About 38 files render modals; only `ConfirmDialog` is confirmed to trap/handle Escape. Others unverified: focus trap, `inert` background, focus return, accessible name  | 2.1.2, 2.4.3, 4.1.2         | `YouTubeModal`, `Model360Modal`, `Model3dModal`, `MarketModal`, `MarketListModal`, `PhotoZoomDialog`, `SharePhotoDialog`, `TranslateDialog`, `ArCameraDialog`, `CameraCaptureDialog`, `AuctionVinModal`, `CrashVideoModal`, `MotCarModal`, `RaceGameModal`, `ExternalGameModal`, `Showroom*Modal`, `ReauthDialog`, `DeleteAccountDialog` |
-| G5  | SPA route change: title updates, but focus/announcement on navigation is unconfirmed                                                                                     | 2.4.3, 4.1.3                | `RouteProgress.tsx`, `useDocumentTitle.ts`, router root                                                                                                                                                                                                                                                                                  |
-| G6  | Charts and maps without confirmed text alternatives; color-only encoding; pointer-only map regions/scatter points                                                        | 1.1.1, 1.4.1, 1.4.11, 2.1.1 | `StatsMap`, `RegionMap`, `HazardMap`, `AlarmMap`, `FleetScatter`, `RhythmChart`, `MotFailChart`, `MotSparkline`, `StockChart`, `ValueLineChart`, `ValueByAgeChart`, `UaAuctionChart`, `compare/CompareRadars                                                                                                                             | CompareCurves | CompareRanges`, `charts/*`, `RankBars`, `WantedYearChart` |
-| G7  | Search results/errors announce inconsistently; form errors may not be tied with `aria-describedby`/`aria-invalid`; `autocomplete` unverified                             | 3.3.1, 3.3.2, 3.3.7, 4.1.3  | `SearchField`, `EmailSignInForm`, `ContactForm`, `CustomsCalculator`, `AdvancedSearchRoute`, `LoadErrorMessage`, banners                                                                                                                                                                                                                 |
-| G8  | About 600 `text-xs`/small-text usages: check `rem`, 200% zoom, 320px reflow; wide tables                                                                                 | 1.4.4, 1.4.10, 1.4.12       | `CompareTable`, `FitTable`, stats and region tables, `MobileCollapse`                                                                                                                                                                                                                                                                    |
-| G9  | Small hit areas for chips/icon buttons; drag or gesture-only controls                                                                                                    | 2.5.8, 2.5.7                | `ChipChevronButton`, `CopyButton`, `InfoPopover`, `FieldInfoButton`, `PhotoBlurEditor`, `PhotoZoomDialog`, `RaceTouchControls`                                                                                                                                                                                                           |
-| G10 | Moving content without a pause control: news ticker/marquee, carousels, live/parallax backgrounds, game                                                                  | 2.2.2, 2.3.3                | `NewsTicker`, `.news-marquee`, hero photo carousel, `LiveBackground`, `AlarmBackground`                                                                                                                                                                                                                                                  |
-| G11 | No `prefers-contrast` or `forced-colors` support; token pairs only partly verified (muted on `--color-surface`, chips over photos/live backgrounds)                      | 1.4.3, 1.4.11               | `global.css`, `BackgroundPhotos`, `LiveBackground`                                                                                                                                                                                                                                                                                       |
-| G12 | Inline foreign-language fragments without `lang` (ru/en review links, brand pronunciation, `LangBadge`); decorative images (flags, brand logos) may carry noisy alt text | 3.1.2, 1.1.1                | `ReviewLinks`, `BrandPronounce*`, `LangBadge`, `Flag`, `MarketFlag`, `BrandLogo`, `WikiHeroImage`, `VehiclePhotos`                                                                                                                                                                                                                       |
-| G13 | 3D/360/AR/video viewers have no confirmed non-visual fallback; iframes need titles                                                                                       | 1.1.1, 1.2.x, 4.1.2         | `Model360Modal`, `Model3dModal`, `ShowroomAr`, `ArCameraDialog`, `YouTubeModal`, `VideoReviews`                                                                                                                                                                                                                                          |
-| G14 | `theme-color` fixed `#ffffff`; confirm viewport allows zoom                                                                                                              | 1.4.4                       | `apps/web/index.html`                                                                                                                                                                                                                                                                                                                    |
+### 3.1 Method and limits
+
+axe-core 4.14.1 (tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, `best-practice`) injected into a local `pnpm dev` through Chrome DevTools, 3 s after load;
+light then dark theme flipped live via `data-theme` (so the same DOM is measured twice); 1280x900 and 360x800 (mobile, touch). Lighthouse a11y (snapshot mode) on 2 pages as a cross-check.
+Plate = `ВН4399ЕМ`, VIN = `WF0PXXWPDPBL60145`, article = `/read/plates`. The dev DB holds the real registry (about 24.7M rows).
+
+Limits, so the table is not read as "clean = accessible":
+
+- **No "blue" theme exists.** The plan assumed one; the UI has `light` and `dark` (`THEME_MODES` = auto/light/dark) plus an accent picker where blue is the default (no `data-accent`).
+  `.blueprint` is a scoped class inside the vehicle size drawing (`CompareSize`, `SizeCarFront`, `VehicleSizeSchema`), not a page theme. The baseline therefore covers 2 themes with the default accent;
+  other accents and the `.blueprint` drawings are untested (Step 10).
+- **`/settings` redirects to `/` when signed out**, so that column is really the home page; the signed-in settings, `/profile` and `/login` forms are **not audited** (they need a session; prerequisite for Step 6).
+- axe finds roughly a third of WCAG issues. Focus order, focus visibility, modal behavior, route announcements, chart text alternatives, motion and zoom/reflow are **not testable by axe**: those leads stay open until their step.
+- Data-dependent pages (`/alarms` upstream returned a 503 once) and content that loads after 3 s can differ between runs. Home was clean on one early run (1.5 s wait) and showed the brand-tile contrast failures on the 3 s run.
+
+### 3.2 Findings: page x violation x node count
+
+Cell = node count; `L`/`D` = light/dark when they differ; `a / b` = 1280px / 360px when they differ. `-` = no violation.
+
+| Violation (axe rule, WCAG)                                                    | `/`           | Plate   | VIN   | `/compare` | `/stats` | `/settings` (= `/`) | `/alarms` | `/news`   | `/read/plates`      |
+| ----------------------------------------------------------------------------- | ------------- | ------- | ----- | ---------- | -------- | ------------------- | --------- | --------- | ------------------- |
+| `color-contrast` (1.4.3)                                                      | 24 L, 1 D / 0 | -       | -     | -          | -        | 4 L, 2 D / 0        | 1         | 19 L, 4 D | 8 L, 4 D / 6 L, 4 D |
+| `aria-hidden-focus` (4.1.2, A)                                                | -             | -       | 3     | -          | -        | -                   | -         | -         | -                   |
+| `label-content-name-mismatch` (2.5.3, A)                                      | -             | 3 / 2   | 2 / 1 | -          | -        | -                   | -         | -         | -                   |
+| `aria-prohibited-attr` (4.1.2, A)                                             | -             | -       | -     | -          | -        | -                   | 27 / 86   | -         | -                   |
+| `target-size` (2.5.8)                                                         | -             | 14 / 16 | 12    | -          | -        | -                   | -         | -         | 1 / -               |
+| `scrollable-region-focusable` (2.1.1, A)                                      | -             | -       | -     | -          | -        | -                   | - / 1     | -         | -                   |
+| `landmark-no-duplicate-main`, `landmark-main-is-top-level`, `landmark-unique` | -             | -       | -     | 1, 1, 1    | -        | -                   | -         | -         | -                   |
+| `landmark-unique` (`nav`)                                                     | -             | -       | -     | -          | -        | -                   | -         | 1         | -                   |
+| `page-has-heading-one` (best practice)                                        | -             | 1       | 1     | -          | -        | -                   | -         | -         | -                   |
+| `region` (content outside landmarks)                                          | -             | 1       | 1     | -          | -        | -                   | -         | -         | -                   |
+| `link-in-text-block` (1.4.1, A)                                               | -             | -       | -     | -          | -        | -                   | -         | -         | 1 D / 1 D           |
+
+`/stats` is clean at both widths and both themes (Lighthouse a11y 100 on 2026-11-05 agrees). Lighthouse 2026-12-01 (mobile snapshot, dark): `/read/plates` a11y 93 (color-contrast 4, link-in-text-block 1), plate result a11y 96 (label-content-name-mismatch 2, target-size 16); best practices, SEO and agentic browsing 100 on both.
+
+What the nodes are (from the axe targets and the Lighthouse detail):
+
+- **color-contrast**: home brand tiles (`span[title=BRAND]`, light theme only); `bg-surface/60 border-l-4` cards (home, news); news tag chips (`--tag` color-mix, light); article label chips (`--chip: var(--label-N)`, dark: 3.83 and 4.07 against 4.5) and the unselected `1234` plate-style toggle (4.42).
+- **aria-hidden-focus**: VIN page, collapsed `grid-template-rows` sections (`pt-3 border-t mt-3`) are `aria-hidden` yet keep focusable children, so keyboard users tab into hidden content.
+- **label-content-name-mismatch**: the plate link has `aria-label="ВН4399ЕМ"` but displays `UA ВН 4399 ЕМ`; the price chip (`cursor-help`) `aria-label` does not contain its visible text `~ € 2 800-3 900`.
+- **aria-prohibited-attr**: `/alarms` rows carry an `aria-*` naming attribute on elements without a role: 27 nodes at 1280, 86 at 360 (the list renders differently).
+- **target-size**: the photo-carousel dots on result pages are 14x14px with 4px gaps (12 to 16 nodes); one external link in the article.
+- **landmarks**: `/compare` renders a second `<main>` (`.page-vt`) nested in the layout `<main>`; `/news` has two unnamed `nav`s; plate/VIN results have content outside any landmark (`.bottom-1`) and no `<h1>`.
+- **link-in-text-block**: the `/read/vin` link in a list item is only colored (2.78:1 against the surrounding text, no underline), dark theme.
+
+### 3.3 Lead verdicts (the original G-items)
+
+| #   | Original lead                                 | Verdict                            | Evidence / next                                                                                                                        | Priority change   |
+| --- | --------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| G1  | No jsx-a11y / axe / Lighthouse gate           | **Confirmed**                      | Step 2                                                                                                                                 | unchanged P0      |
+| G2  | No global `:focus-visible`, 12 `outline-none` | Not testable by axe, open          | Keyboard pass in Step 3                                                                                                                | unchanged P1      |
+| G3  | No skip link                                  | Open (axe `bypass` passes)         | Passes only through the `<main>` landmark; a skip link is still cheap and expected                                                     | unchanged P1      |
+| G4  | Modals unverified                             | Not testable by axe, open          | Needs a keyboard test per dialog (Step 4)                                                                                              | unchanged P1      |
+| G5  | Route-change focus/announcement               | Not testable by axe, open          | Step 5                                                                                                                                 | unchanged P1      |
+| G6  | Charts/maps text alternatives                 | **Not reproduced by axe**          | `/stats` 0 violations, but axe does not judge chart alternatives; re-scope after a manual check                                        | P2, lower in P2   |
+| G7  | Forms, errors, `autocomplete`                 | **Not reproduced on tested pages** | No label/autocomplete violation on search; sign-in, contact, customs, advanced search not audited (login needed)                       | P1 -> P2, re-test |
+| G8  | Small text, reflow, wide tables               | Partly                             | No reflow violation at 360; one `scrollable-region-focusable` on `/alarms` (360); zoom 200/400 not run                                 | unchanged P3      |
+| G9  | Small hit areas                               | **Confirmed**                      | `target-size` 12 to 16 nodes on every result page (photo dots)                                                                         | P3 -> **P2**      |
+| G10 | Moving content without pause                  | Not testable by axe, open          | Step 8                                                                                                                                 | unchanged P2      |
+| G11 | Contrast and `forced-colors`                  | **Confirmed (contrast)**           | Real `color-contrast` failures on 6 of 9 pages (chips, brand tiles in light, news tags in light, cards); `forced-colors` untested      | P3 -> **P2**      |
+| G12 | Foreign fragments without `lang`, noisy alt   | Not reproduced by axe              | `valid-lang` and `image-alt` clean; whether a fragment needs `lang` is a judgment axe cannot make                                      | P2 -> P3          |
+| G13 | 3D/360/AR/video fallbacks, iframe titles      | Not reached                        | Viewers open from modals; no `frame-title` violation on loaded pages                                                                   | unchanged P2      |
+| G14 | `theme-color` fixed, viewport zoom            | **Not reproduced**                 | `meta-viewport` passes; `theme-color` is already switched per theme in `ui-store.ts` (`THEME_COLORS`), only the HTML default is static | drop to P4        |
+
+New leads found by the baseline (no earlier G-item):
+
+| #   | Finding                                                                                     | Criteria            | Where                                                               | Priority             |
+| --- | ------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------- | -------------------- |
+| N1  | `aria-hidden` collapsible sections keep focusable children (VIN result)                     | 4.1.2, 2.4.3 (A)    | collapsible `grid-template-rows` sections (`MobileCollapse` family) | **P1**               |
+| N2  | Accessible name does not contain the visible label (plate link, price chip)                 | 2.5.3 (A)           | plate heading link, price estimate chip                             | **P1**               |
+| N3  | `aria-*` naming attribute on role-less elements, 27 to 86 nodes                             | 4.1.2 (A)           | `/alarms` list                                                      | **P1**               |
+| N4  | Nested/duplicate `<main>`, unnamed duplicate `nav`, no `<h1>` and content outside landmarks | 1.3.1, 2.4.1, 2.4.6 | `CompareRoute` (`.page-vt`), `/news` navs, result pages             | P1, fold into Step 3 |
+| N5  | Link distinguished by color only in article lists                                           | 1.4.1 (A)           | `/read/*` list links                                                | P2 (cheap)           |
+| N6  | Scrollable region not keyboard-focusable                                                    | 2.1.1 (A)           | `/alarms` tab strip (`.overflow-x-auto`, 360)                       | P2 (cheap)           |
 
 ## 4. Steps
 
 Legend: size S/M/L; 🤖 = Claude can do alone, 👤 = needs the owner (screen readers, devices, decisions). Each step is independently shippable.
 
-### Step 1 - Baseline audit (S, 🤖) - do first
+### Step 1 - Baseline audit (S, 🤖) - DONE 2026-12-01 (section 3)
 
 - Run Lighthouse a11y (`mcp__chrome-devtools__lighthouse_audit`) and axe-core against a local `pnpm dev` on: `/` (search), a plate result, a VIN result, `/compare`, `/stats`,
   `/settings`, `/alarms`, `/news`, one `/read/*` article. Light, dark and blue themes; 360px and 1280px.
 - Output: a table in this file (page x violation x node count) replacing section 3 guesses with facts. Tag each as confirmed/not reproduced.
-- Done when: baseline table committed, G-items re-prioritised.
+- Done when: baseline table committed, G-items re-prioritised. **Done**; leftovers: a signed-in pass (`/settings`, `/profile`, `/login`, contact and customs forms), other accent colors and the `.blueprint` size drawings.
 
-### Step 2 - Guard rails (S-M, 🤖) - stops regressions, so before the fixes
+### Step 2 - Guard rails (S-M, 🤖) - DONE 2026-12-01 except the optional CI job
 
 - Add `eslint-plugin-jsx-a11y` (pinned version, never `latest`; record the pin in `PLAN.md` "Version pins") to `eslint.config.mjs` for `apps/web`, `recommended` first,
   fix or locally disable with a reason. Respect the existing `target="_blank"` rule.
@@ -67,6 +124,15 @@ Legend: size S/M/L; 🤖 = Claude can do alone, 👤 = needs the owner (screen r
 - Optional: Lighthouse CI or Playwright+axe job for the 5 key pages with a score floor set from the Step 1 baseline (raise later). Long CI shell goes to
   `infra/ci/<name>.sh` per CLAUDE_RULES; shellcheck covers it.
 - Done when: lint + axe tests green in CI, new violations fail the build.
+- **As built:** `eslint-plugin-jsx-a11y@6.10.2` `recommended` for `apps/web` (peer range stops at ESLint 9, see PLAN.md "Version pins"). `no-autofocus` is off (deliberate first-field focus; the
+  policy belongs to Steps 4/5) and `label-has-associated-control` runs with `depth: 4` (labels built from nested `<span>{t(...)}</span>`). 11 overlay-dialog files (backdrop click +
+  `stopPropagation`) are a **shrink-only** override block in `eslint.config.mjs`: Step 4 removes each file as it moves to the shared modal. 6 sites carry an inline disable with a reason
+  (click only suppresses a parent action, delegated key handler, caption-less NHTSA video). `pnpm lint`: 0 errors.
+- `src/test/axe.ts` (`expectNoA11yViolations`, vitest-axe `configureAxe`, WCAG 2.2 AA + best practice) with 5 `*.a11y.test.tsx` beside SearchField, ResultCard, ConfirmDialog, CompareTable and
+  Layout, plus `src/test/axe.test.tsx` proving the helper fails on a violation. jsdom has no layout, so `color-contrast`, `region`, `landmark-*` and `page-has-heading-one` are off there and
+  the tests **do not reproduce** the baseline's name-mismatch, target-size or landmark findings (they pass today). Those are guarded only by a real-browser job: **not built (optional Step 2b)**.
+  Add the matching axe test when a step fixes something jsdom can see (N1 `aria-hidden-focus`, N3 `aria-prohibited-attr`).
+- Test infra added: `vitest.config.ts` aliases `virtual:pwa-register/react` to `src/test/pwa-register-stub.ts` and defines `__APP_VERSION__` so `Layout` renders under jsdom.
 
 ### Step 3 - Focus visibility, skip link, landmarks (S, 🤖)
 
@@ -157,25 +223,28 @@ Pattern for each chart/map (start with the shared `charts/*`, `RankBars`, `BarLi
 
 ## 5. Priorities, order, dependencies and effort
 
-Priority rule: WCAG level A failures and keyboard/screen-reader blockers first, then AA visual, then polish. Re-rank after the Step 1 baseline.
+Priority rule: WCAG level A failures and keyboard/screen-reader blockers first, then AA visual, then polish. **Re-ranked 2026-12-01 from the Step 1 baseline** (what moved and why is in section 3.3).
 
-| Priority | Steps (in build order)                                                                                                              | Why                                                                                              |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| **P0**   | 1 baseline, 2 guard rails                                                                                                           | Facts first; lint + axe stop regressions, everything after is verified by them                   |
-| **P1**   | 3 focus/skip link, 4 modals, 5 route announce, 6 forms                                                                              | Level A/AA keyboard and screen-reader blockers (2.1.2, 2.4.1, 2.4.3, 2.4.7, 3.3.x); separate PRs |
-| **P2**   | 8 motion (2.2.2 is level A, S), 11 lang/alt/media (S-M), 7 charts/maps/tables (L, per feature: shared charts, maps, compare, stats) | Level A items are cheap, so go early; Step 7 is largest (about 20 visualizations)                |
-| **P3**   | 9 zoom/reflow/target size, 10 contrast/forced-colors                                                                                | AA visual; Step 10 contrast script may promote to P1 if the baseline shows token failures        |
-| **P4**   | 12 manual assistive-tech pass + statement                                                                                           | Owner-only (👤); last, and again after any large redesign                                        |
+| Priority | Steps (in build order)                                                                                                                                               | Why                                                                                                                                                                |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **P0**   | 1 baseline, 2 guard rails (**done**; optional 2b browser CI job)                                                                                                     | Facts first; lint + axe stop regressions, everything after is verified by them                                                                                     |
+| **P1**   | **N1-N3 quick fixes (new, S)**, 3 focus/skip link + landmark fixes (N4), 4 modals, 5 route announce                                                                  | Measured level A failures first: hidden-but-focusable sections (N1), name vs visible label (N2), `aria-*` on role-less nodes (N3); then 2.1.2, 2.4.1, 2.4.3, 2.4.7 |
+| **P2**   | 6 forms (re-test signed in), 10 contrast (**promoted**: real failures on 6 of 9 pages), 9 target size (**promoted**: photo dots), 8 motion, 7 charts/maps/tables (L) | Level A items are cheap, so go early; Step 7 is largest; `/stats` is axe-clean, so chart work is scoped by manual review, not by axe                               |
+| **P3**   | 9 zoom/reflow/text spacing (target size moved to P2), 11 lang/alt/media (**lowered**: axe sees nothing), `forced-colors` and `prefers-contrast` from 10              | AA visual and polish; no reflow violation at 360px was found                                                                                                       |
+| **P4**   | 12 manual assistive-tech pass + statement                                                                                                                            | Owner-only (👤); last, and again after any large redesign                                                                                                          |
 
-Notes: Steps 8 to 11 are independent of each other; Step 3 should precede Step 4 (the shared dialog reuses the focus token).
+Notes: Steps 8 to 11 are independent of each other; Step 3 should precede Step 4 (the shared dialog reuses the focus token). Step 6 is demoted only because the tested pages have no form violation; the sign-in, contact, customs and profile forms were not reachable without a session, so re-audit them before closing it. G14 (`theme-color`) is dropped to P4: the store already switches it per theme.
 
 Rough effort: S about 0.5 day, M about 1 to 2 days, L about 3 to 5 days. Total about 2 to 3 weeks of part-time work if done in full; steps 1 to 6 alone cover the largest risk.
 
 ## 5a. Next session handoff
 
-Next action: **Step 1** (baseline). Nothing is built; no code changed yet. Update this file's status line and PLAN.md checkboxes as steps land. Prompt to start a new session:
+Done: Steps 1 and 2 (2026-12-01), not committed when written. Next action: the **P1 quick fixes N1-N3** (collapsed sections: `inert` instead of `aria-hidden` over focusable content; accessible
+names that contain the visible label on the plate link and price chip; the `/alarms` role-less `aria-*`), each with an axe test, then **Step 3** (focus ring token, skip link, N4 landmarks), then **Step 4**.
+**Ask the owner before choosing native `<dialog>` vs a custom trap (Step 4)**; that decision is still open. Re-run the Step 1 baseline after each step with the same method (section 3.1) and update the table.
+Prompt to start a new session:
 
-> Continue the WCAG 2.2 AA work in carplates-v2. Read `docs/accessibility-plan.md` (sections 3, 4, 5, 5a) and the "Accessibility" block in `PLAN.md`; follow CLAUDE.md and CLAUDE_RULES.md. Start with Step 1 (baseline audit): run `pnpm dev`, use `mcp__chrome-devtools__lighthouse_audit` plus axe-core on `/`, a plate result, a VIN result, `/compare`, `/stats`, `/settings`, `/alarms`, `/news`, one `/read/*` article, in light/dark/blue themes at 360px and 1280px. Replace the section 3 guesses with a table (page x violation x node count, confirmed / not reproduced), re-prioritise the G-items and section 5, tick Step 1 in PLAN.md. Then do Step 2 (pinned `eslint-plugin-jsx-a11y` recorded in PLAN.md "Version pins", `vitest-axe` helper and tests that `await i18nReady`). Do not commit; suggest a commit message at the end (no Co-Authored-By). Ask me before choosing native `<dialog>` vs custom trap (Step 4).
+> Continue the WCAG 2.2 AA work in carplates-v2. Read `docs/accessibility-plan.md` (sections 3, 4, 5, 5a) and the "Accessibility" block in `PLAN.md`; follow CLAUDE.md and CLAUDE_RULES.md. Steps 1-2 are done (baseline table in section 3, guard rails in place). Do the P1 quick fixes N1-N3 from section 3.3 (each with an axe test in the matching `*.a11y.test.tsx` where jsdom can see it), then Step 3 (focus-visible token, skip link, N4 landmarks). Re-measure with the section 3.1 method and update the table. Do not commit; suggest a commit message at the end (no Co-Authored-By). Ask me before choosing native `<dialog>` vs custom trap (Step 4).
 
 ## 6. Verification toolbox
 
