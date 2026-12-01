@@ -62,6 +62,7 @@ changes -> ci (once) -> build api | ingest | alpr | web (parallel) -> deploy api
 - **All builds before any deploy.** CI runs once; every changed image / the web bundle is built first. A failed build (or CI) means nothing reaches the VPS.
 - **Dependency order, stop at the first failure.** The api goes first (it applies the migrations the ingest jobs rely on), the web goes last (a new SPA never goes
   live in front of an api that failed to deploy). Each deploy job lists every earlier job in `needs`, so one failure skips all later ones; a component that did not change is skipped without blocking the chain.
+- **Run summaries.** Build, e2e (`integration`), the api "Blue/green switch" (smoke result, live colour), ZAP, `verify-release` and `security-images` write a summary on the GitHub run page; `deploy.yml` itself has no overall one.
 - **Each step is atomic on its own** (api blue/green, web symlink swap, ingest crontab install); the chain as a whole is **forward-only**: there is no automatic rollback of
   the steps that already succeeded. That is safe only because releases stay backward compatible: migrations expand/contract, API changes additive, and the api already serves old web builds (open tabs, PWA).
 - **What counts as changed.** `auto` (push, or manual `auto`) diffs against the last **successful push** run of `deploy.yml`, not against the previous commit, so
