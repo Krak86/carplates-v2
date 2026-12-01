@@ -70,8 +70,13 @@ updates:
       - dependency-name: python
         update-types: [version-update:semver-major, version-update:semver-minor]
   - package-ecosystem: github-actions
-    # Composite actions are only scanned when listed; build-image holds the docker/* action versions.
-    directories: ['/', '/.github/actions/build-image', '/.github/actions/cf-purge', '/.github/actions/ssh-setup']
+    # Composite actions are only scanned when listed; build-image holds the docker/* versions, setup-node-pnpm the pnpm/setup-node pins.
+    directories:
+      - /
+      - /.github/actions/build-image
+      - /.github/actions/cf-purge
+      - /.github/actions/setup-node-pnpm
+      - /.github/actions/ssh-setup
     target-branch: stage
     schedule: { interval: weekly }
     commit-message: { prefix: 'chore(deps)' }
