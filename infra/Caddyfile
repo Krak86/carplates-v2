@@ -77,7 +77,7 @@ carsua.app {
 		csp_site_style_src "style-src 'self' 'unsafe-inline' https://accounts.google.com"
 		csp_site_script_src "script-src 'self' 'wasm-unsafe-eval' 'report-sample' https://static.cloudflareinsights.com https://accounts.google.com https://telegram.org https://challenges.cloudflare.com https://eu-assets.i.posthog.com https://us-assets.i.posthog.com https://*.disqus.com https://*.disquscdn.com"
 		csp_site_connect_src "connect-src 'self' https://huggingface.co https://*.hf.co https://eu.i.posthog.com https://eu-assets.i.posthog.com https://us.i.posthog.com https://us-assets.i.posthog.com https://*.sentry.io https://accounts.google.com https://api.bsky.app https://api.stackexchange.com https://lemmy.world https://*.wikimedia.org https://*.disqus.com"
-		csp_site_frame_src "frame-src 'self' https://accounts.google.com https://oauth.telegram.org https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.youtube.com https://sketchfab.com https://carshow360.net https://stock.winner.ua https://maps.google.com https://www.google.com https://phoboslab.org https://disqus.com"
+		csp_site_frame_src "frame-src 'self' https://accounts.google.com https://oauth.telegram.org https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.youtube.com https://sketchfab.com https://carshow360.net https://stock.winner.ua https://www.openstreetmap.org https://maps.google.com https://www.google.com https://phoboslab.org https://disqus.com"
 		csp_site_upgrade_insecure "upgrade-insecure-requests"
 		csp_site_report_uri "report-uri /api/csp-report"
 		csp_frame_default_src "default-src 'none'"
