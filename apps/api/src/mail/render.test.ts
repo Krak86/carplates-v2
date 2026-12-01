@@ -38,13 +38,16 @@ describe('email templates', () => {
     expect(mail.html).toContain('https://carsua.app/unsubscribe#t=sample')
     expect(mail.text).toContain('https://carsua.app/unsubscribe#t=sample')
     expect(mail.html).toContain('Sample feature one')
+    expect(mail.html).toContain('https://carsua.app/og-race.png')
+    expect(mail.html).toContain('max-width:640px')
   })
 
   it('leaves out the summary line when the month has nothing but new features', async () => {
     const mail = await renderDigestMail({
       lang: 'en',
       month: 'October 2026',
-      features: ['A'],
+      features: [{ text: 'A' }],
+      siteUrl: 'https://carsua.app',
       counts: { improved: 0, data: 0, fix: 0 },
       releasesUrl: 'https://carsua.app/releases',
       unsubscribeUrl: 'https://carsua.app/unsubscribe#t=x'

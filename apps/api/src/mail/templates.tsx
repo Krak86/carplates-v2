@@ -1,4 +1,4 @@
-import { Body, Button, Container, Head, Hr, Html, Link, Preview, Section, Text } from '@react-email/components'
+import { Body, Button, Container, Head, Hr, Html, Img, Link, Preview, Section, Text } from '@react-email/components'
 import type { ReactNode } from 'react'
 
 import type { Lang } from '../spa/spa-text.js'
@@ -17,15 +17,23 @@ const COLOR = {
 }
 
 const styles = {
-  body: { backgroundColor: COLOR.bg, margin: 0, padding: '24px 0', fontFamily: 'Arial, Helvetica, sans-serif' },
+  body: { backgroundColor: COLOR.bg, margin: 0, padding: '24px 8px', fontFamily: 'Arial, Helvetica, sans-serif' },
   card: {
     backgroundColor: COLOR.card,
     border: `1px solid ${COLOR.border}`,
     borderRadius: 12,
     padding: '28px 32px',
-    maxWidth: 480
+    width: '100%',
+    maxWidth: 640
   },
-  brand: { fontSize: 14, fontWeight: 700, color: COLOR.accent, margin: '0 0 16px' },
+  image: {
+    display: 'block',
+    width: '100%',
+    height: 'auto',
+    borderRadius: 8,
+    border: `1px solid ${COLOR.border}`,
+    margin: '0 0 14px'
+  },
   heading: { fontSize: 22, fontWeight: 700, color: COLOR.text, margin: '0 0 12px' },
   text: { fontSize: 15, lineHeight: '22px', color: COLOR.text, margin: '0 0 12px' },
   code: {
@@ -55,16 +63,81 @@ const styles = {
   hr: { borderColor: COLOR.border, margin: '20px 0 12px' }
 }
 
-type LayoutProps = { lang: Lang; preview: string; children: ReactNode }
+/** Phones: tighter card padding, full-width button. Gmail / Apple Mail honour <style> media queries; Outlook ignores them and keeps the fluid defaults. */
+const RESPONSIVE_CSS = `
+  @media only screen and (max-width: 620px) {
+    .card { padding: 20px 16px !important; border-radius: 0 !important; }
+    .btn { display: block !important; text-align: center !important; box-sizing: border-box !important; }
+    .heading { font-size: 20px !important; }
+  }
+`
 
-function Layout({ lang, preview, children }: LayoutProps): ReactNode {
+/** Text + CSS wordmark (flag badge + name): no image to block or break, unlike a hosted logo. */
+function Brand({ siteUrl }: { siteUrl?: string }): ReactNode {
+  const mark = (
+    <table
+      role="presentation"
+      cellPadding={0}
+      cellSpacing={0}
+      style={{ display: 'inline-table', verticalAlign: 'middle' }}
+    >
+      <tbody>
+        <tr>
+          <td
+            width={26}
+            height={13}
+            style={{ backgroundColor: '#0057b7', borderRadius: '6px 6px 0 0', fontSize: 0, lineHeight: 0 }}
+          >
+            &nbsp;
+          </td>
+        </tr>
+        <tr>
+          <td
+            width={26}
+            height={13}
+            style={{ backgroundColor: '#ffd700', borderRadius: '0 0 6px 6px', fontSize: 0, lineHeight: 0 }}
+          >
+            &nbsp;
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  )
+  const name = (
+    <span style={{ fontSize: 18, fontWeight: 700, color: COLOR.text, verticalAlign: 'middle', marginLeft: 10 }}>
+      Cars UA
+    </span>
+  )
+  return (
+    <Text style={{ margin: '0 0 18px' }}>
+      {siteUrl ? (
+        <Link href={siteUrl} style={{ textDecoration: 'none' }}>
+          {mark}
+          {name}
+        </Link>
+      ) : (
+        <>
+          {mark}
+          {name}
+        </>
+      )}
+    </Text>
+  )
+}
+
+type LayoutProps = { lang: Lang; preview: string; siteUrl?: string; children: ReactNode }
+
+function Layout({ lang, preview, siteUrl, children }: LayoutProps): ReactNode {
   return (
     <Html lang={lang}>
-      <Head />
+      <Head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <style>{RESPONSIVE_CSS}</style>
+      </Head>
       <Preview>{preview}</Preview>
       <Body style={styles.body}>
-        <Container style={styles.card}>
-          <Text style={styles.brand}>carsua.app</Text>
+        <Container className="card" style={styles.card}>
+          <Brand siteUrl={siteUrl} />
           {children}
           <Hr style={styles.hr} />
           <Text style={styles.muted}>{CHROME_TEXT[lang].footer}</Text>
@@ -90,13 +163,15 @@ export function CodeEmail({ kind, lang, code, link, minutes, device }: CodeEmail
   const chrome = CHROME_TEXT[lang]
   return (
     <Layout lang={lang} preview={text.subject(code)}>
-      <Text style={styles.heading}>{text.heading}</Text>
+      <Text className="heading" style={styles.heading}>
+        {text.heading}
+      </Text>
       <Text style={styles.text}>{text.intro}</Text>
       <Text style={styles.muted}>{chrome.codeLabel}</Text>
       <Text style={styles.code}>{code}</Text>
       {link ? (
         <Section style={{ textAlign: 'center', margin: '8px 0 16px' }}>
-          <Button href={link} style={styles.button}>
+          <Button className="btn" href={link} style={styles.button}>
             {text.button}
           </Button>
         </Section>
@@ -120,8 +195,10 @@ export type DigestEmailProps = {
   lang: Lang
   /** Localized month, e.g. "October 2026". */
   month: string
-  /** The month's new features, already in `lang`. */
-  features: string[]
+  /** The month's new features, already in `lang`; `image` = absolute https URL of an optional screenshot. */
+  features: { text: string; image?: string }[]
+  /** Site origin, for the header link. */
+  siteUrl: string
   counts: { improved: number; data: number; fix: number }
   releasesUrl: string
   unsubscribeUrl: string
@@ -131,6 +208,7 @@ export function DigestEmail({
   lang,
   month,
   features,
+  siteUrl,
   counts,
   releasesUrl,
   unsubscribeUrl
@@ -138,18 +216,23 @@ export function DigestEmail({
   const text = DIGEST_TEXT[lang]
   const more = text.more(counts)
   return (
-    <Layout lang={lang} preview={text.heading(month)}>
-      <Text style={styles.heading}>{text.heading(month)}</Text>
+    <Layout lang={lang} preview={text.heading(month)} siteUrl={siteUrl}>
+      <Text className="heading" style={styles.heading}>
+        {text.heading(month)}
+      </Text>
       <Text style={styles.text}>{text.intro}</Text>
       {features.map(feature => (
-        <Text key={feature} style={styles.item}>
-          {'• '}
-          {feature}
-        </Text>
+        <Section key={feature.text} style={{ margin: '0 0 14px' }}>
+          {feature.image ? <Img src={feature.image} alt={feature.text} width={576} style={styles.image} /> : null}
+          <Text style={styles.item}>
+            {'• '}
+            {feature.text}
+          </Text>
+        </Section>
       ))}
       {more ? <Text style={styles.muted}>{more}</Text> : null}
       <Section style={{ margin: '12px 0 16px' }}>
-        <Button href={releasesUrl} style={styles.button}>
+        <Button className="btn" href={releasesUrl} style={styles.button}>
           {text.button}
         </Button>
       </Section>
@@ -173,11 +256,13 @@ export function NoticeEmail({ kind, lang, values, link }: NoticeEmailProps): Rea
   const text = NOTICE_TEXT[kind][lang]
   return (
     <Layout lang={lang} preview={text.heading}>
-      <Text style={styles.heading}>{text.heading}</Text>
+      <Text className="heading" style={styles.heading}>
+        {text.heading}
+      </Text>
       <Text style={styles.text}>{fill(text.body, values)}</Text>
       {text.button && link ? (
         <Section style={{ margin: '8px 0 16px' }}>
-          <Button href={link} style={styles.button}>
+          <Button className="btn" href={link} style={styles.button}>
             {text.button}
           </Button>
         </Section>

@@ -143,7 +143,8 @@ export class DigestService implements OnModuleInit, OnModuleDestroy {
     const rendered = await renderDigestMail({
       lang,
       month: monthLabel(digest.period, lang),
-      features: digest.features.map(f => f[lang]),
+      features: digest.features.map(f => ({ text: f[lang], image: f.image ? `${site}/mail/${f.image}` : undefined })),
+      siteUrl: site,
       counts: { improved: digest.improved, data: digest.data, fix: digest.fix },
       releasesUrl: `${site}/releases`,
       unsubscribeUrl: `${site}/unsubscribe#t=${token}`
