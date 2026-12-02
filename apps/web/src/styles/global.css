@@ -302,6 +302,39 @@
   font-size: 112.5%;
 }
 
+/* Step 10 (WCAG 1.4.3 / 1.4.11): `prefers-contrast: more` darkens (light) or lightens (dark) the quiet tokens: borders reach
+   3:1 on --color-bg (control and card edges), muted text matches the foreground. The dark selector is repeated so the
+   override beats the theme blocks above regardless of source order. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: hsl(220 13% 40%);
+    --color-muted: var(--color-fg);
+  }
+  :root[data-theme='dark'] {
+    --color-border: hsl(222 15% 62%);
+    --color-muted: var(--color-fg);
+  }
+}
+
+/* Windows high-contrast / forced colors (WCAG 1.4.1 / 1.4.11): the UA swaps every color for a system color and drops
+   box-shadow (`ring-*`) and background-only state (selected tab, pressed chip). Give the selected state a real outline,
+   which stays; borders and text already survive. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  [aria-pressed='true']:not(:focus-visible),
+  [aria-selected='true']:not(:focus-visible),
+  [aria-current]:not([aria-current='false'], :focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .modal-dialog {
+    border: 2px solid CanvasText;
+  }
+}
+
 html,
 body,
 #root {

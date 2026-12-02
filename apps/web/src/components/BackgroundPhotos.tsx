@@ -111,7 +111,7 @@ export default function BackgroundPhotos(): ReactNode {
       {creditParts.length > 0 && (
         <aside
           aria-label={t('a11y.photoCredit')}
-          className="fixed right-2 bottom-1 z-0 text-[0.625rem] text-white/50 hover:text-white/80"
+          className="fixed right-2 bottom-1 z-0 rounded bg-black/70 px-1.5 py-0.5 text-[0.625rem] text-white/90"
         >
           {t('wiki.imageCreditBg', { credit: creditParts.join(', ') })}
           {heroOverride?.sourceUrl && (
