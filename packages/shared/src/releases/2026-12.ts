@@ -4,6 +4,18 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-02',
+    version: 'v2.1640',
+    items: [
+      item(
+        'new',
+        'Пошук за фото: якщо авто на фото явно відрізняється від запису в реєстрі (колір, тип транспорту), з’являється підказка «виглядає інакше - варто перевірити». Вона ловить лише очевидні розбіжності',
+        'Поиск по фото: если авто на фото явно отличается от записи в реестре (цвет, тип транспорта), появляется подсказка «выглядит иначе - стоит проверить». Она ловит только очевидные расхождения',
+        'Search by photo: when the car in the photo clearly differs from the registry record (colour, vehicle type), a "looks different - worth checking" hint appears. It only catches obvious clashes'
+      )
+    ]
+  },
+  {
     date: '2026-12-01',
     version: 'v2.1616',
     items: [
