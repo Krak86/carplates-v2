@@ -7,15 +7,38 @@ type Options = {
   dismissible: boolean
 }
 
+/** Longest exit we wait for: the CSS duration is ~180 ms, so a missed `transitionend` never strands the dialog. */
+const EXIT_FALLBACK_MS = 400
+/** Marks an element inside the panel that dismisses the modal (with the exit animation) instead of calling `onClose` itself. */
+export const MODAL_CLOSE_ATTR = 'data-modal-close'
+
+/** True when the panel has a CSS transition to wait for (not under `prefers-reduced-motion`, not in jsdom). */
+function hasExitTransition(dialog: HTMLDialogElement): boolean {
+  const panel = dialog.firstElementChild
+  if (!panel) return false
+  return getComputedStyle(panel)
+    .transitionDuration.split(',')
+    .some(d => parseFloat(d) > 0)
+}
+
 /**
  * Side effects of the shared modal on a native `<dialog>`: `showModal()` on mount (the browser gives the focus trap, the
  * inert background and the top layer), the `[data-autofocus]` element focused once the dialog is open, and `close()` on
- * unmount so focus returns to the trigger. Escape (`cancel`) and a click on the backdrop go through `onClose` only when
- * `dismissible`; the native close is always prevented so React owns the open state.
+ * unmount so focus returns to the trigger. Escape (`cancel`), a click on the backdrop and a click on a
+ * `[data-modal-close]` element go through `requestClose`: it sets `data-closing` (the CSS exit transition) and calls
+ * `onClose` after `transitionend` (timeout fallback; at once without a transition). The native close is always prevented
+ * so React owns the open state.
  */
 export function useDialogActions({ onClose, dismissible }: Options) {
   const ref = useRef<HTMLDialogElement>(null)
   const pressedOnBackdropRef = useRef(false)
+  const onCloseRef = useRef(onClose)
+  const closingRef = useRef(false)
+  const cleanupExitRef = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   useEffect(() => {
     const dialog = ref.current
@@ -23,13 +46,39 @@ export function useDialogActions({ onClose, dismissible }: Options) {
     if (!dialog.open) dialog.showModal()
     dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
     return (): void => {
+      cleanupExitRef.current?.()
       if (dialog.open) dialog.close()
     }
   }, [])
 
+  const requestClose = (): void => {
+    const dialog = ref.current
+    if (!dialog || closingRef.current) return
+    closingRef.current = true
+    if (!hasExitTransition(dialog)) {
+      onCloseRef.current()
+      return
+    }
+    dialog.setAttribute('data-closing', '')
+    const finish = (): void => {
+      cleanupExitRef.current?.()
+      onCloseRef.current()
+    }
+    const handleEnd = (e: Event): void => {
+      if ((e.target as Element).parentElement === dialog) finish()
+    }
+    const timer = setTimeout(finish, EXIT_FALLBACK_MS)
+    dialog.addEventListener('transitionend', handleEnd)
+    cleanupExitRef.current = (): void => {
+      clearTimeout(timer)
+      dialog.removeEventListener('transitionend', handleEnd)
+      cleanupExitRef.current = null
+    }
+  }
+
   const handleCancel = (e: SyntheticEvent): void => {
     e.preventDefault()
-    if (dismissible) onClose()
+    if (dismissible) requestClose()
   }
 
   // A text selection that starts inside the panel and ends on the backdrop must not close the dialog.
@@ -40,7 +89,11 @@ export function useDialogActions({ onClose, dismissible }: Options) {
   const handleClick = (e: MouseEvent<HTMLDialogElement>): void => {
     // Portaled dialogs still bubble through the React tree (a section header would toggle).
     e.stopPropagation()
-    if (e.target === e.currentTarget && pressedOnBackdropRef.current && dismissible) onClose()
+    if (e.target === e.currentTarget) {
+      if (pressedOnBackdropRef.current && dismissible) requestClose()
+      return
+    }
+    if ((e.target as Element).closest(`[${MODAL_CLOSE_ATTR}]`)) requestClose()
   }
 
   return { ref, handleCancel, handlePointerDown, handleClick }

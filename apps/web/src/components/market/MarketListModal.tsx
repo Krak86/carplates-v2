@@ -94,7 +94,7 @@ export default function MarketListModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            data-modal-close
             aria-label={t('market.close')}
             className="shrink-0 text-lg text-muted hover:text-fg"
           >

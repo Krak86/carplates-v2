@@ -57,7 +57,7 @@ export default function DeleteAccountDialog({
             data-autofocus
             type="button"
             disabled={pending}
-            onClick={onClose}
+            data-modal-close
             className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm hover:bg-[var(--color-bg)] disabled:opacity-50"
           >
             {t('account.delete.cancel')}

@@ -190,7 +190,7 @@ export default function PhotoZoomDialog({
 
   // Escape is the dialog's own cancel event (Modal), so it closes only the topmost viewer.
   return (
-    <Modal label={t('photo.zoomTitle')} onClose={onClose} className="p-0 backdrop:bg-black/90">
+    <Modal label={t('photo.zoomTitle')} onClose={onClose} motion="fade" className="p-0 backdrop:bg-black/90">
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- pan/zoom surface: keyboard (arrows, +/-, 0, B) is handled on this focus target, pointer gestures are the mouse/touch path */}
       <div
         ref={viewportRef}
@@ -265,7 +265,7 @@ export default function PhotoZoomDialog({
         >
           +
         </button>
-        <button type="button" onClick={onClose} aria-label={t('photo.zoomClose')} className={buttonClass}>
+        <button type="button" data-modal-close aria-label={t('photo.zoomClose')} className={buttonClass}>
           ✕
         </button>
       </div>

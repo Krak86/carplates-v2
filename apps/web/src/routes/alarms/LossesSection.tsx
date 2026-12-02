@@ -71,7 +71,7 @@ export default function LossesSection(): ReactNode {
           {isModal && (
             <button
               type="button"
-              onClick={() => setDismissed(true)}
+              data-modal-close
               aria-label={t('losses.close')}
               className="text-[var(--color-muted)] hover:text-[var(--color-fg)]"
             >

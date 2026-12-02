@@ -66,7 +66,7 @@ export default function TranslateDialog({ text, from, onClose }: Props): ReactNo
           <button
             data-autofocus
             type="button"
-            onClick={onClose}
+            data-modal-close
             aria-label={t('translate.close')}
             className="rounded-full px-2 text-lg leading-none hover:bg-[var(--color-border)]/40"
           >
@@ -134,7 +134,7 @@ export default function TranslateDialog({ text, from, onClose }: Props): ReactNo
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-3 text-xs text-[var(--color-muted)]">
           <GoogleTranslateAnchor text={text} from={from} />
-          <button type="button" onClick={onClose} className="underline hover:no-underline">
+          <button type="button" data-modal-close className="underline hover:no-underline">
             {t('translate.skip')}
           </button>
         </div>

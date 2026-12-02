@@ -41,7 +41,7 @@ export default function AuctionVinModal({
           <div className="font-semibold">{title ?? t('auctions.modal.title', { site: siteName })}</div>
           <button
             type="button"
-            onClick={onClose}
+            data-modal-close
             aria-label={t('auctions.modal.close')}
             className="shrink-0 text-[var(--color-muted)] hover:text-[var(--color-fg)]"
           >

@@ -62,7 +62,7 @@ export default function SignOutDialog({ pending, failed, onConfirm, onClose }: P
             data-autofocus
             type="button"
             disabled={pending}
-            onClick={onClose}
+            data-modal-close
             className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-[var(--color-primary-fg)] disabled:opacity-50"
           >
             {t('auth.logout.cancel')}

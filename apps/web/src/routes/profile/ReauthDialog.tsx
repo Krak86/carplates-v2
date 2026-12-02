@@ -113,7 +113,7 @@ export default function ReauthDialog({ onDone, onCancel }: Props): ReactNode {
         )}
 
         <div className="mt-5 flex justify-end">
-          <button type="button" onClick={onCancel} className="rounded-lg px-3 py-2 text-sm hover:bg-[var(--color-bg)]">
+          <button type="button" data-modal-close className="rounded-lg px-3 py-2 text-sm hover:bg-[var(--color-bg)]">
             {t('profile.cancel')}
           </button>
         </div>

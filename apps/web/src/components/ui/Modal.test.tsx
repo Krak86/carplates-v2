@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Modal from '@/components/ui/Modal'
 import { expectNoA11yViolations } from '@/test/axe'
@@ -8,7 +8,21 @@ const cancel = (el: HTMLElement): void => {
   fireEvent(el, new Event('cancel', { cancelable: true }))
 }
 
+/** jsdom loads no CSS: report a running transition on the panel so the exit path waits for it. */
+const withTransition = (): void => {
+  const real = window.getComputedStyle.bind(window)
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+    const style = real(el, pseudo)
+    return new Proxy(style, { get: (t, p) => (p === 'transitionDuration' ? '0.18s' : Reflect.get(t, p)) })
+  })
+}
+
 describe('Modal', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+  })
+
   it('opens as a modal dialog named by its heading', async () => {
     render(
       <Modal labelledBy="t" onClose={() => {}}>
@@ -90,5 +104,65 @@ describe('Modal', () => {
     dialog.addEventListener('close', closed)
     unmount()
     expect(closed).toHaveBeenCalledTimes(1)
+  })
+
+  describe('exit animation', () => {
+    const setup = (onClose: () => void) => {
+      withTransition()
+      render(
+        <Modal label="x" onClose={onClose}>
+          <div>
+            <button type="button" data-modal-close>
+              Close
+            </button>
+          </div>
+        </Modal>
+      )
+      return screen.getByRole('dialog')
+    }
+
+    it('marks the dialog closing and calls onClose after transitionend', () => {
+      const onClose = vi.fn()
+      const dialog = setup(onClose)
+      cancel(dialog)
+      expect(dialog).toHaveAttribute('data-closing')
+      expect(dialog).toHaveAttribute('open')
+      expect(onClose).not.toHaveBeenCalled()
+      fireEvent(dialog.firstElementChild as Element, new Event('transitionend', { bubbles: true }))
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
+
+    it('falls back to a timeout when transitionend never fires, and closes once', () => {
+      vi.useFakeTimers()
+      const onClose = vi.fn()
+      const dialog = setup(onClose)
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+      cancel(dialog)
+      expect(onClose).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(500)
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not close from a dismiss button while the exit is pending twice', () => {
+      const onClose = vi.fn()
+      const dialog = setup(onClose)
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+      fireEvent(dialog.firstElementChild as Element, new Event('transitionend', { bubbles: true }))
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not start an exit while not dismissible', () => {
+      withTransition()
+      const onClose = vi.fn()
+      render(
+        <Modal label="x" dismissible={false} onClose={onClose}>
+          <p>panel</p>
+        </Modal>
+      )
+      const dialog = screen.getByRole('dialog')
+      cancel(dialog)
+      expect(dialog).not.toHaveAttribute('data-closing')
+    })
   })
 })

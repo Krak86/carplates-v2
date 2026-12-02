@@ -84,7 +84,7 @@ export default function MarketModal({ card, title, money, onClose }: Props): Rea
           </div>
           <button
             type="button"
-            onClick={onClose}
+            data-modal-close
             aria-label={t('market.close')}
             className="shrink-0 text-muted hover:text-fg"
           >

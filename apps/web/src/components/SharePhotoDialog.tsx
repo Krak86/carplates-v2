@@ -237,7 +237,7 @@ export default function SharePhotoDialog({ file, onClose }: Props): ReactNode {
           <div className="mt-5 flex justify-end gap-2">
             <button
               type="button"
-              onClick={close}
+              data-modal-close
               className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm hover:bg-[var(--color-bg)]"
             >
               {confirmed ? t('photoShare.done') : t('photoShare.cancel')}

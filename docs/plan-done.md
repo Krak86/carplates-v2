@@ -5149,3 +5149,5 @@ Addendum 2026-12-02 (prod check): the hint was missing on prod because `PHOTO_VE
 ## Accessibility Step 4: modals and popovers ✅ DONE (2026-12-02)
 
 One shared native-`<dialog>` modal (`components/ui/Modal.tsx`) replaced 11 hand-rolled overlays and the shrink-only jsx-a11y override; popover and menu pass (`aria-controls`, Escape, focus entry and return, menu arrow keys in `ExportMenuButton`); `SectionHeader` h2, header menu label, N5 (underlined prose links on `/read/*`), N6 (`HistoryTable` focusable region). Details in `docs/accessibility-plan.md` Step 4 "As built".
+
+Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (panel fade + 0.5rem rise + scale .97, backdrop fade; `@starting-style` in, `data-closing` out; `motion="fade"` for PhotoZoomDialog; 0 duration under `prefers-reduced-motion`). `useDialogActions.requestClose` defers the caller's `onClose` until `transitionend` (400 ms fallback); dismiss buttons use `data-modal-close`. Tests in `Modal.test.tsx`; checked in Chrome (dark, reduced motion).
