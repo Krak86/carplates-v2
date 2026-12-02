@@ -81,7 +81,7 @@ export default function ReadHubRoute(): ReactNode {
               style={topicChipStyle(tag.en)}
               className={cn(
                 CHIP_CLASS,
-                'border-(--chip)/45 text-[color-mix(in_srgb,var(--chip)_65%,var(--color-fg))] hover:border-(--chip)',
+                'border-(--chip)/45 text-[color-mix(in_srgb,var(--chip)_50%,var(--color-fg))] hover:border-(--chip)',
                 topic === tag.en ? 'border-(--chip) bg-(--chip)/25 font-semibold' : 'bg-(--chip)/10'
               )}
             >

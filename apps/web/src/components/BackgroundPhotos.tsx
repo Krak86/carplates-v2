@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useBackgroundMode } from '@/hooks/useBackgroundMode'
 import { useBackgroundParallax } from '@/hooks/useBackgroundParallax'
+import { OVERLAY_MIN_PERCENT } from '@/lib/background-controls'
 import { getBackgroundImages } from '@/lib/background-images'
 import { useBackgroundStore } from '@/store/background-store'
 import ExternalLink from '@/components/ExternalLink'
@@ -29,7 +30,6 @@ export default function BackgroundPhotos(): ReactNode {
   const grayscalePercent = useBackgroundStore(s => s.grayscalePercent)
   const brightnessEnabled = useBackgroundStore(s => s.brightnessEnabled)
   const brightnessPercent = useBackgroundStore(s => s.brightnessPercent)
-  const overlayEnabled = useBackgroundStore(s => s.overlayEnabled)
   const overlayOpacity = useBackgroundStore(s => s.overlayOpacity)
   const mouseParallaxEnabled = useBackgroundStore(s => s.mouseParallaxEnabled)
   const mouseParallaxStrength = useBackgroundStore(s => s.mouseParallaxStrength)
@@ -95,15 +95,15 @@ export default function BackgroundPhotos(): ReactNode {
               'translate3d(var(--bg-parallax-x, 0px), calc(var(--bg-parallax-y, 0px) + var(--bg-parallax-scroll, 0px)), 0)'
           }}
         />
-        {overlayEnabled && (
-          // Mixes toward the theme's own page background (not a fixed black) so foreground
-          // text — sized for --color-fg on --color-bg — keeps its intended contrast no
-          // matter how dark/bright the underlying photo is.
-          <div
-            className="absolute inset-0"
-            style={{ background: `color-mix(in srgb, var(--color-bg) ${overlayOpacity}%, transparent)` }}
-          />
-        )}
+        {/* Mixes toward the theme's own page background (not a fixed black) so foreground text, sized for
+            --color-fg on --color-bg, keeps its intended contrast on any photo. Never below OVERLAY_MIN_PERCENT,
+            even for an old saved setting of 0 or "off". */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `color-mix(in srgb, var(--color-bg) ${Math.max(overlayOpacity, OVERLAY_MIN_PERCENT)}%, transparent)`
+          }}
+        />
       </div>
 
       {/* Outside the aria-hidden/pointer-events-none layer above — this is real, clickable

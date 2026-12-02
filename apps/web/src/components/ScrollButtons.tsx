@@ -81,7 +81,8 @@ export default function ScrollButtons(): ReactNode {
   const handleTop = (): void => window.scrollTo({ top: 0, behavior: 'smooth' })
 
   return (
-    <div
+    <aside
+      aria-label={t('a11y.pageTools')}
       style={{ left: pos.left, bottom: pos.bottom }}
       className={cn(
         'pointer-events-none fixed z-20 flex flex-col gap-2 transition-[opacity,translate] duration-300 motion-reduce:transition-none',
@@ -188,6 +189,6 @@ export default function ScrollButtons(): ReactNode {
           <path d="M12 20V5M5 12l7-7 7 7" />
         </svg>
       </button>
-    </div>
+    </aside>
   )
 }

@@ -15,7 +15,13 @@ export default function LegalTable({ id, rows, purpose }: Props): ReactNode {
   const td = 'px-2 py-1.5 align-top'
 
   return (
-    <div className="mt-2 overflow-x-auto">
+    <div
+      role="region"
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users need focus on the scroller to pan the wide table (axe scrollable-region-focusable)
+      tabIndex={0}
+      aria-label={t(purpose ? 'legal.table.cookie' : 'legal.table.data')}
+      className="mt-2 overflow-x-auto"
+    >
       <table className="w-full min-w-[32rem] border-collapse text-xs">
         <thead className="text-muted">
           <tr className="border-b border-border">

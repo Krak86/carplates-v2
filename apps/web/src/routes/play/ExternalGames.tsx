@@ -38,14 +38,9 @@ export default function ExternalGames(): ReactNode {
                   {tile}
                 </button>
               ) : (
-                <a
-                  href={game.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${title} (${t('play.external.newTab')})`}
-                  className="block h-full"
-                >
+                <a href={game.url} target="_blank" rel="noopener noreferrer" className="block h-full">
                   {tile}
+                  <span className="sr-only"> ({t('play.external.newTab')})</span>
                 </a>
               )}
             </li>

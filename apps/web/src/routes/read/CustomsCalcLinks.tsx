@@ -18,7 +18,7 @@ export default function CustomsCalcLinks(): ReactNode {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span className="text-muted">{t('read.cost.examples')}:</span>
         {CUSTOMS_PRESETS.map(preset => (
-          <Link key={preset.id} to={presetHref(preset)} className="text-primary underline">
+          <Link key={preset.id} to={presetHref(preset)} className="inline-block py-1 text-primary underline">
             {t(`customs.presets.${preset.id}`)}
           </Link>
         ))}

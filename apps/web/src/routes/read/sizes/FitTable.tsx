@@ -67,7 +67,8 @@ export default function FitTable({ profiles }: Props): ReactNode {
       </fieldset>
 
       {/* `relative`: the absolutely positioned sr-only spans would otherwise escape the scroll box and widen the page. */}
-      <div className="relative overflow-x-auto">
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users need focus on the scroller to pan the wide table (axe scrollable-region-focusable) */}
+      <div className="relative overflow-x-auto" role="region" tabIndex={0} aria-label={t('read.sec.fit')}>
         <table className="w-full min-w-[34rem] text-left text-sm">
           <thead>
             <tr className="border-b border-border">

@@ -16,14 +16,21 @@ type Props = {
 export default function BackgroundSliderRow({ control, settings, onChange }: Props): ReactNode {
   const { t } = useTranslation()
   const { enabledKey, valueKey, label, min, max, step, unit } = control
-  const enabled = settings[enabledKey]
-  const value = settings[valueKey]
+  const locked = 'locked' in control
+  const enabled = locked || settings[enabledKey]
+  // A saved value below the floor (older settings or presets) is shown as what is rendered.
+  const value = Math.max(settings[valueKey] as number, min)
 
   return (
     <div className="flex flex-col gap-1">
       <label className="flex items-center justify-between gap-2 text-sm">
         <span className="flex items-center gap-2">
-          <input type="checkbox" checked={enabled} onChange={e => onChange(enabledKey, e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={enabled}
+            disabled={locked}
+            onChange={e => onChange(enabledKey, e.target.checked)}
+          />
           {t(`settings.bg.${label}`)}
         </span>
         <span className="text-[var(--color-muted)] tabular-nums">

@@ -155,7 +155,7 @@ export function WhereSection(): ReactNode {
                   <figure>
                     <img
                       src={`/read/vin/${photo.file}.webp`}
-                      alt={pick(photo.caption, i18n.language)}
+                      alt="" // the figcaption below says it
                       loading="lazy"
                       decoding="async"
                       className="aspect-[4/3] w-full rounded-lg border border-border object-cover"
