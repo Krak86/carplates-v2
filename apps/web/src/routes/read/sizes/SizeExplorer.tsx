@@ -77,7 +77,7 @@ export default function SizeExplorer({ profiles }: Props): ReactNode {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted" aria-live="polite">
         <span>{t('read.explorer.count', { n: formatCount(total, i18n.language) })}</span>
         {isFiltered && (
-          <button type="button" onClick={explorer.handleReset} className="text-primary">
+          <button type="button" onClick={explorer.handleReset} className="text-primary underline underline-offset-2">
             {t('read.explorer.reset')}
           </button>
         )}

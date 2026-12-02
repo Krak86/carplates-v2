@@ -29,7 +29,12 @@ export default function FactList({ prefix, items }: Props): ReactNode {
             <ul className="mt-2 grid gap-1 text-sm">
               {item.laws.map(law => (
                 <li key={law}>
-                  <a href={LAW_LINKS[law]} target="_blank" rel="noopener noreferrer" className="text-primary">
+                  <a
+                    href={LAW_LINKS[law]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary underline underline-offset-2"
+                  >
                     {t(`read.fleet.law.${law}`)} ↗
                   </a>
                 </li>

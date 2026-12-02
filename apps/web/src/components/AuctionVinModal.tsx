@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import CopyButton from '@/components/CopyButton'
+import Modal from '@/components/ui/Modal'
 import { useCopyFeedback } from '@/components/use-copy-feedback'
 
 type Props = {
@@ -34,15 +34,9 @@ export default function AuctionVinModal({
   const { t } = useTranslation()
   const feedback = useCopyFeedback()
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal
-      aria-label={siteName}
-      onClick={onClose}
-    >
-      <div className="w-full max-w-md rounded-xl bg-[var(--color-surface)] p-4" onClick={e => e.stopPropagation()}>
+  return (
+    <Modal label={siteName} onClose={onClose} className="items-center justify-center p-4 backdrop:bg-black/50">
+      <div className="w-full max-w-md rounded-xl bg-[var(--color-surface)] p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="font-semibold">{title ?? t('auctions.modal.title', { site: siteName })}</div>
           <button
@@ -75,7 +69,6 @@ export default function AuctionVinModal({
           {t('auctions.modal.open', { site: siteName })} ↗<span className="sr-only">{t('field.opensNewTab')}</span>
         </a>
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

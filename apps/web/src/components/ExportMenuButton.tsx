@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -47,6 +47,7 @@ export default function ExportMenuButton({
   const online = useOnlineStatus()
   const visibleFormats = online ? formats : formats.filter(format => !ONLINE_ONLY_EXPORT_FORMATS.includes(format))
   const [open, setOpen] = useState(false)
+  const menuId = useId()
   const [copied, setCopied] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -81,7 +82,9 @@ export default function ExportMenuButton({
       setOpen(false)
     }
     function handleKeyDown(e: KeyboardEvent): void {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      buttonRef.current?.focus()
     }
     document.addEventListener('pointerdown', handlePointerDown)
     document.addEventListener('keydown', handleKeyDown)
@@ -91,8 +94,44 @@ export default function ExportMenuButton({
     }
   }, [open])
 
+  // Menu pattern: focus enters the menu on open (first item), arrows / Home / End move between items.
+  useEffect(() => {
+    if (placement) menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+  }, [placement])
+
+  function handleMenuKeyDown(e: ReactKeyboardEvent<HTMLDivElement>): void {
+    const items = [...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
+    const index = items.indexOf(document.activeElement as HTMLElement)
+    const target =
+      e.key === 'ArrowDown'
+        ? items[(index + 1) % items.length]
+        : e.key === 'ArrowUp'
+          ? items[(index - 1 + items.length) % items.length]
+          : e.key === 'Home'
+            ? items[0]
+            : e.key === 'End'
+              ? items[items.length - 1]
+              : undefined
+    if (target) {
+      e.preventDefault()
+      target.focus()
+    } else if (e.key === 'Tab') {
+      // The menu is portaled to <body>: Tab would leave from the end of the page, so close and return to the button.
+      e.preventDefault()
+      setOpen(false)
+      buttonRef.current?.focus()
+    }
+  }
+
+  function handleButtonKeyDown(e: ReactKeyboardEvent<HTMLButtonElement>): void {
+    if (e.key !== 'ArrowDown') return
+    e.preventDefault()
+    setOpen(true)
+  }
+
   async function handlePick(format: ExportFormat): Promise<void> {
     setOpen(false)
+    buttonRef.current?.focus()
     const ok = await onPick(format)
     if (format === 'clipboard' && ok) {
       setCopied(true)
@@ -110,6 +149,8 @@ export default function ExportMenuButton({
         aria-label={label}
         aria-expanded={open}
         aria-haspopup="menu"
+        aria-controls={open ? menuId : undefined}
+        onKeyDown={handleButtonKeyDown}
         disabled={pending}
         onClick={() => setOpen(v => !v)}
         className={cn(
@@ -128,7 +169,11 @@ export default function ExportMenuButton({
         createPortal(
           <div
             ref={menuRef}
+            id={menuId}
             role="menu"
+            tabIndex={-1}
+            aria-label={label}
+            onKeyDown={handleMenuKeyDown}
             style={{ left: placement.left, top: placement.top, bottom: placement.bottom, width: MENU_WIDTH }}
             className="fixed z-50 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] p-1 text-sm shadow-lg"
           >
@@ -137,6 +182,7 @@ export default function ExportMenuButton({
                 key={format}
                 type="button"
                 role="menuitem"
+                tabIndex={-1}
                 onClick={() => void handlePick(format)}
                 className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-[var(--color-border)]/40"
               >

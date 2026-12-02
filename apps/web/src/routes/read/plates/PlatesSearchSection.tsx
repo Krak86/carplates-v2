@@ -16,14 +16,14 @@ export function PlateSearchLinks({ withAr = false }: LinksProps): ReactNode {
 
   return (
     <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-      <Link to="/" className="text-primary">
+      <Link to="/" className="text-primary underline underline-offset-2">
         {t('read.vin.searchLink')}
       </Link>
-      <Link to={`/${EXAMPLE_LINK_PLATE}`} className="text-primary">
+      <Link to={`/${EXAMPLE_LINK_PLATE}`} className="text-primary underline underline-offset-2">
         {t('read.vin.exampleLink')}
       </Link>
       {withAr && (
-        <Link to="/?section=ar" className="text-primary">
+        <Link to="/?section=ar" className="text-primary underline underline-offset-2">
           {t('read.plates.arLink')}
         </Link>
       )}

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { MarketCard, WikiImage } from '@carplates/shared'
 
+import Modal from '@/components/ui/Modal'
 import AuctionCurrency from '@/components/ua-auctions/AuctionCurrency'
 import { cn } from '@/lib/cn'
 import {
@@ -19,7 +19,6 @@ import MarketCardTile from './MarketCardTile'
 import MarketRowItem from './MarketRowItem'
 import MarketTable from './MarketTable'
 import type { MarketCurrency } from './use-market-currency'
-import { useEscape } from './use-escape'
 
 type Props = {
   title: string
@@ -29,8 +28,6 @@ type Props = {
   kind: string | null | undefined
   fallback: WikiImage | null
   money: MarketCurrency
-  /** A detail modal is open above: Escape then closes only that one. */
-  detailOpen: boolean
   /** The block's chips and attribution line, repeated at the bottom so the source stays visible in the modal. */
   footer: ReactNode
   onOpen: (card: MarketCard) => void
@@ -61,7 +58,6 @@ export default function MarketListModal({
   kind,
   fallback,
   money,
-  detailOpen,
   footer,
   onOpen,
   onClose
@@ -69,15 +65,6 @@ export default function MarketListModal({
   const { t } = useTranslation()
   const [layout, setLayoutState] = useState<MarketLayout>(readLayout)
   const [sort, setSort] = useState<MarketSort>(DEFAULT_MARKET_SORT)
-  useEscape(onClose, !detailOpen)
-
-  useEffect(() => {
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previous
-    }
-  }, [])
 
   const setLayout = (next: MarketLayout): void => {
     setLayoutState(next)
@@ -91,21 +78,18 @@ export default function MarketListModal({
   const ordered = orderCards(cards, sort)
   const shared = { brand, model, kind, fallback, money, onOpen }
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-30 flex items-center justify-center bg-black/60 p-2 sm:p-4"
-      role="dialog"
-      aria-modal
-      aria-label={title}
-      onClick={onClose}
+  return (
+    <Modal
+      labelledBy="market-list-title"
+      onClose={onClose}
+      className="items-center justify-center p-2 backdrop:bg-black/60 sm:p-4"
     >
-      <div
-        className="flex h-full max-h-[56rem] w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-surface"
-        onClick={e => e.stopPropagation()}
-      >
+      <div className="flex h-full max-h-[56rem] w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-surface">
         <div className="flex items-start justify-between gap-3 border-b border-border p-3 sm:p-4">
           <div>
-            <h2 className="text-lg font-semibold">{title}</h2>
+            <h2 id="market-list-title" className="text-lg font-semibold">
+              {title}
+            </h2>
             <p className="text-sm text-muted">{t('market.listCount', { count: cards.length })}</p>
           </div>
           <button
@@ -178,7 +162,6 @@ export default function MarketListModal({
 
         <div className="border-t border-border px-3 py-2 sm:px-4">{footer}</div>
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

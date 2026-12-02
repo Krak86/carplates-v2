@@ -113,7 +113,6 @@ export default function MarketBlock({ view, brandName, brand, model, kind, year 
           kind={kind}
           fallback={fallback}
           money={money}
-          detailOpen={!!selected}
           footer={attribution}
           onOpen={setSelected}
           onClose={() => setListOpen(false)}

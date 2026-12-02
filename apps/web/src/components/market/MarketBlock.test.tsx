@@ -111,7 +111,8 @@ describe('MarketBlock', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /Rows/ }))
     expect(within(dialog).queryByRole('table')).toBeNull()
 
-    fireEvent.keyDown(document, { key: 'Escape' })
+    // Escape reaches a native <dialog> as its cancel event.
+    fireEvent(dialog, new Event('cancel', { cancelable: true }))
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 

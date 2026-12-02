@@ -56,7 +56,7 @@ export default function SectionHeader({
         <span aria-hidden className="flex size-6 shrink-0 items-center justify-center">
           {icon}
         </span>
-        {title}
+        <h2 className="min-w-0">{title}</h2>
         {info && (
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stops the row toggle; no action of its own
           <span onClick={handleStop} className="flex cursor-default items-center">

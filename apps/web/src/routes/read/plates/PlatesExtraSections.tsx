@@ -91,7 +91,7 @@ export function SpecialSection(): ReactNode {
 
               {type.link && (
                 <p className="mt-1 text-sm">
-                  <ExternalLink href={type.link.url} className="text-primary">
+                  <ExternalLink href={type.link.url} className="text-primary underline underline-offset-2">
                     {pick(type.link.label, i18n.language)}
                   </ExternalLink>
                 </p>
@@ -124,10 +124,10 @@ export function OrderSection(): ReactNode {
       <p className="mb-3 text-sm text-muted">{pick(ORDER_RULES, i18n.language)}</p>
 
       <p className="mb-4 flex flex-wrap gap-x-4 gap-y-1">
-        <ExternalLink href={DIIA_ORDER_URL} className="text-primary">
+        <ExternalLink href={DIIA_ORDER_URL} className="text-primary underline underline-offset-2">
           {t('read.plates.orderCabinet')}
         </ExternalLink>
-        <ExternalLink href={ORDER_VIDEO_URL} className="text-primary">
+        <ExternalLink href={ORDER_VIDEO_URL} className="text-primary underline underline-offset-2">
           {t('read.plates.orderVideo')}
         </ExternalLink>
       </p>
@@ -136,7 +136,7 @@ export function OrderSection(): ReactNode {
       <ul className="list-disc space-y-0.5 pl-5 text-sm">
         {SOURCES.map(source => (
           <li key={source.url}>
-            <ExternalLink href={source.url} className="text-primary">
+            <ExternalLink href={source.url} className="text-primary underline underline-offset-2">
               {pick(source.label, i18n.language)}
             </ExternalLink>
           </li>

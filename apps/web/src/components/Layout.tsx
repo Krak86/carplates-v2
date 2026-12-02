@@ -124,7 +124,7 @@ export default function Layout({ children }: Props): ReactNode {
       >
         <button
           type="button"
-          aria-label="menu"
+          aria-label={t('a11y.siteMenu')}
           onClick={() => setDrawerOpen(!drawerOpen)}
           onPointerEnter={() => void loadSidebar()}
           onFocus={() => void loadSidebar()}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -39,6 +39,8 @@ export default function FavoriteLabelsButton({ kind, value, className }: Props):
   const open = pos !== null
   const rootRef = useRef<HTMLSpanElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const popoverId = useId()
 
   const id = favoriteId(kind, value)
   const entry = favorites.data?.find(e => e.id === id)
@@ -60,7 +62,9 @@ export default function FavoriteLabelsButton({ kind, value, className }: Props):
       if (!rootRef.current?.contains(target) && !popoverRef.current?.contains(target)) close()
     }
     const handleKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') close()
+      if (e.key !== 'Escape') return
+      close()
+      buttonRef.current?.focus()
     }
     document.addEventListener('pointerdown', handlePointerDown)
     document.addEventListener('keydown', handleKeyDown)
@@ -75,6 +79,12 @@ export default function FavoriteLabelsButton({ kind, value, className }: Props):
     }
   }, [open])
 
+  // Focus moves into the popover when it opens (first label), and back to the button on Escape (above).
+  const popoverShown = pos !== null && !!user && !!entry
+  useEffect(() => {
+    if (popoverShown) popoverRef.current?.querySelector<HTMLElement>('input, a[href]')?.focus()
+  }, [popoverShown])
+
   // Anonymous visitors have no labels, and an un-favorited item has nothing to tag.
   if (!user || !entry) return null
 
@@ -84,9 +94,11 @@ export default function FavoriteLabelsButton({ kind, value, className }: Props):
   return (
     <span ref={rootRef} className={cn('relative inline-flex', className)}>
       <button
+        ref={buttonRef}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-controls={open ? popoverId : undefined}
         aria-label={t('favorites.labels.open')}
         title={title}
         onClick={toggleOpen}
@@ -120,6 +132,7 @@ export default function FavoriteLabelsButton({ kind, value, className }: Props):
         createPortal(
           <div
             ref={popoverRef}
+            id={popoverId}
             role="dialog"
             aria-label={t('favorites.labels.title')}
             style={pos}

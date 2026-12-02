@@ -109,7 +109,10 @@ export function RegionsSection(): ReactNode {
               <tr key={row.region} className="border-b border-border/50 align-top">
                 <td className="py-1.5 pr-3">
                   <RegionFlag region={row.region} />{' '}
-                  <Link to={`/advanced-search?${new URLSearchParams({ region: row.region })}`} className="text-primary">
+                  <Link
+                    to={`/advanced-search?${new URLSearchParams({ region: row.region })}`}
+                    className="text-primary underline underline-offset-2"
+                  >
                     {regionLabel(row.region)}
                   </Link>
                 </td>
@@ -149,7 +152,7 @@ export function FormatsSection(): ReactNode {
         <li>{t('read.plates.formatChoice')}</li>
         <li>
           {t('read.plates.formatNoPlate')}{' '}
-          <Link to={VIN_PATH} className="text-primary">
+          <Link to={VIN_PATH} className="text-primary underline underline-offset-2">
             {t('nav.readVin')} →
           </Link>
         </li>

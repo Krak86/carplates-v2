@@ -1,15 +1,15 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
 import { DEFAULT_LOSS_CATEGORY } from '@carplates/shared'
 import type { LossCategory } from '@carplates/shared'
 import { useQuery } from '@tanstack/react-query'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
 import ShareButton from '@/components/ShareButton'
 
 import Card from '@/components/ui/Card'
+import Modal from '@/components/ui/Modal'
 import { toIntlLocale } from '@/lib/intl'
 import { lossesHistoryQuery, lossesQuery } from '@/lib/queries'
 import { CHART_HEIGHT, CHART_WIDTH, lossRows, signed, totalsPath, warDuration } from '@/routes/alarms/losses-helpers'
@@ -34,15 +34,6 @@ export default function LossesSection(): ReactNode {
   const losses = useQuery(lossesQuery())
   const history = useQuery(lossesHistoryQuery(category))
   const data = losses.data
-
-  useEffect(() => {
-    if (!isModal) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDismissed(true)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [isModal])
 
   if (losses.isError || !data) return null
 
@@ -72,7 +63,9 @@ export default function LossesSection(): ReactNode {
   const card = (
     <Card className={isModal ? undefined : 'mb-6'}>
       <div className="mb-1 flex items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{t('losses.title')}</h2>
+        <h2 id="losses-title" className="text-lg font-semibold">
+          {t('losses.title')}
+        </h2>
         <span className="flex items-center gap-2">
           <ShareButton section="losses" label={t('losses.share')} />
           {isModal && (
@@ -175,19 +168,14 @@ export default function LossesSection(): ReactNode {
     </Card>
   )
 
-  // Portal: the page's Cards use a 3D tilt `transform`, which would make a fixed overlay center on the Card, not the viewport.
   if (!isModal) return card
-  return createPortal(
-    <div
-      className="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal
-      onClick={e => {
-        if (e.target === e.currentTarget) setDismissed(true)
-      }}
+  return (
+    <Modal
+      labelledBy="losses-title"
+      onClose={() => setDismissed(true)}
+      className="items-center justify-center p-4 backdrop:bg-black/50"
     >
       <div className="max-h-full w-full max-w-4xl overflow-y-auto rounded-xl">{card}</div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

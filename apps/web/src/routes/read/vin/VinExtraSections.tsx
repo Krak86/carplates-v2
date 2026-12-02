@@ -62,7 +62,7 @@ export function LegacySection(): ReactNode {
 
       <p className="text-sm text-muted">
         {pick(LEGACY_NOTE, i18n.language)}{' '}
-        <Link to="/read/plates" className="text-primary">
+        <Link to="/read/plates" className="text-primary underline underline-offset-2">
           {t('nav.readPlates')} →
         </Link>
       </p>
@@ -139,10 +139,10 @@ export function AppSection(): ReactNode {
       <p className="mb-2 text-sm text-muted">{pick(APP_NOTE, i18n.language)}</p>
 
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <Link to="/" className="text-primary">
+        <Link to="/" className="text-primary underline underline-offset-2">
           {t('read.vin.searchLink')}
         </Link>
-        <Link to={`/${EXAMPLE_LINK_VIN}`} className="text-primary">
+        <Link to={`/${EXAMPLE_LINK_VIN}`} className="text-primary underline underline-offset-2">
           {t('read.vin.exampleLink')}
         </Link>
       </p>

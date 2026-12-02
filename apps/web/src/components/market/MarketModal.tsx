@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { MarketCard, MarketDetail } from '@carplates/shared'
 
+import Modal from '@/components/ui/Modal'
 import SectionSkeleton from '@/components/ui/SectionSkeleton'
 import { toIntlLocale } from '@/lib/intl'
 import {
@@ -17,7 +17,6 @@ import {
   seenDay
 } from './helpers'
 import type { MarketCurrency } from './use-market-currency'
-import { useEscape } from './use-escape'
 import { useMarketDetailActions } from './use-market-detail-actions'
 
 type Props = {
@@ -59,7 +58,6 @@ function useFacts(card: MarketCard, detail: MarketDetail | undefined): Array<[st
  */
 export default function MarketModal({ card, title, money, onClose }: Props): ReactNode {
   const { t, i18n } = useTranslation()
-  useEscape(onClose)
   const locale = toIntlLocale(i18n.language)
   const query = useMarketDetailActions(card.id)
   const detail = query.data
@@ -73,18 +71,9 @@ export default function MarketModal({ card, title, money, onClose }: Props): Rea
   const seen = seenDay(detail?.lastSeenAt ?? card.lastSeenAt)
   const checked = seenDay(detail?.availabilityCheckedAt)
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal
-      aria-label={title}
-      onClick={onClose}
-    >
-      <div
-        className="max-h-full w-full max-w-lg overflow-y-auto rounded-xl bg-surface p-4"
-        onClick={e => e.stopPropagation()}
-      >
+  return (
+    <Modal label={title} onClose={onClose} className="items-center justify-center p-4 backdrop:bg-black/50">
+      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-xl bg-surface p-4">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
             <div className="font-semibold">{title}</div>
@@ -190,7 +179,6 @@ export default function MarketModal({ card, title, money, onClose }: Props): Rea
           <span className="sr-only"> - {t('market.opensNewTab')}</span>
         </a>
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

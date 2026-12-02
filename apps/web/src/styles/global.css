@@ -320,6 +320,11 @@ body {
   overflow-x: clip;
 }
 
+/* Scroll lock while any modal <dialog> (components/ui/Modal.tsx) is open; handles stacked dialogs too. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* Tailwind preflight resets button cursor to `default` to match native
    behaviour; every button here acts as a link/control, so restore the
    pointer affordance app-wide instead of per-component. */

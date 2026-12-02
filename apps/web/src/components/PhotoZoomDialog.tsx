@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { PlateCandidate } from '@carplates/shared'
 
 import PhotoPlateBoxes from '@/components/PhotoPlateBoxes'
+import Modal from '@/components/ui/Modal'
 
 const MIN_SCALE = 1
 const MAX_SCALE = 8
@@ -26,8 +26,6 @@ type Props = {
   onNext?: () => void
   /** Shown as "n / total" in the corner. */
   position?: { n: number; total: number }
-  /** Opened over another modal (z-50): stack above it. */
-  raised?: boolean
 }
 
 const SWIPE_MIN_PX = 50
@@ -59,8 +57,7 @@ export default function PhotoZoomDialog({
   onClose,
   onPrev,
   onNext,
-  position,
-  raised
+  position
 }: Props): ReactNode {
   const { t } = useTranslation()
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -91,10 +88,6 @@ export default function PhotoZoomDialog({
     }
     el.addEventListener('wheel', handleWheel, { passive: false })
     return (): void => el.removeEventListener('wheel', handleWheel)
-  }, [])
-
-  useEffect(() => {
-    viewportRef.current?.focus()
   }, [])
 
   const handleZoomButton = (factor: number): void => setView(v => zoomAt(v, factor, 0, 0))
@@ -158,9 +151,6 @@ export default function PhotoZoomDialog({
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
     switch (e.key) {
-      case 'Escape':
-        onClose()
-        break
       case '+':
       case '=':
         handleZoomButton(BUTTON_STEP)
@@ -198,17 +188,13 @@ export default function PhotoZoomDialog({
   const buttonClass =
     'flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-lg text-white hover:bg-black/80'
 
-  // Portaled: view-transition-named ancestors (<main>, search field, card) are stacking contexts and
-  // transformed ancestors are `fixed` containing blocks — inline, this sat under the header and stats panels.
-  return createPortal(
-    <div
-      className={`fixed inset-0 bg-black/90 ${raised ? 'z-[60]' : 'z-40'}`}
-      role="dialog"
-      aria-modal
-      aria-label={t('photo.zoomTitle')}
-    >
+  // Escape is the dialog's own cancel event (Modal), so it closes only the topmost viewer.
+  return (
+    <Modal label={t('photo.zoomTitle')} onClose={onClose} className="p-0 backdrop:bg-black/90">
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- pan/zoom surface: keyboard (arrows, +/-, 0, B) is handled on this focus target, pointer gestures are the mouse/touch path */}
       <div
         ref={viewportRef}
+        data-autofocus
         tabIndex={-1}
         onKeyDown={handleKeyDown}
         onPointerDown={handlePointerDown}
@@ -307,7 +293,6 @@ export default function PhotoZoomDialog({
       <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
         {t('photo.zoomHint')}
       </p>
-    </div>,
-    document.body
+    </Modal>
   )
 }

@@ -25,7 +25,8 @@ export default function HistoryTable({ rows, hasCrashes }: Props): ReactNode {
   }
 
   return (
-    <div className="overflow-x-auto">
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users need focus on the scroller to pan the wide table (axe scrollable-region-focusable)
+    <div role="region" aria-label={t('alarms.history.table.title')} tabIndex={0} className="overflow-x-auto">
       <table className="w-full min-w-[34rem] text-sm">
         <caption className="sr-only">{t('alarms.history.table.title')}</caption>
         <thead>

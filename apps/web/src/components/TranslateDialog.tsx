@@ -1,9 +1,8 @@
-import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import GoogleTranslateAnchor from '@/components/GoogleTranslateAnchor'
+import Modal from '@/components/ui/Modal'
 import { useTranslateDialogActions } from '@/components/use-translate-dialog-actions'
 import type { LocalOption } from '@/lib/local-translate'
 
@@ -25,19 +24,9 @@ const languageName = (code: string, uiLang: string): string =>
  */
 export default function TranslateDialog({ text, from, onClose }: Props): ReactNode {
   const { t, i18n } = useTranslation()
-  const closeRef = useRef<HTMLButtonElement>(null)
   const { options, running, result, failed, handleTranslate } = useTranslateDialogActions(text, from, i18n.language)
   const fromName = languageName(from, i18n.language)
   const toName = languageName(i18n.language, i18n.language)
-
-  useEffect(() => {
-    closeRef.current?.focus()
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return (): void => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
 
   const describe = (o: LocalOption): string => {
     if (o.status === 'ready') return t('translate.ready')
@@ -57,19 +46,13 @@ export default function TranslateDialog({ text, from, onClose }: Props): ReactNo
 
   const paneClass = 'min-h-28 rounded-2xl border border-[var(--color-border)] p-3 text-base'
 
-  // Portaled: ancestors with transforms / view-transition names would trap a fixed overlay (see PhotoZoomDialog).
-  return createPortal(
-    <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4"
-      onClick={onClose}
+  return (
+    <Modal
+      label={t('translate.title')}
+      onClose={onClose}
+      className="items-end justify-center p-0 backdrop:bg-black/70 sm:items-center sm:p-4"
     >
-      <div
-        role="dialog"
-        aria-modal
-        aria-label={t('translate.title')}
-        onClick={e => e.stopPropagation()}
-        className="max-h-[92dvh] w-full max-w-3xl space-y-3 overflow-y-auto rounded-t-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-sm shadow-xl sm:rounded-2xl"
-      >
+      <div className="max-h-[92dvh] w-full max-w-3xl space-y-3 overflow-y-auto rounded-t-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-sm shadow-xl sm:rounded-2xl">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm font-medium">
             <span className="border-b-2 border-[var(--color-primary)] pb-0.5 text-[var(--color-primary)]">
@@ -81,7 +64,7 @@ export default function TranslateDialog({ text, from, onClose }: Props): ReactNo
             <span className="pb-0.5">{toName}</span>
           </div>
           <button
-            ref={closeRef}
+            data-autofocus
             type="button"
             onClick={onClose}
             aria-label={t('translate.close')}
@@ -156,7 +139,6 @@ export default function TranslateDialog({ text, from, onClose }: Props): ReactNo
           </button>
         </div>
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

@@ -156,7 +156,7 @@ export function LiveSection(): ReactNode {
       <p className="mb-2 text-sm text-muted">{pick(LIVE_NOTE, i18n.language)}</p>
 
       <p className="text-sm">
-        <Link to="/auctions" className="text-primary">
+        <Link to="/auctions" className="text-primary underline underline-offset-2">
           {t('auctions.page.title')} →
         </Link>
       </p>
@@ -178,7 +178,12 @@ export function TakeSection(): ReactNode {
       <p className="mb-2 text-sm text-muted">{pick(TAKE_NOTE, i18n.language)}</p>
 
       <p className="text-sm">
-        <a href={SETAM_URL} target="_blank" rel="noopener noreferrer" className="text-primary">
+        <a
+          href={SETAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary underline underline-offset-2"
+        >
           setam.net.ua ↗
         </a>
       </p>
@@ -235,16 +240,16 @@ export function CheckSection(): ReactNode {
       <FactList facts={CHECKS} />
 
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <Link to="/" className="text-primary">
+        <Link to="/" className="text-primary underline underline-offset-2">
           {t('read.imports.searchLink')}
         </Link>
-        <Link to="/wanted" className="text-primary">
+        <Link to="/wanted" className="text-primary underline underline-offset-2">
           {t('nav.wanted')} →
         </Link>
-        <Link to="/read/vin" className="text-primary">
+        <Link to="/read/vin" className="text-primary underline underline-offset-2">
           {t('nav.readVin')} →
         </Link>
-        <Link to="/read/imports" className="text-primary">
+        <Link to="/read/imports" className="text-primary underline underline-offset-2">
           {t('nav.readImports')} →
         </Link>
       </p>
@@ -263,7 +268,12 @@ export function SourcesSection(): ReactNode {
       <ul className="mb-3 space-y-2">
         {SOURCES.map(source => (
           <li key={source.href} className="text-sm">
-            <a href={source.href} target="_blank" rel="noopener noreferrer" className="text-primary">
+            <a
+              href={source.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2"
+            >
               {pick(source.title, i18n.language)} ↗
             </a>
             <span className="text-muted"> - {pick(source.note, i18n.language)}</span>

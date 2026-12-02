@@ -146,7 +146,7 @@ Legend: size S/M/L; 🤖 = Claude can do alone, 👤 = needs the owner (screen r
   - Tests: `CollapsedSection.a11y.test.tsx` (N1), `AlarmMap.a11y.test.tsx` (N3), a skip-link test in `Layout.a11y.test.tsx`. They were **not** run against the pre-fix code (a revert check was declined), so treat them as unproven regression guards.
 - **Left over:** `SectionHeader` titles are not headings at all (section titles on plate/VIN results are missing from the heading outline; promote to h2 with the same classes); the header menu button has a hard-coded `aria-label="menu"`; the skip link was checked in a real browser with `focus()` and click (visible, moves focus to `<main>`), a full Tab walk is still manual; `BASELINE_GAPS` in `e2e/tests/a11y.spec.ts` still lists `label-content-name-mismatch`: remove it after an e2e run (needs the test DB).
 
-### Step 4 - Modals and popovers (M, 🤖)
+### Step 4 - Modals and popovers (M, 🤖) - DONE 2026-12-02 (see "As built")
 
 - Extract one shared behavior (focus trap, `inert` or `aria-modal` background, Escape, focus return to the trigger, scroll lock, `aria-labelledby`) used by all ~20 dialogs; model
   it on `ConfirmDialog`. Prefer native `<dialog>` + `showModal()` where the browser matrix allows (it gives trap and `inert` for free); keep React 19 ref-as-prop style, one
@@ -155,6 +155,9 @@ Legend: size S/M/L; 🤖 = Claude can do alone, 👤 = needs the owner (screen r
   arrow keys where the pattern requires it.
 - Embedded third-party `<iframe>`s keep `sandbox={EMBED_SANDBOX}` + `referrerPolicy` (CLAUDE_RULES) and get a `title`.
 - Tests: per dialog, Tab stays inside, Escape closes, focus returns.
+- **As built (owner chose native `<dialog>`):** `components/ui/Modal.tsx` + `use-dialog-actions.ts`. `showModal()` on mount, `close()` on unmount (focus returns), Escape = the `cancel` event (always `preventDefault`, React owns open state; only the topmost dialog gets it, so the zoom viewer over SharePhoto needs no special case), backdrop click closes only when the press also began on the backdrop, `[data-autofocus]` picks the initial focus, `dismissible={false}` while pending, `alert` gives `role="alertdialog"`. Still portaled to `body` (an `inert` or transformed ancestor would disable or contain it). Scroll lock is CSS `body:has(dialog[open])`. `test/setup.ts` polyfills `showModal`/`close` for jsdom, so the real trap and focus return are browser behaviour, not unit-tested: `Modal.test.tsx` covers name, autofocus, cancel, backdrop, pending, unmount. Migrated: ConfirmDialog, SignOut, DeleteAccount, Reauth, AuctionVinModal, TranslateDialog, MarketModal, MarketListModal (the `detailOpen` prop and `use-escape` use there are gone), LossesSection (shared-link modal), PhotoZoomDialog (`raised` prop gone), SharePhotoDialog. All 11 left the eslint override, which is deleted. `z-index` no longer matters inside the top layer.
+  - Popovers/menus: `InfoPopover` and `FieldInfoButton` got `aria-controls` and Escape also while only hover/focus-opened (WCAG 1.4.13). `ExportMenuButton` is a real menu now (focus into the first item, arrows/Home/End, Tab closes and returns, Escape/pick return focus, ArrowDown on the button opens). `FavoriteLabelsButton`: `aria-controls`, focus into the popover, Escape returns focus. `LoginButton` (AccountMenu) and `LayersButton`: `aria-controls`, Escape returns focus. Not done: unit tests for these popover/menu keys, and the third-party `<iframe>` `title` check.
+  - Cheap follow-ups: `SectionHeader` title is an `h2`; header menu button uses `a11y.siteMenu`; N5 was the in-prose `text-primary` links on `/read/*` (all got `underline underline-offset-2`); N6 was `HistoryTable`'s scroller, not the tab strip (now a focusable named region).
 
 ### Step 5 - Route changes and live announcements (S-M, 🤖)
 
@@ -243,8 +246,8 @@ Rough effort: S about 0.5 day, M about 1 to 2 days, L about 3 to 5 days. Total a
 
 ## 5a. Next session handoff
 
-Done: Steps 1-3 and N1-N4 (2026-12-01), not committed. Next action: **Step 4** (modals and popovers); the `SectionHeader` heading gap and N5/N6 (cheap) can ride along. Work in batches of 20-30 files when a change touches many components (owner preference).
-**Ask the owner before choosing native `<dialog>` vs a custom trap (Step 4)**; that decision is still open. Re-run the Step 1 baseline after each step with the same method (section 3.1) and update the table.
+Done: Steps 1-4 and N1-N6 (2026-12-01/02), not committed. Next action: **Step 5** (route changes and live announcements); first re-measure the section 3 table (not redone after Step 4, only /alarms and /read/plates were spot-checked: both clean apart from contrast). Work in batches of 20-30 files when a change touches many components (owner preference).
+Step 4 decision: native `<dialog>`. Re-run the Step 1 baseline after each step with the same method (section 3.1) and update the table.
 Measuring tips (2026-12-01): serve axe by copying `node_modules/.pnpm/axe-core@4.14.1/node_modules/axe-core/axe.min.js` to a temp file in `apps/web/public/` (delete it after) and inject it with a `<script>`; use `emulate` with `360x800x2,mobile,touch` (a resized window is clamped to 500px); wait 3 s after load and 1.2 s after each theme flip, or colour transitions show phantom contrast failures. Do not put backticks in `node -e "..."` doc edits (the shell eats them): write a script file instead.
 Prompt to start a new session:
 

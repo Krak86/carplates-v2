@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -41,6 +41,7 @@ export default function InfoPopover({ label, title, children, trigger, triggerCl
   const [hovering, setHovering] = useState(false)
   const [pinned, setPinned] = useState(false)
   const visible = hovering || pinned
+  const panelId = useId()
   const buttonRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [placement, setPlacement] = useState<Placement | null>(null)
@@ -126,11 +127,17 @@ export default function InfoPopover({ label, title, children, trigger, triggerCl
       if (panelRef.current && e.target instanceof Node && panelRef.current.contains(e.target)) return
       handleClose()
     }
+    // Escape dismisses a hover/focus-opened panel too (WCAG 1.4.13), not only a pinned one.
+    function handleKeyDown(e: KeyboardEvent): void {
+      if (e.key === 'Escape') handleClose()
+    }
     window.addEventListener('scroll', handleScroll, true)
     window.addEventListener('resize', handleClose)
+    document.addEventListener('keydown', handleKeyDown)
     return (): void => {
       window.removeEventListener('scroll', handleScroll, true)
       window.removeEventListener('resize', handleClose)
+      document.removeEventListener('keydown', handleKeyDown)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleClose is stable enough for this listener's lifetime
   }, [visible])
@@ -143,14 +150,9 @@ export default function InfoPopover({ label, title, children, trigger, triggerCl
       if (panelRef.current?.contains(target)) return
       setPinned(false)
     }
-    function handleKeyDown(e: KeyboardEvent): void {
-      if (e.key === 'Escape') handleClose()
-    }
     document.addEventListener('pointerdown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
     return (): void => {
       document.removeEventListener('pointerdown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleClose is stable enough for this listener's lifetime
   }, [pinned])
@@ -181,6 +183,7 @@ export default function InfoPopover({ label, title, children, trigger, triggerCl
           type="button"
           aria-label={label}
           aria-expanded={visible}
+          aria-controls={visible ? panelId : undefined}
           onClick={() => setPinned(v => !v)}
           onMouseEnter={handlePointerEnter}
           onMouseLeave={handlePointerLeave}
@@ -207,6 +210,7 @@ export default function InfoPopover({ label, title, children, trigger, triggerCl
         createPortal(
           <div
             ref={panelRef}
+            id={panelId}
             style={{ left: placement.left, top: placement.top, bottom: placement.bottom, width: PANEL_WIDTH }}
             className="fixed z-50 max-w-[calc(100vw-2rem)]"
             onMouseEnter={handlePointerEnter}

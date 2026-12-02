@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+
+import Modal from '@/components/ui/Modal'
 
 type Props = {
   /** The account's email, repeated back so it is unmistakable which account goes. */
@@ -24,35 +24,15 @@ export default function DeleteAccountDialog({
   onClose
 }: Props): ReactNode {
   const { t } = useTranslation()
-  const cancelRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    cancelRef.current?.focus()
-  }, [])
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return (): void => document.removeEventListener('keydown', handleKeyDown)
-  }, [pending, onClose])
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-      onClick={() => {
-        if (!pending) onClose()
-      }}
+  return (
+    <Modal
+      alert
+      dismissible={!pending}
+      labelledBy="delete-account-title"
+      describedBy="delete-account-body"
+      onClose={onClose}
     >
-      <div
-        role="alertdialog"
-        aria-modal
-        aria-labelledby="delete-account-title"
-        aria-describedby="delete-account-body"
-        onClick={e => e.stopPropagation()}
-        className="w-full max-w-md rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xl"
-      >
+      <div className="w-full max-w-md rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xl">
         <h2 id="delete-account-title" className="mb-1 text-lg font-semibold text-red-600">
           <span aria-hidden>⚠️</span> {t('account.delete.title')}
         </h2>
@@ -74,7 +54,7 @@ export default function DeleteAccountDialog({
 
         <div className="mt-5 flex justify-end gap-2">
           <button
-            ref={cancelRef}
+            data-autofocus
             type="button"
             disabled={pending}
             onClick={onClose}
@@ -92,7 +72,6 @@ export default function DeleteAccountDialog({
           </button>
         </div>
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }
