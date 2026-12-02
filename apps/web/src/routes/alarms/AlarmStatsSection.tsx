@@ -127,7 +127,7 @@ export default function AlarmStatsSection(): ReactNode {
                   </div>
                 ))}
               </div>
-              <div className="mt-1 flex justify-between text-[10px] text-[var(--color-muted)]">
+              <div className="mt-1 flex justify-between text-[0.625rem] text-[var(--color-muted)]">
                 <span>00</span>
                 <span>06</span>
                 <span>12</span>

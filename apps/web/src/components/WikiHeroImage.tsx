@@ -229,7 +229,7 @@ export default function WikiHeroImage({
           </>
         )}
         {image && !matched && heroImage.data?.from && (
-          <div className="absolute top-2 left-2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white/90">
+          <div className="absolute top-2 left-2 rounded bg-black/70 px-1.5 py-0.5 text-[0.625rem] text-white/90">
             {heroImage.data.from === 'live' ? 'Wiki live' : 'DB'}
           </div>
         )}
@@ -277,7 +277,7 @@ export default function WikiHeroImage({
             type="button"
             aria-pressed={recolor.enabled}
             onClick={() => setRecolorEnabled(!recolor.enabled)}
-            className="absolute top-2 right-2 flex items-center gap-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white/90 hover:text-white"
+            className="absolute top-2 right-2 flex items-center gap-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[0.625rem] text-white/90 hover:text-white"
           >
             <span
               aria-hidden
@@ -293,14 +293,14 @@ export default function WikiHeroImage({
             type="button"
             onClick={refresh}
             disabled={isRefreshing}
-            className="absolute bottom-2 left-2 flex min-h-6 items-center rounded bg-black/70 px-1.5 text-[10px] text-white/90 hover:text-white disabled:opacity-60"
+            className="absolute bottom-2 left-2 flex min-h-6 items-center rounded bg-black/70 px-1.5 text-[0.625rem] text-white/90 hover:text-white disabled:opacity-60"
           >
             {t(isRefreshing ? 'wiki.imageRefreshing' : 'wiki.imageRefresh')}
           </button>
         )}
 
         {isLoaded && creditParts.length > 0 && (
-          <div className="absolute right-11 bottom-2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white/90">
+          <div className="absolute right-11 bottom-2 rounded bg-black/70 px-1.5 py-0.5 text-[0.625rem] text-white/90">
             {t(
               matched
                 ? 'wiki.imageCreditOther'

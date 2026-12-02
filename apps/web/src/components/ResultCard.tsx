@@ -336,7 +336,7 @@ export default function ResultCard({ data }: Props): ReactNode {
                   vinRegistryActions={null}
                 />
               </div>
-              <div className="flex items-center text-base text-[var(--color-muted)]">
+              <div className="flex flex-wrap items-center gap-y-1 text-base text-[var(--color-muted)]">
                 <Link
                   viewTransition
                   to={`/${data.plate}`}
@@ -717,14 +717,14 @@ export default function ResultCard({ data }: Props): ReactNode {
                         <CopyButton text={c.vin ?? ''} label={t('field.vin')} feedback={vinCopy} />
                       </span>
                     ) : c.vin ? (
-                      <span className="inline-flex items-center gap-1">
+                      <span className="inline-flex flex-wrap items-center justify-end gap-1">
                         <Link
                           viewTransition
                           to={`/${c.vin}`}
                           onClick={() => vinCopy.copy(c.vin ?? '')}
                           className="inline-flex items-center gap-1 text-[var(--color-primary)]"
                         >
-                          <span className="underline">{c.vin}</span>
+                          <span className="[overflow-wrap:anywhere] underline">{c.vin}</span>
                           <span aria-hidden className="no-underline">
                             ›
                           </span>

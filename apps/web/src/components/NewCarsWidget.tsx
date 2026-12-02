@@ -97,7 +97,7 @@ export default function NewCarsWidget({ brand }: Props): ReactNode {
               className="h-32 w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
             {first?.model && (
-              <span className="absolute bottom-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
+              <span className="absolute bottom-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[0.6875rem] font-medium text-white">
                 {name} {first?.model}
               </span>
             )}
@@ -115,7 +115,7 @@ export default function NewCarsWidget({ brand }: Props): ReactNode {
           </p>
 
           {credit && (
-            <p className="truncate text-[10px] text-muted/70" title={credit}>
+            <p className="truncate text-[0.625rem] text-muted/70" title={credit}>
               <span aria-hidden>📷</span> {credit}
             </p>
           )}

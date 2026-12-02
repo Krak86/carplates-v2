@@ -55,7 +55,7 @@ function PlaceholderTile({ make, source }: Pick<PreviewProps, 'make' | 'source'>
       className={cn(TILE, 'flex flex-col items-center justify-center gap-1 text-[var(--color-muted)]')}
     >
       <span className="rounded-lg border border-white/20 px-2.5 py-1.5 text-2xl shadow-inner">🚗</span>
-      <span className="max-w-full truncate px-2 text-[10px] tracking-wide uppercase">{SOURCE_NAME[source]}</span>
+      <span className="max-w-full truncate px-2 text-[0.625rem] tracking-wide uppercase">{SOURCE_NAME[source]}</span>
     </div>
   )
 }

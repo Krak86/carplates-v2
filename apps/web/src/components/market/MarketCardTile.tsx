@@ -57,7 +57,7 @@ export default function MarketCardTile({
           <p className="truncate text-xs text-muted">
             <span aria-hidden>{countryFlag(card.country)}</span> {card.region ?? card.country ?? ''}
           </p>
-          <p className="truncate text-[11px] text-muted/80">
+          <p className="truncate text-[0.6875rem] text-muted/80">
             {card.sourceName}
             {seen ? ` · ${t('market.lastSeen', { date: seen })}` : ''}
           </p>

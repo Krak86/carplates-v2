@@ -63,7 +63,7 @@ export default function StockRow({
                     onError={() => onImageError(image.url)}
                     className="h-32 w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
-                  <span className="absolute bottom-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
+                  <span className="absolute bottom-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[0.6875rem] font-medium text-white">
                     {brandName} {model} {photoYear}
                   </span>
                 </div>
@@ -79,7 +79,7 @@ export default function StockRow({
                   </p>
 
                   {credit && (
-                    <p className="truncate text-[10px] text-muted/70" title={credit}>
+                    <p className="truncate text-[0.625rem] text-muted/70" title={credit}>
                       <span aria-hidden>📷</span> {credit}
                     </p>
                   )}

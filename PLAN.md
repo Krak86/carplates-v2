@@ -1763,7 +1763,7 @@ Baseline (2026-12-01, real browser) confirmed the keyboard/name/landmark leads a
 - [ ] Step 7: charts, maps, tables - text alternative + data table, no color-only, keyboard-operable regions (per feature: shared charts, maps, compare, stats)
 - [ ] Step 8: pause control for ticker/carousel/live backgrounds, reduced motion starts paused
 - [ ] Step 4 leftovers done 2026-12-02 (key tests, `e2e/tests/dialog-focus.spec.ts`, focus-return fix in `use-dialog-actions.ts`); owner still checks TranslateDialog bottom sheet + PhotoZoom over SharePhoto visually (light theme).
-- [ ] Step 9: `rem` text, 200%/400% zoom and 320px reflow, text spacing, 24px hit areas, single-pointer alternatives, `theme-color` per theme
+- [x] Step 9 (2026-12-02): `rem` text, 320px reflow + text spacing (`e2e/tests/reflow.spec.ts`, two overflows fixed in `ResultCard`), 24px hit areas, single-pointer alternatives (no code needed), `theme-color` per theme (already there). Open: optional 44px touch size for primary actions (owner decision)
 - [~] Step 10 (2026-12-02): text contrast clean on the 12 seeded e2e pages (`--color-muted` nudged, new `--color-primary-text`, `text-primary-fg` on primary buttons, `dark:text-red-400`, chip text mixes); `color-contrast` now gates in `a11y.spec.ts`. Left: contrast script over `@theme` tokens (3 themes), scrims over photos, `prefers-contrast: more`, `forced-colors`
 - [ ] Step 11: `lang` on inline foreign fragments, alt policy (+ lint), media/3D/AR fallbacks, iframe titles
 - [ ] Step 12: ⏳ owner screen-reader pass (NVDA, VoiceOver, TalkBack), accessibility statement

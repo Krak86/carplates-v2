@@ -102,7 +102,9 @@ export default function RdwPerformance({ specs, own, fuel, passenger = false, lo
                 className="absolute inset-y-0 w-px bg-[var(--color-muted)]/60"
                 style={{ left: toPercent(limit / trackMax) }}
               >
-                <span className="absolute top-3 -translate-x-1/2 text-[10px] text-[var(--color-muted)]">{limit}</span>
+                <span className="absolute top-3 -translate-x-1/2 text-[0.625rem] text-[var(--color-muted)]">
+                  {limit}
+                </span>
               </span>
             ))}
 

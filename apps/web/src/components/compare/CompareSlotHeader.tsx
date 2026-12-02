@@ -134,7 +134,7 @@ export default function CompareSlotHeader({ slot, loaded, onClear, onPick }: Pro
             className="aspect-[4/3] w-full rounded-md object-cover"
           />
           {credit && (
-            <figcaption className="mt-0.5 truncate text-[10px] text-[var(--color-muted)]">{credit}</figcaption>
+            <figcaption className="mt-0.5 truncate text-[0.625rem] text-[var(--color-muted)]">{credit}</figcaption>
           )}
         </figure>
       )}

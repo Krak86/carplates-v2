@@ -155,7 +155,7 @@ export default function LossesSection(): ReactNode {
                   vectorEffect="non-scaling-stroke"
                 />
               </svg>
-              <div className="mt-1 flex justify-between text-[10px] text-[var(--color-muted)]">
+              <div className="mt-1 flex justify-between text-[0.625rem] text-[var(--color-muted)]">
                 <span>{date(first.date)}</span>
                 <span>{date(data.date)}</span>
               </div>

@@ -69,7 +69,7 @@ export default function WikiPhotoStrip({ photos, label }: Props): ReactNode {
                 href={commonsPageUrl(photo.title)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-0.5 block truncate text-[10px] text-[var(--color-muted)] underline"
+                className="mt-0.5 block truncate text-[0.625rem] text-[var(--color-muted)] underline"
               >
                 {credit || t('wiki.viaCommons')}
               </a>

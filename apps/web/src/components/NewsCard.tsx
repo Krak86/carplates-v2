@@ -91,7 +91,7 @@ export default function NewsCard({
           )}
         >
           <span className="rounded-lg border border-white/20 px-2.5 py-1.5 text-2xl shadow-inner">📰</span>
-          <span className="max-w-full truncate px-2 text-[10px] tracking-wide uppercase">{host}</span>
+          <span className="max-w-full truncate px-2 text-[0.625rem] tracking-wide uppercase">{host}</span>
         </div>
       )}
 
