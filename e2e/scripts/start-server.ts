@@ -4,9 +4,11 @@
  */
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { seedE2eSession } from '../../apps/api/src/test/e2e-session.ts'
 import setup, { testDatabaseUrl } from '../../apps/api/src/test/int-setup.ts'
 
 await setup()
+await seedE2eSession(testDatabaseUrl()) // a signed-in user for the a11y spec (e2e/fixtures/auth.ts)
 
 const webDist = fileURLToPath(new URL('../../apps/web/dist', import.meta.url))
 const port = process.env.E2E_PORT ?? '3217'
