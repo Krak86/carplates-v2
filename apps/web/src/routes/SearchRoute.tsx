@@ -24,6 +24,7 @@ import NotFoundInfo from '@/components/NotFoundInfo'
 import RiaCheckLink from '@/components/RiaCheckLink'
 import PhotoMetaInfo from '@/components/PhotoMetaInfo'
 import PhotoWarnings from '@/components/PhotoWarnings'
+import { photoMismatch } from '@/components/photo-mismatch'
 import PhotoSourcesStrip, { type StripImage } from '@/components/PhotoSourcesStrip'
 import PhotoThumbnail from '@/components/PhotoThumbnail'
 import PlateCandidates from '@/components/PlateCandidates'
@@ -228,6 +229,17 @@ export default function SearchRoute(): ReactNode {
     dismissPhoto,
     selectCandidate
   } = usePlateRecognition({ currentValue: raw || null, linkedValue })
+  // Derived while rendering: the car in the uploaded photo vs the registry record of the plate on screen (null = no clear difference).
+  const mismatch =
+    photo && kind === 'plate' && plate.data
+      ? photoMismatch({
+          vehicles: photo.vehicles,
+          candidates: photo.candidates,
+          currentPlate: raw || null,
+          registry: plate.data.current,
+          meta: photo.meta
+        })
+      : null
 
   // Under an attached photo: the photo first, then the car's other images (lot photos, then the model photo); a click swaps one into the hero.
   const wikiPhotoUrl =
@@ -388,6 +400,7 @@ export default function SearchRoute(): ReactNode {
             <PhotoThumbnail
               url={selectedOther?.src ?? photo.url}
               candidates={selectedOther ? [] : photo.candidates}
+              clashBox={selectedOther ? null : mismatch?.box}
               active={raw || null}
               pending={isRecognizing}
               shareFile={!selectedOther && isShareable(photo, photo.candidates.length) ? photo.file : null}
@@ -424,6 +437,7 @@ export default function SearchRoute(): ReactNode {
               maxDimension={MAX_DIMENSION}
               showAccuracy={photo.settled && photo.candidates.length > 0}
               mode={photo.mode}
+              mismatch={mismatch}
             />
           )}
         </Presence>

@@ -86,6 +86,7 @@ import {
   plateHistoryResponseSchema,
   plateLookupResponseSchema,
   plateRecognizeResponseSchema,
+  photoVehiclesSchema,
   vinRecognizeResponseSchema,
   newsFeedResponseSchema,
   newsFeedPageResponseSchema,
@@ -119,6 +120,7 @@ import type {
   AlarmHistoryResponse,
   AlarmStatsResponse,
   AlarmsResponse,
+  PhotoVehicle,
   DreamSummaryResponse,
   LossCategory,
   LossesHistoryResponse,
@@ -805,7 +807,7 @@ export async function getAlarmGeography(
 export async function recognizePlate(
   file: File,
   signal?: AbortSignal
-): Promise<PlateRecognizeResponse & { fromDocument: boolean }> {
+): Promise<PlateRecognizeResponse & { fromDocument: boolean; vehicles: PhotoVehicle[] }> {
   const form = new FormData()
   form.append('image', file)
 
@@ -816,7 +818,12 @@ export async function recognizePlate(
     headers: { accept: 'application/json' }
   })
   const body = await unwrap(res)
-  return { ...plateRecognizeResponseSchema.parse(body), fromDocument: isDocumentRead(body) }
+  return {
+    ...plateRecognizeResponseSchema.parse(body),
+    fromDocument: isDocumentRead(body),
+    // Best-effort extra (outside `schemas.ts`): a malformed one is simply no check, never a failed recognition.
+    vehicles: photoVehiclesSchema.safeParse(body).data?.vehicles ?? []
+  }
 }
 
 export async function recognizeVin(file: File, signal?: AbortSignal): Promise<VinRecognizeResponse> {

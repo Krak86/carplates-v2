@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { PhotoMeta } from '@carplates/shared'
+import type { TFunction } from 'i18next'
+import type { PhotoMeta, PhotoMismatch } from '@carplates/shared'
 
 import { cn } from '@/lib/cn'
 import { REGISTRY_START_YEAR, isBeforeRegistry, photoAgeYears } from '@/lib/photo-meta'
@@ -11,16 +12,26 @@ type Props = {
   maxDimension: number
   showAccuracy: boolean
   mode?: 'plate' | 'vin'
+  /** The car in the photo clearly differs from the registry record of the plate on screen (see photo-mismatch.ts). */
+  mismatch?: PhotoMismatch | null
 }
 
 type Warning = { key: string; icon: string; text: string }
 
-export default function PhotoWarnings({ meta, maxDimension, showAccuracy, mode = 'plate' }: Props): ReactNode {
-  const { t } = useTranslation()
+export default function PhotoWarnings({
+  meta,
+  maxDimension,
+  showAccuracy,
+  mode = 'plate',
+  mismatch
+}: Props): ReactNode {
+  const { t, i18n } = useTranslation()
   const [expanded, setExpanded] = useState(false)
   const years = meta ? photoAgeYears(meta) : 0
 
   const warnings: Warning[] = []
+  const mismatchText = mismatch ? mismatchMessage(mismatch, t, i18n.language) : null
+  if (mismatchText) warnings.push({ key: 'mismatch', icon: '🔎', text: mismatchText })
   if (meta && isBeforeRegistry(meta)) {
     warnings.push({ key: 'preRegistry', icon: '🗄️', text: t('photo.meta.preRegistry', { year: REGISTRY_START_YEAR }) })
   }
@@ -98,4 +109,29 @@ export default function PhotoWarnings({ meta, maxDimension, showAccuracy, mode =
       )}
     </div>
   )
+}
+
+/** "Looks different - worth checking", never "fake": paint can be changed legally and a photo can be old. */
+function mismatchMessage(mismatch: PhotoMismatch, t: TFunction, language: string): string | null {
+  const lower = (text: string): string => text.toLocaleLowerCase(language)
+  const colorName = (color: string): string => lower(t(`vehicleColor.${color}`))
+  const { color, cls } = mismatch
+  if (color && cls) {
+    return t('photo.mismatch.both', {
+      photoColor: colorName(color.photo),
+      registryColor: colorName(color.registry),
+      photoClass: t(`photo.mismatch.cls.${cls.photo}`),
+      registryKind: lower(t(`vehicleKind.${cls.registry}`))
+    })
+  }
+  if (color) {
+    return t('photo.mismatch.color', { photo: colorName(color.photo), registry: colorName(color.registry) })
+  }
+  if (cls) {
+    return t('photo.mismatch.class', {
+      photo: t(`photo.mismatch.cls.${cls.photo}`),
+      registry: lower(t(`vehicleKind.${cls.registry}`))
+    })
+  }
+  return null
 }

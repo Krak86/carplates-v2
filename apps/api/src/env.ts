@@ -47,6 +47,9 @@ const envSchema = z.object({
   ALPR_LOCAL_URL: z.string().optional(),
   /** Shared secret the ALPR container requires in `x-alpr-key` (same `ALPR_API_KEY` on both sides). Unset → no header, ALPR open; required in production. */
   ALPR_API_KEY: z.string().optional(),
+  /** Photo vs registry check: send the car's class and body colour (read by the ALPR) with a plate recognize response.
+   *  Off by default until `services/alpr/eval-vehicle.mjs` shows < 2 % false mismatches (docs/features-reference.md). */
+  PHOTO_VEHICLE_CHECK: boolish,
 
   /** Private R2 bucket for shared photo links (S3 API). All of endpoint + both keys needed (and ALPR_LOCAL_URL for the face blur),
    *  else `POST /api/shares` answers 503. The token is scoped to this bucket only, separate from the backup token. */

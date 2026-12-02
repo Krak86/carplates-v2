@@ -16,6 +16,10 @@ type Props = {
   url: string
   candidates: PlateCandidate[]
   active: string | null
+  /** The car that looks different from its registry record, with the thumbnail's show / hide state. */
+  clashBox?: { x: number; y: number; w: number; h: number } | null
+  showClash?: boolean
+  onToggleClash?: () => void
   onClose: () => void
   /** Gallery navigation: when both are set, arrows (buttons, keys, swipe at fit scale) step through the photos. */
   onPrev?: () => void
@@ -49,6 +53,9 @@ export default function PhotoZoomDialog({
   url,
   candidates,
   active,
+  clashBox = null,
+  showClash = true,
+  onToggleClash,
   onClose,
   onPrev,
   onNext,
@@ -218,11 +225,29 @@ export default function PhotoZoomDialog({
           className="relative block"
         >
           <img src={url} alt="" draggable={false} className="block max-h-[100dvh] max-w-[100vw] select-none" />
-          {showBoxes && <PhotoPlateBoxes candidates={candidates} active={active} />}
+          {(showBoxes || (showClash && clashBox)) && (
+            <PhotoPlateBoxes
+              candidates={showBoxes ? candidates : []}
+              active={active}
+              clashBox={showClash ? clashBox : null}
+            />
+          )}
         </span>
       </div>
 
       <div className="absolute top-3 right-3 flex items-center gap-2">
+        {clashBox && onToggleClash && (
+          <button
+            type="button"
+            onClick={onToggleClash}
+            aria-pressed={showClash}
+            aria-label={showClash ? t('photo.mismatch.boxHide') : t('photo.mismatch.boxShow')}
+            title={showClash ? t('photo.mismatch.boxHide') : t('photo.mismatch.boxShow')}
+            className={`${buttonClass} ${showClash ? '' : 'opacity-60'}`}
+          >
+            🔎
+          </button>
+        )}
         {candidates.length > 0 && (
           <button
             type="button"

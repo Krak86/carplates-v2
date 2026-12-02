@@ -307,6 +307,12 @@ const SOURCES: readonly Source[] = [
     url: 'https://github.com/opencv/opencv_zoo',
     icon: '/icons/sources/github.webp'
   },
+  {
+    key: 'yolox',
+    label: 'YOLOX (Megvii)',
+    url: 'https://github.com/Megvii-BaseDetection/YOLOX',
+    icon: '/icons/sources/github.webp'
+  },
   { key: 'uqr', label: 'uqr', url: 'https://github.com/unjs/uqr', icon: '/icons/sources/github.webp' },
   { key: 'exifr', label: 'exifr', url: 'https://github.com/MikeKovarik/exifr', icon: '/icons/sources/github.webp' },
   // No logo: plain tile.
@@ -402,6 +408,7 @@ const FEATURES = [
   'discuss',
   'sharecard',
   'appearance',
+  'a11y',
   'digest',
   'translate',
   'privacy',
