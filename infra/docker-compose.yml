@@ -8,7 +8,7 @@ x-logging: &logging
 
 services:
   postgres:
-    image: postgres:18.6
+    image: postgres:18.7
     restart: unless-stopped
     environment:
       POSTGRES_USER: carplates
@@ -30,7 +30,7 @@ services:
   # Catches outgoing mail locally: SMTP on 1025, inbox UI on http://localhost:8025.
   # Use with MAIL_TRANSPORT=smtp (SMTP_URL defaults to smtp://localhost:1025).
   mailpit:
-    image: axllent/mailpit:v1.21
+    image: axllent/mailpit:v1.33
     restart: unless-stopped
     ports:
       - '127.0.0.1:1025:1025'
@@ -40,7 +40,7 @@ services:
   # Optional: shared throttler counters, like production. Without REDIS_URL the api throttles in memory (tests never need this).
   # Try it: `docker compose up -d redis` + REDIS_URL=redis://localhost:6379 in apps/api/.env. No password, bound to localhost only.
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.12.0-alpine
     restart: unless-stopped
     command:
       ['redis-server', '--appendonly', 'yes', '--save', '', '--maxmemory', '128mb', '--maxmemory-policy', 'noeviction']
@@ -59,7 +59,7 @@ services:
   # then LOKI_URL=http://localhost:3100 in apps/api/.env. Only lines of containers started AFTER the `tag` logging option show a name
   # (recreate postgres / redis to get it). Vector reads the Docker VM's /var/lib/docker/containers; the daily gzip goes to the `logs` volume.
   loki:
-    image: grafana/loki:3.7.10
+    image: grafana/loki:3.7.11
     profiles: [logs]
     restart: unless-stopped
     command: ['-config.file=/etc/loki/loki.yaml']
