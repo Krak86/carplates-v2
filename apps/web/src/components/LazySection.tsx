@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { MOUNT_SECTIONS_EVENT } from '@/lib/card-sections'
+import LoadErrorBoundary from '@/components/LoadErrorBoundary'
 import Skeleton from '@/components/ui/Skeleton'
 import type { ShareSection } from '@/lib/share-section'
 
@@ -75,7 +76,9 @@ export default function LazySection({ sections = [], children, fallback, forceMo
   if (visible) {
     return (
       <div data-section-ids={ids} className="contents">
-        <Suspense fallback={placeholder}>{children}</Suspense>
+        <LoadErrorBoundary compact>
+          <Suspense fallback={placeholder}>{children}</Suspense>
+        </LoadErrorBoundary>
       </div>
     )
   }

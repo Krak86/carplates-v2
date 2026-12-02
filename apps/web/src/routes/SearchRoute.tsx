@@ -35,6 +35,7 @@ import SharedPhotoNotice from '@/components/SharedPhotoNotice'
 import { usePlateRecognition } from '@/components/use-plate-recognition'
 import { useSharedPhoto } from '@/components/use-shared-photo'
 import { extractVehicleInfo } from '@/components/VinResult.helpers'
+import SavedCopyNotice from '@/components/SavedCopyNotice'
 import WikiHeroImage from '@/components/WikiHeroImage'
 import { MAX_HERO_LOT_PHOTOS } from '@/components/ua-auctions/helpers'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -46,7 +47,6 @@ import { cn } from '@/lib/cn'
 import { recordVisit } from '@/lib/history-db'
 import { hasPendingShare } from '@/lib/pending-share'
 import { MAX_DIMENSION } from '@/lib/image'
-import { toIntlLocale } from '@/lib/intl'
 import {
   auctionLotsQuery,
   historyQuery,
@@ -91,7 +91,7 @@ const StockWidget = lazy(() => import('@/components/StockWidget'))
 const PendingShareResume = lazy(() => import('@/components/PendingShareResume'))
 
 export default function SearchRoute(): ReactNode {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const params = useParams()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -389,15 +389,9 @@ export default function SearchRoute(): ReactNode {
           />
         </div>
 
-        {showingSavedCopy && (
-          <p className="w-full max-w-content rounded-md border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-sm font-medium text-amber-800 dark:text-amber-300">
-            {t('offline.savedCopy', {
-              date: new Date(active.dataUpdatedAt).toLocaleString(toIntlLocale(i18n.language), {
-                dateStyle: 'medium',
-                timeStyle: 'short'
-              })
-            })}
-          </p>
+        {/* Over the hero photo when there is one (no layout shift); in the flow only when no hero is shown. */}
+        {showingSavedCopy && (photo || recognizeErrorKey || !wikiHeroVehicle) && (
+          <SavedCopyNotice updatedAt={active.dataUpdatedAt} />
         )}
 
         {resumeShare && user && (
@@ -464,6 +458,7 @@ export default function SearchRoute(): ReactNode {
             vehicleKey={wikiHeroVehicle.key}
             color={wikiHeroVehicle.color}
             lotPhotos={lotPhotos}
+            savedCopyAt={showingSavedCopy ? active.dataUpdatedAt : null}
           />
         )}
         <Presence show={!!photo && photo.candidates.length > 1}>
@@ -576,14 +571,14 @@ export default function SearchRoute(): ReactNode {
         {/* Right column (desktop only, appears after a delay): news on top, the new-cars brand card below — either one alone takes the top slot. */}
         {sideWidgets && !recognizeErrorKey && sideVehicle?.brand && (
           <div className="pointer-events-none fixed top-20 right-4 z-10 flex max-h-[calc(100vh-6rem)] w-60 flex-col gap-3 overflow-x-hidden overflow-y-auto">
-            <LoadErrorBoundary compact>
+            <LoadErrorBoundary silent>
               <Suspense fallback={null}>
                 <NewsWidget brand={sideVehicle.brand} model={sideVehicle.model} year={sideVehicle.year} />
               </Suspense>
             </LoadErrorBoundary>
 
             {community.rightFirst && (
-              <LoadErrorBoundary compact>
+              <LoadErrorBoundary silent>
                 <Suspense fallback={null}>
                   <CommunityWidget icon="🔧" title={t('social.stackexchange')} side="right" {...community.rightFirst} />
                 </Suspense>
@@ -591,14 +586,14 @@ export default function SearchRoute(): ReactNode {
             )}
 
             {community.stockNewsFirst && (
-              <LoadErrorBoundary compact>
+              <LoadErrorBoundary silent>
                 <Suspense fallback={null}>
                   <StockNewsWidget news={community.stockNewsFirst} side="right" />
                 </Suspense>
               </LoadErrorBoundary>
             )}
 
-            <LoadErrorBoundary compact>
+            <LoadErrorBoundary silent>
               <Suspense fallback={null}>
                 <NewCarsWidget key={sideVehicle.brand} brand={sideVehicle.brand} />
               </Suspense>
@@ -610,7 +605,7 @@ export default function SearchRoute(): ReactNode {
         {(community.rightSecond || community.stockNewsSecond) && (
           <div className="pointer-events-none fixed top-20 right-67 z-10 flex max-h-[calc(100vh-6rem)] w-60 flex-col gap-3 overflow-x-hidden overflow-y-auto">
             {community.rightSecond && (
-              <LoadErrorBoundary compact>
+              <LoadErrorBoundary silent>
                 <Suspense fallback={null}>
                   <CommunityWidget
                     icon="🔧"
@@ -623,7 +618,7 @@ export default function SearchRoute(): ReactNode {
             )}
 
             {community.stockNewsSecond && (
-              <LoadErrorBoundary compact>
+              <LoadErrorBoundary silent>
                 <Suspense fallback={null}>
                   <StockNewsWidget news={community.stockNewsSecond} side="right" />
                 </Suspense>
@@ -636,7 +631,7 @@ export default function SearchRoute(): ReactNode {
         {sideWidgets && !recognizeErrorKey && sideVehicle?.brand && (
           <div className="pointer-events-none fixed top-20 left-4 z-10 flex max-h-[calc(100vh-6rem)] w-60 flex-col gap-3 overflow-x-hidden overflow-y-auto">
             {kind === 'plate' && (
-              <LoadErrorBoundary compact>
+              <LoadErrorBoundary silent>
                 <Suspense fallback={null}>
                   <BlueskyWidget brand={sideVehicle.brand} model={sideVehicle.model} year={sideVehicle.year} />
                 </Suspense>
@@ -644,14 +639,14 @@ export default function SearchRoute(): ReactNode {
             )}
 
             {community.leftFirst && (
-              <LoadErrorBoundary compact>
+              <LoadErrorBoundary silent>
                 <Suspense fallback={null}>
                   <CommunityWidget icon="🐭" title={t('social.lemmy')} side="left" {...community.leftFirst} />
                 </Suspense>
               </LoadErrorBoundary>
             )}
 
-            <LoadErrorBoundary compact>
+            <LoadErrorBoundary silent>
               <Suspense fallback={null}>
                 <StockWidget brand={sideVehicle.brand} />
               </Suspense>
@@ -662,7 +657,7 @@ export default function SearchRoute(): ReactNode {
         {/* Second left column, beside the first (very wide screens, ~1s after it): Lemmy. */}
         {community.leftSecond && (
           <div className="pointer-events-none fixed top-20 left-67 z-10 flex max-h-[calc(100vh-6rem)] w-60 flex-col gap-3 overflow-x-hidden overflow-y-auto">
-            <LoadErrorBoundary compact>
+            <LoadErrorBoundary silent>
               <Suspense fallback={null}>
                 <CommunityWidget icon="🐭" title={t('social.lemmy')} side="left" {...community.leftSecond} />
               </Suspense>

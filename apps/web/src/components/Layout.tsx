@@ -117,9 +117,11 @@ export default function Layout({ children }: Props): ReactNode {
       <LiveAnnouncer />
       <BackgroundPhotos />
       {backgroundMode !== 'images' && (
-        <Suspense fallback={null}>
-          <LiveBackground />
-        </Suspense>
+        <LoadErrorBoundary silent>
+          <Suspense fallback={null}>
+            <LiveBackground />
+          </Suspense>
+        </LoadErrorBoundary>
       )}
       <BackgroundDevPanel />
       <header
@@ -199,9 +201,11 @@ export default function Layout({ children }: Props): ReactNode {
       </div>
 
       {hasScrolled && !zen && (
-        <Suspense fallback={null}>
-          <ScrollButtons />
-        </Suspense>
+        <LoadErrorBoundary silent>
+          <Suspense fallback={null}>
+            <ScrollButtons />
+          </Suspense>
+        </LoadErrorBoundary>
       )}
       <PwaUpdatePrompt />
 

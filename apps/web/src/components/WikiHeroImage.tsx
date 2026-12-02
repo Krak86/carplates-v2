@@ -5,6 +5,7 @@ import { commonsThumbUrl, HERO_THUMB_WIDTH, PAINT_HEX, resolveVehicleKind } from
 import ArrowKeyNav from '@/components/ArrowKeyNav'
 import PhotoZoomDialog from '@/components/PhotoZoomDialog'
 import VehicleKindPlaceholder from '@/components/VehicleKindPlaceholder'
+import SavedCopyNotice from '@/components/SavedCopyNotice'
 import StripThumb from '@/components/StripThumb'
 import UaAuctionHero from '@/components/ua-auctions/UaAuctionHero'
 import { useCarHeroImageActions } from '@/components/use-car-hero-image-actions'
@@ -31,6 +32,8 @@ type Props = {
   lotPhotos?: readonly string[]
   /** Raw registry colour: the colour filter repaints the photo's car to it (no filter without one). */
   color?: string | null
+  /** Set while a saved (offline / failed-refresh) result is shown: the "saved copy" notice floats over the hero, taking no space. */
+  savedCopyAt?: number | null
 }
 
 /**
@@ -46,7 +49,8 @@ export default function WikiHeroImage({
   rawKind,
   vehicleKey,
   lotPhotos = [],
-  color = null
+  color = null,
+  savedCopyAt = null
 }: Props): ReactNode {
   const { t } = useTranslation()
   const { query: heroImage, refresh, isRefreshing } = useCarHeroImageActions({ brand, model, year, key: vehicleKey })
@@ -86,28 +90,31 @@ export default function WikiHeroImage({
   // (a model photo that fails to load drops out of the carousel by itself).
   if (lotPhotos.length > 0) {
     return (
-      <UaAuctionHero
-        docIds={lotPhotos}
-        label={[brand, model, year].filter(Boolean).join(' ')}
-        modelPhoto={
-          image && !failedUrls.has(image.url)
-            ? {
-                url: image.url,
-                credit: creditParts.join(', ') || null,
-                recolor:
-                  recolor.target && colorName
-                    ? {
-                        mask: recolor.mask,
-                        color: recolor.target,
-                        colorName,
-                        enabled: recolor.enabled,
-                        onToggle: () => setRecolorEnabled(!recolor.enabled)
-                      }
-                    : null
-              }
-            : null
-        }
-      />
+      <>
+        {savedCopyAt !== null && <SavedCopyNotice updatedAt={savedCopyAt} />}
+        <UaAuctionHero
+          docIds={lotPhotos}
+          label={[brand, model, year].filter(Boolean).join(' ')}
+          modelPhoto={
+            image && !failedUrls.has(image.url)
+              ? {
+                  url: image.url,
+                  credit: creditParts.join(', ') || null,
+                  recolor:
+                    recolor.target && colorName
+                      ? {
+                          mask: recolor.mask,
+                          color: recolor.target,
+                          colorName,
+                          enabled: recolor.enabled,
+                          onToggle: () => setRecolorEnabled(!recolor.enabled)
+                        }
+                      : null
+                }
+              : null
+          }
+        />
+      </>
     )
   }
 
@@ -115,11 +122,13 @@ export default function WikiHeroImage({
   // or nothing at all when the registry gave no recognizable kind (e.g. a VIN-only decode).
   if (!isPending && (!image || failedUrls.has(image.url))) {
     const kind = resolveVehicleKind(rawKind)
-    return kind ? (
+    if (!kind) return savedCopyAt !== null ? <SavedCopyNotice updatedAt={savedCopyAt} /> : null
+    return (
       <div className="hero-vt relative -my-3 h-64 w-full max-w-content sm:h-80">
         <VehicleKindPlaceholder kind={kind} />
+        {savedCopyAt !== null && <SavedCopyNotice updatedAt={savedCopyAt} overlay />}
       </div>
-    ) : null
+    )
   }
 
   const isLoaded = !!image && loadedUrl === image.url
@@ -304,6 +313,8 @@ export default function WikiHeroImage({
             )}
           </div>
         )}
+
+        {savedCopyAt !== null && <SavedCopyNotice updatedAt={savedCopyAt} overlay />}
       </div>
       <ArrowKeyNav enabled={slides.length > 1 && !zoomed} onStep={goStep} />
       {zoomed && image && (
