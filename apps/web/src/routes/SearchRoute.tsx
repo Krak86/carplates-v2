@@ -400,6 +400,7 @@ export default function SearchRoute(): ReactNode {
             <PhotoThumbnail
               url={selectedOther?.src ?? photo.url}
               candidates={selectedOther ? [] : photo.candidates}
+              clashBox={selectedOther ? null : mismatch?.box}
               active={raw || null}
               pending={isRecognizing}
               shareFile={!selectedOther && isShareable(photo, photo.candidates.length) ? photo.file : null}

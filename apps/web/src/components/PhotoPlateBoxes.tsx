@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { PlateCandidate } from '@carplates/shared'
 
 import { normalizePlate } from '@carplates/shared'
+import { useTranslation } from 'react-i18next'
 
 import { groupCandidates, needsGrouping } from '@/components/plate-groups'
 import { cn } from '@/lib/cn'
@@ -9,6 +10,8 @@ import { cn } from '@/lib/cn'
 type Props = {
   candidates: PlateCandidate[]
   active: string | null
+  /** The car that looks different from its registry record (0-1 fractions): drawn as a red outline. */
+  clashBox?: { x: number; y: number; w: number; h: number } | null
 }
 
 const toPercent = (fraction: number): string => `${(fraction * 100).toFixed(3)}%`
@@ -17,7 +20,8 @@ const toPercent = (fraction: number): string => `${(fraction * 100).toFixed(3)}%
 // since the boxes are placed by percentage of the photo's width/height.
 // One outline per plate in the photo: its alternative readings share it, and the number and color
 // match the group in the "also found" chips.
-export default function PhotoPlateBoxes({ candidates, active }: Props): ReactNode {
+export default function PhotoPlateBoxes({ candidates, active, clashBox }: Props): ReactNode {
+  const { t } = useTranslation()
   const groups = groupCandidates(candidates)
   const grouped = needsGrouping(groups)
   // The route plate is Latin, the candidates may be Cyrillic: compare in canonical form.
@@ -26,6 +30,21 @@ export default function PhotoPlateBoxes({ candidates, active }: Props): ReactNod
 
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0 block">
+      {clashBox && (
+        <span
+          style={{
+            left: toPercent(clashBox.x),
+            top: toPercent(clashBox.y),
+            width: toPercent(clashBox.w),
+            height: toPercent(clashBox.h)
+          }}
+          className="absolute rounded-sm border-2 border-red-500 shadow-[0_0_0_1px_rgb(0_0_0/0.5)]"
+        >
+          <span className="absolute top-0 left-0 rounded-br bg-red-500 px-1 text-[10px] leading-4 font-semibold whitespace-nowrap text-white sm:text-xs">
+            🔎 {t('photo.mismatch.tag')}
+          </span>
+        </span>
+      )}
       {groups.map(group => {
         const box = group.candidates[0]?.box
         if (!box) return null

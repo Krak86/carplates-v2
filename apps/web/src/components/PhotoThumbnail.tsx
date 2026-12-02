@@ -13,6 +13,8 @@ type Props = {
   url: string
   candidates: PlateCandidate[]
   active: string | null
+  /** The car that looks different from its registry record: a red outline with a show / hide button. */
+  clashBox?: { x: number; y: number; w: number; h: number } | null
   /** True while the recognition request is in flight; a skip button appears if it drags on. */
   pending?: boolean
   /** The picked file when this photo may be shared (plate photo, not a certificate); null hides the Share button. */
@@ -30,6 +32,7 @@ export default function PhotoThumbnail({
   url,
   candidates,
   active,
+  clashBox = null,
   pending = false,
   shareFile = null,
   onClose,
@@ -40,6 +43,7 @@ export default function PhotoThumbnail({
   const { t } = useTranslation()
   const [zoomed, setZoomed] = useState(false)
   const [slow, setSlow] = useState(false)
+  const [showClash, setShowClash] = useState(true)
   const { slideRef, slideClass, bind, step, wasSwipe } = useSwipeSlide<HTMLSpanElement, HTMLButtonElement>(
     !!onPrev && !!onNext,
     d => (d > 0 ? onNext : onPrev)?.()
@@ -73,7 +77,7 @@ export default function PhotoThumbnail({
             referrerPolicy="no-referrer"
             className="block max-h-64 max-w-full rounded-lg sm:max-h-80"
           />
-          <PhotoPlateBoxes candidates={candidates} active={active} />
+          <PhotoPlateBoxes candidates={candidates} active={active} clashBox={showClash ? clashBox : null} />
         </span>
         <span aria-hidden className="absolute right-2 bottom-2 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">
           🔍
@@ -87,6 +91,19 @@ export default function PhotoThumbnail({
       >
         ✕
       </button>
+
+      {clashBox && (
+        <button
+          type="button"
+          onClick={() => setShowClash(v => !v)}
+          aria-pressed={showClash}
+          aria-label={showClash ? t('photo.mismatch.boxHide') : t('photo.mismatch.boxShow')}
+          title={showClash ? t('photo.mismatch.boxHide') : t('photo.mismatch.boxShow')}
+          className={`absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-600/80 text-xs text-white hover:bg-red-600 ${showClash ? '' : 'opacity-60'}`}
+        >
+          🔎
+        </button>
+      )}
 
       {([onPrev, onNext] as const).map((go, i) =>
         go ? (
@@ -126,6 +143,9 @@ export default function PhotoThumbnail({
           url={url}
           candidates={candidates}
           active={active}
+          clashBox={clashBox}
+          showClash={showClash}
+          onToggleClash={() => setShowClash(v => !v)}
           onClose={() => setZoomed(false)}
           onPrev={onPrev}
           onNext={onNext}
