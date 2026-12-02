@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "tunnel": "tsx src/tunnel.ts",
+    "a11y:contrast": "tsx src/a11y-token-contrast.ts",
     "fetch:zakon-font": "tsx src/fetch-zakon-font.ts",
     "load-test": "tsx src/load-test.ts",
     "seed": "tsx src/seed.ts",

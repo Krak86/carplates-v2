@@ -133,10 +133,10 @@ export function OrderSection(): ReactNode {
       </p>
 
       <h3 className="mb-1 text-sm font-medium">{t('read.plates.sources')}</h3>
-      <ul className="list-disc space-y-0.5 pl-5 text-sm">
+      <ul className="list-disc pl-5 text-sm">
         {SOURCES.map(source => (
           <li key={source.url}>
-            <ExternalLink href={source.url} className="text-primary underline underline-offset-2">
+            <ExternalLink href={source.url} className="inline-block py-1 text-primary underline underline-offset-2">
               {pick(source.label, i18n.language)}
             </ExternalLink>
           </li>

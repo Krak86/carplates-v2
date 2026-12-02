@@ -293,7 +293,7 @@ export default function WikiHeroImage({
             type="button"
             onClick={refresh}
             disabled={isRefreshing}
-            className="absolute bottom-2 left-2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white/90 hover:text-white disabled:opacity-60"
+            className="absolute bottom-2 left-2 flex min-h-6 items-center rounded bg-black/70 px-1.5 text-[10px] text-white/90 hover:text-white disabled:opacity-60"
           >
             {t(isRefreshing ? 'wiki.imageRefreshing' : 'wiki.imageRefresh')}
           </button>

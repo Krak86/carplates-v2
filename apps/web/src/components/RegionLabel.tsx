@@ -23,7 +23,7 @@ export default function RegionLabel({ children, region }: Props): ReactNode {
       aria-expanded={expanded}
       onClick={() => setExpanded(v => !v)}
       className={cn(
-        'min-w-0 cursor-pointer rounded bg-[var(--color-surface)]/20 px-1.5 py-0.5 text-left md:cursor-text',
+        'min-h-6 min-w-6 cursor-pointer rounded bg-[var(--color-surface)]/20 px-1.5 py-0.5 text-left md:cursor-text',
         expanded ? 'animate-fade-in' : 'max-md:truncate'
       )}
     >

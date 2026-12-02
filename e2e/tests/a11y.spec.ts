@@ -10,17 +10,15 @@ import { SEED_PLATE, SEED_VIN } from '../fixtures/seed.ts'
  * Browser axe over the pages of docs/accessibility-plan.md section 3, light and dark, desktop (1280) and mobile (360x800).
  * Every run prints one line per page and theme with the node count per rule, so the section 3 table is re-measured by `pnpm e2e`.
  * Gate: any rule (all impacts) that is not in the page's KNOWN allow-list fails. KNOWN shrinks as plan steps land:
- * `color-contrast` went with Step 10 (the seeded pages are clean), `target-size` goes with Step 9. Counts at 360px depend on load timing, so they are printed, not asserted.
+ * `color-contrast` went with Step 10 and `target-size` with Step 9 (the seeded pages are clean), so every list is empty today. Counts at 360px depend on load timing, so they are printed, not asserted.
  */
 type Spec = { name: string; path: string; signedIn?: boolean; ready?: (page: Page) => Promise<void> }
 
-const TARGET = 'target-size'
-
 const PAGES: Array<Spec & { known: string[] }> = [
   { name: 'home', path: '/', known: [] },
-  { name: 'plate', path: `/${denormalizePlate(SEED_PLATE)}`, known: [TARGET] },
-  { name: 'vin', path: `/${SEED_VIN}`, known: [TARGET] },
-  { name: 'read-plates', path: '/read/plates', known: [TARGET] },
+  { name: 'plate', path: `/${denormalizePlate(SEED_PLATE)}`, known: [] },
+  { name: 'vin', path: `/${SEED_VIN}`, known: [] },
+  { name: 'read-plates', path: '/read/plates', known: [] },
   { name: 'stats', path: '/stats', known: [] },
   { name: 'alarms', path: '/alarms', known: [] },
   { name: 'compare', path: '/compare', known: [] },

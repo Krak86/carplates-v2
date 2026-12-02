@@ -234,7 +234,7 @@
   --color-primary: hsl(150 70% 30%);
 }
 :root[data-accent='orange'] {
-  --color-primary: hsl(24 90% 40%);
+  --color-primary: hsl(24 90% 38%);
 }
 :root[data-accent='red'] {
   --color-primary: hsl(2 75% 48%);
@@ -266,7 +266,7 @@
     --color-primary: oklch(0.5 0.16 150);
   }
   :root[data-accent='orange'] {
-    --color-primary: oklch(0.56 0.18 50);
+    --color-primary: oklch(0.54 0.18 50);
   }
   :root[data-accent='red'] {
     --color-primary: oklch(0.54 0.23 27);
