@@ -32,6 +32,8 @@ export default tseslint.config(
       '.claude/mods/**',
       'services/alpr/eval.mjs',
       'services/alpr/eval-faces.mjs',
+      'services/alpr/eval-vehicle.mjs',
+      'services/alpr/scan-clashes.mjs',
       'services/alpr/eval/**',
       'infra/db/migrations/**'
     ]
