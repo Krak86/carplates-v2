@@ -22,6 +22,8 @@
   "a11y.siteMenu": "Меню сайта",
   "a11y.footerLinks": "Ссылки внизу страницы",
   "a11y.pagination": "Страницы",
+  "a11y.searching": "Ищем {{value}}...",
+  "a11y.found": "Найдено: {{value}}",
   "nav.about": "О приложении",
   "nav.install": "Установить приложение",
   "nav.share": "Поделиться поиском",

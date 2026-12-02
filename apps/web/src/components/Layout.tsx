@@ -8,6 +8,7 @@ import BackgroundPhotos from '@/components/BackgroundPhotos'
 import LoginButton from '@/components/auth/LoginButton'
 import BrandLogo from '@/components/BrandLogo'
 import LayersButton from '@/components/LayersButton'
+import LiveAnnouncer from '@/components/LiveAnnouncer'
 import LoadErrorBoundary from '@/components/LoadErrorBoundary'
 import MaintenanceBanner from '@/components/MaintenanceBanner'
 import NewsBell from '@/components/NewsBell'
@@ -21,6 +22,7 @@ import { useHeaderVehicleLabel } from '@/components/use-header-vehicle-label'
 import { useUserSettingsActions } from '@/components/use-user-settings-actions'
 import { useBackgroundMode } from '@/hooks/useBackgroundMode'
 import { useApplyLayoutFromUrl } from '@/hooks/useLayoutUrl'
+import { useRouteFocus } from '@/hooks/useRouteFocus'
 import { useScrolledOnRoute } from '@/hooks/useSideWidgetsVisible'
 import { cn } from '@/lib/cn'
 import { setTransitionDirection } from '@/lib/view-transition'
@@ -49,6 +51,7 @@ export default function Layout({ children }: Props): ReactNode {
   const hasScrolled = useScrolledOnRoute()
   useUserSettingsActions()
   useApplyLayoutFromUrl()
+  useRouteFocus()
   const { pathname, hash } = useLocation()
   // Sidebar is lazy-loaded (not part of the LCP path) — stay unmounted until
   // the first open, then keep mounted so close gets a transition instead of a hard unmount.
@@ -111,6 +114,7 @@ export default function Layout({ children }: Props): ReactNode {
       >
         {t('a11y.skipToContent')}
       </a>
+      <LiveAnnouncer />
       <BackgroundPhotos />
       {backgroundMode !== 'images' && (
         <Suspense fallback={null}>

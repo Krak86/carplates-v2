@@ -66,6 +66,7 @@ import HeroSkeleton from '@/components/HeroSkeleton'
 import ResultCardSkeleton from '@/components/ResultCardSkeleton'
 import HomeStatsSkeleton from '@/routes/stats/HomeStatsSkeleton'
 import HomeWantedSection from '@/routes/stats/HomeWantedSection'
+import { useSearchAnnouncement } from '@/routes/use-search-announcement'
 import { loadPacks } from '@/i18n'
 import { lazyWithPacks } from '@/i18n/lazy-with-packs'
 
@@ -328,7 +329,16 @@ export default function SearchRoute(): ReactNode {
     titleCar = formatVehicleLabel({ ...extractVehicleInfo(vin.data), color: null })
   }
   const shownValue = (kind === 'plate' && plate.data?.plate) || (kind === 'vin' && vin.data?.vin) || raw
-  useDocumentTitle(shownValue ? [shownValue, titleCar].filter(Boolean).join(' - ') : null)
+  const resultTitle = shownValue ? [shownValue, titleCar].filter(Boolean).join(' - ') : null
+  useDocumentTitle(resultTitle)
+  useSearchAnnouncement({
+    raw,
+    found: hasData ? resultTitle : null,
+    notFound,
+    failed: active.isError,
+    offlineMiss,
+    pending: active.isPending
+  })
 
   // Centered only on a pristine page — any input, photo, or recognition error pins the search to the top.
   const isIdle = !raw && !photo && !recognizeErrorKey

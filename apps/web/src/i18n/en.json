@@ -22,6 +22,8 @@
   "a11y.siteMenu": "Site menu",
   "a11y.footerLinks": "Footer links",
   "a11y.pagination": "Pagination",
+  "a11y.searching": "Searching for {{value}}...",
+  "a11y.found": "Found: {{value}}",
   "nav.about": "About",
   "nav.install": "Install app",
   "nav.share": "Share a search",

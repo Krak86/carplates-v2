@@ -57,7 +57,22 @@ Cell = node count; `L`/`D` = light/dark when they differ; `a / b` = 1280px / 360
 
 **Re-measured 2026-12-01 after N1-N4 and Step 3** (same method; 360px now via device emulation, because Chrome clamps a resized window to 500px). Gone since the first baseline: `aria-hidden-focus` (VIN 3), `label-content-name-mismatch` (plate 3/2, VIN 2/1), `aria-prohibited-attr` (`/alarms` 27/86), the three `landmark-*` rules on `/compare`, `landmark-unique` on `/news`, `page-has-heading-one` and `region` on both result pages. What is left is Step 6/9/10 material (contrast, target size) plus the cheap N5 (`link-in-text-block`) and N6 (`scrollable-region-focusable`). `/settings` still redirects to `/` signed out. Measuring noise: a live theme flip needs about 1.2 s to settle (at 0.3 s `/stats` showed 20 phantom contrast nodes in whichever theme was measured second); this table uses 1.2 s.
 
-`/stats` is clean at both widths and both themes (Lighthouse a11y 100 on 2026-11-05 agrees). Lighthouse 2026-12-01 (mobile snapshot, dark): `/read/plates` a11y 93 (color-contrast 4, link-in-text-block 1), plate result a11y 96 (label-content-name-mismatch 2, target-size 16); best practices, SEO and agentic browsing 100 on both.
+**Re-measured 2026-12-02 (after Step 4, then again after Step 5; same method, 3 s load wait, 1.3 s per theme flip).** Fresh load, count per page, `L`/`D` where they differ, `1280 / 360`:
+
+| Page           | color-contrast               | target-size | other |
+| -------------- | ---------------------------- | ----------- | ----- |
+| `/`            | 4 L, 1 D / 0                 | -           | -     |
+| Plate          | -                            | 14 / 16     | -     |
+| VIN            | -                            | 12 / 12     | -     |
+| `/compare`     | - / 2 L                      | -           | -     |
+| `/stats`       | - / 34 L (brand tiles, tabs) | -           | -     |
+| `/alarms`      | 1 / 14 L, 1 D                | -           | -     |
+| `/news`        | 19 L, 4 D / 50 L, 4 D        | -           | -     |
+| `/read/plates` | 8 L, 4 D / 6 L, 4 D          | 2 / 2       | -     |
+
+`link-in-text-block` (N5), `scrollable-region-focusable` (N6) and every level-A rule are gone; what is left is contrast (Step 10) and target size (Step 9). After Step 5 the same pages measured through client-side navigation gave identical numbers at 1280 and, at 360, `/compare` and `/stats` clean, `/alarms` 1, `/news` 19 L / 4 D: the 360 contrast counts depend on what has loaded (brand tiles, chips, fonts), so treat them as a range, not a regression. `/stats` at 360 was clean on 2026-12-01.
+
+`/stats` was clean on 2026-12-01 at both widths and both themes (Lighthouse a11y 100 on 2026-11-05 agrees). Lighthouse 2026-12-01 (mobile snapshot, dark): `/read/plates` a11y 93 (color-contrast 4, link-in-text-block 1), plate result a11y 96 (label-content-name-mismatch 2, target-size 16); best practices, SEO and agentic browsing 100 on both.
 
 What the nodes are (from the axe targets and the Lighthouse detail):
 
@@ -160,13 +175,19 @@ Legend: size S/M/L; 🤖 = Claude can do alone, 👤 = needs the owner (screen r
   - Popovers/menus: `InfoPopover` and `FieldInfoButton` got `aria-controls` and Escape also while only hover/focus-opened (WCAG 1.4.13). `ExportMenuButton` is a real menu now (focus into the first item, arrows/Home/End, Tab closes and returns, Escape/pick return focus, ArrowDown on the button opens). `FavoriteLabelsButton`: `aria-controls`, focus into the popover, Escape returns focus. `LoginButton` (AccountMenu) and `LayersButton`: `aria-controls`, Escape returns focus. Not done: unit tests for these popover/menu keys, and the third-party `<iframe>` `title` check.
   - Cheap follow-ups: `SectionHeader` title is an `h2`; header menu button uses `a11y.siteMenu`; N5 was the in-prose `text-primary` links on `/read/*` (all got `underline underline-offset-2`); N6 was `HistoryTable`'s scroller, not the tab strip (now a focusable named region).
 
-### Step 5 - Route changes and live announcements (S-M, 🤖)
+### Step 5 - Route changes and live announcements (S-M, 🤖) - DONE 2026-12-02 (see "As built")
 
 - On navigation: move focus to the route `h1` (or `<main tabIndex={-1}>`) and announce the new title through a single polite live region in `Layout`; skip on the initial load
   and on same-route param changes that keep the content.
 - One shared `LiveAnnouncer` for search state ("Searching...", "Found: ...", "Not found", offline) instead of ad-hoc `role="status"` per component; keep existing
   skeleton `aria-busy` semantics. Errors use `role="alert"` only for user-blocking failures.
 - Test: route change moves focus; announcer text is set once.
+- **As built (owner decisions: focus `<main>`, keep focus in the search input, announce the page title):**
+  - `hooks/useRouteFocus.ts` (called in `Layout`): on a pathname change it focuses `<main id="main" tabIndex={-1}>` (`preventScroll`; `Layout` already scrolls) and watches `<head>` for the `<title>` change, announcing the page part (`pageNameOf`) once, 300 ms after the last change, giving up after 4 s. Skipped: initial load, query/hash-only change, and search to search (`isSearchPath`: `/` and a single non-static, non-catalog segment, i.e. what `SearchRoute` renders). Catalog and lazy routes set the title late, hence the observer instead of a fixed read.
+  - `store/announcer-store.ts` + `components/LiveAnnouncer.tsx`: one always-mounted `role="status"` `aria-live="polite"` `aria-atomic` `sr-only` region in `Layout`; every other message gets a trailing no-break space so a repeated text still changes. `announce(text)` works outside React.
+  - `routes/use-search-announcement.ts` (called in `SearchRoute`): one message derived during render, announced when it changes: `a11y.found` ("Found: ВН4399ЕМ - FORD FOCUS (2011)"), `offline.notSaved`, `result.noResults`, `result.error`, `a11y.searching`. A cached plate skips "Searching". New keys `a11y.searching`, `a11y.found` in ua/ru/en (core).
+  - Not changed: the skeletons keep `role="status"` + `aria-busy` (empty, announce nothing); `OfflineBanner`, `MaintenanceBanner`, `SyncBanner`, `PwaUpdatePrompt` and `PhotoThumbnail` (recognizing) keep their own `role="status"` (persistent banners, not search state); `role="alert"` stays only on failures.
+  - Verified in Chrome: `/` to `/stats` focuses `main`, region reads "Statistics" once; a plate search keeps focus in the input and announces `Found: ...`, then `Searching for AA0000AA...`, then `Nothing found for "AA0000AA"`. Tests: `useRouteFocus.test.tsx`, `LiveAnnouncer.test.tsx`. Not verified with a screen reader (Step 12).
 
 ### Step 6 - Forms (S-M, 🤖)
 
@@ -247,13 +268,13 @@ Rough effort: S about 0.5 day, M about 1 to 2 days, L about 3 to 5 days. Total a
 
 ## 5a. Next session handoff
 
-Done: Steps 1-4, N1-N6 and the modal enter/exit animation (2026-12-01/02), not committed. Next action: **Step 5** (route changes and live announcements); first re-measure the section 3 table (not redone after Step 4, only /alarms and /read/plates were spot-checked: both clean apart from contrast). Work in batches of 20-30 files when a change touches many components (owner preference).
+Done: Steps 1-5, N1-N6 and the modal enter/exit animation (2026-12-01/02); Steps 1-4 are committed, Step 5 is not. Section 3 was re-measured before and after Step 5 (see "Re-measured 2026-12-02"). Next action: **Step 6** (forms; needs a signed-in session to audit the forms) or the cheap Step 4 leftovers (popover/menu key tests, a real-browser Tab walk of the dialogs, a light-theme visual pass of TranslateDialog and PhotoZoom over SharePhoto). Work in batches of 20-30 files when a change touches many components (owner preference).
 Step 4 decision: native `<dialog>`. Re-run the Step 1 baseline after each step with the same method (section 3.1) and update the table.
 Measuring tips (2026-12-01): serve axe by copying `node_modules/.pnpm/axe-core@4.14.1/node_modules/axe-core/axe.min.js` to a temp file in `apps/web/public/` (delete it after) and inject it with a `<script>`; use `emulate` with `360x800x2,mobile,touch` (a resized window is clamped to 500px); wait 3 s after load and 1.2 s after each theme flip, or colour transitions show phantom contrast failures. Do not put backticks in `node -e "..."` doc edits (the shell eats them): write a script file instead.
 Modal enter/exit animation: done (see Step 4 "Modal motion"); Step 8 only needs to re-check it under `prefers-reduced-motion`.
 Prompt to start a new session:
 
-> Continue the WCAG 2.2 AA work in carplates-v2. Read `docs/accessibility-plan.md` (sections 3, 4, 5, 5a; Step 4 "As built" incl. "Modal motion") and the "Accessibility" block in `PLAN.md`; follow CLAUDE.md and CLAUDE_RULES.md. Steps 1-4, N1-N6 and the modal enter/exit animation are done but uncommitted. Do Step 5 (route-change focus + single live announcer for search state): first re-measure the section 3 table with the 3.1 method (not redone after Step 4), then implement, then re-measure and update the table. Open Step 4 leftovers if cheap: popover/menu key tests, a real-browser Tab walk of the dialogs, a light-theme visual pass of TranslateDialog (bottom sheet) and PhotoZoom over SharePhoto. New modal dismiss buttons use `data-modal-close`, not `onClick={onClose}`. Edit components in batches of 30 or fewer, running `pnpm format`, lint, tsc and vitest between batches. Do not commit; suggest a commit message at the end (no Co-Authored-By). Ask me before any non-obvious design choice.
+> Continue the WCAG 2.2 AA work in carplates-v2. Read `docs/accessibility-plan.md` (sections 3, 4, 5, 5a; Step 4 "As built" incl. "Modal motion") and the "Accessibility" block in `PLAN.md`; follow CLAUDE.md and CLAUDE_RULES.md. Steps 1-5, N1-N6 and the modal enter/exit animation are done (Step 5 uncommitted). Do Step 6 (forms): first re-measure the section 3 table with the 3.1 method, then implement, then re-measure and update the table. Open Step 4 leftovers if cheap: popover/menu key tests, a real-browser Tab walk of the dialogs, a light-theme visual pass of TranslateDialog (bottom sheet) and PhotoZoom over SharePhoto. New modal dismiss buttons use `data-modal-close`, not `onClick={onClose}`. Edit components in batches of 30 or fewer, running `pnpm format`, lint, tsc and vitest between batches. Do not commit; suggest a commit message at the end (no Co-Authored-By). Ask me before any non-obvious design choice.
 
 ## 6. Verification toolbox
 
