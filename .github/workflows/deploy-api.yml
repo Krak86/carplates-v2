@@ -91,6 +91,7 @@ jobs:
           CARAPIS_API_KEY: ${{ secrets.CARAPIS_API_KEY }}
           MARKET_UA_ENABLED: ${{ vars.MARKET_UA_ENABLED }}
           MARKET_SHOW_BUDGET: ${{ vars.MARKET_SHOW_BUDGET }}
+          PHOTO_VEHICLE_CHECK: ${{ vars.PHOTO_VEHICLE_CHECK }}
           ALARM_API_KEY: ${{ secrets.ALARM_API_KEY }}
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
           POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
