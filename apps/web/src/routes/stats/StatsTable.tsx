@@ -154,6 +154,7 @@ export default function StatsTable({
         value={globalFilter}
         onChange={e => setGlobalFilter(e.target.value)}
         placeholder={t('stats.filterPlaceholder')}
+        aria-label={t('stats.filterPlaceholder')}
         className="mb-3 w-full max-w-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1.5 text-sm"
       />
 

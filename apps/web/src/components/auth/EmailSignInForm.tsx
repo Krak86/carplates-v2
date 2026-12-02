@@ -13,11 +13,11 @@ const BUTTON_CLASS =
   'w-full rounded-lg bg-[var(--color-primary)] px-3 py-2 text-sm font-semibold text-[var(--color-primary-fg)] disabled:opacity-50'
 const LINK_BUTTON_CLASS = 'text-xs text-[var(--color-muted)] underline disabled:no-underline disabled:opacity-60'
 
-function ErrorLine({ kind }: { kind: EmailErrorKind | null }): ReactNode {
+function ErrorLine({ kind, id }: { kind: EmailErrorKind | null; id: string }): ReactNode {
   const { t } = useTranslation()
   if (!kind) return null
   return (
-    <p role="alert" className="mt-2 text-sm text-red-600">
+    <p id={id} role="alert" className="mt-2 text-sm text-red-600">
       {t(`auth.email.error.${kind}`)}
     </p>
   )
@@ -49,13 +49,15 @@ export default function EmailSignInForm(): ReactNode {
           maxLength={6}
           placeholder="••••••"
           autoFocus
+          aria-invalid={!!flow.verifyError}
+          aria-describedby={flow.verifyError ? 'email-code-error' : undefined}
           className={`${INPUT_CLASS} text-center font-mono text-lg tracking-[0.4em]`}
         />
 
         <button type="submit" disabled={flow.verifying || flow.code.length < 6} className={`${BUTTON_CLASS} mt-2`}>
           {t('auth.email.verify')}
         </button>
-        <ErrorLine kind={flow.verifyError} />
+        <ErrorLine kind={flow.verifyError} id="email-code-error" />
 
         <div className="mt-2 flex items-center justify-between gap-2">
           <button type="button" onClick={flow.handleChangeEmail} className={LINK_BUTTON_CLASS}>
@@ -70,7 +72,7 @@ export default function EmailSignInForm(): ReactNode {
             {flow.secondsLeft > 0 ? t('auth.email.resendIn', { seconds: flow.secondsLeft }) : t('auth.email.resend')}
           </button>
         </div>
-        <ErrorLine kind={flow.sendError} />
+        <ErrorLine kind={flow.sendError} id="email-resend-error" />
         {siteKey && (
           <TurnstileSlot siteKey={siteKey} resetKey={flow.turnstileResetKey} onToken={flow.setTurnstileToken} />
         )}
@@ -97,6 +99,8 @@ export default function EmailSignInForm(): ReactNode {
         autoComplete="email"
         required
         placeholder={t('auth.email.placeholder')}
+        aria-invalid={!!flow.sendError}
+        aria-describedby={flow.sendError ? 'email-send-error' : undefined}
         className={INPUT_CLASS}
       />
 
@@ -111,7 +115,7 @@ export default function EmailSignInForm(): ReactNode {
       >
         {t('auth.email.send')}
       </button>
-      <ErrorLine kind={flow.sendError} />
+      <ErrorLine kind={flow.sendError} id="email-send-error" />
     </form>
   )
 }

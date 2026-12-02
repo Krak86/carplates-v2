@@ -3,6 +3,7 @@
   "app.tagline": "Find all public data about a car by plate or VIN",
   "app.free": "Free, no ads, open data",
   "search.placeholder": "Plate number or VIN",
+  "search.hint": "A Ukrainian plate (Latin or Cyrillic letters, spaces optional, for example AA1234BB) or a 17-character VIN. Press Enter to search.",
   "search.button": "Search",
   "scroll.top": "Back to top",
   "scroll.collapseAll": "Collapse all sections",

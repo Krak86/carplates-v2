@@ -49,7 +49,8 @@ export default function CustomsCalculator({ query, hasParams }: Props): ReactNod
     id: string,
     label: string,
     inputMode: 'decimal' | 'numeric',
-    placeholder?: string
+    placeholder?: string,
+    describedBy?: string
   ): ReactNode => (
     <div>
       <label className={LABEL_CLASS} htmlFor={id}>
@@ -61,6 +62,8 @@ export default function CustomsCalculator({ query, hasParams }: Props): ReactNod
         value={form[key]}
         onChange={e => setForm(prev => ({ ...prev, [key]: e.target.value }))}
         placeholder={placeholder}
+        aria-describedby={describedBy}
+        autoComplete="off"
         className={INPUT_CLASS}
       />
     </div>
@@ -90,7 +93,14 @@ export default function CustomsCalculator({ query, hasParams }: Props): ReactNod
         </div>
         <div>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-            {textField('value', 'customs-value', t('customs.form.value'), 'decimal')}
+            {textField(
+              'value',
+              'customs-value',
+              t('customs.form.value'),
+              'decimal',
+              undefined,
+              'customs-value-hint customs-value-hint2'
+            )}
             <select
               aria-label={t('customs.form.valueCurrency')}
               value={form.valueCurrency}
@@ -104,8 +114,12 @@ export default function CustomsCalculator({ query, hasParams }: Props): ReactNod
               ))}
             </select>
           </div>
-          <p className="mt-1 text-xs text-muted">{t('customs.form.valueHint')}</p>
-          <p className="mt-1 text-xs text-muted">{t('customs.form.valueHint2')}</p>
+          <p id="customs-value-hint" className="mt-1 text-xs text-muted">
+            {t('customs.form.valueHint')}
+          </p>
+          <p id="customs-value-hint2" className="mt-1 text-xs text-muted">
+            {t('customs.form.valueHint2')}
+          </p>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {textField('year', 'customs-year', t('customs.form.year'), 'numeric')}

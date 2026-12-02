@@ -79,6 +79,8 @@ export default function ReauthDialog({ onDone, onCancel }: Props): ReactNode {
                   placeholder="••••••"
                   aria-label={t('auth.email.codeLabel')}
                   autoFocus
+                  aria-invalid={actions.reauthEmailVerify.isError}
+                  aria-describedby={actions.reauthEmailVerify.isError ? 'reauth-error' : undefined}
                   className={INPUT_CLASS}
                 />
               </form>
@@ -107,7 +109,7 @@ export default function ReauthDialog({ onDone, onCancel }: Props): ReactNode {
         </div>
 
         {failed && (
-          <p role="alert" className="mt-3 text-sm text-red-600">
+          <p id="reauth-error" role="alert" className="mt-3 text-sm text-red-600">
             {t('profile.reauth.error')}
           </p>
         )}

@@ -88,13 +88,21 @@ export default function SearchField({
             onChange={e => setValue(e.target.value)}
             placeholder={t('search.placeholder')}
             aria-label={t('search.placeholder')}
+            aria-describedby="search-hint"
             autoFocus={autoFocus}
             autoComplete="on"
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="search"
             className={cn(
               'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] py-2 pr-9 pl-9 focus:border-[var(--color-primary)]',
               (focus === 'plate' || focus === 'vin') && 'search-focus'
             )}
           />
+          <span id="search-hint" className="sr-only">
+            {t('search.hint')}
+          </span>
           <button
             type="button"
             onClick={() => setValue('')}
