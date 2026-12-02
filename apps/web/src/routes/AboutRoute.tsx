@@ -408,6 +408,7 @@ const FEATURES = [
   'discuss',
   'sharecard',
   'appearance',
+  'a11y',
   'digest',
   'translate',
   'privacy',
