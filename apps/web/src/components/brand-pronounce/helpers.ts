@@ -2,6 +2,9 @@ import type { BrandPronunciationItem } from '@carplates/shared'
 
 import { toIntlLocale } from '@/lib/intl'
 
+/** Query param of the shared link (`/cars/volkswagen?pronounce=1`): opens the pronunciation popup on load. */
+export const PRONOUNCE_PARAM = 'pronounce'
+
 /** Site language code -> BCP 47 language used to name the IPA's language. */
 const IPA_LANG_ALIAS: Record<string, string> = { ua: 'uk' }
 

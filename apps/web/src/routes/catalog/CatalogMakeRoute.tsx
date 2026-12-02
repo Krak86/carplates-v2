@@ -3,11 +3,12 @@ import type { ReactNode } from 'react'
 import { CATALOG_INDEX_PATH, catalogMakeParamsSchema, catalogPath, dealerUrl, stockCompanyFor } from '@carplates/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { CompareTrayBar, CompareTrayButton } from '@/components/compare/CompareTray'
 
 import BrandLogo from '@/components/BrandLogo'
 import BrandPronounce from '@/components/BrandPronounce'
+import { PRONOUNCE_PARAM } from '@/components/brand-pronounce/helpers'
 import BrandSiteChip from '@/components/BrandSiteChip'
 import CatalogAdvancedSearchNote from '@/components/catalog/CatalogAdvancedSearchNote'
 import CatalogAuctionLine from '@/components/catalog/CatalogAuctionLine'
@@ -61,6 +62,7 @@ export default function CatalogMakeRoute(): ReactNode {
   const { t, i18n } = useTranslation()
   const params = catalogMakeParamsSchema.safeParse(useParams())
   const slug = params.success ? params.data.make : ''
+  const [searchParams] = useSearchParams()
   const [filter, setFilter] = useState('')
   const query = useQuery({ ...catalogMakeQuery(slug), enabled: params.success })
   const make = query.data
@@ -95,7 +97,13 @@ export default function CatalogMakeRoute(): ReactNode {
         <div className="mb-2 flex items-center gap-3">
           <BrandLogo brand={make.topBrand} size="sm" placeholder />
           <h1 className="text-xl font-semibold">{t('catalog.title', { name: make.makeName })}</h1>
-          {!!make.hasPronunciation && <BrandPronounce slug={make.make} name={make.makeName} />}
+          {!!make.hasPronunciation && (
+            <BrandPronounce
+              slug={make.make}
+              name={make.makeName}
+              defaultOpen={searchParams.get(PRONOUNCE_PARAM) === '1'}
+            />
+          )}
         </div>
         <p className="text-base">
           {t('catalog.makeSummary', {

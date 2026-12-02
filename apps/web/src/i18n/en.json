@@ -4484,6 +4484,7 @@
   "brandPronounce.listenIn": "Listen ({{lang}})",
   "brandPronounce.audioError": "Could not play the audio",
   "brandPronounce.credit": "Audio: {{credit}}, Wikimedia Commons",
+  "brandPronounce.share": "Share link",
   "catalog.makeNotFound": "This make is not in the catalog",
   "catalog.crumbLabel": "Breadcrumb",
   "catalog.crumbHome": "Home",

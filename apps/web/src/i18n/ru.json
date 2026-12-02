@@ -4974,6 +4974,7 @@
   "brandPronounce.listenIn": "Послушать ({{lang}})",
   "brandPronounce.audioError": "Не удалось воспроизвести звук",
   "brandPronounce.credit": "Звук: {{credit}}, Wikimedia Commons",
+  "brandPronounce.share": "Поделиться ссылкой",
   "catalog.makeNotFound": "Такой марки нет в каталоге",
   "catalog.crumbLabel": "Навигация",
   "catalog.crumbHome": "Главная",

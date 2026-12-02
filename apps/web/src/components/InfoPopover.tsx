@@ -12,6 +12,8 @@ type Props = {
   triggerClassName?: string
   /** Hover-only mode: wraps an existing chip (a link or button of its own) instead of rendering a button — no click pinning. */
   anchor?: ReactNode
+  /** Starts pinned open (a shared link); the body is still mounted only while open. */
+  defaultOpen?: boolean
 }
 
 // Same timing as FieldInfoButton, whose hover/pin logic this mirrors for static content.
@@ -36,10 +38,18 @@ type Placement = { left: number; top?: number; bottom?: number; maxHeight: numbe
  * space is actually available in whichever direction it opens, so it can never
  * extend past the viewport edge.
  */
-export default function InfoPopover({ label, title, children, trigger, triggerClassName, anchor }: Props): ReactNode {
+export default function InfoPopover({
+  label,
+  title,
+  children,
+  trigger,
+  triggerClassName,
+  anchor,
+  defaultOpen = false
+}: Props): ReactNode {
   const { t } = useTranslation()
   const [hovering, setHovering] = useState(false)
-  const [pinned, setPinned] = useState(false)
+  const [pinned, setPinned] = useState(defaultOpen)
   const visible = hovering || pinned
   const panelId = useId()
   const buttonRef = useRef<HTMLElement>(null)
