@@ -1,6 +1,6 @@
 # Loki, single binary, filesystem storage under /loki (bind mount ../lokidata). Internal network only: Vector pushes to :3100 and the
 # api queries it (apps/api/src/logs); nothing else can reach it, so auth is off. Design: docs/logs-plan.md. Pinned image: PLAN.md "Version pins".
-# Check this file without starting anything: docker run --rm -v ./infra/loki.yaml:/etc/loki/loki.yaml:ro grafana/loki:3.7.10 -config.file=/etc/loki/loki.yaml -verify-config
+# Check this file without starting anything: docker run --rm -v ./infra/loki.yaml:/etc/loki/loki.yaml:ro grafana/loki:3.7.11 -config.file=/etc/loki/loki.yaml -verify-config
 auth_enabled: false
 
 server:

@@ -105,7 +105,7 @@ services:
   # (no `ports`). The api never waits for it: Redis down = per-process throttling (apps/api/src/common/throttle-storage.ts).
   # AOF so a Redis restart keeps the windows; `noeviction` so a counter is never silently dropped (keys all carry a TTL, so 256 MB is ample).
   redis:
-    image: redis:8.10.3-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3 # exact pin (PLAN.md "Version pins"); bump on purpose
+    image: redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483 # exact pin (PLAN.md "Version pins"); bump on purpose
     restart: unless-stopped
     # The password lives only in the mounted config file (`requirepass <pw>`, written by deploy-api.yml, mode 600, owned by the deploy user):
     # not on the command line (`ps`, `docker inspect`) and not in the container environment.
@@ -146,7 +146,7 @@ services:
     logging: *logging
 
   postgres:
-    image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     restart: unless-stopped
     env_file: ../env/postgres.env # POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB
     # Sized for the 8 GB box: hot set is current_registration + indexes (~9 GB), so most of it lives in the OS cache.
@@ -187,7 +187,7 @@ services:
   # the api never waits for it (LOKI_URL down = the tab says "logs unavailable") and Vector buffers on disk while it is away.
   # Runs as the deploy user (LOKI_UID seeded into .env by lib.sh) who owns ../lokidata.
   loki:
-    image: grafana/loki:3.7.10@sha256:b43c257ccfc925d4a50b8717cac61a3b51df8c48d01847936057e5c4075a24a7 # exact pin (PLAN.md "Version pins"); bump on purpose
+    image: grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e # exact pin (PLAN.md "Version pins"); bump on purpose
     restart: unless-stopped
     command: ['-config.file=/etc/loki/loki.yaml']
     volumes:
