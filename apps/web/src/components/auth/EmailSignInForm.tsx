@@ -17,7 +17,7 @@ function ErrorLine({ kind, id }: { kind: EmailErrorKind | null; id: string }): R
   const { t } = useTranslation()
   if (!kind) return null
   return (
-    <p id={id} role="alert" className="mt-2 text-sm text-red-600">
+    <p id={id} role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
       {t(`auth.email.error.${kind}`)}
     </p>
   )

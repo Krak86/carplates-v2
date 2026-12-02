@@ -24,7 +24,7 @@ export default function BrandPronounce({ slug, name, defaultOpen }: Props): Reac
       defaultOpen={defaultOpen}
       label={t('brandPronounce.label', { name })}
       title={t('brandPronounce.title', { name })}
-      triggerClassName="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15"
+      triggerClassName="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/15"
       trigger={
         <svg
           viewBox="0 0 24 24"

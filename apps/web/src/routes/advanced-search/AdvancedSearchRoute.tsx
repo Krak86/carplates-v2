@@ -443,7 +443,7 @@ export default function AdvancedSearchRoute(): ReactNode {
             <button
               type="submit"
               disabled={!canSearch}
-              className="rounded-lg bg-[var(--color-primary)] px-5 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg bg-[var(--color-primary)] px-5 py-1.5 text-sm font-semibold text-[var(--color-primary-fg)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t('advancedSearch.search')}
             </button>

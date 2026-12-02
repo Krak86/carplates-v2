@@ -36,7 +36,7 @@ export default function DevicesSection(): ReactNode {
       </div>
 
       {sessions.isPending && <Spinner />}
-      {sessions.isError && <p className="text-sm text-red-600">{t('auth.error')}</p>}
+      {sessions.isError && <p className="text-sm text-red-600 dark:text-red-400">{t('auth.error')}</p>}
 
       <ul className="divide-y divide-[var(--color-border)]">
         {list.map(session => (
@@ -45,7 +45,7 @@ export default function DevicesSection(): ReactNode {
               <div className="truncate font-medium">
                 {session.device}
                 {session.current && (
-                  <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-xs text-[var(--color-primary)]">
+                  <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-xs text-[var(--color-primary-text)]">
                     {t('profile.devices.current')}
                   </span>
                 )}

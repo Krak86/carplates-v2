@@ -50,11 +50,11 @@ export default function EmailLinkRoute(): ReactNode {
           </button>
         </>
       ) : (
-        <p className="text-sm text-red-600">{t('auth.email.link.missing')}</p>
+        <p className="text-sm text-red-600 dark:text-red-400">{t('auth.email.link.missing')}</p>
       )}
 
       {emailVerifyLink.isError && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
           {t('auth.email.link.error')}
         </p>
       )}

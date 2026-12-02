@@ -52,7 +52,7 @@ export default function AuctionPriceCheck({ customsPath }: Props): ReactNode {
       <button
         type="submit"
         disabled={parsed == null}
-        className="rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40"
+        className="rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-sm font-medium text-[var(--color-primary-fg)] disabled:opacity-40"
       >
         {t('auctions.priceCalc')}
       </button>

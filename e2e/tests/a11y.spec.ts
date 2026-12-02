@@ -10,26 +10,25 @@ import { SEED_PLATE, SEED_VIN } from '../fixtures/seed.ts'
  * Browser axe over the pages of docs/accessibility-plan.md section 3, light and dark, desktop (1280) and mobile (360x800).
  * Every run prints one line per page and theme with the node count per rule, so the section 3 table is re-measured by `pnpm e2e`.
  * Gate: any rule (all impacts) that is not in the page's KNOWN allow-list fails. KNOWN shrinks as plan steps land:
- * `color-contrast` goes with Step 10, `target-size` with Step 9. Counts at 360px depend on load timing, so they are printed, not asserted.
+ * `color-contrast` went with Step 10 (the seeded pages are clean), `target-size` goes with Step 9. Counts at 360px depend on load timing, so they are printed, not asserted.
  */
 type Spec = { name: string; path: string; signedIn?: boolean; ready?: (page: Page) => Promise<void> }
 
-const CONTRAST = 'color-contrast'
 const TARGET = 'target-size'
 
 const PAGES: Array<Spec & { known: string[] }> = [
-  { name: 'home', path: '/', known: [CONTRAST] },
-  { name: 'plate', path: `/${denormalizePlate(SEED_PLATE)}`, known: [CONTRAST, TARGET] },
-  { name: 'vin', path: `/${SEED_VIN}`, known: [CONTRAST, TARGET] },
-  { name: 'read-plates', path: '/read/plates', known: [CONTRAST, TARGET] },
-  { name: 'stats', path: '/stats', known: [CONTRAST] },
-  { name: 'alarms', path: '/alarms', known: [CONTRAST] },
-  { name: 'compare', path: '/compare', known: [CONTRAST] },
-  { name: 'advanced-search', path: '/advanced-search', known: [CONTRAST] },
-  { name: 'customs', path: '/customs', known: [CONTRAST] },
-  { name: 'login', path: '/login', known: [CONTRAST] },
-  { name: 'settings', path: '/settings', signedIn: true, known: [CONTRAST] },
-  { name: 'profile', path: '/profile', signedIn: true, known: [CONTRAST] }
+  { name: 'home', path: '/', known: [] },
+  { name: 'plate', path: `/${denormalizePlate(SEED_PLATE)}`, known: [TARGET] },
+  { name: 'vin', path: `/${SEED_VIN}`, known: [TARGET] },
+  { name: 'read-plates', path: '/read/plates', known: [TARGET] },
+  { name: 'stats', path: '/stats', known: [] },
+  { name: 'alarms', path: '/alarms', known: [] },
+  { name: 'compare', path: '/compare', known: [] },
+  { name: 'advanced-search', path: '/advanced-search', known: [] },
+  { name: 'customs', path: '/customs', known: [] },
+  { name: 'login', path: '/login', known: [] },
+  { name: 'settings', path: '/settings', signedIn: true, known: [] },
+  { name: 'profile', path: '/profile', signedIn: true, known: [] }
 ]
 
 const MOBILE = { width: 360, height: 800 }

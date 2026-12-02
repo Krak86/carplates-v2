@@ -45,7 +45,7 @@ export default function SpecModelsPanel({ stacked = false }: Props): ReactNode {
             onClick={() => setMetric(m)}
             className={cn(
               'rounded-full border px-2.5 py-0.5 text-xs',
-              m === metric ? 'border-primary bg-primary text-white' : 'border-border text-fg'
+              m === metric ? 'border-primary bg-primary text-primary-fg' : 'border-border text-fg'
             )}
           >
             {t(`stats.spec.metric.${m}`)}

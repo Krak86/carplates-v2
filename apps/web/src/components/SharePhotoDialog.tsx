@@ -128,7 +128,7 @@ export default function SharePhotoDialog({ file, onClose }: Props): ReactNode {
 
           {create.isError && (
             <div className="space-y-2 text-sm">
-              <p className="text-red-600">
+              <p className="text-red-600 dark:text-red-400">
                 {t(shareErrorKey(create.error), { max: mine.data?.max ?? SHARE_MAX_ACTIVE })}
               </p>
               {shareErrorKey(create.error) === 'photoShare.error.limit' && <MineLink onClick={close} />}
@@ -247,7 +247,7 @@ export default function SharePhotoDialog({ file, onClose }: Props): ReactNode {
                 type="button"
                 onClick={confirm}
                 disabled={editing}
-                className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+                className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-fg)] hover:opacity-90 disabled:opacity-50"
               >
                 {t('photoShare.confirm')}
               </button>

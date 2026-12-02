@@ -52,7 +52,7 @@ export default function ArPlateInfo({ reader, onNavigate }: Props): ReactNode {
               aria-pressed={plate === active}
               className={cn(
                 'rounded-full border px-3 py-1 font-mono text-xs',
-                plate === active ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:border-muted'
+                plate === active ? 'border-primary bg-primary/10 text-primary-text' : 'border-border hover:border-muted'
               )}
             >
               {plate}

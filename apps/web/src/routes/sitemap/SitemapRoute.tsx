@@ -7,7 +7,7 @@ import Card from '@/components/ui/Card'
 import { SITEMAP_GROUPS, SITEMAP_TIPS } from '@/routes/sitemap/helpers'
 
 const LINK_CLASS =
-  'flex items-center gap-2 rounded-lg px-2 py-1.5 text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/10'
+  'flex items-center gap-2 rounded-lg px-2 py-1.5 text-[var(--color-primary-text)] transition-colors hover:bg-[var(--color-primary)]/10'
 
 // Lazy-loaded (see App.tsx).
 export default function SitemapRoute(): ReactNode {

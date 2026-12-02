@@ -18,7 +18,7 @@ export default function BrandSpeech({ speech }: Props): ReactNode {
         type="button"
         onClick={toggle}
         aria-pressed={speaking}
-        className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15"
+        className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-medium text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/15"
       >
         <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden="true">
           {speaking ? <path d="M7 6h4v12H7zM13 6h4v12h-4z" /> : <path d="M8 5v14l11-7z" />}

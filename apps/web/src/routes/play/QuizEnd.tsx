@@ -72,7 +72,7 @@ export default function QuizEnd({ id, score, best, total, onAgain }: Props): Rea
         <button
           type="button"
           onClick={onAgain}
-          className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+          className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-fg)] hover:opacity-90"
         >
           {t('play.end.again')}
         </button>

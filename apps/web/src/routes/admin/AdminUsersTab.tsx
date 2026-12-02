@@ -19,7 +19,7 @@ export default function AdminUsersTab(): ReactNode {
       <AdminDigestCard />
 
       {users.isPending && <Spinner />}
-      {users.isError && <p className="text-red-600">{t('result.error')}</p>}
+      {users.isError && <p className="text-red-600 dark:text-red-400">{t('result.error')}</p>}
       {users.isSuccess && users.data.users.length === 0 && (
         <p className="text-[var(--color-muted)]">{t('admin.empty')}</p>
       )}

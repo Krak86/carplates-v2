@@ -208,7 +208,7 @@ export default function InfoPopover({
           }}
           className={
             triggerClassName ??
-            'inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/15 text-xs leading-none font-bold text-[var(--color-primary)] hover:bg-[var(--color-primary)]/30'
+            'inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/15 text-xs leading-none font-bold text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/30'
           }
         >
           {trigger ?? '?'}

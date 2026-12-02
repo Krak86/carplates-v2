@@ -20,7 +20,7 @@ export default function RegionMap({ region }: Props): ReactNode {
         <button
           type="button"
           onClick={() => setShown(true)}
-          className="rounded-lg bg-[var(--color-primary)]/10 px-3 py-1 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20"
+          className="rounded-lg bg-[var(--color-primary)]/10 px-3 py-1 text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/20"
         >
           {t('map.show')}
         </button>

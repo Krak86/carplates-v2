@@ -7,7 +7,7 @@ export const SEGMENT_COLORS = {
   sky: 'bg-sky-500/20 text-sky-700 ring-sky-500/50 dark:text-sky-300',
   violet: 'bg-violet-500/20 text-violet-700 ring-violet-500/50 dark:text-violet-300',
   emerald: 'bg-emerald-500/20 text-emerald-700 ring-emerald-500/50 dark:text-emerald-300',
-  amber: 'bg-amber-500/20 text-amber-700 ring-amber-500/50 dark:text-amber-300',
+  amber: 'bg-amber-500/20 text-amber-800 ring-amber-500/50 dark:text-amber-300',
   rose: 'bg-rose-500/20 text-rose-700 ring-rose-500/50 dark:text-rose-300',
   slate: 'bg-slate-500/20 text-slate-700 ring-slate-500/50 dark:text-slate-300'
 } as const
@@ -68,9 +68,7 @@ export default function SegmentExplainer({ segments, hint, label, hintInline, co
               className={cn(
                 'rounded-md px-1.5 py-0.5 font-semibold tracking-wider ring-0 transition-[box-shadow,opacity,transform] duration-200 ease-out motion-reduce:transition-none',
                 SEGMENT_COLORS[s.color],
-                current.id === s.id
-                  ? '-translate-y-0.5 scale-105 ring-2'
-                  : 'opacity-70 hover:opacity-100 active:scale-95'
+                current.id === s.id ? '-translate-y-0.5 scale-105 ring-2' : 'hover:-translate-y-px active:scale-95'
               )}
             >
               {s.text}

@@ -186,7 +186,7 @@ export default function MotFaults({ brand, model, year, kind, fuel }: Props): Re
                   <button
                     type="button"
                     onClick={() => setCar(carState ?? { km: null, band: lastBand ?? 0 })}
-                    className="flex items-center gap-1.5 rounded-full border border-[var(--color-primary)] bg-primary/15 px-3 py-1.5 font-medium text-[var(--color-primary)] hover:bg-primary/25"
+                    className="flex items-center gap-1.5 rounded-full border border-[var(--color-primary)] bg-primary/15 px-3 py-1.5 font-medium text-[var(--color-primary-text)] hover:bg-primary/25"
                   >
                     <span aria-hidden>🧮</span>
                     {t('mot.car.open', { name, year })} <span aria-hidden>⤢</span>

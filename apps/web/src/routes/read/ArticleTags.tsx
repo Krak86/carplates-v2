@@ -20,7 +20,7 @@ export default function ArticleTags({ article, className = '' }: Props): ReactNo
         <li
           key={tag.en}
           style={topicChipStyle(tag.en)}
-          className="rounded-full border border-(--chip)/45 bg-(--chip)/10 px-2 py-0.5 text-xs text-(--chip)"
+          className="rounded-full border border-(--chip)/45 bg-(--chip)/10 px-2 py-0.5 text-xs text-[color-mix(in_srgb,var(--chip)_65%,var(--color-fg))]"
         >
           {pick(tag, i18n.language)}
         </li>

@@ -160,7 +160,7 @@ export function GenerationTimeline({ gantt, names }: { gantt: Gantt | null; name
                           {bar.yearFrom}-{bar.ongoing ? '' : bar.yearTo}
                         </span>
                         {bar.current && (
-                          <span className="rounded-full bg-[var(--color-primary)]/15 px-2 py-0.5 text-xs font-semibold text-[var(--color-primary)]">
+                          <span className="rounded-full bg-[var(--color-primary)]/15 px-2 py-0.5 text-xs font-semibold text-[var(--color-primary-text)]">
                             {t('compare.timeline.current')}
                           </span>
                         )}

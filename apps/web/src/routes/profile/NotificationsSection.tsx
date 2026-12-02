@@ -43,7 +43,7 @@ export default function NotificationsSection({ user: cachedUser }: Props): React
       </label>
 
       {setMarketing.isError && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
           {t('auth.error')}
         </p>
       )}

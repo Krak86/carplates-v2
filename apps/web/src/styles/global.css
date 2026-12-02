@@ -10,9 +10,12 @@
   --color-surface: hsl(220 20% 98%);
   --color-border: hsl(220 13% 88%);
   --color-fg: hsl(222 47% 11%);
-  --color-muted: hsl(220 9% 46%);
+  /* Muted text stays >= 4.5:1 on --color-surface, border/30 rows and hover/pressed fills (WCAG 1.4.3). */
+  --color-muted: hsl(220 9% 40%);
   --color-primary: hsl(222 89% 55%);
   --color-primary-fg: hsl(0 0% 100%);
+  /* Accent as TEXT on its own 10-20% tint (active tabs, chips): a little toward --color-fg so it clears 4.5:1 there. */
+  --color-primary-text: color-mix(in srgb, var(--color-primary) 80%, var(--color-fg));
   /* Keyboard focus ring (WCAG 2.4.7 / 2.4.11 / 1.4.11): follows the accent, which is >= 3:1 on --color-bg in light and dark. */
   --color-focus: var(--color-primary);
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -65,7 +68,7 @@
   --color-surface: hsl(222 25% 13%);
   --color-border: hsl(222 15% 24%);
   --color-fg: hsl(210 20% 96%);
-  --color-muted: hsl(220 12% 62%);
+  --color-muted: hsl(220 12% 68%);
   --color-primary: hsl(217 91% 65%);
   --color-primary-fg: hsl(222 47% 11%);
 }

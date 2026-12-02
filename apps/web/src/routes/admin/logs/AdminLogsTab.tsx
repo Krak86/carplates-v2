@@ -76,10 +76,11 @@ export default function AdminLogsTab(): ReactNode {
 
   const data = logs.data
   const body = ((): ReactNode => {
-    if (logs.isError) return <p className="text-red-600">{t('result.error')}</p>
+    if (logs.isError) return <p className="text-red-600 dark:text-red-400">{t('result.error')}</p>
     if (!data) return <Spinner />
     if (data.status === 'disabled') return <p className="text-sm">{t('admin.logs.disabled')}</p>
-    if (data.status === 'unavailable') return <p className="text-sm text-red-600">{t('admin.logs.unavailable')}</p>
+    if (data.status === 'unavailable')
+      return <p className="text-sm text-red-600 dark:text-red-400">{t('admin.logs.unavailable')}</p>
     if (data.lines.length === 0) return <p className="text-sm text-[var(--color-muted)]">{t('admin.logs.empty')}</p>
     return (
       <>
@@ -158,7 +159,7 @@ export default function AdminLogsTab(): ReactNode {
                 className={cn(
                   'rounded-lg border px-2 py-1 text-xs',
                   filters.range === id
-                    ? 'border-[var(--color-primary)] bg-primary/10 text-[var(--color-primary)]'
+                    ? 'border-[var(--color-primary)] bg-primary/10 text-[var(--color-primary-text)]'
                     : 'border-[var(--color-border)]'
                 )}
               >

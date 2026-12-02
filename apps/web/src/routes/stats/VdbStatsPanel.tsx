@@ -77,7 +77,7 @@ export default function VdbStatsPanel(): ReactNode {
             onClick={() => setKind(k)}
             className={`rounded-full border px-2.5 py-0.5 text-xs ${
               k === kind
-                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-fg)]'
                 : 'border-[var(--color-border)] text-[var(--color-fg)]'
             }`}
           >

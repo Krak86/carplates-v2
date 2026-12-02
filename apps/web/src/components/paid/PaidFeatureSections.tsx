@@ -51,7 +51,7 @@ export default function PaidFeatureSections({ hasPlate, hasVin }: Props): ReactN
           hideLabel={t('vin.hide')}
         >
           <p className="text-base text-[var(--color-muted)]">
-            <span className="mr-2 rounded-full bg-primary/15 px-2 py-0.5 text-xs text-[var(--color-primary)]">
+            <span className="mr-2 rounded-full bg-primary/15 px-2 py-0.5 text-xs text-[var(--color-primary-text)]">
               {t('features.placeholderTag')}
             </span>
             {t(`paid.${feature}.placeholder`)}

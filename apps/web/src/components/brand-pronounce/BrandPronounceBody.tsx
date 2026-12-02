@@ -55,7 +55,7 @@ export default function BrandPronounceBody({ slug }: Props): ReactNode {
         <button
           type="button"
           onClick={() => copy(shareUrl)}
-          className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15"
+          className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-medium text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/15"
         >
           <span aria-hidden>{copied ? '✅' : '🔗'}</span>
           {copied ? t('share.copied') : t('brandPronounce.share')}

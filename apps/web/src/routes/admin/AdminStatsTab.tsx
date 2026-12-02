@@ -42,7 +42,7 @@ export default function AdminStatsTab(): ReactNode {
   const cfCachedPct = cfRequests30d > 0 ? Math.round((sum(cfDays, d => d.cachedRequests) / cfRequests30d) * 100) : null
 
   if (stats.isPending) return <Spinner />
-  if (stats.isError) return <p className="text-red-600">{t('result.error')}</p>
+  if (stats.isError) return <p className="text-red-600 dark:text-red-400">{t('result.error')}</p>
 
   const { totals, windows, daily, languages } = stats.data
   const maxDaily = Math.max(1, ...daily.map(d => d.searches))
@@ -113,7 +113,7 @@ export default function AdminStatsTab(): ReactNode {
         <h2 className="mb-3 font-semibold">{t('admin.stats.posthog')}</h2>
         {analytics.isPending && <Spinner />}
         {a && !a.configured && <p className="text-sm text-[var(--color-muted)]">{t('admin.stats.posthogOff')}</p>}
-        {a?.error && <p className="text-sm text-red-600">{a.error}</p>}
+        {a?.error && <p className="text-sm text-red-600 dark:text-red-400">{a.error}</p>}
         {a?.configured && !a.error && (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Tile label={t('admin.stats.visitors7d')} value={a.visitors7d} />
@@ -177,7 +177,7 @@ export default function AdminStatsTab(): ReactNode {
         <h2 className="mb-3 font-semibold">{t('admin.stats.cloudflare')}</h2>
         {cloudflare.isPending && <Spinner />}
         {cf && !cf.configured && <p className="text-sm text-[var(--color-muted)]">{t('admin.stats.cloudflareOff')}</p>}
-        {cf?.error && <p className="text-sm text-red-600">{cf.error}</p>}
+        {cf?.error && <p className="text-sm text-red-600 dark:text-red-400">{cf.error}</p>}
         {cf?.configured && !cf.error && (
           <>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

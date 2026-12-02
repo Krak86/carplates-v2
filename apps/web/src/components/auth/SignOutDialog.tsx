@@ -44,7 +44,7 @@ export default function SignOutDialog({ pending, failed, onConfirm, onClose }: P
         </div>
 
         {failed && (
-          <p role="alert" className="mt-3 text-sm text-red-600">
+          <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
             {t('auth.logout.error')}
           </p>
         )}

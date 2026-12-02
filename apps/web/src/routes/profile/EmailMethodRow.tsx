@@ -126,7 +126,7 @@ export default function EmailMethodRow({ email }: Props): ReactNode {
       )}
 
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
           {t(error)}
         </p>
       )}

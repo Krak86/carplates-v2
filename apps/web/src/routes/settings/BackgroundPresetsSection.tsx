@@ -102,7 +102,7 @@ export default function BackgroundPresetsSection(): ReactNode {
                   <button
                     type="button"
                     onClick={() => handleDelete(preset)}
-                    className={cn(BUTTON_CLASS, 'text-red-600')}
+                    className={cn(BUTTON_CLASS, 'text-red-600 dark:text-red-400')}
                   >
                     {t('settings.presets.delete')}
                   </button>
@@ -124,7 +124,7 @@ export default function BackgroundPresetsSection(): ReactNode {
             type="button"
             disabled={!canAddPreset(settings) || editing?.isNew === true}
             onClick={handleNew}
-            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-white disabled:opacity-50"
+            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-[var(--color-primary-fg)] disabled:opacity-50"
           >
             + {t('settings.presets.new')}
           </button>

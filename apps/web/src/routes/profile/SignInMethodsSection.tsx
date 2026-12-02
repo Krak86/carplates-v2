@@ -84,7 +84,7 @@ function ProviderRow({ provider, linked, detail }: ProviderRowProps): ReactNode 
       )}
 
       {errorText && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
           {errorText}
         </p>
       )}
@@ -102,7 +102,7 @@ export default function SignInMethodsSection(): ReactNode {
       <p className="mb-1 text-sm text-[var(--color-muted)]">{t('profile.methods.intro')}</p>
 
       {methods.isPending && <Spinner />}
-      {methods.isError && <p className="text-sm text-red-600">{t('auth.error')}</p>}
+      {methods.isError && <p className="text-sm text-red-600 dark:text-red-400">{t('auth.error')}</p>}
       {methods.data && (
         <ul className="divide-y divide-[var(--color-border)]">
           <EmailMethodRow email={methods.data.email} />

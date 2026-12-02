@@ -74,7 +74,7 @@ function RatingCard({ group, brand }: RatingCardProps): ReactNode {
           <span>{yearLabel(group)}</span>
           <span>{group.variantType}</span>
           {group.award && (
-            <span className="rounded-full bg-[var(--color-primary)]/10 px-2 py-0.5 font-medium text-[var(--color-primary)]">
+            <span className="rounded-full bg-[var(--color-primary)]/10 px-2 py-0.5 font-medium text-[var(--color-primary-text)]">
               {group.award === 'TSP+' ? t('safety.iihsAwardTspPlus') : t('safety.iihsAwardTsp')}
             </span>
           )}

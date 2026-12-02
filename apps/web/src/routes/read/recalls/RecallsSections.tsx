@@ -83,7 +83,7 @@ export function ModelPicker({ index, onPick }: PickerProps): ReactNode {
             onClick={() => onPick(i)}
             className={cn(
               'rounded-full border px-3 py-1 text-sm',
-              i === index ? 'border-primary bg-primary text-white' : 'border-border hover:bg-(--color-bg)'
+              i === index ? 'border-primary bg-primary text-primary-fg' : 'border-border hover:bg-(--color-bg)'
             )}
           >
             {exampleName(e)}

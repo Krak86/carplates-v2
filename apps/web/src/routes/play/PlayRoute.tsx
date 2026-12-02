@@ -110,7 +110,7 @@ export default function PlayRoute(): ReactNode {
             className={cn(
               'rounded-full border px-3 py-0.5 text-sm',
               choice === rounds
-                ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/15 text-[var(--color-primary)]'
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/15 text-[var(--color-primary-text)]'
                 : 'border-[var(--color-border)] hover:border-[var(--color-primary)]'
             )}
           >

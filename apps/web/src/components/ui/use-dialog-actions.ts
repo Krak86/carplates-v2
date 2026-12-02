@@ -43,11 +43,16 @@ export function useDialogActions({ onClose, dismissible }: Options) {
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
+    // Captured before showModal moves focus: React removes the dialog from the DOM before this cleanup runs, and a
+    // removed dialog no longer returns focus on close(), so the trigger is refocused by hand.
+    const opener = document.activeElement
     if (!dialog.open) dialog.showModal()
     dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
     return (): void => {
       cleanupExitRef.current?.()
       if (dialog.open) dialog.close()
+      const lost = !document.activeElement || document.activeElement === document.body
+      if (lost && opener instanceof HTMLElement && opener.isConnected) opener.focus()
     }
   }, [])
 

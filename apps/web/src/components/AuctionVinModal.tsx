@@ -64,7 +64,7 @@ export default function AuctionVinModal({
           target="_blank"
           rel="noopener noreferrer nofollow"
           onClick={() => feedback.copy(vin)}
-          className="inline-flex items-center gap-1 rounded-full bg-[var(--color-primary)] px-4 py-1.5 text-base text-white"
+          className="inline-flex items-center gap-1 rounded-full bg-[var(--color-primary)] px-4 py-1.5 text-base text-[var(--color-primary-fg)]"
         >
           {t('auctions.modal.open', { site: siteName })} ↗<span className="sr-only">{t('field.opensNewTab')}</span>
         </a>

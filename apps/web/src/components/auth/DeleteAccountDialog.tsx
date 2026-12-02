@@ -33,7 +33,7 @@ export default function DeleteAccountDialog({
       onClose={onClose}
     >
       <div className="w-full max-w-md rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xl">
-        <h2 id="delete-account-title" className="mb-1 text-lg font-semibold text-red-600">
+        <h2 id="delete-account-title" className="mb-1 text-lg font-semibold text-red-600 dark:text-red-400">
           <span aria-hidden>⚠️</span> {t('account.delete.title')}
         </h2>
         <p className="mb-3 truncate text-sm text-[var(--color-muted)]">{email}</p>
@@ -50,7 +50,7 @@ export default function DeleteAccountDialog({
           <p className="text-[var(--color-muted)]">{t('account.delete.localKept')}</p>
         </div>
 
-        {failed && <p className="mt-3 text-sm text-red-600">{t('account.delete.error')}</p>}
+        {failed && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{t('account.delete.error')}</p>}
 
         <div className="mt-5 flex justify-end gap-2">
           <button

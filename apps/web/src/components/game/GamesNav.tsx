@@ -52,7 +52,7 @@ export default function GamesNav({ className }: Props): ReactNode {
           className={cn(
             CHIP_CLASS,
             item.current
-              ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/15 text-[var(--color-primary)]'
+              ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/15 text-[var(--color-primary-text)]'
               : 'border-[var(--color-border)] bg-[var(--color-bg)]/60'
           )}
         >

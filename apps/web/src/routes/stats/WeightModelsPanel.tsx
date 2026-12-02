@@ -63,7 +63,7 @@ export default function WeightModelsPanel({ stacked = false }: Props): ReactNode
             onClick={() => handleGroupChange(g)}
             className={cn(
               'rounded-full border px-2.5 py-0.5 text-xs',
-              g === group ? 'border-primary bg-primary text-white' : 'border-border text-fg'
+              g === group ? 'border-primary bg-primary text-primary-fg' : 'border-border text-fg'
             )}
           >
             {t(`stats.weight.group.${g}`)}

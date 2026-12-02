@@ -109,7 +109,7 @@ export default function ReauthDialog({ onDone, onCancel }: Props): ReactNode {
         </div>
 
         {failed && (
-          <p id="reauth-error" role="alert" className="mt-3 text-sm text-red-600">
+          <p id="reauth-error" role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
             {t('profile.reauth.error')}
           </p>
         )}

@@ -173,7 +173,7 @@ export default function MarketModal({ card, title, money, onClose }: Props): Rea
           href={marketGoHref(card.id)}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-base text-white"
+          className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-base text-primary-fg"
         >
           {t('market.openSource', { source: card.sourceName })} ↗
           <span className="sr-only"> - {t('market.opensNewTab')}</span>

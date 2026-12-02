@@ -111,7 +111,7 @@ export default function ContactForm(): ReactNode {
           className={INPUT_CLASS}
         />
         {form.tooManyLinks && (
-          <p id="contact-links-error" role="alert" className="mt-1 text-xs text-red-600">
+          <p id="contact-links-error" role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
             {t('contact.form.tooManyLinks', { max: CONTACT_MAX_LINKS })}
           </p>
         )}
@@ -156,7 +156,7 @@ export default function ContactForm(): ReactNode {
       )}
 
       {form.error && (
-        <p id="contact-form-error" role="alert" className="text-sm text-red-600">
+        <p id="contact-form-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
           {t(`contact.form.error.${form.error}`)}
         </p>
       )}

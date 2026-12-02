@@ -183,7 +183,7 @@ export default function PhotoBlurEditor({ src, initial, saving, error, onSave, o
       <p className="text-xs text-[var(--color-muted)]">{t('photoShare.edit.hint')}</p>
       <p className="text-xs text-[var(--color-muted)]">{t('photoShare.edit.privacy')}</p>
       {error && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
@@ -196,7 +196,7 @@ export default function PhotoBlurEditor({ src, initial, saving, error, onSave, o
           type="button"
           onClick={() => onSave(brush.strokes)}
           disabled={saving}
-          className="rounded-lg bg-[var(--color-primary)] px-4 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
+          className="rounded-lg bg-[var(--color-primary)] px-4 py-1.5 text-xs font-medium text-[var(--color-primary-fg)] hover:opacity-90 disabled:opacity-60"
         >
           {saving ? t('photoShare.edit.saving') : t('photoShare.edit.save')}
         </button>

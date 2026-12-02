@@ -25,7 +25,7 @@ export default function AccountMenu({ user, onNavigate }: Props): ReactNode {
         <div className="flex items-center gap-2">
           <span className="truncate font-medium">{user.name ?? user.email ?? t('auth.menu')}</span>
           {user.role === 'admin' && (
-            <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-xs text-[var(--color-primary)]">
+            <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-xs text-[var(--color-primary-text)]">
               {t('auth.admin')}
             </span>
           )}

@@ -1745,7 +1745,7 @@ Order (2026-11-19): after the Twelve-Factor P2/P3 items and the Redis throttler 
 - [ ] Optional: publish the generic plate normalizer as a public npm package (`packages/ua-plate`, provenance), idea 8
 - [ ] Optional: custom SMTP relay instead of Resend (DNS SPF/DKIM/DMARC checklist in idea 1)
 
-## Accessibility (WCAG 2.2 AA) (plan 2026-11-30, Steps 1-6, 2b, N1-N6 done 2026-12-01/02)
+## Accessibility (WCAG 2.2 AA) (plan 2026-11-30, Steps 1-6, 2b, N1-N6, Step 4 leftovers, Step 10 text contrast (seeded pages) done 2026-12-01/02)
 
 Baseline (2026-12-01, real browser) confirmed the keyboard/name/landmark leads and contrast failures; static scan of `apps/web` found strengths (`lang` sync, reduced motion, landmarks, many `aria-*`, live regions) and leads to confirm: no jsx-a11y/axe, no global focus ring or skip link, unverified modals, charts/maps without text alternatives, no `prefers-contrast`/`forced-colors`. Full audit leads, per-criterion table, steps with acceptance and effort: [docs/accessibility-plan.md](docs/accessibility-plan.md). Priorities: **P0** steps 1-2 (baseline + guard rails) · **P1** N1-N3 quick fixes (measured level A), 3, 4, 5 (keyboard/screen-reader core) · **P2** 6 (re-test signed in), 10 and 9 (promoted by the baseline), 8, 7 · **P3** rest of 9, 11 · **P4** 12 (owner). Re-ranked 2026-12-01. Step order is not numeric after 6; see section 5 there. Next-session prompt: section 5a.
 
@@ -1761,8 +1761,9 @@ Baseline (2026-12-01, real browser) confirmed the keyboard/name/landmark leads a
 - [x] Step 6b (2026-12-02): signed-in axe audit of `/settings` (both tabs), `/profile` at 1280 and 360px, dark + light: no violation except `color-contrast` (settings 2-9 nodes: `text-red-600`, white-on-primary disabled button, active tab/link `#2663f2` on tinted bg 4.2-4.4; profile 2-3 nodes). All go to Step 10. `/login` redirects to `/` when signed in, so its form was only reviewed in code (Step 6). Three hidden `input[type=file]` are `display:none`, no label needed
 - [ ] Step 7: charts, maps, tables - text alternative + data table, no color-only, keyboard-operable regions (per feature: shared charts, maps, compare, stats)
 - [ ] Step 8: pause control for ticker/carousel/live backgrounds, reduced motion starts paused
+- [ ] Step 4 leftovers done 2026-12-02 (key tests, `e2e/tests/dialog-focus.spec.ts`, focus-return fix in `use-dialog-actions.ts`); owner still checks TranslateDialog bottom sheet + PhotoZoom over SharePhoto visually (light theme).
 - [ ] Step 9: `rem` text, 200%/400% zoom and 320px reflow, text spacing, 24px hit areas, single-pointer alternatives, `theme-color` per theme
-- [ ] Step 10: contrast script over `@theme` tokens (3 themes), scrims over photos, `prefers-contrast: more`, `forced-colors`
+- [~] Step 10 (2026-12-02): text contrast clean on the 12 seeded e2e pages (`--color-muted` nudged, new `--color-primary-text`, `text-primary-fg` on primary buttons, `dark:text-red-400`, chip text mixes); `color-contrast` now gates in `a11y.spec.ts`. Left: contrast script over `@theme` tokens (3 themes), scrims over photos, `prefers-contrast: more`, `forced-colors`
 - [ ] Step 11: `lang` on inline foreign fragments, alt policy (+ lint), media/3D/AR fallbacks, iframe titles
 - [ ] Step 12: ⏳ owner screen-reader pass (NVDA, VoiceOver, TalkBack), accessibility statement
 - [ ] Decide: AA only vs selected AAA; native `<dialog>` vs custom trap; CI gate blocking or report-only

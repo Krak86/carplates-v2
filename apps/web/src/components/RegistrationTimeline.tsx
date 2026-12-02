@@ -31,11 +31,11 @@ import { plateRegionLabel } from '@/lib/plate-region'
 const CATEGORY_STYLES: Record<OperCategory, { badge: string; bar: string }> = {
   new: { badge: 'bg-green-600/15 text-green-700 dark:text-green-400', bar: 'border-green-600' },
   import: {
-    badge: 'bg-[var(--color-primary)]/15 text-[var(--color-primary)]',
+    badge: 'bg-[var(--color-primary)]/15 text-[var(--color-primary-text)]',
     bar: 'border-[var(--color-primary)]'
   },
   owner: {
-    badge: 'bg-[var(--color-primary)]/15 text-[var(--color-primary)]',
+    badge: 'bg-[var(--color-primary)]/15 text-[var(--color-primary-text)]',
     bar: 'border-[var(--color-primary)]'
   },
   modification: { badge: 'bg-amber-500/20 text-amber-700 dark:text-amber-400', bar: 'border-amber-500' },

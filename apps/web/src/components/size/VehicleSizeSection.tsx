@@ -136,7 +136,7 @@ export default function VehicleSizeSection({
                 className={cn(
                   'flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors',
                   activeTab === tabId
-                    ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
+                    ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-fg)]'
                     : 'border-[var(--color-border)] bg-[var(--color-surface)]/20 hover:border-[var(--color-primary)]'
                 )}
               >
