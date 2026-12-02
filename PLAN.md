@@ -1745,7 +1745,7 @@ Order (2026-11-19): after the Twelve-Factor P2/P3 items and the Redis throttler 
 - [ ] Optional: publish the generic plate normalizer as a public npm package (`packages/ua-plate`, provenance), idea 8
 - [ ] Optional: custom SMTP relay instead of Resend (DNS SPF/DKIM/DMARC checklist in idea 1)
 
-## Accessibility (WCAG 2.2 AA) (plan 2026-11-30, Steps 1-6, 2b, N1-N6, Step 4 leftovers, Step 10 text contrast (seeded pages) done 2026-12-01/02)
+## Accessibility (WCAG 2.2 AA) (plan 2026-11-30, Steps 1-6, 2b, N1-N6, Step 4 leftovers, Step 10 text contrast, `prefers-contrast`, `forced-colors`, `/news` fix done 2026-12-01/02; open: photo overlay floor decision, wider axe coverage)
 
 Baseline (2026-12-01, real browser) confirmed the keyboard/name/landmark leads and contrast failures; static scan of `apps/web` found strengths (`lang` sync, reduced motion, landmarks, many `aria-*`, live regions) and leads to confirm: no jsx-a11y/axe, no global focus ring or skip link, unverified modals, charts/maps without text alternatives, no `prefers-contrast`/`forced-colors`. Full audit leads, per-criterion table, steps with acceptance and effort: [docs/accessibility-plan.md](docs/accessibility-plan.md). Priorities: **P0** steps 1-2 (baseline + guard rails) · **P1** N1-N3 quick fixes (measured level A), 3, 4, 5 (keyboard/screen-reader core) · **P2** 6 (re-test signed in), 10 and 9 (promoted by the baseline), 8, 7 · **P3** rest of 9, 11 · **P4** 12 (owner). Re-ranked 2026-12-01. Step order is not numeric after 6; see section 5 there. Next-session prompt: section 5a.
 

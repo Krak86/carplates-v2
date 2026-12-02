@@ -120,7 +120,10 @@ export default function NewsCard({
         </p>
 
         <p className="truncate text-xs text-[var(--color-muted)]">
-          <span className={cn(tag && 'font-medium text-[var(--tag)]')}>{host}</span> · {date}
+          <span className={cn(tag && 'font-medium text-[color-mix(in_srgb,var(--tag)_65%,var(--color-fg))]')}>
+            {host}
+          </span>{' '}
+          · {date}
           <span className="sr-only"> - {t('news.opensNewTab')}</span>
         </p>
       </div>
