@@ -36,7 +36,19 @@ for (const spec of PAGES) {
     await page.waitForTimeout(1500)
     const overflow = (): Promise<number> =>
       page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    expect(await overflow(), 'horizontal scroll at 320px').toBeLessThanOrEqual(0)
+    // Names the widest offenders so a CI-only overflow is diagnosable from the log.
+    const offenders = (): Promise<string[]> =>
+      page.evaluate(() => {
+        const limit = document.documentElement.clientWidth
+        return Array.from(document.body.querySelectorAll('*'))
+          .filter(el => el.getBoundingClientRect().right > limit + 0.5)
+          .slice(0, 5)
+          .map(
+            el =>
+              `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 80)} right=${Math.round(el.getBoundingClientRect().right)}`
+          )
+      })
+    expect(await overflow(), `horizontal scroll at 320px: ${(await offenders()).join(' | ')}`).toBeLessThanOrEqual(0)
     await page.addStyleTag({ content: SPACING })
     await page.waitForTimeout(300)
     expect(await overflow(), 'horizontal scroll with text spacing').toBeLessThanOrEqual(0)
