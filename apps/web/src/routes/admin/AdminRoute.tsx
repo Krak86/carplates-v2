@@ -47,7 +47,7 @@ export default function AdminRoute(): ReactNode {
             className={cn(
               'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors',
               tab === id
-                ? 'border-[var(--color-primary)] bg-primary/10 text-[var(--color-primary)]'
+                ? 'border-[var(--color-primary)] bg-primary/10 text-[var(--color-primary-text)]'
                 : 'border-[var(--color-border)] hover:bg-[var(--color-bg)]'
             )}
           >

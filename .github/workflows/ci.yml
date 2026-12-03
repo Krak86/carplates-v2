@@ -32,7 +32,7 @@ jobs:
         run: shellcheck --severity=warning --exclude=SC1090,SC1091,SC2164 infra/ci/*.sh infra/vps/*.sh
 
   # Real-Postgres API specs + Playwright smoke specs on the production build (docs/TESTING_PLAN.md). deploy.yml's `ci` job reuses this
-  # file, so deploys wait for both. e2e is skipped (steps, not the job) on docs-only PRs: infra/ci/e2e-needed.sh.
+  # file, so deploys wait for both (the slow axe/reflow specs live in a11y.yml and do not gate deploys). e2e is skipped (steps, not the job) on docs-only PRs: infra/ci/e2e-needed.sh.
   # No `needs: check`: the two jobs run in parallel (wall time = the slower one); a failure in either still fails the `ci` call.
   integration:
     runs-on: ubuntu-24.04
@@ -79,6 +79,8 @@ jobs:
         run: pnpm --filter @carplates/e2e exec playwright install --with-deps chromium
       - if: steps.e2e.outputs.run == 'true'
         run: pnpm e2e
+        env:
+          E2E_SUITE: smoke # the accessibility specs run in a11y.yml
       - if: always() && steps.e2e.outputs.run == 'true'
         run: node infra/ci/e2e-summary.mjs e2e/test-results/report.json
       # Always (not only on failure): the HTML report is handy on green runs too; traces exist only for retried/failed tests.

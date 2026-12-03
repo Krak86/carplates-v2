@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ChangeEvent, FormEvent, ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { EMAIL_CODE_LENGTH } from '@carplates/shared'
@@ -8,6 +7,7 @@ import type { EmailStartResponse } from '@carplates/shared'
 
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton'
 import TelegramSignInButton from '@/components/auth/TelegramSignInButton'
+import Modal from '@/components/ui/Modal'
 import { signInMethodsQuery } from '@/lib/queries'
 import { useProfileActions } from '@/routes/profile/use-profile-actions'
 import { useUiStore } from '@/store/ui-store'
@@ -30,14 +30,6 @@ export default function ReauthDialog({ onDone, onCancel }: Props): ReactNode {
   const actions = useProfileActions()
   const [challenge, setChallenge] = useState<EmailStartResponse | null>(null)
   const [code, setCode] = useState('')
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onCancel()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return (): void => document.removeEventListener('keydown', handleKeyDown)
-  }, [onCancel])
 
   const failed =
     actions.reauthEmailStart.isError ||
@@ -65,15 +57,9 @@ export default function ReauthDialog({ onDone, onCancel }: Props): ReactNode {
     verify(code)
   }
 
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onCancel}>
-      <div
-        role="dialog"
-        aria-modal
-        aria-labelledby="reauth-title"
-        onClick={e => e.stopPropagation()}
-        className="w-full max-w-sm rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xl"
-      >
+  return (
+    <Modal labelledBy="reauth-title" onClose={onCancel}>
+      <div className="w-full max-w-sm rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xl">
         <h2 id="reauth-title" className="mb-1 text-lg font-semibold">
           {t('profile.reauth.title')}
         </h2>
@@ -93,6 +79,8 @@ export default function ReauthDialog({ onDone, onCancel }: Props): ReactNode {
                   placeholder="••••••"
                   aria-label={t('auth.email.codeLabel')}
                   autoFocus
+                  aria-invalid={actions.reauthEmailVerify.isError}
+                  aria-describedby={actions.reauthEmailVerify.isError ? 'reauth-error' : undefined}
                   className={INPUT_CLASS}
                 />
               </form>
@@ -121,18 +109,17 @@ export default function ReauthDialog({ onDone, onCancel }: Props): ReactNode {
         </div>
 
         {failed && (
-          <p role="alert" className="mt-3 text-sm text-red-600">
+          <p id="reauth-error" role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
             {t('profile.reauth.error')}
           </p>
         )}
 
         <div className="mt-5 flex justify-end">
-          <button type="button" onClick={onCancel} className="rounded-lg px-3 py-2 text-sm hover:bg-[var(--color-bg)]">
+          <button type="button" data-modal-close className="rounded-lg px-3 py-2 text-sm hover:bg-[var(--color-bg)]">
             {t('profile.cancel')}
           </button>
         </div>
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

@@ -95,7 +95,7 @@ export default function FeaturesRoute(): ReactNode {
         </Card>
       )}
 
-      {HAS_TOGGLES && features.isError && <p className="text-red-600">{t('result.error')}</p>}
+      {HAS_TOGGLES && features.isError && <p className="text-red-600 dark:text-red-400">{t('result.error')}</p>}
 
       {HAS_TOGGLES && features.isSuccess && (
         <div className="mt-4 flex items-center gap-3">
@@ -103,12 +103,12 @@ export default function FeaturesRoute(): ReactNode {
             type="button"
             disabled={changes.length === 0 || save.isPending}
             onClick={handleSave}
-            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-white disabled:opacity-50"
+            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-[var(--color-primary-fg)] disabled:opacity-50"
           >
             {save.isPending ? t('features.saving') : t('features.save')}
           </button>
           {save.isSuccess && <span className="text-sm text-green-700">{t('features.saved')}</span>}
-          {save.isError && <span className="text-sm text-red-600">{t('features.error')}</span>}
+          {save.isError && <span className="text-sm text-red-600 dark:text-red-400">{t('features.error')}</span>}
         </div>
       )}
 

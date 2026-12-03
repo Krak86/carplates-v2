@@ -34,7 +34,7 @@ export default function DiscussRoute(): ReactNode {
           <button
             type="button"
             onClick={() => copy(`${about}: `)}
-            className="rounded-lg bg-[var(--color-primary)]/10 px-3 py-1 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20"
+            className="rounded-lg bg-[var(--color-primary)]/10 px-3 py-1 text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/20"
           >
             {copied ? t('report.copied') : t('report.copy')}
           </button>
@@ -54,7 +54,7 @@ export default function DiscussRoute(): ReactNode {
               <button
                 type="button"
                 onClick={() => setLoaded(true)}
-                className="rounded-lg bg-[var(--color-primary)]/10 px-3 py-1 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20"
+                className="rounded-lg bg-[var(--color-primary)]/10 px-3 py-1 text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/20"
               >
                 {t('discuss.load')}
               </button>

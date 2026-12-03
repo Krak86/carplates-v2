@@ -5,6 +5,7 @@ import { useBackgroundMode } from '@/hooks/useBackgroundMode'
 import { EMBED_REFERRER_POLICY, EMBED_SANDBOX } from '@/lib/iframe-sandbox'
 import { STREAM_PLAYER_SIZE, isStreamMode, mapUrl, streamEmbedUrl } from '@/lib/live-background'
 import { useLiveBackgroundStore } from '@/store/live-background-store'
+import { useMotionStore } from '@/store/motion-store'
 
 const AlarmBackground = lazy(() => import('@/components/AlarmBackground'))
 
@@ -26,6 +27,7 @@ export default function LiveBackground(): ReactNode {
   const view = useLiveBackgroundStore(s => s.mapView)
   const streams = useLiveBackgroundStore(s => s.streams)
   const scale = useCoverScale()
+  const paused = useMotionStore(s => s.paused)
 
   if (mode === 'alarm') {
     return (
@@ -40,7 +42,8 @@ export default function LiveBackground(): ReactNode {
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-black">
-      {isStreamMode(mode) ? (
+      {/* Paused: the iframe is unmounted (a stream cannot be frozen from outside), leaving the plain veil. */}
+      {paused ? null : isStreamMode(mode) ? (
         <iframe
           key={src}
           src={src}

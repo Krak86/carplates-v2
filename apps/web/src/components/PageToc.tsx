@@ -13,7 +13,7 @@ export default function PageToc({ items }: Props): ReactNode {
       <ol className="mt-1 list-decimal space-y-0.5 pl-5">
         {items.map(item => (
           <li key={item.id}>
-            <a href={`#${item.id}`} className="text-[var(--color-primary)] underline">
+            <a href={`#${item.id}`} className="inline-block py-1 text-[var(--color-primary)] underline">
               {item.label}
             </a>
           </li>

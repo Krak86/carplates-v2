@@ -106,7 +106,7 @@ function LogoRounds({ rounds, onAgain }: { rounds: LogoRound[]; onAgain: () => v
           <button
             type="button"
             onClick={handleNext}
-            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-fg)] hover:opacity-90"
           >
             {index + 1 >= rounds.length ? t('play.finish') : t('play.next')}
           </button>

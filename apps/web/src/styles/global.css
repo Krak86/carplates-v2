@@ -10,9 +10,12 @@
   --color-surface: hsl(220 20% 98%);
   --color-border: hsl(220 13% 88%);
   --color-fg: hsl(222 47% 11%);
-  --color-muted: hsl(220 9% 46%);
+  /* Muted text stays >= 4.5:1 on --color-surface, border/30 rows and hover/pressed fills (WCAG 1.4.3). */
+  --color-muted: hsl(220 9% 40%);
   --color-primary: hsl(222 89% 55%);
   --color-primary-fg: hsl(0 0% 100%);
+  /* Accent as TEXT on its own 10-20% tint (active tabs, chips): a little toward --color-fg so it clears 4.5:1 there. */
+  --color-primary-text: color-mix(in srgb, var(--color-primary) 80%, var(--color-fg));
   /* Keyboard focus ring (WCAG 2.4.7 / 2.4.11 / 1.4.11): follows the accent, which is >= 3:1 on --color-bg in light and dark. */
   --color-focus: var(--color-primary);
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -65,7 +68,7 @@
   --color-surface: hsl(222 25% 13%);
   --color-border: hsl(222 15% 24%);
   --color-fg: hsl(210 20% 96%);
-  --color-muted: hsl(220 12% 62%);
+  --color-muted: hsl(220 12% 68%);
   --color-primary: hsl(217 91% 65%);
   --color-primary-fg: hsl(222 47% 11%);
 }
@@ -231,7 +234,7 @@
   --color-primary: hsl(150 70% 30%);
 }
 :root[data-accent='orange'] {
-  --color-primary: hsl(24 90% 40%);
+  --color-primary: hsl(24 90% 38%);
 }
 :root[data-accent='red'] {
   --color-primary: hsl(2 75% 48%);
@@ -263,7 +266,7 @@
     --color-primary: oklch(0.5 0.16 150);
   }
   :root[data-accent='orange'] {
-    --color-primary: oklch(0.56 0.18 50);
+    --color-primary: oklch(0.54 0.18 50);
   }
   :root[data-accent='red'] {
     --color-primary: oklch(0.54 0.23 27);
@@ -299,6 +302,39 @@
   font-size: 112.5%;
 }
 
+/* Step 10 (WCAG 1.4.3 / 1.4.11): `prefers-contrast: more` darkens (light) or lightens (dark) the quiet tokens: borders reach
+   3:1 on --color-bg (control and card edges), muted text matches the foreground. The dark selector is repeated so the
+   override beats the theme blocks above regardless of source order. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: hsl(220 13% 40%);
+    --color-muted: var(--color-fg);
+  }
+  :root[data-theme='dark'] {
+    --color-border: hsl(222 15% 62%);
+    --color-muted: var(--color-fg);
+  }
+}
+
+/* Windows high-contrast / forced colors (WCAG 1.4.1 / 1.4.11): the UA swaps every color for a system color and drops
+   box-shadow (`ring-*`) and background-only state (selected tab, pressed chip). Give the selected state a real outline,
+   which stays; borders and text already survive. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  [aria-pressed='true']:not(:focus-visible),
+  [aria-selected='true']:not(:focus-visible),
+  [aria-current]:not([aria-current='false'], :focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .modal-dialog {
+    border: 2px solid CanvasText;
+  }
+}
+
 html,
 body,
 #root {
@@ -318,6 +354,57 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+}
+
+/* Scroll lock while any modal <dialog> (components/ui/Modal.tsx) is open; handles stacked dialogs too. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Modal motion (components/ui/Modal.tsx): the panel (the dialog's child) fades and rises a little, ::backdrop fades.
+   Enter = @starting-style; exit = `data-closing`, set by use-dialog-actions before it calls onClose (it waits for
+   transitionend, and skips the wait when the duration below is 0, i.e. prefers-reduced-motion). Individual `translate` /
+   `scale` properties so a caller's `transform` utilities are untouched. Colours are not animated: no dark-theme rules. */
+.modal-dialog {
+  --modal-duration: 180ms;
+  --modal-from: 0.5rem;
+  --modal-scale: 0.97;
+}
+.modal-dialog[data-motion='fade'] {
+  --modal-from: 0;
+  --modal-scale: 1;
+}
+.modal-dialog > * {
+  transition:
+    opacity var(--modal-duration) ease-out,
+    translate var(--modal-duration) ease-out,
+    scale var(--modal-duration) ease-out;
+}
+.modal-dialog::backdrop {
+  transition: opacity var(--modal-duration) ease-out;
+}
+.modal-dialog[data-closing] > * {
+  opacity: 0;
+  translate: 0 var(--modal-from);
+  scale: var(--modal-scale);
+}
+.modal-dialog[data-closing]::backdrop {
+  opacity: 0;
+}
+@starting-style {
+  .modal-dialog[open] > * {
+    opacity: 0;
+    translate: 0 var(--modal-from);
+    scale: var(--modal-scale);
+  }
+  .modal-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-dialog {
+    --modal-duration: 0s;
+  }
 }
 
 /* Tailwind preflight resets button cursor to `default` to match native
@@ -1013,14 +1100,13 @@ body {
   animation-play-state: paused;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .news-marquee {
-    overflow-x: auto;
-  }
+/* Paused by the ticker's own button (starts paused under reduced motion): a static, horizontally scrollable row. */
+.news-marquee[data-paused] {
+  overflow-x: auto;
+}
 
-  .news-track {
-    animation: none;
-  }
+.news-marquee[data-paused] .news-track {
+  animation: none;
 }
 
 /* Blueprint style of the size drawings (`VehicleSizeSchema`): the same SVG, recoloured through the tokens it already reads
@@ -1073,6 +1159,11 @@ body {
 
 .alarm-pulse {
   animation: alarm-pulse 3s ease-in-out infinite;
+
+  /* The header pause button (`motion-store`) sets this attribute on <html>. */
+  :root[data-motion-paused] & {
+    animation: none;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

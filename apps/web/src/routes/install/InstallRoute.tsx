@@ -23,7 +23,7 @@ export default function InstallRoute(): ReactNode {
           <button
             type="button"
             onClick={handleInstall}
-            className="flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2 font-semibold text-white"
+            className="flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2 font-semibold text-[var(--color-primary-fg)]"
           >
             <svg
               aria-hidden

@@ -1,6 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -11,6 +10,7 @@ import { retouchErrorKey, shareErrorKey } from '@/components/share-photo.helpers
 import { useCopyFeedback } from '@/components/use-copy-feedback'
 import PhotoPlateBoxes from '@/components/PhotoPlateBoxes'
 import ShareRemovedList from '@/components/ShareRemovedList'
+import Modal from '@/components/ui/Modal'
 import Spinner from '@/components/ui/Spinner'
 import { createShare, deleteShare, dropShareOriginal, retouchShare, shareImageUrl } from '@/lib/api'
 import { shrinkImage } from '@/lib/image'
@@ -109,174 +109,155 @@ export default function SharePhotoDialog({ file, onClose }: Props): ReactNode {
     refreshList()
   }
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      // The zoom viewer handles its own Escape.
-      if (e.key === 'Escape' && !zoomed) close()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return (): void => document.removeEventListener('keydown', handleKeyDown)
-  })
-
   return (
     <>
-      {createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={close}>
-          <div
-            role="dialog"
-            aria-modal
-            aria-labelledby="share-photo-title"
-            onClick={e => e.stopPropagation()}
-            className="max-h-full w-full max-w-md overflow-y-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xl"
-          >
-            <h2 id="share-photo-title" className="mb-3 text-lg font-semibold">
-              {t('photoShare.title')}
-            </h2>
+      <Modal labelledBy="share-photo-title" onClose={close}>
+        <div className="max-h-full w-full max-w-md overflow-y-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xl">
+          <h2 id="share-photo-title" className="mb-3 text-lg font-semibold">
+            {t('photoShare.title')}
+          </h2>
 
-            {!file && <p className="text-sm">{t('photoShare.pickAgain')}</p>}
+          {!file && <p className="text-sm">{t('photoShare.pickAgain')}</p>}
 
-            {file && create.isPending && (
-              <p role="status" className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
-                <Spinner />
-                {t('photoShare.preparing')}
+          {file && create.isPending && (
+            <p role="status" className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
+              <Spinner />
+              {t('photoShare.preparing')}
+            </p>
+          )}
+
+          {create.isError && (
+            <div className="space-y-2 text-sm">
+              <p className="text-red-600 dark:text-red-400">
+                {t(shareErrorKey(create.error), { max: mine.data?.max ?? SHARE_MAX_ACTIVE })}
               </p>
-            )}
+              {shareErrorKey(create.error) === 'photoShare.error.limit' && <MineLink onClick={close} />}
+            </div>
+          )}
 
-            {create.isError && (
-              <div className="space-y-2 text-sm">
-                <p className="text-red-600">
-                  {t(shareErrorKey(create.error), { max: mine.data?.max ?? SHARE_MAX_ACTIVE })}
-                </p>
-                {shareErrorKey(create.error) === 'photoShare.error.limit' && <MineLink onClick={close} />}
-              </div>
-            )}
+          {share && editing && (
+            <Suspense fallback={<Spinner />}>
+              <PhotoBlurEditor
+                src={shareImageUrl(share.token, version)}
+                initial={strokes}
+                saving={retouch.isPending}
+                error={retouch.isError ? t(retouchErrorKey(retouch.error)) : null}
+                onSave={retouch.mutate}
+                onCancel={() => {
+                  retouch.reset()
+                  setEditing(false)
+                }}
+              />
+            </Suspense>
+          )}
 
-            {share && editing && (
-              <Suspense fallback={<Spinner />}>
-                <PhotoBlurEditor
-                  src={shareImageUrl(share.token, version)}
-                  initial={strokes}
-                  saving={retouch.isPending}
-                  error={retouch.isError ? t(retouchErrorKey(retouch.error)) : null}
-                  onSave={retouch.mutate}
-                  onCancel={() => {
-                    retouch.reset()
-                    setEditing(false)
-                  }}
-                />
-              </Suspense>
-            )}
-
-            {share && !editing && (
-              <div className="space-y-3 text-sm">
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setZoomed(true)}
-                    aria-label={t('photoShare.zoom')}
-                    title={t('photoShare.zoom')}
-                    className="group relative flex w-full cursor-zoom-in justify-center rounded-lg bg-black/80 pt-5"
-                  >
-                    <span className="relative inline-block">
-                      <img
-                        src={shareImageUrl(share.token, version)}
-                        alt={t('photoShare.previewAlt')}
-                        className="block max-h-64 max-w-full rounded-lg"
-                      />
-                      {showBoxes && <PhotoPlateBoxes candidates={share.candidates} active={null} />}
-                    </span>
-                    <span
-                      aria-hidden
-                      className="absolute right-2 bottom-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-base text-white group-hover:bg-black/80"
-                    >
-                      🔍
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowBoxes(v => !v)}
-                    aria-pressed={showBoxes}
-                    aria-label={showBoxes ? t('photo.boxesHide') : t('photo.boxesShow')}
-                    title={showBoxes ? t('photo.boxesHide') : t('photo.boxesShow')}
-                    className={`absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-base text-white hover:bg-black/80 ${showBoxes ? '' : 'opacity-60'}`}
-                  >
-                    🏷
-                  </button>
-                </div>
-                {confirmed ? (
-                  <>
-                    <p className="font-medium" role="status">
-                      {t('photoShare.copied')}
-                    </p>
-                    <MineLink onClick={close} />
-                    <input
-                      readOnly
-                      value={confirmed}
-                      onFocus={e => e.currentTarget.select()}
-                      aria-label={t('photoShare.linkLabel')}
-                      className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-xs"
-                    />
-                    {canNativeShare() && (
-                      <button
-                        type="button"
-                        onClick={() => void nativeShareLink(confirmed, t('photoShare.title')).catch(() => undefined)}
-                        className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--color-bg)]"
-                      >
-                        {t('photoShare.mine.share')}
-                      </button>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <div className="rounded-lg border border-[var(--color-border)] p-3 text-xs text-[var(--color-muted)]">
-                      <p className="mb-1 font-medium text-[var(--color-fg)]">{t('photoShare.removed.title')}</p>
-                      <ShareRemovedList removed={removed === undefined ? share.removed : removed} />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setEditing(true)}
-                      className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--color-bg)]"
-                    >
-                      {t('photoShare.edit.open')}
-                    </button>
-                    <ul className="list-disc space-y-1 pl-5 text-[var(--color-muted)]">
-                      <li className="font-medium text-[var(--color-fg)]">{t('photoShare.checkFaces')}</li>
-                      <li>{t('photoShare.publicNote')}</li>
-                      <li>{t('photoShare.expiresNote', { days: SHARE_TTL_DAYS })}</li>
-                      <li>{t('photoShare.copyNote')}</li>
-                    </ul>
-                  </>
-                )}
-              </div>
-            )}
-
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={close}
-                className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm hover:bg-[var(--color-bg)]"
-              >
-                {confirmed ? t('photoShare.done') : t('photoShare.cancel')}
-              </button>
-              {share && !confirmed && (
+          {share && !editing && (
+            <div className="space-y-3 text-sm">
+              <div className="relative">
                 <button
                   type="button"
-                  onClick={confirm}
-                  disabled={editing}
-                  className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+                  onClick={() => setZoomed(true)}
+                  aria-label={t('photoShare.zoom')}
+                  title={t('photoShare.zoom')}
+                  className="group relative flex w-full cursor-zoom-in justify-center rounded-lg bg-black/80 pt-5"
                 >
-                  {t('photoShare.confirm')}
+                  <span className="relative inline-block">
+                    <img
+                      src={shareImageUrl(share.token, version)}
+                      alt={t('photoShare.previewAlt')}
+                      className="block max-h-64 max-w-full rounded-lg"
+                    />
+                    {showBoxes && <PhotoPlateBoxes candidates={share.candidates} active={null} />}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="absolute right-2 bottom-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-base text-white group-hover:bg-black/80"
+                  >
+                    🔍
+                  </span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setShowBoxes(v => !v)}
+                  aria-pressed={showBoxes}
+                  aria-label={showBoxes ? t('photo.boxesHide') : t('photo.boxesShow')}
+                  title={showBoxes ? t('photo.boxesHide') : t('photo.boxesShow')}
+                  className={`absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-base text-white hover:bg-black/80 ${showBoxes ? '' : 'opacity-60'}`}
+                >
+                  🏷
+                </button>
+              </div>
+              {confirmed ? (
+                <>
+                  <p className="font-medium" role="status">
+                    {t('photoShare.copied')}
+                  </p>
+                  <MineLink onClick={close} />
+                  <input
+                    readOnly
+                    value={confirmed}
+                    onFocus={e => e.currentTarget.select()}
+                    aria-label={t('photoShare.linkLabel')}
+                    className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-xs"
+                  />
+                  {canNativeShare() && (
+                    <button
+                      type="button"
+                      onClick={() => void nativeShareLink(confirmed, t('photoShare.title')).catch(() => undefined)}
+                      className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--color-bg)]"
+                    >
+                      {t('photoShare.mine.share')}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className="rounded-lg border border-[var(--color-border)] p-3 text-xs text-[var(--color-muted)]">
+                    <p className="mb-1 font-medium text-[var(--color-fg)]">{t('photoShare.removed.title')}</p>
+                    <ShareRemovedList removed={removed === undefined ? share.removed : removed} />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEditing(true)}
+                    className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--color-bg)]"
+                  >
+                    {t('photoShare.edit.open')}
+                  </button>
+                  <ul className="list-disc space-y-1 pl-5 text-[var(--color-muted)]">
+                    <li className="font-medium text-[var(--color-fg)]">{t('photoShare.checkFaces')}</li>
+                    <li>{t('photoShare.publicNote')}</li>
+                    <li>{t('photoShare.expiresNote', { days: SHARE_TTL_DAYS })}</li>
+                    <li>{t('photoShare.copyNote')}</li>
+                  </ul>
+                </>
               )}
             </div>
+          )}
+
+          <div className="mt-5 flex justify-end gap-2">
+            <button
+              type="button"
+              data-modal-close
+              className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm hover:bg-[var(--color-bg)]"
+            >
+              {confirmed ? t('photoShare.done') : t('photoShare.cancel')}
+            </button>
+            {share && !confirmed && (
+              <button
+                type="button"
+                onClick={confirm}
+                disabled={editing}
+                className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-fg)] hover:opacity-90 disabled:opacity-50"
+              >
+                {t('photoShare.confirm')}
+              </button>
+            )}
           </div>
-        </div>,
-        document.body
-      )}
+        </div>
+      </Modal>
       {zoomed && share && (
         <Suspense fallback={null}>
           <PhotoZoomDialog
-            raised
             url={shareImageUrl(share.token, version)}
             candidates={share.candidates}
             active={null}

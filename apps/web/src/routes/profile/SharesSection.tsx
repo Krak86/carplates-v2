@@ -74,7 +74,7 @@ export default function SharesSection(): ReactNode {
       )}
 
       {shares.isPending && <Spinner />}
-      {shares.isError && <p className="text-sm text-red-600">{t('auth.error')}</p>}
+      {shares.isError && <p className="text-sm text-red-600 dark:text-red-400">{t('auth.error')}</p>}
       {shares.isSuccess && list.length === 0 && (
         <p className="py-3 text-sm text-[var(--color-muted)]">{t('photoShare.mine.empty')}</p>
       )}
@@ -120,7 +120,7 @@ export default function SharesSection(): ReactNode {
                   type="button"
                   disabled={remove.isPending}
                   onClick={() => remove.mutate(share.id)}
-                  className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-sm text-red-600 hover:bg-[var(--color-bg)] disabled:opacity-50"
+                  className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-sm text-red-600 hover:bg-[var(--color-bg)] disabled:opacity-50 dark:text-red-400"
                 >
                   {t('photoShare.mine.delete')}
                 </button>
@@ -129,7 +129,7 @@ export default function SharesSection(): ReactNode {
           )
         })}
       </ul>
-      {remove.isError && <p className="text-sm text-red-600">{t('auth.error')}</p>}
+      {remove.isError && <p className="text-sm text-red-600 dark:text-red-400">{t('auth.error')}</p>}
 
       {zoomed && zoomIndex !== null && (
         <Suspense fallback={null}>

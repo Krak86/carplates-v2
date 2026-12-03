@@ -30,7 +30,7 @@ export default function ShowroomViewToggle({ view, onChange }: Props): ReactNode
           onClick={() => onChange(v)}
           className={cn(
             'flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium transition-colors duration-200',
-            view === v ? 'bg-primary text-white' : 'text-muted hover:text-fg'
+            view === v ? 'bg-primary text-primary-fg' : 'text-muted hover:text-fg'
           )}
         >
           <span aria-hidden>{VIEW_ICON[v]}</span>

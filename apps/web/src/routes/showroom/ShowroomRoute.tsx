@@ -136,7 +136,7 @@ export default function ShowroomRoute(): ReactNode {
                 onClick={() => setKind(f)}
                 className={cn(
                   'cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors duration-200',
-                  kind === f ? 'border-primary bg-primary text-white' : 'border-border hover:border-primary'
+                  kind === f ? 'border-primary bg-primary text-primary-fg' : 'border-border hover:border-primary'
                 )}
               >
                 {filterLabel(f)}

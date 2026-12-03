@@ -76,7 +76,7 @@ export default function RegionQuiz({ rounds: roundCount, onAgain }: Props): Reac
           <button
             type="button"
             onClick={() => handleAnswer(selected)}
-            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-fg)] hover:opacity-90"
           >
             {t('play.confirm', { name: localizeRegion(selected, i18n.language) })}
           </button>
@@ -85,7 +85,7 @@ export default function RegionQuiz({ rounds: roundCount, onAgain }: Props): Reac
           <button
             type="button"
             onClick={handleNext}
-            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-fg)] hover:opacity-90"
           >
             {index + 1 >= rounds.length ? t('play.finish') : t('play.next')}
           </button>

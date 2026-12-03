@@ -214,7 +214,7 @@ export default function StatsRoute(): ReactNode {
             lines={[t('pageSources.stats.counted')]}
           />
 
-          <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mb-6 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-4 [&_div]:break-words">
             <Card>
               <div className="text-xs text-[var(--color-muted)] uppercase">{t('stats.summary.totalRows')}</div>
               <div className="text-xl font-semibold">{numberFormat.format(stats.data.summary.totalRows)}</div>

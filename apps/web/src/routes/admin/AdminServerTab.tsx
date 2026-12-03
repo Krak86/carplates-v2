@@ -93,7 +93,7 @@ export default function AdminServerTab(): ReactNode {
   const server = useQuery(adminServerQuery())
 
   if (server.isPending) return <Spinner />
-  if (server.isError) return <p className="text-red-600">{t('result.error')}</p>
+  if (server.isError) return <p className="text-red-600 dark:text-red-400">{t('result.error')}</p>
 
   const s = server.data
   const latest = s.samples.at(-1)

@@ -112,7 +112,7 @@ function VariantRow({ rating, brand, onPlayVideo }: VariantRowProps): ReactNode 
         </div>
       ) : (
         <div
-          className="flex h-16 w-16 shrink-0 items-center justify-center rounded bg-[var(--color-border)]/40 text-center text-[10px] text-[var(--color-muted)]"
+          className="flex h-16 w-16 shrink-0 items-center justify-center rounded bg-[var(--color-border)]/40 text-center text-[0.625rem] text-[var(--color-muted)]"
           aria-label={t('safety.noPicture')}
         >
           {t('safety.noPicture')}

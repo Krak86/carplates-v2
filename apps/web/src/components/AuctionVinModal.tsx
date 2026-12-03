@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import CopyButton from '@/components/CopyButton'
+import Modal from '@/components/ui/Modal'
 import { useCopyFeedback } from '@/components/use-copy-feedback'
 
 type Props = {
@@ -34,20 +34,14 @@ export default function AuctionVinModal({
   const { t } = useTranslation()
   const feedback = useCopyFeedback()
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal
-      aria-label={siteName}
-      onClick={onClose}
-    >
-      <div className="w-full max-w-md rounded-xl bg-[var(--color-surface)] p-4" onClick={e => e.stopPropagation()}>
+  return (
+    <Modal label={siteName} onClose={onClose} className="items-center justify-center p-4 backdrop:bg-black/50">
+      <div className="w-full max-w-md rounded-xl bg-[var(--color-surface)] p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="font-semibold">{title ?? t('auctions.modal.title', { site: siteName })}</div>
           <button
             type="button"
-            onClick={onClose}
+            data-modal-close
             aria-label={t('auctions.modal.close')}
             className="shrink-0 text-[var(--color-muted)] hover:text-[var(--color-fg)]"
           >
@@ -70,12 +64,11 @@ export default function AuctionVinModal({
           target="_blank"
           rel="noopener noreferrer nofollow"
           onClick={() => feedback.copy(vin)}
-          className="inline-flex items-center gap-1 rounded-full bg-[var(--color-primary)] px-4 py-1.5 text-base text-white"
+          className="inline-flex items-center gap-1 rounded-full bg-[var(--color-primary)] px-4 py-1.5 text-base text-[var(--color-primary-fg)]"
         >
           {t('auctions.modal.open', { site: siteName })} ↗<span className="sr-only">{t('field.opensNewTab')}</span>
         </a>
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

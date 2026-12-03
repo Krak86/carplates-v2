@@ -85,4 +85,20 @@ describe('FieldInfoButton', () => {
     await waitFor(() => expect(screen.getByText('СЕДАН')).toBeInTheDocument())
     expect(screen.getByText('7')).toBeInTheDocument()
   })
+
+  it('links the panel with aria-controls and Escape closes a focus-opened panel', async () => {
+    renderWithProviders(<FieldInfoButton dimension="fuel" current="БЕНЗИН" />)
+    const button = screen.getByRole('button', { name: 'Show Fuel breakdown' })
+    expect(button).not.toHaveAttribute('aria-controls')
+
+    fireEvent.focus(button)
+    await waitFor(() => expect(screen.getByRole('tooltip')).toBeInTheDocument())
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(document.getElementById(button.getAttribute('aria-controls') as string)).toContainElement(
+      screen.getByRole('tooltip')
+    )
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  })
 })

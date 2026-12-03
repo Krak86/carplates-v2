@@ -93,7 +93,7 @@ export default function NearbyServices({ brand }: Props): ReactNode {
                   className={cn(
                     'flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors',
                     category === c
-                      ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
+                      ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-fg)]'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)]/20 hover:border-[var(--color-primary)]'
                   )}
                 >
@@ -127,7 +127,7 @@ export default function NearbyServices({ brand }: Props): ReactNode {
                 <button
                   type="button"
                   onClick={() => setMapAllowed(true)}
-                  className="rounded-lg bg-[var(--color-primary)]/10 px-3 py-1 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20"
+                  className="rounded-lg bg-[var(--color-primary)]/10 px-3 py-1 text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/20"
                 >
                   {t('nearby.loadMap')}
                 </button>

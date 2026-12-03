@@ -11,7 +11,7 @@ export default function AdminLinksTab(): ReactNode {
   const links = useQuery(adminLinksQuery())
 
   if (links.isPending) return <Spinner />
-  if (links.isError) return <p className="text-red-600">{t('result.error')}</p>
+  if (links.isError) return <p className="text-red-600 dark:text-red-400">{t('result.error')}</p>
 
   return (
     <section>

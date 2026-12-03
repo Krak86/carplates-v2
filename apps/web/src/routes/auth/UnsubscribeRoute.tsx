@@ -41,11 +41,11 @@ export default function UnsubscribeRoute(): ReactNode {
           </button>
         </>
       ) : (
-        <p className="text-sm text-red-600">{t('digest.unsubscribe.missing')}</p>
+        <p className="text-sm text-red-600 dark:text-red-400">{t('digest.unsubscribe.missing')}</p>
       )}
 
       {unsubscribe.isError && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
           {t('digest.unsubscribe.error')}
         </p>
       )}

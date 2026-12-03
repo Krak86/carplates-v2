@@ -17,7 +17,7 @@ export default function ShowroomAr({ onShow3d }: Props): ReactNode {
         <h2 className="flex flex-wrap items-center gap-2 font-semibold">
           <span aria-hidden>🥽</span>
           {t('showroom.ar.title')}
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-text">
             {t('showroom.ar.badge')}
           </span>
         </h2>
@@ -26,7 +26,7 @@ export default function ShowroomAr({ onShow3d }: Props): ReactNode {
       <button
         type="button"
         onClick={onShow3d}
-        className="shrink-0 cursor-pointer rounded-full border border-primary px-4 py-1.5 text-sm font-medium text-primary hover:bg-primary hover:text-white"
+        className="shrink-0 cursor-pointer rounded-full border border-primary px-4 py-1.5 text-sm font-medium text-primary hover:bg-primary hover:text-primary-fg"
       >
         {t('showroom.ar.button')}
       </button>

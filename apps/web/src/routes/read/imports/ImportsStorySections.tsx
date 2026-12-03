@@ -120,7 +120,12 @@ export function SourcesSection(): ReactNode {
       <ul className="mb-3 space-y-2">
         {SOURCES.map(source => (
           <li key={source.href} className="text-sm">
-            <a href={source.href} target="_blank" rel="noopener noreferrer" className="text-primary">
+            <a
+              href={source.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2"
+            >
               {pick(source.title, i18n.language)} ↗
             </a>
             <span className="text-muted"> - {pick(source.note, i18n.language)}</span>
@@ -143,10 +148,10 @@ export function AppSection(): ReactNode {
       <p className="mb-3 text-muted">{pick(APP_INTRO, i18n.language)}</p>
 
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <Link to="/" className="text-primary">
+        <Link to="/" className="text-primary underline underline-offset-2">
           {t('read.imports.searchLink')}
         </Link>
-        <Link to="/read/vin" className="text-primary">
+        <Link to="/read/vin" className="text-primary underline underline-offset-2">
           {t('nav.readVin')} →
         </Link>
       </p>

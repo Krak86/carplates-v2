@@ -140,7 +140,7 @@ export default function Model360Modal({
                 className={cn(
                   'flex items-center gap-1.5 rounded-full px-3.5 py-1 font-medium transition-colors',
                   view === v.id
-                    ? 'bg-[var(--color-primary)] text-white'
+                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)]'
                     : 'text-[var(--color-muted)] hover:text-[var(--color-fg)]'
                 )}
               >

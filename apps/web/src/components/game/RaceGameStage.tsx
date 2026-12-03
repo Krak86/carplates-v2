@@ -205,7 +205,7 @@ export default function RaceGameStage({ config, onChange, onPickBody }: Props): 
           type="button"
           onClick={handleStart}
           disabled={phase === 'loading'}
-          className="cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2 font-semibold text-white disabled:cursor-wait disabled:opacity-60"
+          className="cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2 font-semibold text-[var(--color-primary-fg)] disabled:cursor-wait disabled:opacity-60"
         >
           {phase === 'loading'
             ? t('race.loading')
@@ -331,7 +331,7 @@ export default function RaceGameStage({ config, onChange, onPickBody }: Props): 
                   type="button"
                   autoFocus
                   onClick={handleRestart}
-                  className="mt-4 cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2 font-semibold text-white"
+                  className="mt-4 cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2 font-semibold text-[var(--color-primary-fg)]"
                 >
                   {t('race.wrecked.restart')}
                 </button>
@@ -351,7 +351,7 @@ export default function RaceGameStage({ config, onChange, onPickBody }: Props): 
                   type="button"
                   autoFocus
                   onClick={handleRestart}
-                  className="mt-4 cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2 font-semibold text-white"
+                  className="mt-4 cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2 font-semibold text-[var(--color-primary-fg)]"
                 >
                   {t('race.finished.restart')}
                 </button>
@@ -406,7 +406,7 @@ export default function RaceGameStage({ config, onChange, onPickBody }: Props): 
               type="button"
               onClick={() => void handleImmersive()}
               title={t('race.immersiveHint')}
-              className="shrink-0 cursor-pointer rounded-full bg-[var(--color-primary)] px-3 py-0.5 font-semibold text-white"
+              className="shrink-0 cursor-pointer rounded-full bg-[var(--color-primary)] px-3 py-0.5 font-semibold text-[var(--color-primary-fg)]"
             >
               {t('race.immersive')}
             </button>

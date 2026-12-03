@@ -29,7 +29,7 @@ export default function LogoutRoute(): ReactNode {
           <ClearDeviceCheckbox checked={clearDevice} disabled={signOut.isPending} onChange={setClearDevice} />
         </div>
         {signOut.isError && (
-          <p role="alert" className="mb-3 text-sm text-red-600">
+          <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-400">
             {t('auth.logout.error')}
           </p>
         )}

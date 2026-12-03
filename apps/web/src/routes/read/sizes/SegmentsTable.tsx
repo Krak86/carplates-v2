@@ -63,7 +63,8 @@ export default function SegmentsTable({ profiles }: Props): ReactNode {
     <Card id="segments" className="scroll-mt-20">
       <h2 className="mb-3 text-xl font-semibold">{t('read.sec.segments')}</h2>
 
-      <div className="overflow-x-auto">
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users need focus on the scroller to pan the wide table (axe scrollable-region-focusable) */}
+      <div className="overflow-x-auto" role="region" tabIndex={0} aria-label={t('read.sec.segments')}>
         <table className="w-full min-w-[34rem] text-left text-sm">
           <thead>
             <tr className="border-b border-border">

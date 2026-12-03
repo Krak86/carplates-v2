@@ -12,16 +12,19 @@ type Props = {
   slug: string
   /** Display name of the make. */
   name: string
+  /** Open on mount (the shared `?pronounce=1` link). */
+  defaultOpen?: boolean
 }
 
 /** Speaker button beside a make name: opens a popover with the ua / ru / en respelling and IPA (fetched and code-split on first open). */
-export default function BrandPronounce({ slug, name }: Props): ReactNode {
+export default function BrandPronounce({ slug, name, defaultOpen }: Props): ReactNode {
   const { t } = useTranslation()
   return (
     <InfoPopover
+      defaultOpen={defaultOpen}
       label={t('brandPronounce.label', { name })}
       title={t('brandPronounce.title', { name })}
-      triggerClassName="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15"
+      triggerClassName="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/15"
       trigger={
         <svg
           viewBox="0 0 24 24"

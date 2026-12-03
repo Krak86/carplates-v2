@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -20,6 +20,8 @@ export default function LayersButton({ inSidebar = false }: Props): ReactNode {
   const online = useOnlineStatus()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const panelId = useId()
 
   // Opened by click only; a press outside the button/panel (or Escape) closes it.
   useEffect(() => {
@@ -28,7 +30,9 @@ export default function LayersButton({ inSidebar = false }: Props): ReactNode {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
     }
     const handleKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      buttonRef.current?.focus()
     }
     document.addEventListener('pointerdown', handlePointerDown)
     document.addEventListener('keydown', handleKeyDown)
@@ -43,9 +47,11 @@ export default function LayersButton({ inSidebar = false }: Props): ReactNode {
   return (
     <div ref={rootRef} className={cn('shrink-0', inSidebar ? 'static' : 'relative ml-auto max-md:hidden')}>
       <button
+        ref={buttonRef}
         type="button"
         aria-label={t('layers.button')}
         aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
         title={t('layers.button')}
         onPointerEnter={() => void loadPanel()}
         onClick={() => {
@@ -69,7 +75,10 @@ export default function LayersButton({ inSidebar = false }: Props): ReactNode {
       </button>
 
       {open && (
-        <div className={cn('absolute top-full pt-2', inSidebar ? 'inset-x-0 z-10 [&>div]:w-full' : 'right-0')}>
+        <div
+          id={panelId}
+          className={cn('absolute top-full pt-2', inSidebar ? 'inset-x-0 z-10 [&>div]:w-full' : 'right-0')}
+        >
           <Suspense fallback={<LayersPanelSkeleton />}>
             <LayersPanel />
           </Suspense>

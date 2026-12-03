@@ -167,6 +167,7 @@ export default function AdvancedSearchRoute(): ReactNode {
                   value={filters.brand}
                   onChange={e => updateFilter('brand', e.target.value)}
                   placeholder={t('advancedSearch.brandPlaceholder')}
+                  aria-describedby={textError === 'brandTooShort' ? 'advanced-brand-hint' : undefined}
                   className={inputClass}
                 />
               </span>
@@ -176,7 +177,7 @@ export default function AdvancedSearchRoute(): ReactNode {
                 ))}
               </datalist>
               {textError === 'brandTooShort' && (
-                <span className="text-xs text-[var(--color-muted)]">
+                <span id="advanced-brand-hint" className="text-xs text-[var(--color-muted)]">
                   {t('advancedSearch.minChars', { count: MIN_BRAND_LENGTH })}
                 </span>
               )}
@@ -190,6 +191,7 @@ export default function AdvancedSearchRoute(): ReactNode {
                 value={filters.model}
                 onChange={e => updateFilter('model', e.target.value)}
                 placeholder={t('advancedSearch.modelPlaceholder')}
+                aria-describedby={textError === 'needsIndexable' ? 'advanced-text-hint' : undefined}
                 className={inputClass}
               />
               <datalist id="advanced-search-models">
@@ -198,7 +200,7 @@ export default function AdvancedSearchRoute(): ReactNode {
                 ))}
               </datalist>
               {textError === 'needsIndexable' && (
-                <span className="text-xs text-[var(--color-muted)]">
+                <span id="advanced-text-hint" className="text-xs text-[var(--color-muted)]">
                   {t('advancedSearch.needsIndexable', { count: MIN_INDEXABLE_LENGTH })}
                 </span>
               )}
@@ -213,9 +215,15 @@ export default function AdvancedSearchRoute(): ReactNode {
                 maxLength={4}
                 value={filters.yearFrom}
                 onChange={e => updateFilter('yearFrom', e.target.value.replace(/\D/g, ''))}
+                aria-invalid={yearFromInvalid}
+                aria-describedby={yearFromInvalid ? 'advanced-yearFrom-error' : undefined}
                 className={cn(inputClass, yearFromInvalid && invalidInputClass)}
               />
-              {yearFromInvalid && <span className="text-xs text-red-500">{t('advancedSearch.yearInvalid')}</span>}
+              {yearFromInvalid && (
+                <span id="advanced-yearFrom-error" className="text-xs text-red-500">
+                  {t('advancedSearch.yearInvalid')}
+                </span>
+              )}
             </label>
 
             <label className="flex flex-col gap-1 text-sm">
@@ -227,9 +235,15 @@ export default function AdvancedSearchRoute(): ReactNode {
                 maxLength={4}
                 value={filters.yearTo}
                 onChange={e => updateFilter('yearTo', e.target.value.replace(/\D/g, ''))}
+                aria-invalid={yearToInvalid}
+                aria-describedby={yearToInvalid ? 'advanced-yearTo-error' : undefined}
                 className={cn(inputClass, yearToInvalid && invalidInputClass)}
               />
-              {yearToInvalid && <span className="text-xs text-red-500">{t('advancedSearch.yearInvalid')}</span>}
+              {yearToInvalid && (
+                <span id="advanced-yearTo-error" className="text-xs text-red-500">
+                  {t('advancedSearch.yearInvalid')}
+                </span>
+              )}
             </label>
 
             <label className="flex flex-col gap-1 text-sm">
@@ -429,7 +443,7 @@ export default function AdvancedSearchRoute(): ReactNode {
             <button
               type="submit"
               disabled={!canSearch}
-              className="rounded-lg bg-[var(--color-primary)] px-5 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg bg-[var(--color-primary)] px-5 py-1.5 text-sm font-semibold text-[var(--color-primary-fg)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t('advancedSearch.search')}
             </button>

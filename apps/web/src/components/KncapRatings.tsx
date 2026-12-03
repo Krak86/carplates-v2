@@ -73,7 +73,7 @@ function RatingCard({ rating, brand, compact }: RatingCardProps): ReactNode {
         <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[var(--color-muted)]">
           {rating.ratingYear != null && <span>{rating.ratingYear}</span>}
           {rating.overallClass != null && (
-            <span className="rounded-full bg-[var(--color-primary)]/10 px-2 py-0.5 font-medium text-[var(--color-primary)]">
+            <span className="rounded-full bg-[var(--color-primary)]/10 px-2 py-0.5 font-medium text-[var(--color-primary-text)]">
               {t('safety.kncapClass', { n: rating.overallClass })}
             </span>
           )}

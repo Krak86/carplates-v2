@@ -17,7 +17,7 @@ export default function AdminDigestCard(): ReactNode {
     <Card className="mb-4">
       <h2 className="mb-2 text-lg font-semibold">{t('admin.digest.title')}</h2>
 
-      {digest.isError && <p className="text-sm text-red-600">{t('result.error')}</p>}
+      {digest.isError && <p className="text-sm text-red-600 dark:text-red-400">{t('result.error')}</p>}
       {data && (
         <>
           <p className="text-sm">
@@ -49,7 +49,7 @@ export default function AdminDigestCard(): ReactNode {
         </p>
       )}
       {test.isError && (
-        <p role="alert" className="mt-2 text-xs text-red-600">
+        <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
           {t('result.error')}
         </p>
       )}

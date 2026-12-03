@@ -72,9 +72,14 @@ export default function ContactForm(): ReactNode {
           readOnly={form.signedIn}
           maxLength={254}
           autoComplete="email"
+          aria-describedby={form.signedIn ? 'contact-email-hint' : undefined}
           className={INPUT_CLASS}
         />
-        {form.signedIn && <p className="mt-1 text-xs text-[var(--color-muted)]">{t('contact.form.accountEmail')}</p>}
+        {form.signedIn && (
+          <p id="contact-email-hint" className="mt-1 text-xs text-[var(--color-muted)]">
+            {t('contact.form.accountEmail')}
+          </p>
+        )}
       </div>
 
       <div>
@@ -101,10 +106,12 @@ export default function ContactForm(): ReactNode {
           value={form.message}
           onChange={form.handleMessageChange}
           maxLength={CONTACT_MESSAGE_MAX}
+          aria-invalid={form.tooManyLinks}
+          aria-describedby={form.tooManyLinks ? 'contact-links-error' : undefined}
           className={INPUT_CLASS}
         />
         {form.tooManyLinks && (
-          <p role="alert" className="mt-1 text-xs text-red-600">
+          <p id="contact-links-error" role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
             {t('contact.form.tooManyLinks', { max: CONTACT_MAX_LINKS })}
           </p>
         )}
@@ -133,6 +140,8 @@ export default function ContactForm(): ReactNode {
             onChange={form.handleCodeChange}
             inputMode="numeric"
             autoComplete="one-time-code"
+            aria-invalid={form.error === 'badCode'}
+            aria-describedby={form.error === 'badCode' ? 'contact-form-error' : undefined}
             className={INPUT_CLASS}
           />
         </div>
@@ -147,7 +156,7 @@ export default function ContactForm(): ReactNode {
       )}
 
       {form.error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p id="contact-form-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
           {t(`contact.form.error.${form.error}`)}
         </p>
       )}

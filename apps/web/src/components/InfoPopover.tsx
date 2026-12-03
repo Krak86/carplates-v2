@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -12,6 +12,8 @@ type Props = {
   triggerClassName?: string
   /** Hover-only mode: wraps an existing chip (a link or button of its own) instead of rendering a button — no click pinning. */
   anchor?: ReactNode
+  /** Starts pinned open (a shared link); the body is still mounted only while open. */
+  defaultOpen?: boolean
 }
 
 // Same timing as FieldInfoButton, whose hover/pin logic this mirrors for static content.
@@ -36,11 +38,20 @@ type Placement = { left: number; top?: number; bottom?: number; maxHeight: numbe
  * space is actually available in whichever direction it opens, so it can never
  * extend past the viewport edge.
  */
-export default function InfoPopover({ label, title, children, trigger, triggerClassName, anchor }: Props): ReactNode {
+export default function InfoPopover({
+  label,
+  title,
+  children,
+  trigger,
+  triggerClassName,
+  anchor,
+  defaultOpen = false
+}: Props): ReactNode {
   const { t } = useTranslation()
   const [hovering, setHovering] = useState(false)
-  const [pinned, setPinned] = useState(false)
+  const [pinned, setPinned] = useState(defaultOpen)
   const visible = hovering || pinned
+  const panelId = useId()
   const buttonRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [placement, setPlacement] = useState<Placement | null>(null)
@@ -126,11 +137,17 @@ export default function InfoPopover({ label, title, children, trigger, triggerCl
       if (panelRef.current && e.target instanceof Node && panelRef.current.contains(e.target)) return
       handleClose()
     }
+    // Escape dismisses a hover/focus-opened panel too (WCAG 1.4.13), not only a pinned one.
+    function handleKeyDown(e: KeyboardEvent): void {
+      if (e.key === 'Escape') handleClose()
+    }
     window.addEventListener('scroll', handleScroll, true)
     window.addEventListener('resize', handleClose)
+    document.addEventListener('keydown', handleKeyDown)
     return (): void => {
       window.removeEventListener('scroll', handleScroll, true)
       window.removeEventListener('resize', handleClose)
+      document.removeEventListener('keydown', handleKeyDown)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleClose is stable enough for this listener's lifetime
   }, [visible])
@@ -143,14 +160,9 @@ export default function InfoPopover({ label, title, children, trigger, triggerCl
       if (panelRef.current?.contains(target)) return
       setPinned(false)
     }
-    function handleKeyDown(e: KeyboardEvent): void {
-      if (e.key === 'Escape') handleClose()
-    }
     document.addEventListener('pointerdown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
     return (): void => {
       document.removeEventListener('pointerdown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleClose is stable enough for this listener's lifetime
   }, [pinned])
@@ -181,6 +193,7 @@ export default function InfoPopover({ label, title, children, trigger, triggerCl
           type="button"
           aria-label={label}
           aria-expanded={visible}
+          aria-controls={visible ? panelId : undefined}
           onClick={() => setPinned(v => !v)}
           onMouseEnter={handlePointerEnter}
           onMouseLeave={handlePointerLeave}
@@ -195,7 +208,7 @@ export default function InfoPopover({ label, title, children, trigger, triggerCl
           }}
           className={
             triggerClassName ??
-            'inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/15 text-xs leading-none font-bold text-[var(--color-primary)] hover:bg-[var(--color-primary)]/30'
+            'inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/15 text-xs leading-none font-bold text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/30 pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3 pointer-coarse:after:content-[""]'
           }
         >
           {trigger ?? '?'}
@@ -207,6 +220,7 @@ export default function InfoPopover({ label, title, children, trigger, triggerCl
         createPortal(
           <div
             ref={panelRef}
+            id={panelId}
             style={{ left: placement.left, top: placement.top, bottom: placement.bottom, width: PANEL_WIDTH }}
             className="fixed z-50 max-w-[calc(100vw-2rem)]"
             onMouseEnter={handlePointerEnter}
@@ -223,7 +237,7 @@ export default function InfoPopover({ label, title, children, trigger, triggerCl
                   type="button"
                   aria-label={t('field.infoClose')}
                   onClick={handleClose}
-                  className="text-[var(--color-muted)] hover:text-[var(--color-fg)]"
+                  className="text-[var(--color-muted)] hover:text-[var(--color-fg)] pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:content-['']"
                 >
                   ✕
                 </button>

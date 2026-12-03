@@ -33,7 +33,7 @@ export default function SharedLayoutPrompt(): ReactNode {
       <button
         type="button"
         onClick={() => setMode(shared)}
-        className="rounded-lg bg-[var(--color-primary)]/10 px-3 py-0.5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20"
+        className="rounded-lg bg-[var(--color-primary)]/10 px-3 py-0.5 text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/20"
       >
         {t('sharedLayout.show')}
       </button>

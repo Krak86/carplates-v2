@@ -170,29 +170,6 @@ export default tseslint.config(
       'jsx-a11y/label-has-associated-control': ['error', { assert: 'either', depth: 4 }]
     }
   },
-  // Known debt, shrink only: overlay dialogs that close on a backdrop click (+ stopPropagation on the panel). Keyboard
-  // close (Escape / close button) exists, but the markup is replaced by the shared modal in Step 4 (accessibility-plan.md);
-  // delete each file from this list as it migrates. New files must pass the rules.
-  {
-    files: [
-      'apps/web/src/components/AuctionVinModal.tsx',
-      'apps/web/src/components/SharePhotoDialog.tsx',
-      'apps/web/src/components/TranslateDialog.tsx',
-      'apps/web/src/components/PhotoZoomDialog.tsx',
-      'apps/web/src/components/auth/DeleteAccountDialog.tsx',
-      'apps/web/src/components/auth/SignOutDialog.tsx',
-      'apps/web/src/components/market/MarketListModal.tsx',
-      'apps/web/src/components/market/MarketModal.tsx',
-      'apps/web/src/components/ui/ConfirmDialog.tsx',
-      'apps/web/src/routes/alarms/LossesSection.tsx',
-      'apps/web/src/routes/profile/ReauthDialog.tsx'
-    ],
-    rules: {
-      'jsx-a11y/click-events-have-key-events': 'off',
-      'jsx-a11y/no-static-element-interactions': 'off',
-      'jsx-a11y/no-noninteractive-element-interactions': 'off'
-    }
-  },
   {
     ...pluginQuery.configs['flat/recommended'][0],
     files: ['apps/web/**/*.{ts,tsx}']

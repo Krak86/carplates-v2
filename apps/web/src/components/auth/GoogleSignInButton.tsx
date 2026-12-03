@@ -66,8 +66,10 @@ export default function GoogleSignInButton({ onCredential }: Props): ReactNode {
   return (
     <div>
       <div ref={slotRef} className="min-h-10" />
-      {loadFailed && <p className="mt-2 text-sm text-red-600">{t('auth.loadError')}</p>}
-      {!onCredential && signIn.isError && <p className="mt-2 text-sm text-red-600">{t('auth.error')}</p>}
+      {loadFailed && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{t('auth.loadError')}</p>}
+      {!onCredential && signIn.isError && (
+        <p className="mt-2 text-sm text-red-600 dark:text-red-400">{t('auth.error')}</p>
+      )}
     </div>
   )
 }

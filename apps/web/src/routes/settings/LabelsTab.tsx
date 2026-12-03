@@ -97,7 +97,11 @@ export default function LabelsTab(): ReactNode {
                   >
                     {t('settings.labels.rename')}
                   </button>
-                  <button type="button" onClick={() => handleDelete(label)} className={`${BUTTON_CLASS} text-red-600`}>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(label)}
+                    className={`${BUTTON_CLASS} text-red-600 dark:text-red-400`}
+                  >
                     {t('settings.labels.delete')}
                   </button>
                 </>
@@ -125,7 +129,7 @@ export default function LabelsTab(): ReactNode {
           <button
             type="submit"
             disabled={!canAdd || !draft.trim()}
-            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-white disabled:opacity-50"
+            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-[var(--color-primary-fg)] disabled:opacity-50"
           >
             + {t('settings.labels.new')}
           </button>

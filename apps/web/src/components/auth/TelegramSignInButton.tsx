@@ -40,7 +40,9 @@ export default function TelegramSignInButton({ onPayload }: Props): ReactNode {
   return (
     <div>
       <div ref={slotRef} className="mt-3 min-h-10" />
-      {!onPayload && signInTelegram.isError && <p className="mt-2 text-sm text-red-600">{t('auth.error')}</p>}
+      {!onPayload && signInTelegram.isError && (
+        <p className="mt-2 text-sm text-red-600 dark:text-red-400">{t('auth.error')}</p>
+      )}
     </div>
   )
 }

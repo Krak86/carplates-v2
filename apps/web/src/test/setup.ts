@@ -13,3 +13,12 @@ window.matchMedia ??= (query: string): MediaQueryList =>
     removeEventListener: () => {},
     dispatchEvent: () => false
   }) as MediaQueryList
+
+// jsdom has HTMLDialogElement but no showModal()/close(): model the open attribute and the close event.
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement): void {
+  this.setAttribute('open', '')
+}
+HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement): void {
+  this.removeAttribute('open')
+  this.dispatchEvent(new Event('close'))
+}

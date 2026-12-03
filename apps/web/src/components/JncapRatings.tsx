@@ -33,7 +33,7 @@ function RankPill({ label, rank, pct }: RankPillProps): ReactNode {
         {label}
       </span>
       {rank != null && (
-        <span className="rounded-full bg-[var(--color-primary)]/10 px-2 py-0.5 font-medium text-[var(--color-primary)]">
+        <span className="rounded-full bg-[var(--color-primary)]/10 px-2 py-0.5 font-medium text-[var(--color-primary-text)]">
           {rank}
         </span>
       )}

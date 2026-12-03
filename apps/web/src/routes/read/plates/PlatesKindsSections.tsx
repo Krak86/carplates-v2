@@ -118,7 +118,12 @@ export function HistorySection(): ReactNode {
       <p className="mt-4 mb-2 text-sm text-muted">{pick(OCCUPATION_NOTE, i18n.language)}</p>
       <p className="text-sm text-muted">
         {t('read.plates.kindsSource')}{' '}
-        <a href={KINDS_SOURCE.url} target="_blank" rel="noopener noreferrer" className="text-primary">
+        <a
+          href={KINDS_SOURCE.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary underline underline-offset-2"
+        >
           {pick(KINDS_SOURCE.label, i18n.language)} ↗
         </a>
       </p>

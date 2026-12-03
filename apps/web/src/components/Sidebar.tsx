@@ -64,7 +64,7 @@ export default function Sidebar(): ReactNode {
     cn(
       'block rounded-lg bg-[var(--color-surface)]/60 px-3 py-1.5 text-sm transition-colors duration-200 hover:bg-[var(--color-surface)]',
       isActive
-        ? 'bg-[var(--color-primary)]/15 font-medium text-[var(--color-primary)] shadow-[inset_3px_0_0_var(--color-primary)]'
+        ? 'bg-[var(--color-primary)]/15 font-medium text-[var(--color-primary-text)] shadow-[inset_3px_0_0_var(--color-primary)]'
         : 'text-[var(--color-muted)] hover:text-[var(--color-fg)]'
     )
 

@@ -65,7 +65,10 @@ export default function ReadHubRoute(): ReactNode {
             type="button"
             aria-pressed={topic === ''}
             onClick={() => handleParam('topic', '')}
-            className={cn(CHIP_CLASS, topic === '' ? 'border-primary bg-primary/15 text-primary' : 'border-border')}
+            className={cn(
+              CHIP_CLASS,
+              topic === '' ? 'border-primary bg-primary/15 text-primary-text' : 'border-border'
+            )}
           >
             {t('read.hub.all')}
           </button>
@@ -78,7 +81,7 @@ export default function ReadHubRoute(): ReactNode {
               style={topicChipStyle(tag.en)}
               className={cn(
                 CHIP_CLASS,
-                'border-(--chip)/45 text-(--chip) hover:border-(--chip)',
+                'border-(--chip)/45 text-[color-mix(in_srgb,var(--chip)_50%,var(--color-fg))] hover:border-(--chip)',
                 topic === tag.en ? 'border-(--chip) bg-(--chip)/25 font-semibold' : 'bg-(--chip)/10'
               )}
             >

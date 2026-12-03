@@ -30,18 +30,18 @@ export default function DangerZoneSection({ user }: Props): ReactNode {
 
   return (
     <Card className="mb-4 border-red-600/40">
-      <h2 className="text-lg font-semibold text-red-600">{t('profile.danger.title')}</h2>
+      <h2 className="text-lg font-semibold text-red-600 dark:text-red-400">{t('profile.danger.title')}</h2>
       <p className="mb-3 text-sm text-[var(--color-muted)]">{t('profile.danger.body', { days: graceDays })}</p>
       <button
         type="button"
         disabled={deleteAccount.isPending}
         onClick={() => setConfirming(true)}
-        className="rounded-lg border border-red-600 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-600/10 disabled:opacity-50"
+        className="rounded-lg border border-red-600 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-600/10 disabled:opacity-50 dark:text-red-400"
       >
         {t('auth.deleteAccount')}
       </button>
       {deleteAccount.isError && !deleteAccount.isPending && !isReauthRequired(deleteAccount.error) && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
           {t('account.delete.error')}
         </p>
       )}

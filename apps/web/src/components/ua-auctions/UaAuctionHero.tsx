@@ -116,7 +116,7 @@ export default function UaAuctionHero({ docIds, label, modelPhoto = null }: Prop
             type="button"
             aria-pressed={recolor.enabled}
             onClick={recolor.onToggle}
-            className="absolute top-2 right-2 flex items-center gap-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white/80 hover:text-white"
+            className="absolute top-2 right-2 flex items-center gap-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[0.625rem] text-white/80 hover:text-white"
           >
             <span
               aria-hidden
@@ -150,7 +150,7 @@ export default function UaAuctionHero({ docIds, label, modelPhoto = null }: Prop
           🔍
         </span>
 
-        <div className="absolute bottom-2 left-2 max-w-[calc(100%-3.5rem)] rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white/85">
+        <div className="absolute bottom-2 left-2 max-w-[calc(100%-3.5rem)] rounded bg-black/60 px-1.5 py-0.5 text-[0.625rem] text-white/85">
           {caption}
         </div>
       </div>

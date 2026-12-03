@@ -15,7 +15,7 @@ test('language switch ua -> en -> ru loads the i18n chunks and changes visible t
   await expect(search).toHaveAttribute('placeholder', 'Номерний знак або VIN')
 
   const switchTo = async (label: string): Promise<void> => {
-    await page.getByRole('button', { name: 'menu' }).click()
+    await page.getByRole('button', { name: /menu|меню/i }).click()
     await page.getByRole('button', { name: label, exact: true }).click()
   }
 

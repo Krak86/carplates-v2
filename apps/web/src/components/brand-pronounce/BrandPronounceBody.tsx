@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react'
+import { catalogMakePath } from '@carplates/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { useCopyFeedback } from '@/components/use-copy-feedback'
 import Spinner from '@/components/ui/Spinner'
 import { brandPronunciationQuery } from '@/lib/queries'
 
 import BrandAudio from './BrandAudio'
 import BrandSpeech from './BrandSpeech'
-import { ipaLangName, speechOf, visibleItems } from './helpers'
+import { ipaLangName, PRONOUNCE_PARAM, speechOf, visibleItems } from './helpers'
 
 type Props = { slug: string }
 
@@ -15,6 +17,8 @@ type Props = { slug: string }
 export default function BrandPronounceBody({ slug }: Props): ReactNode {
   const { t, i18n } = useTranslation()
   const { data, isPending, isError } = useQuery(brandPronunciationQuery(slug))
+  const { copied, copy } = useCopyFeedback()
+  const shareUrl = `${window.location.origin}${catalogMakePath(slug)}?${PRONOUNCE_PARAM}=1&lang=${i18n.language}`
 
   if (isPending) return <Spinner />
   if (isError) return <p className="text-[var(--color-muted)]">{t('brandPronounce.error')}</p>
@@ -47,6 +51,16 @@ export default function BrandPronounceBody({ slug }: Props): ReactNode {
         })}
       </ul>
       {data.audio ? <BrandAudio audio={data.audio} /> : speech && <BrandSpeech speech={speech} />}
+      <div className="mt-2 border-t border-[var(--color-border)] pt-2">
+        <button
+          type="button"
+          onClick={() => copy(shareUrl)}
+          className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-medium text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/15"
+        >
+          <span aria-hidden>{copied ? '✅' : '🔗'}</span>
+          {copied ? t('share.copied') : t('brandPronounce.share')}
+        </button>
+      </div>
     </>
   )
 }

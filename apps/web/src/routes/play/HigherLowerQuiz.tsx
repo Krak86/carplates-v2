@@ -89,7 +89,7 @@ function Chain({ chain, onAgain }: Props & { chain: CountItem[] }): ReactNode {
           <button
             type="button"
             onClick={() => handleGuess('higher')}
-            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-fg)] hover:opacity-90"
           >
             {t('play.higher.higher')}
           </button>
@@ -109,7 +109,7 @@ function Chain({ chain, onAgain }: Props & { chain: CountItem[] }): ReactNode {
           <button
             type="button"
             onClick={handleNext}
-            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-fg)] hover:opacity-90"
           >
             {t(guess === right && index + 2 < chain.length ? 'play.next' : 'play.finish')}
           </button>

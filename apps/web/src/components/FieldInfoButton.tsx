@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -73,6 +73,7 @@ export default function FieldInfoButton({ dimension, current }: Props): ReactNod
   const [hovering, setHovering] = useState(false)
   const [pinned, setPinned] = useState(false)
   const visible = hovering || pinned
+  const panelId = useId()
   const containerRef = useRef<HTMLSpanElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [placement, setPlacement] = useState<Placement | null>(null)
@@ -119,17 +120,9 @@ export default function FieldInfoButton({ dimension, current }: Props): ReactNod
       if (containerRef.current?.contains(target) || panelRef.current?.contains(target)) return
       setPinned(false)
     }
-    function handleKeyDown(e: KeyboardEvent): void {
-      if (e.key === 'Escape') {
-        setPinned(false)
-        setHovering(false)
-      }
-    }
     document.addEventListener('pointerdown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
     return (): void => {
       document.removeEventListener('pointerdown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
     }
   }, [pinned])
 
@@ -168,11 +161,17 @@ export default function FieldInfoButton({ dimension, current }: Props): ReactNod
       if (panelRef.current && e.target instanceof Node && panelRef.current.contains(e.target)) return
       handleClose()
     }
+    // Escape dismisses a hover/focus-opened panel too (WCAG 1.4.13), not only a pinned one.
+    function handleKeyDown(e: KeyboardEvent): void {
+      if (e.key === 'Escape') handleClose()
+    }
     window.addEventListener('scroll', handleScroll, true)
     window.addEventListener('resize', handleClose)
+    document.addEventListener('keydown', handleKeyDown)
     return (): void => {
       window.removeEventListener('scroll', handleScroll, true)
       window.removeEventListener('resize', handleClose)
+      document.removeEventListener('keydown', handleKeyDown)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleClose is stable enough for this listener's lifetime
   }, [visible])
@@ -233,6 +232,7 @@ export default function FieldInfoButton({ dimension, current }: Props): ReactNod
           type="button"
           aria-label={t('field.info', { field: fieldLabel })}
           aria-expanded={visible}
+          aria-controls={visible ? panelId : undefined}
           onClick={() => setPinned(v => !v)}
           className="text-[var(--color-muted)] hover:text-[var(--color-primary)]"
         >
@@ -248,6 +248,7 @@ export default function FieldInfoButton({ dimension, current }: Props): ReactNod
         createPortal(
           <div
             ref={panelRef}
+            id={panelId}
             style={{ left: placement.left, top: placement.top, bottom: placement.bottom, width: placement.width }}
             className="fixed z-50 py-1"
             onMouseEnter={() => {

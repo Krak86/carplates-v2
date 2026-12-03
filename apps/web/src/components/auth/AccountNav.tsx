@@ -28,7 +28,7 @@ export default function AccountNav(): ReactNode {
             cn(
               'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors',
               isActive
-                ? 'border-[var(--color-primary)] bg-primary/10 text-[var(--color-primary)]'
+                ? 'border-[var(--color-primary)] bg-primary/10 text-[var(--color-primary-text)]'
                 : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-bg)]'
             )
           }

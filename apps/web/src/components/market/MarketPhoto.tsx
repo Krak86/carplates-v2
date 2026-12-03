@@ -54,13 +54,13 @@ export default function MarketPhoto({ card, brand, model, kind, fallback, classN
           onError={() => setFallbackFailed(true)}
           className="h-full w-full object-cover"
         />
-        <span className="absolute top-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
+        <span className="absolute top-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[0.6875rem] font-medium text-white">
           {t('market.illustrative')}
         </span>
         {credit && (
           <span
             title={credit}
-            className="absolute right-1.5 bottom-1.5 left-1.5 truncate rounded bg-black/50 px-1.5 py-0.5 text-[10px] text-white/90"
+            className="absolute right-1.5 bottom-1.5 left-1.5 truncate rounded bg-black/50 px-1.5 py-0.5 text-[0.625rem] text-white/90"
           >
             <span aria-hidden>📷</span> {credit}
           </span>

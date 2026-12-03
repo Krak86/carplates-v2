@@ -40,7 +40,7 @@ export default function PhotoPlateBoxes({ candidates, active, clashBox }: Props)
           }}
           className="absolute rounded-sm border-2 border-red-500 shadow-[0_0_0_1px_rgb(0_0_0/0.5)]"
         >
-          <span className="absolute top-0 left-0 rounded-br bg-red-500 px-1 text-[10px] leading-4 font-semibold whitespace-nowrap text-white sm:text-xs">
+          <span className="absolute top-0 left-0 rounded-br bg-red-500 px-1 text-[0.625rem] leading-4 font-semibold whitespace-nowrap text-white sm:text-xs">
             🔎 {t('photo.mismatch.tag')}
           </span>
         </span>
@@ -72,7 +72,7 @@ export default function PhotoPlateBoxes({ candidates, active, clashBox }: Props)
             <span
               style={{ backgroundColor: grouped ? group.color : undefined }}
               className={cn(
-                'absolute bottom-full left-0 mb-0.5 rounded px-1 text-[10px] leading-4 font-semibold whitespace-nowrap text-black sm:text-xs',
+                'absolute bottom-full left-0 mb-0.5 rounded px-1 text-[0.625rem] leading-4 font-semibold whitespace-nowrap text-black sm:text-xs',
                 !grouped && (isActive ? 'bg-green-400' : 'bg-amber-400'),
                 isActive && 'ring-2 ring-white/80'
               )}

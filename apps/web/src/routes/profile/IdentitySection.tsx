@@ -29,7 +29,7 @@ export default function IdentitySection({ user }: Props): ReactNode {
         ) : (
           <span
             aria-hidden
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-lg font-semibold text-[var(--color-primary)]"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-lg font-semibold text-[var(--color-primary-text)]"
           >
             {(user.name ?? user.email ?? '?').charAt(0).toUpperCase()}
           </span>
