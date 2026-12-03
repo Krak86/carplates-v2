@@ -1,0 +1,70 @@
+name: Accessibility
+
+# The slow accessibility e2e specs (axe over every page x light/dark x desktop/mobile, 320px reflow, dialog focus; docs/accessibility-plan.md).
+# They are not in ci.yml: that file is reused by deploy.yml, and these specs took the `integration` job past its timeout.
+# Runs on PRs that touch the UI or the e2e suite, weekly (catches drift from dependency or content changes) and by hand.
+# Not a required check: a required check skipped by `paths` stays pending and blocks the merge.
+
+on:
+  pull_request:
+    paths:
+      - 'apps/web/**'
+      - 'packages/shared/**'
+      - 'e2e/**'
+      - '.github/workflows/a11y.yml'
+  schedule:
+    - cron: '0 5 * * 1' # Mondays 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a11y-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  axe:
+    name: axe + reflow e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    services:
+      postgres:
+        # Same image as ci.yml and infra/docker-compose.prod.yml.
+        image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        env:
+          POSTGRES_USER: carplates
+          POSTGRES_PASSWORD: carplates
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U carplates"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://carplates:carplates@localhost:5432/carplates_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-node-pnpm
+      - run: pnpm --filter @carplates/shared --filter @carplates/db build # other packages consume dist/
+      - run: pnpm build
+      - id: pw
+        run: echo "version=$(node -p "require('./e2e/package.json').devDependencies['@playwright/test']")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - run: pnpm --filter @carplates/e2e exec playwright install --with-deps chromium
+      - run: pnpm e2e:a11y
+      - if: always()
+        run: node infra/ci/e2e-summary.mjs e2e/test-results/report.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: a11y-report
+          if-no-files-found: ignore
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7

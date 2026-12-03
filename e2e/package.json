@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "e2e": "playwright test",
+    "e2e:a11y": "playwright test a11y reflow dialog-focus",
     "e2e:report": "playwright show-report",
     "install:browsers": "playwright install chromium",
     "type-check": "tsc"

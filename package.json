@@ -25,6 +25,7 @@
     "test": "vitest run",
     "test:int": "pnpm --filter @carplates/api test:int",
     "e2e": "pnpm --filter @carplates/e2e e2e",
+    "e2e:a11y": "pnpm --filter @carplates/e2e e2e:a11y",
     "e2e:report": "pnpm --filter @carplates/e2e e2e:report",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage --coverage.provider=v8 --coverage.reportOnFailure --coverage.reporter=lcov --coverage.reporter=text-summary --coverage.include='**/src/**' --coverage.exclude='**/*.test.*' --coverage.exclude='**/dist/**'",
