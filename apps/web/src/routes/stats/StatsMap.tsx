@@ -16,6 +16,7 @@ import { choroplethColor } from '@/routes/stats/helpers'
 import { REGION_NAME_BY_SHAPE_ISO } from '@/routes/stats/region-geography'
 import { DEFAULT_MAP_MODE, regionMarker, spreadLogos } from '@/routes/stats/StatsMap.helpers'
 import type { LogoChip, MapMode, RegionMarker } from '@/routes/stats/StatsMap.helpers'
+import DataTableDisclosure from '@/components/charts/DataTableDisclosure'
 import { countryLabel, flagSlug } from '@/components/vin/helpers'
 import StatsMapSkeleton from '@/routes/stats/StatsMapSkeleton'
 import { useUiStore } from '@/store/ui-store'
@@ -135,6 +136,16 @@ export default function StatsMap({ rows, logos = false, mode = DEFAULT_MAP_MODE,
     const marker = markerByKey.get(p.key)
     return marker ? [{ ...p, marker }] : []
   })
+
+  const tableRows = quiz
+    ? []
+    : [...rows]
+        .sort((a, b) => b.value - a.value)
+        .map(r => {
+          const base = [localizeRegion(r.label, i18n.language) ?? r.label, numberFormat.format(r.value)]
+          return logos ? [...base, markerFor(r.label)?.summary ?? ''] : base
+        })
+  const tableColumns = [t('a11y.dataRegion'), t('a11y.dataValue'), ...(logos ? [t(`stats.map.top.${mode}`)] : [])]
 
   const legendStops = Array.from({ length: LEGEND_STEPS }, (_, i) => choroplethColor(i / (LEGEND_STEPS - 1), theme))
 
@@ -342,6 +353,7 @@ export default function StatsMap({ rows, logos = false, mode = DEFAULT_MAP_MODE,
         )}
 
         <p className={cn('text-xs text-[var(--color-muted)]', !quiz && 'mt-2')}>{t('stats.map.attribution')}</p>
+        {!quiz && <DataTableDisclosure caption={t('a11y.regionDataCaption')} columns={tableColumns} rows={tableRows} />}
       </div>
     </div>
   )
