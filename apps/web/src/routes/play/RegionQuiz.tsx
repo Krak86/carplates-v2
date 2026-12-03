@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import Card from '@/components/ui/Card'
+import { focusOnMount } from '@/lib/focus-on-mount'
 import UaPlateBadge from '@/components/UaPlateBadge'
 import { localizeRegion } from '@/lib/region-label'
 import { buildRegionRounds } from '@/routes/play/helpers'
@@ -84,6 +85,7 @@ export default function RegionQuiz({ rounds: roundCount, onAgain }: Props): Reac
         {answered && (
           <button
             type="button"
+            ref={focusOnMount}
             onClick={handleNext}
             className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-fg)] hover:opacity-90"
           >

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { ShowroomOemLink } from '@carplates/shared'
+
+import Modal from '@/components/ui/Modal'
 
 type Props = {
   label: string
@@ -13,15 +14,15 @@ type Props = {
 export default function ShowroomOemModal({ label, links, onClose }: Props): ReactNode {
   const { t } = useTranslation()
 
-  return createPortal(
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal>
+  return (
+    <Modal label={t('showroom.oem.title', { label })} onClose={onClose}>
       <div className="max-h-full w-full max-w-xl overflow-y-auto rounded-xl bg-surface p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="truncate font-semibold">{t('showroom.oem.title', { label })}</div>
             <div className="text-sm text-muted">{t('showroom.oem.pick')}</div>
           </div>
-          <button type="button" onClick={onClose} aria-label={t('model360.close')} className="text-muted hover:text-fg">
+          <button type="button" data-modal-close aria-label={t('model360.close')} className="text-muted hover:text-fg">
             ✕
           </button>
         </div>
@@ -47,7 +48,6 @@ export default function ShowroomOemModal({ label, links, onClose }: Props): Reac
 
         <p className="mt-3 text-sm text-muted">{t('showroom.oem.note')}</p>
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

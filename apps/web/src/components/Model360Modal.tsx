@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { Model360, Winner360 } from '@carplates/shared'
 
@@ -8,6 +7,7 @@ import ShareButton from '@/components/ShareButton'
 import ThirdPartyNote from '@/components/ThirdPartyNote'
 import { cn } from '@/lib/cn'
 import { EMBED_REFERRER_POLICY, EMBED_SANDBOX } from '@/lib/iframe-sandbox'
+import Modal from '@/components/ui/Modal'
 import {
   model360ChipLabel,
   model360ShareTab,
@@ -102,8 +102,8 @@ export default function Model360Modal({
     void frameRef.current?.requestFullscreen?.()
   }
 
-  return createPortal(
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal>
+  return (
+    <Modal label={t('model360.title', { label })} onClose={onClose}>
       <div className="max-h-full w-full max-w-5xl overflow-y-auto rounded-xl bg-[var(--color-surface)] p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -120,7 +120,7 @@ export default function Model360Modal({
             )}
             <button
               type="button"
-              onClick={onClose}
+              data-modal-close
               aria-label={t('model360.close')}
               className="text-[var(--color-muted)] hover:text-[var(--color-fg)]"
             >
@@ -245,7 +245,6 @@ export default function Model360Modal({
           <ThirdPartyNote provider={isAlt ? 'Winner Imports' : 'CarShow360'} />
         </p>
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

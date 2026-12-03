@@ -5,10 +5,14 @@ import { useTranslation } from 'react-i18next'
 import { ipaLangName } from './helpers'
 import { useBrandPronounceActions } from './use-brand-pronounce-actions'
 
-type Props = { audio: BrandPronunciationAudio }
+type Props = {
+  audio: BrandPronunciationAudio
+  /** id of the written pronunciation (respelling, IPA): the text alternative of the sound (WCAG 1.2.1). */
+  transcriptId?: string
+}
 
 /** Play button for the origin-language clip, with its language and the Commons credit (author, licence). */
-export default function BrandAudio({ audio }: Props): ReactNode {
+export default function BrandAudio({ audio, transcriptId }: Props): ReactNode {
   const { t, i18n } = useTranslation()
   const { playing, failed, toggle } = useBrandPronounceActions(audio.url)
   const lang = ipaLangName(audio.lang, i18n.language)
@@ -19,6 +23,7 @@ export default function BrandAudio({ audio }: Props): ReactNode {
       <button
         type="button"
         onClick={toggle}
+        aria-describedby={transcriptId}
         aria-pressed={playing}
         className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-medium text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/15"
       >

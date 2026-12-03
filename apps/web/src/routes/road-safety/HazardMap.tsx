@@ -4,6 +4,7 @@ import type { RoadSafetyHazardsResponse } from '@carplates/shared'
 import { useTranslation } from 'react-i18next'
 
 import DataTableDisclosure from '@/components/charts/DataTableDisclosure'
+import { makeDotsKeyboardReachable } from '@/routes/road-safety/hazard-keys'
 import { kmLabel, streetViewUrl } from '@/routes/road-safety/helpers'
 
 type Props = {
@@ -71,6 +72,8 @@ export default function HazardMap({ hazards, me }: Props): ReactNode {
       }).addTo(map)
 
       const bounds: [number, number][] = []
+      const dots: Array<{ el: Element | undefined; label: string; open: () => void }> = []
+      const dotMarkers: Array<{ getLatLng: () => { lat: number; lng: number } }> = []
       for (const h of hazards) {
         if (h.lat === null || h.lon === null) continue
         bounds.push([h.lat, h.lon])
@@ -93,7 +96,7 @@ export default function HazardMap({ hazards, me }: Props): ReactNode {
             .addTo(map)
         }
 
-        L.circleMarker([h.lat, h.lon], {
+        const dot = L.circleMarker([h.lat, h.lon], {
           radius: Math.min(11, 4 + Math.sqrt(h.crashes3y ?? 0) / 2),
           color: '#fff',
           weight: 1,
@@ -102,6 +105,19 @@ export default function HazardMap({ hazards, me }: Props): ReactNode {
         })
           .bindPopup(popup)
           .addTo(map)
+        dotMarkers.push(dot)
+        dots.push({
+          el: dot.getElement(),
+          label: [
+            h.roadCode || t('roadSafety.hazards.bypass'),
+            h.roadName,
+            h.kmStart === null ? '' : `km ${kmLabel(h.kmStart)}`,
+            h.crashes3y === null ? '' : t('roadSafety.hazards.crashes3y', { count: h.crashes3y })
+          ]
+            .filter(Boolean)
+            .join(', '),
+          open: () => dot.openPopup()
+        })
       }
 
       if (me) {
@@ -114,6 +130,12 @@ export default function HazardMap({ hazards, me }: Props): ReactNode {
         }).addTo(map)
         bounds.push([me.lat, me.lon])
       }
+
+      // Leaflet circle markers are SVG paths: make them reachable with the keyboard (the table below is the other way in)
+      makeDotsKeyboardReachable(dots, i => {
+        const at = dotMarkers[i]?.getLatLng()
+        if (at && !map.getBounds().contains(at)) map.panTo(at)
+      })
 
       if (bounds.length > 0) map.fitBounds(bounds, { padding: [24, 24], maxZoom: me ? 11 : 12 })
       dispose = () => map.remove()

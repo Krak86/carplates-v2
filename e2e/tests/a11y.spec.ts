@@ -54,6 +54,15 @@ const PAGES: Array<Spec & { known: string[] }> = [
   { name: 'read-recalls', path: '/read/recalls', known: [] },
   { name: 'read-auctions', path: '/read/auctions', known: [] },
   { name: 'cars', path: '/cars', known: [] },
+  { name: 'cars-make', path: '/cars/toyota', known: [] },
+  { name: 'cars-model', path: '/cars/toyota/camry', known: [] },
+  { name: 'news', path: '/news', known: [] },
+  { name: 'auctions', path: '/auctions', known: [] },
+  { name: 'fuel', path: '/fuel', known: [] },
+  { name: 'safety', path: '/safety', known: [] },
+  { name: 'wanted', path: '/wanted', known: [] },
+  { name: 'road-safety', path: '/road-safety', known: [] },
+  { name: 'discuss', path: '/discuss', known: [] },
   { name: 'settings', path: '/settings', signedIn: true, known: [] },
   { name: 'profile', path: '/profile', signedIn: true, known: [] }
 ]

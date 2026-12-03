@@ -4,10 +4,14 @@ import { useTranslation } from 'react-i18next'
 import type { Speech } from './helpers'
 import { useBrandSpeechActions } from './use-brand-speech-actions'
 
-type Props = { speech: Speech }
+type Props = {
+  speech: Speech
+  /** id of the written pronunciation (respelling, IPA): the text alternative of the sound (WCAG 1.2.1). */
+  transcriptId?: string
+}
 
 /** Fallback for a make with no Commons clip: reads the respelling with the browser's synthetic voice, labelled as such. */
-export default function BrandSpeech({ speech }: Props): ReactNode {
+export default function BrandSpeech({ speech, transcriptId }: Props): ReactNode {
   const { t } = useTranslation()
   const { supported, speaking, toggle } = useBrandSpeechActions(speech)
   if (!supported) return null
@@ -17,6 +21,7 @@ export default function BrandSpeech({ speech }: Props): ReactNode {
       <button
         type="button"
         onClick={toggle}
+        aria-describedby={transcriptId}
         aria-pressed={speaking}
         className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-medium text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/15"
       >

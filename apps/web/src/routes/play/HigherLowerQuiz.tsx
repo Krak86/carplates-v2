@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { brandLogoUrl } from '@carplates/shared'
 
 import Card from '@/components/ui/Card'
+import { focusOnMount } from '@/lib/focus-on-mount'
 import Spinner from '@/components/ui/Spinner'
 import { toIntlLocale } from '@/lib/intl'
 import { brandStatsQuery, statsTopQuery } from '@/lib/queries'
@@ -108,6 +109,7 @@ function Chain({ chain, onAgain }: Props & { chain: CountItem[] }): ReactNode {
           <p className="text-sm font-medium">{t(guess === right ? 'play.higher.right' : 'play.higher.wrong')}</p>
           <button
             type="button"
+            ref={focusOnMount}
             onClick={handleNext}
             className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-fg)] hover:opacity-90"
           >

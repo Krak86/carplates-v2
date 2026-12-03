@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import ArCameraSettings from '@/components/ArCameraSettings'
@@ -10,6 +9,7 @@ import CameraZoomControl from '@/components/CameraZoomControl'
 import ShareButton from '@/components/ShareButton'
 import { useCameraZoom } from '@/components/use-camera-zoom'
 import { usePinchZoom } from '@/components/use-pinch-zoom'
+import Modal from '@/components/ui/Modal'
 
 import ArPlateInfo from './ArPlateInfo'
 import { useArPlateReader } from './use-ar-plate-reader'
@@ -86,15 +86,19 @@ export default function ArCameraDialog({ onClose }: Props): ReactNode {
 
   // Portaled: view-transition-named ancestors (<main>, search field, card) are stacking contexts and
   // transformed ancestors are `fixed` containing blocks — inline, this sat under the header and stats panels.
-  return createPortal(
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 sm:p-4" role="dialog" aria-modal>
+  return (
+    <Modal
+      label={t('ar.title')}
+      onClose={onClose}
+      className="items-center justify-center p-0 backdrop:bg-black/60 sm:p-4"
+    >
       {/* Full screen on phones (portrait leaves lots of room under the video for info); a card on larger screens. */}
       <div className="flex h-full w-full flex-col overflow-y-auto bg-surface p-4 sm:h-auto sm:max-h-full sm:max-w-lg sm:rounded-xl">
         <div className="mb-3 flex items-center justify-between">
           <span className="font-semibold">{t('ar.title')}</span>
           <div className="flex items-center gap-3">
             <ShareButton section="ar" label={t('share.button', { section: t('ar.shareName') })} />
-            <button type="button" onClick={onClose} aria-label={t('camera.close')} className="text-muted hover:text-fg">
+            <button type="button" data-modal-close aria-label={t('camera.close')} className="text-muted hover:text-fg">
               ✕
             </button>
           </div>
@@ -106,7 +110,14 @@ export default function ArCameraDialog({ onClose }: Props): ReactNode {
           // The box shrink-wraps the video so the canvas overlay still lines up.
           // touch-pan-y: one finger still scrolls the dialog, two fingers pinch-zoom (see usePinchZoom).
           <div ref={videoBoxRef} className="relative mx-auto w-fit max-w-full touch-pan-y">
-            <video ref={videoRef} autoPlay muted playsInline className="max-h-[70dvh] max-w-full rounded-lg bg-black" />
+            <video
+              ref={videoRef}
+              aria-label={t('ar.title')}
+              autoPlay
+              muted
+              playsInline
+              className="max-h-[70dvh] max-w-full rounded-lg bg-black"
+            />
             <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden />
 
             <CameraZoomControl camera={cameraZoom} className="absolute inset-x-3 top-3" />
@@ -145,7 +156,6 @@ export default function ArCameraDialog({ onClose }: Props): ReactNode {
           </div>
         )}
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }
