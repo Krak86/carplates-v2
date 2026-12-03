@@ -7,6 +7,7 @@ import { useBackgroundParallax } from '@/hooks/useBackgroundParallax'
 import { OVERLAY_MIN_PERCENT } from '@/lib/background-controls'
 import { getBackgroundImages } from '@/lib/background-images'
 import { useBackgroundStore } from '@/store/background-store'
+import { useMotionStore } from '@/store/motion-store'
 import ExternalLink from '@/components/ExternalLink'
 
 const IMAGES = getBackgroundImages()
@@ -37,6 +38,7 @@ export default function BackgroundPhotos(): ReactNode {
   const scrollParallaxStrength = useBackgroundStore(s => s.scrollParallaxStrength)
   const cycleEnabled = useBackgroundStore(s => s.cycleEnabled)
   const cycleIntervalSec = useBackgroundStore(s => s.cycleIntervalSec)
+  const motionPaused = useMotionStore(s => s.paused)
 
   useBackgroundParallax(layerRef, {
     mouseEnabled: mouseParallaxEnabled,
@@ -48,12 +50,12 @@ export default function BackgroundPhotos(): ReactNode {
   // Advances the rotation index on an interval — paused while a hero override is active,
   // so it resumes from wherever it left off once the override clears.
   useEffect(() => {
-    if (!cycleEnabled || heroOverride || IMAGES.length < 2) return
+    if (!cycleEnabled || motionPaused || heroOverride || IMAGES.length < 2) return
     const intervalId = setInterval(() => {
       setDisplayIndex(i => (i + 1) % IMAGES.length)
     }, cycleIntervalSec * 1000)
     return (): void => clearInterval(intervalId)
-  }, [cycleEnabled, cycleIntervalSec, heroOverride])
+  }, [cycleEnabled, cycleIntervalSec, heroOverride, motionPaused])
 
   // Fade out, swap the image while invisible, fade back in — avoids animating background-image
   // directly (browsers don't interpolate it, so it would just snap). Reacts to whatever changed

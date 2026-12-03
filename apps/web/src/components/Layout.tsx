@@ -11,6 +11,7 @@ import LayersButton from '@/components/LayersButton'
 import LiveAnnouncer from '@/components/LiveAnnouncer'
 import LoadErrorBoundary from '@/components/LoadErrorBoundary'
 import MaintenanceBanner from '@/components/MaintenanceBanner'
+import MotionPauseButton from '@/components/MotionPauseButton'
 import NewsBell from '@/components/NewsBell'
 import OfflineBanner from '@/components/OfflineBanner'
 import PwaUpdatePrompt from '@/components/PwaUpdatePrompt'
@@ -152,6 +153,7 @@ export default function Layout({ children }: Props): ReactNode {
           </span>
         )}
         <LayersButton />
+        <MotionPauseButton />
         <NewsBell />
         <LoginButton />
         <RouteProgress />

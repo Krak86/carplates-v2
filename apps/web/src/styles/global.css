@@ -1100,14 +1100,13 @@ body:has(dialog[open]) {
   animation-play-state: paused;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .news-marquee {
-    overflow-x: auto;
-  }
+/* Paused by the ticker's own button (starts paused under reduced motion): a static, horizontally scrollable row. */
+.news-marquee[data-paused] {
+  overflow-x: auto;
+}
 
-  .news-track {
-    animation: none;
-  }
+.news-marquee[data-paused] .news-track {
+  animation: none;
 }
 
 /* Blueprint style of the size drawings (`VehicleSizeSchema`): the same SVG, recoloured through the tokens it already reads
@@ -1160,6 +1159,11 @@ body:has(dialog[open]) {
 
 .alarm-pulse {
   animation: alarm-pulse 3s ease-in-out infinite;
+
+  /* The header pause button (`motion-store`) sets this attribute on <html>. */
+  :root[data-motion-paused] & {
+    animation: none;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

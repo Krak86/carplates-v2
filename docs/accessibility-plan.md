@@ -88,22 +88,22 @@ What the nodes are (from the axe targets and the Lighthouse detail):
 
 ### 3.3 Lead verdicts (the original G-items)
 
-| #   | Original lead                                 | Verdict                            | Evidence / next                                                                                                                        | Priority change   |
-| --- | --------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| G1  | No jsx-a11y / axe / Lighthouse gate           | **Confirmed**                      | Step 2                                                                                                                                 | unchanged P0      |
-| G2  | No global `:focus-visible`, 12 `outline-none` | Not testable by axe, open          | Keyboard pass in Step 3                                                                                                                | unchanged P1      |
-| G3  | No skip link                                  | Open (axe `bypass` passes)         | Passes only through the `<main>` landmark; a skip link is still cheap and expected                                                     | unchanged P1      |
-| G4  | Modals unverified                             | Not testable by axe, open          | Needs a keyboard test per dialog (Step 4)                                                                                              | unchanged P1      |
-| G5  | Route-change focus/announcement               | Not testable by axe, open          | Step 5                                                                                                                                 | unchanged P1      |
-| G6  | Charts/maps text alternatives                 | **Not reproduced by axe**          | `/stats` 0 violations, but axe does not judge chart alternatives; re-scope after a manual check                                        | P2, lower in P2   |
-| G7  | Forms, errors, `autocomplete`                 | **Not reproduced on tested pages** | No label/autocomplete violation on search; sign-in, contact, customs, advanced search not audited (login needed)                       | P1 -> P2, re-test |
-| G8  | Small text, reflow, wide tables               | Partly                             | No reflow violation at 360; one `scrollable-region-focusable` on `/alarms` (360); zoom 200/400 not run                                 | unchanged P3      |
-| G9  | Small hit areas                               | **Confirmed**                      | `target-size` 12 to 16 nodes on every result page (photo dots)                                                                         | P3 -> **P2**      |
-| G10 | Moving content without pause                  | Not testable by axe, open          | Step 8                                                                                                                                 | unchanged P2      |
-| G11 | Contrast and `forced-colors`                  | **Confirmed (contrast)**           | Real `color-contrast` failures on 6 of 9 pages (chips, brand tiles in light, news tags in light, cards); `forced-colors` untested      | P3 -> **P2**      |
-| G12 | Foreign fragments without `lang`, noisy alt   | Not reproduced by axe              | `valid-lang` and `image-alt` clean; whether a fragment needs `lang` is a judgment axe cannot make                                      | P2 -> P3          |
-| G13 | 3D/360/AR/video fallbacks, iframe titles      | Not reached                        | Viewers open from modals; no `frame-title` violation on loaded pages                                                                   | unchanged P2      |
-| G14 | `theme-color` fixed, viewport zoom            | **Not reproduced**                 | `meta-viewport` passes; `theme-color` is already switched per theme in `ui-store.ts` (`THEME_COLORS`), only the HTML default is static | drop to P4        |
+| #   | Original lead                                 | Verdict                                  | Evidence / next                                                                                                                        | Priority change   |
+| --- | --------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| G1  | No jsx-a11y / axe / Lighthouse gate           | **Confirmed**                            | Step 2                                                                                                                                 | unchanged P0      |
+| G2  | No global `:focus-visible`, 12 `outline-none` | Not testable by axe, open                | Keyboard pass in Step 3                                                                                                                | unchanged P1      |
+| G3  | No skip link                                  | Open (axe `bypass` passes)               | Passes only through the `<main>` landmark; a skip link is still cheap and expected                                                     | unchanged P1      |
+| G4  | Modals unverified                             | Not testable by axe, open                | Needs a keyboard test per dialog (Step 4)                                                                                              | unchanged P1      |
+| G5  | Route-change focus/announcement               | Not testable by axe, open                | Step 5                                                                                                                                 | unchanged P1      |
+| G6  | Charts/maps text alternatives                 | **Not reproduced by axe**                | `/stats` 0 violations, but axe does not judge chart alternatives; re-scope after a manual check                                        | P2, lower in P2   |
+| G7  | Forms, errors, `autocomplete`                 | **Not reproduced on tested pages**       | No label/autocomplete violation on search; sign-in, contact, customs, advanced search not audited (login needed)                       | P1 -> P2, re-test |
+| G8  | Small text, reflow, wide tables               | Partly                                   | No reflow violation at 360; one `scrollable-region-focusable` on `/alarms` (360); zoom 200/400 not run                                 | unchanged P3      |
+| G9  | Small hit areas                               | **Confirmed**                            | `target-size` 12 to 16 nodes on every result page (photo dots)                                                                         | P3 -> **P2**      |
+| G10 | Moving content without pause                  | Fixed 2026-12-03 (ticker + header pause) | Step 8                                                                                                                                 | unchanged P2      |
+| G11 | Contrast and `forced-colors`                  | **Confirmed (contrast)**                 | Real `color-contrast` failures on 6 of 9 pages (chips, brand tiles in light, news tags in light, cards); `forced-colors` untested      | P3 -> **P2**      |
+| G12 | Foreign fragments without `lang`, noisy alt   | Not reproduced by axe                    | `valid-lang` and `image-alt` clean; whether a fragment needs `lang` is a judgment axe cannot make                                      | P2 -> P3          |
+| G13 | 3D/360/AR/video fallbacks, iframe titles      | Not reached                              | Viewers open from modals; no `frame-title` violation on loaded pages                                                                   | unchanged P2      |
+| G14 | `theme-color` fixed, viewport zoom            | **Not reproduced**                       | `meta-viewport` passes; `theme-color` is already switched per theme in `ui-store.ts` (`THEME_COLORS`), only the HTML default is static | drop to P4        |
 
 New leads found by the baseline (no earlier G-item):
 
@@ -225,7 +225,9 @@ Pattern for each chart/map (start with the shared `charts/*`, `RankBars`, `BarLi
 - Mind offline/PWA contracts (CLAUDE.md): a11y-only changes do not touch `schemas.ts`.
 - Ship per feature (maps first, then compare, then stats), each with an axe test.
 
-### Step 8 - Motion and moving content (S, 🤖)
+### Step 8 - Motion and moving content (S, 🤖) - DONE 2026-12-03 (pause controls), game/quiz and card tilt checks open
+
+As built: `NewsTicker` has its own Pause/Play button (local state, starts paused under reduced motion; paused = static scrollable row via `.news-marquee[data-paused]`). A global header `MotionPauseButton` (shown only while `useBackgroundMoves()`: rotating photos or any live layer) drives `store/motion-store.ts` (`paused`, not persisted, starts true under reduced motion, mirrored as `data-motion-paused` on `<html>`): it stops the photo rotation in `BackgroundPhotos`, unmounts the map/stream iframes in `LiveBackground` and stops `.alarm-pulse`. Both announce through `announce()`; keys `a11y.motion*` / `a11y.ticker*` in en/ru/ua.
 
 - Pause/stop/hide control for the news ticker/marquee, hero carousel autoplay and live backgrounds (2.2.2); under `prefers-reduced-motion` they start paused or static, not
   just shortened. `.news-marquee` keeps `:focus-within` pause; add hover pause and a visible button.
