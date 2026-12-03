@@ -22,7 +22,7 @@ export default function AuctionSourceTabs({ source, onChange }: Props): ReactNod
       <div
         role="tablist"
         aria-label={t('auctions.page.sourceLabel')}
-        className="flex min-w-0 gap-1 rounded-full bg-[var(--color-border)]/30 p-1"
+        className="flex min-w-0 gap-1 overflow-x-auto rounded-full bg-[var(--color-border)]/30 p-1"
       >
         {tabs.map(tab => (
           <button
