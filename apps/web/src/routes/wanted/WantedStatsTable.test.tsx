@@ -33,7 +33,7 @@ describe('WantedStatsTable', () => {
 
   it('sorts by found % when that header is clicked, then flips', () => {
     renderTable()
-    const header = screen.getAllByRole('columnheader')[4]!
+    const header = within(screen.getAllByRole('columnheader')[4]!).getByRole('button')
     fireEvent.click(header)
     const first = labels()
     fireEvent.click(header)

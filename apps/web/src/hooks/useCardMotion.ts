@@ -31,7 +31,7 @@ export function useCardMotion<T extends HTMLElement>(tiltEnabled: boolean): RefO
       ref.current?.style.setProperty('--tilt-y', '0deg')
     }
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     function handlePointerMove(event: PointerEvent): void {
       const node = ref.current
@@ -42,7 +42,7 @@ export function useCardMotion<T extends HTMLElement>(tiltEnabled: boolean): RefO
       node.style.setProperty('--glow-x', `${x}%`)
       node.style.setProperty('--glow-y', `${y}%`)
 
-      if (prefersReducedMotion || !tiltEnabled) return
+      if (reducedMotion.matches || !tiltEnabled) return
       node.style.setProperty('--tilt-perspective', `${rect.height * PERSPECTIVE_RATIO}px`)
       const withinBounds = x >= 0 && x <= 100 && y >= 0 && y <= 100
       const tiltX = withinBounds ? (((50 - y) / 50) * MAX_TILT_DEG).toFixed(2) : '0'

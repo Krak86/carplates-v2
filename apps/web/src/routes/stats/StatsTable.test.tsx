@@ -33,10 +33,10 @@ describe('StatsTable (@tanstack/react-table)', () => {
 
   it('toggles sort when a header is clicked', () => {
     renderTable()
-    fireEvent.click(screen.getByRole('columnheader', { name: /Label/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Label/ }))
     // first click on an unsorted string column → asc
     expect(labels()).toEqual(['Alpha', 'Bravo', 'Charlie'])
-    fireEvent.click(screen.getByRole('columnheader', { name: /Label/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Label/ }))
     expect(labels()).toEqual(['Charlie', 'Bravo', 'Alpha'])
   })
 

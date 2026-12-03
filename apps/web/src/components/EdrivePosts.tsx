@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ReviewsResponse } from '@carplates/shared'
 
 import ExpandableList from '@/components/ExpandableList'
+import { guessTextLang } from '@/lib/intl'
 
 type Props = {
   posts: ReviewsResponse['ownerPosts']
@@ -31,7 +32,9 @@ export default function EdrivePosts({ posts }: Props): ReactNode {
               className="block rounded-md px-1 py-1 transition-colors hover:bg-[var(--color-border)]/40"
             >
               <span className="flex items-start justify-between gap-2 text-base text-[var(--color-primary)]">
-                <span className="line-clamp-2 underline">{post.title}</span>
+                <span lang={guessTextLang(post.title)} className="line-clamp-2 underline">
+                  {post.title}
+                </span>
                 <span aria-hidden>↗</span>
                 <span className="sr-only">{t('field.opensNewTab')}</span>
               </span>

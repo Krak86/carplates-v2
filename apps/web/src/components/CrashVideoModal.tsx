@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { safetyVideoUrl } from '@/lib/api'
+import Modal from '@/components/ui/Modal'
 
 type Props = {
   /** The original NHTSA .wmv URL — our own API transcodes and caches it server-side. */
@@ -28,8 +28,8 @@ export default function CrashVideoModal({ nhtsaVideoUrl, description, onClose }:
   // The result Card has a 3D `transform` for its tilt effect, which makes it the
   // containing block for `position: fixed` descendants — without a portal, this
   // modal centers on the (possibly very tall) Card instead of the viewport.
-  return createPortal(
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal>
+  return (
+    <Modal label={t('safety.videoTitle')} onClose={onClose}>
       <div className="w-full max-w-2xl rounded-xl bg-[var(--color-surface)] p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -38,7 +38,7 @@ export default function CrashVideoModal({ nhtsaVideoUrl, description, onClose }:
           </div>
           <button
             type="button"
-            onClick={onClose}
+            data-modal-close
             aria-label={t('safety.videoClose')}
             className="shrink-0 text-[var(--color-muted)] hover:text-[var(--color-fg)]"
           >
@@ -66,6 +66,7 @@ export default function CrashVideoModal({ nhtsaVideoUrl, description, onClose }:
           // eslint-disable-next-line jsx-a11y/media-has-caption -- NHTSA crash-test footage ships without caption tracks (Step 11 decides the fallback)
           <video
             src={safetyVideoUrl(nhtsaVideoUrl)}
+            aria-label={`${t('safety.videoTitle')}: ${description}`}
             controls
             autoPlay
             className={ready ? 'w-full rounded-lg bg-black' : 'hidden'}
@@ -74,7 +75,6 @@ export default function CrashVideoModal({ nhtsaVideoUrl, description, onClose }:
           />
         )}
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

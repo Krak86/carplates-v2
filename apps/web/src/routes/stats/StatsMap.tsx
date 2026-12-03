@@ -8,6 +8,7 @@ import { ComposableMap, Geographies, Geography } from 'react-simple-maps'
 import { brandLogoUrl } from '@carplates/shared'
 
 import { cn } from '@/lib/cn'
+import { REGION_KEY_ATTR, useRovingRegions } from '@/lib/roving-regions'
 import { toIntlLocale } from '@/lib/intl'
 import { regionBrandStatsQuery, regionFacetStatsQuery, ukraineGeographyQuery } from '@/lib/queries'
 import { localizeRegion } from '@/lib/region-label'
@@ -16,6 +17,7 @@ import { choroplethColor } from '@/routes/stats/helpers'
 import { REGION_NAME_BY_SHAPE_ISO } from '@/routes/stats/region-geography'
 import { DEFAULT_MAP_MODE, regionMarker, spreadLogos } from '@/routes/stats/StatsMap.helpers'
 import type { LogoChip, MapMode, RegionMarker } from '@/routes/stats/StatsMap.helpers'
+import DataTableDisclosure from '@/components/charts/DataTableDisclosure'
 import { countryLabel, flagSlug } from '@/components/vin/helpers'
 import StatsMapSkeleton from '@/routes/stats/StatsMapSkeleton'
 import { useUiStore } from '@/store/ui-store'
@@ -116,6 +118,9 @@ export default function StatsMap({ rows, logos = false, mode = DEFAULT_MAP_MODE,
     return regionMarker(mode, data, markerLabels, brandLogoUrl, flagOf, toIntlLocale(i18n.language))
   }
   const path = projection ? geoPath(projection) : undefined
+  const roving = useRovingRegions(
+    (geography.data?.features ?? []).map(f => (f.properties as UkraineRegionProperties).shapeISO)
+  )
 
   const logoChips: (LogoChip & { marker: RegionMarker })[] = []
   if (logos && path && geography.data) {
@@ -135,6 +140,16 @@ export default function StatsMap({ rows, logos = false, mode = DEFAULT_MAP_MODE,
     const marker = markerByKey.get(p.key)
     return marker ? [{ ...p, marker }] : []
   })
+
+  const tableRows = quiz
+    ? []
+    : [...rows]
+        .sort((a, b) => b.value - a.value)
+        .map(r => {
+          const base = [localizeRegion(r.label, i18n.language) ?? r.label, numberFormat.format(r.value)]
+          return logos ? [...base, markerFor(r.label)?.summary ?? ''] : base
+        })
+  const tableColumns = [t('a11y.dataRegion'), t('a11y.dataValue'), ...(logos ? [t(`stats.map.top.${mode}`)] : [])]
 
   const legendStops = Array.from({ length: LEGEND_STEPS }, (_, i) => choroplethColor(i / (LEGEND_STEPS - 1), theme))
 
@@ -172,7 +187,13 @@ export default function StatsMap({ rows, logos = false, mode = DEFAULT_MAP_MODE,
           </div>
         )}
 
-        <div ref={frameRef} className={cn(quiz && 'max-h-[70vh] overflow-auto')}>
+        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- arrow keys bubble up from the focused region (roving tabindex group) */}
+        <div
+          ref={frameRef}
+          className={cn(quiz && 'max-h-[70vh] overflow-auto')}
+          onKeyDown={roving.onKeyDown}
+          onFocus={roving.onFocus}
+        >
           <ComposableMap
             width={MAP_WIDTH}
             height={MAP_HEIGHT}
@@ -246,9 +267,10 @@ export default function StatsMap({ rows, logos = false, mode = DEFAULT_MAP_MODE,
                       onBlur={handleLeave}
                       onClick={quiz ? handlePick : undefined}
                       onKeyDown={quiz ? handleKeyDown : undefined}
-                      tabIndex={quiz ? 0 : undefined}
+                      {...{ [REGION_KEY_ATTR]: properties.shapeISO }}
+                      tabIndex={roving.tabIndexFor(properties.shapeISO)}
                       role={quiz ? 'button' : 'img'}
-                      style={{ outline: 'none', cursor: 'pointer' }}
+                      style={{ cursor: 'pointer' }}
                     />
                   )
                 })
@@ -342,6 +364,7 @@ export default function StatsMap({ rows, logos = false, mode = DEFAULT_MAP_MODE,
         )}
 
         <p className={cn('text-xs text-[var(--color-muted)]', !quiz && 'mt-2')}>{t('stats.map.attribution')}</p>
+        {!quiz && <DataTableDisclosure caption={t('a11y.regionDataCaption')} columns={tableColumns} rows={tableRows} />}
       </div>
     </div>
   )

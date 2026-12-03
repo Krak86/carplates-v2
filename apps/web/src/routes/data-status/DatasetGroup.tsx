@@ -73,7 +73,7 @@ export default function DatasetGroup({ cadence, datasets, jobs, latest, counts, 
                 )}
                 {dataset.noteKey && <span className="mt-0.5 block text-xs text-muted">{t(dataset.noteKey)}</span>}
                 {dataset.gapKey && !!gaps[dataset.id] && (
-                  <span className="mt-0.5 block text-xs font-medium text-amber-600 dark:text-amber-400">
+                  <span className="mt-0.5 block text-xs font-medium text-amber-700 dark:text-amber-400">
                     {t(dataset.gapKey, { count: gaps[dataset.id] })}
                   </span>
                 )}

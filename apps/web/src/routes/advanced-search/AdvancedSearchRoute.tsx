@@ -220,7 +220,7 @@ export default function AdvancedSearchRoute(): ReactNode {
                 className={cn(inputClass, yearFromInvalid && invalidInputClass)}
               />
               {yearFromInvalid && (
-                <span id="advanced-yearFrom-error" className="text-xs text-red-500">
+                <span id="advanced-yearFrom-error" className="text-xs text-red-600 dark:text-red-400">
                   {t('advancedSearch.yearInvalid')}
                 </span>
               )}
@@ -240,7 +240,7 @@ export default function AdvancedSearchRoute(): ReactNode {
                 className={cn(inputClass, yearToInvalid && invalidInputClass)}
               />
               {yearToInvalid && (
-                <span id="advanced-yearTo-error" className="text-xs text-red-500">
+                <span id="advanced-yearTo-error" className="text-xs text-red-600 dark:text-red-400">
                   {t('advancedSearch.yearInvalid')}
                 </span>
               )}

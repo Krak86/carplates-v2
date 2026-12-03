@@ -1,10 +1,9 @@
-import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import type { ExternalGame } from '@/routes/play/games'
 import ExternalLink from '@/components/ExternalLink'
+import Modal from '@/components/ui/Modal'
 
 type Props = {
   game: ExternalGame
@@ -19,20 +18,8 @@ export default function ExternalGameModal({ game, onClose }: Props): ReactNode {
   const { t } = useTranslation()
   const title = t(`play.external.${game.id}.title`)
 
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
-  }, [onClose])
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-2 sm:p-4"
-      role="dialog"
-      aria-modal
-    >
+  return (
+    <Modal label={title} onClose={onClose} className="items-center justify-center p-2 backdrop:bg-black/60 sm:p-4">
       <div className="flex max-h-full w-full max-w-5xl flex-col rounded-xl bg-surface p-3 sm:p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="truncate font-semibold">{title}</div>
@@ -42,7 +29,7 @@ export default function ExternalGameModal({ game, onClose }: Props): ReactNode {
             </ExternalLink>
             <button
               type="button"
-              onClick={onClose}
+              data-modal-close
               aria-label={t('play.external.close')}
               className="cursor-pointer text-muted hover:text-fg"
             >
@@ -62,7 +49,6 @@ export default function ExternalGameModal({ game, onClose }: Props): ReactNode {
 
         <p className="mt-2 text-sm text-muted">{t('play.external.modalNote', { host: new URL(game.url).host })}</p>
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

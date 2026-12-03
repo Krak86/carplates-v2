@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { catalogMakePath } from '@carplates/shared'
 import { useQuery } from '@tanstack/react-query'
@@ -5,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useCopyFeedback } from '@/components/use-copy-feedback'
 import Spinner from '@/components/ui/Spinner'
+import { htmlLang } from '@/lib/intl'
 import { brandPronunciationQuery } from '@/lib/queries'
 
 import BrandAudio from './BrandAudio'
@@ -16,6 +18,7 @@ type Props = { slug: string }
 /** Popover content: mounted only while the popover is open, so the request fires on first open. */
 export default function BrandPronounceBody({ slug }: Props): ReactNode {
   const { t, i18n } = useTranslation()
+  const transcriptId = useId()
   const { data, isPending, isError } = useQuery(brandPronunciationQuery(slug))
   const { copied, copy } = useCopyFeedback()
   const shareUrl = `${window.location.origin}${catalogMakePath(slug)}?${PRONOUNCE_PARAM}=1&lang=${i18n.language}`
@@ -28,7 +31,7 @@ export default function BrandPronounceBody({ slug }: Props): ReactNode {
 
   return (
     <>
-      <ul className="flex flex-col gap-2">
+      <ul id={transcriptId} className="flex flex-col gap-2">
         {items.map(item => {
           const ipaLang = ipaLangName(item.ipaLang, i18n.language)
           return (
@@ -39,6 +42,7 @@ export default function BrandPronounceBody({ slug }: Props): ReactNode {
               {item.respell && <div className="text-base font-semibold">{item.respell}</div>}
               {item.ipa && (
                 <div
+                  lang={htmlLang(item.ipaLang)}
                   className="text-xs text-[var(--color-muted)]"
                   title={ipaLang ? t('brandPronounce.ipaIn', { lang: ipaLang }) : t('brandPronounce.ipa')}
                 >
@@ -50,7 +54,11 @@ export default function BrandPronounceBody({ slug }: Props): ReactNode {
           )
         })}
       </ul>
-      {data.audio ? <BrandAudio audio={data.audio} /> : speech && <BrandSpeech speech={speech} />}
+      {data.audio ? (
+        <BrandAudio audio={data.audio} transcriptId={transcriptId} />
+      ) : (
+        speech && <BrandSpeech speech={speech} transcriptId={transcriptId} />
+      )}
       <div className="mt-2 border-t border-[var(--color-border)] pt-2">
         <button
           type="button"

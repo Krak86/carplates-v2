@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import DataTableDisclosure from '@/components/charts/DataTableDisclosure'
 import { localizeRegion } from '@/lib/region-label'
 import { niceMax, tickCount } from '@/routes/alarms/fleet-helpers'
 import type { ScatterPoint } from '@/routes/alarms/fleet-helpers'
@@ -38,77 +39,89 @@ export default function FleetScatter({ points, xLabel, yLabel, locale, active, o
     `${name(p.region)}: ${pct.format(p.share)}, ${num.format(p.hours)} ${t('alarms.cars.hours')}`
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t('alarms.fleet.chartLabel')} className="w-full max-w-2xl">
-      {yTicks.map(f => (
-        <g key={`y${f}`} fontSize={10} fill="var(--color-muted)">
-          <line
-            x1={PAD.left}
-            x2={W - PAD.right}
-            y1={y(yMax * f)}
-            y2={y(yMax * f)}
-            stroke="var(--color-border)"
-            strokeWidth={0.5}
-          />
-          <text x={PAD.left - 6} y={y(yMax * f)} textAnchor="end" dominantBaseline="central">
-            {num.format(yMax * f)}
+    <>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="group"
+        aria-label={t('alarms.fleet.chartLabel')}
+        className="w-full max-w-2xl"
+      >
+        {yTicks.map(f => (
+          <g key={`y${f}`} fontSize={10} fill="var(--color-muted)">
+            <line
+              x1={PAD.left}
+              x2={W - PAD.right}
+              y1={y(yMax * f)}
+              y2={y(yMax * f)}
+              stroke="var(--color-border)"
+              strokeWidth={0.5}
+            />
+            <text x={PAD.left - 6} y={y(yMax * f)} textAnchor="end" dominantBaseline="central">
+              {num.format(yMax * f)}
+            </text>
+          </g>
+        ))}
+        {xTicks.map(f => (
+          <text
+            key={`x${f}`}
+            x={x(xMax * f)}
+            y={H - PAD.bottom + 14}
+            textAnchor="middle"
+            fontSize={10}
+            fill="var(--color-muted)"
+          >
+            {pct.format(xMax * f)}
           </text>
-        </g>
-      ))}
-      {xTicks.map(f => (
+        ))}
+        <text x={(PAD.left + W - PAD.right) / 2} y={H - 4} textAnchor="middle" fontSize={10} fill="var(--color-muted)">
+          {xLabel}
+        </text>
         <text
-          key={`x${f}`}
-          x={x(xMax * f)}
-          y={H - PAD.bottom + 14}
+          transform={`translate(10 ${(PAD.top + H - PAD.bottom) / 2}) rotate(-90)`}
           textAnchor="middle"
           fontSize={10}
           fill="var(--color-muted)"
         >
-          {pct.format(xMax * f)}
+          {yLabel}
         </text>
-      ))}
-      <text x={(PAD.left + W - PAD.right) / 2} y={H - 4} textAnchor="middle" fontSize={10} fill="var(--color-muted)">
-        {xLabel}
-      </text>
-      <text
-        transform={`translate(10 ${(PAD.top + H - PAD.bottom) / 2}) rotate(-90)`}
-        textAnchor="middle"
-        fontSize={10}
-        fill="var(--color-muted)"
-      >
-        {yLabel}
-      </text>
-      {points.map(p => {
-        const isActive = p.region === active
-        return (
-          <circle
-            key={p.region}
-            cx={x(p.share)}
-            cy={y(p.hours)}
-            r={isActive ? 7 : 5}
-            fill={isActive ? 'var(--color-fg)' : 'var(--color-primary)'}
-            fillOpacity={isActive ? 1 : 0.75}
-            stroke="var(--color-bg)"
-            strokeWidth={1}
-            tabIndex={0}
-            role="button"
-            aria-label={describe(p)}
-            className="cursor-pointer outline-none focus-visible:stroke-[var(--color-fg)]"
-            onPointerEnter={() => onActive(p.region)}
-            onPointerLeave={() => onActive(null)}
-            onFocus={() => onActive(p.region)}
-            onBlur={() => onActive(null)}
-            onClick={() => onPick(p.region)}
-            onKeyDown={e => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                onPick(p.region)
-              }
-            }}
-          >
-            <title>{describe(p)}</title>
-          </circle>
-        )
-      })}
-    </svg>
+        {points.map(p => {
+          const isActive = p.region === active
+          return (
+            <circle
+              key={p.region}
+              cx={x(p.share)}
+              cy={y(p.hours)}
+              r={isActive ? 7 : 5}
+              fill={isActive ? 'var(--color-fg)' : 'var(--color-primary)'}
+              fillOpacity={isActive ? 1 : 0.75}
+              stroke="var(--color-bg)"
+              strokeWidth={1}
+              tabIndex={0}
+              role="button"
+              aria-label={describe(p)}
+              className="cursor-pointer outline-none focus-visible:stroke-[var(--color-fg)]"
+              onPointerEnter={() => onActive(p.region)}
+              onPointerLeave={() => onActive(null)}
+              onFocus={() => onActive(p.region)}
+              onBlur={() => onActive(null)}
+              onClick={() => onPick(p.region)}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onPick(p.region)
+                }
+              }}
+            >
+              <title>{describe(p)}</title>
+            </circle>
+          )
+        })}
+      </svg>
+      <DataTableDisclosure
+        caption={t('alarms.fleet.chartLabel')}
+        columns={[t('a11y.dataRegion'), xLabel, yLabel]}
+        rows={points.map(p => [name(p.region), pct.format(p.share), num.format(p.hours)])}
+      />
+    </>
   )
 }

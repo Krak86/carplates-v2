@@ -9,6 +9,8 @@ type Options = {
 
 /** Longest exit we wait for: the CSS duration is ~180 ms, so a missed `transitionend` never strands the dialog. */
 const EXIT_FALLBACK_MS = 400
+/** Escape that leaves browser fullscreen can also reach the dialog as `cancel`: a cancel this soon after (or during) fullscreen is that same keypress. */
+const FULLSCREEN_ESCAPE_MS = 300
 /** Marks an element inside the panel that dismisses the modal (with the exit animation) instead of calling `onClose` itself. */
 export const MODAL_CLOSE_ATTR = 'data-modal-close'
 
@@ -35,6 +37,7 @@ export function useDialogActions({ onClose, dismissible }: Options) {
   const onCloseRef = useRef(onClose)
   const closingRef = useRef(false)
   const cleanupExitRef = useRef<(() => void) | null>(null)
+  const fullscreenExitedAtRef = useRef(0)
 
   useEffect(() => {
     onCloseRef.current = onClose
@@ -54,6 +57,14 @@ export function useDialogActions({ onClose, dismissible }: Options) {
       const lost = !document.activeElement || document.activeElement === document.body
       if (lost && opener instanceof HTMLElement && opener.isConnected) opener.focus()
     }
+  }, [])
+
+  useEffect(() => {
+    const handleFullscreen = (): void => {
+      if (!document.fullscreenElement) fullscreenExitedAtRef.current = Date.now()
+    }
+    document.addEventListener('fullscreenchange', handleFullscreen)
+    return (): void => document.removeEventListener('fullscreenchange', handleFullscreen)
   }, [])
 
   const requestClose = (): void => {
@@ -83,6 +94,8 @@ export function useDialogActions({ onClose, dismissible }: Options) {
 
   const handleCancel = (e: SyntheticEvent): void => {
     e.preventDefault()
+    // Escape that leaves fullscreen (e.g. the race game) only leaves fullscreen; a second Escape closes the dialog.
+    if (document.fullscreenElement || Date.now() - fullscreenExitedAtRef.current < FULLSCREEN_ESCAPE_MS) return
     if (dismissible) requestClose()
   }
 

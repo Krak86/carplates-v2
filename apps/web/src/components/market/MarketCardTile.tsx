@@ -53,7 +53,7 @@ export default function MarketCardTile({
           </p>
           {original && <p className="text-xs text-muted">{original}</p>}
           {facts.length > 0 && <p className="line-clamp-2 text-xs text-muted">{facts.join(' · ')}</p>}
-          {card.hasAccident && <p className="text-xs text-amber-600 dark:text-amber-400">{t('market.accident')}</p>}
+          {card.hasAccident && <p className="text-xs text-amber-700 dark:text-amber-400">{t('market.accident')}</p>}
           <p className="truncate text-xs text-muted">
             <span aria-hidden>{countryFlag(card.country)}</span> {card.region ?? card.country ?? ''}
           </p>

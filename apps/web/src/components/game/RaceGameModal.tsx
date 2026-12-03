@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { regionName, type VehicleKind } from '@carplates/shared'
 
@@ -8,6 +7,7 @@ import BrandLogo from '@/components/BrandLogo'
 import RegionFlag from '@/components/RegionFlag'
 import RaceCredits from '@/components/game/RaceCredits'
 import RaceGameStage from '@/components/game/RaceGameStage'
+import Modal from '@/components/ui/Modal'
 import {
   DEFAULT_AUTO,
   DEFAULT_VIEW,
@@ -70,18 +70,10 @@ export default function RaceGameModal({
     ...decodeRaceConfig(shared)
   }))
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
-
   const handleChange = (patch: Partial<RacerConfig>): void => setConfig(c => ({ ...c, ...patch }))
 
-  return createPortal(
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal>
+  return (
+    <Modal label={t('race.title')} onClose={onClose}>
       <div className="max-h-full w-full max-w-6xl overflow-x-hidden overflow-y-auto rounded-xl bg-[var(--color-surface)] p-4">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 font-semibold">
@@ -105,7 +97,7 @@ export default function RaceGameModal({
           <div className="flex shrink-0 items-center gap-3">
             <button
               type="button"
-              onClick={onClose}
+              data-modal-close
               aria-label={t('race.close')}
               className="-m-2 p-2 text-[var(--color-muted)] hover:text-[var(--color-fg)]"
             >
@@ -118,7 +110,6 @@ export default function RaceGameModal({
 
         <RaceCredits />
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

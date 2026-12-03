@@ -7,10 +7,12 @@ import type { AlarmRegion } from '@carplates/shared'
 
 import { alarmGeographyQuery } from '@/lib/queries'
 import { localizeRegion } from '@/lib/region-label'
+import { REGION_KEY_ATTR, useRovingRegions } from '@/lib/roving-regions'
 import { ALARM_FILL, levelFill, statusOf } from '@/routes/alarms/helpers'
 import { areaTarget, indexLayer, planAlarmPaint, regionOfOblast } from '@/routes/alarms/geo-match'
 import type { AlarmGeoProperties } from '@/routes/alarms/geo-match'
 import StatsMapSkeleton from '@/routes/stats/StatsMapSkeleton'
+import { useMotionStore } from '@/store/motion-store'
 
 const MAP_WIDTH = 800
 const MAP_HEIGHT = 520
@@ -59,6 +61,7 @@ export default function AlarmMap({
   selectedRegion
 }: Props): ReactNode {
   const { t, i18n } = useTranslation()
+  const motionPaused = useMotionStore(s => s.paused)
   const needs = (layer: 'raions' | 'hromadas'): boolean =>
     regions.some(r => r.scope === 'partial' && r.areas.some(a => areaTarget(r.region, a)?.layer === layer))
   const oblasts = useQuery(alarmGeographyQuery('oblasts'))
@@ -87,6 +90,12 @@ export default function AlarmMap({
     [hromadas.data]
   )
   const plan = planAlarmPaint(regions, { raions: raionIndex, hromadas: hromadaIndex })
+
+  const oblastKeys = (oblasts.data?.features ?? []).map(f => (f.properties as unknown as AlarmGeoProperties).o)
+  const roving = useRovingRegions(
+    oblastKeys,
+    oblastKeys.find(o => regionOfOblast(o) === selectedRegion)
+  )
 
   const [zoom, setZoom] = useState(1)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
@@ -252,6 +261,8 @@ export default function AlarmMap({
         }}
         onPointerUp={endPointer}
         onPointerCancel={endPointer}
+        onKeyDown={onSelectRegion ? roving.onKeyDown : undefined}
+        onFocus={onSelectRegion ? roving.onFocus : undefined}
       >
         <g
           transform={`translate(${MAP_WIDTH / 2 + offset.x} ${MAP_HEIGHT / 2 + offset.y}) scale(${zoom}) translate(${-MAP_WIDTH / 2} ${-MAP_HEIGHT / 2})`}
@@ -268,13 +279,14 @@ export default function AlarmMap({
                 fill={paint ? levelFill(paint.level, paint.kind === 'fallback') : ALARM_FILL.none}
                 stroke={selectedRegion === region ? 'var(--color-primary)' : 'var(--color-bg)'}
                 strokeWidth={(selectedRegion === region ? 2 : 0.5) / zoom}
-                className={status === 'none' ? undefined : 'alarm-pulse'}
+                className={status === 'none' || motionPaused ? undefined : 'alarm-pulse'}
                 aria-label={`${localizeRegion(region, i18n.language) ?? o}: ${t(`alarms.status.${status}`)}`}
                 {...(onSelectRegion
                   ? {
                       role: 'button',
-                      tabIndex: 0,
-                      style: { cursor: 'pointer', outline: 'none' },
+                      [REGION_KEY_ATTR]: o,
+                      tabIndex: roving.tabIndexFor(o),
+                      style: { cursor: 'pointer' },
                       onClick: () => {
                         if (!movedRef.current) onSelectRegion(region)
                       },
@@ -299,7 +311,7 @@ export default function AlarmMap({
                 fill={levelFill(shape.level, false)}
                 stroke="var(--color-bg)"
                 strokeWidth={0.4 / zoom}
-                className="alarm-pulse"
+                className={motionPaused ? undefined : 'alarm-pulse'}
                 role="img"
                 aria-label={`${(feature.properties as unknown as AlarmGeoProperties).n ?? ''}: ${t('alarms.status.partial')}`}
               />

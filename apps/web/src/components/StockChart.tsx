@@ -9,6 +9,8 @@ type Props = {
   up: boolean
   /** Taller plot, for a wide container. */
   tall?: boolean
+  /** Text alternative: the chart is a picture of the numbers shown next to it. */
+  ariaLabel: string
 }
 
 const WIDTH = 216
@@ -16,7 +18,7 @@ const HEIGHT = 80
 const PAD = 2
 
 /** Dependency-free area/line sparkline; red when the period is down, green when up (as on Google Finance). */
-export default function StockChart({ points, baseline, up, tall = false }: Props): ReactNode {
+export default function StockChart({ points, baseline, up, tall = false, ariaLabel }: Props): ReactNode {
   const values = points.map(p => p[1])
   const min = Math.min(...values, baseline ?? Infinity)
   const max = Math.max(...values, baseline ?? -Infinity)
@@ -32,7 +34,8 @@ export default function StockChart({ points, baseline, up, tall = false }: Props
     <svg
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       preserveAspectRatio="none"
-      aria-hidden
+      role="img"
+      aria-label={ariaLabel}
       className={cn('w-full overflow-visible', tall ? 'h-32' : 'h-20')}
     >
       <defs>

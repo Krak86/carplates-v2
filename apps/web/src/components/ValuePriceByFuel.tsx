@@ -31,9 +31,15 @@ export default function ValuePriceByFuel({ fuels, retained, currency, fx, locale
       <table className="w-full text-xs">
         <thead className="text-[var(--color-muted)]">
           <tr>
-            <th className="py-0.5 text-left font-normal">{t('value.fuel.version')}</th>
-            <th className="py-0.5 text-right font-normal">{t('value.fuel.newPrice')}</th>
-            <th className="py-0.5 text-right font-normal">{t('value.fuel.value')}</th>
+            <th scope="col" className="py-0.5 text-left font-normal">
+              {t('value.fuel.version')}
+            </th>
+            <th scope="col" className="py-0.5 text-right font-normal">
+              {t('value.fuel.newPrice')}
+            </th>
+            <th scope="col" className="py-0.5 text-right font-normal">
+              {t('value.fuel.value')}
+            </th>
           </tr>
         </thead>
         <tbody>

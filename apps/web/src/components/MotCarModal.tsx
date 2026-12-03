@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { MotIssue, MotResponse } from '@carplates/shared'
 
@@ -20,6 +19,7 @@ import {
 import { reasonLabel } from '@/components/MotReasons'
 import ShareButton from '@/components/ShareButton'
 import { cn } from '@/lib/cn'
+import Modal from '@/components/ui/Modal'
 
 type Match = NonNullable<MotResponse['match']>
 
@@ -49,16 +49,9 @@ export default function MotCarModal({ name, year, match, initial, onClose: onClo
   const { t, i18n } = useTranslation()
   const [kmText, setKmText] = useState(initial.km != null ? String(initial.km) : '')
   const [band, setBand] = useState(initial.band ?? 0)
-  // Closing plays the exit animation first; the parent unmounts us once it is over.
-  const [closing, setClosing] = useState(false)
   const km = kmText === '' ? null : Math.min(Number(kmText), MOT_MAX_KM)
   const b = match.bands[band]
   const lang = i18n.language
-
-  const handleClose = (): void => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) onClosed()
-    else setClosing(true)
-  }
 
   const handleKmChange = (value: string): void => {
     const digits = value.replace(/\D/g, '').slice(0, 6)
@@ -71,13 +64,6 @@ export default function MotCarModal({ name, year, match, initial, onClose: onClo
     // A chosen band replaces an odometer value that no longer falls in it.
     if (km != null && bandOfKm(match.edgesKm, km) !== i) setKmText('')
   }
-
-  // Safety net if the animationend event never fires (e.g. a background tab).
-  useEffect(() => {
-    if (!closing) return
-    const timer = setTimeout(onClosed, 400)
-    return () => clearTimeout(timer)
-  }, [closing, onClosed])
 
   const groups = [...match.groups]
     .map(g => ({ g, fail: shareAt(g.fail, band), watch: shareAt(g.watch, band) }))
@@ -112,20 +98,9 @@ export default function MotCarModal({ name, year, match, initial, onClose: onClo
     )
   }
 
-  return createPortal(
-    <div
-      data-closing={closing || undefined}
-      className="fixed inset-0 z-30 flex animate-modal-backdrop items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal
-    >
-      <div
-        data-closing={closing || undefined}
-        onAnimationEnd={e => {
-          if (closing && e.target === e.currentTarget) onClosed()
-        }}
-        className="h-full w-full max-w-2xl animate-modal-panel overflow-y-auto rounded-xl bg-[var(--color-surface)] p-4"
-      >
+  return (
+    <Modal label={t('mot.car.title', { name })} onClose={onClosed}>
+      <div className="h-full w-full max-w-2xl overflow-y-auto rounded-xl bg-[var(--color-surface)] p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="truncate font-semibold">{t('mot.car.title', { name })}</div>
@@ -141,7 +116,7 @@ export default function MotCarModal({ name, year, match, initial, onClose: onClo
             />
             <button
               type="button"
-              onClick={handleClose}
+              data-modal-close
               aria-label={t('mot.car.close')}
               className="text-[var(--color-muted)] hover:text-[var(--color-fg)]"
             >
@@ -277,7 +252,6 @@ export default function MotCarModal({ name, year, match, initial, onClose: onClo
           <p className="mt-3 text-xs text-[var(--color-muted)]">{t('mot.car.note', { name })}</p>
         </div>
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

@@ -10,6 +10,7 @@ import { localizeRegion } from '@/lib/region-label'
 import type { UkraineRegionProperties } from '@/lib/api'
 import { ALARM_FILL, alarmTypeIcon, levelFill, statusOf } from '@/routes/alarms/helpers'
 import { REGION_NAME_BY_SHAPE_ISO } from '@/routes/stats/region-geography'
+import { useMotionStore } from '@/store/motion-store'
 
 const MAP_WIDTH = 800
 const MAP_HEIGHT = 520
@@ -17,6 +18,7 @@ const MAP_HEIGHT = 520
 // Lazy-loaded (see LiveBackground.tsx). Fail closed: no data (503, stale, loading) draws no map and says so, never a calm map.
 export default function AlarmBackground(): ReactNode {
   const { t, i18n } = useTranslation()
+  const motionPaused = useMotionStore(s => s.paused)
   const geography = useQuery(ukraineGeographyQuery())
   const alarms = useQuery(alarmsQuery())
   const projection = useMemo(
@@ -52,7 +54,7 @@ export default function AlarmBackground(): ReactNode {
                     fill={alerted ? levelFill(alerted.level, alerted.scope === 'partial') : ALARM_FILL.none}
                     stroke="var(--color-bg)"
                     strokeWidth={0.5}
-                    className={status === 'none' ? undefined : 'alarm-pulse'}
+                    className={status === 'none' || motionPaused ? undefined : 'alarm-pulse'}
                     style={{ outline: 'none' }}
                   />
                 )

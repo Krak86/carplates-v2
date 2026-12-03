@@ -17,6 +17,7 @@ export default function LangBadge({ lang }: Props): ReactNode {
       className="rounded-full border border-[var(--color-border)] px-2 py-0.5 text-xs font-normal tracking-normal text-[var(--color-muted)] normal-case"
     >
       {lang.toUpperCase()}
+      <span className="sr-only"> - {t(HINT_KEYS[lang])}</span>
     </span>
   )
 }

@@ -104,7 +104,10 @@ export default function CO2Badge({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-1.5">
-            <span className="text-xl leading-none font-bold" style={{ color }}>
+            <span
+              className="text-xl leading-none font-bold"
+              style={{ color: `color-mix(in srgb, ${color} 50%, var(--color-fg))` }}
+            >
               {score}
             </span>
             <span className="text-xs text-[var(--color-muted)]">/ 100 · {t('co2.score')}</span>
@@ -119,6 +122,7 @@ export default function CO2Badge({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={score}
+            aria-valuetext={`${score} / 100`}
             aria-label={t('co2.title')}
           >
             <span

@@ -5,7 +5,7 @@ import type { StockRange, StockResponse } from '@carplates/shared'
 
 import StockChart from '@/components/StockChart'
 import { cn } from '@/lib/cn'
-import { formatStockMoney } from '@/components/stock-helpers'
+import { formatStockMoney, seriesRange } from '@/components/stock-helpers'
 
 type Props = {
   data: StockResponse
@@ -25,6 +25,7 @@ export default function StockQuote({ data, range, onRangeChange, tall }: Props):
   const change = data.baseline != null ? price - data.baseline : 0
   const changePct = data.baseline ? (change / data.baseline) * 100 : 0
   const up = change >= 0
+  const span = seriesRange(data.points)
 
   return (
     <>
@@ -32,13 +33,32 @@ export default function StockQuote({ data, range, onRangeChange, tall }: Props):
         <span className="text-lg font-semibold tabular-nums">{money(price)}</span>
 
         {data.baseline != null && (
-          <span className={cn('text-xs font-medium tabular-nums', up ? 'text-green-600' : 'text-red-500')}>
+          <span
+            className={cn(
+              'text-xs font-medium tabular-nums',
+              up
+                ? 'text-[color-mix(in_srgb,#16a34a_50%,var(--color-fg))]'
+                : 'text-[color-mix(in_srgb,#ef4444_50%,var(--color-fg))]'
+            )}
+          >
             {up ? '▲' : '▼'} {Math.abs(changePct).toFixed(2)}%
           </span>
         )}
       </div>
 
-      <StockChart points={data.points} baseline={range === '1d' ? data.baseline : null} up={up} tall={tall} />
+      <StockChart
+        points={data.points}
+        baseline={range === '1d' ? data.baseline : null}
+        up={up}
+        tall={tall}
+        ariaLabel={t('a11y.stockChart', {
+          range: t(`stock.range.${range}`),
+          first: money(data.points[0]![1]),
+          last: money(data.points[data.points.length - 1]![1]),
+          low: span ? money(span.low) : '',
+          high: span ? money(span.high) : ''
+        })}
+      />
 
       <div className="flex items-center justify-between gap-1">
         <div className="flex gap-1">

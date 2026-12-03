@@ -68,10 +68,18 @@ export default function SegmentsTable({ profiles }: Props): ReactNode {
         <table className="w-full min-w-[34rem] text-left text-sm">
           <thead>
             <tr className="border-b border-border">
-              <th className="py-1.5 pr-3">{t('read.seg.class')}</th>
-              <th className="py-1.5 pr-3">{t('read.seg.hatch')}</th>
-              <th className="py-1.5 pr-3">{t('read.seg.sedan')}</th>
-              <th className="py-1.5">{t('read.seg.top')}</th>
+              <th scope="col" className="py-1.5 pr-3">
+                {t('read.seg.class')}
+              </th>
+              <th scope="col" className="py-1.5 pr-3">
+                {t('read.seg.hatch')}
+              </th>
+              <th scope="col" className="py-1.5 pr-3">
+                {t('read.seg.sedan')}
+              </th>
+              <th scope="col" className="py-1.5">
+                {t('read.seg.top')}
+              </th>
             </tr>
           </thead>
 

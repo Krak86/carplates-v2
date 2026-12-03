@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SortableHeader from '@/components/ui/SortableHeader'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AuctionStatsRow, Currency, FxResponse } from '@carplates/shared'
@@ -58,18 +59,13 @@ export default function AuctionsBreakdown({ rows, dimension, currency, fx, onPic
             <thead className="sticky top-0 bg-[var(--color-surface)]">
               <tr>
                 {AUCTION_COLUMNS.map(column => (
-                  <th
+                  <SortableHeader
                     key={column}
-                    aria-sort={sort.column === column ? (sort.desc ? 'descending' : 'ascending') : 'none'}
-                    className="px-3 py-2 text-left font-medium select-none"
+                    sorted={sort.column === column ? (sort.desc ? 'desc' : 'asc') : false}
+                    onToggle={() => handleSort(column)}
                   >
-                    <button type="button" onClick={() => handleSort(column)} className="cursor-pointer font-medium">
-                      {column === 'label'
-                        ? t(`auctions.page.dimension.${dimension}`)
-                        : t(`auctions.page.col.${column}`)}
-                      {sort.column === column && (sort.desc ? ' ▼' : ' ▲')}
-                    </button>
-                  </th>
+                    {column === 'label' ? t(`auctions.page.dimension.${dimension}`) : t(`auctions.page.col.${column}`)}
+                  </SortableHeader>
                 ))}
               </tr>
             </thead>

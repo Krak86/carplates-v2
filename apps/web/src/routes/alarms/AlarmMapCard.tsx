@@ -3,9 +3,11 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AlarmsResponse } from '@carplates/shared'
 
+import DataTableDisclosure from '@/components/charts/DataTableDisclosure'
 import LoadErrorBoundary from '@/components/LoadErrorBoundary'
 import Card from '@/components/ui/Card'
 import { toIntlLocale } from '@/lib/intl'
+import { localizeRegion } from '@/lib/region-label'
 import { ALARM_FILL, levelFill } from '@/routes/alarms/helpers'
 import type { AlarmMapOverlayContext } from '@/routes/alarms/AlarmMap'
 import StatsMapSkeleton from '@/routes/stats/StatsMapSkeleton'
@@ -110,6 +112,16 @@ export default function AlarmMapCard({
               />
             </Suspense>
           </LoadErrorBoundary>
+
+          <DataTableDisclosure
+            caption={t('a11y.alarmsCaption')}
+            columns={[t('a11y.dataRegion'), t('a11y.dataStatus'), t('a11y.dataType')]}
+            rows={data.regions.map(r => [
+              localizeRegion(r.region, i18n.language) ?? r.region,
+              t(`alarms.status.${r.scope}`),
+              r.types.map(type => t(`alarms.type.${type}`)).join(', ')
+            ])}
+          />
 
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-muted)]">
             {LEGEND.map(item => (

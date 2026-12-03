@@ -104,7 +104,12 @@ export default function RdwTowing({ specs, own, truck = false, locale }: Props):
             />
           </div>
 
-          <p className={cn('mt-1 text-xs', left < 0 ? 'font-medium text-red-500' : 'text-[var(--color-muted)]')}>
+          <p
+            className={cn(
+              'mt-1 text-xs',
+              left < 0 ? 'font-medium text-red-600 dark:text-red-400' : 'text-[var(--color-muted)]'
+            )}
+          >
             {left < 0
               ? t('rdw.tow.over', { kg: fmt(-left) })
               : t('rdw.tow.left', { kg: fmt(left), adults: Math.floor(left / ADULT_KG) })}

@@ -25,9 +25,17 @@ export default function LegalTable({ id, rows, purpose }: Props): ReactNode {
       <table className="w-full min-w-[32rem] border-collapse text-xs">
         <thead className="text-muted">
           <tr className="border-b border-border">
-            <th className={th}>{t(purpose ? 'legal.table.cookie' : 'legal.table.data')}</th>
-            {purpose && <th className={th}>{t('legal.table.purpose')}</th>}
-            <th className={th}>{t('legal.table.kept')}</th>
+            <th scope="col" className={th}>
+              {t(purpose ? 'legal.table.cookie' : 'legal.table.data')}
+            </th>
+            {purpose && (
+              <th scope="col" className={th}>
+                {t('legal.table.purpose')}
+              </th>
+            )}
+            <th scope="col" className={th}>
+              {t('legal.table.kept')}
+            </th>
           </tr>
         </thead>
         <tbody>

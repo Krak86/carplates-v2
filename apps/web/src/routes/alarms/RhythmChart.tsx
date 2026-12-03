@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import DataTableDisclosure from '@/components/charts/DataTableDisclosure'
 import { hourLabel, hourShares } from '@/routes/alarms/rhythm-helpers'
 
 type Props = {
@@ -80,6 +81,14 @@ export default function RhythmChart({ alerts, crashes, locale }: Props): ReactNo
         <span>18</span>
         <span>23</span>
       </div>
+      <DataTableDisclosure
+        caption={t('alarms.rhythm.chartLabel')}
+        columns={[t('a11y.dataHour'), ...series.map(s => s.label)]}
+        rows={Array.from({ length: 24 }, (_, hour) => [
+          `${hourLabel(hour)}:00`,
+          ...series.map(s => `${s.counts[hour] ?? 0} (${percent.format(s.shares[hour] ?? 0)})`)
+        ])}
+      />
     </div>
   )
 }

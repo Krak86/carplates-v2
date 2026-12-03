@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { Model3d } from '@carplates/shared'
 
@@ -9,6 +8,7 @@ import ThirdPartyNote from '@/components/ThirdPartyNote'
 import { cn } from '@/lib/cn'
 import { EMBED_REFERRER_POLICY, EMBED_SANDBOX } from '@/lib/iframe-sandbox'
 import ExternalLink from '@/components/ExternalLink'
+import Modal from '@/components/ui/Modal'
 
 type Props = {
   /** Most-liked first. */
@@ -41,8 +41,8 @@ export default function Model3dModal({ models, label, initialUid, hideShare, onC
 
   const handleStep = (delta: number): void => setIndex(i => (i + delta + models.length) % models.length)
 
-  return createPortal(
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal>
+  return (
+    <Modal label={t('model3d.title', { label })} onClose={onClose}>
       <div className="max-h-full w-full max-w-5xl overflow-y-auto rounded-xl bg-[var(--color-surface)] p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -59,7 +59,7 @@ export default function Model3dModal({ models, label, initialUid, hideShare, onC
             )}
             <button
               type="button"
-              onClick={onClose}
+              data-modal-close
               aria-label={t('model3d.close')}
               className="text-[var(--color-muted)] hover:text-[var(--color-fg)]"
             >
@@ -157,7 +157,6 @@ export default function Model3dModal({ models, label, initialUid, hideShare, onC
           </div>
         )}
       </div>
-    </div>,
-    document.body
+    </Modal>
   )
 }

@@ -341,21 +341,35 @@ export default function MotFaults({ brand, model, year, kind, fuel }: Props): Re
                       <MotHelp term="table" />
                     </span>
                   </summary>
-                  <div className="overflow-x-auto">
+                  {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users need focus on the scroller to pan a wide table */}
+                  <div role="region" aria-label={t('mot.chart.fail.aria')} tabIndex={0} className="overflow-x-auto">
                     <table className="mt-1 w-full text-left tabular-nums">
+                      <caption className="sr-only">{t('mot.chart.fail.aria')}</caption>
                       <thead>
                         <tr>
-                          <th className="pr-3 font-medium">{t('mot.axis.km')}</th>
-                          <th className="pr-3 font-medium">{t('mot.table.tests')}</th>
-                          <th className="pr-3 font-medium">{t('mot.fail')}</th>
-                          <th className="pr-3 font-medium">{t('mot.average')}</th>
-                          <th className="pr-3 font-medium">{t('mot.watch')}</th>
+                          <th scope="col" className="pr-3 font-medium">
+                            {t('mot.axis.km')}
+                          </th>
+                          <th scope="col" className="pr-3 font-medium">
+                            {t('mot.table.tests')}
+                          </th>
+                          <th scope="col" className="pr-3 font-medium">
+                            {t('mot.fail')}
+                          </th>
+                          <th scope="col" className="pr-3 font-medium">
+                            {t('mot.average')}
+                          </th>
+                          <th scope="col" className="pr-3 font-medium">
+                            {t('mot.watch')}
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
                         {match.bands.map((b, i) => (
                           <tr key={i}>
-                            <td className="pr-3">{bandLabel(match.edgesKm, i)}</td>
+                            <th scope="row" className="pr-3 font-normal">
+                              {bandLabel(match.edgesKm, i)}
+                            </th>
                             <td className="pr-3">{formatTests(b.tests)}</td>
                             <td className="pr-3">{formatShare(b.failRate)}</td>
                             <td className="pr-3">{formatShare(b.baselineFailRate)}</td>

@@ -123,13 +123,21 @@ export default function PowertrainDetail({ data, rareMinCars, view, onViewChange
             <table className="w-full min-w-[28rem] text-sm">
               <thead>
                 <tr className="border-b border-[var(--color-border)] text-xs text-[var(--color-muted)] uppercase">
-                  <th className="w-8 py-1 text-right font-medium">#</th>
-                  <th className="px-2 text-left font-medium">
+                  <th scope="col" className="w-8 py-1 text-right font-medium">
+                    #
+                  </th>
+                  <th scope="col" className="px-2 text-left font-medium">
                     <span className="sr-only">{t(`fuel.pt.view.${shown.view}`)}</span>
                   </th>
-                  <th className="px-2 text-right font-medium">{t('fuel.pt.col.cars')}</th>
-                  <th className="px-2 text-right font-medium">{t('fuel.pt.classShare')}</th>
-                  <th className="px-2 text-right font-medium">{ownHeader}</th>
+                  <th scope="col" className="px-2 text-right font-medium">
+                    {t('fuel.pt.col.cars')}
+                  </th>
+                  <th scope="col" className="px-2 text-right font-medium">
+                    {t('fuel.pt.classShare')}
+                  </th>
+                  <th scope="col" className="px-2 text-right font-medium">
+                    {ownHeader}
+                  </th>
                 </tr>
               </thead>
               <tbody>

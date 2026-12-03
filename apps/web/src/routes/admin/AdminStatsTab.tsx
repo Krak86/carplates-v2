@@ -61,10 +61,18 @@ export default function AdminStatsTab(): ReactNode {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-[var(--color-border)] text-[var(--color-muted)]">
             <tr>
-              <th className="p-3 font-medium">{t('admin.stats.event')}</th>
-              <th className="p-3 text-right font-medium">{t('admin.stats.d1')}</th>
-              <th className="p-3 text-right font-medium">{t('admin.stats.d7')}</th>
-              <th className="p-3 text-right font-medium">{t('admin.stats.d30')}</th>
+              <th scope="col" className="p-3 font-medium">
+                {t('admin.stats.event')}
+              </th>
+              <th scope="col" className="p-3 text-right font-medium">
+                {t('admin.stats.d1')}
+              </th>
+              <th scope="col" className="p-3 text-right font-medium">
+                {t('admin.stats.d7')}
+              </th>
+              <th scope="col" className="p-3 text-right font-medium">
+                {t('admin.stats.d30')}
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--color-border)] tabular-nums">

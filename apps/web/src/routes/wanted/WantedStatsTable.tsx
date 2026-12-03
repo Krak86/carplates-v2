@@ -22,6 +22,7 @@ import MobileCollapse from '@/components/MobileCollapse'
 import { toIntlLocale } from '@/lib/intl'
 import { displayLabel } from '@/routes/wanted/helpers'
 import type { WantedDimension, WantedMetric, WantedPlateDimension, WantedTableRow } from '@/routes/wanted/types'
+import SortableHeader from '@/components/ui/SortableHeader'
 
 type Props = {
   rows: WantedTableRow[]
@@ -129,17 +130,14 @@ export default function WantedStatsTable({
               {table.getHeaderGroups().map(headerGroup => (
                 <tr key={headerGroup.id}>
                   {headerGroup.headers.map(header => {
-                    const sort = header.column.getIsSorted()
                     return (
-                      <th
+                      <SortableHeader
                         key={header.id}
-                        onClick={header.column.getToggleSortingHandler()}
-                        className="cursor-pointer px-3 py-2 text-left font-medium select-none"
+                        sorted={header.column.getIsSorted()}
+                        onToggle={event => header.column.getToggleSortingHandler()?.(event)}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
-                        {sort === 'asc' && ' ▲'}
-                        {sort === 'desc' && ' ▼'}
-                      </th>
+                      </SortableHeader>
                     )
                   })}
                 </tr>
