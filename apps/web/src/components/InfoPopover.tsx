@@ -267,6 +267,7 @@ export default function InfoPopover({
           <div
             ref={panelRef}
             id={panelId}
+            role="presentation"
             style={{ left: placement.left, top: placement.top, bottom: placement.bottom, width: PANEL_WIDTH }}
             className="fixed z-50 max-w-[calc(100vw-2rem)]"
             onMouseEnter={handlePointerEnter}
