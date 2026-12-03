@@ -151,9 +151,15 @@ export default function SizeNormsTab({ dims, cls }: Props): ReactNode {
       <table className="mt-1 w-full text-left text-sm">
         <thead className="text-xs text-[var(--color-muted)]">
           <tr>
-            <th className="py-0.5 pr-2 font-normal">{t('size.norms.class')}</th>
-            <th className="py-0.5 pr-2 font-normal">{t('size.norms.hatch')}</th>
-            <th className="py-0.5 font-normal">{t('size.norms.sedan')}</th>
+            <th scope="col" className="py-0.5 pr-2 font-normal">
+              {t('size.norms.class')}
+            </th>
+            <th scope="col" className="py-0.5 pr-2 font-normal">
+              {t('size.norms.hatch')}
+            </th>
+            <th scope="col" className="py-0.5 font-normal">
+              {t('size.norms.sedan')}
+            </th>
           </tr>
         </thead>
         <tbody>

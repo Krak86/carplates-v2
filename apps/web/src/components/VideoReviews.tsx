@@ -43,7 +43,8 @@ export default function VideoReviews({ brand, model, year }: Props): ReactNode {
     title: v.title,
     url: v.url,
     thumbUrl: v.thumbUrl,
-    durationS: v.durationS
+    durationS: v.durationS,
+    lang: v.lang
   }))
   // The channel feed is a bonus: if it fails, the section just shows the model videos.
   const channels = social.data?.channels ?? []

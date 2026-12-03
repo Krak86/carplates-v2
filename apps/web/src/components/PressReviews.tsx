@@ -37,13 +37,17 @@ export default function PressReviews({ reviews, site }: Props): ReactNode {
                 className="block rounded-md px-1 py-1 transition-colors hover:bg-[var(--color-border)]/40"
               >
                 <span className="flex items-start justify-between gap-2 text-base text-[var(--color-primary)]">
-                  <span className="line-clamp-2 underline">{entry.title}</span>
+                  <span lang={main} className="line-clamp-2 underline">
+                    {entry.title}
+                  </span>
                   <span aria-hidden>↗</span>
                   <span className="sr-only">{t('field.opensNewTab')}</span>
                 </span>
 
                 {entry.blurb && (
-                  <span className="line-clamp-2 block text-sm text-[var(--color-muted)]">{entry.blurb}</span>
+                  <span lang={main} className="line-clamp-2 block text-sm text-[var(--color-muted)]">
+                    {entry.blurb}
+                  </span>
                 )}
               </a>
 
@@ -56,6 +60,7 @@ export default function PressReviews({ reviews, site }: Props): ReactNode {
                     target="_blank"
                     rel="noopener noreferrer nofollow"
                     title={review.langs[edition]!.title}
+                    lang={edition}
                   >
                     <LangBadge lang={BADGE_OF_EDITION[edition]} />
                     <span className="sr-only">{t('field.opensNewTab')}</span>

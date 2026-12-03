@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { formatDuration } from '@/components/VideoReviews.helpers'
 import YouTubeModal from '@/components/YouTubeModal'
+import { htmlLang } from '@/lib/intl'
 
 export type StripVideo = {
   youtubeId: string
@@ -12,6 +13,8 @@ export type StripVideo = {
   thumbUrl: string | null
   /** Unknown for channel-feed videos (the RSS has no duration). */
   durationS: number | null
+  /** Language of the title (app code, `ua` / `ru` / `en`), when the catalog knows it. */
+  lang?: string | null
 }
 
 type Props = {
@@ -55,6 +58,7 @@ export default function VideoStrip({ videos }: Props): ReactNode {
               target="_blank"
               rel="noopener noreferrer nofollow"
               title={video.title}
+              lang={htmlLang(video.lang)}
               className="mt-1 line-clamp-2 text-sm text-[var(--color-primary)] underline hover:no-underline"
             >
               {video.title} <span aria-hidden>↗</span>

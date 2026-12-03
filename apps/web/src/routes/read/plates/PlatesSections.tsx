@@ -98,9 +98,15 @@ export function RegionsSection(): ReactNode {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border text-left text-muted">
-              <th className="py-1 pr-3 font-medium">{t('read.plates.colRegion')}</th>
-              <th className="py-1 pr-3 font-medium">{t('read.plates.colPairs')}</th>
-              <th className="py-1 font-medium">{t('read.plates.colLegacy')}</th>
+              <th scope="col" className="py-1 pr-3 font-medium">
+                {t('read.plates.colRegion')}
+              </th>
+              <th scope="col" className="py-1 pr-3 font-medium">
+                {t('read.plates.colPairs')}
+              </th>
+              <th scope="col" className="py-1 font-medium">
+                {t('read.plates.colLegacy')}
+              </th>
             </tr>
           </thead>
 

@@ -32,6 +32,8 @@ export default function RegionAlarmChip({ region }: Props): ReactNode {
     >
       <span aria-hidden>🚨</span>
       {alarm.scope === 'full' ? t('result.alarmFull') : t('result.alarmPartial')}
+      {/* The level was only in the hover title; keep it for touch and screen readers. */}
+      {alarm.level && <span className="sr-only"> {t('result.alarmLevel', { level: alarm.level })}</span>}
     </Link>
   )
 }

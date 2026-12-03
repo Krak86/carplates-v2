@@ -24,13 +24,27 @@ export default function PowertrainTable({ classes, selected, onSelect }: Props):
       <table className="w-full min-w-[40rem] text-sm">
         <thead>
           <tr className="border-b border-[var(--color-border)] text-left text-xs text-[var(--color-muted)] uppercase">
-            <th className="py-1.5 pr-2 font-medium">{t('fuel.pt.col.fuel')}</th>
-            <th className="px-2 text-right font-medium">{t('fuel.pt.col.cars')}</th>
-            <th className="px-2 font-medium">{t('fuel.pt.col.share')}</th>
-            <th className="px-2 text-right font-medium">{t('fuel.pt.col.models')}</th>
-            <th className="px-2 text-right font-medium">{t('fuel.pt.col.brands')}</th>
-            <th className="px-2 font-medium">{t('fuel.pt.col.topModel')}</th>
-            <th className="px-2 text-right font-medium">{t('fuel.pt.col.co2')}</th>
+            <th scope="col" className="py-1.5 pr-2 font-medium">
+              {t('fuel.pt.col.fuel')}
+            </th>
+            <th scope="col" className="px-2 text-right font-medium">
+              {t('fuel.pt.col.cars')}
+            </th>
+            <th scope="col" className="px-2 font-medium">
+              {t('fuel.pt.col.share')}
+            </th>
+            <th scope="col" className="px-2 text-right font-medium">
+              {t('fuel.pt.col.models')}
+            </th>
+            <th scope="col" className="px-2 text-right font-medium">
+              {t('fuel.pt.col.brands')}
+            </th>
+            <th scope="col" className="px-2 font-medium">
+              {t('fuel.pt.col.topModel')}
+            </th>
+            <th scope="col" className="px-2 text-right font-medium">
+              {t('fuel.pt.col.co2')}
+            </th>
           </tr>
         </thead>
         <tbody>

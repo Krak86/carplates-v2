@@ -38,14 +38,18 @@ export default function TopgearReviews({ reviews }: Props): ReactNode {
                       {review.rating}/{review.bestRating ?? 10}
                     </span>
                   )}
-                  <span className="line-clamp-2 underline">{review.title}</span>
+                  <span lang="en" className="line-clamp-2 underline">
+                    {review.title}
+                  </span>
                 </span>
                 <span aria-hidden>↗</span>
                 <span className="sr-only">{t('field.opensNewTab')}</span>
               </span>
 
               {review.blurb && (
-                <span className="line-clamp-2 block text-sm text-[var(--color-muted)]">{review.blurb}</span>
+                <span lang="en" className="line-clamp-2 block text-sm text-[var(--color-muted)]">
+                  {review.blurb}
+                </span>
               )}
             </a>
           </li>

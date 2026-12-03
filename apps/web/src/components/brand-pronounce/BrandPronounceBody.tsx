@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useCopyFeedback } from '@/components/use-copy-feedback'
 import Spinner from '@/components/ui/Spinner'
+import { htmlLang } from '@/lib/intl'
 import { brandPronunciationQuery } from '@/lib/queries'
 
 import BrandAudio from './BrandAudio'
@@ -39,6 +40,7 @@ export default function BrandPronounceBody({ slug }: Props): ReactNode {
               {item.respell && <div className="text-base font-semibold">{item.respell}</div>}
               {item.ipa && (
                 <div
+                  lang={htmlLang(item.ipaLang)}
                   className="text-xs text-[var(--color-muted)]"
                   title={ipaLang ? t('brandPronounce.ipaIn', { lang: ipaLang }) : t('brandPronounce.ipa')}
                 >

@@ -29,9 +29,15 @@ export default function AdminUsersTab(): ReactNode {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[var(--color-border)] text-[var(--color-muted)]">
               <tr>
-                <th className="p-3 font-medium">{t('admin.user')}</th>
-                <th className="p-3 font-medium">{t('admin.updated')}</th>
-                <th className="p-3 font-medium">{t('admin.lastLogin')}</th>
+                <th scope="col" className="p-3 font-medium">
+                  {t('admin.user')}
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  {t('admin.updated')}
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  {t('admin.lastLogin')}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border)]">

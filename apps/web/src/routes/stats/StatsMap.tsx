@@ -8,6 +8,7 @@ import { ComposableMap, Geographies, Geography } from 'react-simple-maps'
 import { brandLogoUrl } from '@carplates/shared'
 
 import { cn } from '@/lib/cn'
+import { REGION_KEY_ATTR, useRovingRegions } from '@/lib/roving-regions'
 import { toIntlLocale } from '@/lib/intl'
 import { regionBrandStatsQuery, regionFacetStatsQuery, ukraineGeographyQuery } from '@/lib/queries'
 import { localizeRegion } from '@/lib/region-label'
@@ -117,6 +118,9 @@ export default function StatsMap({ rows, logos = false, mode = DEFAULT_MAP_MODE,
     return regionMarker(mode, data, markerLabels, brandLogoUrl, flagOf, toIntlLocale(i18n.language))
   }
   const path = projection ? geoPath(projection) : undefined
+  const roving = useRovingRegions(
+    (geography.data?.features ?? []).map(f => (f.properties as UkraineRegionProperties).shapeISO)
+  )
 
   const logoChips: (LogoChip & { marker: RegionMarker })[] = []
   if (logos && path && geography.data) {
@@ -183,7 +187,13 @@ export default function StatsMap({ rows, logos = false, mode = DEFAULT_MAP_MODE,
           </div>
         )}
 
-        <div ref={frameRef} className={cn(quiz && 'max-h-[70vh] overflow-auto')}>
+        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- arrow keys bubble up from the focused region (roving tabindex group) */}
+        <div
+          ref={frameRef}
+          className={cn(quiz && 'max-h-[70vh] overflow-auto')}
+          onKeyDown={roving.onKeyDown}
+          onFocus={roving.onFocus}
+        >
           <ComposableMap
             width={MAP_WIDTH}
             height={MAP_HEIGHT}
@@ -257,9 +267,10 @@ export default function StatsMap({ rows, logos = false, mode = DEFAULT_MAP_MODE,
                       onBlur={handleLeave}
                       onClick={quiz ? handlePick : undefined}
                       onKeyDown={quiz ? handleKeyDown : undefined}
-                      tabIndex={quiz ? 0 : undefined}
+                      {...{ [REGION_KEY_ATTR]: properties.shapeISO }}
+                      tabIndex={roving.tabIndexFor(properties.shapeISO)}
                       role={quiz ? 'button' : 'img'}
-                      style={{ outline: 'none', cursor: 'pointer' }}
+                      style={{ cursor: 'pointer' }}
                     />
                   )
                 })

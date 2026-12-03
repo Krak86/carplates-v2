@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { RoadSafetyHazardsResponse } from '@carplates/shared'
 import { useTranslation } from 'react-i18next'
 
+import DataTableDisclosure from '@/components/charts/DataTableDisclosure'
 import { kmLabel, streetViewUrl } from '@/routes/road-safety/helpers'
 
 type Props = {
@@ -136,6 +137,21 @@ export default function HazardMap({ hazards, me }: Props): ReactNode {
       <p className="mt-1 text-xs text-[var(--color-muted)]">
         {t('roadSafety.hazards.mapCount', { count: hazards.filter(h => h.lat !== null && h.lon !== null).length })}
       </p>
+
+      {/* The tiles and dots are a picture; the same places as text (WCAG 1.1.1). */}
+      <DataTableDisclosure
+        caption={t('a11y.hazardsCaption')}
+        columns={[t('a11y.dataRoad'), t('a11y.dataKm'), t('a11y.dataCrashes')]}
+        rows={hazards
+          .filter(h => h.lat !== null && h.lon !== null)
+          .map(h => [
+            [h.roadCode || t('roadSafety.hazards.bypass'), h.roadName].filter(Boolean).join(' - '),
+            h.kmStart === null
+              ? ''
+              : `${kmLabel(h.kmStart)}${h.kmEnd !== null && h.kmEnd !== h.kmStart ? ` - ${kmLabel(h.kmEnd)}` : ''}`,
+            h.crashes3y ?? ''
+          ])}
+      />
     </div>
   )
 }

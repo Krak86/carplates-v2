@@ -7,6 +7,7 @@ import type { AlarmRegion } from '@carplates/shared'
 
 import { alarmGeographyQuery } from '@/lib/queries'
 import { localizeRegion } from '@/lib/region-label'
+import { REGION_KEY_ATTR, useRovingRegions } from '@/lib/roving-regions'
 import { ALARM_FILL, levelFill, statusOf } from '@/routes/alarms/helpers'
 import { areaTarget, indexLayer, planAlarmPaint, regionOfOblast } from '@/routes/alarms/geo-match'
 import type { AlarmGeoProperties } from '@/routes/alarms/geo-match'
@@ -89,6 +90,12 @@ export default function AlarmMap({
     [hromadas.data]
   )
   const plan = planAlarmPaint(regions, { raions: raionIndex, hromadas: hromadaIndex })
+
+  const oblastKeys = (oblasts.data?.features ?? []).map(f => (f.properties as unknown as AlarmGeoProperties).o)
+  const roving = useRovingRegions(
+    oblastKeys,
+    oblastKeys.find(o => regionOfOblast(o) === selectedRegion)
+  )
 
   const [zoom, setZoom] = useState(1)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
@@ -254,6 +261,8 @@ export default function AlarmMap({
         }}
         onPointerUp={endPointer}
         onPointerCancel={endPointer}
+        onKeyDown={onSelectRegion ? roving.onKeyDown : undefined}
+        onFocus={onSelectRegion ? roving.onFocus : undefined}
       >
         <g
           transform={`translate(${MAP_WIDTH / 2 + offset.x} ${MAP_HEIGHT / 2 + offset.y}) scale(${zoom}) translate(${-MAP_WIDTH / 2} ${-MAP_HEIGHT / 2})`}
@@ -275,8 +284,9 @@ export default function AlarmMap({
                 {...(onSelectRegion
                   ? {
                       role: 'button',
-                      tabIndex: 0,
-                      style: { cursor: 'pointer', outline: 'none' },
+                      [REGION_KEY_ATTR]: o,
+                      tabIndex: roving.tabIndexFor(o),
+                      style: { cursor: 'pointer' },
                       onClick: () => {
                         if (!movedRef.current) onSelectRegion(region)
                       },

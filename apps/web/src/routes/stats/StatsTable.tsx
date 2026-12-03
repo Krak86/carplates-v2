@@ -25,6 +25,7 @@ import { toIntlLocale } from '@/lib/intl'
 import { localizeRegion } from '@/lib/region-label'
 import { scrollElementIntoView } from '@/lib/share-section'
 import type { StatsRow } from '@/routes/stats/types'
+import SortableHeader from '@/components/ui/SortableHeader'
 
 // Rows past this many get windowed rendering instead of a plain map — matches
 // CLAUDE_RULES.md's "virtualize 50+ rows". Only stats_by_region_year (~380
@@ -173,17 +174,14 @@ export default function StatsTable({
               {table.getHeaderGroups().map(headerGroup => (
                 <tr key={headerGroup.id}>
                   {headerGroup.headers.map(header => {
-                    const sort = header.column.getIsSorted()
                     return (
-                      <th
+                      <SortableHeader
                         key={header.id}
-                        onClick={header.column.getToggleSortingHandler()}
-                        className="cursor-pointer px-3 py-2 text-left font-medium select-none"
+                        sorted={header.column.getIsSorted()}
+                        onToggle={event => header.column.getToggleSortingHandler()?.(event)}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
-                        {sort === 'asc' && ' ▲'}
-                        {sort === 'desc' && ' ▼'}
-                      </th>
+                      </SortableHeader>
                     )
                   })}
                 </tr>

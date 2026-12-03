@@ -72,16 +72,22 @@ export default function FitTable({ profiles }: Props): ReactNode {
         <table className="w-full min-w-[34rem] text-left text-sm">
           <thead>
             <tr className="border-b border-border">
-              <th className="py-1.5 pr-3">{t('read.fit.model')}</th>
+              <th scope="col" className="py-1.5 pr-3">
+                {t('read.fit.model')}
+              </th>
               {PARKING_REFS.map(ref => (
-                <th key={ref.id} className="py-1.5 pr-3 font-medium">
+                <th scope="col" key={ref.id} className="py-1.5 pr-3 font-medium">
                   {t(`size.bay.${ref.id}`)}
                   <span className="block text-xs font-normal text-muted">
                     {mmToMetres(ref.lengthMm)} × {mmToMetres(ref.widthMm)} {t('rdw.unitM')}
                   </span>
                 </th>
               ))}
-              {own && <th className="py-1.5 pr-3 font-medium">{t('read.fit.yours')}</th>}
+              {own && (
+                <th scope="col" className="py-1.5 pr-3 font-medium">
+                  {t('read.fit.yours')}
+                </th>
+              )}
             </tr>
           </thead>
 
@@ -91,12 +97,12 @@ export default function FitTable({ profiles }: Props): ReactNode {
               const ownVerdict = own ? fitInBay(dims, own.widthMm, own.lengthMm).verdict : 'no'
               return (
                 <tr key={`${model.brand}|${model.model}`} className="border-b border-border last:border-0">
-                  <td className="py-1.5 pr-3">
+                  <th scope="row" className="py-1.5 pr-3 text-left font-normal">
                     {displayName(model)}
                     <span className="block text-xs text-muted">
                       {mmToMetres(dims.lengthMm)} × {mmToMetres(dims.widthMm)} {t('rdw.unitM')}
                     </span>
-                  </td>
+                  </th>
                   {PARKING_REFS.map(ref => {
                     const { verdict } = fitInBay(dims, ref.widthMm, ref.lengthMm)
                     return (
