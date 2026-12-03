@@ -38,3 +38,40 @@ test('sign-out dialog traps Tab, closes on Escape and returns focus', async ({ p
   await expect(dialog).toBeHidden()
   await expect(opener).toBeFocused()
 })
+
+/**
+ * A migrated hand-rolled dialog (Step 11): the embeddable game on the /play hub opens as a named modal, Tab never reaches the
+ * page behind it, the dismiss button and Escape close it, and focus returns to the tile. No account, no data: static page.
+ */
+test('play-hub game dialog is named, traps Tab and returns focus on close', async ({ page }) => {
+  await page.goto('/play')
+  const opener = page.locator('#play-external ~ ul button').first()
+  await expect(opener).toBeVisible()
+  await opener.focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.locator('dialog[open]')
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toHaveAttribute('aria-label', /.+/)
+
+  const insideDialog = (): Promise<boolean> =>
+    page.evaluate(() => {
+      const el = document.activeElement
+      return !el || el === document.body || !!el.closest('dialog[open]')
+    })
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Tab')
+    expect(await insideDialog(), `Tab ${i + 1} left the dialog`).toBe(true)
+  }
+
+  await dialog.locator('[data-modal-close]').first().focus()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(opener).toBeFocused()
+
+  // The dismiss button takes the same path (data-modal-close), with the exit animation.
+  await opener.click()
+  await expect(dialog).toBeVisible()
+  await dialog.locator('[data-modal-close]').first().click()
+  await expect(dialog).toBeHidden()
+  await expect(opener).toBeFocused()
+})

@@ -63,6 +63,27 @@ describe('Modal', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('ignores the Escape that leaves fullscreen, then closes on the next one', () => {
+    const onClose = vi.fn()
+    render(
+      <Modal label="x" onClose={onClose}>
+        <p>body</p>
+      </Modal>
+    )
+    const dialog = screen.getByRole('dialog')
+    vi.useFakeTimers()
+    try {
+      fireEvent(document, new Event('fullscreenchange'))
+      cancel(dialog)
+      expect(onClose).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(400)
+      cancel(dialog)
+      expect(onClose).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('closes on a backdrop press-and-click, not on a click inside the panel', () => {
     const onClose = vi.fn()
     render(
