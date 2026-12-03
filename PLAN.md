@@ -1707,10 +1707,17 @@ In-app chat that answers from a vector index (app help + Ukrainian registration 
 
 Reordered 2026-11-18: **Phase A (no LLM, local embeddings, semantic search UI) first**, then Phase B (Gemini + SSE chat). Embeddings are local (`multilingual-e5-small`, 384 dims); Gemini only generates.
 
-- [ ] A1 Infra + DB: pgvector image in both compose files, migration `0105_ai_chat.sql` (`vector(384)`), Drizzle tables
-- [ ] A2 Local `embedder.ts` (transformers.js), corpus + `pnpm ai:index` (chunker, hash-based re-embed)
-- [ ] A3 `GET /api/search/semantic` + "Smart search" UI with similarity score (no Gemini key needed)
-- [ ] A4 Optional: "similar models" via make/model embeddings
+Scope + UX decided 2026-12-03 (`docs/ai-chat-plan.md` "Phase A scope and UX decisions"): one search input (plate / VIN first, other text = semantic fallback, placeholder "Plate, VIN, car model or topic"), results as cards on the search page linking to existing routes, similar models + recall search as model-page sections, admin-only "Vectors" debug tab, new `app.search_misses` table. No `/smart-search` page, no `/ai` hub. One box = one session (max ~30 files).
+
+- [ ] A1 Infra + DB: pgvector image in both compose files, migration `0105_ai_chat.sql` (`vector(384)`, `source` = help|law|catalog|recall), Drizzle tables
+- [ ] A2a Local `embedder.ts` (transformers.js, `multilingual-e5-small`, pinned) + test on ua / en / typo sentences; check VPS RAM
+- [ ] A2b Chunker (`ai-chunk.ts`) + help corpus (ua / ru / en) + `pnpm ai:index` (hash-based re-embed)
+- [ ] A2c Index catalog names / aliases (models with a page) and recall texts (RDW, CA, NHTSA, MOT reasons)
+- [ ] A3a `GET /api/search/semantic` (checklist: new endpoint) + migration `0106` `app.search_misses`
+- [ ] A3b Home input fallback: placeholder + hint + result cards + `/?q=` URL state, no-result suggestions (i18n ua / ru / en)
+- [ ] A3c Admin "Vectors" tab (distance, model id, ILIKE comparison)
+- [ ] A4a "Similar models" LazySection on the model page
+- [ ] A4b "Search recalls" field in the model page recall section
 - [ ] B1 API: `apps/api/src/chat/` (Gemini provider, retrieval reuse, tools, SSE controller, throttle, daily budget), shared `chat.ts` contracts
 - [ ] B2 Web: launcher + drawer, SSE parser, i18n `chat.*`
 - [ ] Docs + release: features-reference, About privacy note, `releases.ts`

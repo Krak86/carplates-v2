@@ -1,6 +1,6 @@
 # AI chat (RAG + pgvector + Gemini free tier, SSE)
 
-Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), nothing built yet. Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
+Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, nothing built yet. Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
 
 ## Phases (2026-11-18: learn vectors first, add the LLM last)
 
@@ -11,9 +11,9 @@ The goal is to learn the "AI era" stack step by step. Each phase is runnable and
 - pgvector image + migration (section 1), a **local embedding model** (see "Embedder" below), `pnpm ai:index` (section 4).
 - API: `GET /api/search/semantic?q=&lang=` embeds the question locally and returns the nearest chunks (title, snippet, url,
   distance). Zod-validated, throttled, edge-cacheable per `q` (checklist: new `/api/*` endpoint).
-- UI: a "Smart search" box (own page or section) listing results with a similarity score, so you can see how meaning-based search
-  differs from `ILIKE`. A debug toggle shows the raw distance.
-- Optional A2: "similar models" on a car page, nearest neighbours of a make/model embedding (pick the table at implementation time;
+- UI (decided 2026-12-03, see "Phase A scope and UX decisions"): the existing home input as the single entry point with a semantic
+  fallback and result cards, plus an admin-only debug tab with raw distances. No separate "Smart search" page.
+- Optional A4: "similar models" on a car page, nearest neighbours of a make/model embedding (pick the table at implementation time;
   this is a second `embedding` use, no LLM and no new infra).
 - Learning checks: query in Ukrainian finds an English/Dutch chunk; a misspelling still matches; compare with plain SQL search.
 - No Gemini key, no SSE, no daily budget needed in this phase.
@@ -36,6 +36,41 @@ The goal is to learn the "AI era" stack step by step. Each phase is runnable and
   Changing the model means re-embedding everything, so store `model` per row and compare it at query time.
 - The API loads the model lazily on the first query (a few hundred MB of RAM). Check VPS memory before enabling in prod; if too
   tight, run the embedder in the ALPR-style sidecar instead.
+
+## Phase A scope and UX decisions (2026-12-03)
+
+**Corpus beyond help + law.** Text-only tables are embedded; structured rows (`registrations`, stats, MOT numbers, wanted data, users,
+sessions) never are. `app.ai_chunks.source` therefore allows `'help'|'law'|'catalog'|'recall'` (extend the CHECK in section 1):
+
+- `catalog`: make / model names plus `catalog_alias` rows, only models that have a page (no 404 links).
+- `recall`: `rdw_recall_texts`, `ca_recalls`, NHTSA recall text, `mot_reasons` (cross-language: a Ukrainian query finds Dutch / English text).
+- Later, if retrieval looks good: `press_reviews`, `topgear_reviews`, `owner_posts`, `news_items`, `model_spec_wiki`.
+
+**One search input, no second box.** The home input (`SearchField`) stays the single entry point.
+
+- Plate / VIN detection always wins (shared `normalizePlate`, never re-implemented). Anything else goes to `GET /api/search/semantic`.
+- Placeholder in Phase A: "Plate, VIN, car model or topic" (ua / ru / en; no em dash). It promises no open questions until Phase B.
+- A hint under the field (+ `InfoPopover` help) says non-plate text works too, e.g. "brake recall Golf". Same input, different help text.
+- The no-result component shows model suggestions only as suggestions below the "not found" message, never instead of it.
+- No `/smart-search` page and no `/ai` hub (parked: thin UI over the same endpoint, add only if the admin debug tab shows good results).
+
+**Results stay on the search page** as typed cards (model / recall / help), query in the URL (`/?q=`, verify how `SearchRoute` keeps state).
+Cards link to existing routes: `/cars/:make/:model`, `?section=` of its recall section, `/read/*` guides. No auto-redirect (an exact
+catalog alias hit may redirect later). Semantic search needs the server: not in `lib/offline-cache.ts`, show an offline state.
+
+**Where else vectors show up (`LazySection`s, no new routes):**
+
+- Model page (`CatalogModelRoute`): "Similar models" (nearest neighbours, restricted to models with a page) and a "Search recalls"
+  field scoped to that model.
+- Admin `/admin` "Vectors" tab: raw distance, model id, comparison with `ILIKE`. Admin only, no SEO surface.
+
+**Missed searches.** `registry.missed_lookups` is plate / VIN only (`kind` CHECK), leave it. New table `app.search_misses`
+(`query_norm`, `lang`, `hits`, `best_score`, `nearest_chunk_id`, `last_seen`; named table-level FK), written when the best score is
+below the cutoff. No IP / user id; plate- and VIN-looking text masked. It feeds corpus gaps and new `catalog_alias` rows.
+
+**Build in small steps** (one session each, at most ~30 files touched): A1 infra + DB, A2a embedder, A2b chunker + help corpus +
+`ai:index`, A2c catalog / recall sources, A3a semantic endpoint + `search_misses`, A3b home-input fallback UI, A3c admin tab,
+A4a similar models, A4b model-page recall search. Boxes: `PLAN.md` "AI chat".
 
 ## Context
 
@@ -78,7 +113,7 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
 - **Migration** `packages/db/migrations/0105_ai_chat.sql` (new tables only, so it is safe for blue/green):
   - `CREATE EXTENSION IF NOT EXISTS vector;`
   - Table `app.ai_chunks`:
-    - columns: `id bigserial PK`, `source text` (`'help'|'law'`), `doc_id text`, `lang text CHECK (ua|ru|en)`, `title text`,
+    - columns: `id bigserial PK`, `source text` (`'help'|'law'|'catalog'|'recall'`), `doc_id text`, `lang text CHECK (ua|ru|en)`, `title text`,
       `url text NULL`, `content text`, `content_hash text UNIQUE`, `model text` (embedder id), `embedding vector(384) NOT NULL` (local embedder), `updated_at timestamptz`;
     - HNSW index on `embedding vector_cosine_ops`;
     - index on `(source, doc_id)`.
