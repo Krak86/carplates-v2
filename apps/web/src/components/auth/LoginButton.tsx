@@ -42,10 +42,16 @@ export default function LoginButton({ inSidebar = false, onNavigate }: Props): R
       setOpen(false)
       buttonRef.current?.focus()
     }
+    // Tabbing out of the popup closes it (keyboard counterpart of the outside press).
+    const handleFocusIn = (e: FocusEvent): void => {
+      if (!rootRef.current?.contains(e.target as Node) && !inDialog(e.target)) setOpen(false)
+    }
     document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('focusin', handleFocusIn)
     document.addEventListener('keydown', handleKeyDown)
     return (): void => {
       document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('focusin', handleFocusIn)
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [open])

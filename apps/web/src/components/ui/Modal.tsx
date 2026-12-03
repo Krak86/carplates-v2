@@ -42,7 +42,10 @@ export default function Modal({
   className = DEFAULT_LAYOUT,
   children
 }: Props): ReactNode {
-  const { ref, handleCancel, handlePointerDown, handleClick } = useDialogActions({ onClose, dismissible })
+  const { ref, handleKeyDown, handleCancel, handlePointerDown, handleClick } = useDialogActions({
+    onClose,
+    dismissible
+  })
 
   return createPortal(
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- backdrop click is a mouse convenience; Escape (cancel) and the panel's own close button are the keyboard path
@@ -53,6 +56,7 @@ export default function Modal({
       aria-label={labelledBy ? undefined : label}
       aria-describedby={describedBy}
       onCancel={handleCancel}
+      onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
       onClick={handleClick}
       data-motion={motion}
