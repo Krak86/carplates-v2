@@ -1160,11 +1160,6 @@ body:has(dialog[open]) {
 .alarm-pulse {
   animation: alarm-pulse 3s ease-in-out infinite;
 
-  /* The header pause button (`motion-store`) sets this attribute on <html>. */
-  :root[data-motion-paused] & {
-    animation: none;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }

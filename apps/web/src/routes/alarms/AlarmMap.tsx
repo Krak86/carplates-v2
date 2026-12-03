@@ -11,6 +11,7 @@ import { ALARM_FILL, levelFill, statusOf } from '@/routes/alarms/helpers'
 import { areaTarget, indexLayer, planAlarmPaint, regionOfOblast } from '@/routes/alarms/geo-match'
 import type { AlarmGeoProperties } from '@/routes/alarms/geo-match'
 import StatsMapSkeleton from '@/routes/stats/StatsMapSkeleton'
+import { useMotionStore } from '@/store/motion-store'
 
 const MAP_WIDTH = 800
 const MAP_HEIGHT = 520
@@ -59,6 +60,7 @@ export default function AlarmMap({
   selectedRegion
 }: Props): ReactNode {
   const { t, i18n } = useTranslation()
+  const motionPaused = useMotionStore(s => s.paused)
   const needs = (layer: 'raions' | 'hromadas'): boolean =>
     regions.some(r => r.scope === 'partial' && r.areas.some(a => areaTarget(r.region, a)?.layer === layer))
   const oblasts = useQuery(alarmGeographyQuery('oblasts'))
@@ -268,7 +270,7 @@ export default function AlarmMap({
                 fill={paint ? levelFill(paint.level, paint.kind === 'fallback') : ALARM_FILL.none}
                 stroke={selectedRegion === region ? 'var(--color-primary)' : 'var(--color-bg)'}
                 strokeWidth={(selectedRegion === region ? 2 : 0.5) / zoom}
-                className={status === 'none' ? undefined : 'alarm-pulse'}
+                className={status === 'none' || motionPaused ? undefined : 'alarm-pulse'}
                 aria-label={`${localizeRegion(region, i18n.language) ?? o}: ${t(`alarms.status.${status}`)}`}
                 {...(onSelectRegion
                   ? {
@@ -299,7 +301,7 @@ export default function AlarmMap({
                 fill={levelFill(shape.level, false)}
                 stroke="var(--color-bg)"
                 strokeWidth={0.4 / zoom}
-                className="alarm-pulse"
+                className={motionPaused ? undefined : 'alarm-pulse'}
                 role="img"
                 aria-label={`${(feature.properties as unknown as AlarmGeoProperties).n ?? ''}: ${t('alarms.status.partial')}`}
               />
