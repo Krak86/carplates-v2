@@ -79,7 +79,7 @@ Sources: [Vitest Browser Mode vs Playwright](https://epicweb.dev/vitest-browser-
     `webServer` = the prod build served by the api (`pnpm preview:prod`) on the test DB with the synthetic seed.
   - Root script `pnpm e2e`. Check `docs/commands-reference.md` for `preview:prod` env needs.
   - Done when: `pnpm build && pnpm e2e` passes one "home returns 200 and renders" spec locally.
-  - Done: workspace `e2e/` (`@playwright/test` 1.65.1, projects `chromium` + `mobile` Pixel 7), `e2e/scripts/start-server.ts` (webServer: test-DB guard + migrate + seed via `int-setup.ts`, then the built api on 127.0.0.1:3217), spec `tests/home.spec.ts`. Gotchas: port 3100 is Loki; use `127.0.0.1` (api listens IPv4 only); the Node 24 type-stripping start script needs `.ts` import extensions; run `pnpm --filter @carplates/e2e install:browsers` once.
+  - Done: workspace `e2e/` (`@playwright/test` 1.65.2, projects `chromium` + `mobile` Pixel 7), `e2e/scripts/start-server.ts` (webServer: test-DB guard + migrate + seed via `int-setup.ts`, then the built api on 127.0.0.1:3217), spec `tests/home.spec.ts`. Gotchas: port 3100 is Loki; use `127.0.0.1` (api listens IPv4 only); the Node 24 type-stripping start script needs `.ts` import extensions; run `pnpm --filter @carplates/e2e install:browsers` once.
 
 - [x] **5. Smoke specs 1-5** (done 2026-12-01)
   1. Home loads with no console errors and **no CSP violations** (guards jitless/zod chunks).
