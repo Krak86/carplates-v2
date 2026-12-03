@@ -175,15 +175,18 @@ export default function InfoPopover({
     suppressFocusOpenRef.current = false
   }
 
+  // Keyboard focus alone does not open the panel (it covered the content next to the trigger on every Tab stop,
+  // owner pass 2026-12-03): Enter / Space / click pin it open, Escape closes it.
   function handleTriggerFocus(): void {
     if (suppressFocusOpenRef.current) return
     cancelScheduledClose()
     cancelScheduledOpen()
-    setHovering(true)
   }
 
   function focusables(): HTMLElement[] {
-    return [...(panelRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex="0"]') ?? [])]
+    return [
+      ...(panelRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex="0"]') ?? [])
+    ]
   }
 
   // The panel is portaled to <body>, so Tab from the trigger would skip it: move focus in by hand (pinning it
