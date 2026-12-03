@@ -225,6 +225,10 @@ Pattern for each chart/map (start with the shared `charts/*`, `RankBars`, `BarLi
 - Mind offline/PWA contracts (CLAUDE.md): a11y-only changes do not touch `schemas.ts`.
 - Ship per feature (maps first, then compare, then stats), each with an axe test.
 
+### Fast loop (do this instead of the full suite)
+
+While editing: `pnpm format`, lint, tsc, vitest, plus one page: `pnpm e2e:fast a11y -g <page>` (chromium, no retries, seconds once built; rebuild with `pnpm build` only after `apps/web` changed). Components with ARIA/name/role/`lang` fixes get a `vitest-axe` test (about 1 s, no browser). One full `pnpm build && pnpm e2e:a11y` (both projects) per finished step.
+
 ### Step 8 - Motion and moving content (S, 🤖) - DONE 2026-12-03 (pause controls), game/quiz and card tilt checks open
 
 As built: `NewsTicker` has its own Pause/Play button (local state, starts paused under reduced motion; paused = static scrollable row via `.news-marquee[data-paused]`). A global header `MotionPauseButton` (shown only while `useBackgroundMoves()`: rotating photos or any live layer) drives `store/motion-store.ts` (`paused`, not persisted, starts true under reduced motion, mirrored as `data-motion-paused` on `<html>`): it stops the photo rotation in `BackgroundPhotos`, unmounts the map/stream iframes in `LiveBackground` and stops `.alarm-pulse`. Both announce through `announce()`; keys `a11y.motion*` / `a11y.ticker*` in en/ru/ua.

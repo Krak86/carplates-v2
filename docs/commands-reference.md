@@ -233,6 +233,7 @@ pnpm test:coverage   # all Vitest projects with v8 coverage; writes coverage/lco
 pnpm test:int        # api Postgres integration project (*.int.test.ts); needs `pnpm db:up`, uses the dedicated DB carplates_test (TEST_DATABASE_URL overrides)
 pnpm e2e             # Playwright smoke (e2e/): needs `pnpm build`, `pnpm db:up` and one-time `pnpm --filter @carplates/e2e install:browsers`; boots the built api on :3217 against carplates_test
 pnpm e2e:a11y        # only the accessibility specs (axe, reflow, dialog focus; 130 runs); CI runs them in .github/workflows/a11y.yml
+pnpm e2e:fast        # fast loop: chromium only, no retries; add a spec and a page, e.g. `pnpm e2e:fast a11y -g stats` or `pnpm e2e:fast reflow -g stats` (rebuild with `pnpm build` only after apps/web or packages changed)
 pnpm e2e:report      # open the last Playwright HTML report
 ```
 

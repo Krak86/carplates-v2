@@ -40,9 +40,16 @@ for (const spec of PAGES) {
     const offenders = (): Promise<string[]> =>
       page.evaluate(() => {
         const limit = document.documentElement.clientWidth
+        // Fixed layers (backgrounds, banners) only grow with the page, so they hide the real culprit: list the widest static ones first.
+        const isFixed = (el: Element): boolean => {
+          for (let e: Element | null = el; e; e = e.parentElement)
+            if (getComputedStyle(e).position === 'fixed') return true
+          return false
+        }
         return Array.from(document.body.querySelectorAll('*'))
-          .filter(el => el.getBoundingClientRect().right > limit + 0.5)
-          .slice(0, 5)
+          .filter(el => !isFixed(el) && el.getBoundingClientRect().right > limit + 0.5)
+          .sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right)
+          .slice(0, 6)
           .map(
             el =>
               `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 80)} right=${Math.round(el.getBoundingClientRect().right)}`
