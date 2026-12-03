@@ -5151,3 +5151,10 @@ Addendum 2026-12-02 (prod check): the hint was missing on prod because `PHOTO_VE
 One shared native-`<dialog>` modal (`components/ui/Modal.tsx`) replaced 11 hand-rolled overlays and the shrink-only jsx-a11y override; popover and menu pass (`aria-controls`, Escape, focus entry and return, menu arrow keys in `ExportMenuButton`); `SectionHeader` h2, header menu label, N5 (underlined prose links on `/read/*`), N6 (`HistoryTable` focusable region). Details in `docs/accessibility-plan.md` Step 4 "As built".
 
 Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (panel fade + 0.5rem rise + scale .97, backdrop fade; `@starting-style` in, `data-closing` out; `motion="fade"` for PhotoZoomDialog; 0 duration under `prefers-reduced-motion`). `useDialogActions.requestClose` defers the caller's `onClose` until `transitionend` (400 ms fallback); dismiss buttons use `data-modal-close`. Tests in `Modal.test.tsx`; checked in Chrome (dark, reduced motion).
+
+## Dependabot batch applied by hand on `stage` (2026-12-03) ✅
+
+- Bumped (exact pins kept): `@playwright/test` 1.65.2, `@sentry/nestjs` + `@sentry/react` 11.23.0, nodemailer 10.6.3, posthog-js 1.456.7, vite 8.4.1, `@vitejs/plugin-react` 6.3.1, eslint 10.16.0, globals 17.15.0, concurrently 10.1.0, plus two majors that were not pinned: `@fastify/static` 11.0.0 and `@testing-library/jest-dom` 8.0.0. The matching Dependabot PRs can be closed.
+- Not bumped: `i18next` 27 + `react-i18next` 18 (the new `t()` typings break `apps/web` type-check; tests were green, so it is a typing migration, retry later), `uvicorn` 0.55.0 in `services/alpr` (Python tests run in Docker, left to the PR's CI). Pinned held-back majors (typescript 7, NestJS 12, jsdom 31, ioredis 6, bullmq 6, `@types/node` 26) unchanged.
+- Checked: `pnpm format:check`, `pnpm lint` (0 errors), `pnpm type-check`, `pnpm build`, `pnpm test` (415 files, 3008 tests). e2e not run.
+- No release entry: dependency-only change.

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { MouseEvent, PointerEvent, SyntheticEvent } from 'react'
+import type { KeyboardEvent, MouseEvent, PointerEvent, SyntheticEvent } from 'react'
 
 type Options = {
   onClose: () => void
@@ -13,6 +13,8 @@ const EXIT_FALLBACK_MS = 400
 const FULLSCREEN_ESCAPE_MS = 300
 /** Marks an element inside the panel that dismisses the modal (with the exit animation) instead of calling `onClose` itself. */
 export const MODAL_CLOSE_ATTR = 'data-modal-close'
+
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'
 
 /** True when the panel has a CSS transition to wait for (not under `prefers-reduced-motion`, not in jsdom). */
 function hasExitTransition(dialog: HTMLDialogElement): boolean {
@@ -114,5 +116,21 @@ export function useDialogActions({ onClose, dismissible }: Options) {
     if ((e.target as Element).closest(`[${MODAL_CLOSE_ATTR}]`)) requestClose()
   }
 
-  return { ref, handleCancel, handlePointerDown, handleClick }
+  // Tab wraps inside the dialog; the native trap would hand focus to the browser UI (address bar) after the last control. Escape still leaves.
+  const handleKeyDown = (e: KeyboardEvent<HTMLDialogElement>): void => {
+    const dialog = ref.current
+    if (e.key !== 'Tab' || !dialog || (e.target as Element).closest('dialog') !== dialog) return
+    const items = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+      el => !el.hasAttribute('disabled') && el.checkVisibility()
+    )
+    const first = items[0]
+    const last = items[items.length - 1]
+    if (!first || !last) return
+    if (e.shiftKey && (e.target === first || e.target === dialog)) last.focus()
+    else if (!e.shiftKey && e.target === last) first.focus()
+    else return
+    e.preventDefault()
+  }
+
+  return { ref, handleKeyDown, handleCancel, handlePointerDown, handleClick }
 }

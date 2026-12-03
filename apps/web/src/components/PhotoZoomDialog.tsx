@@ -191,108 +191,110 @@ export default function PhotoZoomDialog({
   // Escape is the dialog's own cancel event (Modal), so it closes only the topmost viewer.
   return (
     <Modal label={t('photo.zoomTitle')} onClose={onClose} motion="fade" className="p-0 backdrop:bg-black/90">
-      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- pan/zoom surface: keyboard (arrows, +/-, 0, B) is handled on this focus target, pointer gestures are the mouse/touch path */}
-      <div
-        ref={viewportRef}
-        data-autofocus
-        tabIndex={-1}
-        onKeyDown={handleKeyDown}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        onDoubleClick={handleDoubleClick}
-        className={`flex h-full w-full touch-none items-center justify-center overflow-hidden outline-none ${
-          view.scale > MIN_SCALE ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
-        }`}
-      >
-        <span
-          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
-          className="relative block"
+      {/* Keys are handled here (not on the viewport) so arrows, +/-, 0 and B also work while a toolbar or prev/next button has focus. */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keyboard layer only; display:contents adds no box */}
+      <div className="contents" onKeyDown={handleKeyDown}>
+        <div
+          ref={viewportRef}
+          data-autofocus
+          tabIndex={-1}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onDoubleClick={handleDoubleClick}
+          className={`flex h-full w-full touch-none items-center justify-center overflow-hidden outline-none ${
+            view.scale > MIN_SCALE ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
+          }`}
         >
-          <img src={url} alt="" draggable={false} className="block max-h-[100dvh] max-w-[100vw] select-none" />
-          {(showBoxes || (showClash && clashBox)) && (
-            <PhotoPlateBoxes
-              candidates={showBoxes ? candidates : []}
-              active={active}
-              clashBox={showClash ? clashBox : null}
-            />
+          <span
+            style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
+            className="relative block"
+          >
+            <img src={url} alt="" draggable={false} className="block max-h-[100dvh] max-w-[100vw] select-none" />
+            {(showBoxes || (showClash && clashBox)) && (
+              <PhotoPlateBoxes
+                candidates={showBoxes ? candidates : []}
+                active={active}
+                clashBox={showClash ? clashBox : null}
+              />
+            )}
+          </span>
+        </div>
+
+        <div className="absolute top-3 right-3 flex items-center gap-2">
+          {clashBox && onToggleClash && (
+            <button
+              type="button"
+              onClick={onToggleClash}
+              aria-pressed={showClash}
+              aria-label={showClash ? t('photo.mismatch.boxHide') : t('photo.mismatch.boxShow')}
+              title={showClash ? t('photo.mismatch.boxHide') : t('photo.mismatch.boxShow')}
+              className={`${buttonClass} ${showClash ? '' : 'opacity-60'}`}
+            >
+              🔎
+            </button>
           )}
-        </span>
-      </div>
-
-      <div className="absolute top-3 right-3 flex items-center gap-2">
-        {clashBox && onToggleClash && (
+          {candidates.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowBoxes(v => !v)}
+              aria-pressed={showBoxes}
+              aria-label={showBoxes ? t('photo.boxesHide') : t('photo.boxesShow')}
+              title={showBoxes ? t('photo.boxesHide') : t('photo.boxesShow')}
+              className={`${buttonClass} ${showBoxes ? '' : 'opacity-60'}`}
+            >
+              🏷
+            </button>
+          )}
           <button
             type="button"
-            onClick={onToggleClash}
-            aria-pressed={showClash}
-            aria-label={showClash ? t('photo.mismatch.boxHide') : t('photo.mismatch.boxShow')}
-            title={showClash ? t('photo.mismatch.boxHide') : t('photo.mismatch.boxShow')}
-            className={`${buttonClass} ${showClash ? '' : 'opacity-60'}`}
+            onClick={() => handleZoomButton(1 / BUTTON_STEP)}
+            aria-label={t('photo.zoomOut')}
+            className={buttonClass}
           >
-            🔎
+            −
           </button>
+          <button type="button" onClick={() => setView(FIT)} aria-label={t('photo.zoomReset')} className={buttonClass}>
+            ⤢
+          </button>
+          <button
+            type="button"
+            onClick={() => handleZoomButton(BUTTON_STEP)}
+            aria-label={t('photo.zoomIn')}
+            className={buttonClass}
+          >
+            +
+          </button>
+          <button type="button" data-modal-close aria-label={t('photo.zoomClose')} className={buttonClass}>
+            ✕
+          </button>
+        </div>
+
+        {canNavigate &&
+          ([-1, 1] as const).map(step => (
+            <button
+              key={step}
+              type="button"
+              onClick={step < 0 ? onPrev : onNext}
+              onPointerDown={e => e.stopPropagation()}
+              aria-label={t(step < 0 ? 'uaAuctions.hero.prev' : 'uaAuctions.hero.next')}
+              className={`${buttonClass} absolute top-1/2 -translate-y-1/2 ${step < 0 ? 'left-3' : 'right-3'}`}
+            >
+              {step < 0 ? '‹' : '›'}
+            </button>
+          ))}
+
+        {position && (
+          <p className="pointer-events-none absolute top-3 left-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
+            {position.n} / {position.total}
+          </p>
         )}
-        {candidates.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setShowBoxes(v => !v)}
-            aria-pressed={showBoxes}
-            aria-label={showBoxes ? t('photo.boxesHide') : t('photo.boxesShow')}
-            title={showBoxes ? t('photo.boxesHide') : t('photo.boxesShow')}
-            className={`${buttonClass} ${showBoxes ? '' : 'opacity-60'}`}
-          >
-            🏷
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => handleZoomButton(1 / BUTTON_STEP)}
-          aria-label={t('photo.zoomOut')}
-          className={buttonClass}
-        >
-          −
-        </button>
-        <button type="button" onClick={() => setView(FIT)} aria-label={t('photo.zoomReset')} className={buttonClass}>
-          ⤢
-        </button>
-        <button
-          type="button"
-          onClick={() => handleZoomButton(BUTTON_STEP)}
-          aria-label={t('photo.zoomIn')}
-          className={buttonClass}
-        >
-          +
-        </button>
-        <button type="button" data-modal-close aria-label={t('photo.zoomClose')} className={buttonClass}>
-          ✕
-        </button>
-      </div>
 
-      {canNavigate &&
-        ([-1, 1] as const).map(step => (
-          <button
-            key={step}
-            type="button"
-            onClick={step < 0 ? onPrev : onNext}
-            onPointerDown={e => e.stopPropagation()}
-            aria-label={t(step < 0 ? 'uaAuctions.hero.prev' : 'uaAuctions.hero.next')}
-            className={`${buttonClass} absolute top-1/2 -translate-y-1/2 ${step < 0 ? 'left-3' : 'right-3'}`}
-          >
-            {step < 0 ? '‹' : '›'}
-          </button>
-        ))}
-
-      {position && (
-        <p className="pointer-events-none absolute top-3 left-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
-          {position.n} / {position.total}
+        <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
+          {t('photo.zoomHint')}
         </p>
-      )}
-
-      <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
-        {t('photo.zoomHint')}
-      </p>
+      </div>
     </Modal>
   )
 }

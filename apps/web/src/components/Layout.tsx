@@ -62,6 +62,43 @@ export default function Layout({ children }: Props): ReactNode {
   const open = drawerOpen && entered
 
   const prevPathname = useRef(pathname)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const drawerRef = useRef<HTMLDivElement>(null)
+
+  // Keyboard: opening moves focus into the menu (it sits after the header in DOM order, so Tab would
+  // otherwise skip it), Escape closes it and returns focus to the toggle.
+  useEffect(() => {
+    if (!open) return
+    // The mobile-only row is display:none on desktop, so take the first control that is actually shown.
+    const focusFirst = (): void =>
+      [...(drawerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [])]
+        .find(el => el.checkVisibility())
+        ?.focus()
+    focusFirst()
+    const handleKeyDown = (e: KeyboardEvent): void => {
+      if (e.key === 'Tab' && !e.shiftKey && e.target === toggleRef.current) {
+        // The menu follows the header in DOM order: Tab from the toggle enters it instead of skipping ahead.
+        e.preventDefault()
+        focusFirst()
+        return
+      }
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return
+      setDrawerOpen(false)
+      toggleRef.current?.focus()
+    }
+    // Tabbing out of the menu closes it (it is a dimmed overlay, so focus must not wander on behind it).
+    const handleFocusIn = (e: FocusEvent): void => {
+      const target = e.target as Node
+      if (drawerRef.current?.contains(target) || toggleRef.current?.contains(target)) return
+      setDrawerOpen(false)
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('focusin', handleFocusIn)
+    return (): void => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('focusin', handleFocusIn)
+    }
+  }, [open, setDrawerOpen])
 
   useLayoutEffect(() => {
     setTransitionDirection(prevPathname.current, pathname)
@@ -130,8 +167,10 @@ export default function Layout({ children }: Props): ReactNode {
         className="header-vt sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg)]/50 px-4 py-3 backdrop-blur-md"
       >
         <button
+          ref={toggleRef}
           type="button"
           aria-label={t('a11y.siteMenu')}
+          aria-expanded={open}
           onClick={() => setDrawerOpen(!drawerOpen)}
           onPointerEnter={() => void loadSidebar()}
           onFocus={() => void loadSidebar()}
@@ -176,6 +215,8 @@ export default function Layout({ children }: Props): ReactNode {
               aria-hidden
             />
             <div
+              ref={drawerRef}
+              inert={!open}
               className={cn(
                 'fixed inset-y-0 top-14 left-0 z-20 w-72 max-w-[85vw] overflow-x-hidden overflow-y-auto transition-transform duration-300 ease-in-out',
                 open ? 'translate-x-0' : '-translate-x-full'
