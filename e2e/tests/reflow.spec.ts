@@ -46,14 +46,37 @@ for (const spec of PAGES) {
             if (getComputedStyle(e).position === 'fixed') return true
           return false
         }
-        return Array.from(document.body.querySelectorAll('*'))
-          .filter(el => !isFixed(el) && el.getBoundingClientRect().right > limit + 0.5)
-          .sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right)
-          .slice(0, 6)
-          .map(
+        const label = (el: Element, why: string): string =>
+          `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 80)} ${why} "${(el.textContent ?? '').trim().slice(0, 30)}"`
+        const all = Array.from(document.body.querySelectorAll('*')).filter(el => !isFixed(el))
+        // 1) boxes past the edge; 2) boxes whose own content (long word, wide text) overflows them: element rects do not show that.
+        const boxes = all
+          .filter(el => el.getBoundingClientRect().right > limit + 0.5)
+          .sort((x, y) => y.getBoundingClientRect().right - x.getBoundingClientRect().right)
+          .slice(0, 4)
+          .map(el => label(el, `box-right=${Math.round(el.getBoundingClientRect().right)}`))
+        const content = all
+          .filter(
             el =>
-              `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 80)} right=${Math.round(el.getBoundingClientRect().right)}`
+              el.scrollWidth > el.clientWidth + 0.5 &&
+              el.clientWidth > 0 &&
+              getComputedStyle(el).overflowX === 'visible'
           )
+          .slice(0, 4)
+          .map(el => label(el, `scrollWidth=${el.scrollWidth} clientWidth=${el.clientWidth}`))
+        const text: string[] = []
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+        for (let n = walker.nextNode(); n && text.length < 4; n = walker.nextNode()) {
+          if (!n.parentElement || isFixed(n.parentElement)) continue
+          const range = document.createRange()
+          range.selectNodeContents(n)
+          const right = range.getBoundingClientRect().right
+          if (right > limit + 0.5)
+            text.push(
+              `text-right=${Math.round(right)} "${(n.textContent ?? '').trim().slice(0, 30)}" in ${n.parentElement.tagName.toLowerCase()}.${String(n.parentElement.className).slice(0, 60)}`
+            )
+        }
+        return [...boxes, ...content, ...text]
       })
     expect(await overflow(), `horizontal scroll at 320px: ${(await offenders()).join(' | ')}`).toBeLessThanOrEqual(0)
     await page.addStyleTag({ content: SPACING })
