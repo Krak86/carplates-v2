@@ -17,7 +17,7 @@ export default function ChipChevronButton({ label, onClick, onWarm }: Props): Re
       onClick={onClick}
       onPointerEnter={onWarm}
       onFocus={onWarm}
-      className="inline-flex size-6 items-center justify-center rounded-full bg-[var(--color-surface)]/30 text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/20 pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']"
+      className="inline-flex size-6 items-center justify-center rounded-full bg-[var(--color-surface)]/30 text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/20 pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:content-['']"
     >
       <svg viewBox="0 0 12 12" aria-hidden className="size-3">
         <path

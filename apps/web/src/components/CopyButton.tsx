@@ -27,7 +27,7 @@ export default function CopyButton({ text, label, className, feedback }: Props):
       aria-label={t('copy.button', { label })}
       onClick={() => copy(text)}
       className={cn(
-        'inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-primary)] pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-[""]',
+        'inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-primary)] pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:content-[""]',
         className
       )}
     >

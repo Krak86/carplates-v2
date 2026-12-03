@@ -208,7 +208,7 @@ export default function InfoPopover({
           }}
           className={
             triggerClassName ??
-            'inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/15 text-xs leading-none font-bold text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/30 pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-3 pointer-coarse:after:content-[""]'
+            'inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/15 text-xs leading-none font-bold text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/30 pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3 pointer-coarse:after:content-[""]'
           }
         >
           {trigger ?? '?'}
@@ -237,7 +237,7 @@ export default function InfoPopover({
                   type="button"
                   aria-label={t('field.infoClose')}
                   onClick={handleClose}
-                  className="text-[var(--color-muted)] hover:text-[var(--color-fg)] pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']"
+                  className="text-[var(--color-muted)] hover:text-[var(--color-fg)] pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:content-['']"
                 >
                   ✕
                 </button>
