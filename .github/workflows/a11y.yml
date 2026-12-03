@@ -44,6 +44,8 @@ jobs:
           --health-retries 10
     env:
       TEST_DATABASE_URL: postgres://carplates:carplates@localhost:5432/carplates_test
+      # Free standard runner (4 vCPU on a public repo; 2 on a private one): 3 workers leave a core for the api and Postgres.
+      E2E_WORKERS: '3'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-node-pnpm

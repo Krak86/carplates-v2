@@ -16,7 +16,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
-  workers: isCI ? 1 : undefined,
+  // CI stays on 1 worker unless a workflow sets E2E_WORKERS (a11y.yml does: read-only axe/reflow specs on a 4-vCPU runner).
+  workers: process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : isCI ? 1 : undefined,
   reporter: isCI
     ? [['github'], ['html', { open: 'never' }], ['json', { outputFile: 'test-results/report.json' }]]
     : [['list'], ['html', { open: 'never' }]],
