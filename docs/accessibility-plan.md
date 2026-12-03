@@ -227,7 +227,9 @@ Pattern for each chart/map (start with the shared `charts/*`, `RankBars`, `BarLi
 
 ### Fast loop (do this instead of the full suite)
 
-While editing: `pnpm format`, lint, tsc, vitest, plus one page: `pnpm e2e:fast a11y -g <page>` (chromium, no retries, seconds once built; rebuild with `pnpm build` only after `apps/web` changed). Components with ARIA/name/role/`lang` fixes get a `vitest-axe` test (about 1 s, no browser). One full `pnpm build && pnpm e2e:a11y` (both projects) per finished step.
+While editing: `pnpm format`, lint, tsc, vitest, plus one page: `pnpm e2e:fast a11y -g <page>` (chromium, no retries, seconds once built; rebuild with `pnpm build` only after `apps/web` changed). Components with ARIA/name/role/`lang` fixes get a `vitest-axe` test (about 1 s, no browser). One full `pnpm build && pnpm e2e:a11y` (both projects) per finished step. CI (`a11y.yml`) runs the same job with `E2E_WORKERS=3` on the free 4-vCPU runner (15m 52s down to about 9-11m; set it to 2 if the repo goes private).
+
+Touch hit areas (`pointer-coarse:after:-inset-*` on `InfoPopover`, `ChipChevronButton`, `CopyButton`) overshoot the button invisibly, and an overshoot wider than `main`'s 8px side padding widens the page (a CI-only `/stats` 320px reflow failure, 2026-12-03: wider fallback fonts put the "?" at a line end). Keep the horizontal overshoot at `-inset-x-2` (8px); the reflow spec now names the leaf element (boxes, `scrollWidth` > `clientWidth`, text nodes past the edge).
 
 ### Step 8 - Motion and moving content (S, 🤖) - DONE 2026-12-03 (pause controls), game/quiz and card tilt checks open
 
