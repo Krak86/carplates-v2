@@ -562,6 +562,18 @@ Built: a desktop-only promo banner beside the result card (xl+; a 🎮 circle on
 - [ ] Track variety / a second track, ghost of the best lap, a local top-N lap table.
 - [ ] Count game opens in `app.usage_events` (new kind in `ROUTE_KINDS` + `USAGE_KINDS` + the `admin.stats.kind.*` i18n keys) to see whether the banner earns its space.
 
+#### Racer multiplayer (plan 2026-12-03)
+
+Online lobby with random names and avatars, challenge + accept, a versus car-select screen, and a race on a shared road where cars bump each other. Own WebSocket gateway on the VPS (Nest + Redis), limits in `env.ts`. Plan: [docs/race-multiplayer-plan.md](docs/race-multiplayer-plan.md).
+
+- [ ] Owner: generate 48 avatars in Fooocus and put the raw PNGs in `apps/web/src/lib/racer/assets/avatars/` (any file names)
+- [ ] Convert the avatars (`scripts/racer-render/avatars.mjs` with `sharp`, WebP 96 / 192 px)
+- [ ] Step 1: seeded random generator + equal physics (`lib/racer/rng.ts`)
+- [ ] Step 2: server lobby, challenges, rooms, limits, resume (`apps/api/src/race/`, `packages/shared/src/race.ts`)
+- [ ] Step 3: versus screen + online player list
+- [ ] Step 4: racing with the opponent (extrapolation, bumps, finish, rematch)
+- [ ] After deploy: CSP `connect-src` for `wss:`, a load test of 300 sockets, then tune the limits from the admin metrics
+
 ### Wikimedia hero-image cache in Postgres + pre-warm — ✅ built and fully pre-warmed (2026-10-06); small tail left
 
 Pre-warm finished over every model (steps 1-7 done 2026-10-05/06; table 112,398 rows, seed CSV `scripts/seed-data/wiki-images.csv.gz`
