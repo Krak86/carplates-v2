@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-import type { ReactNode, RefObject } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -57,6 +57,7 @@ export default function InfoPopover({
   const [placement, setPlacement] = useState<Placement | null>(null)
   const closeTimeoutRef = useRef<number | null>(null)
   const openTimeoutRef = useRef<number | null>(null)
+  const suppressFocusOpenRef = useRef(false)
 
   function cancelScheduledClose(): void {
     if (closeTimeoutRef.current === null) return
@@ -167,14 +168,59 @@ export default function InfoPopover({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleClose is stable enough for this listener's lifetime
   }, [pinned])
 
+  // Returning focus to the trigger must not count as a hover/focus-open (it would reopen the panel just closed).
+  function focusTriggerQuietly(): void {
+    suppressFocusOpenRef.current = true
+    buttonRef.current?.focus()
+    suppressFocusOpenRef.current = false
+  }
+
+  function handleTriggerFocus(): void {
+    if (suppressFocusOpenRef.current) return
+    cancelScheduledClose()
+    cancelScheduledOpen()
+    setHovering(true)
+  }
+
+  function focusables(): HTMLElement[] {
+    return [...(panelRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex="0"]') ?? [])]
+  }
+
+  // The panel is portaled to <body>, so Tab from the trigger would skip it: move focus in by hand (pinning it
+  // so the trigger's blur does not close it), and hand focus back to the trigger when Tab leaves either end.
+  function handleTriggerKeyDown(e: ReactKeyboardEvent<HTMLElement>): void {
+    if (e.key !== 'Tab' || e.shiftKey || !visible) return
+    const first = focusables()[0]
+    if (!first) return
+    e.preventDefault()
+    setPinned(true)
+    first.focus()
+  }
+
+  function handlePanelKeyDown(e: ReactKeyboardEvent<HTMLDivElement>): void {
+    if (e.key === 'Escape') {
+      focusTriggerQuietly()
+      return
+    }
+    if (e.key !== 'Tab') return
+    const items = focusables()
+    const edge = e.shiftKey ? items[0] : items.at(-1)
+    if (items.length > 0 && document.activeElement !== edge) return
+    if (e.shiftKey) {
+      e.preventDefault()
+      focusTriggerQuietly()
+      return
+    }
+    // Forward Tab off the last control: close and park focus on the trigger, so the browser's Tab continues to
+    // whatever follows the trigger (no loop back into the panel).
+    handleClose()
+    focusTriggerQuietly()
+  }
+
   const hoverHandlers = {
     onMouseEnter: handlePointerEnter,
     onMouseLeave: handlePointerLeave,
-    onFocus: () => {
-      cancelScheduledClose()
-      cancelScheduledOpen()
-      setHovering(true)
-    },
+    onFocus: handleTriggerFocus,
     onBlur: () => {
       cancelScheduledOpen()
       setHovering(false)
@@ -195,13 +241,10 @@ export default function InfoPopover({
           aria-expanded={visible}
           aria-controls={visible ? panelId : undefined}
           onClick={() => setPinned(v => !v)}
+          onKeyDown={handleTriggerKeyDown}
           onMouseEnter={handlePointerEnter}
           onMouseLeave={handlePointerLeave}
-          onFocus={() => {
-            cancelScheduledClose()
-            cancelScheduledOpen()
-            setHovering(true)
-          }}
+          onFocus={handleTriggerFocus}
           onBlur={() => {
             cancelScheduledOpen()
             setHovering(false)
@@ -225,6 +268,7 @@ export default function InfoPopover({
             className="fixed z-50 max-w-[calc(100vw-2rem)]"
             onMouseEnter={handlePointerEnter}
             onMouseLeave={handlePointerLeave}
+            onKeyDown={handlePanelKeyDown}
           >
             <div
               role="tooltip"
@@ -236,7 +280,10 @@ export default function InfoPopover({
                 <button
                   type="button"
                   aria-label={t('field.infoClose')}
-                  onClick={handleClose}
+                  onClick={() => {
+                    handleClose()
+                    focusTriggerQuietly()
+                  }}
                   className="text-[var(--color-muted)] hover:text-[var(--color-fg)] pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:content-['']"
                 >
                   ✕

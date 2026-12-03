@@ -43,6 +43,20 @@ export default function CollapsibleChips({
     return (): void => observer.disconnect()
   }, [content])
 
+  // Chips cut off by the clip must not take Tab focus, or Tab runs into hidden controls instead of reaching the
+  // "show more" toggle. `inert` is set on the clipped direct children and cleared once expanded.
+  useEffect(() => {
+    if (!content) return
+    const top = content.getBoundingClientRect().top
+    const clippedChildren = [...content.children].filter(
+      child => overflowing && !expanded && child.getBoundingClientRect().bottom - top > collapsedPx
+    )
+    for (const child of clippedChildren) child.setAttribute('inert', '')
+    return (): void => {
+      for (const child of clippedChildren) child.removeAttribute('inert')
+    }
+  }, [content, overflowing, expanded, height, collapsedPx])
+
   // Before the first measurement (height 0) the list already starts collapsed, so a long list never renders full and then snaps shut.
   const collapsedMax = !expanded && (overflowing || height === 0)
   const clipped = overflowing && !expanded
