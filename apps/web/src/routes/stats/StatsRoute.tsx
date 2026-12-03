@@ -313,6 +313,12 @@ export default function StatsRoute(): ReactNode {
                           type="checkbox"
                           checked={showLogos}
                           onChange={e => handleLogosChange(e.target.checked)}
+                          onKeyDown={e => {
+                            // Native checkboxes toggle on Space only; Enter does too here.
+                            if (e.key !== 'Enter') return
+                            e.preventDefault()
+                            handleLogosChange(!showLogos)
+                          }}
                         />
                         {t('stats.map.logos')}
                       </label>

@@ -1773,7 +1773,10 @@ Baseline (2026-12-01, real browser) confirmed the keyboard/name/landmark leads a
 - [~] Step 11 (2026-12-03): `htmlLang()` + `lang` on press/TopGear/video titles and IPA, `LangBadge` sr-only language, alt/iframe-title already lint-enforced (jsx-a11y). Left: e-drive post titles, 3D/360/AR media fallbacks
 - [x] Real-browser pass (2026-12-03 (3)): `/play` game dialog, `RaceGameModal`, `Model3dModal`, `MotCarModal`, `TranslateDialog` (Tab trap, Escape, focus return, axe clean on real data) and `HazardMap` keys on live Leaflet all pass; Escape in race fullscreen no longer closes the dialog (`use-dialog-actions.ts`, physical-key behaviour unverified); new `dialog-focus.spec.ts` case. `CrashVideoModal` not reachable (no NHTSA clip found). Details: `docs/accessibility-plan.md` Step 11 "real-browser pass".
 - [ ] Step 12 prep done 2026-12-03 (3): `docs/accessibility-statement-draft.md` (statement en/ru/ua + manual checklist); publish the statement after the owner pass, add `a11y.statement.*` keys
-- [ ] Step 12: ⏳ owner screen-reader pass (NVDA, VoiceOver, TalkBack), accessibility statement
+- [x] Step 12 owner keyboard-only pass (2026-12-03): 11 of 17 flows pass, results in `docs/accessibility-statement-draft.md` "Run 1"
+- [x] A11Y-1 (2026-12-03): `InfoPopover` no longer opens on keyboard focus (Enter/Space/click pin it, hover still opens, Escape closes); unit test updated. Re-check on `/fuel` in the browser
+- [x] A11Y-2 not a bug: the `/stats` map has no click action outside the quiz (the focus tooltip is the whole interaction); checklist row 9 corrected. Still to check: `HazardMap` Enter popup
+- [ ] Step 12: ⏳ owner screen-reader pass (NVDA, VoiceOver, TalkBack; flow 2 live region, 13 language voices, 17 touch), `forced-colors` check, news ticker pause + reduced motion, then the accessibility statement
 - [ ] Decide: AA only vs selected AAA; native `<dialog>` vs custom trap; CI gate blocking or report-only
 
 ## Later, conditional

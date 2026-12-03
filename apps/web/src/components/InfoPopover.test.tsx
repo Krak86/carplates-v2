@@ -33,9 +33,18 @@ describe('InfoPopover keys', () => {
     expect(button).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('Escape also closes a panel opened only by focus (WCAG 1.4.13)', () => {
+  it('keyboard focus alone does not open the panel', () => {
     const button = renderPopover()
     fireEvent.focus(button)
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('Escape also closes a panel opened only by hover (WCAG 1.4.13)', () => {
+    vi.useFakeTimers()
+    const button = renderPopover()
+    fireEvent.mouseEnter(button)
+    act(() => vi.advanceTimersByTime(450))
     expect(screen.getByRole('tooltip')).toBeInTheDocument()
 
     fireEvent.keyDown(document, { key: 'Escape' })
