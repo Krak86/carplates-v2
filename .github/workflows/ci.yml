@@ -18,7 +18,7 @@ jobs:
       # Official Postgres + pgvector, built from infra/postgres (same image as dev and prod); a services: container cannot be built.
       - run: bash infra/ci/start-postgres.sh
       - uses: ./.github/actions/setup-node-pnpm
-      - run: pnpm --filter @carplates/shared --filter @carplates/db build # other packages consume dist/
+      - run: pnpm --filter @carplates/shared --filter @carplates/db --filter @carplates/ai build # other packages consume dist/
       - run: pnpm type-check
       - run: pnpm lint
       - run: pnpm format:check
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: bash infra/ci/start-postgres.sh
       - uses: ./.github/actions/setup-node-pnpm
-      - run: pnpm --filter @carplates/shared --filter @carplates/db build # other packages consume dist/
+      - run: pnpm --filter @carplates/shared --filter @carplates/db --filter @carplates/ai build # other packages consume dist/
       - run: pnpm test:int
       - id: e2e
         run: bash infra/ci/e2e-needed.sh
