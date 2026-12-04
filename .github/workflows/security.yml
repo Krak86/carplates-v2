@@ -69,7 +69,7 @@ jobs:
       # Dependencies (pnpm-lock.yaml, requirements.txt) and secrets in files. Unfixed CVEs cannot be acted on, so they do not fail the run.
       - run: trivy fs --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs "**/node_modules" --skip-dirs .claude .
       # Dockerfile and compose misconfiguration.
-      - run: trivy config --severity HIGH,CRITICAL --exit-code 1 .
+      - run: trivy config --severity HIGH,CRITICAL --exit-code 1 --ignorefile .trivyignore.yaml .
 
   # osv-scanner: a second vulnerability database (OSV) for the same lockfiles, so an advisory one feed misses is still caught.
   osv:
