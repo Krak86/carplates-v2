@@ -6,6 +6,7 @@ import {
   bestTexts,
   caBodies,
   catalogDocs,
+  cyrillicMakeNames,
   rdwBodies,
   recallDocs,
   type RecallTarget
@@ -53,6 +54,33 @@ describe('catalogDocs', () => {
   it('lists a make by its most popular models first', () => {
     const make = docs.find(d => d.docId === 'catalog/alfa-romeo' && d.lang === 'en')!
     expect(make.body).toContain('Models: Stelvio, Giulia.')
+  })
+})
+
+describe('Cyrillic make names', () => {
+  const vw = { makeSlug: 'volkswagen', ua: 'Фо́льксваген', ru: 'Фо́льксваген' }
+  const models = [{ makeSlug: 'volkswagen', modelSlug: 'golf', makeName: 'Volkswagen', modelName: 'Golf', rank: 1 }]
+  const docs = catalogDocs([{ makeSlug: 'volkswagen', makeName: 'Volkswagen' }], models, [], [vw])
+  const body = (docId: string, lang: string): string => docs.find(d => d.docId === docId && d.lang === lang)!.body
+
+  it('strips the stress mark and dedupes the ua / ru spelling', () => {
+    expect(cyrillicMakeNames(vw, 'ua')).toEqual(['Фольксваген'])
+    expect(cyrillicMakeNames({ makeSlug: 'bmw', ua: 'Бе-Ем-Ве', ru: 'Бэ-Эм-Вэ' }, 'ru')).toEqual([
+      'Бэ-Эм-Вэ',
+      'Бе-Ем-Ве'
+    ])
+  })
+
+  it('puts the name in ua / ru model and make docs, never in en', () => {
+    expect(body('catalog/volkswagen/golf', 'ua')).toContain('Кирилицею: Фольксваген Golf.')
+    expect(body('catalog/volkswagen/golf', 'ru')).toContain('Кириллицей: Фольксваген Golf.')
+    expect(body('catalog/volkswagen', 'ru')).toContain('Кириллицей: Фольксваген.')
+    expect(body('catalog/volkswagen/golf', 'en')).not.toMatch(/[А-Яа-я]/)
+  })
+
+  it('ignores a Latin respelling and a missing row', () => {
+    expect(cyrillicMakeNames({ makeSlug: 'x', ua: 'FOLKS-vah-gen', ru: null }, 'ua')).toEqual([])
+    expect(cyrillicMakeNames(undefined, 'ua')).toEqual([])
   })
 })
 

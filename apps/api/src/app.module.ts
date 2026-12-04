@@ -48,6 +48,7 @@ import { ReviewsModule } from './reviews/reviews.module.js'
 import { RoadSafetyModule } from './road-safety/road-safety.module.js'
 import { SafetyModule } from './safety/safety.module.js'
 import { SearchModule } from './search/search.module.js'
+import { SemanticSearchModule } from './semantic-search/semantic-search.module.js'
 import { SpaModule } from './spa/spa.module.js'
 import { StatsModule } from './stats/stats.module.js'
 import { LogsModule } from './logs/logs.module.js'
@@ -118,6 +119,7 @@ import { WikispecsModule } from './wikispecs/wikispecs.module.js'
     RdwModule,
     VdbModule,
     SearchModule,
+    SemanticSearchModule,
     WikiModule,
     SpaModule
   ],

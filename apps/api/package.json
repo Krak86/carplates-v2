@@ -13,6 +13,7 @@
     "test:int": "vitest run --config vitest.int.config.ts"
   },
   "dependencies": {
+    "@carplates/ai": "workspace:*",
     "@carplates/db": "workspace:*",
     "@carplates/shared": "workspace:*",
     "@fastify/multipart": "10.1.9",

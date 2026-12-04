@@ -2402,6 +2402,24 @@ export const aiChunks = app.table(
 export type AiChunkRow = typeof aiChunks.$inferSelect
 export type AiChunkInsert = typeof aiChunks.$inferInsert
 
+/**
+ * Semantic-search queries whose best chunk was too far (migration 0108). `bestScore` is the cosine DISTANCE of the nearest chunk.
+ * Written by the API only; no IP / user id, plate- and VIN-looking text masked.
+ */
+export const searchMisses = app.table(
+  'search_misses',
+  {
+    queryNorm: text('query_norm').notNull(),
+    lang: text('lang').$type<'ua' | 'ru' | 'en'>().notNull(),
+    hits: integer('hits').notNull().default(1),
+    bestScore: real('best_score'),
+    nearestChunkId: bigint('nearest_chunk_id', { mode: 'number' }),
+    lastSeen: timestamp('last_seen', { withTimezone: true }).notNull().defaultNow()
+  },
+  t => [primaryKey({ columns: [t.queryNorm, t.lang] }), index('ix_search_misses_last_seen').on(t.lastSeen.desc())]
+)
+export type SearchMissRow = typeof searchMisses.$inferSelect
+
 /** Global daily budget counter of the Gemini chat (Phase B). */
 export const aiUsage = app.table('ai_usage', {
   day: date('day').primaryKey(),

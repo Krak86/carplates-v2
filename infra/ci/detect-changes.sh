@@ -64,7 +64,7 @@ else
     fi
 
     # Per-component path lists (the same lists the four workflows had as push filters).
-    grep -Eq '^(apps/api/|packages/shared/|packages/db/|infra/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.github/actions/|\.github/workflows/deploy-api\.yml$)' <<<"$files" && api=true
+    grep -Eq '^(apps/api/|packages/shared/|packages/db/|packages/ai/|infra/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.github/actions/|\.github/workflows/deploy-api\.yml$)' <<<"$files" && api=true
     grep -Eq '^(apps/web/|packages/shared/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.github/actions/|\.github/workflows/deploy-web\.yml$)' <<<"$files" && web=true
     grep -Eq '^(scripts/|packages/shared/|packages/db/|packages/ai/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|infra/vps/(run-ingest|ingest-status|deploy-ingest|lib)\.sh$|infra/vps/ingest\.cron$|infra/ci/lib\.sh$|\.github/actions/|\.github/workflows/deploy-ingest\.yml$)' <<<"$ingest_files" && ingest=true
     grep -Eq '^(services/alpr/|infra/vps/(deploy-alpr|lib)\.sh$|\.github/actions/|\.github/workflows/deploy-alpr\.yml$)' <<<"$files" && alpr=true

@@ -1,0 +1,66 @@
+import { SEMANTIC_MISS_DISTANCE } from '@carplates/shared'
+import { describe, expect, it } from 'vitest'
+
+import { candidateCount, isMiss, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
+
+const chunk = (over: Partial<ChunkMatch>): ChunkMatch => ({
+  id: 1,
+  docId: 'catalog/vw/golf',
+  source: 'catalog',
+  title: 'Volkswagen Golf',
+  url: '/cars/vw/golf',
+  content: 'The Volkswagen Golf model in the car catalog.',
+  distance: 0.12,
+  ...over
+})
+
+describe('toHits', () => {
+  it('keeps the nearest chunk per document, nearest first, and fixes an out-of-order scan', () => {
+    const hits = toHits(
+      [
+        chunk({ id: 1, docId: 'a', distance: 0.2 }),
+        chunk({ id: 2, docId: 'b', distance: 0.15 }),
+        chunk({ id: 3, docId: 'a', distance: 0.11 })
+      ],
+      5
+    )
+    expect(hits.map(h => [h.docId, h.distance])).toEqual([
+      ['a', 0.11],
+      ['b', 0.15]
+    ])
+  })
+
+  it('stops at the limit and rounds the distance', () => {
+    const rows = ['a', 'b', 'c'].map((docId, i) => chunk({ docId, distance: 0.1234567 + i / 100 }))
+    const hits = toHits(rows, 2)
+    expect(hits).toHaveLength(2)
+    expect(hits[0]?.distance).toBe(0.123)
+  })
+
+  it('cuts the snippet and keeps a null url', () => {
+    const [hit] = toHits([chunk({ url: null, content: 'word '.repeat(200) })], 1)
+    expect(hit?.url).toBeNull()
+    expect(hit?.snippet.length).toBeLessThanOrEqual(223)
+    expect(hit?.snippet.endsWith('...')).toBe(true)
+  })
+})
+
+describe('isMiss / candidateCount / sortByDistance', () => {
+  it('treats no hit and a hit past the cutoff as a miss', () => {
+    expect(isMiss(undefined)).toBe(true)
+    expect(isMiss(SEMANTIC_MISS_DISTANCE + 0.001)).toBe(true)
+    expect(isMiss(SEMANTIC_MISS_DISTANCE)).toBe(false)
+    expect(isMiss(0.11)).toBe(false)
+  })
+
+  it('over-fetches chunks but caps it', () => {
+    expect(candidateCount(8)).toBe(32)
+    expect(candidateCount(20)).toBe(80)
+  })
+
+  it('does not mutate its input', () => {
+    const rows = [chunk({ distance: 0.3 }), chunk({ distance: 0.1 })]
+    expect(sortByDistance(rows).map(r => r.distance)).toEqual([0.1, 0.3])
+    expect(rows[0]?.distance).toBe(0.3)
+  })
+})

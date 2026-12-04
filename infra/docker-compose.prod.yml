@@ -28,7 +28,7 @@ x-api: &api
     postgres: { condition: service_healthy }
   # Docker's default 10 s is shorter than the 60 s Fastify requestTimeout (4 MB uploads); the old colour is stopped 6 s after the switch.
   stop_grace_period: 30s
-  mem_limit: 1g
+  mem_limit: 1536m # 1g until semantic search: the local embedder (multilingual-e5-small) is ~600 MB RSS once the first query loads it
   cap_drop: [ALL]
   security_opt: ['no-new-privileges:true']
   pids_limit: 512

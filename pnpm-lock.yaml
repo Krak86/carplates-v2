@@ -178,6 +178,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@carplates/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@carplates/db':
         specifier: workspace:*
         version: link:../../packages/db

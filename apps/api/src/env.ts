@@ -45,6 +45,9 @@ const envSchema = z.object({
 
   /** Own-model ALPR container (services/alpr, `pnpm alpr:up`). Absent → the local recognize route answers 503. */
   ALPR_LOCAL_URL: z.string().optional(),
+  /** Where the embedder's ONNX weights live (semantic search): baked into the image at `/app/models` and set in the compose file, never downloaded
+   *  at runtime. Unset in development = `scripts/.cache/models` (what `pnpm ai:index` fills); unset in production = the route answers 503. */
+  AI_MODEL_CACHE_DIR: z.string().min(1).optional(),
   /** Shared secret the ALPR container requires in `x-alpr-key` (same `ALPR_API_KEY` on both sides). Unset → no header, ALPR open; required in production. */
   ALPR_API_KEY: z.string().optional(),
   /** Photo vs registry check: send the car's class and body colour (read by the ALPR) with a plate recognize response.

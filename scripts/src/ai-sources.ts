@@ -11,6 +11,7 @@ import {
   caRecallModels,
   caRecalls,
   catalogAlias,
+  brandPronunciation,
   catalogMake,
   catalogModel,
   rdwRecallModels,
@@ -33,18 +34,21 @@ const CATALOG_TEXT = {
   ua: {
     model: (name: string) => `Модель ${name} в автокаталозі.`,
     aliases: 'Інші назви та написання',
+    cyrillic: 'Кирилицею',
     make: (name: string) => `Марка ${name} в автокаталозі.`,
     models: 'Моделі'
   },
   ru: {
     model: (name: string) => `Модель ${name} в автокаталоге.`,
     aliases: 'Другие названия и написания',
+    cyrillic: 'Кириллицей',
     make: (name: string) => `Марка ${name} в автокаталоге.`,
     models: 'Модели'
   },
   en: {
     model: (name: string) => `The ${name} model in the car catalog.`,
     aliases: 'Other names and spellings',
+    cyrillic: '',
     make: (name: string) => `The ${name} make in the car catalog.`,
     models: 'Models'
   }
@@ -85,8 +89,31 @@ export type CatalogModelInput = {
 }
 export type CatalogAliasInput = { brand: string; model: string; makeSlug: string; modelSlug: string }
 export type CatalogMakeInput = { makeSlug: string; makeName: string }
+/** How a make is written in Cyrillic: `registry.brand_pronunciation.respell` of ua / ru (the en respelling is Latin phonetics, unused). */
+export type CatalogCyrillicInput = { makeSlug: string; ua: string | null; ru: string | null }
 
 const fold = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase()
+
+/** A respelling without stress marks (U+0301): "Фо́льксваген" -> "Фольксваген". */
+const unstress = (s: string): string => s.normalize('NFD').replaceAll('́', '').normalize('NFC').trim()
+
+/**
+ * Cyrillic spellings of a make for a corpus language: its own respelling first, then the other one when it differs (a ru
+ * query often meets the ua docs and vice versa). English docs get none: they are searched with Latin text.
+ */
+export function cyrillicMakeNames(input: CatalogCyrillicInput | undefined, lang: AiLang): string[] {
+  if (!input || lang === 'en') return []
+  const ordered = lang === 'ua' ? [input.ua, input.ru] : [input.ru, input.ua]
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const raw of ordered) {
+    const name = raw ? unstress(raw) : ''
+    if (!name || !/\p{Script=Cyrillic}/u.test(name) || seen.has(fold(name))) continue
+    seen.add(fold(name))
+    out.push(name)
+  }
+  return out
+}
 
 /** Distinct raw registry spellings of a model other than its canonical name, shortest first, capped. */
 export function aliasSpellings(canonical: string, aliases: CatalogAliasInput[]): string[] {
@@ -101,16 +128,69 @@ export function aliasSpellings(canonical: string, aliases: CatalogAliasInput[]):
   return out.toSorted((a, b) => a.length - b.length || a.localeCompare(b)).slice(0, MAX_ALIASES)
 }
 
+const cyrillicLine = (label: string, names: string[]): string =>
+  names.length > 0 ? `${label}: ${names.join(', ')}.` : ''
+
+function modelDoc(
+  m: CatalogModelInput,
+  lang: AiLang,
+  spellings: string[],
+  cyrillic: CatalogCyrillicInput | undefined
+): CorpusDoc {
+  const t = CATALOG_TEXT[lang]
+  const name = `${m.makeName} ${m.modelName}`
+  const cyr = cyrillicMakeNames(cyrillic, lang).map(c => `${c} ${m.modelName}`)
+  const body = [
+    t.model(name),
+    spellings.length > 0 ? `${t.aliases}: ${spellings.join(', ')}.` : '',
+    cyrillicLine(t.cyrillic, cyr)
+  ].filter(Boolean)
+  return {
+    source: 'catalog',
+    docId: `catalog/${m.makeSlug}/${m.modelSlug}`,
+    lang,
+    title: name,
+    url: `/cars/${m.makeSlug}/${m.modelSlug}`,
+    body: body.join('\n\n')
+  }
+}
+
+function makeDoc(
+  make: CatalogMakeInput,
+  own: CatalogModelInput[],
+  lang: AiLang,
+  cyrillic: CatalogCyrillicInput | undefined
+): CorpusDoc {
+  const t = CATALOG_TEXT[lang]
+  const list = own.slice(0, MAX_MODELS_LISTED).map(m => m.modelName)
+  const body = [
+    t.make(make.makeName),
+    cyrillicLine(t.cyrillic, cyrillicMakeNames(cyrillic, lang)),
+    `${t.models}: ${list.join(', ')}.`
+  ].filter(Boolean)
+  return {
+    source: 'catalog',
+    docId: `catalog/${make.makeSlug}`,
+    lang,
+    title: make.makeName,
+    url: `/cars/${make.makeSlug}`,
+    body: body.join('\n\n')
+  }
+}
+
 /**
  * One doc per model and language (`catalog/<make>/<model>` -> `/cars/<make>/<model>`) and one per make
  * (`catalog/<make>` -> `/cars/<make>`). Only models in `models` (those with a page) are described. No counts or years in the
- * text: it changes with every registry refresh and would re-embed the whole catalog.
+ * text: it changes with every registry refresh and would re-embed the whole catalog. The ua / ru docs also carry the Cyrillic
+ * make name ("Фольксваген Golf"), which the Latin catalog names do not contain.
  */
 export function catalogDocs(
   makes: CatalogMakeInput[],
   models: CatalogModelInput[],
-  aliases: CatalogAliasInput[]
+  aliases: CatalogAliasInput[],
+  cyrillic: CatalogCyrillicInput[] = []
 ): CorpusDoc[] {
+  const cyrillicOf = new Map(cyrillic.map(c => [c.makeSlug, c]))
   const aliasesOf = new Map<string, CatalogAliasInput[]>()
   for (const a of aliases) {
     const key = `${a.makeSlug}/${a.modelSlug}`
@@ -118,20 +198,11 @@ export function catalogDocs(
   }
   const docs: CorpusDoc[] = []
   for (const m of models) {
-    const name = `${m.makeName} ${m.modelName}`
-    const spellings = aliasSpellings(name, aliasesOf.get(`${m.makeSlug}/${m.modelSlug}`) ?? [])
-    for (const lang of AI_LANGS) {
-      const t = CATALOG_TEXT[lang]
-      const body = [t.model(name), spellings.length > 0 ? `${t.aliases}: ${spellings.join(', ')}.` : ''].filter(Boolean)
-      docs.push({
-        source: 'catalog',
-        docId: `catalog/${m.makeSlug}/${m.modelSlug}`,
-        lang,
-        title: name,
-        url: `/cars/${m.makeSlug}/${m.modelSlug}`,
-        body: body.join('\n\n')
-      })
-    }
+    const spellings = aliasSpellings(
+      `${m.makeName} ${m.modelName}`,
+      aliasesOf.get(`${m.makeSlug}/${m.modelSlug}`) ?? []
+    )
+    for (const lang of AI_LANGS) docs.push(modelDoc(m, lang, spellings, cyrillicOf.get(m.makeSlug)))
   }
   const byMake = new Map<string, CatalogModelInput[]>()
   for (const m of [...models].sort((a, b) => a.rank - b.rank))
@@ -139,18 +210,7 @@ export function catalogDocs(
   for (const make of makes) {
     const own = byMake.get(make.makeSlug)
     if (!own?.length) continue
-    for (const lang of AI_LANGS) {
-      const t = CATALOG_TEXT[lang]
-      const list = own.slice(0, MAX_MODELS_LISTED).map(m => m.modelName)
-      docs.push({
-        source: 'catalog',
-        docId: `catalog/${make.makeSlug}`,
-        lang,
-        title: make.makeName,
-        url: `/cars/${make.makeSlug}`,
-        body: `${t.make(make.makeName)}\n\n${t.models}: ${list.join(', ')}.`
-      })
-    }
+    for (const lang of AI_LANGS) docs.push(makeDoc(make, own, lang, cyrillicOf.get(make.makeSlug)))
   }
   return docs
 }
@@ -249,7 +309,7 @@ export function recallDocs(
 // ---------------------------------------------------------------- loaders
 
 export async function loadCatalogDocs(db: Db): Promise<CorpusDoc[]> {
-  const [makes, models, aliases] = await Promise.all([
+  const [makes, models, aliases, cyrillic] = await Promise.all([
     db.select({ makeSlug: catalogMake.makeSlug, makeName: catalogMake.makeName }).from(catalogMake),
     db
       .select({
@@ -267,9 +327,17 @@ export async function loadCatalogDocs(db: Db): Promise<CorpusDoc[]> {
         makeSlug: catalogAlias.makeSlug,
         modelSlug: catalogAlias.modelSlug
       })
-      .from(catalogAlias)
+      .from(catalogAlias),
+    db
+      .select({
+        makeSlug: brandPronunciation.brandSlug,
+        ua: sql<string | null>`max(${brandPronunciation.respell}) filter (where ${brandPronunciation.lang} = 'ua')`,
+        ru: sql<string | null>`max(${brandPronunciation.respell}) filter (where ${brandPronunciation.lang} = 'ru')`
+      })
+      .from(brandPronunciation)
+      .groupBy(brandPronunciation.brandSlug)
   ])
-  return catalogDocs(makes, models, aliases)
+  return catalogDocs(makes, models, aliases, cyrillic)
 }
 
 /** Recall id -> the catalog models it covers (one entry per model: Canadian rows repeat per model year). */

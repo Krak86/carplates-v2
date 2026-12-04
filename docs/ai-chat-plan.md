@@ -1,6 +1,6 @@
 # AI chat (RAG + pgvector + Gemini free tier, SSE)
 
-Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB), A2a (embedder, `packages/ai`) and A2b (chunker, help corpus, `pnpm ai:index`) and A2c (catalog + recall providers, `ai-sources.ts`) built 2026-12-04; A1: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
+Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB), A2a (embedder, `packages/ai`) and A2b (chunker, help corpus, `pnpm ai:index`) and A2c (catalog + recall providers, `ai-sources.ts`) and A3a (`GET /api/search/semantic` + `app.search_misses`, Cyrillic make names) built 2026-12-04; A1: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
 
 ## Phases (2026-11-18: learn vectors first, add the LLM last)
 

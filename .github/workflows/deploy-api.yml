@@ -179,7 +179,7 @@ jobs:
           token: ${{ secrets.CF_API_TOKEN }}
           zone-id: ${{ secrets.CF_ZONE_ID }}
           site-url: ${{ vars.PUBLIC_SITE_URL }}
-          prefixes: /og/ /cars /api/catalog/ /api/stats/
+          prefixes: /og/ /cars /api/catalog/ /api/stats/ /api/search/semantic
           warn-on-failure: og card / catalog cache purge failed (purge by prefix may need a paid plan; purge manually)
 
       # IndexNow tells Bing, Yandex and the other participating engines which URLs to recrawl (details: infra/ci/indexnow.sh).
