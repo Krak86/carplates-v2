@@ -1,6 +1,6 @@
 # AI chat (RAG + pgvector + Gemini free tier, SSE)
 
-Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB), A2a (embedder, `packages/ai`) and A2b (chunker, help corpus, `pnpm ai:index`) built 2026-12-04; A1: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
+Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB), A2a (embedder, `packages/ai`) and A2b (chunker, help corpus, `pnpm ai:index`) and A2c (catalog + recall providers, `ai-sources.ts`) built 2026-12-04; A1: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
 
 ## Phases (2026-11-18: learn vectors first, add the LLM last)
 
@@ -200,6 +200,7 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
   - It changes only `app.ai_chunks`, never `registry.*`.
   - The pure chunker goes in `scripts/src/ai-chunk.ts` with tests.
   - As built (A2b): `ai-corpus.ts` loads and plans, `ai-index.ts` writes. `PROVIDERS` in `ai-index.ts` lists the sources a run rebuilds; it deletes only rows of those sources, so A2c (catalog, recall) and the law corpus each add a provider and never wipe each other. The plate-region help text is generated from `regions.ts`, not a file.
+  - As built (A2c): `ai-sources.ts` builds `catalog` (models + makes, per language, aliases) and `recall` (RDW + CA, only languages with a full translation, link `?section=recalls`) docs; NHTSA and MOT reasons are not indexed yet (no table / no ua-ru text). Details in `PLAN.md` A2c.
 - Add the job to `scripts/src/jobs.ts` and the root `package.json`. It does not run on cron; it runs after the corpus changes and
   as a deploy step.
 
