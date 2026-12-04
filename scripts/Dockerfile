@@ -12,6 +12,7 @@ COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 COPY packages/db/package.json packages/db/
+COPY packages/ai/package.json packages/ai/
 COPY scripts/package.json scripts/
 # Full install, not --prod: tsx runs the TypeScript sources directly.
 # onnxruntime-node (via @huggingface/transformers) ships win32/darwin binaries; the VPS containerd fails to lchown
@@ -22,8 +23,9 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY packages/db packages/db
+COPY packages/ai packages/ai
 COPY scripts scripts
-RUN pnpm --filter @carplates/shared --filter @carplates/db build
+RUN pnpm --filter @carplates/shared --filter @carplates/db --filter @carplates/ai build
 
 # CKAN ZIP cache + the backed-up archive are bind mounts owned by the host's deploy user (compose runs the container as that uid).
 RUN mkdir -p /archive scripts/.data && chmod 777 /archive scripts/.data

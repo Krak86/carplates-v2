@@ -31,7 +31,19 @@ const checks = [
       '.'
     ])
   ],
-  ['trivy config', ...docker(TRIVY, ['config', '--severity', 'HIGH,CRITICAL', '--exit-code', '1', '--ignorefile', '.trivyignore.yaml', '.'])],
+  [
+    'trivy config',
+    ...docker(TRIVY, [
+      'config',
+      '--severity',
+      'HIGH,CRITICAL',
+      '--exit-code',
+      '1',
+      '--ignorefile',
+      '.trivyignore.yaml',
+      '.'
+    ])
+  ],
   ['pnpm audit', 'pnpm', ['audit', '--audit-level=high']]
 ]
 

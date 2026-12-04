@@ -157,6 +157,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@carplates/ai": "workspace:*",
     "@carplates/db": "workspace:*",
     "@carplates/shared": "workspace:*",
     "@huggingface/transformers": "4.3.2",
