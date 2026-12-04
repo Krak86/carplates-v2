@@ -13,6 +13,7 @@ scripts/seed-data/*
 !scripts/seed-data/3dtuning-links.csv.gz
 !scripts/seed-data/oem-links.csv.gz
 !scripts/seed-data/alarm-history.csv.gz
+!scripts/seed-data/ai-corpus
 services
 docs
 infra

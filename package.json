@@ -128,6 +128,7 @@
     "ingest:alarm-history:csv": "pnpm --filter @carplates/scripts ingest:alarm-history:csv",
     "export:alarm-history:csv": "pnpm --filter @carplates/scripts export:alarm-history:csv",
     "ingest:losses": "pnpm --filter @carplates/scripts ingest:losses",
+    "ai:index": "pnpm --filter @carplates/scripts ai:index",
     "ingest:dream": "pnpm --filter @carplates/scripts ingest:dream",
     "ingest:oem-links": "pnpm --filter @carplates/scripts ingest:oem-links",
     "ingest:oem-links:csv": "pnpm --filter @carplates/scripts ingest:oem-links:csv",

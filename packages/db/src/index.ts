@@ -250,7 +250,14 @@ export {
   type TuningLinkRow,
   type TuningLinkInsert,
   type OemLinkRow,
-  type OemLinkInsert
+  type OemLinkInsert,
+  AI_CHUNK_SOURCES,
+  AI_EMBEDDING_DIMENSIONS,
+  aiChunks,
+  aiUsage,
+  type AiChunkSource,
+  type AiChunkRow,
+  type AiChunkInsert
 } from './schema.js'
 export {
   createDb,

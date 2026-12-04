@@ -1,6 +1,6 @@
 # AI chat (RAG + pgvector + Gemini free tier, SSE)
 
-Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB) and A2a (embedder, `packages/ai`) built 2026-12-04; A1: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
+Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB), A2a (embedder, `packages/ai`) and A2b (chunker, help corpus, `pnpm ai:index`) built 2026-12-04; A1: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
 
 ## Phases (2026-11-18: learn vectors first, add the LLM last)
 
@@ -194,11 +194,12 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
     - the relevant sections of ПДР.
   - Each file has front-matter with `title` and `url`.
 - **`scripts/src/ai-index.ts`** (`pnpm ai:index`):
-  - splits each file on headings or articles (~800 tokens, with overlap);
+  - splits each file on headings or articles (**400 tokens max, 50 overlap** as built in A2b: e5-small truncates at 512 tokens, so ~800 would lose text);
   - hashes each chunk and **embeds only new or changed hashes**, which saves CPU time (embedding is local, so there is no quota);
   - batch-upserts the rows and deletes chunks whose hash has disappeared.
   - It changes only `app.ai_chunks`, never `registry.*`.
   - The pure chunker goes in `scripts/src/ai-chunk.ts` with tests.
+  - As built (A2b): `ai-corpus.ts` loads and plans, `ai-index.ts` writes. `PROVIDERS` in `ai-index.ts` lists the sources a run rebuilds; it deletes only rows of those sources, so A2c (catalog, recall) and the law corpus each add a provider and never wipe each other. The plate-region help text is generated from `regions.ts`, not a file.
 - Add the job to `scripts/src/jobs.ts` and the root `package.json`. It does not run on cron; it runs after the corpus changes and
   as a deploy step.
 
