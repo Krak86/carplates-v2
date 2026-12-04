@@ -171,6 +171,8 @@ The Social section lists Bluesky, Mechanics Q&A (Stack Exchange "Motor Vehicle M
 
 Files: `apps/web/src/lib/racer/`, `components/game/`; docs/plan-done.md "Test-drive racer game". Follow-ups: PLAN.md "Test-drive racer game".
 
+Multiplayer: planned, not built, see `docs/race-multiplayer-plan.md`.
+
 Desktop-only, online-only game in a modal, opened from the promo banner beside the result card. Engine ported from javascript-racer
 (MIT) — **never import its sprites/music (OutRun-derived / licensed to that project)**; cars are rear-view renders of CC0/CC-BY 3D
 models (Sketchfab CC-BY sedan/hatch/sport/SUV/pickup/van/bus/motorbike; Kenney Car Kit CC0 for the taxi/police/ambulance/fire/garbage

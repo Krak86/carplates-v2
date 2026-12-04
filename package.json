@@ -13,7 +13,7 @@
   },
   "scripts": {
     "dev": "pnpm -r --parallel dev",
-    "build": "pnpm --filter @carplates/shared --filter @carplates/db build && pnpm --filter @carplates/api --filter @carplates/web build",
+    "build": "pnpm --filter @carplates/shared --filter @carplates/db --filter @carplates/ai build && pnpm --filter @carplates/api --filter @carplates/web build",
     "tunnel": "pnpm --filter @carplates/scripts tunnel",
     "fetch:zakon-font": "pnpm --filter @carplates/scripts fetch:zakon-font",
     "load-test": "pnpm --filter @carplates/scripts load-test",
@@ -128,6 +128,7 @@
     "ingest:alarm-history:csv": "pnpm --filter @carplates/scripts ingest:alarm-history:csv",
     "export:alarm-history:csv": "pnpm --filter @carplates/scripts export:alarm-history:csv",
     "ingest:losses": "pnpm --filter @carplates/scripts ingest:losses",
+    "ai:index": "pnpm --filter @carplates/scripts ai:index",
     "ingest:dream": "pnpm --filter @carplates/scripts ingest:dream",
     "ingest:oem-links": "pnpm --filter @carplates/scripts ingest:oem-links",
     "ingest:oem-links:csv": "pnpm --filter @carplates/scripts ingest:oem-links:csv",

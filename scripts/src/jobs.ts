@@ -70,7 +70,11 @@ export const JOBS = {
   'region-brand': { command: 'tsx src/region-brand-stats.ts', timeoutMin: 60 },
   // Manual only (no cron entry): `run-ingest.sh catalog` rebuilds the catalog_* tables (15-25 min on the real registry; the tables are
   // replaced in one transaction at the end, so a timeout leaves the previous catalog intact), e.g. after changing catalog-overrides.csv.
-  catalog: { command: 'tsx src/catalog-build.ts', timeoutMin: 60 }
+  catalog: { command: 'tsx src/catalog-build.ts', timeoutMin: 60 },
+  // Manual only (no cron entry; docs/ai-chat-plan.md section 4): rebuilds the vector index app.ai_chunks from the ai-corpus markdown (baked into the
+  // image). Hash-based: only new or changed chunks are embedded (local model; the 60 help chunks take about 5 s once the weights are cached in
+  // scripts/.cache/models). Run after the corpus changes and as a deploy step; touches no registry.* table.
+  'ai-index': { command: 'tsx src/ai-index.ts', timeoutMin: 30 }
 } as const satisfies Record<string, Job>
 
 export type JobName = keyof typeof JOBS

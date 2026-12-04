@@ -1,7 +1,8 @@
 # Rule-based assistant + embeddable widget (no AI, no MCP)
 
 > **In-app chat: superseded by [ai-chat-plan.md](ai-chat-plan.md)** (RAG + Gemini). The "Without AI? Yes" answer below no longer
-> applies to the in-app chat; the embeddable iframe widget stays rule-based.
+> applies to the in-app chat; the embeddable iframe widget stays rule-based. Vector search UX (one input, cards, model-page
+> sections): ai-chat-plan.md "Phase A scope and UX decisions".
 
 ## Context
 

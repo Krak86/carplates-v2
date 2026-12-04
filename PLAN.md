@@ -40,7 +40,7 @@ by re-reading this section before bumping. `.github/dependabot.yml` `ignore` mir
 
 **Not held back — clarifications so nobody "fixes" them:**
 
-- **Container images** are exact tags, never `latest` or a floating major: `postgres:18.6`, `caddy:2.11.9`, `redis:8.10.3-alpine` (added 2026-11-22; Redis 8 is AGPLv3, Valkey 9 is the BSD alternative if the licence ever matters). **`ioredis` `5.11.1`** (exact in `apps/api`) although `latest` is `6.0.0`: the throttler store only needs `eval`/`quit`; bump on purpose after reading its changelog. **`bullmq` `5.81.6`** (exact in `apps/api`, added 2026-11-22): it depends on exactly `ioredis` 5.11.1, so one copy; `latest` is 6.7.8 (ioredis only a peer there), move on purpose. `msgpackr-extract` build script is off (pure-JS fallback).
+- **Container images** are exact tags, never `latest` or a floating major: `postgres:18.7` + `postgresql-18-pgvector=0.8.7` (own image `infra/postgres`, bump the base digest and the package together; not `pgvector/pgvector`, which lags Postgres by months), `caddy:2.11.9`, `redis:8.10.3-alpine` (added 2026-11-22; Redis 8 is AGPLv3, Valkey 9 is the BSD alternative if the licence ever matters). **`ioredis` `5.11.1`** (exact in `apps/api`) although `latest` is `6.0.0`: the throttler store only needs `eval`/`quit`; bump on purpose after reading its changelog. **`bullmq` `5.81.6`** (exact in `apps/api`, added 2026-11-22): it depends on exactly `ioredis` 5.11.1, so one copy; `latest` is 6.7.8 (ioredis only a peer there), move on purpose. `msgpackr-extract` build script is off (pure-JS fallback).
 
 - **Loki and Vector images** (added 2026-11-26, admin Logs tab, `docs/logs-plan.md`): `grafana/loki:3.7.10` (newest 3.7.x; 3.6.x still gets patches, no 4.x) and `timberio/vector:0.62.0-alpine` (newest 0.x). Both exact in `infra/docker-compose.prod.yml`, `infra/docker-compose.yml` (profile `logs`) and the CI step that runs `vector test` (`ci.yml`): bump all places together. A Vector bump needs `vector test` green (VRL syntax shifts between 0.x releases); a Loki bump needs `-verify-config` on `infra/loki.yaml`. Dependabot does not track compose tags.
 
@@ -561,6 +561,18 @@ Built: a desktop-only promo banner beside the result card (xl+; a 🎮 circle on
 - [ ] Touch/mobile controls — deliberately out of scope (desktop only, keyboard).
 - [ ] Track variety / a second track, ghost of the best lap, a local top-N lap table.
 - [ ] Count game opens in `app.usage_events` (new kind in `ROUTE_KINDS` + `USAGE_KINDS` + the `admin.stats.kind.*` i18n keys) to see whether the banner earns its space.
+
+#### Racer multiplayer (plan 2026-12-03)
+
+Online lobby with random names and avatars, challenge + accept, a versus car-select screen, and a race on a shared road where cars bump each other. Own WebSocket gateway on the VPS (Nest + Redis), limits in `env.ts`. Plan: [docs/race-multiplayer-plan.md](docs/race-multiplayer-plan.md).
+
+- [ ] Owner: generate 48 avatars in Fooocus and put the raw PNGs in `apps/web/src/lib/racer/assets/avatars/` (any file names)
+- [ ] Convert the avatars (`scripts/racer-render/avatars.mjs` with `sharp`, WebP 96 / 192 px)
+- [ ] Step 1: seeded random generator + equal physics (`lib/racer/rng.ts`)
+- [ ] Step 2: server lobby, challenges, rooms, limits, resume (`apps/api/src/race/`, `packages/shared/src/race.ts`)
+- [ ] Step 3: versus screen + online player list
+- [ ] Step 4: racing with the opponent (extrapolation, bumps, finish, rematch)
+- [ ] After deploy: CSP `connect-src` for `wss:`, a load test of 300 sockets, then tune the limits from the admin metrics
 
 ### Wikimedia hero-image cache in Postgres + pre-warm — ✅ built and fully pre-warmed (2026-10-06); small tail left
 
@@ -1707,15 +1719,22 @@ In-app chat that answers from a vector index (app help + Ukrainian registration 
 
 Reordered 2026-11-18: **Phase A (no LLM, local embeddings, semantic search UI) first**, then Phase B (Gemini + SSE chat). Embeddings are local (`multilingual-e5-small`, 384 dims); Gemini only generates.
 
-- [ ] A1 Infra + DB: pgvector image in both compose files, migration `0105_ai_chat.sql` (`vector(384)`), Drizzle tables
-- [ ] A2 Local `embedder.ts` (transformers.js), corpus + `pnpm ai:index` (chunker, hash-based re-embed)
-- [ ] A3 `GET /api/search/semantic` + "Smart search" UI with similarity score (no Gemini key needed)
-- [ ] A4 Optional: "similar models" via make/model embeddings
+Scope + UX decided 2026-12-03 (`docs/ai-chat-plan.md` "Phase A scope and UX decisions"): one search input (plate / VIN first, other text = semantic fallback, placeholder "Plate, VIN, car model or topic"), results as cards on the search page linking to existing routes, similar models + recall search as model-page sections, admin-only "Vectors" debug tab, new `app.search_misses` table. No `/smart-search` page, no `/ai` hub. One box = one session (max ~30 files).
+
+- [x] A1 Infra + DB (2026-12-04): own image `infra/postgres/Dockerfile` = official `postgres:18.7` (digest-pinned) + PGDG `postgresql-18-pgvector=0.8.7`, built locally (no registry): dev compose `build:`, prod compose `build:` on the VPS (`deploy-api.yml` rsyncs `infra/postgres/`, `deploy-api.sh` runs `docker compose build postgres`), CI `infra/ci/start-postgres.sh` (replaces the `services:` container in `ci.yml` / `a11y.yml`), `zap-scan.mjs` builds it too. **Not** `pgvector/pgvector`: its tags were built 2026-05 with Postgres 18.4 (6 months behind 18.7) and the default tag is bookworm (glibc mismatch with the data). Migration `0107_ai_chat.sql` (`0105` / `0106` were taken; `app.ai_chunks` `vector(384)` + HNSW, `source` CHECK help|law|catalog|recall, `app.ai_usage`), Drizzle `aiChunks` / `aiUsage` (built-in `vector` column). The `search_misses` migration (A3a) is now `0108`.
+- [x] A2a (2026-12-04): new workspace package `packages/ai` (`@carplates/ai`, `embed(texts, "query"|"passage")`, `Xenova/multilingual-e5-small` q8, `@huggingface/transformers` 4.3.2, lazy singleton, E5 prefixes, L2-normalized, `EMBEDDING_MODEL` stored per row); used by the indexer (scripts depend on it; ingest Dockerfile + `detect-changes.sh` updated). Test `embedder.test.ts` (ua / en / typo). **Measured:** same-language and typo retrieval work, ua query -> en passage does NOT (0.775 = unrelated), so A2c must index translated recall texts. Process RSS ~600 MB with the model, so the API (`mem_limit: 1g`) is tight: **A3a must raise it or use the sidecar**, bake the weights into the image (container is `read_only`, no HF download at runtime) and add `packages/ai` to `apps/api/Dockerfile` + the api regex in `detect-changes.sh`.
+- [x] A2b (2026-12-04): pure chunker `scripts/src/ai-chunk.ts` (headings + law article lines, **400 tokens max, 50 overlap**: e5-small truncates at 512, so not the ~800 of the first plan; 3 chars per token estimate), `ai-corpus.ts` (Zod front-matter `title` + in-app `url`, loader that fails when a language lacks a file, plate-region text **generated** from `REGIONS` / `LEGACY_REGIONS` / `PLATE_SERIES` + `localizeRegion`, `planIndex`), `ai-index.ts` (`pnpm ai:index [--dry-run]`, job `ai-index`, manual only: embeds new / other-model hashes, retitles, deletes vanished hashes, only for the sources it has a provider for = `help`). Corpus `scripts/seed-data/ai-corpus/help/{ua,ru,en}/{about,search,plate-format,data-sources}.md` (+ generated `plate-regions`) = 60 chunks, indexed in dev (5 s); `.dockerignore` lets the corpus into the ingest image; `@carplates/db` index now exports `aiChunks` / `aiUsage` / types (A1 had left them out). **Law corpus not done** (needs curated zakon.rada.gov.ua text): add as a `law` provider in `ai-index.ts`. Checked: ua / ru / en questions and a typo land on the right chunk (distance 0.10-0.16). A2c adds its providers next to `help`.
+- [ ] A2c Index catalog names / aliases (models with a page) and recall texts (RDW, CA, NHTSA, MOT reasons)
+- [ ] A3a `GET /api/search/semantic` (checklist: new endpoint) + migration `0108` `app.search_misses`
+- [ ] A3b Home input fallback: placeholder + hint + result cards + `/?q=` URL state, no-result suggestions (i18n ua / ru / en)
+- [ ] A3c Admin "Vectors" tab (distance, model id, ILIKE comparison)
+- [ ] A4a "Similar models" LazySection on the model page
+- [ ] A4b "Search recalls" field in the model page recall section
 - [ ] B1 API: `apps/api/src/chat/` (Gemini provider, retrieval reuse, tools, SSE controller, throttle, daily budget), shared `chat.ts` contracts
 - [ ] B2 Web: launcher + drawer, SSE parser, i18n `chat.*`
 - [ ] Docs + release: features-reference, About privacy note, `releases.ts`
 - After deploy:
-  - [ ] Swap the VPS Postgres image to pgvector **before** the migration runs
+  - [ ] First deploy builds `carsua-postgres:18.7-pgvector0.8.7` on the VPS and **recreates the Postgres container** (brief DB restart, same data dir; `docker compose build postgres` runs before migration `0107`).
   - [ ] Set `GEMINI_API_KEY` (and `AI_DAILY_BUDGET`), run `pnpm ai:index` on the VPS
   - [ ] Check SSE streams through Cloudflare / Caddy (no buffering)
 

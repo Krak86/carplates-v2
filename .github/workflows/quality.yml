@@ -34,7 +34,7 @@ jobs:
           fetch-depth: 0 # Sonar needs full history for blame and new-code detection
           persist-credentials: false
       - uses: ./.github/actions/setup-node-pnpm
-      - run: pnpm --filter @carplates/shared --filter @carplates/db build # other packages consume dist/
+      - run: pnpm --filter @carplates/shared --filter @carplates/db --filter @carplates/ai build # other packages consume dist/
       - name: Tests with coverage (lcov)
         run: pnpm test:coverage
       - name: Scan

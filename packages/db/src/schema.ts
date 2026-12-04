@@ -17,7 +17,8 @@ import {
   text,
   timestamp,
   uuid,
-  uniqueIndex
+  uniqueIndex,
+  vector
 } from 'drizzle-orm/pg-core'
 
 /**
@@ -2365,4 +2366,45 @@ export const marketBudget = app.table('market_budget', {
   cacheHits: integer('cache_hits').notNull().default(0),
   ua: integer('ua').notNull().default(0),
   eu: integer('eu').notNull().default(0)
+})
+
+/** Embedding dimensions of the local embedder (`multilingual-e5-small`); the column type in migration 0107 must match. `vector` is Drizzle's built-in pgvector column. */
+export const AI_EMBEDDING_DIMENSIONS = 384
+
+/** Source of an `ai_chunks` row: app help, registration law, catalog names / aliases, recall texts (the CHECK in migration 0107). */
+export const AI_CHUNK_SOURCES = ['help', 'law', 'catalog', 'recall'] as const
+export type AiChunkSource = (typeof AI_CHUNK_SOURCES)[number]
+
+/** Embedded text chunks for semantic search / RAG (docs/ai-chat-plan.md). Written by `pnpm ai:index`, read by the API. */
+export const aiChunks = app.table(
+  'ai_chunks',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    source: text('source').$type<AiChunkSource>().notNull(),
+    docId: text('doc_id').notNull(),
+    lang: text('lang').$type<'ua' | 'ru' | 'en'>().notNull(),
+    title: text('title').notNull(),
+    url: text('url'),
+    content: text('content').notNull(),
+    /** sha256 of (source, doc_id, lang, content): unchanged text is not re-embedded. */
+    contentHash: text('content_hash').notNull(),
+    /** Embedder id; a row from another model is stale. */
+    model: text('model').notNull(),
+    embedding: vector('embedding', { dimensions: AI_EMBEDDING_DIMENSIONS }).notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+  },
+  t => [
+    uniqueIndex('ux_ai_chunks_content_hash').on(t.contentHash),
+    index('ix_ai_chunks_source_doc').on(t.source, t.docId),
+    index('ix_ai_chunks_embedding').using('hnsw', t.embedding.op('vector_cosine_ops'))
+  ]
+)
+export type AiChunkRow = typeof aiChunks.$inferSelect
+export type AiChunkInsert = typeof aiChunks.$inferInsert
+
+/** Global daily budget counter of the Gemini chat (Phase B). */
+export const aiUsage = app.table('ai_usage', {
+  day: date('day').primaryKey(),
+  requests: integer('requests').notNull().default(0),
+  tokens: integer('tokens').notNull().default(0)
 })

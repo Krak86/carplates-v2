@@ -1,6 +1,6 @@
 # AI chat (RAG + pgvector + Gemini free tier, SSE)
 
-Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), nothing built yet. Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
+Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB), A2a (embedder, `packages/ai`) and A2b (chunker, help corpus, `pnpm ai:index`) built 2026-12-04; A1: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
 
 ## Phases (2026-11-18: learn vectors first, add the LLM last)
 
@@ -11,9 +11,9 @@ The goal is to learn the "AI era" stack step by step. Each phase is runnable and
 - pgvector image + migration (section 1), a **local embedding model** (see "Embedder" below), `pnpm ai:index` (section 4).
 - API: `GET /api/search/semantic?q=&lang=` embeds the question locally and returns the nearest chunks (title, snippet, url,
   distance). Zod-validated, throttled, edge-cacheable per `q` (checklist: new `/api/*` endpoint).
-- UI: a "Smart search" box (own page or section) listing results with a similarity score, so you can see how meaning-based search
-  differs from `ILIKE`. A debug toggle shows the raw distance.
-- Optional A2: "similar models" on a car page, nearest neighbours of a make/model embedding (pick the table at implementation time;
+- UI (decided 2026-12-03, see "Phase A scope and UX decisions"): the existing home input as the single entry point with a semantic
+  fallback and result cards, plus an admin-only debug tab with raw distances. No separate "Smart search" page.
+- Optional A4: "similar models" on a car page, nearest neighbours of a make/model embedding (pick the table at implementation time;
   this is a second `embedding` use, no LLM and no new infra).
 - Learning checks: query in Ukrainian finds an English/Dutch chunk; a misspelling still matches; compare with plain SQL search.
 - No Gemini key, no SSE, no daily budget needed in this phase.
@@ -32,10 +32,46 @@ The goal is to learn the "AI era" stack step by step. Each phase is runnable and
   `scripts/.cache/models/Xenova/nllb-200-distilled-600M`. Candidate: `multilingual-e5-small` (384 dims, handles ua/ru/en);
   verify the exact id and the Ukrainian quality on a few test sentences at implementation time, and pin the version.
 - E5 needs prefixes: `query: ` for questions and `passage: ` for stored chunks. Vectors are L2-normalized.
-- One module `embedder.ts` used by both the indexer (scripts) and the API (query time), so the model is always the same.
+- One module `packages/ai/src/embedder.ts` (`@carplates/ai`, built 2026-12-04: `embed(texts, 'query'|'passage', {cacheDir})`, `Xenova/multilingual-e5-small` q8, lazy singleton) used by both the indexer (scripts) and the API (query time), so the model is always the same. It lives in its own package so `apps/web` never bundles transformers.js.
+- **Measured 2026-12-04:** same-language retrieval and typos work (typo query 0.89 to the right ua passage); a ua query against an en passage is NOT reliably above unrelated passages (0.775 vs 0.775), so index translated texts (A2c: use the ua/ru translations of recall texts, not raw nl/en) and write the help corpus per language. Process RSS is about 600 MB with the model: the API `mem_limit: 1g` is tight (A3a raises it or uses a sidecar), prod weights must be baked into the image (read-only container), and A3a adds `packages/ai` to `apps/api/Dockerfile` + the api regex in `infra/ci/detect-changes.sh`.
   Changing the model means re-embedding everything, so store `model` per row and compare it at query time.
 - The API loads the model lazily on the first query (a few hundred MB of RAM). Check VPS memory before enabling in prod; if too
   tight, run the embedder in the ALPR-style sidecar instead.
+
+## Phase A scope and UX decisions (2026-12-03)
+
+**Corpus beyond help + law.** Text-only tables are embedded; structured rows (`registrations`, stats, MOT numbers, wanted data, users,
+sessions) never are. `app.ai_chunks.source` therefore allows `'help'|'law'|'catalog'|'recall'` (extend the CHECK in section 1):
+
+- `catalog`: make / model names plus `catalog_alias` rows, only models that have a page (no 404 links).
+- `recall`: `rdw_recall_texts`, `ca_recalls`, NHTSA recall text, `mot_reasons` (cross-language: a Ukrainian query finds Dutch / English text).
+- Later, if retrieval looks good: `press_reviews`, `topgear_reviews`, `owner_posts`, `news_items`, `model_spec_wiki`.
+
+**One search input, no second box.** The home input (`SearchField`) stays the single entry point.
+
+- Plate / VIN detection always wins (shared `normalizePlate`, never re-implemented). Anything else goes to `GET /api/search/semantic`.
+- Placeholder in Phase A: "Plate, VIN, car model or topic" (ua / ru / en; no em dash). It promises no open questions until Phase B.
+- A hint under the field (+ `InfoPopover` help) says non-plate text works too, e.g. "brake recall Golf". Same input, different help text.
+- The no-result component shows model suggestions only as suggestions below the "not found" message, never instead of it.
+- No `/smart-search` page and no `/ai` hub (parked: thin UI over the same endpoint, add only if the admin debug tab shows good results).
+
+**Results stay on the search page** as typed cards (model / recall / help), query in the URL (`/?q=`, verify how `SearchRoute` keeps state).
+Cards link to existing routes: `/cars/:make/:model`, `?section=` of its recall section, `/read/*` guides. No auto-redirect (an exact
+catalog alias hit may redirect later). Semantic search needs the server: not in `lib/offline-cache.ts`, show an offline state.
+
+**Where else vectors show up (`LazySection`s, no new routes):**
+
+- Model page (`CatalogModelRoute`): "Similar models" (nearest neighbours, restricted to models with a page) and a "Search recalls"
+  field scoped to that model.
+- Admin `/admin` "Vectors" tab: raw distance, model id, comparison with `ILIKE`. Admin only, no SEO surface.
+
+**Missed searches.** `registry.missed_lookups` is plate / VIN only (`kind` CHECK), leave it. New table `app.search_misses`
+(`query_norm`, `lang`, `hits`, `best_score`, `nearest_chunk_id`, `last_seen`; named table-level FK), written when the best score is
+below the cutoff. No IP / user id; plate- and VIN-looking text masked. It feeds corpus gaps and new `catalog_alias` rows.
+
+**Build in small steps** (one session each, at most ~30 files touched): A1 infra + DB, A2a embedder, A2b chunker + help corpus +
+`ai:index`, A2c catalog / recall sources, A3a semantic endpoint + `search_misses`, A3b home-input fallback UI, A3c admin tab,
+A4a similar models, A4b model-page recall search. Boxes: `PLAN.md` "AI chat".
 
 ## Context
 
@@ -78,13 +114,12 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
 - **Migration** `packages/db/migrations/0105_ai_chat.sql` (new tables only, so it is safe for blue/green):
   - `CREATE EXTENSION IF NOT EXISTS vector;`
   - Table `app.ai_chunks`:
-    - columns: `id bigserial PK`, `source text` (`'help'|'law'`), `doc_id text`, `lang text CHECK (ua|ru|en)`, `title text`,
+    - columns: `id bigserial PK`, `source text` (`'help'|'law'|'catalog'|'recall'`), `doc_id text`, `lang text CHECK (ua|ru|en)`, `title text`,
       `url text NULL`, `content text`, `content_hash text UNIQUE`, `model text` (embedder id), `embedding vector(384) NOT NULL` (local embedder), `updated_at timestamptz`;
     - HNSW index on `embedding vector_cosine_ops`;
     - index on `(source, doc_id)`.
   - Table `app.ai_usage`: `(day date PK, requests int, tokens int)` holds the global daily budget counter.
-- **Drizzle:** in `packages/db/src/schema.ts`, under the `app` schema (~line 1669), add a `vector(384)` `customType` (same pattern as
-  `bytea` at line 580) and both tables, with `$inferSelect` row types.
+- **Drizzle:** in `packages/db/src/schema.ts`, under the `app` schema (~line 1669), use Drizzle's built-in `vector('embedding', { dimensions: 384 })` (no `customType` needed; built 2026-12-04) and both tables, with `$inferSelect` row types.
 
 ## 2. Shared contracts: `packages/shared/src/chat.ts` (own file, so saved offline data isn't discarded)
 
@@ -159,11 +194,12 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
     - the relevant sections of ПДР.
   - Each file has front-matter with `title` and `url`.
 - **`scripts/src/ai-index.ts`** (`pnpm ai:index`):
-  - splits each file on headings or articles (~800 tokens, with overlap);
+  - splits each file on headings or articles (**400 tokens max, 50 overlap** as built in A2b: e5-small truncates at 512 tokens, so ~800 would lose text);
   - hashes each chunk and **embeds only new or changed hashes**, which saves CPU time (embedding is local, so there is no quota);
   - batch-upserts the rows and deletes chunks whose hash has disappeared.
   - It changes only `app.ai_chunks`, never `registry.*`.
   - The pure chunker goes in `scripts/src/ai-chunk.ts` with tests.
+  - As built (A2b): `ai-corpus.ts` loads and plans, `ai-index.ts` writes. `PROVIDERS` in `ai-index.ts` lists the sources a run rebuilds; it deletes only rows of those sources, so A2c (catalog, recall) and the law corpus each add a provider and never wipe each other. The plate-region help text is generated from `regions.ts`, not a file.
 - Add the job to `scripts/src/jobs.ts` and the root `package.json`. It does not run on cron; it runs after the corpus changes and
   as a deploy step.
 
