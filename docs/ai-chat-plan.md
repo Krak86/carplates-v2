@@ -1,6 +1,6 @@
 # AI chat (RAG + pgvector + Gemini free tier, SSE)
 
-Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB) built 2026-12-04: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
+Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB) and A2a (embedder, `packages/ai`) built 2026-12-04; A1: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
 
 ## Phases (2026-11-18: learn vectors first, add the LLM last)
 
@@ -32,7 +32,8 @@ The goal is to learn the "AI era" stack step by step. Each phase is runnable and
   `scripts/.cache/models/Xenova/nllb-200-distilled-600M`. Candidate: `multilingual-e5-small` (384 dims, handles ua/ru/en);
   verify the exact id and the Ukrainian quality on a few test sentences at implementation time, and pin the version.
 - E5 needs prefixes: `query: ` for questions and `passage: ` for stored chunks. Vectors are L2-normalized.
-- One module `embedder.ts` used by both the indexer (scripts) and the API (query time), so the model is always the same.
+- One module `packages/ai/src/embedder.ts` (`@carplates/ai`, built 2026-12-04: `embed(texts, 'query'|'passage', {cacheDir})`, `Xenova/multilingual-e5-small` q8, lazy singleton) used by both the indexer (scripts) and the API (query time), so the model is always the same. It lives in its own package so `apps/web` never bundles transformers.js.
+- **Measured 2026-12-04:** same-language retrieval and typos work (typo query 0.89 to the right ua passage); a ua query against an en passage is NOT reliably above unrelated passages (0.775 vs 0.775), so index translated texts (A2c: use the ua/ru translations of recall texts, not raw nl/en) and write the help corpus per language. Process RSS is about 600 MB with the model: the API `mem_limit: 1g` is tight (A3a raises it or uses a sidecar), prod weights must be baked into the image (read-only container), and A3a adds `packages/ai` to `apps/api/Dockerfile` + the api regex in `infra/ci/detect-changes.sh`.
   Changing the model means re-embedding everything, so store `model` per row and compare it at query time.
 - The API loads the model lazily on the first query (a few hundred MB of RAM). Check VPS memory before enabling in prod; if too
   tight, run the embedder in the ALPR-style sidecar instead.
