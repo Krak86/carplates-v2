@@ -621,7 +621,7 @@ Files: `apps/web/src/components/RiaCheckLink.tsx` (used by `NotFoundInfo` and th
 Runbook, secrets, folder layout: [deploy.md](deploy.md). Conventions:
 
 - **Three path-filtered workflows on `main`** (`deploy-web|api|alpr.yml`); never add `web`/`api` branches. New runtime env var = add it to `env.ts`, to the
-  `env:` block + `emit` list in `deploy-api.yml`, and to the secrets/variables table in `deploy.md` (web: a `VITE_*` var in `deploy-web.yml`).
+  `env:` block + `emit` list in `deploy-api.yml`, and to the secrets/variables table in `deploy.md` (web: a `VITE_*` var in `deploy-web.yml`, set as a **repository** variable, not in the `production` Environment: the build job has no environment, see `deploy.md` "Environment vs repository scope").
 - **Migrations must be backward compatible** (blue/green: the old api runs on the new schema for seconds) — add first, drop in a later release.
 - **Web releases are folders + a `current` symlink**; the api serves `WEB_DIST_DIR=/web/current` and re-reads `index.html` by mtime. Never bake the
   web into the api image.
