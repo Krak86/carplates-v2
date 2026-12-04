@@ -16,7 +16,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 // Images are pinned by digest (the tag only documents the version); bump both together.
 export const ZAP_IMAGE =
   'ghcr.io/zaproxy/zaproxy:stable@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af'
-const POSTGRES_IMAGE = 'postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42'
+// Built from infra/postgres (official Postgres + pgvector), the same image as dev, CI and prod.
+const POSTGRES_IMAGE = 'carsua-postgres:pentest'
+const POSTGRES_CONTEXT = resolve(fileURLToPath(import.meta.url), '../../postgres')
 
 const PG_CONTAINER = 'carplates-pentest-pg'
 const ZAP_CONTAINER = 'carplates-pentest-zap'
@@ -87,6 +89,7 @@ const databaseUrl = password => `postgres://${PG_USER}:${password}@127.0.0.1:${P
 /** Starts the throwaway Postgres, migrates, checks it is empty enough to seed, seeds synthetic data. Returns its DATABASE_URL. */
 export async function startDb() {
   docker(['rm', '-f', PG_CONTAINER]) // only our own name: a leftover of a crashed run
+  mustSucceed(docker(['build', '--tag', POSTGRES_IMAGE, POSTGRES_CONTEXT]), 'docker build postgres')
   const password = randomBytes(12).toString('hex')
   log(`starting throwaway Postgres ${PG_CONTAINER} on 127.0.0.1:${PG_PORT} (db ${PG_DB})`)
   mustSucceed(

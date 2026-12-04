@@ -1,6 +1,6 @@
 # AI chat (RAG + pgvector + Gemini free tier, SSE)
 
-Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, nothing built yet. Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
+Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB) built 2026-12-04: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
 
 ## Phases (2026-11-18: learn vectors first, add the LLM last)
 
@@ -118,8 +118,7 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
     - HNSW index on `embedding vector_cosine_ops`;
     - index on `(source, doc_id)`.
   - Table `app.ai_usage`: `(day date PK, requests int, tokens int)` holds the global daily budget counter.
-- **Drizzle:** in `packages/db/src/schema.ts`, under the `app` schema (~line 1669), add a `vector(384)` `customType` (same pattern as
-  `bytea` at line 580) and both tables, with `$inferSelect` row types.
+- **Drizzle:** in `packages/db/src/schema.ts`, under the `app` schema (~line 1669), use Drizzle's built-in `vector('embedding', { dimensions: 384 })` (no `customType` needed; built 2026-12-04) and both tables, with `$inferSelect` row types.
 
 ## 2. Shared contracts: `packages/shared/src/chat.ts` (own file, so saved offline data isn't discarded)
 

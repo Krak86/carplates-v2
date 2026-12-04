@@ -40,7 +40,7 @@ by re-reading this section before bumping. `.github/dependabot.yml` `ignore` mir
 
 **Not held back — clarifications so nobody "fixes" them:**
 
-- **Container images** are exact tags, never `latest` or a floating major: `postgres:18.6`, `caddy:2.11.9`, `redis:8.10.3-alpine` (added 2026-11-22; Redis 8 is AGPLv3, Valkey 9 is the BSD alternative if the licence ever matters). **`ioredis` `5.11.1`** (exact in `apps/api`) although `latest` is `6.0.0`: the throttler store only needs `eval`/`quit`; bump on purpose after reading its changelog. **`bullmq` `5.81.6`** (exact in `apps/api`, added 2026-11-22): it depends on exactly `ioredis` 5.11.1, so one copy; `latest` is 6.7.8 (ioredis only a peer there), move on purpose. `msgpackr-extract` build script is off (pure-JS fallback).
+- **Container images** are exact tags, never `latest` or a floating major: `postgres:18.7` + `postgresql-18-pgvector=0.8.7` (own image `infra/postgres`, bump the base digest and the package together; not `pgvector/pgvector`, which lags Postgres by months), `caddy:2.11.9`, `redis:8.10.3-alpine` (added 2026-11-22; Redis 8 is AGPLv3, Valkey 9 is the BSD alternative if the licence ever matters). **`ioredis` `5.11.1`** (exact in `apps/api`) although `latest` is `6.0.0`: the throttler store only needs `eval`/`quit`; bump on purpose after reading its changelog. **`bullmq` `5.81.6`** (exact in `apps/api`, added 2026-11-22): it depends on exactly `ioredis` 5.11.1, so one copy; `latest` is 6.7.8 (ioredis only a peer there), move on purpose. `msgpackr-extract` build script is off (pure-JS fallback).
 
 - **Loki and Vector images** (added 2026-11-26, admin Logs tab, `docs/logs-plan.md`): `grafana/loki:3.7.10` (newest 3.7.x; 3.6.x still gets patches, no 4.x) and `timberio/vector:0.62.0-alpine` (newest 0.x). Both exact in `infra/docker-compose.prod.yml`, `infra/docker-compose.yml` (profile `logs`) and the CI step that runs `vector test` (`ci.yml`): bump all places together. A Vector bump needs `vector test` green (VRL syntax shifts between 0.x releases); a Loki bump needs `-verify-config` on `infra/loki.yaml`. Dependabot does not track compose tags.
 
@@ -1721,7 +1721,7 @@ Reordered 2026-11-18: **Phase A (no LLM, local embeddings, semantic search UI) f
 
 Scope + UX decided 2026-12-03 (`docs/ai-chat-plan.md` "Phase A scope and UX decisions"): one search input (plate / VIN first, other text = semantic fallback, placeholder "Plate, VIN, car model or topic"), results as cards on the search page linking to existing routes, similar models + recall search as model-page sections, admin-only "Vectors" debug tab, new `app.search_misses` table. No `/smart-search` page, no `/ai` hub. One box = one session (max ~30 files).
 
-- [ ] A1 Infra + DB: pgvector image in both compose files, migration `0105_ai_chat.sql` (`vector(384)`, `source` = help|law|catalog|recall), Drizzle tables
+- [x] A1 Infra + DB (2026-12-04): own image `infra/postgres/Dockerfile` = official `postgres:18.7` (digest-pinned) + PGDG `postgresql-18-pgvector=0.8.7`, built locally (no registry): dev compose `build:`, prod compose `build:` on the VPS (`deploy-api.yml` rsyncs `infra/postgres/`, `deploy-api.sh` runs `docker compose build postgres`), CI `infra/ci/start-postgres.sh` (replaces the `services:` container in `ci.yml` / `a11y.yml`), `zap-scan.mjs` builds it too. **Not** `pgvector/pgvector`: its tags were built 2026-05 with Postgres 18.4 (6 months behind 18.7) and the default tag is bookworm (glibc mismatch with the data). Migration `0107_ai_chat.sql` (`0105` / `0106` were taken; `app.ai_chunks` `vector(384)` + HNSW, `source` CHECK help|law|catalog|recall, `app.ai_usage`), Drizzle `aiChunks` / `aiUsage` (built-in `vector` column). The `search_misses` migration (A3a) is now `0108`.
 - [ ] A2a Local `embedder.ts` (transformers.js, `multilingual-e5-small`, pinned) + test on ua / en / typo sentences; check VPS RAM
 - [ ] A2b Chunker (`ai-chunk.ts`) + help corpus (ua / ru / en) + `pnpm ai:index` (hash-based re-embed)
 - [ ] A2c Index catalog names / aliases (models with a page) and recall texts (RDW, CA, NHTSA, MOT reasons)
@@ -1734,7 +1734,7 @@ Scope + UX decided 2026-12-03 (`docs/ai-chat-plan.md` "Phase A scope and UX deci
 - [ ] B2 Web: launcher + drawer, SSE parser, i18n `chat.*`
 - [ ] Docs + release: features-reference, About privacy note, `releases.ts`
 - After deploy:
-  - [ ] Swap the VPS Postgres image to pgvector **before** the migration runs
+  - [ ] First deploy builds `carsua-postgres:18.7-pgvector0.8.7` on the VPS and **recreates the Postgres container** (brief DB restart, same data dir; `docker compose build postgres` runs before migration `0107`).
   - [ ] Set `GEMINI_API_KEY` (and `AI_DAILY_BUDGET`), run `pnpm ai:index` on the VPS
   - [ ] Check SSE streams through Cloudflare / Caddy (no buffering)
 

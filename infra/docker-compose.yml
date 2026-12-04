@@ -8,7 +8,9 @@ x-logging: &logging
 
 services:
   postgres:
-    image: postgres:18.7
+    # Official Postgres + pgvector (infra/postgres/Dockerfile); `pnpm db:up` rebuilds it when the Dockerfile changes.
+    build: ./postgres
+    image: carsua-postgres:dev
     restart: unless-stopped
     environment:
       POSTGRES_USER: carplates

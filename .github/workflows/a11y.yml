@@ -28,26 +28,14 @@ jobs:
     name: axe + reflow e2e
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    services:
-      postgres:
-        # Same image as ci.yml and infra/docker-compose.prod.yml.
-        image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
-        env:
-          POSTGRES_USER: carplates
-          POSTGRES_PASSWORD: carplates
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U carplates"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
       TEST_DATABASE_URL: postgres://carplates:carplates@localhost:5432/carplates_test
       # Free standard runner (4 vCPU on a public repo; 2 on a private one): 3 workers leave a core for the api and Postgres.
       E2E_WORKERS: '3'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Official Postgres + pgvector, built from infra/postgres (same image as dev and prod); a services: container cannot be built.
+      - run: bash infra/ci/start-postgres.sh
       - uses: ./.github/actions/setup-node-pnpm
       - run: pnpm --filter @carplates/shared --filter @carplates/db build # other packages consume dist/
       - run: pnpm build
