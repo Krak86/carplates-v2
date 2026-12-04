@@ -43,6 +43,7 @@ jobs:
       TEST_DATABASE_URL: postgres://carplates:carplates@localhost:5432/carplates_test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash infra/ci/start-postgres.sh
       - uses: ./.github/actions/setup-node-pnpm
       - run: pnpm --filter @carplates/shared --filter @carplates/db build # other packages consume dist/
       - run: pnpm test:int
