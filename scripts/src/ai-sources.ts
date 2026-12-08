@@ -11,6 +11,7 @@
 import {
   motBaseline,
   motIssues,
+  motKeys,
   motReasons,
   motStats,
   caRecallModels,
@@ -31,8 +32,12 @@ import {
   MOT_BAND_EDGES_KM,
   MOT_GROUP_CODES,
   MOT_MIN_BAND_TESTS,
+  mergeIssueRows,
+  motFamilyOf,
   motReasonLabel,
-  splitCaText
+  splitCaText,
+  vdbCandidateKeys,
+  type MotFamilyKey
 } from '@carplates/shared'
 import { eq, sql, type SQL } from 'drizzle-orm'
 import { readFile } from 'node:fs/promises'
@@ -571,8 +576,24 @@ async function readGroupNames(lang: AiLang): Promise<Record<string, string>> {
   return out
 }
 
+/**
+ * The stored MOT keys of a catalog model that has no key of its own: DVSA's 2024+ files put the trim in the model ("EV6 GT-LINE",
+ * "EV6 AIR"), so the model is every key of the make that starts with its name (the API's prefix match, `motFamilyOf`). Empty when none.
+ */
+export function motTrimFamily(keys: readonly MotFamilyKey[], makeKey: string, modelName: string): string[] {
+  const direct = vdbCandidateKeys(makeKey, modelName)[0]?.key
+  if (!direct) return []
+  const biggest = keys
+    .filter(k => k.makeKey === makeKey && k.modelKey.startsWith(direct))
+    .toSorted((a, b) => b.tests - a.tests)[0]
+  return biggest ? motFamilyOf(keys, biggest, direct).map(k => k.modelKey) : []
+}
+
+const sum = <K extends string>(rows: readonly Record<K, number>[], key: K): number =>
+  rows.reduce((a, r) => a + r[key], 0)
+
 export async function loadMotDocs(db: Db): Promise<CorpusDoc[]> {
-  const [models, issues, stats, baselineRows, reasons, ua, ru, en] = await Promise.all([
+  const [models, issues, stats, baselineRows, reasons, ua, ru, en, keyRows] = await Promise.all([
     db
       .select({
         makeSlug: catalogModel.makeSlug,
@@ -600,7 +621,17 @@ export async function loadMotDocs(db: Db): Promise<CorpusDoc[]> {
     db.select({ code: motReasons.code, failText: motReasons.failText }).from(motReasons),
     readGroupNames('ua'),
     readGroupNames('ru'),
-    readGroupNames('en')
+    readGroupNames('en'),
+    db
+      .select({
+        kind: motKeys.kind,
+        makeKey: motKeys.makeKey,
+        modelKey: motKeys.modelKey,
+        model: motKeys.model,
+        tests: motKeys.tests
+      })
+      .from(motKeys)
+      .where(eq(motKeys.kind, 'car'))
   ])
   const names: MotNames = { groups: { ua, ru, en }, failText: new Map(reasons.map(r => [r.code, r.failText])) }
 
@@ -614,10 +645,14 @@ export async function loadMotDocs(db: Db): Promise<CorpusDoc[]> {
     // The registry key of a catalog slug (`alfa-romeo` -> `alfaromeo`), the same join as the recall loader; an exact key only
     // (trim families that DVSA splits, "EV6 GT-LINE", are pooled by the API at request time and are not covered here).
     const makeKey = m.makeSlug.replaceAll('-', '')
-    const rows = issuesOf.get(`${makeKey}/${m.modelSlug}`)
-    if (!rows) continue
+    const exact = issuesOf.get(`${makeKey}/${m.modelSlug}`)
+    // No exact key: pool the trim family ("EV6 GT-LINE" + "EV6 AIR" = EV6), the API's rule (A5c2b).
+    const family = exact ? [m.modelSlug] : motTrimFamily(keyRows, makeKey, m.modelName)
+    const rows = exact ?? mergeIssueRows(family.flatMap(k => issuesOf.get(`${makeKey}/${k}`) ?? []))
+    if (rows.length === 0) continue
     const bands = rows.flatMap((i): MotBandInput[] => {
-      const s = statsOf.get(`${makeKey}/${m.modelSlug}/${i.band}`)
+      const parts = family.flatMap(k => statsOf.get(`${makeKey}/${k}/${i.band}`) ?? [])
+      const s = parts.length > 0 ? { tests: sum(parts, 'tests'), fails: sum(parts, 'fails') } : undefined
       return s
         ? [
             {

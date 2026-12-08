@@ -1005,6 +1005,7 @@ export {
   type MotReason,
   type MotResponse
 } from './mot.js'
+export { commonModelName, evKeyOf, mergeIssueRows, motFamilyOf, type MotFamilyKey } from './motFamily.js'
 export { motReasonLabel } from './motReasonLabels.js'
 export {
   buildMotLexicon,

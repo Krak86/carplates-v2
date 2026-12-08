@@ -5208,3 +5208,9 @@ Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (pa
 - First draft dropped vowels entirely and read "скрип" as Scorpio, "кермо" as Croma, "мотор" as Materia: the vowel-run marker removed every collision against ~90 ua / ru symptom words on the dev lexicon (664 models, 591 keys).
 - Dev check: Гольф, Королла, Пассат, Октавія, Тігуан, Кашкай, Туарег, Фокус, Логан, Поло, Рав4, Сівік, Аккорд, Камрі resolve. Not: "Лачетті", "Джук" (differ in Latin).
 - No data change, no reindex: API deploy only. Open: A5c2b (trim families).
+
+## AI chat Phase A5c2b: trim-family `mot` chunks ✅ DONE (2026-12-09)
+
+- `apps/api/src/mot/mot-family.ts` (+ test) moved to `packages/shared/src/motFamily.ts` (`MotCounts` typed locally); `mot.service.ts` imports it from `@carplates/shared`.
+- `loadMotDocs`: reads `mot_keys` (car); a catalog model without an exact key gets `motTrimFamily` (prefix family), its issue rows merged and band stats summed. Test in `ai-sources.test.ts`.
+- Dev `pnpm ai:index`: +855 chunks, 664 -> 730 models.

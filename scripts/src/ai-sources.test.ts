@@ -11,6 +11,7 @@ import {
   motBandCaption,
   motDocs,
   motPercent,
+  motTrimFamily,
   type MotBandInput,
   type MotNames,
   rdwBodies,
@@ -272,5 +273,34 @@ describe('UK MOT docs', () => {
     expect(run()).toHaveLength(3)
     expect(new Set(run().map(c => c.contentHash)).size).toBe(3)
     expect(run()[0]!.models).toEqual(['kia/ceed'])
+  })
+})
+
+describe('motTrimFamily', () => {
+  const key = (makeKey: string, modelKey: string, tests = 100) => ({
+    kind: 'car',
+    makeKey,
+    modelKey,
+    model: modelKey,
+    tests
+  })
+  const keys = [
+    key('kia', 'ev6gtline'),
+    key('kia', 'ev6air', 50),
+    key('kia', 'niro'),
+    key('bmw', 'ix3msport'),
+    key('bmw', 'ix35')
+  ]
+
+  it('pools every trim key that starts with the model name', () => {
+    expect(motTrimFamily(keys, 'kia', 'EV6').toSorted()).toEqual(['ev6air', 'ev6gtline'])
+  })
+
+  it('does not let a digit-ending name take a longer number', () => {
+    expect(motTrimFamily(keys, 'bmw', 'iX3')).toEqual(['ix3msport'])
+  })
+
+  it('is empty when nothing starts with the name', () => {
+    expect(motTrimFamily(keys, 'kia', 'Stinger')).toEqual([])
   })
 })
