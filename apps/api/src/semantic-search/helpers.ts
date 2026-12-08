@@ -8,6 +8,8 @@ export type ChunkMatch = {
   title: string
   url: string | null
   content: string
+  /** Embedder id stored on the row. */
+  model: string
   distance: number
 }
 
@@ -39,3 +41,6 @@ export const isMiss = (best: number | undefined): boolean => best === undefined 
 
 /** How many candidate chunks to fetch for `limit` documents (several chunks of one document collapse into one hit). */
 export const candidateCount = (limit: number): number => Math.min(limit * 4, 80)
+
+/** Escapes `%`, `_` and the backslash so user text is a literal substring inside `ILIKE ... ESCAPE '\'` (the Postgres default). */
+export const escapeLike = (text: string): string => text.replace(/[\\%_]/g, '\\$&')

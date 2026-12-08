@@ -41,6 +41,8 @@ import {
   getAdminLinks,
   getAdminLogContainers,
   getAdminLogs,
+  getAdminVectorMisses,
+  getAdminVectors,
   getAdminServer,
   getAdminStats,
   getAdminDigest,
@@ -992,6 +994,22 @@ export function adminLogsQuery(params: AdminLogsParams) {
     queryFn: () => getAdminLogs(adminLogsRequest(params)),
     staleTime: 0
   })
+}
+
+/** Admin Vectors tab: online-only, never offline-cached; a 400 / 503 is not retried. */
+export type AdminVectorsParams = Parameters<typeof getAdminVectors>[0]
+
+export function adminVectorsQuery(params: AdminVectorsParams) {
+  return queryOptions({
+    queryKey: ['admin', 'vectors', params],
+    queryFn: () => getAdminVectors(params),
+    staleTime: 60_000,
+    retry: false
+  })
+}
+
+export function adminVectorMissesQuery() {
+  return queryOptions({ queryKey: ['admin', 'vector-misses'], queryFn: getAdminVectorMisses, staleTime: 30_000 })
 }
 
 export function adminLogContainersQuery() {

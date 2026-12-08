@@ -5174,3 +5174,10 @@ Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (pa
 - `lib/api.ts` `getSemanticSearch` (Zod-parsed, contract in its own shared file), `queries.ts` `semanticSearchQuery`; `components/semantic/` (helpers, actions hook, `SemanticResults`, `SemanticHitCard`) + tests (helpers, results states, axe).
 - Checked: tsc, eslint (0 errors), 185 web test files, real browser `/?q=brake recall Golf` (cards link to `?section=recalls`, announced, input keeps focus).
 - Release entry v2.1701. Not done: admin tab (A3c), model-page sections (A4); e2e / `a11y.spec.ts` not extended.
+
+## AI chat Phase A3c: admin Vectors tab ✅ DONE (2026-12-08)
+
+- API: `apps/api/src/semantic-search/admin-vectors.{controller,service}.ts` (+ tests), `SemanticSearchService.nearestChunks` made public and returns the row `model`; `escapeLike` helper. Shared contract `packages/shared/src/adminVectors.ts`.
+- Web: `routes/admin/vectors/` (`AdminVectorsTab`, `VectorHitsTable`, `IlikeList`, `VectorMissesList`, `use-admin-vectors-actions`, `helpers`), `adminVectorsQuery` / `adminVectorMissesQuery`, `admin.vectors.*` ua / ru / en. Tests: api helpers, service, controller (401 / 403 / 400); web tab incl. axe.
+- **Not verified in a real browser as admin:** sign-in is Google / Telegram / email and the dev DB is real, so no admin session was made; only the 401 guard on the running dev API was checked.
+- No release entry and no app version bump: admin-only tab, no user-visible change.

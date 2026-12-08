@@ -20,7 +20,7 @@ export class SemanticSearchService {
   /** Nearest documents for a free-text query, in the query's language only (cross-language retrieval is not reliable). */
   async search(query: SemanticSearchQuery): Promise<SemanticSearchResponse> {
     const vector = await this.embedder.embedQuery(query.q)
-    const rows = await this.nearest(vector, query)
+    const rows = await this.nearestChunks(vector, query)
     const hits = toHits(rows, query.limit)
     const miss = isMiss(hits[0]?.distance)
     // A source filter narrows the corpus on purpose, so a weak answer then says nothing about a gap in it.
@@ -33,7 +33,7 @@ export class SemanticSearchService {
    * and filters afterwards, which can leave nothing for a language; the iterative scan keeps scanning until `limit` rows pass
    * (`relaxed_order`: `strict_order` returned wrong rows here, the order is fixed in JS). Rows of another model are stale.
    */
-  private nearest(vector: number[], query: SemanticSearchQuery): Promise<ChunkMatch[]> {
+  nearestChunks(vector: number[], query: SemanticSearchQuery): Promise<ChunkMatch[]> {
     const distance = cosineDistance(aiChunks.embedding, vector)
     return this.dbService.db.transaction(async tx => {
       await tx.execute(sql`select set_config('hnsw.iterative_scan', 'relaxed_order', true)`)
@@ -45,6 +45,7 @@ export class SemanticSearchService {
           title: aiChunks.title,
           url: aiChunks.url,
           content: aiChunks.content,
+          model: aiChunks.model,
           distance: sql<number>`${distance}`
         })
         .from(aiChunks)

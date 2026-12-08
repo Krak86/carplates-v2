@@ -37,6 +37,23 @@ export {
   type SemanticSource
 } from './semanticSearch.js'
 export {
+  ADMIN_VECTOR_MISSES_PATH,
+  ADMIN_VECTORS_PATH,
+  adminIlikeHitSchema,
+  adminVectorHitSchema,
+  adminVectorMissesResponseSchema,
+  adminVectorMissSchema,
+  adminVectorsQuerySchema,
+  adminVectorsResponseSchema,
+  MAX_ADMIN_MISSES,
+  type AdminIlikeHit,
+  type AdminVectorHit,
+  type AdminVectorMiss,
+  type AdminVectorMissesResponse,
+  type AdminVectorsQuery,
+  type AdminVectorsResponse
+} from './adminVectors.js'
+export {
   DEFAULT_LOSS_CATEGORY,
   LOSSES_SOURCE_URL,
   lossIncrease,

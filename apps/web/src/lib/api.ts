@@ -20,6 +20,10 @@ import {
   adminLogContainersResponseSchema,
   adminLogsResponseSchema,
   adminServerResponseSchema,
+  adminVectorMissesResponseSchema,
+  adminVectorsResponseSchema,
+  ADMIN_VECTOR_MISSES_PATH,
+  ADMIN_VECTORS_PATH,
   adminStatsResponseSchema,
   adminDigestStatusSchema,
   adminDigestTestResponseSchema,
@@ -147,6 +151,9 @@ import type {
   AdminLogsQueryInput,
   AdminLogsResponse,
   AdminServerResponse,
+  AdminVectorMissesResponse,
+  AdminVectorsQuery,
+  AdminVectorsResponse,
   AdminStatsResponse,
   AdminDigestStatus,
   AdminUsersResponse,
@@ -1129,6 +1136,20 @@ export async function getAdminLogs(query: AdminLogsQueryInput): Promise<AdminLog
     params.set(key, Array.isArray(value) ? value.join(',') : String(value))
   }
   return adminLogsResponseSchema.parse(await sendJson('GET', `/api/admin/logs?${params}`))
+}
+
+/** Raw vector retrieval + ILIKE comparison (admin only, online only, never cached). `limit` is optional (server default). */
+export async function getAdminVectors(
+  query: Pick<AdminVectorsQuery, 'q' | 'lang' | 'source'> & { limit?: number }
+): Promise<AdminVectorsResponse> {
+  const params = new URLSearchParams({ q: query.q, lang: query.lang })
+  if (query.source) params.set('source', query.source)
+  if (query.limit) params.set('limit', String(query.limit))
+  return adminVectorsResponseSchema.parse(await sendJson('GET', `${ADMIN_VECTORS_PATH}?${params}`))
+}
+
+export async function getAdminVectorMisses(): Promise<AdminVectorMissesResponse> {
+  return adminVectorMissesResponseSchema.parse(await sendJson('GET', ADMIN_VECTOR_MISSES_PATH))
 }
 
 export async function getAdminLogContainers(): Promise<AdminLogContainersResponse> {

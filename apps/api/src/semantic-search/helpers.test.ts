@@ -1,7 +1,7 @@
 import { SEMANTIC_MISS_DISTANCE } from '@carplates/shared'
 import { describe, expect, it } from 'vitest'
 
-import { candidateCount, isMiss, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
+import { candidateCount, escapeLike, isMiss, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
 
 const chunk = (over: Partial<ChunkMatch>): ChunkMatch => ({
   id: 1,
@@ -10,6 +10,7 @@ const chunk = (over: Partial<ChunkMatch>): ChunkMatch => ({
   title: 'Volkswagen Golf',
   url: '/cars/vw/golf',
   content: 'The Volkswagen Golf model in the car catalog.',
+  model: 'Xenova/multilingual-e5-small',
   distance: 0.12,
   ...over
 })
@@ -62,5 +63,12 @@ describe('isMiss / candidateCount / sortByDistance', () => {
     const rows = [chunk({ distance: 0.3 }), chunk({ distance: 0.1 })]
     expect(sortByDistance(rows).map(r => r.distance)).toEqual([0.1, 0.3])
     expect(rows[0]?.distance).toBe(0.3)
+  })
+})
+
+describe('escapeLike', () => {
+  it('makes %, _ and backslash literal', () => {
+    expect(escapeLike('100%_a\\b')).toBe('100\\%\\_a\\\\b')
+    expect(escapeLike('plain text')).toBe('plain text')
   })
 })
