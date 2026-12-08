@@ -1,12 +1,18 @@
 import { Inject, Injectable, Logger } from '@nestjs/common'
 import { EMBEDDING_MODEL } from '@carplates/ai'
 import { aiChunks, searchMisses } from '@carplates/db'
-import { normalizeMissQuery, type SemanticSearchQuery, type SemanticSearchResponse } from '@carplates/shared'
+import {
+  normalizeMissQuery,
+  SEMANTIC_SOURCES,
+  type SemanticSearchQuery,
+  type SemanticSearchResponse,
+  type SemanticSource
+} from '@carplates/shared'
 import { and, cosineDistance, eq, sql } from 'drizzle-orm'
 
 import { DbService } from '../db/db.service.js'
 import { EmbedderService } from './embedder.service.js'
-import { candidateCount, isMiss, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
+import { candidateCount, isMiss, scoreOf, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
 
 @Injectable()
 export class SemanticSearchService {
@@ -21,19 +27,31 @@ export class SemanticSearchService {
   async search(query: SemanticSearchQuery): Promise<SemanticSearchResponse> {
     const vector = await this.embedder.embedQuery(query.q)
     const rows = await this.nearestChunks(vector, query)
-    const hits = toHits(rows, query.limit)
-    const miss = isMiss(hits[0]?.distance)
+    const sorted = sortByDistance(rows)
+    const hits = toHits(sorted, query.limit)
+    const miss = isMiss(sorted[0] && scoreOf(sorted[0]))
     // A source filter narrows the corpus on purpose, so a weak answer then says nothing about a gap in it.
-    if (miss && !query.source) this.recordMiss(query, sortByDistance(rows)[0])
+    if (miss && !query.source) this.recordMiss(query, sorted[0])
     return { q: query.q, lang: query.lang, hits, miss }
   }
 
   /**
-   * Chunks nearest to the vector. A plain `WHERE lang = ...` over the HNSW index scans only `hnsw.ef_search` (40) candidates
+   * Candidates for a query: the one filtered source, or, without a filter, the nearest chunks of **each** source merged (the
+   * caller ranks them with `sortByDistance`). One shared top-N would be filled by the thousands of catalog / recall chunks and
+   * could leave the few dozen help chunks out of the pool altogether.
+   */
+  async nearestChunks(vector: number[], query: SemanticSearchQuery): Promise<ChunkMatch[]> {
+    const sources = query.source ? [query.source] : SEMANTIC_SOURCES
+    const perSource = await Promise.all(sources.map(source => this.nearestInSource(vector, query, source)))
+    return perSource.flat()
+  }
+
+  /**
+   * Chunks of one source nearest to the vector. A plain `WHERE lang = ...` over the HNSW index scans only `hnsw.ef_search` (40) candidates
    * and filters afterwards, which can leave nothing for a language; the iterative scan keeps scanning until `limit` rows pass
    * (`relaxed_order`: `strict_order` returned wrong rows here, the order is fixed in JS). Rows of another model are stale.
    */
-  nearestChunks(vector: number[], query: SemanticSearchQuery): Promise<ChunkMatch[]> {
+  private nearestInSource(vector: number[], query: SemanticSearchQuery, source: SemanticSource): Promise<ChunkMatch[]> {
     const distance = cosineDistance(aiChunks.embedding, vector)
     return this.dbService.db.transaction(async tx => {
       await tx.execute(sql`select set_config('hnsw.iterative_scan', 'relaxed_order', true)`)
@@ -49,13 +67,7 @@ export class SemanticSearchService {
           distance: sql<number>`${distance}`
         })
         .from(aiChunks)
-        .where(
-          and(
-            eq(aiChunks.lang, query.lang),
-            eq(aiChunks.model, EMBEDDING_MODEL),
-            query.source ? eq(aiChunks.source, query.source) : undefined
-          )
-        )
+        .where(and(eq(aiChunks.lang, query.lang), eq(aiChunks.model, EMBEDDING_MODEL), eq(aiChunks.source, source)))
         .orderBy(distance)
         .limit(candidateCount(query.limit))
     })

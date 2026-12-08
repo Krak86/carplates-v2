@@ -1,7 +1,7 @@
 import { SEMANTIC_MISS_DISTANCE } from '@carplates/shared'
 import { describe, expect, it } from 'vitest'
 
-import { candidateCount, escapeLike, isMiss, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
+import { candidateCount, escapeLike, isMiss, scoreOf, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
 
 const chunk = (over: Partial<ChunkMatch>): ChunkMatch => ({
   id: 1,
@@ -63,6 +63,25 @@ describe('isMiss / candidateCount / sortByDistance', () => {
     const rows = [chunk({ distance: 0.3 }), chunk({ distance: 0.1 })]
     expect(sortByDistance(rows).map(r => r.distance)).toEqual([0.1, 0.3])
     expect(rows[0]?.distance).toBe(0.3)
+  })
+})
+
+describe('source bonus', () => {
+  it('ranks a help chunk above a recall chunk that is slightly closer, but keeps the raw distance in the hit', () => {
+    const rows = [
+      chunk({ id: 1, docId: 'recall/rdw/1', source: 'recall', distance: 0.171 }),
+      chunk({ id: 2, docId: 'help/search', source: 'help', distance: 0.195 })
+    ]
+    expect(sortByDistance(rows).map(r => r.docId)).toEqual(['help/search', 'recall/rdw/1'])
+    expect(toHits(rows, 2)[0]?.distance).toBe(0.195)
+  })
+
+  it('does not let the bonus rescue a far help chunk, and the miss check uses the score', () => {
+    const near = chunk({ source: 'help', distance: 0.1912 })
+    const far = chunk({ source: 'help', distance: 0.23 })
+    expect(isMiss(scoreOf(near))).toBe(false)
+    expect(isMiss(scoreOf(far))).toBe(true)
+    expect(isMiss(scoreOf(chunk({ source: 'catalog', distance: 0.1912 })))).toBe(true)
   })
 })
 

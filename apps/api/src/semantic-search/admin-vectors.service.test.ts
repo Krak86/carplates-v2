@@ -44,7 +44,8 @@ describe('AdminVectorsService.inspect', () => {
   })
 
   it('flags a miss when the best hit is past the cutoff or there is none', async () => {
-    expect((await service([chunk(1, 0.19)]).inspect(query)).wouldMiss).toBe(true)
+    expect((await service([chunk(1, 0.22)]).inspect(query)).wouldMiss).toBe(true)
+    expect((await service([chunk(1, 0.19)]).inspect(query)).wouldMiss).toBe(false)
     expect((await service([]).inspect(query)).wouldMiss).toBe(true)
   })
 

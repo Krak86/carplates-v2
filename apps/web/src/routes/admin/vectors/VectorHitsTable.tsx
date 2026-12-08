@@ -45,7 +45,7 @@ export default function VectorHitsTable({ hits, cutoff, ilikeIds }: Props): Reac
         </thead>
         <tbody>
           {hits.map(hit => {
-            const past = isPastCutoff(hit.distance, cutoff)
+            const past = isPastCutoff(hit.score ?? hit.distance, cutoff)
             return (
               <tr key={hit.chunkId} className="border-t border-[var(--color-border)]">
                 <td className={cn(TD, 'tabular-nums')}>{hit.rank}</td>

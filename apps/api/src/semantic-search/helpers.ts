@@ -1,4 +1,10 @@
-import { SEMANTIC_MISS_DISTANCE, snippetOf, type SemanticHit, type SemanticSource } from '@carplates/shared'
+import {
+  rankedDistance,
+  SEMANTIC_MISS_DISTANCE,
+  snippetOf,
+  type SemanticHit,
+  type SemanticSource
+} from '@carplates/shared'
 
 /** One candidate chunk of the vector query, best (smallest distance) first after {@link sortByDistance}. */
 export type ChunkMatch = {
@@ -13,8 +19,11 @@ export type ChunkMatch = {
   distance: number
 }
 
-/** The HNSW scan with `relaxed_order` may return rows slightly out of order, so the order is fixed here. */
-export const sortByDistance = (rows: ChunkMatch[]): ChunkMatch[] => rows.toSorted((a, b) => a.distance - b.distance)
+/** Distance used for ranking: raw distance minus the source bonus (help outranks equally close catalog / recall noise). */
+export const scoreOf = (row: ChunkMatch): number => rankedDistance(row.source, row.distance)
+
+/** The HNSW scan with `relaxed_order` may return rows slightly out of order, and sources are merged, so the order is fixed here. */
+export const sortByDistance = (rows: ChunkMatch[]): ChunkMatch[] => rows.toSorted((a, b) => scoreOf(a) - scoreOf(b))
 
 /** One hit per document (its nearest chunk), nearest first, at most `limit`. A long law article or recall must not fill the list. */
 export function toHits(rows: ChunkMatch[], limit: number): SemanticHit[] {
@@ -36,7 +45,7 @@ export function toHits(rows: ChunkMatch[], limit: number): SemanticHit[] {
   return hits
 }
 
-/** True when nothing was found or even the nearest chunk is farther than the cutoff. */
+/** True when nothing was found or even the best chunk (by {@link scoreOf}) is farther than the cutoff. */
 export const isMiss = (best: number | undefined): boolean => best === undefined || best > SEMANTIC_MISS_DISTANCE
 
 /** How many candidate chunks to fetch for `limit` documents (several chunks of one document collapse into one hit). */

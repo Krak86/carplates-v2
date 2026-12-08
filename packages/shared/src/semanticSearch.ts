@@ -61,6 +61,17 @@ export type SemanticSearchResponse = z.infer<typeof semanticSearchResponseSchema
 /** Best distance above this = nothing really matches; the query is recorded in `app.search_misses`. Measured 2026-12-04 on the dev index (6026 chunks): on-topic queries ua / ru / en had a best distance of 0.100-0.176, off-topic text 0.189-0.215 (nonsense like "zzzz qqqq" 0.157 slips through). */
 export const SEMANTIC_MISS_DISTANCE = 0.185
 
+/**
+ * Subtracted from a chunk's distance when ranking an all-sources search and when checking the miss cutoff. Help text is a few
+ * dozen chunks next to thousands of catalog / recall chunks, whose boilerplate sits close to any generic question (2026-12-08:
+ * "how do I check a VIN" returned only recalls). The distance shown to the user stays the raw one.
+ */
+export const SEMANTIC_SOURCE_BONUS: Record<SemanticSource, number> = { help: 0.03, law: 0, catalog: 0, recall: 0 }
+
+/** Distance used for ranking and the miss check: raw cosine distance minus the source bonus. */
+export const rankedDistance = (source: SemanticSource, distance: number): number =>
+  distance - SEMANTIC_SOURCE_BONUS[source]
+
 /** Longest snippet returned (characters, cut at a word). */
 export const SEMANTIC_SNIPPET_LENGTH = 220
 

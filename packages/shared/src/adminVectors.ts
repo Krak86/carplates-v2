@@ -45,6 +45,8 @@ export const adminVectorHitSchema = z.object({
   rank: z.number(),
   /** Raw cosine distance (0 = identical), not rounded to the public 3 digits. */
   distance: z.number(),
+  /** Distance after the source bonus (`rankedDistance`): what the ranking and the cutoff use. Missing = same as `distance`. */
+  score: z.number().nullable().optional(),
   /** Embedder id stored on the row. */
   model: z.string()
 })

@@ -14,7 +14,7 @@ import { and, desc, eq, ilike, or } from 'drizzle-orm'
 
 import { DbService } from '../db/db.service.js'
 import { EmbedderService } from './embedder.service.js'
-import { escapeLike, isMiss, sortByDistance } from './helpers.js'
+import { escapeLike, isMiss, scoreOf, sortByDistance } from './helpers.js'
 import { SemanticSearchService } from './semantic-search.service.js'
 
 /** Debug view of the vector index for the admin "Vectors" tab. Retrieval itself is `SemanticSearchService.nearestChunks`. */
@@ -36,7 +36,7 @@ export class AdminVectorsService {
       lang: query.lang,
       model: EMBEDDING_MODEL,
       missDistance: SEMANTIC_MISS_DISTANCE,
-      wouldMiss: isMiss(sorted[0]?.distance),
+      wouldMiss: isMiss(sorted[0] && scoreOf(sorted[0])),
       hits: sorted.map((row, i) => ({
         rank: i + 1,
         chunkId: row.id,
@@ -46,6 +46,7 @@ export class AdminVectorsService {
         snippet: snippetOf(row.content),
         url: row.url,
         distance: row.distance,
+        score: scoreOf(row),
         model: row.model
       })),
       ilike: ilikeHits
