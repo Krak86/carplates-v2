@@ -5181,3 +5181,9 @@ Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (pa
 - Web: `routes/admin/vectors/` (`AdminVectorsTab`, `VectorHitsTable`, `IlikeList`, `VectorMissesList`, `use-admin-vectors-actions`, `helpers`), `adminVectorsQuery` / `adminVectorMissesQuery`, `admin.vectors.*` ua / ru / en. Tests: api helpers, service, controller (401 / 403 / 400); web tab incl. axe.
 - **Not verified in a real browser as admin:** sign-in is Google / Telegram / email and the dev DB is real, so no admin session was made; only the 401 guard on the running dev API was checked.
 - No release entry and no app version bump: admin-only tab, no user-visible change.
+
+## AI chat Phase A4b: "Search recalls" on the model page ✅ DONE (2026-12-08)
+
+- API: migration 0109 `app.ai_chunks.models text[]` (+ GIN), filled by `recallDocs` with every covered `<make>/<model>`; `GET /api/search/semantic?source=recall&forModel=<make>/<model>` (Zod refine: `forModel` needs `source=recall`), no `search_misses` row.
+- Web: `recallSearchQuery`, `recallHitTarget`, `id="recall-<market>-<code>"` on the list rows, `useRecallFocus` (open group, expand row, scroll, highlight), `components/RecallSearch.tsx` (debounced, min 3 chars, online-only, hits hidden on `miss`), `modelKey` plumbed `ModelVariants` -> `ModelSections` -> `RdwRecalls`. Keys `vin.recallSearch.*` (vin pack; `RecallSearch.tsx` is an owner).
+- Release entry v2.1735. Not done: the 0.152 recall miss cutoff is unchecked on per-model queries; prod check after deploy is the owner's (PLAN "After deploy").

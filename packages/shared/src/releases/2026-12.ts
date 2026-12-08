@@ -5,13 +5,19 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-08',
-    version: 'v2.1705',
+    version: 'v2.1735',
     items: [
       item(
         'improved',
         'Сторінка моделі: розділ «Схожі моделі» - найближчі за назвою та описом моделі каталогу, кожна з посиланням на свою сторінку',
         'Страница модели: раздел «Похожие модели» - ближайшие по названию и описанию модели каталога, каждая со ссылкой на свою страницу',
         'Model page: a "Similar models" section lists the catalog models closest in name and description, each linking to its own page'
+      ),
+      item(
+        'improved',
+        'Сторінка моделі: у розділі відкликань з’явилося поле «Пошук відкликань» - шукає за змістом серед відкликань ЄС (RDW) і Канади для цієї моделі та може показати знайдене в списку',
+        'Страница модели: в разделе отзывов появилось поле «Поиск отзывов» - ищет по смыслу среди отзывов ЕС (RDW) и Канады для этой модели и может показать найденное в списке',
+        'Model page: the recalls section has a "Search recalls" field that searches EU (RDW) and Canada recalls for this model by meaning and can jump to the match in the list'
       )
     ]
   },
