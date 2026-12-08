@@ -4538,6 +4538,8 @@
   "catalog.capacityMedian": "Typical engine size: {{value}} cc",
   "catalog.powerMedian": "Typical power: {{value}} kW",
   "catalog.otherModels": "Other models of the make",
+  "catalog.similar.title": "Similar models",
+  "catalog.similar.hint": "Models closest in name and description, found by meaning (not by the number of cars).",
   "catalog.advancedWhy": "The catalog lists only passenger cars, groups the registry's many spellings of a name into one model, and has no page for models with fewer than 50 cars, for unknown brands or for names written only in Cyrillic. Some cars in the database can therefore be missing from these pages. Advanced search reads the registry directly, so you can make a more specific search (year, fuel, colour, body, region, status) and find every car.",
   "catalog.advancedLink": "Search all cars in the database",
   "catalog.advancedLinkMake": "Search all cars of this make in the database",

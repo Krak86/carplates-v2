@@ -120,7 +120,9 @@ import {
   wikiRecolorResponseSchema,
   wikiInfoResponseSchema,
   SEMANTIC_SEARCH_PATH,
-  semanticSearchResponseSchema
+  semanticSearchResponseSchema,
+  SIMILAR_MODELS_PATH,
+  similarModelsResponseSchema
 } from '@carplates/shared'
 import type {
   AlarmHistoryResponse,
@@ -268,7 +270,8 @@ import type {
   WikiPhotosResponse,
   WikiRecolorResponse,
   SemanticLang,
-  SemanticSearchResponse
+  SemanticSearchResponse,
+  SimilarModelsResponse
 } from '@carplates/shared'
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
 import { z } from 'zod'
@@ -644,6 +647,18 @@ export async function getSemanticSearch(
 ): Promise<SemanticSearchResponse> {
   return semanticSearchResponseSchema.parse(
     await getJson(`${SEMANTIC_SEARCH_PATH}?${new URLSearchParams({ q, lang })}`, signal)
+  )
+}
+
+/** Catalog models nearest to a model page in the vector index, in the page language; online-only, empty when the model is not indexed. */
+export async function getSimilarModels(
+  make: string,
+  model: string,
+  lang: SemanticLang,
+  signal?: AbortSignal
+): Promise<SimilarModelsResponse> {
+  return similarModelsResponseSchema.parse(
+    await getJson(`${SIMILAR_MODELS_PATH}?${new URLSearchParams({ make, model, lang })}`, signal)
   )
 }
 

@@ -33,6 +33,7 @@ import {
   getRoadSafetyTime,
   getCatalogLookup,
   getSemanticSearch,
+  getSimilarModels,
   getBrandPronunciation,
   getCatalogMake,
   getCatalogMakes,
@@ -193,6 +194,16 @@ export function semanticSearchQuery(q: string, lang: SemanticLang) {
   return queryOptions({
     queryKey: ['semantic', lang, q],
     queryFn: ({ signal }) => getSemanticSearch(q, lang, signal),
+    staleTime: 5 * 60_000,
+    retry: (count, error) => !(error instanceof ApiError) && count < 1
+  })
+}
+
+// Similar models: online-only like the free-text search (the `semantic` head is in no offline group); the edge caches it for an hour.
+export function similarModelsQuery(make: string, model: string, lang: SemanticLang) {
+  return queryOptions({
+    queryKey: ['semantic', 'similar', lang, make, model],
+    queryFn: ({ signal }) => getSimilarModels(make, model, lang, signal),
     staleTime: 5 * 60_000,
     retry: (count, error) => !(error instanceof ApiError) && count < 1
   })

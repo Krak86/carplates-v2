@@ -39,6 +39,17 @@ export {
   type SemanticSource
 } from './semanticSearch.js'
 export {
+  DEFAULT_SIMILAR_LIMIT,
+  MAX_SIMILAR_LIMIT,
+  SIMILAR_MODELS_PATH,
+  similarModelSchema,
+  similarModelsQuerySchema,
+  similarModelsResponseSchema,
+  type SimilarModel,
+  type SimilarModelsQuery,
+  type SimilarModelsResponse
+} from './similarModels.js'
+export {
   ADMIN_VECTOR_MISSES_PATH,
   ADMIN_VECTORS_PATH,
   adminIlikeHitSchema,

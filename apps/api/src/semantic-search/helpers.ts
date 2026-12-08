@@ -3,7 +3,8 @@ import {
   SEMANTIC_MISS_DISTANCE,
   snippetOf,
   type SemanticHit,
-  type SemanticSource
+  type SemanticSource,
+  type SimilarModel
 } from '@carplates/shared'
 
 /** One candidate chunk of the vector query, best (smallest distance) first after {@link sortByDistance}. */
@@ -53,3 +54,23 @@ export const candidateCount = (limit: number): number => Math.min(limit * 4, 80)
 
 /** Escapes `%`, `_` and the backslash so user text is a literal substring inside `ILIKE ... ESCAPE '\'` (the Postgres default). */
 export const escapeLike = (text: string): string => text.replace(/[\\%_]/g, '\\$&')
+
+/** `catalog/<make>/<model>` doc id of a model page (a make doc is `catalog/<make>`, which has no model to compare). */
+export const catalogModelDocId = (make: string, model: string): string => `catalog/${make}/${model}`
+
+/**
+ * Neighbour models from catalog chunks: nearest first, one per model, only model docs (every one has a page), never the model
+ * itself. Several chunks of one document and the make docs of the same source collapse or drop out here.
+ */
+export function toSimilarModels(rows: ChunkMatch[], selfDocId: string, limit: number): SimilarModel[] {
+  const seen = new Set<string>([selfDocId])
+  const models: SimilarModel[] = []
+  for (const row of sortByDistance(rows)) {
+    const [root, make, model, extra] = row.docId.split('/')
+    if (root !== 'catalog' || !make || !model || extra !== undefined || seen.has(row.docId)) continue
+    seen.add(row.docId)
+    models.push({ make, model, title: row.title, distance: Math.round(row.distance * 1000) / 1000 })
+    if (models.length === limit) break
+  }
+  return models
+}

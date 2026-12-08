@@ -1,7 +1,16 @@
 import { SEMANTIC_MISS_DISTANCE } from '@carplates/shared'
 import { describe, expect, it } from 'vitest'
 
-import { candidateCount, escapeLike, isMiss, scoreOf, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
+import {
+  candidateCount,
+  escapeLike,
+  isMiss,
+  scoreOf,
+  sortByDistance,
+  toHits,
+  toSimilarModels,
+  type ChunkMatch
+} from './helpers.js'
 
 const chunk = (over: Partial<ChunkMatch>): ChunkMatch => ({
   id: 1,
@@ -89,5 +98,43 @@ describe('escapeLike', () => {
   it('makes %, _ and backslash literal', () => {
     expect(escapeLike('100%_a\\b')).toBe('100\\%\\_a\\\\b')
     expect(escapeLike('plain text')).toBe('plain text')
+  })
+})
+
+describe('toSimilarModels', () => {
+  const self = 'catalog/vw/golf'
+
+  it('drops the model itself and make docs, keeps one per model, nearest first, at most limit', () => {
+    const models = toSimilarModels(
+      [
+        chunk({ id: 1, docId: self, distance: 0 }),
+        chunk({ id: 2, docId: 'catalog/vw', title: 'Volkswagen', distance: 0.05 }),
+        chunk({ id: 3, docId: 'catalog/skoda/octavia', title: 'Skoda Octavia', distance: 0.1234 }),
+        chunk({ id: 4, docId: 'catalog/skoda/octavia', title: 'Skoda Octavia', distance: 0.2 }),
+        chunk({ id: 5, docId: 'catalog/audi/a3', title: 'Audi A3', distance: 0.09 }),
+        chunk({ id: 6, docId: 'catalog/opel/astra', title: 'Opel Astra', distance: 0.15 })
+      ],
+      self,
+      2
+    )
+    expect(models).toEqual([
+      { make: 'audi', model: 'a3', title: 'Audi A3', distance: 0.09 },
+      { make: 'skoda', model: 'octavia', title: 'Skoda Octavia', distance: 0.123 }
+    ])
+  })
+
+  it('ignores other sources, odd doc ids and returns nothing for an empty list', () => {
+    expect(
+      toSimilarModels(
+        [
+          chunk({ docId: 'recall/rdw/1', source: 'recall' }),
+          chunk({ docId: 'catalog/a/b/c' }),
+          chunk({ docId: 'catalog//b' })
+        ],
+        self,
+        5
+      )
+    ).toEqual([])
+    expect(toSimilarModels([], self, 5)).toEqual([])
   })
 })
