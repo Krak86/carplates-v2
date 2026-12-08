@@ -3,7 +3,8 @@ import {
   SEMANTIC_LANGS,
   SEMANTIC_MAX_QUERY_LENGTH,
   SEMANTIC_MIN_QUERY_LENGTH,
-  SEMANTIC_SOURCES
+  SEMANTIC_SOURCES,
+  isWithinCutoff
 } from '@carplates/shared'
 import type { SemanticLang, SemanticSource } from '@carplates/shared'
 
@@ -31,8 +32,8 @@ export function parseFilters(params: URLSearchParams): VectorFilters {
 /** The endpoint needs 2+ characters; shorter text only fills the field. */
 export const canSearch = (q: string): boolean => q.trim().length >= SEMANTIC_MIN_QUERY_LENGTH
 
-/** Past the cutoff = the public endpoint would not call this a match (a strict `>`, like `isMiss`). */
-export const isPastCutoff = (distance: number, cutoff: number): boolean => distance > cutoff
+/** Past the cutoff of its own source (raw distance, strict `>`) = the public endpoint would not call this chunk a match. */
+export const isPastCutoff = (source: SemanticSource, distance: number): boolean => !isWithinCutoff(source, distance)
 
 /** Raw distance, 4 decimals (the public endpoint shows 3). */
 export const formatDistance = (distance: number): string => distance.toFixed(4)

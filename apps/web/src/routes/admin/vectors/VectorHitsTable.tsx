@@ -7,7 +7,6 @@ import { formatDistance, isPastCutoff } from './helpers'
 
 type Props = {
   hits: AdminVectorHit[]
-  cutoff: number
   /** Chunk ids that the ILIKE list contains too. */
   ilikeIds: Set<number>
 }
@@ -15,7 +14,7 @@ type Props = {
 const TH = 'px-2 py-1 text-left font-medium'
 const TD = 'px-2 py-1 align-top'
 
-export default function VectorHitsTable({ hits, cutoff, ilikeIds }: Props): ReactNode {
+export default function VectorHitsTable({ hits, ilikeIds }: Props): ReactNode {
   const { t } = useTranslation()
   return (
     <div className="overflow-x-auto rounded-lg border border-[var(--color-border)]">
@@ -45,7 +44,7 @@ export default function VectorHitsTable({ hits, cutoff, ilikeIds }: Props): Reac
         </thead>
         <tbody>
           {hits.map(hit => {
-            const past = isPastCutoff(hit.score ?? hit.distance, cutoff)
+            const past = isPastCutoff(hit.source, hit.distance)
             return (
               <tr key={hit.chunkId} className="border-t border-[var(--color-border)]">
                 <td className={cn(TD, 'tabular-nums')}>{hit.rank}</td>

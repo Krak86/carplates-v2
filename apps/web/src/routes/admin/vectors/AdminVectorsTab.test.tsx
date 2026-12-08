@@ -128,9 +128,11 @@ describe('helpers', () => {
     expect(parseFilters(new URLSearchParams(`q=${'x'.repeat(300)}`)).q).toHaveLength(200)
   })
 
-  it('compares against the cutoff strictly and formats 4 decimals', () => {
-    expect(isPastCutoff(0.185, 0.185)).toBe(false)
-    expect(isPastCutoff(0.1851, 0.185)).toBe(true)
+  it('compares against the cutoff of the hit source strictly and formats 4 decimals', () => {
+    expect(isPastCutoff('catalog', 0.152)).toBe(false)
+    expect(isPastCutoff('catalog', 0.1521)).toBe(true)
+    expect(isPastCutoff('help', 0.195)).toBe(false)
+    expect(isPastCutoff('help', 0.1951)).toBe(true)
     expect(formatDistance(0.1)).toBe('0.1000')
     expect(canSearch(' a ')).toBe(false)
     expect(canSearch('ab')).toBe(true)

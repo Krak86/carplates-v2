@@ -12,7 +12,7 @@ import { and, cosineDistance, eq, sql } from 'drizzle-orm'
 
 import { DbService } from '../db/db.service.js'
 import { EmbedderService } from './embedder.service.js'
-import { candidateCount, isMiss, scoreOf, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
+import { candidateCount, isMiss, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
 
 @Injectable()
 export class SemanticSearchService {
@@ -29,7 +29,7 @@ export class SemanticSearchService {
     const rows = await this.nearestChunks(vector, query)
     const sorted = sortByDistance(rows)
     const hits = toHits(sorted, query.limit)
-    const miss = isMiss(sorted[0] && scoreOf(sorted[0]))
+    const miss = isMiss(sorted)
     // A source filter narrows the corpus on purpose, so a weak answer then says nothing about a gap in it.
     if (miss && !query.source) this.recordMiss(query, sorted[0])
     return { q: query.q, lang: query.lang, hits, miss }

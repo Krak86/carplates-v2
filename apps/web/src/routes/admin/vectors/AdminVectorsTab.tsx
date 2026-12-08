@@ -57,9 +57,7 @@ export default function AdminVectorsTab(): ReactNode {
     return (
       <div className="space-y-4">
         <Summary data={data} />
-        {data.hits.length > 0 && (
-          <VectorHitsTable hits={data.hits} cutoff={data.missDistance} ilikeIds={ilikeChunkIds(data.ilike)} />
-        )}
+        {data.hits.length > 0 && <VectorHitsTable hits={data.hits} ilikeIds={ilikeChunkIds(data.ilike)} />}
         <IlikeList hits={data.ilike} vectorIds={new Set(data.hits.map(hit => hit.chunkId))} />
       </div>
     )

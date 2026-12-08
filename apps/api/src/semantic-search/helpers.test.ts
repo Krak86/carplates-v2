@@ -1,4 +1,3 @@
-import { SEMANTIC_MISS_DISTANCE } from '@carplates/shared'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -57,10 +56,10 @@ describe('toHits', () => {
 
 describe('isMiss / candidateCount / sortByDistance', () => {
   it('treats no hit and a hit past the cutoff as a miss', () => {
-    expect(isMiss(undefined)).toBe(true)
-    expect(isMiss(SEMANTIC_MISS_DISTANCE + 0.001)).toBe(true)
-    expect(isMiss(SEMANTIC_MISS_DISTANCE)).toBe(false)
-    expect(isMiss(0.11)).toBe(false)
+    expect(isMiss([])).toBe(true)
+    expect(isMiss([chunk({ distance: 0.1521 })])).toBe(true)
+    expect(isMiss([chunk({ distance: 0.152 })])).toBe(false)
+    expect(isMiss([chunk({ distance: 0.11 })])).toBe(false)
   })
 
   it('over-fetches chunks but caps it', () => {
@@ -85,12 +84,17 @@ describe('source bonus', () => {
     expect(toHits(rows, 2)[0]?.distance).toBe(0.195)
   })
 
-  it('does not let the bonus rescue a far help chunk, and the miss check uses the score', () => {
-    const near = chunk({ source: 'help', distance: 0.1912 })
-    const far = chunk({ source: 'help', distance: 0.23 })
-    expect(isMiss(scoreOf(near))).toBe(false)
-    expect(isMiss(scoreOf(far))).toBe(true)
-    expect(isMiss(scoreOf(chunk({ source: 'catalog', distance: 0.1912 })))).toBe(true)
+  it('keeps the score for ranking only; the miss check uses the raw distance and the cutoff of the source', () => {
+    expect(scoreOf(chunk({ source: 'help', distance: 0.2 }))).toBeCloseTo(0.17)
+    expect(isMiss([chunk({ source: 'help', distance: 0.1912 })])).toBe(false)
+    expect(isMiss([chunk({ source: 'help', distance: 0.23 })])).toBe(true)
+    expect(isMiss([chunk({ source: 'catalog', distance: 0.16 })])).toBe(true)
+  })
+
+  it('is a match when any candidate passes its own source cutoff, even if the best-ranked one does not', () => {
+    const rows = [chunk({ id: 1, source: 'help', distance: 0.22 }), chunk({ id: 2, source: 'catalog', distance: 0.15 })]
+    expect(isMiss(rows)).toBe(false)
+    expect(isMiss([rows[0]!])).toBe(true)
   })
 })
 

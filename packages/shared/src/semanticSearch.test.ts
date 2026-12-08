@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  isSemanticMiss,
+  isWithinCutoff,
   maskIdentifiers,
   normalizeMissQuery,
   SEMANTIC_MAX_QUERY_LENGTH,
@@ -50,5 +52,25 @@ describe('snippetOf', () => {
     expect(snippetOf('a  b\nc')).toBe('a b c')
     const out = snippetOf('word '.repeat(100), 22)
     expect(out).toBe('word word word word...')
+  })
+})
+
+describe('per-source miss cutoff', () => {
+  it('is inclusive and differs by source', () => {
+    expect(isWithinCutoff('help', 0.195)).toBe(true)
+    expect(isWithinCutoff('help', 0.1951)).toBe(false)
+    expect(isWithinCutoff('catalog', 0.17)).toBe(false)
+    expect(isWithinCutoff('recall', 0.15)).toBe(true)
+  })
+
+  it('is a miss only when no candidate passes its own cutoff', () => {
+    expect(isSemanticMiss([])).toBe(true)
+    expect(isSemanticMiss([{ source: 'catalog', distance: 0.17 }])).toBe(true)
+    expect(
+      isSemanticMiss([
+        { source: 'catalog', distance: 0.17 },
+        { source: 'help', distance: 0.19 }
+      ])
+    ).toBe(false)
   })
 })

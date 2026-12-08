@@ -1,6 +1,6 @@
 import {
+  isSemanticMiss,
   rankedDistance,
-  SEMANTIC_MISS_DISTANCE,
   snippetOf,
   type SemanticHit,
   type SemanticSource,
@@ -46,8 +46,8 @@ export function toHits(rows: ChunkMatch[], limit: number): SemanticHit[] {
   return hits
 }
 
-/** True when nothing was found or even the best chunk (by {@link scoreOf}) is farther than the cutoff. */
-export const isMiss = (best: number | undefined): boolean => best === undefined || best > SEMANTIC_MISS_DISTANCE
+/** True when nothing was found or no candidate is within the cutoff of its own source (`SEMANTIC_MISS_DISTANCE_BY_SOURCE`). */
+export const isMiss = (rows: readonly ChunkMatch[]): boolean => isSemanticMiss(rows)
 
 /** How many candidate chunks to fetch for `limit` documents (several chunks of one document collapse into one hit). */
 export const candidateCount = (limit: number): number => Math.min(limit * 4, 80)
