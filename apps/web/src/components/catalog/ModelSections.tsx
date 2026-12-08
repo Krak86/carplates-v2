@@ -36,13 +36,15 @@ type Props = {
   fuel: string | null
   capacity: number | null
   body: string | null
+  /** `<makeSlug>/<modelSlug>` of the page: enables the scoped recall search. */
+  modelKey?: string
 }
 
 /**
  * The model-only below-the-fold sections of the card, for the catalog page (no plate, no VIN). Each is a `LazySection`:
  * crawlers never scroll, so none of these queries fire for them.
  */
-export default function ModelSections({ brand, model, year, kind, fuel, capacity, body }: Props): ReactNode {
+export default function ModelSections({ brand, model, year, kind, fuel, capacity, body, modelKey }: Props): ReactNode {
   const [valueCurrency, setValueCurrency] = useState<Currency>('EUR')
 
   return (
@@ -70,7 +72,7 @@ export default function ModelSections({ brand, model, year, kind, fuel, capacity
         />
       </LazySection>
       <LazySection sections={['recalls']}>
-        <RdwRecalls brand={brand} model={model} year={year} kind={kind} />
+        <RdwRecalls brand={brand} model={model} year={year} kind={kind} modelKey={modelKey} />
       </LazySection>
       <LazySection sections={['faults']}>
         <MotFaults brand={brand} model={model} year={year} kind={kind} fuel={fuel} />

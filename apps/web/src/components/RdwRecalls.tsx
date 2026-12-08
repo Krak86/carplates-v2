@@ -11,6 +11,7 @@ import InfoText from '@/components/InfoText'
 import MarketFlag from '@/components/MarketFlag'
 import NhtsaRecallList from '@/components/NhtsaRecallList'
 import RdwRecallField from '@/components/RdwRecallField'
+import RecallSearch from '@/components/RecallSearch'
 import RecallTranslateAll from '@/components/RecallTranslateAll'
 import {
   categoryKey,
@@ -41,6 +42,8 @@ type Props = {
   year: number | null
   /** Registry kind text: only used to read the (already cached) RDW specs for the open-recall share. */
   kind?: string | null
+  /** `<makeSlug>/<modelSlug>` of the catalog model page: only then the scoped "Search recalls" field shows. */
+  modelKey?: string
 }
 
 /**
@@ -49,13 +52,13 @@ type Props = {
  * market-labelled — it says nothing about whether this particular car is affected. Collapsed by default (open from a
  * `?section=recalls` share link); renders nothing while loading, on error, or without a match.
  */
-export default function RdwRecalls({ brand, model, year, kind }: Props): ReactNode {
+export default function RdwRecalls({ brand, model, year, kind, modelKey }: Props): ReactNode {
   const { t, i18n } = useTranslation()
   const [searchParams] = useSearchParams()
   const isShared = searchParams.get('section') === 'recalls'
   const [open, setOpen] = useState(() => isShared)
   const [expanded, setExpanded] = useState(false)
-  const { focus, highlightedId } = useRecallFocus()
+  const { focus, highlightedId, show } = useRecallFocus()
   const [seenNonce, setSeenNonce] = useState(0)
   // Campaign codes whose header shows RDW's Dutch instead of the machine translation.
   const [originals, setOriginals] = useState<string[]>([])
@@ -165,6 +168,15 @@ export default function RdwRecalls({ brand, model, year, kind }: Props): ReactNo
               <p>{t('recalls.what.body')}</p>
               <p className="text-[var(--color-muted)]">{t('recalls.what.ukraine')}</p>
             </div>
+          )}
+
+          {modelKey && (match || ca) && (
+            <RecallSearch
+              modelKey={modelKey}
+              rdwCodes={match?.recalls.map(x => x.code) ?? []}
+              caCodes={ca?.recalls.map(x => x.code) ?? []}
+              onShow={show}
+            />
           )}
 
           {match && (

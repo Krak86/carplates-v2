@@ -114,6 +114,7 @@ export default function ModelVariants({ model }: Props): ReactNode {
         fuel={fuel}
         capacity={capacity}
         body={body}
+        modelKey={`${model.make}/${model.model}`}
       />
     </>
   )
