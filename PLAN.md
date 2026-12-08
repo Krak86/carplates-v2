@@ -1713,6 +1713,15 @@ Rule-based (no AI, no MCP) Q&A assistant for a plate / VIN built on our own API,
 
 - [ ] Discuss and approve the plan (embed scope, data shown on other sites, phasing)
 
+## MCP server for AI agents (plan 2026-12-08, docs only, nothing built)
+
+Remote MCP endpoint (`/api/mcp`, Streamable HTTP, anonymous, per-IP limits) so Claude / ChatGPT users can add carsua.app as a connector. Phase 1 = public stats + `search_knowledge` / `similar_models` reusing the Phase A vectors (no Gemini, no new tables). npm stdio package and WebMCP rejected / deferred. Comparison with 10 existing servers, risks and steps: [docs/mcp-plan.md](docs/mcp-plan.md).
+
+- [ ] Owner decision: phase 2 plate / VIN tools (registry-only fields, tighter cap) or stats + knowledge only
+- [ ] Phase 1: `apps/api/src/mcp/` + `MCP_THROTTLE` + `MCP_ENABLED`, tools over existing services, tests, inspector check
+- [ ] Discovery: `ard.json` + `ai-catalog.json`, `llms.txt`, `/about` note, MCP Registry submission
+- [ ] Docs: checklists "new endpoint", features-reference section, commands-reference
+
 ## AI chat: RAG + pgvector + Gemini free tier, SSE (plan 2026-11-14)
 
 In-app chat that answers from a vector index (app help + Ukrainian registration law), the current plate / VIN and registry tools (Gemini function-calling), streamed over SSE. Supersedes the in-app chat of the assistant plan above (the embed widget stays rule-based). Plan: [docs/ai-chat-plan.md](docs/ai-chat-plan.md).
