@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { MOT_MAX_BANDS } from './mot.js'
 import { isSovietPlate, isUaPlate, isVin } from './plate.js'
 
 /**
@@ -41,11 +42,22 @@ export const semanticSearchQuerySchema = z
       .pipe(z.string().min(SEMANTIC_MIN_QUERY_LENGTH).max(SEMANTIC_MAX_QUERY_LENGTH)),
     lang: z.enum(SEMANTIC_LANGS),
     source: z.enum(SEMANTIC_SOURCES).optional(),
-    /** Only chunks of documents covering this `<make>/<model>` (recalls, A4b); needs `source=recall`. */
+    /** Only chunks of documents covering this `<make>/<model>` (recalls A4b, `mot` A5c); needs `source=recall` or `mot`. */
     forModel: z.string().max(120).regex(SEMANTIC_MODEL_KEY).optional(),
+    /** MOT mileage band (`MOT_BAND_EDGES_KM.car` index) of a `mot` document; needs `source=mot`. */
+    band: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(MOT_MAX_BANDS - 1)
+      .optional(),
     limit: z.coerce.number().int().min(1).max(MAX_SEMANTIC_LIMIT).default(DEFAULT_SEMANTIC_LIMIT)
   })
-  .refine(v => !v.forModel || v.source === 'recall', { message: 'forModel needs source=recall', path: ['forModel'] })
+  .refine(v => !v.forModel || v.source === 'recall' || v.source === 'mot', {
+    message: 'forModel needs source=recall or mot',
+    path: ['forModel']
+  })
+  .refine(v => v.band === undefined || v.source === 'mot', { message: 'band needs source=mot', path: ['band'] })
 export type SemanticSearchQuery = z.infer<typeof semanticSearchQuerySchema>
 
 export const semanticHitSchema = z.object({
@@ -62,12 +74,26 @@ export const semanticHitSchema = z.object({
 })
 export type SemanticHit = z.infer<typeof semanticHitSchema>
 
+/** What a `source=mot` search read from the query text (A5c): the model, the mileage and the band it filtered on. */
+export const semanticResolvedSchema = z.object({
+  /** `<make>/<model>` keys searched; empty = no known model in the query (a miss). */
+  models: z.array(z.string()),
+  km: z.number().nullable(),
+  /** Band actually applied; null without mileage or when that band has no document for the model. */
+  band: z.number().int().nullable(),
+  /** The part of the query that was embedded. */
+  symptoms: z.string()
+})
+export type SemanticResolved = z.infer<typeof semanticResolvedSchema>
+
 export const semanticSearchResponseSchema = z.object({
   q: z.string(),
   lang: z.enum(SEMANTIC_LANGS),
   hits: z.array(semanticHitSchema),
   /** True when even the best hit is farther than `SEMANTIC_MISS_DISTANCE` (the UI shows "not found" first, hits as suggestions). */
-  miss: z.boolean()
+  miss: z.boolean(),
+  /** Only for `source=mot`: how the query was read. */
+  resolved: semanticResolvedSchema.nullable().optional()
 })
 export type SemanticSearchResponse = z.infer<typeof semanticSearchResponseSchema>
 

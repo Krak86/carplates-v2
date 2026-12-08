@@ -33,11 +33,13 @@ export {
   SEMANTIC_SOURCE_BONUS,
   SEMANTIC_SOURCES,
   semanticHitSchema,
+  semanticResolvedSchema,
   semanticSearchQuerySchema,
   semanticSearchResponseSchema,
   snippetOf,
   type SemanticHit,
   type SemanticLang,
+  type SemanticResolved,
   type SemanticSearchQuery,
   type SemanticSearchResponse,
   type SemanticSource
@@ -1004,6 +1006,15 @@ export {
   type MotResponse
 } from './mot.js'
 export { motReasonLabel } from './motReasonLabels.js'
+export {
+  buildMotLexicon,
+  motNameKey,
+  parseMileageKm,
+  resolveMotQuery,
+  type MotLexicon,
+  type MotLexiconEntry,
+  type MotQueryParse
+} from './motQuery.js'
 
 export {
   GEARBOX_WORD,

@@ -3,16 +3,21 @@ import { EMBEDDING_MODEL } from '@carplates/ai'
 import { aiChunks, searchMisses } from '@carplates/db'
 import {
   normalizeMissQuery,
+  resolveMotQuery,
   SEMANTIC_DEFAULT_SOURCES,
   type SemanticSearchQuery,
   type SemanticSearchResponse,
   type SemanticSource
 } from '@carplates/shared'
-import { and, arrayContains, cosineDistance, eq, sql } from 'drizzle-orm'
+import { and, arrayOverlaps, cosineDistance, eq, like, sql } from 'drizzle-orm'
 
 import { DbService } from '../db/db.service.js'
 import { EmbedderService } from './embedder.service.js'
 import { candidateCount, isMiss, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
+import { MotLexiconService } from './mot-lexicon.service.js'
+
+/** Narrowing of one source's candidates: documents covering any of `models`, and (`mot`) one mileage band. */
+export type ChunkScope = { models: readonly string[] | null; band: number | null }
 
 @Injectable()
 export class SemanticSearchService {
@@ -20,11 +25,13 @@ export class SemanticSearchService {
 
   constructor(
     @Inject(DbService) private readonly dbService: DbService,
-    @Inject(EmbedderService) private readonly embedder: EmbedderService
+    @Inject(EmbedderService) private readonly embedder: EmbedderService,
+    @Inject(MotLexiconService) private readonly motLexicon: MotLexiconService
   ) {}
 
   /** Nearest documents for a free-text query, in the query's language only (cross-language retrieval is not reliable). */
   async search(query: SemanticSearchQuery): Promise<SemanticSearchResponse> {
+    if (query.source === 'mot') return this.searchMot(query)
     const vector = await this.embedder.embedQuery(query.q)
     const rows = await this.nearestChunks(vector, query)
     const sorted = sortByDistance(rows)
@@ -36,13 +43,37 @@ export class SemanticSearchService {
   }
 
   /**
+   * UK MOT common faults (A5c): the model and the mileage are read from the text in code (the vector picks the model but not the
+   * band, A5a) and become the filter; only the symptom words are embedded. No known model = a miss with no hits (no distance
+   * separates a fault question from an off-topic one). A band the model has no document for (under 200 tests) is dropped and
+   * `resolved.band` says so. `forModel` / `band` in the URL win over the text.
+   */
+  private async searchMot(query: SemanticSearchQuery): Promise<SemanticSearchResponse> {
+    const parsed = resolveMotQuery(query.q, await this.motLexicon.get())
+    const models = query.forModel ? [query.forModel] : parsed.models
+    const wanted = query.band ?? parsed.band
+    const resolved = { models, km: parsed.km, band: wanted, symptoms: parsed.symptoms }
+    if (models.length === 0) return { q: query.q, lang: query.lang, hits: [], miss: true, resolved }
+    const vector = await this.embedder.embedQuery(parsed.symptoms || query.q)
+    let rows = await this.nearestChunks(vector, query, { models, band: wanted })
+    let band = wanted
+    if (rows.length === 0 && wanted !== null) {
+      band = null
+      rows = await this.nearestChunks(vector, query, { models, band })
+    }
+    const hits = toHits(sortByDistance(rows), query.limit)
+    return { q: query.q, lang: query.lang, hits, miss: hits.length === 0, resolved: { ...resolved, band } }
+  }
+
+  /**
    * Candidates for a query: the one filtered source, or, without a filter, the nearest chunks of **each** source merged (the
    * caller ranks them with `sortByDistance`). One shared top-N would be filled by the thousands of catalog / recall chunks and
    * could leave the few dozen help chunks out of the pool altogether.
    */
-  async nearestChunks(vector: number[], query: SemanticSearchQuery): Promise<ChunkMatch[]> {
+  async nearestChunks(vector: number[], query: SemanticSearchQuery, scope?: ChunkScope): Promise<ChunkMatch[]> {
     const sources = query.source ? [query.source] : SEMANTIC_DEFAULT_SOURCES
-    const perSource = await Promise.all(sources.map(source => this.nearestInSource(vector, query, source)))
+    const at = scope ?? { models: query.forModel ? [query.forModel] : null, band: query.band ?? null }
+    const perSource = await Promise.all(sources.map(source => this.nearestInSource(vector, query, source, at)))
     return perSource.flat()
   }
 
@@ -51,7 +82,12 @@ export class SemanticSearchService {
    * and filters afterwards, which can leave nothing for a language; the iterative scan keeps scanning until `limit` rows pass
    * (`relaxed_order`: `strict_order` returned wrong rows here, the order is fixed in JS). Rows of another model are stale.
    */
-  private nearestInSource(vector: number[], query: SemanticSearchQuery, source: SemanticSource): Promise<ChunkMatch[]> {
+  private nearestInSource(
+    vector: number[],
+    query: SemanticSearchQuery,
+    source: SemanticSource,
+    scope: ChunkScope
+  ): Promise<ChunkMatch[]> {
     const distance = cosineDistance(aiChunks.embedding, vector)
     return this.dbService.db.transaction(async tx => {
       await tx.execute(sql`select set_config('hnsw.iterative_scan', 'relaxed_order', true)`)
@@ -72,7 +108,8 @@ export class SemanticSearchService {
             eq(aiChunks.lang, query.lang),
             eq(aiChunks.model, EMBEDDING_MODEL),
             eq(aiChunks.source, source),
-            query.forModel ? arrayContains(aiChunks.models, [query.forModel]) : undefined
+            scope.models ? arrayOverlaps(aiChunks.models, [...scope.models]) : undefined,
+            scope.band !== null ? like(aiChunks.docId, `mot/%/b${scope.band}`) : undefined
           )
         )
         .orderBy(distance)

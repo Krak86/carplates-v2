@@ -1,0 +1,196 @@
+import { motBandOf, MILES_TO_KM } from './mot.js'
+
+/**
+ * Query side of the `mot` vector source (A5c): a free-text question like "Golf 200 тис пробіг гальма" is split into the model
+ * (`<make>/<model>` keys), the mileage (km, then the MOT band) and the symptom words. Vectors are weak on numbers and bands
+ * (A5a: model right 10/10, band 0-6/10), so model and band become a filter and only the symptom words go to the embedder.
+ * Pure: the model names come in as a lexicon built by the API from the catalog and the `mot` documents.
+ */
+
+/** One model the `mot` index covers, with every spelling a user may type (make names include the ua / ru respelling). */
+export type MotLexiconEntry = {
+  /** `<make>/<model>` catalog slugs, the key of `ai_chunks.models`. */
+  key: string
+  makeNames: readonly string[]
+  modelNames: readonly string[]
+}
+
+export type MotLexicon = {
+  /** Alphanumeric run (`land cruiser` -> `landcruiser`) -> the model keys with that name. */
+  models: ReadonlyMap<string, readonly string[]>
+  /** Alphanumeric run -> make slugs. */
+  makes: ReadonlyMap<string, ReadonlySet<string>>
+}
+
+export type MotQueryParse = {
+  /** Models the query names (one, or several when different makes share a model name); empty = no known model. */
+  models: string[]
+  /** Mileage in km found in the text, null when none. */
+  km: number | null
+  /** MOT band (car edges) of `km`, null without mileage. */
+  band: number | null
+  /** The query without model, make and mileage words: what the embedder gets. Empty when nothing is left. */
+  symptoms: string
+}
+
+/** A model name this short (or shorter) is only read as a model when its make is in the query too ("up", "i3", "ka"). */
+const SHORT_MODEL_KEY = 3
+/** Longest run of words tried as one make or model name ("land cruiser prado", "3 series"). */
+const MAX_RUN_WORDS = 4
+/** Mileage outside this range is a typo or not a mileage at all. */
+const MIN_KM = 1000
+const MAX_KM = 1_000_000
+/** A bare number (no "k" / unit) counts as mileage from here up; below it a number is a year, an engine size or a price. */
+const BARE_MILEAGE_MIN = 10_000
+
+type Span = { start: number; end: number }
+
+const fold = (word: string): string =>
+  word
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[́'’ʼ`]/g, '')
+
+const WORD = /[\p{L}\p{N}]+/gu
+
+/** Lower-cased, accent- and apostrophe-free alphanumeric key of a name: `Land Cruiser` -> `landcruiser`. */
+export function motNameKey(name: string): string {
+  return (name.match(WORD) ?? []).map(fold).join('')
+}
+
+export function buildMotLexicon(entries: readonly MotLexiconEntry[]): MotLexicon {
+  const models = new Map<string, string[]>()
+  const makes = new Map<string, Set<string>>()
+  for (const e of entries) {
+    for (const name of e.modelNames) {
+      const k = motNameKey(name)
+      if (!k) continue
+      const list = models.get(k) ?? []
+      if (!list.includes(e.key)) list.push(e.key)
+      models.set(k, list)
+    }
+    const make = e.key.split('/')[0] ?? ''
+    for (const name of e.makeNames) {
+      const k = motNameKey(name)
+      if (!k) continue
+      const set = makes.get(k) ?? new Set<string>()
+      set.add(make)
+      makes.set(k, set)
+    }
+  }
+  return { models, makes }
+}
+
+const MILEAGE =
+  /(\d{1,3}(?:[\s,.]\d{3})+|\d+(?:[.,]\d+)?)\s*(тис(?:яч[іиа]?)?|тыс(?:яч[иа]?)?|thousand|k|к)?\.?\s*(kilomet(?:er|re)s?|kms?|км|miles?|mi|милі|миль|мили|миля)?(?![\p{L}\p{N}])/giu
+
+const MILE_UNITS = /^(?:miles?|mi|милі|миль|мили|миля)$/i
+
+/**
+ * Mileage phrase of a query -> km: "200 тис", "200 тыс. км", "150k km", "150 000 км", "120000 miles", "120k mi". A number counts only
+ * with a thousands word, a distance unit, or at 10 000 and up, so "2015", "2.0 TDI" and "190 км" are not mileage.
+ */
+export function parseMileageKm(text: string): { km: number; span: Span } | null {
+  for (const m of text.matchAll(MILEAGE)) {
+    const [whole, num = '', thousands, unit] = m
+    const grouped = /^\d{1,3}(?:[\s,.]\d{3})+$/.test(num)
+    const value = grouped ? Number(num.replace(/[\s,.]/g, '')) : Number(num.replace(',', '.'))
+    if (!Number.isFinite(value)) continue
+    if (!thousands && !unit && value < BARE_MILEAGE_MIN) continue
+    // "150 k" and "150 тис" are thousands; a grouped number ("150 000") already is.
+    const scaled = thousands ? value * 1000 : value
+    const km = Math.round(unit && MILE_UNITS.test(unit) ? scaled * MILES_TO_KM : scaled)
+    if (km < MIN_KM || km > MAX_KM) continue
+    const start = m.index ?? 0
+    return { km, span: { start, end: start + whole.length } }
+  }
+  return null
+}
+
+type Word = Span & { key: string }
+
+type Run = Span & { first: number; last: number; keys: readonly string[] }
+
+/** Every whole-word run (longest first at each position) of the query that is a name in `index`; later runs never overlap an earlier one. */
+function findRuns<T extends readonly string[] | ReadonlySet<string>>(
+  words: readonly Word[],
+  index: ReadonlyMap<string, T>,
+  blocked: readonly Span[]
+): Run[] {
+  const runs: Run[] = []
+  for (let i = 0; i < words.length;) {
+    let hit: Run | null = null
+    for (let width = Math.min(MAX_RUN_WORDS, words.length - i); width >= 1 && !hit; width--) {
+      const run = words.slice(i, i + width)
+      const start = run[0]!.start
+      const end = run[width - 1]!.end
+      if (blocked.some(b => start < b.end && end > b.start)) continue
+      const keys = index.get(run.map(w => w.key).join(''))
+      if (keys) hit = { start, end, first: i, last: i + width - 1, keys: [...keys] }
+    }
+    if (hit) {
+      runs.push(hit)
+      i = hit.last + 1
+    } else i++
+  }
+  return runs
+}
+
+/**
+ * Splits a query into model keys, mileage / band and the symptom text. The model is the longest named run (a name of up to
+ * {@link SHORT_MODEL_KEY} characters needs its make in the query); when a make is named, only that make's models count, and if none
+ * of them is named the model run is read on its own. No model = `models` is empty: that is the miss rule of the `mot` source, since
+ * no distance separates a fault question from an off-topic one.
+ */
+export function resolveMotQuery(text: string, lexicon: MotLexicon): MotQueryParse {
+  const mileage = parseMileageKm(text)
+  const blocked = mileage ? [mileage.span] : []
+  const words: Word[] = [...text.matchAll(WORD)].map(m => ({
+    start: m.index ?? 0,
+    end: (m.index ?? 0) + m[0].length,
+    key: fold(m[0])
+  }))
+  const makeRuns = findRuns(words, lexicon.makes, blocked)
+  const makeSlugs = new Set(makeRuns.flatMap(r => r.keys))
+  const modelRuns = findRuns(words, lexicon.models, blocked)
+
+  const usable = (run: Run, onlyMakes: boolean): string[] => {
+    const nameKey = words
+      .slice(run.first, run.last + 1)
+      .map(w => w.key)
+      .join('')
+    const keys = run.keys.filter(k => !onlyMakes || makeSlugs.has(k.split('/')[0] ?? ''))
+    return nameKey.length <= SHORT_MODEL_KEY ? keys.filter(k => makeSlugs.has(k.split('/')[0] ?? '')) : keys
+  }
+  const pick = (onlyMakes: boolean): { run: Run; keys: string[] } | null => {
+    let best: { run: Run; keys: string[] } | null = null
+    for (const run of modelRuns) {
+      const keys = usable(run, onlyMakes)
+      if (keys.length === 0) continue
+      const better = !best || run.end - run.start > best.run.end - best.run.start
+      if (better) best = { run, keys }
+    }
+    return best
+  }
+  const chosen = (makeSlugs.size > 0 ? pick(true) : null) ?? pick(false)
+
+  const cut: Span[] = [...blocked]
+  if (chosen) {
+    cut.push(chosen.run)
+    const owners = new Set(chosen.keys.map(k => k.split('/')[0] ?? ''))
+    for (const r of makeRuns) if (r.keys.some(s => owners.has(s))) cut.push(r)
+  }
+  const symptoms = text
+    .split('')
+    .map((ch, i) => (cut.some(s => i >= s.start && i < s.end) ? ' ' : ch))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s,.;:!?-]+|[\s,.;:-]+$/g, '')
+    .trim()
+  return {
+    models: chosen?.keys ?? [],
+    km: mileage?.km ?? null,
+    band: mileage ? motBandOf('car', mileage.km) : null,
+    symptoms
+  }
+}
