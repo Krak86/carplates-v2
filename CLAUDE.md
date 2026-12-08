@@ -33,7 +33,9 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` backlog + v
 ## Workflow
 
 - **Open to-dos:** `grep -n "[ ]" PLAN.md` (`⏳` = blocked); a VPS step or prod check adds its boxes under "After deploy".
-- After a big update suggest a commit message (subject + bullet per change; **no `Co-Authored-By` / agent attribution line**). Never `git commit` / `git push` unless asked.
+- **After every finished task that edited files, end the reply with a commit message** (subject + bullet per change; **no `Co-Authored-By` / agent attribution line**), text only. Never `git commit` / `git push` unless asked.
+  Scope it to **only still-uncommitted files**: run `git status --short` first; work the user already committed earlier in the session is left out.
+  If nothing was committed since session start, the message summarizes **all** session tasks; with several prompts, update it so it covers every uncommitted task, not just the last one.
 - Seed CSVs mirror scraped tables: after changing one, re-run its `pnpm export:*:csv`.
 - `pnpm format` first (not `scripts/src/fixtures`). Tests: colocated `*.test.ts(x)`.
 
