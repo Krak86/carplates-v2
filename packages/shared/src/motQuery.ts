@@ -18,6 +18,8 @@ export type MotLexiconEntry = {
 export type MotLexicon = {
   /** Alphanumeric run (`land cruiser` -> `landcruiser`) -> the model keys with that name. */
   models: ReadonlyMap<string, readonly string[]>
+  /** {@link motSkeleton} of every model name -> the model keys: the match for a name typed in Cyrillic ("Гольф"). */
+  skeletons: ReadonlyMap<string, readonly string[]>
   /** Alphanumeric run -> make slugs. */
   makes: ReadonlyMap<string, ReadonlySet<string>>
 }
@@ -58,8 +60,72 @@ export function motNameKey(name: string): string {
   return (name.match(WORD) ?? []).map(fold).join('')
 }
 
+const CYRILLIC_TO_LATIN: Record<string, string> = {
+  а: 'a',
+  б: 'b',
+  в: 'v',
+  г: 'g',
+  ґ: 'g',
+  д: 'd',
+  е: 'e',
+  є: 'e',
+  ж: 'J',
+  з: 's',
+  и: 'i',
+  і: 'i',
+  ї: 'i',
+  й: 'i',
+  к: 'k',
+  л: 'l',
+  м: 'm',
+  н: 'n',
+  о: 'o',
+  п: 'p',
+  р: 'r',
+  с: 's',
+  т: 't',
+  у: 'u',
+  ф: 'f',
+  х: 'k',
+  ц: 's',
+  ч: 'C',
+  ш: 'S',
+  щ: 'S',
+  ы: 'i',
+  э: 'e',
+  ю: 'u',
+  я: 'a',
+  ь: '',
+  ъ: ''
+}
+
+/**
+ * Sound-alike key of a model name, the same for a Latin spelling and its Cyrillic respelling ("Golf" / "Гольф" -> `g_lf`,
+ * "Land Cruiser" / "Ленд Крузер" -> `l_ndkr_s_r`): Cyrillic is transliterated, then c/k/q, s/z, v/w, g/h are merged, digraphs
+ * (sh ch zh kh ph) are one sound, double letters are one, and a vowel run is one `_` (its spelling differs most between
+ * languages, but dropping vowels outright made "скрип" read as Scorpio). Digits stay. Input is a {@link motNameKey}.
+ */
+export function motSkeleton(key: string): string {
+  const latin = [...key].map(ch => CYRILLIC_TO_LATIN[ch] ?? ch).join('')
+  return latin
+    .replace(/sh/g, 'S')
+    .replace(/ch/g, 'C')
+    .replace(/zh/g, 'J')
+    .replace(/kh/g, 'K')
+    .replace(/ph/g, 'f')
+    .replace(/c(?=[eiy])/g, 's')
+    .replace(/[cqx]/g, 'k')
+    .replace(/[zh]/g, m => (m === 'z' ? 's' : ''))
+    .replace(/w/g, 'v')
+    .replace(/[aeiouyj]+/g, '_')
+    .replace(/(.)\1+/g, '$1')
+}
+
+const HAS_CYRILLIC = /\p{Script=Cyrillic}/u
+
 export function buildMotLexicon(entries: readonly MotLexiconEntry[]): MotLexicon {
   const models = new Map<string, string[]>()
+  const skeletons = new Map<string, string[]>()
   const makes = new Map<string, Set<string>>()
   for (const e of entries) {
     for (const name of e.modelNames) {
@@ -68,6 +134,10 @@ export function buildMotLexicon(entries: readonly MotLexiconEntry[]): MotLexicon
       const list = models.get(k) ?? []
       if (!list.includes(e.key)) list.push(e.key)
       models.set(k, list)
+      const sk = motSkeleton(k)
+      const skList = skeletons.get(sk) ?? []
+      if (!skList.includes(e.key)) skList.push(e.key)
+      skeletons.set(sk, skList)
     }
     const make = e.key.split('/')[0] ?? ''
     for (const name of e.makeNames) {
@@ -78,7 +148,7 @@ export function buildMotLexicon(entries: readonly MotLexiconEntry[]): MotLexicon
       makes.set(k, set)
     }
   }
-  return { models, makes }
+  return { models, skeletons, makes }
 }
 
 const MILEAGE =
@@ -112,9 +182,9 @@ type Word = Span & { key: string }
 type Run = Span & { first: number; last: number; keys: readonly string[] }
 
 /** Every whole-word run (longest first at each position) of the query that is a name in `index`; later runs never overlap an earlier one. */
-function findRuns<T extends readonly string[] | ReadonlySet<string>>(
+function findRuns(
   words: readonly Word[],
-  index: ReadonlyMap<string, T>,
+  lookup: (name: string) => { keys: Iterable<string> } | undefined,
   blocked: readonly Span[]
 ): Run[] {
   const runs: Run[] = []
@@ -125,8 +195,8 @@ function findRuns<T extends readonly string[] | ReadonlySet<string>>(
       const start = run[0]!.start
       const end = run[width - 1]!.end
       if (blocked.some(b => start < b.end && end > b.start)) continue
-      const keys = index.get(run.map(w => w.key).join(''))
-      if (keys) hit = { start, end, first: i, last: i + width - 1, keys: [...keys] }
+      const found = lookup(run.map(w => w.key).join(''))
+      if (found) hit = { start, end, first: i, last: i + width - 1, keys: [...found.keys] }
     }
     if (hit) {
       runs.push(hit)
@@ -150,9 +220,27 @@ export function resolveMotQuery(text: string, lexicon: MotLexicon): MotQueryPars
     end: (m.index ?? 0) + m[0].length,
     key: fold(m[0])
   }))
-  const makeRuns = findRuns(words, lexicon.makes, blocked)
+  const makeRuns = findRuns(
+    words,
+    name => {
+      const keys = lexicon.makes.get(name)
+      return keys ? { keys } : undefined
+    },
+    blocked
+  )
   const makeSlugs = new Set(makeRuns.flatMap(r => r.keys))
-  const modelRuns = findRuns(words, lexicon.models, blocked)
+  const modelRuns = findRuns(
+    words,
+    name => {
+      const keys = lexicon.models.get(name)
+      if (keys) return { keys }
+      // A Cyrillic name ("Гольф") matches by sound; Latin words stay exact, and a make ("Ауді" ~ "Idea") is never a sound-alike model.
+      const alike =
+        HAS_CYRILLIC.test(name) && !lexicon.makes.has(name) ? lexicon.skeletons.get(motSkeleton(name)) : undefined
+      return alike ? { keys: alike } : undefined
+    },
+    blocked
+  )
 
   const usable = (run: Run, onlyMakes: boolean): string[] => {
     const nameKey = words

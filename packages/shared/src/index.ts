@@ -1009,6 +1009,7 @@ export { motReasonLabel } from './motReasonLabels.js'
 export {
   buildMotLexicon,
   motNameKey,
+  motSkeleton,
   parseMileageKm,
   resolveMotQuery,
   type MotLexicon,

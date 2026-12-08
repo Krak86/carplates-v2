@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildMotLexicon, motNameKey, parseMileageKm, resolveMotQuery } from './motQuery.js'
+import { buildMotLexicon, motNameKey, motSkeleton, parseMileageKm, resolveMotQuery } from './motQuery.js'
 
 const lexicon = buildMotLexicon([
   { key: 'volkswagen/golf', makeNames: ['Volkswagen', 'Фольксваген'], modelNames: ['Golf', 'Гольф'] },
@@ -8,6 +8,8 @@ const lexicon = buildMotLexicon([
   { key: 'bmw/3series', makeNames: ['BMW', 'БМВ'], modelNames: ['3 Series', '3 серії', '3series'] },
   { key: 'toyota/landcruiser', makeNames: ['Toyota', 'Тойота'], modelNames: ['Land Cruiser'] },
   { key: 'toyota/corolla', makeNames: ['Toyota', 'Тойота'], modelNames: ['Corolla'] },
+  { key: 'fiat/idea', makeNames: ['Fiat', 'Фіат'], modelNames: ['Idea'] },
+  { key: 'audi/a6', makeNames: ['Audi', 'Ауді'], modelNames: ['A6'] },
   { key: 'skoda/octavia', makeNames: ['Skoda', 'Шкода'], modelNames: ['Octavia', 'Октавія'] }
 ])
 
@@ -54,7 +56,7 @@ describe('resolveMotQuery', () => {
 
   it('takes the longest model name and folds ё / accents', () => {
     expect(resolveMotQuery('toyota land cruiser rust', lexicon).models).toEqual(['toyota/landcruiser'])
-    expect(resolveMotQuery('Тойота Королла', lexicon).models).toEqual([])
+    expect(resolveMotQuery('Тойота Королла', lexicon).models).toEqual(['toyota/corolla'])
     expect(motNameKey('Фольксва́ген')).toBe(motNameKey('Фольксваген'))
   })
 
@@ -81,5 +83,41 @@ describe('resolveMotQuery', () => {
       band: 4,
       symptoms: ''
     })
+  })
+
+  it('reads a Cyrillic model name by sound (A5c2)', () => {
+    expect(resolveMotQuery('Королла 200 тис гальма', lexicon)).toMatchObject({
+      models: ['toyota/corolla'],
+      band: 6,
+      symptoms: 'гальма'
+    })
+    expect(resolveMotQuery('Тойота Ленд Крузер шум підвіски', lexicon)).toMatchObject({
+      models: ['toyota/landcruiser'],
+      symptoms: 'шум підвіски'
+    })
+  })
+
+  it('never reads a make as a sound-alike model', () => {
+    expect(resolveMotQuery('Ауді А6 гальма', lexicon).models).toEqual(['audi/a6'])
+  })
+
+  it('does not read an ordinary Cyrillic word as a model', () => {
+    expect(resolveMotQuery('гальма скрипять', lexicon).models).toEqual([])
+    expect(resolveMotQuery('вібрація керма', lexicon).models).toEqual([])
+  })
+})
+
+describe('motSkeleton', () => {
+  it('is the same for a Latin name and its Cyrillic respelling', () => {
+    const pairs: [string, string][] = [
+      ['golf', 'гольф'],
+      ['corolla', 'королла'],
+      ['landcruiser', 'лендкрузер'],
+      ['qashqai', 'кашкай'],
+      ['passat', 'пассат'],
+      ['tiguan', 'тігуан'],
+      ['x5', 'х5']
+    ]
+    for (const [latin, cyr] of pairs) expect(motSkeleton(cyr), latin).toBe(motSkeleton(latin))
   })
 })
