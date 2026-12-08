@@ -139,7 +139,7 @@ sysctl -w vm.swappiness=10 >/dev/null
 echo 'vm.swappiness=10' > /etc/sysctl.d/99-carsua.conf
 
 # --- app tree (see PLAN.md "Deploy" / docs/deploy.md for what each folder is) ---
-install -d -o deploy -g deploy /opt/carsua /opt/carsua/{compose,env,web,backups,archive,ingest-data}
+install -d -o deploy -g deploy /opt/carsua /opt/carsua/{compose,env,web,backups,archive,ingest-data,ingest-cache}
 install -d -o deploy -g deploy -m 700 /opt/carsua/env/certs
 install -d -o deploy -g deploy /opt/carsua/compose/flags /opt/carsua/web/releases
 # nightly off-box backup (script + credentials are delivered by the api deploy; until then the job just fails harmlessly)

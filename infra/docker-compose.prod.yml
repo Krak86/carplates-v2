@@ -92,6 +92,7 @@ services:
     volumes:
       - ../archive:/archive # data.gov.ua source ZIPs, mirrored to R2 by backup.sh archive
       - ../ingest-data:/repo/scripts/.data # CKAN download cache
+      - ../ingest-cache:/repo/scripts/.cache # embedder weights (ai-index); the image dir is not writable by the deploy uid
     depends_on:
       postgres: { condition: service_healthy }
     mem_limit: 2g

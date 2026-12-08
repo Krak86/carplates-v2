@@ -116,6 +116,8 @@ web/       releases/<git-sha>/ (5 kept) and `current` → the live release (a sy
 pgdata/    Postgres data (the ~23 GB DB)        redisdata/  Redis AOF (a few MB; created by lib.sh, owned by deploy)        backups/  staging for dumps before upload        archive/  data.gov.ua source ZIPs        lokidata/  Loki chunks (14 days)        logs/  Vector daily `*.ndjson.gz`, uploaded to B2 by `backup.sh logs`, local copies deleted after 3 days
 ```
 
+ingest-cache/ (= `scripts/.cache` in the ingest container) holds the embedder weights (~120 MB, downloaded on the first `run-ingest.sh ai-index`). It is a bind mount because the image directory is not writable by the deploy uid (EACCES); `run-ingest.sh` / `deploy-ingest.sh` / `bootstrap.sh` create it. Expendable: deleting it only re-downloads the weights.
+
 ### Disk usage and image cleanup (checked 2026-11-21)
 
 Disk is 193 GB. On 2026-11-21 it was 82% full: **131.7 GB of Docker images** (259 images, only 5 in use), 23 GB Postgres, 3.3 GB under `/opt/carsua` (archive 1.2 GB, web releases 1.1 GB, ingest-data 1.2 GB), logs and journal under 40 MB, Docker volumes 0.5 GB. Nothing else is temp data.
