@@ -33,6 +33,11 @@ export class SemanticSearchController {
   @ApiQuery({ name: 'lang', required: true, enum: SEMANTIC_LANGS })
   @ApiQuery({ name: 'source', required: false, enum: SEMANTIC_SOURCES })
   @ApiQuery({
+    name: 'forModel',
+    required: false,
+    description: 'Only documents covering this `<make>/<model>` slug (recalls); needs source=recall'
+  })
+  @ApiQuery({
     name: 'limit',
     required: false,
     description: `1-${MAX_SEMANTIC_LIMIT}, default ${DEFAULT_SEMANTIC_LIMIT}`

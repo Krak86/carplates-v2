@@ -24,15 +24,22 @@ export const MAX_SEMANTIC_LIMIT = 20
 /** Same path for the API route and the client. */
 export const SEMANTIC_SEARCH_PATH = '/api/search/semantic'
 
-export const semanticSearchQuerySchema = z.object({
-  q: z
-    .string()
-    .transform(v => v.replace(/\s+/g, ' ').trim())
-    .pipe(z.string().min(SEMANTIC_MIN_QUERY_LENGTH).max(SEMANTIC_MAX_QUERY_LENGTH)),
-  lang: z.enum(SEMANTIC_LANGS),
-  source: z.enum(SEMANTIC_SOURCES).optional(),
-  limit: z.coerce.number().int().min(1).max(MAX_SEMANTIC_LIMIT).default(DEFAULT_SEMANTIC_LIMIT)
-})
+/** `<make>/<model>` catalog slugs, the same key `ai_chunks.models` stores. */
+export const SEMANTIC_MODEL_KEY = /^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*$/
+
+export const semanticSearchQuerySchema = z
+  .object({
+    q: z
+      .string()
+      .transform(v => v.replace(/\s+/g, ' ').trim())
+      .pipe(z.string().min(SEMANTIC_MIN_QUERY_LENGTH).max(SEMANTIC_MAX_QUERY_LENGTH)),
+    lang: z.enum(SEMANTIC_LANGS),
+    source: z.enum(SEMANTIC_SOURCES).optional(),
+    /** Only chunks of documents covering this `<make>/<model>` (recalls, A4b); needs `source=recall`. */
+    forModel: z.string().max(120).regex(SEMANTIC_MODEL_KEY).optional(),
+    limit: z.coerce.number().int().min(1).max(MAX_SEMANTIC_LIMIT).default(DEFAULT_SEMANTIC_LIMIT)
+  })
+  .refine(v => !v.forModel || v.source === 'recall', { message: 'forModel needs source=recall', path: ['forModel'] })
 export type SemanticSearchQuery = z.infer<typeof semanticSearchQuerySchema>
 
 export const semanticHitSchema = z.object({

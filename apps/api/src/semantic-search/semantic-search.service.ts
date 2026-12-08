@@ -8,7 +8,7 @@ import {
   type SemanticSearchResponse,
   type SemanticSource
 } from '@carplates/shared'
-import { and, cosineDistance, eq, sql } from 'drizzle-orm'
+import { and, arrayContains, cosineDistance, eq, sql } from 'drizzle-orm'
 
 import { DbService } from '../db/db.service.js'
 import { EmbedderService } from './embedder.service.js'
@@ -67,7 +67,14 @@ export class SemanticSearchService {
           distance: sql<number>`${distance}`
         })
         .from(aiChunks)
-        .where(and(eq(aiChunks.lang, query.lang), eq(aiChunks.model, EMBEDDING_MODEL), eq(aiChunks.source, source)))
+        .where(
+          and(
+            eq(aiChunks.lang, query.lang),
+            eq(aiChunks.model, EMBEDDING_MODEL),
+            eq(aiChunks.source, source),
+            query.forModel ? arrayContains(aiChunks.models, [query.forModel]) : undefined
+          )
+        )
         .orderBy(distance)
         .limit(candidateCount(query.limit))
     })
