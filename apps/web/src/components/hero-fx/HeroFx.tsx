@@ -27,8 +27,8 @@ const chipClass =
   'flex min-h-6 items-center gap-1 rounded bg-black/70 px-1.5 text-[0.625rem] text-white/90 hover:text-white aria-pressed:bg-[var(--color-primary)] aria-pressed:text-[var(--color-primary-fg)]'
 
 /**
- * The "3D effects" chip of a hero photo and, once the visitor opted in, the effects themselves (tilt, glare, sway, gyroscope;
- * with the on-device depth model also the 3D relief and cursor light). Only this chip is eager: the effect code, the WebGL
+ * The "3D effects" chip of a hero photo and, once the visitor opted in, the 3D relief (on-device depth model:
+ * parallax from the pointer, phone tilt or an idle sway, plus a cursor light). Only this chip is eager: the effect code, the WebGL
  * renderer, the dialog and the model are separate chunks fetched on the first use; the model only after the visitor agreed.
  */
 export default function HeroFx({ container, imageKey, recolorKey, paintHex }: Props): ReactNode {
@@ -52,20 +52,21 @@ export default function HeroFx({ container, imageKey, recolorKey, paintHex }: Pr
   if (reduced) return null
 
   const key = `${imageKey}|${recolorKey}`
-  const depth = mode === 'depth' && !failed
-  const depthReady = depth && readyKey === key
+  const on = mode === 'depth'
+  const depthReady = on && !failed && readyKey === key
 
   const pick = (next: HeroFxMode): void => {
     setFailed(false)
     setHeroFx(next)
+    if (next === 'off') return
     // Called straight from the click: iOS only shows its motion prompt for a tap.
-    if (next !== 'off') void requestTiltPermission().then(setGyroAllowed)
-    if (next === 'depth') warmDepthModel()
+    void requestTiltPermission().then(setGyroAllowed)
+    warmDepthModel()
   }
 
   let label = t(mode === 'off' ? 'heroFx.button' : 'heroFx.buttonOn')
   if (failed) label = t('heroFx.failed')
-  else if (depth && !depthReady) {
+  else if (on && !depthReady) {
     label =
       status.phase === 'loading' && status.progress !== null
         ? t('heroFx.loading', { percent: status.progress })
@@ -74,7 +75,7 @@ export default function HeroFx({ container, imageKey, recolorKey, paintHex }: Pr
 
   return (
     <>
-      {mode !== 'off' && (
+      {on && !failed && (
         <LoadErrorBoundary compact>
           <Suspense fallback={null}>
             <HeroFxLayer
@@ -82,8 +83,6 @@ export default function HeroFx({ container, imageKey, recolorKey, paintHex }: Pr
               imageKey={imageKey}
               recolorKey={recolorKey}
               paintHex={paintHex}
-              depth={depth}
-              depthReady={depthReady}
               gyro={gyroAllowed}
               lightLatched={latched}
               onDepthReady={setReadyKey}
@@ -105,12 +104,7 @@ export default function HeroFx({ container, imageKey, recolorKey, paintHex }: Pr
             <span aria-hidden>💡</span>
           </button>
         )}
-        <button
-          type="button"
-          aria-pressed={mode !== 'off' && !failed}
-          onClick={() => setDialogOpen(true)}
-          className={chipClass}
-        >
+        <button type="button" aria-pressed={on && !failed} onClick={() => setDialogOpen(true)} className={chipClass}>
           <span aria-hidden>✨</span>
           {label}
         </button>

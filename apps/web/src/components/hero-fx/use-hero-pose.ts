@@ -3,7 +3,6 @@ import type { RefObject } from 'react'
 
 import {
   IDLE_BEFORE_SWAY_MS,
-  MAX_TILT_DEG,
   SWAY_MAX_MS,
   easeFactor,
   easeToward,
@@ -14,11 +13,9 @@ import {
 import type { Pose, PoseState } from './types'
 
 type Options = {
-  /** The photo box the pointer is measured against; its own CSS variables carry the level-0 tilt and glare. */
+  /** The photo box the pointer is measured against. */
   container: RefObject<HTMLElement | null>
   enabled: boolean
-  /** Level 0 (CSS tilt + glare). Off while the WebGL relief draws the parallax itself, so the two never add up. */
-  cssTilt: boolean
   /** Phone tilt drives the pose (the caller asked for the permission from a tap). */
   gyro: boolean
   /** The 💡 toggle: the cursor light follows the pointer without Shift. */
@@ -28,33 +25,23 @@ type Options = {
 }
 
 const WAKE_EVENT = 'hero-fx-wake'
-const VARS = ['rx', 'ry', 'gx', 'gy', 'sx', 'sy', 'glare'] as const
 
 const newState = (): PoseState => ({ x: 0, y: 0, lightX: 0.5, lightY: 0.5, light: 0 })
 
 /**
  * Drives the hero effects: one rAF loop, running only while the photo is on screen, that eases a pose toward the pointer,
- * the phone's tilt or the idle sway and writes it as CSS variables (`--hero-rx/ry/gx/gy/sx/sy/glare`, no React render) for
- * level 0 and into the returned mutable state for the depth renderer.
+ * the phone's tilt or the idle sway and writes it into
+ * the returned mutable state for the depth renderer.
  */
-export function useHeroPose({
-  container,
-  enabled,
-  cssTilt,
-  gyro,
-  lightLatched,
-  onFrame
-}: Options): RefObject<PoseState> {
+export function useHeroPose({ container, enabled, gyro, lightLatched, onFrame }: Options): RefObject<PoseState> {
   const state = useRef<PoseState>(newState())
   const latched = useRef(lightLatched)
-  const cssWanted = useRef(cssTilt)
 
   useEffect(() => {
     latched.current = lightLatched
-    cssWanted.current = cssTilt
     // The loop rests when the pose is settled: tell it a setting changed.
     container.current?.dispatchEvent(new Event(WAKE_EVENT))
-  }, [container, lightLatched, cssTilt])
+  }, [container, lightLatched])
 
   useEffect(() => {
     const node = container.current
@@ -69,8 +56,6 @@ export function useHeroPose({
     let raf = 0
     let last = 0
     let gyroBase: { beta: number; gamma: number } | null = null
-    // How much of the pose the CSS tilt shows: eases to 0 when the WebGL relief takes the parallax over (no snap).
-    let cssK = cssWanted.current ? 1 : 0
     // Light is held by the 💡 latch or, on desktop, by Shift.
     const wantsLight = (): boolean => shift || latched.current
 
@@ -131,30 +116,9 @@ export function useHeroPose({
         pose.lightX = (pose.x + 1) / 2
         pose.lightY = (pose.y + 1) / 2
       }
-      const cssTarget = cssWanted.current ? 1 : 0
-      cssK = easeToward(cssK, cssTarget, k)
-      if (cssK > 0.002 || cssTarget === 1) {
-        node.style.setProperty('--hero-rx', `${(-pose.y * MAX_TILT_DEG * cssK).toFixed(2)}deg`)
-        node.style.setProperty('--hero-ry', `${(pose.x * MAX_TILT_DEG * cssK).toFixed(2)}deg`)
-        node.style.setProperty('--hero-gx', `${(pose.lightX * 100).toFixed(1)}%`)
-        node.style.setProperty('--hero-gy', `${(pose.lightY * 100).toFixed(1)}%`)
-        node.style.setProperty('--hero-sx', `${(-pose.x * 10 * cssK).toFixed(1)}px`)
-        node.style.setProperty('--hero-sy', `${(8 - pose.y * 6 * cssK).toFixed(1)}px`)
-        // The glare is strongest under a real pointer / tilt, a hint of it while swaying, and the light mode lifts it.
-        const strength = pointer || tilt ? 1 : swaying ? 0.5 : 0
-        node.style.setProperty('--hero-glare', String(Math.max(strength, pose.light) * cssK))
-      } else {
-        for (const name of VARS) node.style.removeProperty(`--hero-${name}`)
-      }
       onFrame?.current?.()
       const settled =
-        !pointer &&
-        !tilt &&
-        !swaying &&
-        Math.abs(pose.x) < 0.002 &&
-        Math.abs(pose.y) < 0.002 &&
-        pose.light < 0.01 &&
-        Math.abs(cssK - cssTarget) < 0.002
+        !pointer && !tilt && !swaying && Math.abs(pose.x) < 0.002 && Math.abs(pose.y) < 0.002 && pose.light < 0.01
       if (!settled && visible && !document.hidden) raf = requestAnimationFrame(frame)
       else last = 0
     }
@@ -194,7 +158,6 @@ export function useHeroPose({
       document.removeEventListener('visibilitychange', start)
       window.removeEventListener('deviceorientation', onOrientation)
       Object.assign(pose, newState())
-      for (const name of VARS) node.style.removeProperty(`--hero-${name}`)
     }
   }, [container, enabled, gyro, onFrame])
 

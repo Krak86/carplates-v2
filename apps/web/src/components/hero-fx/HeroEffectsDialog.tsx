@@ -17,7 +17,7 @@ type Props = {
 const choiceClass =
   'mt-2 self-start rounded-full bg-[var(--color-primary)] px-4 py-1.5 text-[var(--color-primary-fg)] hover:opacity-90'
 
-/** Asks what the hero photo may do: light effects (nothing to download) or the full 3D relief (the on-device depth model, said up front). */
+/** Asks before the hero photo gets its 3D relief: the on-device depth model and its one-time download are said up front. */
 export default function HeroEffectsDialog({ current, cached, onPick, onClose }: Props): ReactNode {
   const { t } = useTranslation()
   return (
@@ -40,38 +40,16 @@ export default function HeroEffectsDialog({ current, cached, onPick, onClose }: 
         </div>
         <p className="text-[var(--color-muted)]">{t('heroFx.intro')}</p>
 
-        <ul className="grid gap-2 sm:grid-cols-2">
-          <li className="flex flex-col rounded-xl border border-[var(--color-border)] p-3">
-            <p className="font-medium">{t('heroFx.lightTitle')}</p>
-            <p className="text-xs text-[var(--color-muted)]">{t('heroFx.lightHint')}</p>
-            <p className="mt-1 text-xs">{t('heroFx.lightSize')}</p>
-            <button
-              type="button"
-              data-autofocus={cached ? undefined : true}
-              data-modal-close
-              onClick={() => onPick('light')}
-              className={choiceClass}
-            >
-              {t(current === 'light' ? 'heroFx.active' : 'heroFx.pickLight')}
-            </button>
-          </li>
-          <li className="flex flex-col rounded-xl border border-[var(--color-border)] p-3">
-            <p className="font-medium">{t('heroFx.depthTitle')}</p>
-            <p className="text-xs text-[var(--color-muted)]">{t('heroFx.depthHint')}</p>
-            <p className="mt-1 text-xs">
-              {cached ? t('heroFx.depthCached') : t('heroFx.depthDownload', { mb: DEPTH_DOWNLOAD_MB })}
-            </p>
-            <button
-              type="button"
-              data-autofocus={cached ? true : undefined}
-              data-modal-close
-              onClick={() => onPick('depth')}
-              className={choiceClass}
-            >
-              {t(current === 'depth' ? 'heroFx.active' : cached ? 'heroFx.pickDepth' : 'heroFx.pickDepthDownload')}
-            </button>
-          </li>
-        </ul>
+        <div className="flex flex-col rounded-xl border border-[var(--color-border)] p-3">
+          <p className="font-medium">{t('heroFx.depthTitle')}</p>
+          <p className="text-xs text-[var(--color-muted)]">{t('heroFx.depthHint')}</p>
+          <p className="mt-1 text-xs">
+            {cached ? t('heroFx.depthCached') : t('heroFx.depthDownload', { mb: DEPTH_DOWNLOAD_MB })}
+          </p>
+          <button type="button" data-autofocus data-modal-close onClick={() => onPick('depth')} className={choiceClass}>
+            {t(current === 'depth' ? 'heroFx.active' : cached ? 'heroFx.pickDepth' : 'heroFx.pickDepthDownload')}
+          </button>
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-3 text-xs text-[var(--color-muted)]">
           <p>{t('heroFx.removeHint')}</p>

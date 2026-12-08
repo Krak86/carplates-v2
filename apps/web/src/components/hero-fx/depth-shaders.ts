@@ -12,11 +12,23 @@ uniform vec2 uPose;           // -1..1, x right, y down
 uniform float uAmp;           // how far the nearest point slides, in clip units
 uniform float uAnchor;        // the depth that stays still
 uniform float uZoom;          // slight over-scan so the slid edges stay covered
+uniform vec2 uTexel;          // one depth texel in depth uv
 out vec2 vUv;
 out vec2 vDepthUv;
+// A 3x3 blur, 3 texels apart: the raw map has hard steps at every silhouette, and a mesh vertex that sits on one tears the
+// photo into jagged stair-steps when it slides. Softened, the edge becomes a short ramp the mesh follows smoothly.
+float softDepth(vec2 uv) {
+  float sum = 0.0;
+  for (int i = -1; i <= 1; i++) {
+    for (int j = -1; j <= 1; j++) {
+      sum += texture(uDepth, uv + vec2(float(i), float(j)) * uTexel * 3.0).r;
+    }
+  }
+  return sum / 9.0;
+}
 void main() {
   vec2 depthUv = aPos * uUvScale + uUvOffset;
-  float z = texture(uDepth, depthUv).r - uAnchor;
+  float z = softDepth(depthUv) - uAnchor;
   vec2 ndc = vec2(aPos.x * 2.0 - 1.0, 1.0 - aPos.y * 2.0);
   vec2 shift = vec2(-uPose.x, uPose.y) * uAmp * z;
   gl_Position = vec4(ndc * uZoom + shift, 0.0, 1.0);

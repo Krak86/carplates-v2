@@ -2,11 +2,12 @@ import { FRAGMENT_SHADER, VERTEX_SHADER } from './depth-shaders'
 import { coverUv, depthAnchor } from './helpers'
 import type { DepthMap, PoseState } from './types'
 
-const GRID_COLS = 160
-const GRID_ROWS = 96
+// 241 x 145 vertices still fit a 16-bit index; a finer grid follows the softened silhouettes without visible facets.
+const GRID_COLS = 240
+const GRID_ROWS = 144
 /** How far the nearest point slides at pose 1 (clip units: 2 = the whole box width) and the over-scan that hides the slid edges. */
-const AMPLITUDE = 0.1
-const ZOOM = 1.07
+const AMPLITUDE = 0.055
+const ZOOM = 1.045
 
 export type DepthRenderer = {
   /** Uploads the photo as the box shows it (cropped like the <img>, colour filter included). */
@@ -59,7 +60,7 @@ function gridPositions(): Float32Array {
 
 /** WebGL2 renderer for one hero photo. Throws when WebGL2 or the shaders are unavailable (the caller falls back to level 0). */
 export function createDepthRenderer(canvas: HTMLCanvasElement): DepthRenderer {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false })
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, premultipliedAlpha: false })
   if (!gl) throw new Error('WebGL2 unavailable')
 
   const program = gl.createProgram()

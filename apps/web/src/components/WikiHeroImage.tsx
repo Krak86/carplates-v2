@@ -80,7 +80,6 @@ export default function WikiHeroImage({
   })
   const colorName = recolor.target ? t(`vehicleColor.${recolor.target}`) : null
   const setRecolorEnabled = useUiStore(s => s.setWikiRecolorEnabled)
-  const heroFx = useUiStore(s => s.heroFx)
   const heroRef = useRef<HTMLDivElement>(null)
   const [zoomed, setZoomed] = useState(false)
   // Second slide = the untouched photo (filter applicable only): a swipe away from the repainted one, so the filter is easy to undo.
@@ -184,10 +183,7 @@ export default function WikiHeroImage({
         ref={heroRef}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
-        className={cn(
-          'hero-vt relative -my-3 h-64 w-full max-w-content touch-pan-y sm:h-80',
-          heroFx !== 'off' && 'hero-fx'
-        )}
+        className={cn('hero-vt relative -my-3 h-64 w-full max-w-content touch-pan-y sm:h-80')}
       >
         {!heroReady && (
           <div aria-hidden className="absolute inset-0 animate-pulse rounded-lg border border-border bg-surface/70" />

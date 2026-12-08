@@ -62,8 +62,8 @@ function persistWikiRecolorEnabled(enabled: boolean): void {
   }
 }
 
-/** Hero photo effects: `light` = tilt, glare, sway and gyroscope (no download); `depth` adds the on-device depth model (3D relief). */
-export const HERO_FX_MODES = ['off', 'light', 'depth'] as const
+/** Hero photo effects: `depth` = the 3D relief from the on-device depth model (an old saved `light` value reads as `off`). */
+export const HERO_FX_MODES = ['off', 'depth'] as const
 export type HeroFxMode = (typeof HERO_FX_MODES)[number]
 export const DEFAULT_HERO_FX: HeroFxMode = 'off'
 export const HERO_FX_STORAGE_KEY = 'carplates.heroFx'
