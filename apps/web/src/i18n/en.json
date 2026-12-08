@@ -977,6 +977,7 @@
   "model360.title": "360° view - {{label}}",
   "model360.close": "Close 360° view",
   "model360.fullscreen": "Full screen",
+  "model360.exitFullscreen": "Exit full screen",
   "model360.shareName": "360° view",
   "model360.exterior": "Exterior",
   "model360.interior": "Interior",

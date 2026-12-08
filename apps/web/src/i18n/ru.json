@@ -1441,6 +1441,7 @@
   "model360.title": "360°-просмотр - {{label}}",
   "model360.close": "Закрыть 360°-просмотр",
   "model360.fullscreen": "На весь экран",
+  "model360.exitFullscreen": "Выйти из полного экрана",
   "model360.shareName": "360°-просмотр",
   "model360.exterior": "Экстерьер",
   "model360.interior": "Салон",
