@@ -1,3 +1,4 @@
+import { clearLocalModels } from '@/lib/local-models'
 import { clearCachedImages, queryPersister } from '@/lib/offline-storage'
 import { notifySavedChanged } from '@/lib/saved-events'
 
@@ -24,7 +25,8 @@ function deleteDatabase(name: string): Promise<void> {
 }
 
 /**
- * Wipes what this device kept locally: history, favorites, saved comparisons, the offline query cache and cached images.
+ * Wipes what this device kept locally: history, favorites, saved comparisons, the offline query cache, cached images and the
+ * downloaded on-device AI models (translation, hero depth; the hero 3D effect turns off with them).
  * The databases are dropped, not tombstoned: a tombstone would sync as a deletion and erase the account's data on the
  * server, whereas dropping keeps it there for the next sign-in. Never throws (private mode / disabled storage).
  */
@@ -32,5 +34,6 @@ export async function clearDeviceData(): Promise<void> {
   await queryPersister.removeClient()
   await Promise.all(DEVICE_DATABASES.map(deleteDatabase))
   await clearCachedImages().catch(() => undefined)
+  await clearLocalModels()
   notifySavedChanged()
 }

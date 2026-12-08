@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const removeClient = vi.fn(() => Promise.resolve())
 const clearCachedImages = vi.fn(() => Promise.resolve())
 
+const clearLocalModels = vi.fn(() => Promise.resolve())
+
 vi.mock('@/lib/offline-storage', () => ({ queryPersister: { removeClient }, clearCachedImages }))
+vi.mock('@/lib/local-models', () => ({ clearLocalModels }))
 
 const { clearDeviceData, DEVICE_DATABASES } = await import('@/lib/clear-device-data')
 
@@ -14,6 +17,7 @@ describe('clearDeviceData', () => {
     deleted.length = 0
     removeClient.mockClear()
     clearCachedImages.mockClear()
+    clearLocalModels.mockClear()
     vi.stubGlobal('indexedDB', {
       deleteDatabase: (name: string) => {
         deleted.push(name)
@@ -29,6 +33,7 @@ describe('clearDeviceData', () => {
     expect(deleted.sort()).toEqual([...DEVICE_DATABASES].sort())
     expect(removeClient).toHaveBeenCalledOnce()
     expect(clearCachedImages).toHaveBeenCalledOnce()
+    expect(clearLocalModels).toHaveBeenCalledOnce()
   })
 
   it('resolves even when a database delete is blocked by another tab', async () => {

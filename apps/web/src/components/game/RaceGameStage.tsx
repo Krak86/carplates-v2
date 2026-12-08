@@ -10,9 +10,10 @@ import RaceMiniMap from '@/components/game/RaceMiniMap'
 import RaceProgress from '@/components/game/RaceProgress'
 import RaceTouchControls from '@/components/game/RaceTouchControls'
 import { useRaceGameActions } from '@/components/game/use-race-game-actions'
-import { requestTiltPermission, useRaceTilt } from '@/components/game/use-race-tilt'
+import { useRaceTilt } from '@/components/game/use-race-tilt'
 import { useCopyFeedback } from '@/components/use-copy-feedback'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { requestTiltPermission } from '@/lib/device-orientation'
 import {
   BUMP_LESSONS,
   BUMP_WARNING,
