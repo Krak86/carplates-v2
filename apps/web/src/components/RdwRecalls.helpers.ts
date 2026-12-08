@@ -66,3 +66,13 @@ export const hazardKey = (hazard: string): string | null => {
 
 /** How many campaigns show before "Show more". */
 export const RECALLS_PREVIEW = 3
+
+export type RecallHitTarget = { market: 'rdw' | 'ca'; code: string }
+
+/** Campaign a semantic recall hit points at: `recall/<rdw|ca>/<id>` (id = RDW `referenceCode` / CA `recallNumber` = the list row's `code`). */
+export function recallHitTarget(docId: string): RecallHitTarget | null {
+  const m = /^recall\/(rdw|ca)\/(.+)$/.exec(docId)
+  const market = m?.[1]
+  const code = m?.[2]
+  return (market === 'rdw' || market === 'ca') && code ? { market, code } : null
+}

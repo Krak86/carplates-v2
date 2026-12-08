@@ -200,6 +200,16 @@ export function semanticSearchQuery(q: string, lang: SemanticLang) {
   })
 }
 
+// Recall search scoped to one model page (`<makeSlug>/<modelSlug>`, A4b): online-only like the free-text search, same retry rule.
+export function recallSearchQuery(q: string, lang: SemanticLang, modelKey: string) {
+  return queryOptions({
+    queryKey: ['semantic', 'recall', lang, modelKey, q],
+    queryFn: ({ signal }) => getSemanticSearch(q, lang, signal, { source: 'recall', forModel: modelKey }),
+    staleTime: 5 * 60_000,
+    retry: (count, error) => !(error instanceof ApiError) && count < 1
+  })
+}
+
 // Similar models: online-only like the free-text search (the `semantic` head is in no offline group); the edge caches it for an hour.
 export function similarModelsQuery(make: string, model: string, lang: SemanticLang) {
   return queryOptions({
