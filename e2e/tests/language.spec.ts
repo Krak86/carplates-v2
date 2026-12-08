@@ -12,7 +12,7 @@ test('language switch ua -> en -> ru loads the i18n chunks and changes visible t
 
   await page.goto('/')
   const search = page.getByRole('textbox')
-  await expect(search).toHaveAttribute('placeholder', 'Номерний знак або VIN')
+  await expect(search).toHaveAttribute('placeholder', 'Номерний знак, VIN, модель авто або тема')
 
   const switchTo = async (label: string): Promise<void> => {
     await page.getByRole('button', { name: /menu|меню/i }).click()
@@ -20,11 +20,11 @@ test('language switch ua -> en -> ru loads the i18n chunks and changes visible t
   }
 
   await switchTo('English')
-  await expect(search).toHaveAttribute('placeholder', 'Plate number or VIN')
+  await expect(search).toHaveAttribute('placeholder', 'Plate, VIN, car model or topic')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 
   await switchTo('Русский')
-  await expect(search).toHaveAttribute('placeholder', 'Номерной знак или VIN')
+  await expect(search).toHaveAttribute('placeholder', 'Номерной знак, VIN, модель авто или тема')
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
 
   expect(new Set(packRequests).size, `core packs fetched: ${packRequests.join(', ')}`).toBeGreaterThanOrEqual(3)

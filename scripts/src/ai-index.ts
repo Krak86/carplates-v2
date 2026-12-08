@@ -3,17 +3,18 @@
  * only new or changed text is embedded (locally, `@carplates/ai`), rows whose text disappeared are deleted, the embedder id is
  * stored per row. Touches only `app.ai_chunks`, and only the sources this run manages, never `registry.*`.
  *
- *   pnpm ai:index              # index the help corpus
+ *   pnpm ai:index              # index help, catalog and recall
  *   pnpm ai:index --dry-run    # read the table and print the plan, embed and write nothing
  *
  * Not on a cron: run it after the corpus changes and as a deploy step. A source is added to `PROVIDERS` by the box that builds it
- * (A2c: catalog, recall); a source without a provider is never deleted from.
+ * (help, catalog, recall so far; law is still missing); a source without a provider is never deleted from.
  */
-import { aiChunks, createDb, type AiChunkSource } from '@carplates/db'
+import { aiChunks, createDb, type AiChunkSource, type Db } from '@carplates/db'
 import { EMBEDDING_MODEL, embed } from '@carplates/ai'
 import { inArray, sql } from 'drizzle-orm'
 import { fileURLToPath } from 'node:url'
 import { docToChunks, loadHelpDocs, planIndex, plateRegionDocs, type CorpusChunk } from './ai-corpus.js'
+import { loadCatalogDocs, loadRecallDocs } from './ai-sources.js'
 
 const CORPUS_DIR = fileURLToPath(new URL('../seed-data/ai-corpus', import.meta.url))
 const MODEL_CACHE = fileURLToPath(new URL('../.cache/models', import.meta.url))
@@ -21,11 +22,13 @@ const EMBED_BATCH = 16
 const DB_BATCH = 200
 
 /** Sources this job rebuilds completely; the chunks of a source are the whole truth for it. */
-const PROVIDERS: { source: AiChunkSource; load: () => Promise<CorpusChunk[]> }[] = [
+const PROVIDERS: { source: AiChunkSource; load: (db: Db) => Promise<CorpusChunk[]> }[] = [
   {
     source: 'help',
     load: async () => [...(await loadHelpDocs(CORPUS_DIR)), ...plateRegionDocs()].flatMap(docToChunks)
-  }
+  },
+  { source: 'catalog', load: async db => (await loadCatalogDocs(db)).flatMap(docToChunks) },
+  { source: 'recall', load: async db => (await loadRecallDocs(db)).flatMap(docToChunks) }
 ]
 
 const log = (...m: unknown[]): void => {
@@ -35,11 +38,12 @@ const log = (...m: unknown[]): void => {
 async function main(): Promise<void> {
   const dryRun = process.argv.includes('--dry-run')
   const managed = PROVIDERS.map(p => p.source)
-  const wanted = (await Promise.all(PROVIDERS.map(p => p.load()))).flat()
-  log(`corpus: ${wanted.length} chunk(s) from ${managed.join(', ')}`)
-
   const { db, close } = createDb()
   try {
+    const wanted = (await Promise.all(PROVIDERS.map(p => p.load(db)))).flat()
+    for (const source of managed) log(`  ${source}: ${wanted.filter(c => c.source === source).length} chunk(s)`)
+    log(`corpus: ${wanted.length} chunk(s) from ${managed.join(', ')}`)
+
     const existing = await db
       .select({ contentHash: aiChunks.contentHash, model: aiChunks.model, title: aiChunks.title, url: aiChunks.url })
       .from(aiChunks)

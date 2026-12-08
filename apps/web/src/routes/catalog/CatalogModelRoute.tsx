@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import type { ReactNode } from 'react'
 import { CATALOG_INDEX_PATH, catalogMakePath, catalogParamsSchema, localizeRegistryRows } from '@carplates/shared'
 import type { CatalogModel } from '@carplates/shared'
@@ -10,6 +11,7 @@ import BrandPronounceChip from '@/components/BrandPronounceChip'
 import CatalogAdvancedSearchNote from '@/components/catalog/CatalogAdvancedSearchNote'
 import CatalogAuctionLine from '@/components/catalog/CatalogAuctionLine'
 import CatalogBreadcrumb from '@/components/catalog/CatalogBreadcrumb'
+import LazySection from '@/components/LazySection'
 import { CompareTrayBar, CompareTrayButton } from '@/components/compare/CompareTray'
 import CatalogSiblingChips from '@/components/catalog/CatalogSiblingChips'
 import CatalogViewChips from '@/components/catalog/CatalogViewChips'
@@ -27,6 +29,9 @@ import ExamplePlates from '@/routes/read/ExamplePlates'
 import CatalogPageSkeleton from './CatalogPageSkeleton'
 import CatalogStatsSection from './CatalogStatsSection'
 import { typicalYear, yearRangeLabel } from './helpers'
+
+// Own chunk: the section (and its query) starts only when it scrolls near the viewport.
+const SimilarModels = lazy(() => import('@/components/catalog/SimilarModels'))
 
 function CatalogNotFound(): ReactNode {
   const { t } = useTranslation()
@@ -137,6 +142,11 @@ export default function CatalogModelRoute(): ReactNode {
         <h2 className="mb-2 text-lg font-semibold">{t('catalog.otherModels')}</h2>
         <CatalogSiblingChips model={model} />
       </Card>
+
+      {/* No placeholder: the section renders nothing when the model has no neighbours (offline, not indexed). */}
+      <LazySection fallback={<div aria-hidden />}>
+        <SimilarModels make={model.make} model={model.model} />
+      </LazySection>
 
       <Card>
         <CatalogAdvancedSearchNote brand={model.topBrand} model={model.topModel} />

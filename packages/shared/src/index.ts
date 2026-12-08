@@ -15,6 +15,58 @@ export {
   type DreamSummaryResponse
 } from './dream.js'
 export {
+  DEFAULT_SEMANTIC_LIMIT,
+  maskIdentifiers,
+  MAX_SEMANTIC_LIMIT,
+  normalizeMissQuery,
+  rankedDistance,
+  SEMANTIC_LANGS,
+  SEMANTIC_MAX_QUERY_LENGTH,
+  SEMANTIC_MIN_QUERY_LENGTH,
+  SEMANTIC_MISS_DISTANCE,
+  SEMANTIC_SEARCH_PATH,
+  SEMANTIC_SNIPPET_LENGTH,
+  SEMANTIC_SOURCE_BONUS,
+  SEMANTIC_SOURCES,
+  semanticHitSchema,
+  semanticSearchQuerySchema,
+  semanticSearchResponseSchema,
+  snippetOf,
+  type SemanticHit,
+  type SemanticLang,
+  type SemanticSearchQuery,
+  type SemanticSearchResponse,
+  type SemanticSource
+} from './semanticSearch.js'
+export {
+  DEFAULT_SIMILAR_LIMIT,
+  MAX_SIMILAR_LIMIT,
+  SIMILAR_MODELS_PATH,
+  similarModelSchema,
+  similarModelsQuerySchema,
+  similarModelsResponseSchema,
+  type SimilarModel,
+  type SimilarModelsQuery,
+  type SimilarModelsResponse
+} from './similarModels.js'
+export {
+  ADMIN_VECTOR_MISSES_PATH,
+  ADMIN_VECTORS_PATH,
+  adminIlikeHitSchema,
+  adminVectorHitSchema,
+  adminVectorMissesResponseSchema,
+  adminVectorMissSchema,
+  adminVectorsQuerySchema,
+  adminVectorsResponseSchema,
+  MAX_ADMIN_MISSES,
+  type AdminIlikeHit,
+  type AdminVectorHit,
+  type AdminVectorMiss,
+  type AdminVectorMissesResponse,
+  type AdminVectorsQuery,
+  type AdminVectorsResponse
+} from './adminVectors.js'
+export {
   DEFAULT_LOSS_CATEGORY,
   LOSSES_SOURCE_URL,
   lossIncrease,

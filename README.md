@@ -255,6 +255,8 @@ setup order: [docs/deploy.md](docs/deploy.md) "Secrets and variables"). **Bold**
 Web build (`apps/web/.env`, read by Vite at dev/build start; **public**, bundled into the JS): `VITE_API_BASE` (leave empty: same origin),
 `VITE_GOOGLE_MAPS_EMBED_KEY` (restrict to your referrer in Google Cloud), `VITE_DISQUS_SHORT_NAME`, `VITE_ENABLE_TELEMETRY`,
 `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`, `VITE_SENTRY_DSN`, `VITE_GIT_SHA` (set by CI).
+In GitHub these are **repository** variables (Settings → Secrets and variables → Actions → Variables), not Environment `production` ones: the web build job runs
+without the environment, so an Environment-scoped value arrives empty. Details: [docs/deploy.md](docs/deploy.md) "Environment vs repository scope".
 
 App version (footer, About, What's new): not an env var. `vite.config.ts` defines `__APP_VERSION__` as `v2.<commit count of origin/stage or stage>` at build time and falls back to plain `v2` when no git history is available. `deploy-web` checks out with `fetch-depth: 0` for this; a shallow clone gives `v2`.
 

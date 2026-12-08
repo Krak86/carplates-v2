@@ -12,6 +12,8 @@ export type EmbedKind = keyof typeof E5_PREFIX
 export type EmbedderOptions = {
   /** Where the ONNX weights are cached (downloaded on first use). Default: transformers.js default cache. */
   cacheDir?: string
+  /** Never download: the weights must already be in `cacheDir` (the API container is read-only and has no HF access at runtime). */
+  localOnly?: boolean
 }
 
 let extractor: Promise<FeatureExtractionPipeline> | undefined
@@ -20,6 +22,7 @@ let extractor: Promise<FeatureExtractionPipeline> | undefined
 function load(options: EmbedderOptions): Promise<FeatureExtractionPipeline> {
   extractor ??= (async (): Promise<FeatureExtractionPipeline> => {
     if (options.cacheDir) env.cacheDir = options.cacheDir
+    if (options.localOnly) env.allowRemoteModels = false
     return (await pipeline('feature-extraction', EMBEDDING_MODEL, { dtype: 'q8' })) as FeatureExtractionPipeline
   })().catch((err: unknown) => {
     extractor = undefined // a failed load (offline, disk) must not poison later calls

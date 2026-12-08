@@ -11,8 +11,9 @@ import AdminLogsTab from '@/routes/admin/logs/AdminLogsTab'
 import AdminServerTab from '@/routes/admin/AdminServerTab'
 import AdminStatsTab from '@/routes/admin/AdminStatsTab'
 import AdminUsersTab from '@/routes/admin/AdminUsersTab'
+import AdminVectorsTab from '@/routes/admin/vectors/AdminVectorsTab'
 
-const ADMIN_TABS = ['users', 'stats', 'server', 'logs', 'links'] as const
+const ADMIN_TABS = ['users', 'stats', 'server', 'logs', 'vectors', 'links'] as const
 type AdminTab = (typeof ADMIN_TABS)[number]
 const DEFAULT_TAB: AdminTab = 'users'
 
@@ -62,6 +63,7 @@ export default function AdminRoute(): ReactNode {
         {tab === 'stats' && <AdminStatsTab />}
         {tab === 'server' && <AdminServerTab />}
         {tab === 'logs' && <AdminLogsTab />}
+        {tab === 'vectors' && <AdminVectorsTab />}
         {tab === 'links' && <AdminLinksTab />}
       </div>
     </div>

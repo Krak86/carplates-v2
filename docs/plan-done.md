@@ -5158,3 +5158,26 @@ Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (pa
 - Not bumped: `i18next` 27 + `react-i18next` 18 (the new `t()` typings break `apps/web` type-check; tests were green, so it is a typing migration, retry later), `uvicorn` 0.55.0 in `services/alpr` (Python tests run in Docker, left to the PR's CI). Pinned held-back majors (typescript 7, NestJS 12, jsdom 31, ioredis 6, bullmq 6, `@types/node` 26) unchanged.
 - Checked: `pnpm format:check`, `pnpm lint` (0 errors), `pnpm type-check`, `pnpm build`, `pnpm test` (415 files, 3008 tests). e2e not run.
 - No release entry: dependency-only change.
+
+## AI chat Phase A3a: `GET /api/search/semantic` + `app.search_misses` + Cyrillic make names ✅ DONE (2026-12-04)
+
+- **Cyrillic make names (A2c follow-up):** `catalogDocs` takes `brand_pronunciation.respell` (ua, ru; stress mark removed; Latin en respelling ignored) and adds "Кирилицею: Фольксваген Golf" to the ua / ru model docs and "Кирилицею: Фольксваген" to the make docs. `pnpm ai:index` re-embedded 3596 chunks (about 2 min). Before: "Фольксваген Golf" ranked by topic only; after: ua "Фольксваген Гольф" -> Volkswagen Golf 0.12, ru "Шкода Октавия" -> Škoda Octavia 0.12, ua "Шкода Октавія" 0.14. Test `ai-sources.test.ts` (Cyrillic make names).
+- **Endpoint:** shared contract `semanticSearch.ts` (+ test), module `apps/api/src/semantic-search/` (embedder service, service, controller, `helpers.ts` + test), `SEMANTIC_CACHE` / `SEMANTIC_SEARCH_THROTTLE`, migration `0108_search_misses.sql` (named table-level FK to `ai_chunks`, `ON DELETE SET NULL` because the indexer deletes chunks), Drizzle `searchMisses`. Details and the pgvector filter pitfall: `docs/features-reference.md` "Semantic search".
+- **Cutoff measured (dev index, 6026 chunks):** on-topic ua / ru / en best distance 0.100-0.176, off-topic 0.189-0.215 -> `SEMANTIC_MISS_DISTANCE` = 0.185. Known gap: ru "как проверить автомобиль по VIN" scores 0.173 on catalog noise (no VIN help text yet), and gibberish scores 0.157, so distance alone cannot reject everything.
+- **Infra decision: raise the limit + bake the weights, no sidecar.** API `mem_limit` 1g -> 1536m (verified in a read-only, network-less container: 470 MB RSS and 1.1 s for the first query), weights baked into the image at build time, `packages/ai` added to `apps/api/Dockerfile`, the api regex in `infra/ci/detect-changes.sh` and the `deploy.yml` push paths. Image 1.61 GB (130 MB weights, onnxruntime-node 288 MB, onnxruntime-web 140 MB unused).
+- Checked: `pnpm format`, eslint on the touched files (0 warnings), `pnpm type-check`, `pnpm test` (421 files, 3076 tests), `docker build -f apps/api/Dockerfile .`, ua / ru / en queries against the running endpoint, a miss row with plate + VIN masked. e2e not run (no UI).
+- No release entry: no user-visible change until A3b.
+
+## AI chat Phase A3b: home input fallback (semantic search UI) ✅ DONE (2026-12-04)
+
+- One input: `isFreeTextQuery` (shared plate / VIN checks, nothing re-implemented) routes words to `/?q=`; plates / VINs unchanged. Placeholder "Plate, VIN, car model or topic" (ua / ru / en), hint line + `InfoPopover` on the idle home page, `search.hint` (screen readers) extended.
+- `lib/api.ts` `getSemanticSearch` (Zod-parsed, contract in its own shared file), `queries.ts` `semanticSearchQuery`; `components/semantic/` (helpers, actions hook, `SemanticResults`, `SemanticHitCard`) + tests (helpers, results states, axe).
+- Checked: tsc, eslint (0 errors), 185 web test files, real browser `/?q=brake recall Golf` (cards link to `?section=recalls`, announced, input keeps focus).
+- Release entry v2.1701. Not done: admin tab (A3c), model-page sections (A4); e2e / `a11y.spec.ts` not extended.
+
+## AI chat Phase A3c: admin Vectors tab ✅ DONE (2026-12-08)
+
+- API: `apps/api/src/semantic-search/admin-vectors.{controller,service}.ts` (+ tests), `SemanticSearchService.nearestChunks` made public and returns the row `model`; `escapeLike` helper. Shared contract `packages/shared/src/adminVectors.ts`.
+- Web: `routes/admin/vectors/` (`AdminVectorsTab`, `VectorHitsTable`, `IlikeList`, `VectorMissesList`, `use-admin-vectors-actions`, `helpers`), `adminVectorsQuery` / `adminVectorMissesQuery`, `admin.vectors.*` ua / ru / en. Tests: api helpers, service, controller (401 / 403 / 400); web tab incl. axe.
+- **Not verified in a real browser as admin:** sign-in is Google / Telegram / email and the dev DB is real, so no admin session was made; only the 401 guard on the running dev API was checked.
+- No release entry and no app version bump: admin-only tab, no user-visible change.

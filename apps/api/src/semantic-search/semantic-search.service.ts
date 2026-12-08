@@ -1,0 +1,101 @@
+import { Inject, Injectable, Logger } from '@nestjs/common'
+import { EMBEDDING_MODEL } from '@carplates/ai'
+import { aiChunks, searchMisses } from '@carplates/db'
+import {
+  normalizeMissQuery,
+  SEMANTIC_SOURCES,
+  type SemanticSearchQuery,
+  type SemanticSearchResponse,
+  type SemanticSource
+} from '@carplates/shared'
+import { and, cosineDistance, eq, sql } from 'drizzle-orm'
+
+import { DbService } from '../db/db.service.js'
+import { EmbedderService } from './embedder.service.js'
+import { candidateCount, isMiss, scoreOf, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
+
+@Injectable()
+export class SemanticSearchService {
+  private readonly logger = new Logger(SemanticSearchService.name)
+
+  constructor(
+    @Inject(DbService) private readonly dbService: DbService,
+    @Inject(EmbedderService) private readonly embedder: EmbedderService
+  ) {}
+
+  /** Nearest documents for a free-text query, in the query's language only (cross-language retrieval is not reliable). */
+  async search(query: SemanticSearchQuery): Promise<SemanticSearchResponse> {
+    const vector = await this.embedder.embedQuery(query.q)
+    const rows = await this.nearestChunks(vector, query)
+    const sorted = sortByDistance(rows)
+    const hits = toHits(sorted, query.limit)
+    const miss = isMiss(sorted[0] && scoreOf(sorted[0]))
+    // A source filter narrows the corpus on purpose, so a weak answer then says nothing about a gap in it.
+    if (miss && !query.source) this.recordMiss(query, sorted[0])
+    return { q: query.q, lang: query.lang, hits, miss }
+  }
+
+  /**
+   * Candidates for a query: the one filtered source, or, without a filter, the nearest chunks of **each** source merged (the
+   * caller ranks them with `sortByDistance`). One shared top-N would be filled by the thousands of catalog / recall chunks and
+   * could leave the few dozen help chunks out of the pool altogether.
+   */
+  async nearestChunks(vector: number[], query: SemanticSearchQuery): Promise<ChunkMatch[]> {
+    const sources = query.source ? [query.source] : SEMANTIC_SOURCES
+    const perSource = await Promise.all(sources.map(source => this.nearestInSource(vector, query, source)))
+    return perSource.flat()
+  }
+
+  /**
+   * Chunks of one source nearest to the vector. A plain `WHERE lang = ...` over the HNSW index scans only `hnsw.ef_search` (40) candidates
+   * and filters afterwards, which can leave nothing for a language; the iterative scan keeps scanning until `limit` rows pass
+   * (`relaxed_order`: `strict_order` returned wrong rows here, the order is fixed in JS). Rows of another model are stale.
+   */
+  private nearestInSource(vector: number[], query: SemanticSearchQuery, source: SemanticSource): Promise<ChunkMatch[]> {
+    const distance = cosineDistance(aiChunks.embedding, vector)
+    return this.dbService.db.transaction(async tx => {
+      await tx.execute(sql`select set_config('hnsw.iterative_scan', 'relaxed_order', true)`)
+      return tx
+        .select({
+          id: aiChunks.id,
+          docId: aiChunks.docId,
+          source: aiChunks.source,
+          title: aiChunks.title,
+          url: aiChunks.url,
+          content: aiChunks.content,
+          model: aiChunks.model,
+          distance: sql<number>`${distance}`
+        })
+        .from(aiChunks)
+        .where(and(eq(aiChunks.lang, query.lang), eq(aiChunks.model, EMBEDDING_MODEL), eq(aiChunks.source, source)))
+        .orderBy(distance)
+        .limit(candidateCount(query.limit))
+    })
+  }
+
+  /** Fire-and-forget (like `MissedService`): never slows or fails the search. Only the masked, folded text is stored. */
+  private recordMiss(query: SemanticSearchQuery, nearest: ChunkMatch | undefined): void {
+    const queryNorm = normalizeMissQuery(query.q)
+    this.dbService.db
+      .insert(searchMisses)
+      .values({
+        queryNorm,
+        lang: query.lang,
+        bestScore: nearest?.distance ?? null,
+        nearestChunkId: nearest?.id ?? null
+      })
+      .onConflictDoUpdate({
+        target: [searchMisses.queryNorm, searchMisses.lang],
+        set: {
+          hits: sql`${searchMisses.hits} + 1`,
+          lastSeen: sql`now()`,
+          bestScore: nearest?.distance ?? null,
+          nearestChunkId: nearest?.id ?? null
+        }
+      })
+      .then(
+        () => undefined,
+        (err: Error) => this.logger.warn(`Failed to record a search miss: ${err.message}`)
+      )
+  }
+}

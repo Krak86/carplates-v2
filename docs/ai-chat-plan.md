@@ -1,6 +1,6 @@
 # AI chat (RAG + pgvector + Gemini free tier, SSE)
 
-Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB), A2a (embedder, `packages/ai`) and A2b (chunker, help corpus, `pnpm ai:index`) built 2026-12-04; A1: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
+Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB), A2a (embedder, `packages/ai`) and A2b (chunker, help corpus, `pnpm ai:index`) and A2c (catalog + recall providers, `ai-sources.ts`) and A3a (`GET /api/search/semantic` + `app.search_misses`, Cyrillic make names) and A3b (home input fallback UI) built 2026-12-04; A1: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
 
 ## Phases (2026-11-18: learn vectors first, add the LLM last)
 
@@ -70,8 +70,18 @@ catalog alias hit may redirect later). Semantic search needs the server: not in 
 below the cutoff. No IP / user id; plate- and VIN-looking text masked. It feeds corpus gaps and new `catalog_alias` rows.
 
 **Build in small steps** (one session each, at most ~30 files touched): A1 infra + DB, A2a embedder, A2b chunker + help corpus +
-`ai:index`, A2c catalog / recall sources, A3a semantic endpoint + `search_misses`, A3b home-input fallback UI, A3c admin tab,
-A4a similar models, A4b model-page recall search. Boxes: `PLAN.md` "AI chat".
+`ai:index`, A2c catalog / recall sources, A3a semantic endpoint + `search_misses`, A3b home-input fallback UI, A3c admin tab (done 2026-12-08), A3d search quality fixes (A3d.1 per-source retrieval + help bonus done 2026-12-08; 2-4 open, `PLAN.md`),
+A4a similar models (done 2026-12-08), A4b model-page recall search. Boxes: `PLAN.md` "AI chat".
+
+## Phase A extension: common faults by model and mileage (planned 2026-12-08)
+
+**Idea:** answer "what usually breaks on X at N km" from the UK MOT aggregates already in `registry.mot_*` (see `docs/features-reference.md` "UK MOT Common faults"). New source `mot`, boxes A5a-A5f in `PLAN.md` "AI chat".
+
+- **Hybrid, not vectors alone.** Model and mileage are structured: resolve them in code (catalog matcher, MOT band edges) and use the vector search only for the symptom wording ("brakes squeal" -> brake reasons). E5-small ranks "150000 km" and "180000 km" almost equally, so mileage must never depend on the embedding.
+- **Chunks are generated text, per language.** One document per car model (band lines inside) or per model x band; ua / ru / en rendered from templates, so no runtime query translation is needed for covered reasons (cross-language ua -> en retrieval measured 0.775 = unrelated in A2a). Untranslated reasons exist in the en doc only.
+- **What it can honestly say:** model-level, UK-market, DVSA roadworthiness items (brakes, tyres, lights, suspension, steering, emissions, body) for models with >= 200 tests, model years 2019+ (so far 2019, 2021-25), trims folded into the base model. "In UK inspections of this model", never "this car will fail".
+- **What it cannot say:** engine / gearbox / electronics reliability (DSG, timing chain, EGR: not MOT items), Ukrainian climate and fuel effects, a single car's history, causes. More coverage needs another source (A5f: NHTSA complaints, RDW APK defects).
+- **Cost:** ~4.6k model keys (cars are a subset); 14k-90k chunks with 3 languages vs 6k today. Index time scales linearly (6k chunks = 1-2 min), pgvector handles it, but the HNSW index and the prod RAM (api limit 1536m) must be rechecked after the first full index.
 
 ## Context
 
@@ -200,6 +210,7 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
   - It changes only `app.ai_chunks`, never `registry.*`.
   - The pure chunker goes in `scripts/src/ai-chunk.ts` with tests.
   - As built (A2b): `ai-corpus.ts` loads and plans, `ai-index.ts` writes. `PROVIDERS` in `ai-index.ts` lists the sources a run rebuilds; it deletes only rows of those sources, so A2c (catalog, recall) and the law corpus each add a provider and never wipe each other. The plate-region help text is generated from `regions.ts`, not a file.
+  - As built (A2c): `ai-sources.ts` builds `catalog` (models + makes, per language, aliases) and `recall` (RDW + CA, only languages with a full translation, link `?section=recalls`) docs; NHTSA and MOT reasons are not indexed yet (no table / no ua-ru text). Details in `PLAN.md` A2c.
 - Add the job to `scripts/src/jobs.ts` and the root `package.json`. It does not run on cron; it runs after the corpus changes and
   as a deploy step.
 

@@ -255,6 +255,8 @@ export {
   AI_EMBEDDING_DIMENSIONS,
   aiChunks,
   aiUsage,
+  searchMisses,
+  type SearchMissRow,
   type AiChunkSource,
   type AiChunkRow,
   type AiChunkInsert

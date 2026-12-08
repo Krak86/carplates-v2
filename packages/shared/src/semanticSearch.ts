@@ -1,0 +1,113 @@
+import { z } from 'zod'
+
+import { isSovietPlate, isUaPlate, isVin } from './plate.js'
+
+/**
+ * `GET /api/search/semantic`: nearest chunks of the vector index (`app.ai_chunks`) for a free-text query. Own contract file:
+ * online-only, never part of `schemas.ts` / the offline cache. New fields here are `.nullable().optional()`.
+ * Plate / VIN text never comes here: the client sends it to the plate / VIN lookups first (`normalizePlate`).
+ */
+
+/** Corpus languages (the site languages); a query is searched in one language only, cross-language retrieval is not reliable. */
+export const SEMANTIC_LANGS = ['ua', 'ru', 'en'] as const
+export type SemanticLang = (typeof SEMANTIC_LANGS)[number]
+
+/** Mirrors `AI_CHUNK_SOURCES` of `@carplates/db` (the CHECK in migration 0107). */
+export const SEMANTIC_SOURCES = ['help', 'law', 'catalog', 'recall'] as const
+export type SemanticSource = (typeof SEMANTIC_SOURCES)[number]
+
+export const SEMANTIC_MIN_QUERY_LENGTH = 2
+export const SEMANTIC_MAX_QUERY_LENGTH = 200
+export const DEFAULT_SEMANTIC_LIMIT = 8
+export const MAX_SEMANTIC_LIMIT = 20
+
+/** Same path for the API route and the client. */
+export const SEMANTIC_SEARCH_PATH = '/api/search/semantic'
+
+export const semanticSearchQuerySchema = z.object({
+  q: z
+    .string()
+    .transform(v => v.replace(/\s+/g, ' ').trim())
+    .pipe(z.string().min(SEMANTIC_MIN_QUERY_LENGTH).max(SEMANTIC_MAX_QUERY_LENGTH)),
+  lang: z.enum(SEMANTIC_LANGS),
+  source: z.enum(SEMANTIC_SOURCES).optional(),
+  limit: z.coerce.number().int().min(1).max(MAX_SEMANTIC_LIMIT).default(DEFAULT_SEMANTIC_LIMIT)
+})
+export type SemanticSearchQuery = z.infer<typeof semanticSearchQuerySchema>
+
+export const semanticHitSchema = z.object({
+  /** `help/<name>`, `catalog/<make>/<model>`, `recall/<rdw|ca>/<id>`: one hit per document (its best chunk). */
+  docId: z.string(),
+  source: z.enum(SEMANTIC_SOURCES),
+  title: z.string(),
+  /** First part of the matching chunk, plain text. */
+  snippet: z.string(),
+  /** In-app route (`/cars/:make/:model`, `...?section=recalls`, `/read/*`), null when the chunk has no page. */
+  url: z.string().nullable(),
+  /** Cosine distance, 0 = identical; about 0.10-0.18 is a good match, above `SEMANTIC_MISS_DISTANCE` is weak. */
+  distance: z.number()
+})
+export type SemanticHit = z.infer<typeof semanticHitSchema>
+
+export const semanticSearchResponseSchema = z.object({
+  q: z.string(),
+  lang: z.enum(SEMANTIC_LANGS),
+  hits: z.array(semanticHitSchema),
+  /** True when even the best hit is farther than `SEMANTIC_MISS_DISTANCE` (the UI shows "not found" first, hits as suggestions). */
+  miss: z.boolean()
+})
+export type SemanticSearchResponse = z.infer<typeof semanticSearchResponseSchema>
+
+/** Best distance above this = nothing really matches; the query is recorded in `app.search_misses`. Measured 2026-12-04 on the dev index (6026 chunks): on-topic queries ua / ru / en had a best distance of 0.100-0.176, off-topic text 0.189-0.215 (nonsense like "zzzz qqqq" 0.157 slips through). */
+export const SEMANTIC_MISS_DISTANCE = 0.185
+
+/**
+ * Subtracted from a chunk's distance when ranking an all-sources search and when checking the miss cutoff. Help text is a few
+ * dozen chunks next to thousands of catalog / recall chunks, whose boilerplate sits close to any generic question (2026-12-08:
+ * "how do I check a VIN" returned only recalls). The distance shown to the user stays the raw one.
+ */
+export const SEMANTIC_SOURCE_BONUS: Record<SemanticSource, number> = { help: 0.03, law: 0, catalog: 0, recall: 0 }
+
+/** Distance used for ranking and the miss check: raw cosine distance minus the source bonus. */
+export const rankedDistance = (source: SemanticSource, distance: number): number =>
+  distance - SEMANTIC_SOURCE_BONUS[source]
+
+/** Longest snippet returned (characters, cut at a word). */
+export const SEMANTIC_SNIPPET_LENGTH = 220
+
+/**
+ * Masks anything that looks like a plate or a VIN (the shared format checks, also when a plate is typed with spaces) and any
+ * 6+ character mix of letters and digits, so a stored miss never holds a vehicle identifier.
+ */
+export function maskIdentifiers(text: string): string {
+  const tokens = text.split(/\s+/).filter(Boolean)
+  const out: string[] = []
+  for (let i = 0; i < tokens.length;) {
+    let width = 3
+    while (width > 0 && !isPlateOrVin(tokens.slice(i, i + width).join(''))) width--
+    if (width === 0 && isMixedToken(tokens[i]!)) width = 1
+    out.push(width > 0 ? '***' : tokens[i]!)
+    i += Math.max(width, 1)
+  }
+  return out.join(' ')
+}
+
+const isPlateOrVin = (joined: string): boolean => isUaPlate(joined) || isSovietPlate(joined) || isVin(joined)
+
+/** One 6+ character word that mixes letters and digits (a model name like "golf7" is shorter). */
+const isMixedToken = (token: string): boolean =>
+  token.length >= 6 && /\p{L}/u.test(token) && /\p{N}/u.test(token) && !/[^\p{L}\p{N}-]/u.test(token)
+
+/** Query key of `app.search_misses`: case-folded, whitespace collapsed, identifiers masked. */
+export function normalizeMissQuery(q: string): string {
+  return maskIdentifiers(q.replace(/\s+/g, ' ').trim().toLowerCase()).slice(0, SEMANTIC_MAX_QUERY_LENGTH)
+}
+
+/** Cuts text to `max` characters at a word boundary (adds an ellipsis only when it cut). */
+export function snippetOf(content: string, max = SEMANTIC_SNIPPET_LENGTH): string {
+  const flat = content.replace(/\s+/g, ' ').trim()
+  if (flat.length <= max) return flat
+  const cut = flat.slice(0, max)
+  const space = cut.lastIndexOf(' ')
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).trimEnd()}...`
+}

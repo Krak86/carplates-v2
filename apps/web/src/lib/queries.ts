@@ -9,6 +9,7 @@ import type {
   MarketKind,
   MotFuelHint,
   PlateLookupResponse,
+  SemanticLang,
   ShowroomFilter,
   StatsFieldDimension,
   StockRange,
@@ -31,6 +32,8 @@ import {
   getRoadSafetyHazards,
   getRoadSafetyTime,
   getCatalogLookup,
+  getSemanticSearch,
+  getSimilarModels,
   getBrandPronunciation,
   getCatalogMake,
   getCatalogMakes,
@@ -39,6 +42,8 @@ import {
   getAdminLinks,
   getAdminLogContainers,
   getAdminLogs,
+  getAdminVectorMisses,
+  getAdminVectors,
   getAdminServer,
   getAdminStats,
   getAdminDigest,
@@ -180,6 +185,27 @@ export function plateQuery(raw: string) {
       seedCardBundle(client, data.current, bundle)
       return data
     }
+  })
+}
+
+// Free-text search: online-only (the `semantic` head is in no offline group, so it is never persisted). The edge caches
+// the answer for an hour, so a short staleTime only saves the round trip; a 503 / 400 is not retried.
+export function semanticSearchQuery(q: string, lang: SemanticLang) {
+  return queryOptions({
+    queryKey: ['semantic', lang, q],
+    queryFn: ({ signal }) => getSemanticSearch(q, lang, signal),
+    staleTime: 5 * 60_000,
+    retry: (count, error) => !(error instanceof ApiError) && count < 1
+  })
+}
+
+// Similar models: online-only like the free-text search (the `semantic` head is in no offline group); the edge caches it for an hour.
+export function similarModelsQuery(make: string, model: string, lang: SemanticLang) {
+  return queryOptions({
+    queryKey: ['semantic', 'similar', lang, make, model],
+    queryFn: ({ signal }) => getSimilarModels(make, model, lang, signal),
+    staleTime: 5 * 60_000,
+    retry: (count, error) => !(error instanceof ApiError) && count < 1
   })
 }
 
@@ -979,6 +1005,22 @@ export function adminLogsQuery(params: AdminLogsParams) {
     queryFn: () => getAdminLogs(adminLogsRequest(params)),
     staleTime: 0
   })
+}
+
+/** Admin Vectors tab: online-only, never offline-cached; a 400 / 503 is not retried. */
+export type AdminVectorsParams = Parameters<typeof getAdminVectors>[0]
+
+export function adminVectorsQuery(params: AdminVectorsParams) {
+  return queryOptions({
+    queryKey: ['admin', 'vectors', params],
+    queryFn: () => getAdminVectors(params),
+    staleTime: 60_000,
+    retry: false
+  })
+}
+
+export function adminVectorMissesQuery() {
+  return queryOptions({ queryKey: ['admin', 'vector-misses'], queryFn: getAdminVectorMisses, staleTime: 30_000 })
 }
 
 export function adminLogContainersQuery() {

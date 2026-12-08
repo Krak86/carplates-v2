@@ -18,6 +18,12 @@ export const ALARM_CACHE = 'public, max-age=30, s-maxage=30'
 
 /** Per-model lookups (vdb, rdw, wiki): browser 1 h, Cloudflare edge 1 day (`s-maxage`); the data only changes on ingest or re-scrape. */
 export const LOOKUP_CACHE = 'public, max-age=3600, s-maxage=86400'
+/**
+ * Semantic search answers change only when `pnpm ai:index` runs (or the api deploys, which purges the path), and one answer is a
+ * CPU-bound embedding, so the edge keeps each `q` + `lang` URL for 1 h. A cache hit never reaches the api, so `app.search_misses`
+ * counts a repeated miss once per edge window (the table is a gap list, not a counter).
+ */
+export const SEMANTIC_CACHE = 'public, max-age=300, s-maxage=3600, stale-while-revalidate=600'
 /** RDW recalls are updated by the authority itself, so keep the edge copy short. */
 export const RECALLS_CACHE = 'public, max-age=900, s-maxage=3600'
 
