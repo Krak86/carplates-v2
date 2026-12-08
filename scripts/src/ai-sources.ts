@@ -300,6 +300,7 @@ export function recallDocs(
       lang,
       title: `${t.recall} ${names.slice(0, 3).join(', ')}`,
       url: `/cars/${top.makeSlug}/${top.modelSlug}?section=recalls`,
+      models: sorted.map(m => `${m.makeSlug}/${m.modelSlug}`).sort(),
       body: `${t.market}: ${t[market]}\n\n${t.models}: ${names.join(', ')}\n\n${body}`
     })
   }

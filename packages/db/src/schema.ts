@@ -2385,6 +2385,8 @@ export const aiChunks = app.table(
     lang: text('lang').$type<'ua' | 'ru' | 'en'>().notNull(),
     title: text('title').notNull(),
     url: text('url'),
+    /** `<make>/<model>` slugs the document covers (recall chunks, migration 0109); null for help / catalog. */
+    models: text('models').array(),
     content: text('content').notNull(),
     /** sha256 of (source, doc_id, lang, content): unchanged text is not re-embedded. */
     contentHash: text('content_hash').notNull(),
@@ -2396,6 +2398,7 @@ export const aiChunks = app.table(
   t => [
     uniqueIndex('ux_ai_chunks_content_hash').on(t.contentHash),
     index('ix_ai_chunks_source_doc').on(t.source, t.docId),
+    index('ix_ai_chunks_models').using('gin', t.models),
     index('ix_ai_chunks_embedding').using('hnsw', t.embedding.op('vector_cosine_ops'))
   ]
 )

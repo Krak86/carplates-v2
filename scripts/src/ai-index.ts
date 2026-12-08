@@ -45,7 +45,13 @@ async function main(): Promise<void> {
     log(`corpus: ${wanted.length} chunk(s) from ${managed.join(', ')}`)
 
     const existing = await db
-      .select({ contentHash: aiChunks.contentHash, model: aiChunks.model, title: aiChunks.title, url: aiChunks.url })
+      .select({
+        contentHash: aiChunks.contentHash,
+        model: aiChunks.model,
+        title: aiChunks.title,
+        url: aiChunks.url,
+        models: aiChunks.models
+      })
       .from(aiChunks)
       .where(inArray(aiChunks.source, managed))
     const plan = planIndex(wanted, existing, EMBEDDING_MODEL)
@@ -73,6 +79,7 @@ async function main(): Promise<void> {
             lang: c.lang,
             title: c.title,
             url: c.url,
+            models: c.models,
             content: c.content,
             contentHash: c.contentHash,
             model: EMBEDDING_MODEL,
@@ -84,6 +91,7 @@ async function main(): Promise<void> {
           set: {
             title: sql`excluded.title`,
             url: sql`excluded.url`,
+            models: sql`excluded.models`,
             model: sql`excluded.model`,
             embedding: sql`excluded.embedding`,
             updatedAt: sql`now()`
@@ -95,7 +103,7 @@ async function main(): Promise<void> {
     for (const c of plan.retitle) {
       await db
         .update(aiChunks)
-        .set({ title: c.title, url: c.url, updatedAt: sql`now()` })
+        .set({ title: c.title, url: c.url, models: c.models, updatedAt: sql`now()` })
         .where(sql`${aiChunks.contentHash} = ${c.contentHash}`)
     }
 

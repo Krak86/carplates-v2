@@ -172,6 +172,12 @@ describe('recallDocs', () => {
     expect(docs[0]!.body).toContain('Нідерланди (RDW)')
   })
 
+  it('lists every covered model, not only the linked one, in a stable order', () => {
+    const [doc] = recallDocs('rdw', 'RK1', [target('polo', 10), target('golf', 99)], { en: 'x' })
+    expect(doc!.models).toEqual(['vw/golf', 'vw/polo'])
+    expect(docToChunks(doc!)[0]!.models).toEqual(['vw/golf', 'vw/polo'])
+  })
+
   it('has no docs when no covered model has a page', () => {
     expect(recallDocs('ca', '1', [], { en: 'x' })).toEqual([])
   })
