@@ -5187,3 +5187,10 @@ Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (pa
 - API: migration 0109 `app.ai_chunks.models text[]` (+ GIN), filled by `recallDocs` with every covered `<make>/<model>`; `GET /api/search/semantic?source=recall&forModel=<make>/<model>` (Zod refine: `forModel` needs `source=recall`), no `search_misses` row.
 - Web: `recallSearchQuery`, `recallHitTarget`, `id="recall-<market>-<code>"` on the list rows, `useRecallFocus` (open group, expand row, scroll, highlight), `components/RecallSearch.tsx` (debounced, min 3 chars, online-only, hits hidden on `miss`), `modelKey` plumbed `ModelVariants` -> `ModelSections` -> `RdwRecalls`. Keys `vin.recallSearch.*` (vin pack; `RecallSearch.tsx` is an owner).
 - Release entry v2.1735. Not done: the 0.152 recall miss cutoff is unchecked on per-model queries; prod check after deploy is the owner's (PLAN "After deploy").
+
+## AI chat Phase A5b: `mot` provider (UK MOT common faults) ✅ DONE (2026-12-09)
+
+- DB: migration 0110 widens `ck_ai_chunks_source` with `mot` (one ALTER, drop + add); `AI_CHUNK_SOURCES` / `SEMANTIC_SOURCES` + `mot`; `models` (0109) holds the one `<make>/<model>`.
+- Scripts: `loadMotDocs` + pure `motDocs` / `motBandBody` / `motPercent` / `motBandCaption` in `ai-sources.ts` (unit-tested), wired into `ai-index.ts` `PROVIDERS`. Reason names moved to `packages/shared/src/motReasonLabels.ts` (`motReasonLabel`; web `MotReasons.ts` re-exports it).
+- Shared / API: `SEMANTIC_DEFAULT_SOURCES` (no `mot`) is what an unfiltered search and `ai:golden` query, so the all-sources answer and its miss rule did not change; `mot` is 0 in the bonus and in the per-source cutoff (not a real cutoff, see features-reference).
+- Not done (A5c / A5e): resolver, `model` / `band` narrowing, UI card. Trim-family models (70 on dev) have no chunks.

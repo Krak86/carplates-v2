@@ -3,7 +3,7 @@ import { EMBEDDING_MODEL } from '@carplates/ai'
 import { aiChunks, searchMisses } from '@carplates/db'
 import {
   normalizeMissQuery,
-  SEMANTIC_SOURCES,
+  SEMANTIC_DEFAULT_SOURCES,
   type SemanticSearchQuery,
   type SemanticSearchResponse,
   type SemanticSource
@@ -41,7 +41,7 @@ export class SemanticSearchService {
    * could leave the few dozen help chunks out of the pool altogether.
    */
   async nearestChunks(vector: number[], query: SemanticSearchQuery): Promise<ChunkMatch[]> {
-    const sources = query.source ? [query.source] : SEMANTIC_SOURCES
+    const sources = query.source ? [query.source] : SEMANTIC_DEFAULT_SOURCES
     const perSource = await Promise.all(sources.map(source => this.nearestInSource(vector, query, source)))
     return perSource.flat()
   }

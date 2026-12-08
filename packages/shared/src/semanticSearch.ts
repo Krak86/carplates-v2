@@ -12,9 +12,15 @@ import { isSovietPlate, isUaPlate, isVin } from './plate.js'
 export const SEMANTIC_LANGS = ['ua', 'ru', 'en'] as const
 export type SemanticLang = (typeof SEMANTIC_LANGS)[number]
 
-/** Mirrors `AI_CHUNK_SOURCES` of `@carplates/db` (the CHECK in migration 0107). */
-export const SEMANTIC_SOURCES = ['help', 'law', 'catalog', 'recall'] as const
+/** Mirrors `AI_CHUNK_SOURCES` of `@carplates/db` (the CHECK in migrations 0107 / 0110). */
+export const SEMANTIC_SOURCES = ['help', 'law', 'catalog', 'recall', 'mot'] as const
 export type SemanticSource = (typeof SEMANTIC_SOURCES)[number]
+
+/**
+ * Sources an unfiltered search queries. `mot` (UK MOT common faults, A5b) is left out until its resolver and card exist (A5c / A5e):
+ * its chunks are only reachable with `source=mot`, so the all-sources answer and its miss rule stay as they were.
+ */
+export const SEMANTIC_DEFAULT_SOURCES = SEMANTIC_SOURCES.filter(s => s !== 'mot')
 
 export const SEMANTIC_MIN_QUERY_LENGTH = 2
 export const SEMANTIC_MAX_QUERY_LENGTH = 200
@@ -74,7 +80,13 @@ export const SEMANTIC_MISS_DISTANCE = 0.185
  * dozen chunks next to thousands of catalog / recall chunks, whose boilerplate sits close to any generic question (2026-12-08:
  * "how do I check a VIN" returned only recalls). The distance shown to the user stays the raw one.
  */
-export const SEMANTIC_SOURCE_BONUS: Record<SemanticSource, number> = { help: 0.03, law: 0, catalog: 0, recall: 0 }
+export const SEMANTIC_SOURCE_BONUS: Record<SemanticSource, number> = {
+  help: 0.03,
+  law: 0,
+  catalog: 0,
+  recall: 0,
+  mot: 0
+}
 
 /** Distance used for ranking: raw cosine distance minus the source bonus. */
 export const rankedDistance = (source: SemanticSource, distance: number): number =>
@@ -91,7 +103,10 @@ export const SEMANTIC_MISS_DISTANCE_BY_SOURCE: Record<SemanticSource, number> = 
   help: 0.195,
   law: SEMANTIC_MISS_DISTANCE,
   catalog: 0.152,
-  recall: 0.152
+  recall: 0.152,
+  // No distance separates a fault question from an off-topic one (A5a: 0.11-0.17 vs 0.16-0.23), so this is never a match by
+  // distance: the miss rule of `mot` is "no known model in the query" (A5c).
+  mot: 0
 }
 
 /** True when a chunk of this source is close enough (raw distance, inclusive) to count as a real match. */

@@ -11,7 +11,7 @@
  */
 import { aiChunks, createDb } from '@carplates/db'
 import { EMBEDDING_MODEL, embed } from '@carplates/ai'
-import { SEMANTIC_MISS_DISTANCE_BY_SOURCE, SEMANTIC_SOURCES, SEMANTIC_SOURCE_BONUS } from '@carplates/shared'
+import { SEMANTIC_DEFAULT_SOURCES, SEMANTIC_MISS_DISTANCE_BY_SOURCE, SEMANTIC_SOURCE_BONUS } from '@carplates/shared'
 import { and, cosineDistance, eq, sql } from 'drizzle-orm'
 import { fileURLToPath } from 'node:url'
 import { judge, summarize, type GoldenChunk } from './ai-golden-eval.js'
@@ -35,7 +35,7 @@ async function main(): Promise<void> {
       const [vector] = await embed([query.q], 'query', { cacheDir: MODEL_CACHE })
       const distance = cosineDistance(aiChunks.embedding, vector!)
       const perSource = await Promise.all(
-        SEMANTIC_SOURCES.map(source =>
+        SEMANTIC_DEFAULT_SOURCES.map(source =>
           db.transaction(async tx => {
             await tx.execute(sql`select set_config('hnsw.iterative_scan', 'relaxed_order', true)`)
             return tx
@@ -64,7 +64,7 @@ async function main(): Promise<void> {
     const s = summarize(verdicts)
     log(`\n${s.passed}/${s.total} passed, ${s.failed.length} failed, ${s.known.length} known`)
     log('source   cutoff   bonus   correct answers up to   off-topic from')
-    for (const source of SEMANTIC_SOURCES) {
+    for (const source of SEMANTIC_DEFAULT_SOURCES) {
       log(
         `${source.padEnd(8)} ${fmt(SEMANTIC_MISS_DISTANCE_BY_SOURCE[source])}   ${SEMANTIC_SOURCE_BONUS[source].toFixed(2)}    ` +
           `${fmt(s.positiveMax[source]).padEnd(22)}${fmt(s.negativeMin[source])}`

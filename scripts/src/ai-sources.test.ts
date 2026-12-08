@@ -7,6 +7,12 @@ import {
   caBodies,
   catalogDocs,
   cyrillicMakeNames,
+  motBandBody,
+  motBandCaption,
+  motDocs,
+  motPercent,
+  type MotBandInput,
+  type MotNames,
   rdwBodies,
   recallDocs,
   type RecallTarget
@@ -186,5 +192,85 @@ describe('recallDocs', () => {
     const chunks = recallDocs('rdw', 'RK1', [target('golf', 1)], { ua: 'a', ru: 'a', en: 'a' }).flatMap(docToChunks)
     expect(new Set(chunks.map(c => c.contentHash)).size).toBe(3)
     expect(chunks[0]!.contentHash).toBe(chunkHash('recall', 'recall/rdw/RK1', 'ua', chunks[0]!.content))
+  })
+})
+
+describe('UK MOT docs', () => {
+  const TYRE = 'tyres/tread-depth/tread-depth-below-requirements-of-1-6mm' // translated in MotReasons
+  const RARE = 'body/some/untranslated-reason' // not translated
+  const names: MotNames = {
+    groups: {
+      ua: { tyres: 'Шини', brakes: 'Гальма', lamps: 'Освітлення', suspension: 'Підвіска' },
+      ru: { tyres: 'Шины', brakes: 'Тормоза', lamps: 'Освещение', suspension: 'Подвеска' },
+      en: { tyres: 'Tyres', brakes: 'Brakes', lamps: 'Lamps and electrics', suspension: 'Suspension' }
+    },
+    failText: new Map([[RARE, 'Some rare defect found.']])
+  }
+  const band = (over: Partial<MotBandInput> = {}): MotBandInput => ({
+    band: 4,
+    tests: 1000,
+    fails: 300,
+    issueTests: 1000,
+    dangerous: 40,
+    groups: { tyres: [200, 10], brakes: [150, 5], lamps: [100, 1], suspension: [90, 1], other: [900, 0] },
+    reasons: { [RARE]: [500, 0], [TYRE]: [120, 3] },
+    ...over
+  })
+  const baseline = [{ band: 4, tests: 10_000, fails: 2_900 }]
+  const model = { makeSlug: 'kia', modelSlug: 'ceed', makeName: 'Kia', modelName: 'Ceed' }
+
+  it('formats shares like the web app and captions bands in thousand km', () => {
+    expect(motPercent(0.234, 'en')).toBe('23%')
+    expect(motPercent(0.045, 'ua')).toBe('4,5%')
+    expect(motBandCaption([0, 25_000, 100_000], 1)).toBe('25-100')
+    expect(motBandCaption([0, 25_000, 100_000], 2)).toBe('100+')
+  })
+
+  it('renders the measured chunk text: failed vs UK average, dangerous, top 3 groups, reasons', () => {
+    const en = motBandBody(band(), baseline[0], names, 'en')
+    expect(en).toBe(
+      'Common faults in UK inspections of this model. Mileage 100-150 thousand km: failed 30% (UK average 29%). Dangerous 4.0%. ' +
+        'Most often: Tyres 20%, Brakes 15%, Lamps and electrics 10%. ' +
+        'Top reasons: Some rare defect found 50%; Tyre tread below the legal minimum (1.6 mm) 12%.'
+    )
+  })
+
+  it('leaves an untranslated reason out of ua / ru (never English there) and keeps it in en', () => {
+    const ua = motBandBody(band(), baseline[0], names, 'ua')
+    expect(ua).toContain('Протектор шин нижче дозволеного мінімуму (1,6 мм) 12%')
+    expect(ua).not.toMatch(/rare defect/)
+    expect(ua).toContain('середнє по Великій Британії 29%')
+    expect(motBandBody(band(), baseline[0], names, 'ru')).not.toMatch(/rare defect/)
+  })
+
+  it('omits parts with no data: no baseline, no dangerous tests, no groups', () => {
+    const body = motBandBody(band({ dangerous: 0, groups: { other: [5, 0] }, reasons: {} }), undefined, names, 'en')
+    expect(body).toBe('Common faults in UK inspections of this model. Mileage 100-150 thousand km: failed 30%.')
+  })
+
+  it('emits one doc per band and language with the band deep link and the single model key', () => {
+    const docs = motDocs({ ...model, bands: [band({ band: 4 }), band({ band: 2 })] }, baseline, names)
+    expect(docs).toHaveLength(6)
+    const first = docs.find(d => d.docId === 'mot/kia/ceed/b4' && d.lang === 'ua')!
+    expect(first).toMatchObject({
+      source: 'mot',
+      title: 'Kia Ceed',
+      url: '/cars/kia/ceed?section=faults&tab=b4',
+      models: ['kia/ceed']
+    })
+    expect(docs.map(d => d.docId.slice(-2))).toEqual(['b2', 'b2', 'b2', 'b4', 'b4', 'b4'])
+  })
+
+  it('skips a band with fewer than 200 tests', () => {
+    expect(motDocs({ ...model, bands: [band({ tests: 199 })] }, baseline, names)).toEqual([])
+    expect(motDocs({ ...model, bands: [band({ issueTests: 150 })] }, baseline, names)).toEqual([])
+  })
+
+  it('is stable (same text twice) and one chunk per doc, hashed per language', () => {
+    const run = () => motDocs({ ...model, bands: [band()] }, baseline, names).flatMap(docToChunks)
+    expect(run().map(c => c.contentHash)).toEqual(run().map(c => c.contentHash))
+    expect(run()).toHaveLength(3)
+    expect(new Set(run().map(c => c.contentHash)).size).toBe(3)
+    expect(run()[0]!.models).toEqual(['kia/ceed'])
   })
 })

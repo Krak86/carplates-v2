@@ -27,6 +27,7 @@ export {
   SEMANTIC_MIN_QUERY_LENGTH,
   SEMANTIC_MISS_DISTANCE,
   SEMANTIC_MISS_DISTANCE_BY_SOURCE,
+  SEMANTIC_DEFAULT_SOURCES,
   SEMANTIC_SEARCH_PATH,
   SEMANTIC_SNIPPET_LENGTH,
   SEMANTIC_SOURCE_BONUS,
@@ -1002,6 +1003,7 @@ export {
   type MotReason,
   type MotResponse
 } from './mot.js'
+export { motReasonLabel } from './motReasonLabels.js'
 
 export {
   GEARBOX_WORD,
