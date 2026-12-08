@@ -1750,7 +1750,7 @@ Scope + UX decided 2026-12-03 (`docs/ai-chat-plan.md` "Phase A scope and UX deci
   - [x] Cloudflare Cache Rule "Cache API rollups": path list now ends with `/api/dream/summary` `/api/search/semantic` `/api/search/semantic/similar` (saved 2026-12-08, `docs/deploy.md`)
   - [ ] After deploy, prod check (A4a + the rule fix):
     - [ ] `/api/search/semantic/similar?make=volkswagen&model=golf&lang=en` returns ~6 models, none is `volkswagen/golf`; an empty `models` = prod has no catalog chunks, run `pnpm ai:index` against prod
-    - [ ] `curl -sI` the same URL twice: 2nd `cf-cache-status: HIT`, `cache-control: public, max-age=300, s-maxage=3600`; same for `/api/search/semantic?q=brake%20recall&lang=en` and `/api/dream/summary`
+    - [x] `curl -sI` the same URL twice: 2nd `cf-cache-status: HIT`, `cache-control: public, max-age=300, s-maxage=3600`; same for `/api/search/semantic?q=brake%20recall&lang=en` and `/api/dream/summary`
     - [ ] `/cars/volkswagen/golf` in ua / ru / en: "Similar models" card between "Other models of the make" and the advanced-search note, chips open the neighbour pages, no layout jump
     - [ ] Edge cases: unknown slug = no empty card, offline = no card and no error, keyboard Tab reaches the chips (visible focus)
     - [ ] Optional: more than 60 requests/min with different slugs gives 429
