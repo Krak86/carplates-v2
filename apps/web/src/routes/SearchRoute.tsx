@@ -66,6 +66,7 @@ import HeroSkeleton from '@/components/HeroSkeleton'
 import ResultCardSkeleton from '@/components/ResultCardSkeleton'
 import HomeStatsSkeleton from '@/routes/stats/HomeStatsSkeleton'
 import HomeWantedSection from '@/routes/stats/HomeWantedSection'
+import { SEMANTIC_QUERY_PARAM, isFreeTextQuery } from '@/components/semantic/helpers'
 import { useSearchAnnouncement } from '@/routes/use-search-announcement'
 import { loadPacks } from '@/i18n'
 import { lazyWithPacks } from '@/i18n/lazy-with-packs'
@@ -77,6 +78,7 @@ const loadResultCard = async (): Promise<typeof import('@/components/ResultCard'
 }
 const ResultCard = lazy(loadResultCard)
 const VinResult = lazyWithPacks(() => import('@/components/VinResult'), 'vin', 'safety')
+const SemanticResults = lazy(() => import('@/components/semantic/SemanticResults'))
 const TopStatsPanel = lazy(() => import('@/routes/stats/TopStatsPanel'))
 const WeightModelsCards = lazy(() => import('@/routes/stats/WeightModelsCards'))
 
@@ -118,6 +120,9 @@ export default function SearchRoute(): ReactNode {
 
   const raw = params.query ? decodeURIComponent(params.query) : ''
   const kind = raw ? classifyQuery(raw) : null
+  // Free-text fallback: words in `/?q=` on the home page (a plate / VIN stays a path, so `raw` wins and the param is ignored).
+  const semanticParam = (searchParams.get(SEMANTIC_QUERY_PARAM) ?? '').replace(/\s+/g, ' ').trim()
+  const semanticQ = isHome && !raw && isFreeTextQuery(semanticParam) ? semanticParam : ''
 
   // Whatever route led here (typed URL, history, photo recognition, old link), the address bar holds the Latin form.
   const latinPlate = raw && isUaPlate(raw) ? denormalizePlate(raw) : null
@@ -330,7 +335,7 @@ export default function SearchRoute(): ReactNode {
   }
   const shownValue = (kind === 'plate' && plate.data?.plate) || (kind === 'vin' && vin.data?.vin) || raw
   const resultTitle = shownValue ? [shownValue, titleCar].filter(Boolean).join(' - ') : null
-  useDocumentTitle(resultTitle)
+  useDocumentTitle(resultTitle ?? (semanticQ || null))
   useSearchAnnouncement({
     raw,
     found: hasData ? resultTitle : null,
@@ -341,12 +346,12 @@ export default function SearchRoute(): ReactNode {
   })
 
   // Centered only on a pristine page — any input, photo, or recognition error pins the search to the top.
-  const isIdle = !raw && !photo && !recognizeErrorKey
+  const isIdle = !raw && !semanticQ && !photo && !recognizeErrorKey
   // The header already shows the vehicle once something is searched or a photo attached — the title steps aside.
-  const hideTitle = !!raw || !!photo
+  const hideTitle = !!raw || !!semanticQ || !!photo
   const showNotFound = active.isError && !hasData
   // Any attached photo (pending, failed, or resolved) makes the page about that search — homepage stats step aside.
-  const showHomeStats = isHome && !photo
+  const showHomeStats = isHome && !photo && !semanticQ
 
   return (
     <div className="flex min-h-[70vh] flex-col items-center">
@@ -377,17 +382,26 @@ export default function SearchRoute(): ReactNode {
           {/* The visible title steps aside once something is searched; the page keeps one <h1> (WCAG 2.4.6, 1.3.1). */}
           {hideTitle && (
             <h1 className="sr-only">
-              {shownValue ? [shownValue, titleCar].filter(Boolean).join(' - ') : t('app.title')}
+              {shownValue ? [shownValue, titleCar].filter(Boolean).join(' - ') : semanticQ || t('app.title')}
             </h1>
           )}
           <SearchField
-            initialValue={raw}
+            initialValue={raw || semanticQ}
             autoFocus={!isSharedSection}
+            showHint={isIdle && isHome}
             isRecognizing={isRecognizing}
             onPickPhoto={recognize}
             onPickVinPhoto={recognizeVin}
           />
         </div>
+
+        {semanticQ && (
+          <LoadErrorBoundary compact>
+            <Suspense fallback={null}>
+              <SemanticResults q={semanticQ} />
+            </Suspense>
+          </LoadErrorBoundary>
+        )}
 
         {/* Over the hero photo when there is one (no layout shift); in the flow only when no hero is shown. */}
         {showingSavedCopy && (photo || recognizeErrorKey || !wikiHeroVehicle) && (

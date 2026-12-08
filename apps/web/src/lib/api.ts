@@ -114,7 +114,9 @@ import {
   wikiImageResponseSchema,
   wikiPhotosResponseSchema,
   wikiRecolorResponseSchema,
-  wikiInfoResponseSchema
+  wikiInfoResponseSchema,
+  SEMANTIC_SEARCH_PATH,
+  semanticSearchResponseSchema
 } from '@carplates/shared'
 import type {
   AlarmHistoryResponse,
@@ -257,7 +259,9 @@ import type {
   WikiImageResponse,
   WikiInfo,
   WikiPhotosResponse,
-  WikiRecolorResponse
+  WikiRecolorResponse,
+  SemanticLang,
+  SemanticSearchResponse
 } from '@carplates/shared'
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
 import { z } from 'zod'
@@ -623,6 +627,17 @@ export async function getFuelEconomy({
   if (fuel) params.set('fuel', fuel)
   if (capacity) params.set('capacity', String(capacity))
   return fuelEconomyResponseSchema.parse(await getJson(`/api/fuel?${params.toString()}`))
+}
+
+/** Free-text search over the vector index; online-only. 503 = the embedding model is missing or busy, 400 = bad `q`. */
+export async function getSemanticSearch(
+  q: string,
+  lang: SemanticLang,
+  signal?: AbortSignal
+): Promise<SemanticSearchResponse> {
+  return semanticSearchResponseSchema.parse(
+    await getJson(`${SEMANTIC_SEARCH_PATH}?${new URLSearchParams({ q, lang })}`, signal)
+  )
 }
 
 /** The catalog page (if any) a brand + model belongs to: `page` is null when there is none, so a card links only to real pages. */

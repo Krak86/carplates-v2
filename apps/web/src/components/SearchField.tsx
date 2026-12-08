@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { denormalizePlate, isUaPlate } from '@carplates/shared'
 
+import InfoPopover from '@/components/InfoPopover'
 import SearchButtonsPlaceholder from '@/components/SearchButtonsPlaceholder'
+import { SEMANTIC_QUERY_PARAM, isFreeTextQuery } from '@/components/semantic/helpers'
 import { useIdleReady } from '@/hooks/useIdleReady'
 import { useSearchFocus } from '@/hooks/useSearchFocus'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
@@ -18,6 +20,8 @@ const BUTTONS_ROW_CLASS = 'flex min-h-[3.4rem] justify-center gap-1.5 sm:min-h-8
 type Props = {
   initialValue?: string
   autoFocus?: boolean
+  /** Shows the line under the field that says text other than a plate / VIN works too (idle home page). */
+  showHint?: boolean
   isRecognizing: boolean
   onPickPhoto: (file: File) => void
   onPickVinPhoto: (file: File) => void
@@ -26,6 +30,7 @@ type Props = {
 export default function SearchField({
   initialValue = '',
   autoFocus = true,
+  showHint = false,
   isRecognizing,
   onPickPhoto,
   onPickVinPhoto
@@ -50,6 +55,11 @@ export default function SearchField({
     e.preventDefault()
     const q = value.trim()
     if (!q) return
+    // Words (a model, a topic) go to the semantic fallback on the home page; plates / VINs keep their path.
+    if (isFreeTextQuery(q)) {
+      navigate(`/?${new URLSearchParams({ [SEMANTIC_QUERY_PARAM]: q })}`, { viewTransition: true })
+      return
+    }
     // A UA plate typed in Cyrillic goes into the URL in Latin, so a copied address bar link matches the share links.
     const target = isUaPlate(q) ? denormalizePlate(q) : q
     navigate(`/${encodeURIComponent(target)}`, { viewTransition: true })
@@ -134,6 +144,14 @@ export default function SearchField({
           {t('search.button')}
         </button>
       </form>
+      {showHint && (
+        <div className="flex items-center justify-center gap-1 text-sm text-[var(--color-muted)]">
+          {t('search.semantic.hint')}
+          <InfoPopover label={t('search.semantic.helpLabel')} title={t('search.semantic.helpTitle')}>
+            <p>{t('search.semantic.helpBody')}</p>
+          </InfoPopover>
+        </div>
+      )}
       <div
         id="advanced-search-link"
         inert={!advancedOpen}

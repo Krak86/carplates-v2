@@ -5167,3 +5167,10 @@ Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (pa
 - **Infra decision: raise the limit + bake the weights, no sidecar.** API `mem_limit` 1g -> 1536m (verified in a read-only, network-less container: 470 MB RSS and 1.1 s for the first query), weights baked into the image at build time, `packages/ai` added to `apps/api/Dockerfile`, the api regex in `infra/ci/detect-changes.sh` and the `deploy.yml` push paths. Image 1.61 GB (130 MB weights, onnxruntime-node 288 MB, onnxruntime-web 140 MB unused).
 - Checked: `pnpm format`, eslint on the touched files (0 warnings), `pnpm type-check`, `pnpm test` (421 files, 3076 tests), `docker build -f apps/api/Dockerfile .`, ua / ru / en queries against the running endpoint, a miss row with plate + VIN masked. e2e not run (no UI).
 - No release entry: no user-visible change until A3b.
+
+## AI chat Phase A3b: home input fallback (semantic search UI) ✅ DONE (2026-12-04)
+
+- One input: `isFreeTextQuery` (shared plate / VIN checks, nothing re-implemented) routes words to `/?q=`; plates / VINs unchanged. Placeholder "Plate, VIN, car model or topic" (ua / ru / en), hint line + `InfoPopover` on the idle home page, `search.hint` (screen readers) extended.
+- `lib/api.ts` `getSemanticSearch` (Zod-parsed, contract in its own shared file), `queries.ts` `semanticSearchQuery`; `components/semantic/` (helpers, actions hook, `SemanticResults`, `SemanticHitCard`) + tests (helpers, results states, axe).
+- Checked: tsc, eslint (0 errors), 185 web test files, real browser `/?q=brake recall Golf` (cards link to `?section=recalls`, announced, input keeps focus).
+- Release entry v2.1701. Not done: admin tab (A3c), model-page sections (A4); e2e / `a11y.spec.ts` not extended.

@@ -9,6 +9,7 @@ import type {
   MarketKind,
   MotFuelHint,
   PlateLookupResponse,
+  SemanticLang,
   ShowroomFilter,
   StatsFieldDimension,
   StockRange,
@@ -31,6 +32,7 @@ import {
   getRoadSafetyHazards,
   getRoadSafetyTime,
   getCatalogLookup,
+  getSemanticSearch,
   getBrandPronunciation,
   getCatalogMake,
   getCatalogMakes,
@@ -180,6 +182,17 @@ export function plateQuery(raw: string) {
       seedCardBundle(client, data.current, bundle)
       return data
     }
+  })
+}
+
+// Free-text search: online-only (the `semantic` head is in no offline group, so it is never persisted). The edge caches
+// the answer for an hour, so a short staleTime only saves the round trip; a 503 / 400 is not retried.
+export function semanticSearchQuery(q: string, lang: SemanticLang) {
+  return queryOptions({
+    queryKey: ['semantic', lang, q],
+    queryFn: ({ signal }) => getSemanticSearch(q, lang, signal),
+    staleTime: 5 * 60_000,
+    retry: (count, error) => !(error instanceof ApiError) && count < 1
   })
 }
 
