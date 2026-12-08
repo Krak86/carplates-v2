@@ -7,6 +7,14 @@ url: /
 
 Type a plate or a VIN into the search field. A plate can be typed in Cyrillic or Latin letters, with or without spaces and dashes: the app treats look-alike letters (A and А, B and В, O and О, I and І) as the same. You can also scan a plate or VIN from a photo, or live with the camera (AR), right in the browser. If a photo shows no plate, the app tries to read one from a photo of the registration certificate.
 
+## How to check a VIN
+
+To check a VIN, type it into the search field on the home page, or scan it from a photo or with the camera. A VIN has 17 characters (digits and Latin letters, never I, O or Q). The app decodes it into make, model, year and body, and shows the registry history, recalls and other records for that vehicle.
+
+## Where to find the VIN
+
+The VIN is in the registration certificate, in the vehicle listing, on a plate under the windscreen at the bottom left (visible from outside), on a sticker on the driver door pillar and stamped on the body in the engine bay.
+
 ## Plate not found: the likely reasons
 
 - The vehicle was registered before January 2013: the open data does not cover that period.
