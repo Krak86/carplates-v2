@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { commonsThumbUrl, HERO_THUMB_WIDTH, PAINT_HEX, resolveVehicleKind } from '@carplates/shared'
 
 import ArrowKeyNav from '@/components/ArrowKeyNav'
+import HeroFx from '@/components/hero-fx/HeroFx'
 import PhotoZoomDialog from '@/components/PhotoZoomDialog'
 import VehicleKindPlaceholder from '@/components/VehicleKindPlaceholder'
 import SavedCopyNotice from '@/components/SavedCopyNotice'
@@ -79,6 +80,8 @@ export default function WikiHeroImage({
   })
   const colorName = recolor.target ? t(`vehicleColor.${recolor.target}`) : null
   const setRecolorEnabled = useUiStore(s => s.setWikiRecolorEnabled)
+  const heroFx = useUiStore(s => s.heroFx)
+  const heroRef = useRef<HTMLDivElement>(null)
   const [zoomed, setZoomed] = useState(false)
   // Second slide = the untouched photo (filter applicable only): a swipe away from the repainted one, so the filter is easy to undo.
   const [originalUrl, setOriginalUrl] = useState<string | null>(null)
@@ -178,9 +181,13 @@ export default function WikiHeroImage({
   return (
     <>
       <div
+        ref={heroRef}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
-        className="hero-vt relative -my-3 h-64 w-full max-w-content touch-pan-y sm:h-80"
+        className={cn(
+          'hero-vt relative -my-3 h-64 w-full max-w-content touch-pan-y sm:h-80',
+          heroFx !== 'off' && 'hero-fx'
+        )}
       >
         {!heroReady && (
           <div aria-hidden className="absolute inset-0 animate-pulse rounded-lg border border-border bg-surface/70" />
@@ -199,6 +206,7 @@ export default function WikiHeroImage({
           <img
             src={commonsThumbUrl(image.url, HERO_THUMB_WIDTH)}
             alt={[brand, model].filter(Boolean).join(' ')}
+            data-hero-fx
             crossOrigin="anonymous"
             fetchPriority="high"
             decoding="async"
@@ -226,6 +234,12 @@ export default function WikiHeroImage({
             >
               🔍
             </span>
+            <HeroFx
+              container={heroRef}
+              imageKey={image.url}
+              recolorKey={recolor.mask && !viewOriginal && recolor.target ? recolor.target : 'off'}
+              paintHex={recolor.target ? PAINT_HEX[recolor.target] : null}
+            />
           </>
         )}
         {image && !matched && heroImage.data?.from && (

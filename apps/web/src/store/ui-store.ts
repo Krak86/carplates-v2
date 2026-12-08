@@ -2,6 +2,7 @@ import { flushSync } from 'react-dom'
 import { create } from 'zustand'
 
 import i18n, { initialLang, loadLang, persistLang } from '@/i18n'
+import { LOCAL_MODELS_CLEARED_EVENT } from '@/lib/local-models'
 import { runLangTransition } from '@/lib/view-transition'
 import type { Lang } from '@/i18n'
 
@@ -56,6 +57,30 @@ function initialWikiRecolorEnabled(): boolean {
 function persistWikiRecolorEnabled(enabled: boolean): void {
   try {
     localStorage.setItem(WIKI_RECOLOR_STORAGE_KEY, String(enabled))
+  } catch {
+    /* private mode / disabled storage */
+  }
+}
+
+/** Hero photo effects: `light` = tilt, glare, sway and gyroscope (no download); `depth` adds the on-device depth model (3D relief). */
+export const HERO_FX_MODES = ['off', 'light', 'depth'] as const
+export type HeroFxMode = (typeof HERO_FX_MODES)[number]
+export const DEFAULT_HERO_FX: HeroFxMode = 'off'
+export const HERO_FX_STORAGE_KEY = 'carplates.heroFx'
+
+function initialHeroFx(): HeroFxMode {
+  try {
+    const saved = localStorage.getItem(HERO_FX_STORAGE_KEY)
+    return HERO_FX_MODES.find(mode => mode === saved) ?? DEFAULT_HERO_FX
+  } catch {
+    return DEFAULT_HERO_FX
+  }
+}
+
+function persistHeroFx(mode: HeroFxMode): void {
+  try {
+    if (mode === DEFAULT_HERO_FX) localStorage.removeItem(HERO_FX_STORAGE_KEY)
+    else localStorage.setItem(HERO_FX_STORAGE_KEY, mode)
   } catch {
     /* private mode / disabled storage */
   }
@@ -207,6 +232,8 @@ interface UiState {
   blueprintEnabled: boolean
   /** Recolour the wiki hero photo to the registry colour (the "Colour filter" pill on the photo). */
   wikiRecolorEnabled: boolean
+  /** Visual effects on the hero photo (the "3D effects" chip). */
+  heroFx: HeroFxMode
   setLang: (lang: Lang) => Promise<void>
   setThemeMode: (mode: ThemeMode) => void
   setAccent: (accent: Accent) => void
@@ -217,6 +244,7 @@ interface UiState {
   toggleCardTilt: () => void
   setBlueprintEnabled: (enabled: boolean) => void
   setWikiRecolorEnabled: (enabled: boolean) => void
+  setHeroFx: (mode: HeroFxMode) => void
 }
 
 export const useUiStore = create<UiState>((set, get) => ({
@@ -232,6 +260,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   cardTiltEnabled: initialCardTiltEnabled(),
   blueprintEnabled: initialBlueprintEnabled(),
   wikiRecolorEnabled: initialWikiRecolorEnabled(),
+  heroFx: initialHeroFx(),
   setLang: async lang => {
     set({ langLoading: lang })
     try {
@@ -311,8 +340,18 @@ export const useUiStore = create<UiState>((set, get) => ({
   setWikiRecolorEnabled: (wikiRecolorEnabled): void => {
     persistWikiRecolorEnabled(wikiRecolorEnabled)
     set({ wikiRecolorEnabled })
+  },
+  setHeroFx: (heroFx): void => {
+    persistHeroFx(heroFx)
+    set({ heroFx })
   }
 }))
+
+// The downloaded models were deleted (Clear device data / offline settings): the 3D effect falls back to off.
+window.addEventListener(LOCAL_MODELS_CLEARED_EVENT, () => {
+  persistHeroFx(DEFAULT_HERO_FX)
+  useUiStore.setState({ heroFx: DEFAULT_HERO_FX })
+})
 
 // In `auto` mode the theme tracks the OS live (e.g. the phone's day/night schedule).
 try {

@@ -313,6 +313,12 @@ const SOURCES: readonly Source[] = [
     url: 'https://github.com/Megvii-BaseDetection/YOLOX',
     icon: '/icons/sources/github.webp'
   },
+  {
+    key: 'depthanything',
+    label: 'Depth Anything V2',
+    url: 'https://github.com/DepthAnything/Depth-Anything-V2',
+    icon: '/icons/sources/github.webp'
+  },
   { key: 'uqr', label: 'uqr', url: 'https://github.com/unjs/uqr', icon: '/icons/sources/github.webp' },
   { key: 'exifr', label: 'exifr', url: 'https://github.com/MikeKovarik/exifr', icon: '/icons/sources/github.webp' },
   // No logo: plain tile.

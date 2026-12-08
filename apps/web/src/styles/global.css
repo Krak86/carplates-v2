@@ -1003,6 +1003,43 @@ body:has(dialog[open]) {
   view-transition-name: vehicle-hero;
 }
 
+/* Hero photo effects (components/hero-fx): `use-hero-pose` writes --hero-rx/ry (tilt), --hero-gx/gy (glare spot), --hero-sx/sy
+   (shadow offset) and --hero-glare (strength) straight onto the box on every frame, so React never re-renders for them. */
+.hero-fx {
+  border-radius: 0.5rem;
+  transform: perspective(900px) rotateX(var(--hero-rx, 0deg)) rotateY(var(--hero-ry, 0deg));
+  box-shadow: var(--hero-sx, 0px) var(--hero-sy, 8px) 24px -8px rgb(0 0 0 / 0.35);
+  will-change: transform;
+}
+
+.hero-fx-glare {
+  opacity: var(--hero-glare, 0);
+  mix-blend-mode: soft-light;
+  background: radial-gradient(
+    circle at var(--hero-gx, 50%) var(--hero-gy, 50%),
+    rgb(255 255 255 / 0.75),
+    transparent 55%
+  );
+}
+
+/* The glare takes the car's paint (inline --hero-tint) in a perceptual space; browsers without color-mix keep the white one. */
+@supports (color: color-mix(in oklab, red, blue)) {
+  .hero-fx-glare {
+    background: radial-gradient(
+      circle at var(--hero-gx, 50%) var(--hero-gy, 50%),
+      color-mix(in oklab, var(--hero-tint, white) 45%, white),
+      transparent 55%
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fx {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
 .card-vt {
   view-transition-name: vehicle-card;
 }

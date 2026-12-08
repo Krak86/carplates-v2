@@ -5,20 +5,6 @@ import type { RacerInput } from '@/lib/racer/engine'
 /** Degrees of tilt from level before the car starts steering. */
 const TILT_DEAD_ZONE_DEG = 8
 
-type PermissionedOrientationEvent = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> }
-
-/** iOS asks once, and only from a tap; elsewhere (Android, desktop) there is no prompt. Resolves to whether tilt may be used. */
-export async function requestTiltPermission(): Promise<boolean> {
-  if (typeof DeviceOrientationEvent === 'undefined') return false
-  const { requestPermission } = DeviceOrientationEvent as PermissionedOrientationEvent
-  if (!requestPermission) return true
-  try {
-    return (await requestPermission.call(DeviceOrientationEvent)) === 'granted'
-  } catch {
-    return false
-  }
-}
-
 /** The tilt that steers, in degrees (right = positive), whichever way the screen is rotated. */
 function steerTilt(e: DeviceOrientationEvent): number {
   const angle = ((screen.orientation?.angle ?? 0) + 360) % 360

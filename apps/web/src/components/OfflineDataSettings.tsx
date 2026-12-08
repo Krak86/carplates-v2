@@ -10,7 +10,7 @@ const MB = 1024 * 1024
 
 export default function OfflineDataSettings(): ReactNode {
   const { t, i18n } = useTranslation()
-  const { estimate, summary, isClearing, clear } = useOfflineDataActions()
+  const { estimate, summary, modelsBytes, isClearing, clear, isClearingModels, clearModels } = useOfflineDataActions()
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   const formatSize = (bytes: number): string =>
@@ -63,6 +63,19 @@ export default function OfflineDataSettings(): ReactNode {
       >
         {t('offline.clear')}
       </button>
+      {!!modelsBytes && (
+        <div className="flex items-center justify-between gap-2 px-3 text-xs text-[var(--color-muted)]">
+          <span>{t('offline.models', { size: formatSize(modelsBytes) })}</span>
+          <button
+            type="button"
+            onClick={clearModels}
+            disabled={isClearingModels}
+            className="shrink-0 underline hover:no-underline disabled:opacity-50"
+          >
+            {t('offline.modelsDelete')}
+          </button>
+        </div>
+      )}
 
       {confirmOpen && (
         <ConfirmDialog
