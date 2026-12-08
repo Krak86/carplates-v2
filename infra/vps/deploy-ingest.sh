@@ -7,7 +7,7 @@ TAG="${1:?usage: deploy-ingest.sh <image-tag>}"
 . /opt/carsua/compose/lib.sh
 
 set_env INGEST_TAG "$TAG"
-install -d /opt/carsua/archive /opt/carsua/ingest-data
+install -d /opt/carsua/archive /opt/carsua/ingest-data /opt/carsua/ingest-cache
 pull_image ingest
 crontab ingest.cron
 prune_images

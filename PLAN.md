@@ -1713,6 +1713,15 @@ Rule-based (no AI, no MCP) Q&A assistant for a plate / VIN built on our own API,
 
 - [ ] Discuss and approve the plan (embed scope, data shown on other sites, phasing)
 
+## MCP server for AI agents (plan 2026-12-08, docs only, nothing built)
+
+Remote MCP endpoint (`/api/mcp`, Streamable HTTP, anonymous, per-IP limits) so Claude / ChatGPT users can add carsua.app as a connector. Phase 1 = public stats + `search_knowledge` / `similar_models` reusing the Phase A vectors (no Gemini, no new tables). npm stdio package and WebMCP rejected / deferred. Comparison with 10 existing servers, risks and steps: [docs/mcp-plan.md](docs/mcp-plan.md).
+
+- [ ] Owner decision: phase 2 plate / VIN tools (registry-only fields, tighter cap) or stats + knowledge only
+- [ ] Phase 1: `apps/api/src/mcp/` + `MCP_THROTTLE` + `MCP_ENABLED`, tools over existing services, tests, inspector check
+- [ ] Discovery: `ard.json` + `ai-catalog.json`, `llms.txt`, `/about` note, MCP Registry submission
+- [ ] Docs: checklists "new endpoint", features-reference section, commands-reference
+
 ## AI chat: RAG + pgvector + Gemini free tier, SSE (plan 2026-11-14)
 
 In-app chat that answers from a vector index (app help + Ukrainian registration law), the current plate / VIN and registry tools (Gemini function-calling), streamed over SSE. Supersedes the in-app chat of the assistant plan above (the embed widget stays rule-based). Plan: [docs/ai-chat-plan.md](docs/ai-chat-plan.md).
@@ -1738,7 +1747,15 @@ Scope + UX decided 2026-12-03 (`docs/ai-chat-plan.md` "Phase A scope and UX deci
   - [ ] 4. Golden query set (~30 real ua / ru / en questions with the expected `docId`) as a test or `scripts` check; re-measure the cutoffs and bonus on it (use `app.search_misses` for real queries)
   - [ ] After deploy: re-run the two screenshot queries on prod
 - [x] A4a (2026-12-08) "Similar models" LazySection on the model page: `GET /api/search/semantic/similar?make=&model=&lang=[&limit=]` (contract `shared/src/similarModels.ts`, `SimilarModelsService` reuses `nearestChunks` with `source: catalog`, query vector = the model's own stored chunk, no embedding run), web `components/catalog/SimilarModels.tsx`, keys `catalog.similar.*`. Details: `docs/features-reference.md` "Semantic search"
-  - [ ] After deploy: add `/api/search/semantic/similar` to the Cloudflare Cache Rule path list (`docs/deploy.md`, exact-path match: the `/api/search/semantic` entry does not cover it); the purge prefix already does. Check the section on a prod model page
+  - [x] Cloudflare Cache Rule "Cache API rollups": path list now ends with `/api/dream/summary` `/api/search/semantic` `/api/search/semantic/similar` (saved 2026-12-08, `docs/deploy.md`)
+  - [ ] After deploy, prod check (A4a + the rule fix):
+    - [x] `/api/search/semantic/similar?make=volkswagen&model=golf&lang=en` returns ~6 models, none is `volkswagen/golf`; an empty `models` = prod has no catalog chunks, run `pnpm ai:index` against prod
+    - [ ] Fix `run-ingest.sh ai-index` on the VPS: the ingest container (deploy uid) cannot create `/repo/scripts/.cache` (EACCES) for the embedder weights. Prod index was built 2026-12-08 with a manual `docker compose run -v /opt/carsua/ingest-cache:/repo/scripts/.cache ingest tsx src/run-job.ts ai-index`; add that bind mount (or an `AI_MODEL_CACHE_DIR` env) to the `ingest` service in `infra/docker-compose.prod.yml` so the plain job works
+    - [x] `curl -sI` the same URL twice: 2nd `cf-cache-status: HIT`, `cache-control: public, max-age=300, s-maxage=3600`; same for `/api/search/semantic?q=brake%20recall&lang=en` and `/api/dream/summary`
+    - [x] `/cars/volkswagen/golf` in ua / ru / en: "Similar models" card between "Other models of the make" and the advanced-search note, chips open the neighbour pages, no layout jump
+    - [x] Edge cases: unknown slug = no empty card, offline = no card and no error, keyboard Tab reaches the chips (visible focus)
+    - [ ] After deploying the model page spacing fix (`CatalogModelRoute.tsx`: `space-y-4` -> `flex flex-col gap-4`, the `display: contents` LazySection wrapper had no margin): hard refresh `/cars/volkswagen/golf`, the gap above and below "Similar models" matches the other cards, and the rest of the page spacing is unchanged
+    - [ ] Optional: more than 60 requests/min with different slugs gives 429
 - [ ] A4b "Search recalls" field in the model page recall section
 - [ ] A5a (spike, dev only) "Common faults" vector source: prototype the `mot` provider for cars (UK MOT aggregates, 4627 model keys, 30424 model x mileage-band rows in `mot_issues`) and measure 30 symptom / model / mileage queries in the admin Vectors tab (ua / ru / en) before building: pick the chunk grain (one per model with the band lines inside vs one per model x band, ~14k vs ~90k chunks with 3 languages) and a miss cutoff for the source
 - [ ] A5b `mot` provider: migration widening the `app.ai_chunks.source` CHECK (0107) + `AI_CHUNK_SOURCES` / `SEMANTIC_SOURCES`; `ai-sources.ts` loader that renders template text from `mot_issues` + `mot_baseline` + `mot_reasons` + group names (model, band, fail rate vs UK average, top reasons with their share, dangerous share, advisories). ua / ru / en from `MotReasons.ts` (80 top reasons) and `mot.*` group names; reasons without a translation stay English in the en doc only (never raw English in a ua / ru doc, like `recall`). Wording always "in UK inspections of this model". url `/cars/:make/:model?section=faults` (+ `&tab=b<i>` for a band doc). Models with a page only. Rerun `pnpm ai:index` after every MOT year

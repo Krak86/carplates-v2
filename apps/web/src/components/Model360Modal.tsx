@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Model360, Winner360 } from '@carplates/shared'
@@ -75,7 +75,8 @@ export default function Model360Modal({
     if (wantsAlt) return 'alt'
     return initialInterior ? 'interior' : 'exterior'
   })
-  const frameRef = useRef<HTMLIFrameElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [isFullscreen, setIsFullscreen] = useState(false)
   const current = models[index]
   const currentWinner = winner[winnerIndex]
   const generation = (n: string): string => t('model360.generation', { n })
@@ -98,8 +99,16 @@ export default function Model360Modal({
     ...(winner.length > 0 ? [{ id: 'alt' as const, icon: '🛋️', text: t('model360.altInterior') }] : [])
   ]
 
+  useEffect(() => {
+    const onChange = (): void => setIsFullscreen(document.fullscreenElement === wrapRef.current)
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+
+  // The wrapper (not the iframe) goes fullscreen so our own exit button can overlay the embed.
   const handleFullscreen = (): void => {
-    void frameRef.current?.requestFullscreen?.()
+    if (document.fullscreenElement) void document.exitFullscreen()
+    else void wrapRef.current?.requestFullscreen?.()
   }
 
   return (
@@ -206,22 +215,34 @@ export default function Model360Modal({
               </ul>
             )}
 
-        <iframe
-          ref={frameRef}
-          key={isAlt ? `w-${currentWinner.photoRecid}` : `${current?.id}-${view}`}
-          src={
-            isAlt
-              ? winner360Url(currentWinner)
-              : current
-                ? model360EmbedUrl(current, i18n.language, view === 'interior')
-                : undefined
-          }
-          title={name}
-          className="h-[52dvh] w-full rounded-lg border-0 sm:h-[68dvh]"
-          allow="web-share; fullscreen; accelerometer; gyroscope"
-          sandbox={EMBED_SANDBOX}
-          referrerPolicy={EMBED_REFERRER_POLICY}
-        />
+        <div ref={wrapRef} className="relative bg-black [&:fullscreen]:h-full [&:fullscreen]:w-full">
+          {isFullscreen && (
+            <button
+              type="button"
+              onClick={handleFullscreen}
+              aria-label={t('model360.exitFullscreen')}
+              className="absolute top-3 right-3 z-10 flex items-center gap-1.5 rounded-full bg-black/70 px-4 py-2 text-sm font-semibold text-white backdrop-blur"
+            >
+              <span aria-hidden>✕</span>
+              {t('model360.exitFullscreen')}
+            </button>
+          )}
+          <iframe
+            key={isAlt ? `w-${currentWinner.photoRecid}` : `${current?.id}-${view}`}
+            src={
+              isAlt
+                ? winner360Url(currentWinner)
+                : current
+                  ? model360EmbedUrl(current, i18n.language, view === 'interior')
+                  : undefined
+            }
+            title={name}
+            className={cn('w-full border-0', isFullscreen ? 'h-full' : 'h-[52dvh] rounded-lg sm:h-[68dvh]')}
+            allow="web-share; fullscreen; accelerometer; gyroscope"
+            sandbox={EMBED_SANDBOX}
+            referrerPolicy={EMBED_REFERRER_POLICY}
+          />
+        </div>
 
         <p className="mt-2 text-sm text-[var(--color-muted)]">
           <ExternalLink

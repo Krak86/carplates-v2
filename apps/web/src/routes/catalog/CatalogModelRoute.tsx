@@ -84,7 +84,7 @@ export default function CatalogModelRoute(): ReactNode {
   if (!model) return <CatalogPageSkeleton variant="model" />
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-4">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
       <CatalogBreadcrumb
         crumbs={[
           { label: t('catalog.crumbHome'), to: '/' },
@@ -143,8 +143,8 @@ export default function CatalogModelRoute(): ReactNode {
         <CatalogSiblingChips model={model} />
       </Card>
 
-      {/* No placeholder: the section renders nothing when the model has no neighbours (offline, not indexed). */}
-      <LazySection fallback={<div aria-hidden />}>
+      {/* No placeholder box: the section renders nothing when the model has no neighbours (offline, not indexed). `gap-4` on the parent, not `space-y-4`: the LazySection wrapper is `display: contents`, so a margin-based gap would vanish around the card. */}
+      <LazySection fallback={<></>}>
         <SimilarModels make={model.make} model={model.model} />
       </LazySection>
 

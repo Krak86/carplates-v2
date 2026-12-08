@@ -24,7 +24,8 @@ The goal is to learn the "AI era" stack step by step. Each phase is runnable and
 - Gemini is used **only for generation** (and function-calling). Embeddings stay local, so no embedding quota and no re-index.
 
 **Phase C - extras (optional).** Registry tools in the chat, "similar cars", live alarms over SSE
-(`docs/microservices-plan.md`), image embeddings.
+(`docs/microservices-plan.md`), image embeddings. Registry / search tools for **external** agents (Claude, ChatGPT) over a remote MCP
+endpoint, reusing Phase A retrieval with no Gemini: see [mcp-plan.md](mcp-plan.md).
 
 ### Embedder (decision 2026-11-18)
 

@@ -73,7 +73,7 @@ export const JOBS = {
   catalog: { command: 'tsx src/catalog-build.ts', timeoutMin: 60 },
   // Manual only (no cron entry; docs/ai-chat-plan.md section 4): rebuilds the vector index app.ai_chunks from the ai-corpus markdown (baked into the
   // image). Hash-based: only new or changed chunks are embedded (local model; the 60 help chunks take about 5 s once the weights are cached in
-  // scripts/.cache/models). Run after the corpus changes and as a deploy step; touches no registry.* table.
+  // scripts/.cache/models = the `ingest-cache` mount on the VPS, so the deploy uid can write it). Run after the corpus changes and as a deploy step; touches no registry.* table.
   'ai-index': { command: 'tsx src/ai-index.ts', timeoutMin: 30 }
 } as const satisfies Record<string, Job>
 

@@ -39,6 +39,8 @@ DB/API for a plate or VIN, explain what the app can do, and be installable on ot
 - **MCP? Not needed.** MCP and WebMCP serve AI agents, not human widgets. Exposing per-vehicle lookups to agents also goes against
   the current stance (`features-reference.md` "Agent discovery": no per-vehicle endpoints in `llms.txt` or the public OpenAPI).
   Possible later step: WebMCP tools for the public stats/catalog only. Not part of this plan.
+  **Update 2026-12-08:** a remote MCP server for external agents (public stats + knowledge search, plate / VIN undecided) is planned
+  separately in [mcp-plan.md](mcp-plan.md). It does not change this widget, which stays rule-based.
 
 ## Architecture
 

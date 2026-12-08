@@ -32,12 +32,12 @@ export default function NewsTicker({ items }: Props): ReactNode {
 
   return (
     <section aria-label={t('news.latest')} className="w-full rounded-xl bg-[var(--color-surface)]/20 p-3">
-      <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-1">
         <h2 className="text-lg font-semibold">
           <span aria-hidden>📰</span> {t('news.latest')}
         </h2>
 
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <button
             type="button"
             aria-pressed={paused}

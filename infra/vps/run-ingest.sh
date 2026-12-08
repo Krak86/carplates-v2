@@ -7,10 +7,10 @@ set -euo pipefail
 JOB="${1:?usage: run-ingest.sh <job>}"
 cd /opt/carsua/compose
 export COMPOSE_FILE=docker-compose.prod.yml
-install -d /opt/carsua/archive /opt/carsua/ingest-data
+install -d /opt/carsua/archive /opt/carsua/ingest-data /opt/carsua/ingest-cache
 
 START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-# --user: the bind mounts (archive/, ingest-data/) belong to the deploy user, not to the image's `node` user.
+# --user: the bind mounts (archive/, ingest-data/, ingest-cache/) belong to the deploy user, not to the image's `node` user.
 rc=0
 docker compose run --rm --no-deps -T --user "$(id -u):$(id -g)" ingest tsx src/run-job.ts "$JOB" || rc=$?
 
