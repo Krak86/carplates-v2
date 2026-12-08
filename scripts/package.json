@@ -89,6 +89,7 @@
     "ingest:losses": "tsx src/ingest-losses.ts",
     "ingest:dream": "tsx src/ingest-dream.ts",
     "ai:index": "tsx src/ai-index.ts",
+    "ai:golden": "tsx src/ai-golden.ts",
     "ingest:oem-links": "tsx src/ingest-oem-links.ts",
     "ingest:oem-links:csv": "tsx src/ingest-oem-links.ts --from-csv seed-data/oem-links.csv.gz",
     "export:oem-links:csv": "tsx src/ingest-oem-links.ts --export-csv seed-data/oem-links.csv.gz",

@@ -36,7 +36,7 @@ export class AdminVectorsService {
       lang: query.lang,
       model: EMBEDDING_MODEL,
       missDistance: SEMANTIC_MISS_DISTANCE,
-      wouldMiss: isMiss(sorted[0] && scoreOf(sorted[0])),
+      wouldMiss: isMiss(rows),
       hits: sorted.map((row, i) => ({
         rank: i + 1,
         chunkId: row.id,

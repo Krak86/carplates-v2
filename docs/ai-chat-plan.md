@@ -71,7 +71,7 @@ catalog alias hit may redirect later). Semantic search needs the server: not in 
 below the cutoff. No IP / user id; plate- and VIN-looking text masked. It feeds corpus gaps and new `catalog_alias` rows.
 
 **Build in small steps** (one session each, at most ~30 files touched): A1 infra + DB, A2a embedder, A2b chunker + help corpus +
-`ai:index`, A2c catalog / recall sources, A3a semantic endpoint + `search_misses`, A3b home-input fallback UI, A3c admin tab (done 2026-12-08), A3d search quality fixes (A3d.1 per-source retrieval + help bonus done 2026-12-08; 2-4 open, `PLAN.md`),
+`ai:index`, A2c catalog / recall sources, A3a semantic endpoint + `search_misses`, A3b home-input fallback UI, A3c admin tab (done 2026-12-08), A3d search quality fixes (A3d.1-4 done 2026-12-08: per-source retrieval + help bonus, VIN help text, per-source cutoffs, golden set `pnpm ai:golden`; prod check open, `PLAN.md`),
 A4a similar models (done 2026-12-08), A4b model-page recall search. Boxes: `PLAN.md` "AI chat".
 
 ## Phase A extension: common faults by model and mileage (planned 2026-12-08)

@@ -62,15 +62,38 @@ export type SemanticSearchResponse = z.infer<typeof semanticSearchResponseSchema
 export const SEMANTIC_MISS_DISTANCE = 0.185
 
 /**
- * Subtracted from a chunk's distance when ranking an all-sources search and when checking the miss cutoff. Help text is a few
+ * Subtracted from a chunk's distance when ranking an all-sources search (the miss check uses `SEMANTIC_MISS_DISTANCE_BY_SOURCE`
+ * on the raw distance, not this score). Help text is a few
  * dozen chunks next to thousands of catalog / recall chunks, whose boilerplate sits close to any generic question (2026-12-08:
  * "how do I check a VIN" returned only recalls). The distance shown to the user stays the raw one.
  */
 export const SEMANTIC_SOURCE_BONUS: Record<SemanticSource, number> = { help: 0.03, law: 0, catalog: 0, recall: 0 }
 
-/** Distance used for ranking and the miss check: raw cosine distance minus the source bonus. */
+/** Distance used for ranking: raw cosine distance minus the source bonus. */
 export const rankedDistance = (source: SemanticSource, distance: number): number =>
   distance - SEMANTIC_SOURCE_BONUS[source]
+
+/**
+ * Per-source miss cutoff on the **raw** distance (A3d.3), set from `pnpm ai:golden` on 2026-12-08 (dev index, 34 queries): a
+ * correct help answer was at most 0.1912 and an off-topic query had its nearest help chunk from 0.2000, so help is 0.195 (thin
+ * margin: re-run the golden set after any corpus change). A correct catalog answer was at most 0.1451 (the typo "Volkswagen
+ * Golff"), a correct recall answer 0.1284, and nonsense like "zzzz qqqq" reaches the catalog at 0.1579, so catalog / recall are
+ * 0.152 (a thin band as well). `law` has no chunks yet and keeps the old global value.
+ */
+export const SEMANTIC_MISS_DISTANCE_BY_SOURCE: Record<SemanticSource, number> = {
+  help: 0.195,
+  law: SEMANTIC_MISS_DISTANCE,
+  catalog: 0.152,
+  recall: 0.152
+}
+
+/** True when a chunk of this source is close enough (raw distance, inclusive) to count as a real match. */
+export const isWithinCutoff = (source: SemanticSource, distance: number): boolean =>
+  distance <= SEMANTIC_MISS_DISTANCE_BY_SOURCE[source]
+
+/** A search is a miss when no candidate passes the cutoff of its own source (the candidates are all the chunks fetched). */
+export const isSemanticMiss = (candidates: readonly { source: SemanticSource; distance: number }[]): boolean =>
+  !candidates.some(c => isWithinCutoff(c.source, c.distance))
 
 /** Longest snippet returned (characters, cut at a word). */
 export const SEMANTIC_SNIPPET_LENGTH = 220

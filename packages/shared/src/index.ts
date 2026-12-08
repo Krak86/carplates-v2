@@ -16,6 +16,8 @@ export {
 } from './dream.js'
 export {
   DEFAULT_SEMANTIC_LIMIT,
+  isSemanticMiss,
+  isWithinCutoff,
   maskIdentifiers,
   MAX_SEMANTIC_LIMIT,
   normalizeMissQuery,
@@ -24,6 +26,7 @@ export {
   SEMANTIC_MAX_QUERY_LENGTH,
   SEMANTIC_MIN_QUERY_LENGTH,
   SEMANTIC_MISS_DISTANCE,
+  SEMANTIC_MISS_DISTANCE_BY_SOURCE,
   SEMANTIC_SEARCH_PATH,
   SEMANTIC_SNIPPET_LENGTH,
   SEMANTIC_SOURCE_BONUS,
