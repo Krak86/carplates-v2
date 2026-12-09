@@ -1,6 +1,6 @@
 # AI chat (RAG + pgvector + Gemini free tier, SSE)
 
-Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB), A2a (embedder, `packages/ai`) and A2b (chunker, help corpus, `pnpm ai:index`) and A2c (catalog + recall providers, `ai-sources.ts`) and A3a (`GET /api/search/semantic` + `app.search_misses`, Cyrillic make names) and A3b (home input fallback UI) built 2026-12-04; A1: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
+Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first). **Phase A is built and on prod; Phase B (Gemini chat) is not started.** Current state: see "Status (2026-12-09, for a new session)" below. As built: migrations `0107_ai_chat.sql` .. `0110`, Postgres image from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
 
 ## Phases (2026-11-18: learn vectors first, add the LLM last)
 
@@ -32,6 +32,7 @@ endpoint, reusing Phase A retrieval with no Gemini: see [mcp-plan.md](mcp-plan.m
 - **Phase A is built and on prod:** `GET /api/search/semantic` (per-source search + bonus + per-source miss cutoffs, `forModel` for recalls), sources `help` / `catalog` / `recall` / `mot`, admin Vectors tab + Misses list, similar models (A4a), recall search (A4b), "Common faults" cards on the home results (A5e), MOT reasons in ua / ru (A5f-1), Cyrillic make matching and mileage stripping (A5j, checked on prod 2026-12-09: "Нісан Джук 85 тис гальма" lists Nissan Juke first, "Golf 100 тис гальма" the faults card first). Embeddings: local `Xenova/multilingual-e5-small` (q8, 384 dims), the model name is stored per chunk.
 - **Phase B (Gemini chat, SSE) and C are not started.** Open: B1 API, B2 web, docs + release, and the prod prerequisites (`GEMINI_API_KEY`, `AI_DAILY_BUDGET`, SSE through Cloudflare / Caddy). Retrieval for B is the Phase A query as is.
 - **Decided 2026-12-09, no hybrid search yet:** keyword + vector (pg_trgm / tsvector + RRF merge in `SemanticSearchService`) is the known fix for queries where the make / model words matter more than the meaning, but the main search already resolves makes and models before the semantic fallback and the miss log holds mostly nonsense / off-topic queries. Revisit when `app.search_misses` shows real queries a keyword match would have answered. The Vectors tab "In ILIKE" column searches the whole phrase, so it is empty for any multi-word query; it is an admin-only debug aid and does not affect users (a per-word ILIKE was judged not worth it).
+- **Prod findings 2026-12-09 (agent run, `PLAN.md` boxes):** (1) a model-scoped recall search (`forModel=volkswagen/golf`) returns only 3 docs, all `miss: true`, so the UI shows "No matching recalls" on a page with 31 recalls (Octavia works): fix the scoped cutoff / hide-on-miss rule and grow the recall translation coverage; (2) **unknown `/api/*` paths return the SPA HTML with 200** (`/api/chat/status` too): the SPA catch-all must return a JSON 404 for `/api/`, a **B2 prerequisite** because the launcher reads `/api/chat/status`; (3) `SEMANTIC_SEARCH_THROTTLE` (20 / min) is counted before the edge cache and one home search makes 2 calls, so 8-10 searches a minute give 429 with a generic error: plan the chat throttle and its friendly `rate` message with this in mind.
 - **Small open follow-ups:** recall search browser check on prod (A4b, checklist in PLAN.md); A5f-2 more fault sources (NHTSA complaints, RDW APK). (The Vectors summary cutoff per source is done, A3d.5, 2026-12-09.)
 - **Miss log facts:** `app.search_misses` is global (all visitors, plus the owner's tests), one row per masked query + language with a counter; no user, IP or per-request time; only public searches without a `source` filter write to it, the admin Vectors search never does.
 
@@ -124,29 +125,25 @@ Decisions already made:
 - **Access:** public, with a per-IP throttle and a global daily cap.
 - **UI:** a floating button that opens a drawer, on every page.
 
-**Conflict to resolve:** `docs/assistant-plan.md` ("Rule-based assistant, **no AI**") is still unapproved in `PLAN.md:1462`.
-This plan replaces its in-app chat part. The embeddable iframe widget in that plan stays rule-based and separate. Edit that doc
-to say so; its "Without AI? Yes" answer is superseded for the in-app chat.
+**Resolved:** `docs/assistant-plan.md` ("Rule-based assistant, **no AI**") carries a note that this plan replaces its in-app chat part;
+the embeddable iframe widget in that plan stays rule-based and separate.
 
-Current state: there is no AI, embedding or SSE code anywhere. Postgres is `postgres:18.6`, which has no pgvector.
+Current state (2026-12-09): Phase A (embedder, `app.ai_chunks`, semantic search, admin Vectors tab) is built and on prod. There is
+**no chat, Gemini or SSE code yet** (`apps/api/src/chat/`, `components/chat/` and `shared/src/chat.ts` do not exist). The **law corpus
+(`law/ua`) is not built either** (see section 4): the chat starts on help / catalog / recall / mot, and law is its own later box.
 
-## 0. Save this plan in the repo (first step after approval)
+## 0. Save this plan in the repo - DONE
 
-- Create **`docs/ai-chat-plan.md`** containing this plan (sections 1-6 and Verification), in the same style as
-  `docs/assistant-plan.md`: `# AI chat (RAG + pgvector + Gemini, SSE)`, then `## Context`, `## Architecture` and so on.
-- In `PLAN.md`, next to the assistant-plan entry (~line 1462), add an open item:
-  `- [ ] AI chat (RAG + pgvector + Gemini free tier, SSE) - see docs/ai-chat-plan.md`.
-  Add one sub-box per phase: infra/DB, API, corpus + index, web, docs/release.
-- At the top of `docs/assistant-plan.md`, add a note: "In-app chat: superseded by `docs/ai-chat-plan.md` (AI). The embed widget
-  below stays rule-based."
+The plan lives in this file; the `PLAN.md` boxes and the `assistant-plan.md` note exist.
 
-## 1. Infra + DB
+## 1. Infra + DB (as built: Phase A, kept for reference)
 
-- **Postgres image:** in `infra/docker-compose.yml:7` and `infra/docker-compose.prod.yml:79`, change `postgres:18.6` to a pinned
-  `pgvector/pgvector:0.8.x-pg18` tag. Verify the exact tag exists at implementation time. The image is built on the official
-  pg18 image, so the data directory is compatible.
-  - Add a `PLAN.md` "After deploy" box: swap the image on the VPS **before** the migration runs.
-- **Migration** `packages/db/migrations/0105_ai_chat.sql` (new tables only, so it is safe for blue/green):
+- **Postgres image:** as built, `infra/postgres/Dockerfile` (official postgres + PGDG pgvector), image `carsua-postgres:18.7-pgvector0.8.7`;
+  the original idea of a `pgvector/pgvector:0.8.x-pg18` tag was dropped because that image lags Postgres.
+- **Migrations:** `0107_ai_chat.sql` (below), `0108_search_misses.sql`, `0109_ai_chunks_models.sql`, `0110_ai_chunks_source_mot.sql`.
+  **Phase B adds a new migration (`0111_*`) that extends `app.ai_usage`** (per-day calls, messages, tool calls, input / output tokens,
+  error counts by code, day keyed to `America/Los_Angeles`, see "Phase B decisions"); never edit the applied 0107.
+- **Original 0107 design** (new tables only, so it is safe for blue/green):
   - `CREATE EXTENSION IF NOT EXISTS vector;`
   - Table `app.ai_chunks`:
     - columns: `id bigserial PK`, `source text` (`'help'|'law'|'catalog'|'recall'`), `doc_id text`, `lang text CHECK (ua|ru|en)`, `title text`,
@@ -160,11 +157,12 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
 
 - `CHAT_ROLES = ['user','model'] as const` and the type derived from it.
 - `chatRequestSchema`:
-  - `messages`: up to 12 items, each `{ role, text }`, with `text` up to 2000 characters;
+  - `messages`: up to 12 items, each `{ role, text }`, with `text` up to 2000 characters (the schema caps at 12; **the server sends only the last 6** to Gemini);
   - `lang`;
   - `context?`: `{ kind: 'plate'|'vin', value }`.
-- `CHAT_EVENT_TYPES = ['token','tool','sources','done','error'] as const`, plus a Zod schema for each event payload. For example,
-  `sources` is `[{ title, url, source }]` and `error` is `{ code: 'rate'|'budget'|'unavailable'|'disabled' }`.
+- `CHAT_EVENT_TYPES = ['token','tool_start','tool_end','sources','done','error'] as const` (one list, also used by the drawer reducer in
+  section 5), plus a Zod schema for each event payload: `token` `{ text }`, `tool_start` `{ id, name, label }`,
+  `tool_end` `{ id, ok, dataDate? }`, `sources` `[{ title, url, source }]`, `error` `{ code: 'rate'|'budget'|'unavailable'|'disabled' }`.
 - Export from the package index, then run `pnpm --filter @carplates/shared build`.
 
 ## 3. API: `apps/api/src/chat/`
@@ -180,13 +178,14 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
   - `streamChat({ system, contents, tools, signal })`;
   - maps 429 / 5xx to a typed `ChatUpstreamError('rate'|'unavailable')`, following the pattern in
     `market/carapis.provider.ts:50-76`.
-- **`retrieval.service.ts`:**
-  - embeds the question with the local embedder (`query: ` prefix); this is the same function Phase A's semantic-search endpoint uses;
-  - runs `ORDER BY embedding <=> $1 LIMIT 6` with a filter on `lang` (falling back to `ua`) and a distance cutoff;
-  - returns chunks plus source links.
+- **Retrieval: no new SQL, reuse Phase A.** Call `SemanticSearchService` (`apps/api/src/semantic-search/semantic-search.service.ts`,
+  as built: local embedder, per-source nearest chunks via `nearestChunks`, `SEMANTIC_SOURCE_BONUS`, per-source cutoffs, `mot` resolver
+  for model + mileage) and take the **top 4 chunks** (see "Phase B decisions"), with `maskIdentifiers` on any text sent on. Add a thin
+  `retrieval.service.ts` only if the chat needs a different default source set (e.g. including `mot`); it must not duplicate the SQL.
 - **`chat-tools.ts`:**
   - Gemini function declarations: `lookup_plate(plate)`, `plate_history(plate)`, `decode_vin(vin)`, `stats_top(dimension, region?)`, `auction_top(dimension)` (more only on demand, see "Phase B decisions");
-  - they call `PlateService.lookup/history` (`plate/plate.service.ts:29,102`) and `VinService.decode` (`vin/vin.service.ts:30`);
+  - they call `PlateService.lookup/history` (`plate/plate.service.ts:29,102`) and `VinService.decode` (`vin/vin.service.ts:32`);
+    `stats_top` wraps `StatsService` (`stats/stats.service.ts`) and `auction_top` wraps `AuctionsStatsService` (`auctions/auctions-stats.service.ts`);
   - inputs are normalized with `normalizePlate` from shared (plate logic is never re-implemented);
   - output is compacted to the fields the model needs, to keep the prompt small.
 - **`chat.service.ts`:**
@@ -199,7 +198,7 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
     4. Build the system prompt: answer in `lang`; use only the context, retrieved chunks and tool results; say "I don't know"
        otherwise; never invent registry facts; cite sources.
     5. Stream tokens.
-    6. Function-call loop, at most 3 tool rounds, emitting a `tool` event for each call.
+    6. Function-call loop, at most 3 tool rounds, emitting a `tool_start` and a `tool_end` event for each call.
     7. Emit `sources` and `done`.
   - Messages are **not stored**: the service is stateless and the history comes from the client.
 - **`chat.controller.ts`:**
@@ -222,7 +221,7 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
 - **Sources:**
   - `scripts/seed-data/ai-corpus/help/{ua,ru,en}/*.md`: user-facing FAQ written from the About page and i18n texts, plate format
     and regions (generated from `regions.ts`), and data sources and freshness.
-  - `scripts/seed-data/ai-corpus/law/ua/*.md`: curated excerpts from zakon.rada.gov.ua (official texts are public domain under
+  - **Not built yet (2026-12-09), optional for B1:** `scripts/seed-data/ai-corpus/law/ua/*.md`: curated excerpts from zakon.rada.gov.ua (official texts are public domain under
     Art. 10 of the Ukrainian copyright law):
     - the Law "Про дорожній рух";
     - КМУ Resolution №1388 (vehicle registration procedure);
@@ -248,7 +247,7 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
   - lazy-loads the drawer.
   - It is mounted lazily in `components/Layout.tsx`, like `ScrollButtons` (line 35).
 - **`ChatDrawer.tsx`:**
-  - a hand-rolled dialog in the same style as `TranslateDialog`;
+  - built on `components/ui/Modal` (`label`, dismiss buttons with `data-modal-close`; all dialogs moved to it in a11y Step 11). `ui/Modal` is a native `<dialog>` opened with `showModal()`, so it is modal-only: a non-modal side drawer needs a new variant, decide at B2 (modal is the default);
   - contains the message list, input, stop button, suggested-question chips, tool status lines ("Checking AA1234BB…") and
     source links;
   - shows a privacy note: "answers by Google Gemini; don't enter personal data; may be inaccurate".
@@ -262,7 +261,7 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
 - **`helpers.ts`:** a pure SSE frame parser that validates each event with the shared Zod schemas; it has tests.
   **`types.ts`.**
 - **Agentic UI contract (added 2026-12-09, B2 acceptance criteria).** The drawer is a small event-driven state machine, not a text box:
-  - **States:** `idle` / `streaming` / `tool-running` / `done` / `error(code)` / `cancelled`, kept in one pure reducer in `helpers.ts` (`reduceChatEvent(state, event)`), so every transition is unit-tested without React. Events are the SSE event types from `chat.ts` (`token`, `tool_start`, `tool_end`, `sources`, `error`, `done`) plus the local `abort` and `retry`.
+  - **States:** `idle` / `streaming` / `tool-running` / `done` / `error(code)` / `cancelled`, kept in one pure reducer in `helpers.ts` (`reduceChatEvent(state, event)`), so every transition is unit-tested without React. Events are the SSE event types from `chat.ts` (`CHAT_EVENT_TYPES`, section 2: `token`, `tool_start`, `tool_end`, `sources`, `error`, `done`) plus the local `abort` and `retry`.
   - **Tool steps are visible:** each `tool_start` / `tool_end` pair renders as a status row ("Checking AA1234BB...", then done or failed with the data date), never hidden behind a spinner.
   - **Abort and retry:** Stop aborts the fetch and the server call (the API aborts Gemini on request `close`); a partial answer stays visible and marked "stopped"; Retry re-sends the last user message. A `rate` / `budget` error shows its own message with no retry loop.
   - **Citations:** the `sources` chips link to internal pages; the chip order matches the retrieval order and a chunk that was retrieved but not cited is not shown.
@@ -306,8 +305,8 @@ Goal: close the loop between what visitors ask, what retrieval and the model ret
 
 ## Verification
 
-1. `pnpm db:up` (pgvector image), then `pnpm db:migrate`, then check `SELECT extname FROM pg_extension` includes `vector`.
-2. With `GEMINI_API_KEY` set, run `pnpm ai:index`; the rows appear. A second run embeds 0 chunks.
+1. (Done in Phase A) `pnpm db:up` (pgvector image), `pnpm db:migrate`, `SELECT extname FROM pg_extension` includes `vector`; B1 adds migration `0111_*`.
+2. `pnpm ai:index` (local embedder, no Gemini key needed): the rows appear. A second run embeds 0 chunks.
 3. Unit tests (Vitest):
    - chunker;
    - SSE parser;

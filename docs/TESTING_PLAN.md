@@ -1,11 +1,13 @@
 # TESTING_PLAN.md - UI, integration and e2e tests
 
-Researched 2026-11-04. **Nothing is built yet.** Each step below is one session: start it with
+Researched 2026-11-04. **Steps 1-6 are built (2026-11-29 .. 2026-12-01), step 7 optional extras are open.** Each step below is one session: start it with
 _"do TESTING_PLAN.md step N"_ and tick its box when done.
 
 ## Context
 
-- ~300 Vitest files today: web 117 (jsdom + Testing Library), api 70, shared 60, scripts 53, db 0.
+Snapshot of 2026-11-04 (before steps 1-6); the current state is in each step's "Done" note and in `docs/features-reference.md` "Testing".
+
+- ~300 Vitest files then: web 117 (jsdom + Testing Library), api 70, shared 60, scripts 53, db 0.
 - Two api tests boot a real Nest/Fastify app (`apps/api/src/spa/spa.controller.test.ts`, `shares/shares.controller.test.ts`) but stub the DB.
 - **No browser tests and no tests against a real Postgres.**
 - `.github/workflows/ci.yml` (type-check, lint, test, audit) gates every deploy: `deploy.yml` calls it once through `workflow_call`, before any image is built.
@@ -101,7 +103,7 @@ Sources: [Vitest Browser Mode vs Playwright](https://epicweb.dev/vitest-browser-
 - [ ] **7. Optional extras + docs** (smoke + docs done 2026-12-01; the rest is optional)
   - [x] Pre-switch smoke in `infra/vps/deploy-api.sh`: one plate API and one SPA meta URL on the new colour before stopping the old one. Done: node heredoc via `docker compose exec` (no curl in the image, script is piped so no sibling file), data-independent (`AA0000AA`: API 200/404, SPA 200 + `og:title`). Unobserved until the next deploy.
   - Vitest Browser Mode for a few components jsdom fakes badly (Timeline, share dialog, charts).
-  - Streaming UI pattern (added 2026-12-09, for the AI chat drawer): test the event reducer as a pure function, the SSE parser with frames split across chunk boundaries, and the drawer in Playwright with `page.route` fulfilling a chunked `text/event-stream` body (stream, tool row, stop, 429, disabled). No Gemini key in CI; the real-model check is the by-hand `pnpm ai:chat-eval` (`docs/ai-chat-plan.md` section 6b).
+  - [ ] Streaming UI pattern (added 2026-12-09, built with AI chat B2): test the event reducer as a pure function, the SSE parser with frames split across chunk boundaries, and the drawer in Playwright with `page.route` fulfilling a chunked `text/event-stream` body (stream, tool row, stop, 429, disabled). No Gemini key in CI; the real-model check is the by-hand `pnpm ai:chat-eval` (`docs/ai-chat-plan.md` section 6b).
   - 2-3 visual snapshots of stable pages.
   - Synthetic prod monitoring (UptimeRobot keyword check or Checkly), since runner-side checks are blocked by Cloudflare.
   - [x] Docs (CLAUDE.md rules): "Testing" section in `docs/features-reference.md`, `docs/commands-reference.md`, write-up in `docs/plan-done.md`,
