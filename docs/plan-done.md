@@ -5222,3 +5222,10 @@ Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (pa
 - Admin Vectors needed nothing: the select maps `SEMANTIC_SOURCES`.
 - A5d closed without code (measured gap 3.4% of top-3 slots); open: A5f (translate the 235 `mot_reasons`, more sources).
 - Deploy: web only. Not tried against the real API in a browser yet.
+
+## AI chat Phase A5g: empty `mot` lexicon is not cached ✅ DONE (2026-12-09)
+
+- `MotLexiconService.get()` caches only a lexicon with entries; an empty one (no `mot` chunks yet) is rebuilt on the next call, so `source=mot` works right after `ai-index` without an API restart. The in-flight `loading` de-dup stays.
+- Test: `mot-lexicon.service.test.ts` (empty read not cached, a later non-empty read picked up, non-empty cached, concurrent reads de-duplicated).
+- Found on prod: an empty lexicon cached for 1 h kept answering `{models: [], miss: true}`.
+- Deploy: API only.

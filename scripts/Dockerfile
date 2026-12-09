@@ -25,6 +25,8 @@ COPY packages/shared packages/shared
 COPY packages/db packages/db
 COPY packages/ai packages/ai
 COPY scripts scripts
+# `ai-index` reads the MOT group names (`mot.group.*`) from the web dictionaries (scripts/src/ai-sources.ts `readGroupNames`).
+COPY apps/web/src/i18n/ua.json apps/web/src/i18n/ru.json apps/web/src/i18n/en.json apps/web/src/i18n/
 RUN pnpm --filter @carplates/shared --filter @carplates/db --filter @carplates/ai build
 
 # CKAN ZIP cache + the backed-up archive are bind mounts owned by the host's deploy user (compose runs the container as that uid).
