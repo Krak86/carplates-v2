@@ -162,17 +162,28 @@ const MILE_UNITS = /^(?:miles?|mi|милі|миль|мили|миля)$/i
  */
 export function parseMileageKm(text: string): { km: number; span: Span } | null {
   for (const m of text.matchAll(MILEAGE)) {
-    const [whole, num = '', thousands, unit] = m
-    const grouped = /^\d{1,3}(?:[\s,.]\d{3}){1,6}$/.test(num)
-    const value = grouped ? Number(num.replace(/[\s,.]/g, '')) : Number(num.replace(',', '.'))
-    if (!Number.isFinite(value)) continue
-    if (!thousands && !unit && value < BARE_MILEAGE_MIN) continue
-    // "150 k" and "150 тис" are thousands; a grouped number ("150 000") already is.
-    const scaled = thousands ? value * 1000 : value
-    const km = Math.round(unit && MILE_UNITS.test(unit) ? scaled * MILES_TO_KM : scaled)
-    if (km < MIN_KM || km > MAX_KM) continue
-    const start = m.index ?? 0
-    return { km, span: { start, end: start + whole.length } }
+    const [whole, matched = '', thousands, unit] = m
+    let num = matched
+    let offset = 0
+    for (;;) {
+      const grouped = /^\d{1,3}(?:[\s,.]\d{3}){1,6}$/.test(num)
+      const value = grouped ? Number(num.replace(/[\s,.]/g, '')) : Number(num.replace(',', '.'))
+      if (!Number.isFinite(value)) break
+      // "150 k" and "150 тис" are thousands; a grouped number ("150 000") already is.
+      const scaled = thousands ? value * 1000 : value
+      const km = Math.round(unit && MILE_UNITS.test(unit) ? scaled * MILES_TO_KM : scaled)
+      const unusable = (!thousands && !unit && value < BARE_MILEAGE_MIN) || km < MIN_KM || km > MAX_KM
+      if (!unusable) {
+        const start = (m.index ?? 0) + offset
+        return { km, span: { start, end: start + whole.length - offset } }
+      }
+      // A digit of the model name can glue onto the number ("EV6 100k" -> "6 100", "Model 3 120 000 км"): drop the
+      // leading digit group (space-separated only) and read the rest.
+      const head = grouped ? /^\d{1,3}\s/.exec(num) : null
+      if (!head) break
+      num = num.slice(head[0].length)
+      offset += head[0].length
+    }
   }
   return null
 }

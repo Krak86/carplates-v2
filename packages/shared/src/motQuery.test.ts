@@ -22,7 +22,12 @@ describe('parseMileageKm', () => {
     ['150 000 км', 150_000],
     ['120000 miles', 193_121],
     ['120k mi', 193_121],
-    ['залишок 85000 км', 85_000]
+    ['залишок 85000 км', 85_000],
+    // A digit of the model name must not glue onto the mileage.
+    ['Kia EV6 100k brakes', 100_000],
+    ['Tesla Model 3 120k tyres', 120_000],
+    ['Tesla Model 3 120 тис шини', 120_000],
+    ['Kia EV6 100 000 км', 100_000]
   ])('%s -> %i km', (text, km) => {
     expect(parseMileageKm(text)?.km).toBe(km)
   })
