@@ -4,6 +4,7 @@ import {
   SEMANTIC_MAX_QUERY_LENGTH,
   SEMANTIC_MIN_QUERY_LENGTH,
   SEMANTIC_SOURCES,
+  SEMANTIC_MISS_DISTANCE_BY_SOURCE,
   isWithinCutoff
 } from '@carplates/shared'
 import type { SemanticLang, SemanticSource } from '@carplates/shared'
@@ -34,6 +35,10 @@ export const canSearch = (q: string): boolean => q.trim().length >= SEMANTIC_MIN
 
 /** Past the cutoff of its own source (raw distance, strict `>`) = the public endpoint would not call this chunk a match. */
 export const isPastCutoff = (source: SemanticSource, distance: number): boolean => !isWithinCutoff(source, distance)
+
+/** Cutoff of the best hit's own source (the one the miss verdict is judged by), `-` when there is no hit. */
+export const summaryCutoff = (best: { source: SemanticSource } | undefined): string =>
+  best ? String(SEMANTIC_MISS_DISTANCE_BY_SOURCE[best.source]) : '-'
 
 /** Raw distance, 4 decimals (the public endpoint shows 3). */
 export const formatDistance = (distance: number): string => distance.toFixed(4)

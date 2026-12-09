@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn'
 import IlikeList from './IlikeList'
 import VectorHitsTable from './VectorHitsTable'
 import VectorMissesList from './VectorMissesList'
-import { canSearch, formatDistance, ilikeChunkIds } from './helpers'
+import { canSearch, formatDistance, ilikeChunkIds, summaryCutoff } from './helpers'
 import { useAdminVectorsActions } from './use-admin-vectors-actions'
 
 const CONTROL = 'rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-1.5 text-sm'
@@ -27,7 +27,7 @@ function Summary({ data }: SummaryProps): ReactNode {
       {t('admin.vectors.summary', {
         n: data.hits.length,
         best: best ? formatDistance(best.distance) : '-',
-        cutoff: data.missDistance,
+        cutoff: summaryCutoff(best),
         model: data.model
       })}{' '}
       <strong className={cn(data.wouldMiss ? 'text-red-700 dark:text-red-400' : 'text-green-800 dark:text-green-400')}>
