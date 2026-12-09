@@ -1780,14 +1780,17 @@ Scope + UX decided 2026-12-03 (`docs/ai-chat-plan.md` "Phase A scope and UX deci
 - [ ] After deploy (A5i): `GET /api/search/semantic?source=mot&lang=ru&q=Нісан Джук 85 тис гальма` (a new query, percent-encoded) gives `models` `["nissan/juke"]`; "Лачетті 95 тис шини" gives chevrolet/lacetti + daewoo/lacetti
 - [ ] After deploy (A5h): `GET /api/search/semantic?source=mot&lang=en&q=Kia EV6 100k brakes 2` (a new query: the edge caches a URL for 1 h) shows `resolved.km` 100000; home search "Tesla Model 3 120k tyres" shows one card (band 100-150); "Golf 100 тис гальма" and "Kia EV6 60k steering" unchanged
 - [ ] A5f-2 (optional, widens beyond roadworthiness; the translation is the real fix for the ua / ru gap A5d measured: 235 of 313 reasons have no ua / ru label, 3.4% of top-3 slots affected) more fault sources: translate the remaining 235 `mot_reasons` (already a flagged follow-up); NHTSA complaints (component + odometer + free text, per make / model / year; live API today, needs an ingest table) as a `complaint` source; RDW APK defects (NL) if the open dataset has per-model counts. Each = own migration for the source CHECK, provider, caveat wording
+- [ ] B0 (decided 2026-12-09, design in `docs/ai-chat-plan.md` "Phase B decisions"): model `gemini-3.5-flash-lite` (verify id), free about 15 RPM / 500 RPD per project (read off AI Studio charts, confirm the table), `AI_DAILY_BUDGET` 400 counts calls, day keyed to Pacific time; tools = plate / VIN + `stats_top` + `auction_top`; "Ask the assistant" links are click-only
 - [ ] B1 API: `apps/api/src/chat/` (Gemini provider, retrieval reuse, tools, SSE controller, throttle, daily budget), shared `chat.ts` contracts
-- [ ] B2 Web: launcher + drawer, SSE parser, i18n `chat.*`
+  - [ ] Propose the SSE-without-`@Res()` approach to the owner first, then build; admin "AI usage" tab (daily calls / tokens / errors from the usage metadata, counters only)
+- [ ] B2 Web: launcher + drawer, SSE parser, i18n `chat.*`, "Ask the assistant" entry points (invalid plate / VIN message, semantic fallback banner, empty states; enabled only, prefill masked)
 - [ ] Docs + release: features-reference, About privacy note, `releases.ts`
 - After deploy:
   - [ ] First deploy builds `carsua-postgres:18.7-pgvector0.8.7` on the VPS and **recreates the Postgres container** (brief DB restart, same data dir; `docker compose build postgres` runs before migration `0107`).
   - [ ] A3a: the first api deploy builds a bigger image (+~600 MB, weights downloaded from Hugging Face at build time) and raises the api memory cap to 1536m; run `pnpm ai:index` on the VPS before the endpoint returns anything (an empty `ai_chunks` answers `miss: true` with no hits), then `curl "https://carsua.app/api/search/semantic?lang=en&q=Volkswagen%20Golf"` (first call ~1 s: model load, then `cf-cache-status` MISS then HIT)
   - [ ] A3a: add `"/api/search/semantic"` to the Cloudflare "Cache API rollups" rule expression (`docs/deploy.md`, the `in {...}` list); `deploy-api.yml` already purges the prefix
-  - [ ] Set `GEMINI_API_KEY` (and `AI_DAILY_BUDGET`), run `pnpm ai:index` on the VPS
+  - [ ] Create the API key in the AI Studio project whose limits were read (limits are per project), set `GEMINI_API_KEY` and `AI_DAILY_BUDGET=400` on the VPS (never in the repo), run `bash /opt/carsua/compose/run-ingest.sh ai-index`
+  - [ ] About privacy entry: free-tier prompts may be used by Google; re-read the AI Studio rate-limit table (it changes)
   - [ ] Check SSE streams through Cloudflare / Caddy (no buffering)
 
 ## Home parking cameras (idea 2026-11-14, plan only, nothing built)

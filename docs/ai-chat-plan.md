@@ -32,8 +32,24 @@ endpoint, reusing Phase A retrieval with no Gemini: see [mcp-plan.md](mcp-plan.m
 - **Phase A is built and on prod:** `GET /api/search/semantic` (per-source search + bonus + per-source miss cutoffs, `forModel` for recalls), sources `help` / `catalog` / `recall` / `mot`, admin Vectors tab + Misses list, similar models (A4a), recall search (A4b), "Common faults" cards on the home results (A5e), MOT reasons in ua / ru (A5f-1), Cyrillic make matching and mileage stripping (A5j, checked on prod 2026-12-09: "Нісан Джук 85 тис гальма" lists Nissan Juke first, "Golf 100 тис гальма" the faults card first). Embeddings: local `Xenova/multilingual-e5-small` (q8, 384 dims), the model name is stored per chunk.
 - **Phase B (Gemini chat, SSE) and C are not started.** Open: B1 API, B2 web, docs + release, and the prod prerequisites (`GEMINI_API_KEY`, `AI_DAILY_BUDGET`, SSE through Cloudflare / Caddy). Retrieval for B is the Phase A query as is.
 - **Decided 2026-12-09, no hybrid search yet:** keyword + vector (pg_trgm / tsvector + RRF merge in `SemanticSearchService`) is the known fix for queries where the make / model words matter more than the meaning, but the main search already resolves makes and models before the semantic fallback and the miss log holds mostly nonsense / off-topic queries. Revisit when `app.search_misses` shows real queries a keyword match would have answered. The Vectors tab "In ILIKE" column searches the whole phrase, so it is empty for any multi-word query; it is an admin-only debug aid and does not affect users (a per-word ILIKE was judged not worth it).
-- **Small open follow-ups:** the Vectors summary line prints the global cutoff 0.185 next to a per-source verdict (show the cutoff of the best hit's source, A3d follow-up in PLAN.md); recall search browser check (A4b); A5f-2 more fault sources (NHTSA complaints, RDW APK).
+- **Small open follow-ups:** recall search browser check on prod (A4b, checklist in PLAN.md); A5f-2 more fault sources (NHTSA complaints, RDW APK). (The Vectors summary cutoff per source is done, A3d.5, 2026-12-09.)
 - **Miss log facts:** `app.search_misses` is global (all visitors, plus the owner's tests), one row per masked query + language with a counter; no user, IP or per-request time; only public searches without a `source` filter write to it, the admin Vectors search never does.
+
+### Phase B decisions (2026-12-09 design session, do not re-open)
+
+Verified in Google AI Studio on the owner's free-tier project the same day. Re-check the numbers before B1 ships; Google changes them.
+
+- **Model:** `GEMINI_CHAT_MODEL` default **`gemini-3.5-flash-lite`** (replaces `gemini-2.5-flash` in section 3; the pricing page showed no free row for it). Verify the exact model id against the API before coding. Paid: $0.30 / $2.50 per 1M tokens in / out, about $0.0016 per question, about $1.60 per 1000. `gemini-3.8-flash` is the stronger option ($0.75 / $3.75 until 2026-12-31, then $1.50 / $7.50), its free limits were not read: use it only if Lite quality disappoints.
+- **Free-tier limits (read off the AI Studio charts, axis midpoint, confirm the exact table via "All models"):** `gemini-3.5-flash-lite` about **15 RPM, 250K TPM, 500 RPD**; `gemini-2.5-flash-lite` only about 10 RPM and **20 RPD** (unusable); search grounding about 1.5K RPD shared. Limits are **per project** (shared with any other use of the key), the day resets at **midnight Pacific**. Requests per day is the binding limit, not tokens.
+- **Budget:** `AI_DAILY_BUDGET` counts **Gemini calls, not chat messages** (a tool question costs 2), default **400** (headroom under 500 for retries and testing). Key the `ai_usage` day to `America/Los_Angeles` so it resets with Google's counter. About 385 questions a day on a 70 / 30 plain / tool mix. 15 RPM is tight: a `rate` error with a friendly message is a core path, not an edge case.
+- **Privacy:** free-tier prompts may be used by Google to improve its products (the paid tier: no). The drawer note and an About entry say so; nothing is prefilled into Gemini without a click; run `maskIdentifiers` on any prefilled text.
+- **Where answers appear:** in the drawer only, as streamed plain text in the visitor's language, then 1-3 source chips that link to internal pages (same tab, drawer stays open). No auto-redirect (it would wipe the conversation). A plate / VIN question gets an "Open AA1234BB" link instead of the record pasted in.
+- **Promotion (B2):** an "Ask the assistant" link, only when `/api/chat/status` is enabled, opens the drawer with the query prefilled: under the invalid plate / VIN message, as a banner above the semantic fallback cards, and in "nothing found" states. Always a click, never automatic.
+- **Chunks vs tools:** chunks are static text (help, law, catalog, recall, MOT faults, maybe per-model safety ratings). **Live numbers go through tools**, never chunks (they go stale at index time): `lookup_plate`, `plate_history`, `decode_vin`, plus `stats_top` (make / model / colour / fuel / year, by region) and `auction_top`. Later, on demand evidence: wanted (**aggregates only, never individual records**), fuel / emissions, safety ratings. Skipped for now: road crashes, air raid alerts, imports. Each tool wraps an **existing service** (so it reuses the stats page's matviews / caches), returns at most 10-20 rows, carries the data date, and runs under a statement timeout.
+- **Tokens:** typical input 1.5-3k (system prompt 300-500, chunks 0.5-2.5k, tool declarations 0.5-1k with five tools, Cyrillic costs more), output 200-500. Trim: 4 chunks instead of 6, snippets where enough, last 6 history messages. A tool question is 2 Gemini calls (the second re-sends prompt, history and result). Embedding is local (CPU / RAM on the VPS), zero Gemini tokens.
+- **Freshness / honesty:** the model only repeats our data, stale or not. Prompt rules: state "as of <date>" for tool data, say "I don't know" when the context does not answer, treat retrieved chunks as possibly irrelevant (the home search shows weak hits next to the right one, e.g. a VW recall for a Nissan query), cite sources.
+- **Admin "AI usage" tab (B1 or follow-up):** extend `ai_usage` with per-day calls, messages, tool calls, input / output tokens (from the response usage metadata) and error counts by code. Counters only, never message text. Google's remaining quota is visible in AI Studio only.
+- **SSE without `@Res()`:** propose first (rule from the owner). Candidate: `StreamableFile` over `Readable.from(sseEncode(service.stream()))` as in `wiki-recolor.controller.ts`, `Cache-Control: no-store`, `X-Accel-Buffering: no`, abort the Gemini call on request `close`. Verify it flushes incrementally on the pinned Nest version before building on it.
 
 ### Embedder (decision 2026-11-18)
 
@@ -154,8 +170,8 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
 ## 3. API: `apps/api/src/chat/`
 
 - **`env.ts`:**
-  - variables: `GEMINI_API_KEY` (optional secret), `GEMINI_CHAT_MODEL` (default `gemini-2.5-flash`), `AI_DAILY_BUDGET`
-    (default 200); embeddings are local (see "Embedder"), so there is no Gemini embed model;
+  - variables: `GEMINI_API_KEY` (optional secret), `GEMINI_CHAT_MODEL` (default `gemini-3.5-flash-lite`, see "Phase B decisions"), `AI_DAILY_BUDGET`
+    (default 400, counts Gemini calls); embeddings are local (see "Embedder"), so there is no Gemini embed model;
   - gate: `aiChatEnabled = (env) => Boolean(env.GEMINI_API_KEY)`, next to `marketEnabled` (~line 172);
   - list the new variables in `deploy-api.yml` and `docs/deploy.md`.
 - **`gemini.provider.ts`:**
@@ -169,7 +185,7 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
   - runs `ORDER BY embedding <=> $1 LIMIT 6` with a filter on `lang` (falling back to `ua`) and a distance cutoff;
   - returns chunks plus source links.
 - **`chat-tools.ts`:**
-  - Gemini function declarations: `lookup_plate(plate)`, `plate_history(plate)`, `decode_vin(vin)`;
+  - Gemini function declarations: `lookup_plate(plate)`, `plate_history(plate)`, `decode_vin(vin)`, `stats_top(dimension, region?)`, `auction_top(dimension)` (more only on demand, see "Phase B decisions");
   - they call `PlateService.lookup/history` (`plate/plate.service.ts:29,102`) and `VinService.decode` (`vin/vin.service.ts:30`);
   - inputs are normalized with `normalizePlate` from shared (plate logic is never re-implemented);
   - output is compacted to the fields the model needs, to keep the prompt small.
