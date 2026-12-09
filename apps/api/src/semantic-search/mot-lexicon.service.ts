@@ -24,7 +24,8 @@ export class MotLexiconService {
     if (this.cached && Date.now() - this.cached.at < LEXICON_TTL_MS) return this.cached.lexicon
     this.loading ??= this.read()
       .then(lexicon => {
-        this.cached = { at: Date.now(), lexicon }
+        // An empty lexicon (no `mot` chunks yet) is never cached: the next read must see a freshly built index.
+        this.cached = lexicon.models.size > 0 ? { at: Date.now(), lexicon } : null
         return lexicon
       })
       .finally(() => {
