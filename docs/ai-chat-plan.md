@@ -261,6 +261,13 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
   - It does not use `useQuery`, so nothing is persisted offline.
 - **`helpers.ts`:** a pure SSE frame parser that validates each event with the shared Zod schemas; it has tests.
   **`types.ts`.**
+- **Agentic UI contract (added 2026-12-09, B2 acceptance criteria).** The drawer is a small event-driven state machine, not a text box:
+  - **States:** `idle` / `streaming` / `tool-running` / `done` / `error(code)` / `cancelled`, kept in one pure reducer in `helpers.ts` (`reduceChatEvent(state, event)`), so every transition is unit-tested without React. Events are the SSE event types from `chat.ts` (`token`, `tool_start`, `tool_end`, `sources`, `error`, `done`) plus the local `abort` and `retry`.
+  - **Tool steps are visible:** each `tool_start` / `tool_end` pair renders as a status row ("Checking AA1234BB...", then done or failed with the data date), never hidden behind a spinner.
+  - **Abort and retry:** Stop aborts the fetch and the server call (the API aborts Gemini on request `close`); a partial answer stays visible and marked "stopped"; Retry re-sends the last user message. A `rate` / `budget` error shows its own message with no retry loop.
+  - **Citations:** the `sources` chips link to internal pages; the chip order matches the retrieval order and a chunk that was retrieved but not cited is not shown.
+  - **Accessibility:** one polite live region announces "answer started" and "answer finished" only (never per token, which floods screen readers); the streamed text node is not itself `aria-live`; focus goes to the input on open and returns to the launcher on close; reduced motion disables the typing cursor; the drawer follows the `ui/Modal` conventions (`docs/accessibility-plan.md` Step 13).
+  - **Tests:** reducer unit tests (all transitions, out-of-order and unknown events ignored); an SSE parser test that splits frames across chunk boundaries; a Playwright spec with a **mocked SSE route** (`page.route('/api/chat')` fulfilling a chunked body) covering stream, tool row, stop, 429 and `disabled`; an axe pass on the open drawer.
 - **Other web changes:**
   - `lib/api.ts`: add `chatUrl` and `getChatStatus`.
   - `lib/queries.ts`: add `chatStatusQuery`.
@@ -280,6 +287,22 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
 - About / privacy: describe the Gemini free tier (Google may use prompts to improve its models; chats aren't stored by carsua).
 - `releases.ts`: bump the day's version and add a `new` item in ua, ru and en.
 - Suggest a commit message (no attribution line).
+
+## 6b. Phase B3: review and eval tooling (added 2026-12-09, after B1/B2 work)
+
+Goal: close the loop between what visitors ask, what retrieval and the model return, and the golden set. Admin-only, dense UI, no new public surface. Privacy first: the chat is "not stored by carsua" (About note), so **nothing here keeps message text** unless a visitor explicitly opts in per answer.
+
+- **B3a - Miss triage queue** (no LLM, can ship before Phase B; builds on the Vectors tab "Misses" list):
+  - a queue view over `app.search_misses` (masked query, language, count) with one label per row: `off-topic` / `needs help chunk` / `needs synonym or alias` / `real fault query` / `ignore`; new `triage_label` and `triaged_at` columns in a new migration;
+  - keyboard-first: arrow keys move, a digit key applies a label, `Enter` opens the row's semantic results, bulk-select with `Shift`, undo the last label; filters by label, language and count; the table follows the sortable-header and roving-focus conventions from `docs/accessibility-plan.md`;
+  - **"Promote to golden set":** one action copies a labelled row (query, expected source or model) into a pending list the owner exports with `pnpm ai:golden:export` as a ready-to-paste `ai-golden-set.ts` entry (the file stays reviewed by hand, never written by the UI);
+  - tests: reducer / selection logic unit tests, a Playwright spec on the seeded DB (label, undo, bulk, promote), axe on the page.
+- **B3b - Chat answer quality** (needs B1 / B2):
+  - a thumbs up / down on each answer sends only `{ answerId, rating, reason? }`, where `reason` is a fixed enum (`wrong` / `outdated` / `unhelpful` / `off-topic`); no free text, no message content;
+  - a **trace row per answer, counters and ids only:** day, language, retrieved chunk ids and distances, tool names and durations, Gemini calls, input / output tokens, error code, latency to first token and to done. The masked query may be stored only if the owner confirms it is no more revealing than `search_misses` (open decision below);
+  - an admin "Chat quality" tab: ratings by day, p50 / p95 first-token latency, tool error rate, cited-source click-through, and a list of down-voted traces to open in the B3a-style queue;
+  - **generation eval** next to the retrieval golden set: `pnpm ai:chat-eval` runs a small fixed question list against the real chat service and checks cheap, deterministic things (the cited source is the expected page, a tool question calls the expected tool, an out-of-scope question answers "I don't know", no unmasked plate / VIN echo). It spends Gemini calls, so it is run by hand and counts against `AI_DAILY_BUDGET`.
+- **Open decisions for the owner:** (1) is storing the masked query per rated answer acceptable under the About privacy note; (2) thumbs shown to everyone or only after the answer is complete; (3) does `ai:chat-eval` run in CI (it needs a key) or by hand only (recommended).
 
 ## Verification
 

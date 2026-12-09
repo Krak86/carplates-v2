@@ -101,6 +101,7 @@ Sources: [Vitest Browser Mode vs Playwright](https://epicweb.dev/vitest-browser-
 - [ ] **7. Optional extras + docs** (smoke + docs done 2026-12-01; the rest is optional)
   - [x] Pre-switch smoke in `infra/vps/deploy-api.sh`: one plate API and one SPA meta URL on the new colour before stopping the old one. Done: node heredoc via `docker compose exec` (no curl in the image, script is piped so no sibling file), data-independent (`AA0000AA`: API 200/404, SPA 200 + `og:title`). Unobserved until the next deploy.
   - Vitest Browser Mode for a few components jsdom fakes badly (Timeline, share dialog, charts).
+  - Streaming UI pattern (added 2026-12-09, for the AI chat drawer): test the event reducer as a pure function, the SSE parser with frames split across chunk boundaries, and the drawer in Playwright with `page.route` fulfilling a chunked `text/event-stream` body (stream, tool row, stop, 429, disabled). No Gemini key in CI; the real-model check is the by-hand `pnpm ai:chat-eval` (`docs/ai-chat-plan.md` section 6b).
   - 2-3 visual snapshots of stable pages.
   - Synthetic prod monitoring (UptimeRobot keyword check or Checkly), since runner-side checks are blocked by Cloudflare.
   - [x] Docs (CLAUDE.md rules): "Testing" section in `docs/features-reference.md`, `docs/commands-reference.md`, write-up in `docs/plan-done.md`,
