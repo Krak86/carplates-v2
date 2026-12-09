@@ -4,7 +4,7 @@
 
 `carsua.app` v2 — Ukrainian vehicle lookup by plate or VIN (pnpm monorepo, Postgres, NHTSA). v1 is `../carplates/` (do not modify).
 
-Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` backlog + version pins (never `latest`) · `docs/plan-done.md` · `README.md` · `docs/features-reference.md` (**read the matching section before touching a feature**) · `docs/commands-reference.md` · other `docs/*.md` on request.
+Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, version pins, never `latest`) · `docs/plan-done.md` · `docs/features-reference.md` (**read the matching section before touching a feature**) · `docs/commands-reference.md` · `README.md` · other `docs/*.md` on request.
 
 ## Layout
 
@@ -33,9 +33,8 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` backlog + v
 ## Workflow
 
 - **Open to-dos:** `grep -n "[ ]" PLAN.md` (`⏳` = blocked); a VPS step or prod check adds its boxes under "After deploy".
-- **After every finished task that edited files, end the reply with a commit message** (subject + bullet per change; **no `Co-Authored-By` / agent attribution line**), text only. Never `git commit` / `git push` unless asked.
-  Scope it to **only still-uncommitted files**: run `git status --short` first; work the user already committed earlier in the session is left out.
-  If nothing was committed since session start, the message summarizes **all** session tasks; with several prompts, update it so it covers every uncommitted task, not just the last one.
+- **After every task that edited files, end the reply with a commit message** (subject + bullet per change, text only, **no `Co-Authored-By` / agent line**). Never `git commit` / `git push` unless asked.
+  Cover **only still-uncommitted work** (`git status --short` first); if nothing was committed this session, cover all session tasks, updated with each prompt.
 - Seed CSVs mirror scraped tables: after changing one, re-run its `pnpm export:*:csv`.
 - `pnpm format` first (not `scripts/src/fixtures`). Tests: colocated `*.test.ts(x)`.
 
