@@ -152,7 +152,7 @@ export function buildMotLexicon(entries: readonly MotLexiconEntry[]): MotLexicon
 }
 
 const MILEAGE =
-  /(\d{1,3}(?:[\s,.]\d{3})+|\d+(?:[.,]\d+)?)\s*(тис(?:яч[іиа]?)?|тыс(?:яч[иа]?)?|thousand|k|к)?\.?\s*(kilomet(?:er|re)s?|kms?|км|miles?|mi|милі|миль|мили|миля)?(?![\p{L}\p{N}])/giu
+  /(\d{1,3}(?:[\s,.]\d{3}){1,6}|\d{1,9}(?:[.,]\d{1,3})?)\s{0,3}(тис(?:яч[іиа]?)?|тыс(?:яч[иа]?)?|thousand|k|к)?\.?\s{0,3}(kilomet(?:er|re)s?|kms?|км|miles?|mi|милі|миль|мили|миля)?(?![\p{L}\p{N}])/giu
 
 const MILE_UNITS = /^(?:miles?|mi|милі|миль|мили|миля)$/i
 
@@ -163,7 +163,7 @@ const MILE_UNITS = /^(?:miles?|mi|милі|миль|мили|миля)$/i
 export function parseMileageKm(text: string): { km: number; span: Span } | null {
   for (const m of text.matchAll(MILEAGE)) {
     const [whole, num = '', thousands, unit] = m
-    const grouped = /^\d{1,3}(?:[\s,.]\d{3})+$/.test(num)
+    const grouped = /^\d{1,3}(?:[\s,.]\d{3}){1,6}$/.test(num)
     const value = grouped ? Number(num.replace(/[\s,.]/g, '')) : Number(num.replace(',', '.'))
     if (!Number.isFinite(value)) continue
     if (!thousands && !unit && value < BARE_MILEAGE_MIN) continue
@@ -204,6 +204,18 @@ function findRuns(
     } else i++
   }
   return runs
+}
+
+const EDGE_LEAD = new Set(' ,.;:!?-')
+const EDGE_TAIL = new Set(' ,.;:-')
+
+/** Strips leading `, . ; : ! ? -` and trailing `, . ; : -` plus spaces (a linear scan, no regex backtracking). */
+function trimPunctuation(s: string): string {
+  let a = 0
+  let b = s.length
+  while (a < b && EDGE_LEAD.has(s[a]!)) a++
+  while (b > a && EDGE_TAIL.has(s[b - 1]!)) b--
+  return s.slice(a, b)
 }
 
 /**
@@ -268,13 +280,13 @@ export function resolveMotQuery(text: string, lexicon: MotLexicon): MotQueryPars
     const owners = new Set(chosen.keys.map(k => k.split('/')[0] ?? ''))
     for (const r of makeRuns) if (r.keys.some(s => owners.has(s))) cut.push(r)
   }
-  const symptoms = text
-    .split('')
-    .map((ch, i) => (cut.some(s => i >= s.start && i < s.end) ? ' ' : ch))
-    .join('')
-    .replace(/\s+/g, ' ')
-    .replace(/^[\s,.;:!?-]+|[\s,.;:-]+$/g, '')
-    .trim()
+  const symptoms = trimPunctuation(
+    text
+      .split('')
+      .map((ch, i) => (cut.some(s => i >= s.start && i < s.end) ? ' ' : ch))
+      .join('')
+      .replace(/\s+/g, ' ')
+  )
   return {
     models: chosen?.keys ?? [],
     km: mileage?.km ?? null,
