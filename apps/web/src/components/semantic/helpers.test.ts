@@ -18,6 +18,7 @@ describe('hit helpers', () => {
   it('maps the source to a card type', () => {
     expect(hitKind({ source: 'catalog' })).toBe('model')
     expect(hitKind({ source: 'recall' })).toBe('recall')
+    expect(hitKind({ source: 'mot' })).toBe('faults')
     expect(hitKind({ source: 'help' })).toBe('help')
     expect(hitKind({ source: 'law' })).toBe('help')
   })

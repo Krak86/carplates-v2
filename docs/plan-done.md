@@ -5214,3 +5214,11 @@ Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (pa
 - `apps/api/src/mot/mot-family.ts` (+ test) moved to `packages/shared/src/motFamily.ts` (`MotCounts` typed locally); `mot.service.ts` imports it from `@carplates/shared`.
 - `loadMotDocs`: reads `mot_keys` (car); a catalog model without an exact key gets `motTrimFamily` (prefix family), its issue rows merged and band stats summed. Test in `ai-sources.test.ts`.
 - Dev `pnpm ai:index`: +855 chunks, 664 -> 730 models.
+
+## AI chat Phase A5e: "Common faults" on the home results ✅ DONE (2026-12-09)
+
+- Second query `source=mot` beside the unfiltered one (no API change, no reindex, `SEMANTIC_DEFAULT_SOURCES` unchanged, so the main miss rule and `ai:golden` stay as they were). Up to 3 `faults` cards first, with a UK chip and the "UK inspections of this model, not of your car" caveat; deep link `?section=faults&tab=b<i>`.
+- A faults hit turns a main `miss` into `found` (the user named a model and a fault); a faults error is silent.
+- Admin Vectors needed nothing: the select maps `SEMANTIC_SOURCES`.
+- A5d closed without code (measured gap 3.4% of top-3 slots); open: A5f (translate the 235 `mot_reasons`, more sources).
+- Deploy: web only. Not tried against the real API in a browser yet.

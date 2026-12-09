@@ -200,6 +200,17 @@ export function semanticSearchQuery(q: string, lang: SemanticLang) {
   })
 }
 
+// "Common faults" (UK MOT, A5e): the same free text with `source=mot`; the API reads the model and mileage from it and answers
+// `miss` when no model is named. Kept apart from the unfiltered search, whose default sources leave `mot` out.
+export function semanticFaultsQuery(q: string, lang: SemanticLang) {
+  return queryOptions({
+    queryKey: ['semantic', 'mot', lang, q],
+    queryFn: ({ signal }) => getSemanticSearch(q, lang, signal, { source: 'mot' }),
+    staleTime: 5 * 60_000,
+    retry: (count, error) => !(error instanceof ApiError) && count < 1
+  })
+}
+
 // Recall search scoped to one model page (`<makeSlug>/<modelSlug>`, A4b): online-only like the free-text search, same retry rule.
 export function recallSearchQuery(q: string, lang: SemanticLang, modelKey: string) {
   return queryOptions({

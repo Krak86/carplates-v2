@@ -17,8 +17,13 @@ export default function SemanticHitCard({ hit }: Props): ReactNode {
 
   return (
     <li className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)]/20 px-3 py-2 text-left">
-      <p className="text-xs font-medium tracking-wide text-[var(--color-muted)] uppercase">
+      <p className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-[var(--color-muted)] uppercase">
         {t(`search.semantic.kind.${kind}`)}
+        {kind === 'faults' && (
+          <span className="rounded border border-[var(--color-border)] px-1 normal-case">
+            {t('search.semantic.faultsChip')}
+          </span>
+        )}
       </p>
       <h3 className="font-medium">
         {url ? (
@@ -30,6 +35,9 @@ export default function SemanticHitCard({ hit }: Props): ReactNode {
         )}
       </h3>
       <p className="text-sm text-[var(--color-muted)]">{hit.snippet}</p>
+      {kind === 'faults' && (
+        <p className="mt-1 text-xs text-[var(--color-muted)]">{t('search.semantic.faultsCaveat')}</p>
+      )}
     </li>
   )
 }
