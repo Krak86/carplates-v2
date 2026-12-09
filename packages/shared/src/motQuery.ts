@@ -105,15 +105,20 @@ const CYRILLIC_TO_LATIN: Record<string, string> = {
  * (sh ch zh kh ph) are one sound, double letters are one, and a vowel run is one `_` (its spelling differs most between
  * languages, but dropping vowels outright made "скрип" read as Scorpio). Digits stay. Input is a {@link motNameKey}.
  */
-export function motSkeleton(key: string): string {
-  const latin = [...key].map(ch => CYRILLIC_TO_LATIN[ch] ?? ch).join('')
+export function motSkeleton(key: string, softC: 's' | 'C' = 's'): string {
+  const latin = [...key]
+    .map(ch => CYRILLIC_TO_LATIN[ch] ?? ch)
+    .join('')
+    // A leading Latin j is the Cyrillic дж ("Juke" / "Джук"), a final Latin e after a consonant is silent.
+    .replace(/^j(?=[aeiou])/, 'dJ')
+    .replace(/(?<=[^aeiouyd])e$/, '')
   return latin
     .replace(/sh/g, 'S')
     .replace(/ch/g, 'C')
     .replace(/zh/g, 'J')
     .replace(/kh/g, 'K')
     .replace(/ph/g, 'f')
-    .replace(/c(?=[eiy])/g, 's')
+    .replace(/c(?=[eiy])/g, softC)
     .replace(/[cqx]/g, 'k')
     .replace(/[zh]/g, m => (m === 'z' ? 's' : ''))
     .replace(/w/g, 'v')
@@ -134,10 +139,12 @@ export function buildMotLexicon(entries: readonly MotLexiconEntry[]): MotLexicon
       const list = models.get(k) ?? []
       if (!list.includes(e.key)) list.push(e.key)
       models.set(k, list)
-      const sk = motSkeleton(k)
-      const skList = skeletons.get(sk) ?? []
-      if (!skList.includes(e.key)) skList.push(e.key)
-      skeletons.set(sk, skList)
+      // "Lacetti" is read "ch" (Лачетті), "Celica" "s": both readings of a soft c are indexed.
+      for (const sk of new Set([motSkeleton(k), motSkeleton(k, 'C')])) {
+        const skList = skeletons.get(sk) ?? []
+        if (!skList.includes(e.key)) skList.push(e.key)
+        skeletons.set(sk, skList)
+      }
     }
     const make = e.key.split('/')[0] ?? ''
     for (const name of e.makeNames) {
@@ -162,17 +169,28 @@ const MILE_UNITS = /^(?:miles?|mi|милі|миль|мили|миля)$/i
  */
 export function parseMileageKm(text: string): { km: number; span: Span } | null {
   for (const m of text.matchAll(MILEAGE)) {
-    const [whole, num = '', thousands, unit] = m
-    const grouped = /^\d{1,3}(?:[\s,.]\d{3}){1,6}$/.test(num)
-    const value = grouped ? Number(num.replace(/[\s,.]/g, '')) : Number(num.replace(',', '.'))
-    if (!Number.isFinite(value)) continue
-    if (!thousands && !unit && value < BARE_MILEAGE_MIN) continue
-    // "150 k" and "150 тис" are thousands; a grouped number ("150 000") already is.
-    const scaled = thousands ? value * 1000 : value
-    const km = Math.round(unit && MILE_UNITS.test(unit) ? scaled * MILES_TO_KM : scaled)
-    if (km < MIN_KM || km > MAX_KM) continue
-    const start = m.index ?? 0
-    return { km, span: { start, end: start + whole.length } }
+    const [whole, matched = '', thousands, unit] = m
+    let num = matched
+    let offset = 0
+    for (;;) {
+      const grouped = /^\d{1,3}(?:[\s,.]\d{3}){1,6}$/.test(num)
+      const value = grouped ? Number(num.replace(/[\s,.]/g, '')) : Number(num.replace(',', '.'))
+      if (!Number.isFinite(value)) break
+      // "150 k" and "150 тис" are thousands; a grouped number ("150 000") already is.
+      const scaled = thousands ? value * 1000 : value
+      const km = Math.round(unit && MILE_UNITS.test(unit) ? scaled * MILES_TO_KM : scaled)
+      const unusable = (!thousands && !unit && value < BARE_MILEAGE_MIN) || km < MIN_KM || km > MAX_KM
+      if (!unusable) {
+        const start = (m.index ?? 0) + offset
+        return { km, span: { start, end: start + whole.length - offset } }
+      }
+      // A digit of the model name can glue onto the number ("EV6 100k" -> "6 100", "Model 3 120 000 км"): drop the
+      // leading digit group (space-separated only) and read the rest.
+      const head = grouped ? /^\d{1,3}\s/.exec(num) : null
+      if (!head) break
+      num = num.slice(head[0].length)
+      offset += head[0].length
+    }
   }
   return null
 }
