@@ -120,6 +120,17 @@ describe('untranslated MOT reasons', () => {
     expect(untranslatedReasons([known], 'ua', 'both')).toBe('')
   })
 
+  it('treats a generated (not hand-written) label as translated', () => {
+    const generated = {
+      code: 'body/chains/excessively-worn',
+      item: 'Chains',
+      failText: 'excessively worn',
+      watchText: ''
+    }
+    expect(untranslatedReasons([generated, unknown], 'ua', 'both')).toBe('Horn: Horn inoperative')
+    expect(untranslatedReasons([generated], 'ru', 'both')).toBe('')
+  })
+
   it('ends each reason with ";" and a line break so the translation keeps one reason per line', () => {
     const other = { code: 'x/y/w', item: 'Wiper', failText: 'Wiper missing', watchText: '' }
     expect(untranslatedReasons([unknown, other], 'ua', 'both')).toBe('Horn: Horn inoperative;\nWiper: Wiper missing')

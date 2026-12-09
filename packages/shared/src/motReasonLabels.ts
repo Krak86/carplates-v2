@@ -1,7 +1,11 @@
+import { GENERATED_LABELS } from './motReasonLabels.generated.js'
+
 /**
  * Plain-language names for the most frequent MOT reasons, by reason code (`group/item/fault`, see `mot-lookup.ts`):
  * [English, Ukrainian, Russian]. Written from the real aggregate (the 80 most frequent of 2,022 codes, ~90 % of all
- * fail + advisory counts); every other reason is shown in DVSA's English wording (`lang="en"`), never machine-translated.
+ * fail + advisory counts). These hand-written labels win; the remaining reasons in `registry.mot_reasons` come from
+ * `motReasonLabels.generated.ts` (translated outside the app and reviewed by the owner, imported with
+ * `pnpm ingest:mot-reasons:translate --import`). A code in neither shows DVSA's English wording.
  */
 const LABELS: Readonly<Record<string, readonly [string, string, string]>> = {
   'tyres/tread-depth/tread-depth-below-requirements-of-1-6mm': [
@@ -368,7 +372,11 @@ const LABELS: Readonly<Record<string, readonly [string, string, string]>> = {
 
 const LANG_INDEX: Readonly<Record<string, number>> = { en: 0, ua: 1, ru: 2 }
 
-/** Our name for a reason in the UI language; null when the code is not among the translated ones. */
+/** Codes with a hand-written label: the translate script leaves them alone. */
+export const hasHandWrittenMotReasonLabel = (code: string): boolean => code in LABELS
+
+/** Our name for a reason in the UI language (hand-written first, generated second); null when the code has neither. */
 export function motReasonLabel(code: string, lang: string): string | null {
-  return LABELS[code]?.[LANG_INDEX[lang] ?? 0] ?? null
+  const row = LABELS[code] ?? GENERATED_LABELS[code]
+  return row?.[LANG_INDEX[lang] ?? 0] ?? null
 }
