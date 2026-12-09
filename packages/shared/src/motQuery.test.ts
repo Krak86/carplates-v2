@@ -10,6 +10,9 @@ const lexicon = buildMotLexicon([
   { key: 'toyota/corolla', makeNames: ['Toyota', 'Тойота'], modelNames: ['Corolla'] },
   { key: 'fiat/idea', makeNames: ['Fiat', 'Фіат'], modelNames: ['Idea'] },
   { key: 'audi/a6', makeNames: ['Audi', 'Ауді'], modelNames: ['A6'] },
+  { key: 'chevrolet/lacetti', makeNames: ['Chevrolet', 'Шевроле'], modelNames: ['Lacetti'] },
+  { key: 'nissan/juke', makeNames: ['Nissan', 'Ніссан', 'Ниссан'], modelNames: ['Juke'] },
+  { key: 'toyota/camry', makeNames: ['Toyota', 'Тойота'], modelNames: ['Camry'] },
   { key: 'skoda/octavia', makeNames: ['Skoda', 'Шкода'], modelNames: ['Octavia', 'Октавія'] }
 ])
 
@@ -112,6 +115,63 @@ describe('resolveMotQuery', () => {
   })
 })
 
+describe('ru / ua names that sound different from the catalog spelling (A5i)', () => {
+  it.each([
+    ['Лачетті 100 тис гальма', 'chevrolet/lacetti'],
+    ['Шевроле Лачетти 100 тыс тормоза', 'chevrolet/lacetti'],
+    ['Нісан Джук 80 тис гальма', 'nissan/juke'],
+    ['Тойота Камри 90 тыс тормоза', 'toyota/camry']
+  ])('%s', (text, key) => {
+    expect(resolveMotQuery(text, lexicon).models).toEqual([key])
+  })
+
+  it('no ordinary ua / ru symptom word resolves a model', () => {
+    const words = [
+      'гальма',
+      'тормоза',
+      'скрип',
+      'скрипит',
+      'стук',
+      'шум',
+      'вібрація',
+      'вибрация',
+      'витік',
+      'течь',
+      'масло',
+      'свічки',
+      'свечи',
+      'шини',
+      'шины',
+      'амортизатори',
+      'підвіска',
+      'подвеска',
+      'рулевое',
+      'кермо',
+      'джерк',
+      'чек',
+      'лампа',
+      'ключ',
+      'лук',
+      'юк',
+      'камера',
+      'коробка',
+      'ланцюг',
+      'цепь',
+      'шланг',
+      'стартер',
+      'зчеплення',
+      'сцепление',
+      'вихлоп',
+      'выхлоп',
+      'дим',
+      'дым',
+      'акб',
+      'генератор'
+    ]
+    for (const w of words) expect(resolveMotQuery(w + ' 100 тис', lexicon).models, w).toEqual([])
+  })
+})
+
 describe('motSkeleton', () => {
   it('is the same for a Latin name and its Cyrillic respelling', () => {
     const pairs: [string, string][] = [
@@ -121,8 +181,14 @@ describe('motSkeleton', () => {
       ['qashqai', 'кашкай'],
       ['passat', 'пассат'],
       ['tiguan', 'тігуан'],
-      ['x5', 'х5']
+      ['x5', 'х5'],
+      ['camry', 'камри'],
+      ['juke', 'джук']
     ]
     for (const [latin, cyr] of pairs) expect(motSkeleton(cyr), latin).toBe(motSkeleton(latin))
+  })
+
+  it('reads a soft Latin c as ch too (Lacetti / Лачетті)', () => {
+    expect(motSkeleton('лачетті')).toBe(motSkeleton('lacetti', 'C'))
   })
 })
