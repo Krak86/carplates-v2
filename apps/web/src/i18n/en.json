@@ -5376,5 +5376,18 @@
   "safety.chip.title": "Combined crash-test rating",
   "safety.chip.info": "Average across the programmes that tested this car’s generation (star-based only: Euro NCAP, NHTSA, JNCAP, KNCAP). Zero and missing results are ignored.",
   "safety.chip.expand": "Go to crash tests",
-  "co2.humanTitle": "Comparison with a person"
+  "co2.humanTitle": "Comparison with a person",
+  "about.brief.semanticSearch": "Search by meaning",
+  "about.brief.commonFaults": "Common faults (UK MOT)",
+  "about.brief.similarModels": "Similar models",
+  "about.brief.recallSearch": "Search recalls",
+  "about.brief.hero3d": "3D photo effects",
+  "about.feature.semanticSearch": "Search by meaning: besides a plate or VIN, the home search field accepts a car model or a topic (\"brake recall Golf\", \"how do I check a VIN\"). Local multilingual embeddings and a pgvector index return the nearest catalog models, recalls and help pages; no AI text generation, and queries that match nothing are logged anonymously to improve the index",
+  "about.feature.commonFaults": "Common faults: a model with a mileage (\"Golf 100k brakes\", \"Golf 100 тис гальма\") shows cards with the most frequent UK MOT inspection failures for that model and mileage band, named in Ukrainian, Russian and English. UK statistics, not Ukrainian",
+  "about.feature.similarModels": "Similar models: the model page lists the catalog models closest in name and description, each linking to its page",
+  "about.feature.recallSearch": "Search recalls: a field in the model page recall section finds EU (RDW) and Canada recalls of that model by meaning and jumps to the match in the list",
+  "about.feature.hero3d": "3D photo effects: an opt-in depth relief on the hero car photo that follows the pointer or the phone tilt, with a cursor light (off by default; a small depth model is downloaded once on your consent and runs on your device)",
+  "about.source.e5": "intfloat multilingual-e5-small embedding model (MIT), via Xenova ONNX weights on Hugging Face. Runs on our server to turn search texts into vectors for semantic search; nothing is sent to a third party.",
+  "about.source.nllb": "Meta NLLB-200 translation model, run locally and ahead of time to translate recall texts into Ukrainian and Russian (machine translation; the original text stays available).",
+  "about.source.pgvector": "pgvector, the open-source PostgreSQL extension (PostgreSQL licence) that stores the search vectors and finds the nearest ones."
 }

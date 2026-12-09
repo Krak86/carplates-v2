@@ -424,7 +424,12 @@ const FEATURES = [
   'roadmap',
   'drawings',
   'contact',
-  'sitemap'
+  'sitemap',
+  'semanticSearch',
+  'commonFaults',
+  'similarModels',
+  'recallSearch',
+  'hero3d'
 ] as const
 
 // Lazy-loaded (see App.tsx).
