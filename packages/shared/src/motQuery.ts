@@ -22,6 +22,8 @@ export type MotLexicon = {
   skeletons: ReadonlyMap<string, readonly string[]>
   /** Alphanumeric run -> make slugs. */
   makes: ReadonlyMap<string, ReadonlySet<string>>
+  /** {@link motSkeleton} of every make name of {@link MAKE_SKELETON_MIN} characters or more -> make slugs ("Нісан" = Nissan). */
+  makeSkeletons: ReadonlyMap<string, ReadonlySet<string>>
 }
 
 export type MotQueryParse = {
@@ -37,6 +39,8 @@ export type MotQueryParse = {
 
 /** A model name this short (or shorter) is only read as a model when its make is in the query too ("up", "i3", "ka"). */
 const SHORT_MODEL_KEY = 3
+/** A make is matched by sound only from this skeleton length up (a short skeleton would swallow ordinary words). */
+const MAKE_SKELETON_MIN = 4
 /** Longest run of words tried as one make or model name ("land cruiser prado", "3 series"). */
 const MAX_RUN_WORDS = 4
 /** Mileage outside this range is a typo or not a mileage at all. */
@@ -132,6 +136,7 @@ export function buildMotLexicon(entries: readonly MotLexiconEntry[]): MotLexicon
   const models = new Map<string, string[]>()
   const skeletons = new Map<string, string[]>()
   const makes = new Map<string, Set<string>>()
+  const makeSkeletons = new Map<string, Set<string>>()
   for (const e of entries) {
     for (const name of e.modelNames) {
       const k = motNameKey(name)
@@ -153,9 +158,15 @@ export function buildMotLexicon(entries: readonly MotLexiconEntry[]): MotLexicon
       const set = makes.get(k) ?? new Set<string>()
       set.add(make)
       makes.set(k, set)
+      const sk = motSkeleton(k)
+      if (sk.length >= MAKE_SKELETON_MIN) {
+        const skSet = makeSkeletons.get(sk) ?? new Set<string>()
+        skSet.add(make)
+        makeSkeletons.set(sk, skSet)
+      }
     }
   }
-  return { models, skeletons, makes }
+  return { models, skeletons, makes, makeSkeletons }
 }
 
 const MILEAGE =
@@ -193,6 +204,18 @@ export function parseMileageKm(text: string): { km: number; span: Span } | null 
     }
   }
   return null
+}
+
+/**
+ * The query without its mileage phrase, for the sources that do not read mileage ("Golf 100 тис гальма" -> "Golf гальма"): the
+ * number only pulls the embedding towards "100" models. Only a phrase with a word or unit is cut (never a bare "12345"); the
+ * query itself when nothing is left.
+ */
+export function stripMileage(text: string): string {
+  const m = parseMileageKm(text)
+  if (!m || !/\p{L}/u.test(text.slice(m.span.start, m.span.end))) return text
+  const rest = (text.slice(0, m.span.start) + ' ' + text.slice(m.span.end)).replace(/\s+/g, ' ').trim()
+  return rest || text
 }
 
 type Word = Span & { key: string }
@@ -253,7 +276,9 @@ export function resolveMotQuery(text: string, lexicon: MotLexicon): MotQueryPars
   const makeRuns = findRuns(
     words,
     name => {
-      const keys = lexicon.makes.get(name)
+      // A Cyrillic make is also matched by sound ("Нісан" = Nissan, the catalog respelling is "Ніссан").
+      const keys =
+        lexicon.makes.get(name) ?? (HAS_CYRILLIC.test(name) ? lexicon.makeSkeletons.get(motSkeleton(name)) : undefined)
       return keys ? { keys } : undefined
     },
     blocked

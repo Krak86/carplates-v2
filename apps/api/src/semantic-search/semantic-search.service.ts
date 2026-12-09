@@ -5,6 +5,7 @@ import {
   normalizeMissQuery,
   resolveMotQuery,
   SEMANTIC_DEFAULT_SOURCES,
+  stripMileage,
   type SemanticSearchQuery,
   type SemanticSearchResponse,
   type SemanticSource
@@ -32,7 +33,7 @@ export class SemanticSearchService {
   /** Nearest documents for a free-text query, in the query's language only (cross-language retrieval is not reliable). */
   async search(query: SemanticSearchQuery): Promise<SemanticSearchResponse> {
     if (query.source === 'mot') return this.searchMot(query)
-    const vector = await this.embedder.embedQuery(query.q)
+    const vector = await this.embedder.embedQuery(stripMileage(query.q))
     const rows = await this.nearestChunks(vector, query)
     const sorted = sortByDistance(rows)
     const hits = toHits(sorted, query.limit)

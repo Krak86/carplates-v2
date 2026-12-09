@@ -1011,6 +1011,7 @@ export {
   buildMotLexicon,
   motNameKey,
   motSkeleton,
+  stripMileage,
   parseMileageKm,
   resolveMotQuery,
   type MotLexicon,
