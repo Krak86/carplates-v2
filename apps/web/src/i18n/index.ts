@@ -1,7 +1,10 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
-import { CORE, PACK_NAMES } from './packs'
+import { addBreadcrumb } from '@/lib/telemetry'
+
+import { createMissingKeyHandler } from './missing-keys'
+import { CORE, PACK_NAMES, sliceOf } from './packs'
 import type { PackName, SliceKind } from './packs'
 
 export const LANGS = ['ua', 'ru', 'en'] as const
@@ -131,7 +134,9 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
   // Resources arrive asynchronously; the app waits for `i18nReady` before its first render and for `loadLang` before a switch.
   // 'added': components re-render when the background fallback dictionary arrives (default is no re-render).
-  react: { useSuspense: false, bindI18nStore: 'added' }
+  react: { useSuspense: false, bindI18nStore: 'added' },
+  saveMissing: true,
+  missingKeyHandler: (lngs, ns, key) => reportMissingKey(lngs, ns, key)
 })
 
 // Full slices registered, `${lang}:${slice}`, and delta slices, `${lang}:${slice}:delta`. Not `hasResourceBundle`: a delta is merged
@@ -139,24 +144,53 @@ void i18n.use(initReactI18next).init({
 const loaded = new Set<string>()
 // Packs a route asked for so far: a language switch loads them too, for the route that is still open.
 const requestedPacks = new Set<PackName>()
+// Slices being fetched right now (`${lang}:${slice}`, deltas with `:delta`): their keys are not missing, just late.
+const loading = new Set<string>()
 
 async function loadSlice(lang: Lang, slice: SliceKind): Promise<void> {
   const id = `${lang}:${slice}`
   if (loaded.has(id)) return
-  const dict = await SLICES[lang][slice]()
-  i18n.addResourceBundle(lang, 'translation', dict.default, true, true)
-  loaded.add(id)
+  loading.add(id)
+  try {
+    const dict = await SLICES[lang][slice]()
+    i18n.addResourceBundle(lang, 'translation', dict.default, true, true)
+    loaded.add(id)
+  } finally {
+    loading.delete(id)
+  }
 }
+
+const isSettling = (key: string): boolean => {
+  const lang = i18n.language as Lang
+  const slice = sliceOf(key)
+  if (loading.has(`${lang}:${slice}`) || loading.has(`${lang}:${slice}:delta`)) return true
+  // A deferred `ua` delta (`loadLang(lang, true)`) has not arrived: the key may live in it.
+  return !!DELTAS[lang]?.[slice] && !loaded.has(`${lang}:${slice}:delta`) && loaded.has(`${lang}:${slice}`)
+}
+
+const reportMissingKey = createMissingKeyHandler({
+  isSettling,
+  report: (key, slice) => {
+    // eslint-disable-next-line console-rules/no-raw-console -- dev-only diagnostic, no logger wrapper in apps/web
+    if (import.meta.env.DEV) console.warn(`i18n: missing key "${key}" (pack "${slice}" in ${i18n.language})`)
+    else addBreadcrumb('i18n', `missing key ${key}`, { slice, lang: i18n.language })
+  }
+})
 
 /** The `ua` keys of `slice` that `lang` lacks (nothing for `ua`, `ru`, or a slice without gaps). */
 async function loadDelta(lang: Lang, slice: SliceKind): Promise<void> {
   const load = DELTAS[lang]?.[slice]
   const id = `${lang}:${slice}:delta`
   if (!load || loaded.has(id)) return
-  const delta = await load()
-  // addResourceBundle merges without overwriting (`overwrite` false): a real `ua` slice that arrived meanwhile wins.
-  i18n.addResourceBundle(FALLBACK_LANG, 'translation', delta.default, true, false)
-  loaded.add(id)
+  loading.add(id)
+  try {
+    const delta = await load()
+    // addResourceBundle merges without overwriting (`overwrite` false): a real `ua` slice that arrived meanwhile wins.
+    i18n.addResourceBundle(FALLBACK_LANG, 'translation', delta.default, true, false)
+    loaded.add(id)
+  } finally {
+    loading.delete(id)
+  }
 }
 
 /**
