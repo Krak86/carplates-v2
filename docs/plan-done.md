@@ -5229,3 +5229,11 @@ Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (pa
 - Test: `mot-lexicon.service.test.ts` (empty read not cached, a later non-empty read picked up, non-empty cached, concurrent reads de-duplicated).
 - Found on prod: an empty lexicon cached for 1 h kept answering `{models: [], miss: true}`.
 - Deploy: API only.
+
+## AI chat Phase A5f-1: translated MOT reasons ✅ DONE (2026-12-09)
+
+- The 235 `mot_reasons` without a hand-written label now have ua / ru names in `packages/shared/src/motReasonLabels.generated.ts` ([en, ua, ru] per code, same shape as `LABELS`). `motReasonLabel` reads hand-written first, generated second, so `untranslatedReasons` (the Google Translate link) and `motBandBody` (`ai-index`) both use them; the 80 hand-written labels are untouched.
+- Decision trail: the local NLLB-600M pilot (30 codes, glossary, ru pivot for uk) was too weak (`Drive belt` -> "перевезення", `Footrests` -> "ноги", Russian words leaking into uk), so the owner translated the exported English side externally (`--export-en` -> `scripts/mot-reasons-{en,ru,uk}.tsv`) and `--import` builds the generated file from them. The NLLB mode, the glossary (`mot-reasons-glossary.ts`) and the degenerate-output retry stay for new codes.
+- Script `scripts/src/mot-reasons-translate.ts` (`pnpm ingest:mot-reasons:translate`), read-only on the database. Tests: `motReasonLabels.test.ts` (hand-written wins, generated resolves, every entry has 3 non-empty languages, no degenerate output / em dash / trailing period / wrong-script letters), `untranslatedReasons` shrinks for a generated code.
+- Dev: `pnpm ai:index` re-embedded the `mot` chunks (294 docs); `source=mot&lang=ru` answers in Russian.
+- Deploy: shared change = api + ingest + web.

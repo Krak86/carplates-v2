@@ -1,0 +1,235 @@
+body/chains/excessively-worn	Chains: excessively worn
+body/chassis-condition/or-chassis-has-excessive-corrosion-seriously-affecting-its-strength-within-30cm-of-a-body-mounting	Chassis condition: or chassis has excessive corrosion, seriously affecting its strength within 30cm of a body mounting
+body/clutch-lever/bent-so-it-cannot-be-readily-operated	Clutch lever: bent so it cannot be readily operated
+body/clutch-lever/shortened-so-it-cannot-be-readily-operated	Clutch lever: shortened so it cannot be readily operated
+body/door-condition/cannot-be-opened-from-inside-the-vehicle	Door condition: cannot be opened from inside the vehicle
+body/door-condition/cannot-be-opened-from-outside-the-vehicle	Door condition: cannot be opened from outside the vehicle
+body/drive-belt/excessively-loose	Drive belt: excessively loose
+body/drive-belt/excessively-tight	Drive belt: excessively tight
+body/drive-belt/pulley-worn-to-excess	Drive belt: pulley worn to excess
+body/drive-belt/worn-to-excess	Drive belt: worn to excess
+body/drive-chain/excessively-loose	Drive chain: excessively loose
+body/drive-chain/excessively-tight	Drive chain: excessively tight
+body/drive-chain/sprocket-excessively-loose	Drive chain: sprocket excessively loose
+body/drive-chain/sprocket-worn-to-excess	Drive chain: sprocket worn to excess
+body/drive-chain/worn-to-excess	Drive chain: worn to excess
+body/driver-s-seat/fore-and-aft-adjustment-mechanism-not-functioning-as-intended	Driver's seat: fore and aft adjustment mechanism not functioning as intended
+body/engine-mounting-condition/damaged-or-deteriorated-resulting-in-excessive-movement	Engine mounting condition: damaged or deteriorated resulting in excessive movement
+body/exhaust-system/markings-indicating-not-for-road-use-or-similar-wording	Exhaust system: markings indicating not for road use or similar wording
+body/exhaust-system/noise-is-clearly-in-excess-of-that-emitted-by-a-similar-motorcycle-fitted-with-a-standard-silencer-i	Exhaust system: noise is clearly in excess of that emitted by a similar motorcycle fitted with a standard silencer in average condition
+body/exhaust-system/noise-is-clearly-in-excess-of-that-emitted-by-a-similar-vehicle-fitted-with-a-standard-silencer-in-a	Exhaust system: noise is clearly in excess of that emitted by a similar vehicle fitted with a standard silencer in average condition
+body/exhaust-system/silencer-insecure	Exhaust system: silencer insecure
+body/flexible-couplings/excessively-deteriorated	Flexible couplings: excessively deteriorated
+body/footrests/insecure	Footrests: insecure
+body/footrests/missing	Footrests: missing
+body/fuel-cap/missing	Fuel cap: missing
+body/joints/excessively-worn	Joints: excessively worn
+body/motorcycle-engine-mountings/damaged-or-deteriorated-resulting-in-excessive-movement	Motorcycle engine mountings: damaged or deteriorated resulting in excessive movement
+body/motorcycle-structure/corroded-to-the-extent-that-the-rigidity-of-the-assembly-is-significantly-reduced	Motorcycle structure: corroded to the extent that the rigidity of the assembly is significantly reduced
+body/passenger-s-seat/backrest-cannot-be-secured-in-the-upright-position	Passenger's seat: backrest cannot be secured in the upright position
+body/riders-seat/insecure	Riders seat: insecure
+body/system/component-leaking	System: component leaking
+body/throttle/control-functioning-such-that-safe-operation-of-the-motorcycle-is-adversely-affected	Throttle: control functioning such that safe operation of the motorcycle is adversely affected
+body/throttle/operating-incorrectly	Throttle: operating incorrectly
+brakes/air-brake-cylinder-actuator/excessively-corroded	Air brake cylinder/actuator: excessively corroded
+brakes/brake-calipers/leaking-and-braking-performance-affected	Brake calipers: leaking and braking performance affected
+brakes/brake-cylinders/operating-mechanism-has-excessive-travel	Brake cylinders: operating mechanism has excessive travel
+brakes/brake-discs/contaminated	Brake discs: contaminated
+brakes/brake-discs/fractured	Brake discs: fractured
+brakes/brake-discs/insecure	Brake discs: insecure
+brakes/brake-fluid/contaminated	Brake fluid: contaminated
+brakes/brake-linings/less-than-1-0-mm-thick	Brake linings: less than 1.0 mm thick
+brakes/brake-pads/contaminated	Brake pads: contaminated
+brakes/brake-pads/less-than-1-0-mm-thick	Brake pads: less than 1.0 mm thick
+brakes/brake-pads/worn-down-to-wear-indicator	Brake pads: worn down to wear indicator
+brakes/brake-performance-not-tested/unable-to-be-tested	Brake performance not tested: unable to be tested
+brakes/cable/damaged	Cable: damaged
+brakes/decelerometer-sp/efficiency-below-requirements	Decelerometer (sp): efficiency below requirements
+brakes/decelerometer-sp/efficiency-less-than-50-of-the-required-value	Decelerometer (sp): efficiency less than 50% of the required value
+brakes/electronic-parking-brake/warning-indicates-a-malfunction	Electronic parking brake: warning indicates a malfunction
+brakes/electronic-stability-control/warning-lamp-indicates-a-fault	Electronic stability control: warning lamp indicates a fault
+brakes/flexible-brake-hoses/excessively-damaged	Flexible brake hoses: excessively damaged
+brakes/floor-test/excessively-binding	Floor test: excessively binding
+brakes/floor-test/grabbing-severely	Floor test: grabbing severely
+brakes/handlebar-lever/has-insufficient-reserve-travel	Handlebar lever: has insufficient reserve travel
+brakes/handlebar-lever/is-bent-and-the-brake-cannot-be-readily-applied	Handlebar lever: is bent and the brake cannot be readily applied
+brakes/handlebar-lever/is-so-short-that-the-brake-cannot-be-readily-applied	Handlebar lever: is so short that the brake cannot be readily applied
+brakes/hand-lever/has-insufficient-reserve-travel	Hand lever: has insufficient reserve travel
+brakes/lever/has-excessive-movement-indicating-incorrect-adjustment	Lever: has excessive movement indicating incorrect adjustment
+brakes/lever/missing	Lever: missing
+brakes/master-cylinder/leaking	Master cylinder: leaking
+brakes/other-braking-system-components/insecure	Other braking system components: insecure
+brakes/parking-brake-efficiency-trikes-quads-and-pre-68-vehicles/efficiency-below-requirements	Parking brake efficiency (Trikes, quads and pre-68 vehicles): efficiency below requirements
+brakes/parking-secondary-brake-performance/on-a-single-line-braking-system-has-inadequate-effort-at-a-wheel	Parking (secondary brake performance): on a single line braking system has inadequate effort at a wheel
+brakes/parking-secondary-brake-performance/on-a-single-line-braking-system-imbalanced-across-an-axle	Parking (secondary brake performance): on a single line braking system imbalanced across an axle
+brakes/pedal/anti-slip-provision-missing	Pedal: anti-slip provision missing
+brakes/pedal/anti-slip-provision-worn-smooth	Pedal: anti-slip provision worn smooth
+brakes/pedal/has-insufficient-reserve-travel	Pedal: has insufficient reserve travel
+brakes/pedal/insecure	Pedal: insecure
+brakes/pedal/is-bent-and-the-brake-cannot-be-readily-applied	Pedal: is bent and the brake cannot be readily applied
+brakes/pedal/not-releasing-correctly-and-functionality-of-brakes-affected	Pedal: not releasing correctly and functionality of brakes affected
+brakes/pedal/pivot-excessively-tight	Pedal: pivot excessively tight
+brakes/plate-brake-test/excessively-binding	Plate brake test: excessively binding
+brakes/plate-brake-test/indicates-excessive-fluctuation-of-brake-effort	Plate brake test: indicates excessive fluctuation of brake effort
+brakes/rigid-brake-pipes/connection-leaking	Rigid brake pipes: connection leaking
+brakes/roller-brake-test/effort-inadequate-at-a-wheel	Roller brake test: effort inadequate at a wheel
+brakes/roller-brake-test/excessively-binding	Roller brake test: excessively binding
+brakes/roller-brake-test/grabbing-severely	Roller brake test: grabbing severely
+brakes/roller-brake-test/has-no-recorded-effort-at-a-wheel	Roller brake test: has no recorded effort at a wheel
+brakes/roller-brake-test/indicates-excessive-fluctuation-of-brake-effort	Roller brake test: indicates excessive fluctuation of brake effort
+brakes/roller-brake-test/neither-brake-control-achieves-an-efficiency-of-25	Roller brake test: Neither brake control achieves an efficiency of 25%
+brakes/roller-brake-test/the-less-effective-brake-control-does-not-achieve-an-efficiency-of-25	Roller brake test: The less effective brake control does not achieve an efficiency of 25%
+brakes/service-brake-performance/efficiency-below-requirements	Service brake performance: efficiency below requirements
+brakes/service-brake-performance/grabbing-severely	Service brake performance: grabbing severely
+exhaust/catalyst-emissions/carbon-monoxide-content-after-2nd-fast-idle-exceeds-default-limits	Catalyst emissions: carbon monoxide content after 2nd fast idle exceeds default limits
+exhaust/catalyst-emissions/carbon-monoxide-content-after-2nd-fast-idle-exceeds-manufacturer-s-specified-limits	Catalyst emissions: carbon monoxide content after 2nd fast idle exceeds manufacturer's specified limits
+exhaust/catalyst-emissions/carbon-monoxide-content-at-idle-exceeds-default-limits	Catalyst emissions: carbon monoxide content at idle exceeds default limits
+exhaust/catalyst-emissions/carbon-monoxide-content-at-idle-exceeds-manufacturer-s-specified-limits	Catalyst emissions: carbon monoxide content at idle exceeds manufacturer's specified limits
+exhaust/catalyst-emissions/emits-excessive-dense-blue-smoke-during-acceleration	Catalyst emissions: emits excessive dense blue smoke during acceleration
+exhaust/catalyst-emissions/hydrocarbon-content-after-2nd-fast-idle-exceeds-default-limits	Catalyst emissions: hydrocarbon content after 2nd fast idle exceeds default limits
+exhaust/catalyst-emissions/hydrocarbon-content-after-2nd-fast-idle-exceeds-manufacturer-s-specified-limits	Catalyst emissions: hydrocarbon content after 2nd fast idle exceeds manufacturer's specified limits
+exhaust/catalytic-converter/missing-where-one-was-fitted-as-standard	Catalytic converter: missing where one was fitted as standard
+exhaust/emissions-not-tested/unable-to-be-completed	Emissions not tested: unable to be completed
+exhaust/hydraulic-fluid-leaks/fluid-leaking-excessively	Hydraulic fluid leaks: fluid leaking excessively
+exhaust/non-catalyst-emissions/emissions-carbon-monoxide-content-excessive	Non catalyst emissions: emissions carbon monoxide content excessive
+exhaust/non-catalyst-emissions/emissions-hydrocarbon-content-excessive	Non catalyst emissions: emissions hydrocarbon content excessive
+exhaust/non-catalyst-emissions/emits-excessive-dense-blue-smoke-during-acceleration	Non catalyst emissions: emits excessive dense blue smoke during acceleration
+exhaust/on-or-after-01-01-2014/emissions-exceed-manufacturer-s-specified-limit	On or after 01/01/2014: emissions exceed manufacturer's specified limit
+exhaust/other-leaks/leak-harmful-to-the-environment-or-a-risk-to-other-road-users	Other leaks: leak harmful to the environment or a risk to other road users
+exhaust/particulate-filter/missing-where-one-was-fitted-as-standard	Particulate filter: missing where one was fitted as standard
+identification/registration-plate/does-not-conform-to-the-specified-requirements	Registration plate: does not conform to the specified requirements
+identification/registration-plate/incorrect	Registration plate: incorrect
+identification/registration-plate/inscription-illegible	Registration plate: inscription illegible
+identification/registration-plate/insecure	Registration plate: insecure
+identification/registration-plates/does-not-conform-to-the-specified-requirements	Registration plates: does not conform to the specified requirements
+identification/registration-plates/incorrect	Registration plates: incorrect
+identification/registration-plates/insecure	Registration plates: insecure
+identification/registration-plates/missing	Registration plates: missing
+lamps/all-direction-indicators/adversely-affected-by-the-operation-of-another-lamp	All direction indicators: adversely affected by the operation of another lamp
+lamps/all-direction-indicators/incorrect-colour	All direction indicators: incorrect colour
+lamps/all-direction-indicators/light-intensity-significantly-reduced	All direction indicators: light intensity significantly reduced
+lamps/all-direction-indicators/missing	All direction indicators: missing
+lamps/all-direction-indicators/not-working	All direction indicators: not working
+lamps/dipswitch/does-not-operate-immediately-when-selected-on-dipped-beam	Dipswitch: does not operate immediately when selected on dipped beam
+lamps/dipswitch/does-not-operate-immediately-when-selected-on-main-beam	Dipswitch: does not operate immediately when selected on main beam
+lamps/headlamp-aim-not-tested/not-tested	Headlamp aim not tested: not tested
+lamps/headlamp-aim-not-tested/unable-to-be-tested	Headlamp aim not tested: unable to be tested
+lamps/headlamp-aim/projected-beam-image-obviously-incorrect	Headlamp aim: projected beam image obviously incorrect
+lamps/headlamp-aim/so-that-beam-kick-up-is-not-visible-on-the-screen	Headlamp aim: so that beam "kick up" is not visible on the screen
+lamps/headlamp/are-incorrectly-positioned	Headlamp: are incorrectly positioned
+lamps/headlamp-cleaning-device/for-led-or-hid-headlamp-inoperative	Headlamp cleaning device: for LED or HID headlamp inoperative
+lamps/headlamp/insecure	Headlamp: insecure
+lamps/headlamp/light-intensity-severely-reduced	Headlamp: light intensity severely reduced
+lamps/headlamp/not-working-on-main-beam	Headlamp: not working on main beam
+lamps/individual-direction-indicators/adversely-affected-by-the-operation-of-another-lamp	Individual direction indicators: adversely affected by the operation of another lamp
+lamps/individual-direction-indicators/light-intensity-significantly-reduced	Individual direction indicators: light intensity significantly reduced
+lamps/individual-direction-indicators/missing	Individual direction indicators: missing
+lamps/individual-direction-indicators/not-working	Individual direction indicators: not working
+lamps/individual-direction-indicators/obviously-incorrectly-positioned	Individual direction indicators: obviously incorrectly positioned
+lamps/outline-marker-lamp/not-working	Outline marker lamp: not working
+lamps/position-lamp/adversely-affected-by-the-operation-of-another-lamp	Position lamp: adversely affected by the operation of another lamp
+lamps/position-lamp/showing-white-light-to-the-rear	Position lamp: showing white light to the rear
+lamps/rear-fog-lamp/does-not-emit-a-steady-red-light	Rear fog lamp: does not emit a steady red light
+lamps/rear-fog-lamp/missing	Rear fog lamp: missing
+lamps/rear-fog-lamp-tell-tale/not-working	Rear fog lamp tell-tale: not working
+lamps/rear-reflectors/missing	Rear reflectors: missing
+lamps/registration-plate-lamp/does-not-illuminate-simultaneously-with-the-position-lamp-s	Registration plate lamp: does not illuminate simultaneously with the position lamp(s)
+lamps/registration-plate-lamp/inoperative-in-the-case-of-a-single-lamp-or-all-lamps	Registration plate lamp: inoperative in the case of a single lamp or all lamps
+lamps/registration-plate-lamp/missing-in-the-case-of-a-single-lamp-or-all-lamps	Registration plate lamp: missing in the case of a single lamp or all lamps
+lamps/reversing-lamps/inoperative	Reversing lamps: inoperative
+lamps/side-repeaters/missing	Side repeaters: missing
+lamps/stop-lamp/adversely-affected-by-the-operation-of-another-lamp	Stop lamp: adversely affected by the operation of another lamp
+lamps/stop-lamp/all-not-working	Stop lamp: all not working
+lamps/stop-lamp/does-not-illuminate-by-the-operation-of-both-brake-controls	Stop lamp: does not illuminate by the operation of both brake controls
+lamps/stop-lamp/emits-other-than-a-steady-red-light	Stop lamp: emits other than a steady red light
+lamps/stop-lamp/remains-on-when-the-brakes-are-released	Stop lamp: remains on when the brakes are released
+lamps/stop-lamp/switch-with-a-delay-in-operation	Stop lamp: switch with a delay in operation
+lamps/switch/does-not-operate-in-accordance-with-the-requirements	Switch: does not operate in accordance with the requirements
+lamps/switch/inoperative	Switch: inoperative
+lamps/switch/missing	Switch: missing
+other/motorcycle-audible-warning-horn/not-working	Motorcycle audible warning (Horn): not working
+other/motorcycle-audible-warning-horn/sound-not-in-accordance-with-requirements	Motorcycle audible warning (Horn): sound not in accordance with requirements
+other/non-component-advisories/chain-guard-missing	Non-component advisories: Chain guard missing
+other/non-component-advisories/fuel-pipe-s-corroded	Non-component advisories: Fuel Pipe/s corroded
+other/non-component-advisories/mudguard-insecure	Non-component advisories: Mudguard insecure
+other/non-component-advisories/non-obligatory-mirror-damaged	Non-component advisories: Non obligatory mirror damaged
+other/non-component-advisories/passenger-seat-s-missing-at-time-of-test	Non-component advisories: Passenger seat(s) missing at time of test
+other/non-component-advisories/spare-tyre-defective	Non-component advisories: Spare tyre defective
+other/non-component-advisories/standard-fitment-seat-belt-missing	Non-component advisories: Standard fitment seat belt missing
+seatbelts/condition/buckle-not-functioning-as-intended	Condition: buckle not functioning as intended
+seatbelts/condition/damaged	Condition: damaged
+seatbelts/condition/webbing-significantly-weakened-cut-from-edge-greater-than-2mm	Condition: webbing significantly weakened cut from edge greater than 2mm
+seatbelts/condition/webbing-significantly-weakened-cut-greater-than-4mm	Condition: webbing significantly weakened cut greater than 4mm
+steering/ball-joint/has-excessive-play	Ball joint: has excessive play
+steering/ball-joints/has-excessive-play	Ball joints: has excessive play
+steering/drag-link-end/ball-joint-has-excessive-play	Drag link end: ball joint has excessive play
+steering/forks/excessively-corroded	Forks: excessively corroded
+steering/handlebars/excessively-deformed	Handlebars: excessively deformed
+steering/handlebars/fractured-to-the-extent-that-detachment-is-likely	Handlebars: fractured to the extent that detachment is likely
+steering/handlebars/grip-insecure-to-handlebar	Handlebars: grip insecure to handlebar
+steering/handlebars/mounting-so-insecure-that-steering-is-adversely-affected	Handlebars: mounting so insecure that steering is adversely affected
+steering/headbearings/excessively-stiff-or-notchy	Headbearings: excessively stiff or notchy
+steering/headbearings/has-excessive-wear-or-free-play	Headbearings: has excessive wear or free play
+steering/operation/excessively-rough	Operation: excessively rough
+steering/operation/fouling-on-the-fuel-tank-or-bodywork-on-full-lock	Operation: fouling on the fuel tank or bodywork on full lock
+steering/operation/impeded-by-a-fairing	Operation: impeded by a fairing
+steering/operation/linkage-fouling-when-handlebars-turned-from-lock-to-lock	Operation: linkage fouling when handlebars turned from lock to lock
+steering/other-components/leaking	Other components: leaking
+steering/pipes-and-hoses/excessively-corroded	Pipes and hoses: excessively corroded
+steering/pipes-and-hoses/leaking	Pipes and hoses: leaking
+steering/steering-box/has-excessive-free-play-detected-at-the-steering-wheel-steering-box-fitted	Steering box: has excessive free play detected at the steering wheel (steering box fitted)
+steering/steering-box/has-excessive-movement-between-sector-shaft-and-the-drop-arm	Steering box: has excessive movement between sector shaft and the drop arm
+steering/steering-box/leaking-oil	Steering box: leaking oil
+steering/steering-column/top-bearing-excessively-worn	Steering column: top bearing excessively worn
+steering/steering-rack/gaiter-missing-or-no-longer-prevents-the-ingress-of-dirt	Steering rack: gaiter missing or no longer prevents the ingress of dirt
+steering/steering-rack/has-excessive-free-play-detected-at-the-steering-wheel-steering-rack-fitted	Steering rack: has excessive free play detected at the steering wheel (steering rack fitted)
+steering/track-rod-end/ball-joint-dust-cover-excessively-damaged-or-deteriorated-so-that-it-no-longer-prevents-the-ingress-	Track rod end: ball joint dust cover excessively damaged or deteriorated so that it no longer prevents the ingress of dirt
+steering/universal-joint/has-excessive-wear-or-play	Universal joint: has excessive wear or play
+steering/wheel-alignment/incorrect-which-adversely-affects-the-handling	Wheel alignment: incorrect which adversely affects the handling
+steering/wheel-alignment/incorrect-which-adversely-affects-the-steering	Wheel alignment: incorrect which adversely affects the steering
+suspension/anchor-pins-and-bushes/anchor-pin-or-bush-excessively-worn	Anchor pins and bushes: anchor pin or bush excessively worn
+suspension/bellows/damaged-or-deteriorated-and-function-affected	Bellows: damaged or deteriorated and function affected
+suspension/condition/component-corroded-and-seriously-weakened	Condition: component corroded and seriously weakened
+suspension/condition/component-has-excessive-wear-or-free-play	Condition: component has excessive wear or free play
+suspension/condition/component-modified-so-the-suspension-is-inoperative	Condition: component modified so the suspension is inoperative
+suspension/condition/corroded-and-seriously-weakened	Condition: corroded and seriously weakened
+suspension/condition/has-an-unsafe-modification	Condition: has an unsafe modification
+suspension/leaf-spring/fractured	Leaf spring: fractured
+suspension/linkage/corroded-and-seriously-weakened	Linkage: corroded and seriously weakened
+suspension/linkage/insecure-and-impairing-directional-stability	Linkage: insecure and impairing directional stability
+suspension/mounting/mounting-corroded-and-seriously-weakened	Mounting: mounting corroded and seriously weakened
+suspension/mounting/mounting-damaged-and-seriously-weakened	Mounting: mounting damaged and seriously weakened
+suspension/pins-and-bushes/pin-or-bush-likely-to-become-detached	Pins and bushes: pin or bush likely to become detached
+suspension/pins-bushes-ball-joints/ball-joint-excessively-worn	Pins/bushes/ball joints: ball joint excessively worn
+suspension/pins-bushes-ball-joints/component-ball-joint-excessively-worn	Pins/bushes/ball joints: component ball joint excessively worn
+suspension/pins-bushes-ball-joints/component-pin-or-bush-excessively-worn	Pins/bushes/ball joints: component pin or bush excessively worn
+suspension/pins-bushes-ball-joints/pin-or-bush-excessively-worn	Pins/bushes/ball joints: pin or bush excessively worn
+suspension/shackle-pins-and-bushes/shackle-pin-or-bush-excessively-worn	Shackle pins and bushes: shackle pin or bush excessively worn
+suspension/springs/corroded-so-that-its-cross-sectional-area-is-reduced-and-seriously-weakened	Springs: corroded so that its cross sectional area is reduced and seriously weakened
+suspension/wheel-bearings/play-so-excessive-it-is-likely-to-break-up	Wheel bearings: play so excessive it is likely to break up
+tyres/condition/fouling-a-part-of-the-vehicle	Condition: fouling a part of the vehicle
+tyres/condition/has-a-lump-caused-by-separation-or-partial-failure-of-its-structure	Condition: has a lump caused by separation or partial failure of its structure
+tyres/condition/has-had-the-tread-recut	Condition: has had the tread recut
+tyres/condition/has-ply-or-cord-exposed	Condition: has ply or cord exposed
+tyres/condition/has-ply-or-cords-damaged	Condition: has ply or cords damaged
+tyres/condition/incorrectly-seated-on-the-wheel-rim	Condition: incorrectly seated on the wheel rim
+tyres/condition/not-fitted-in-accordance-with-side-wall-instructions	Condition: not fitted in accordance with side wall instructions
+tyres/condition/tread-depth-is-below-minimum-requirements-of-1-0mm	Condition: tread depth is below minimum requirements of 1.0mm
+tyres/condition/tread-not-clearly-visible	Condition: tread not clearly visible
+tyres/fitment/is-unsuitable	Fitment: is unsuitable
+tyres/size-type/of-different-sizes-are-fitted-on-the-same-axle	Size/type: of different sizes are fitted on the same axle
+tyres/tyre-pressure-monitoring-system/malfunctioning-or-obviously-inoperative	Tyre pressure monitoring system: malfunctioning or obviously inoperative
+tyres/valve-stem/seriously-damaged	Valve stem: seriously damaged
+tyres/valve-stem/seriously-misaligned	Valve stem: seriously misaligned
+visibility/driver-s-view/of-an-obligatory-external-mirror-significantly-affected-by-an-obstruction	Driver's view: of an obligatory external mirror significantly affected by an obstruction
+visibility/windscreen/damaged-and-affecting-the-driver-s-view-of-the-road	Windscreen: damaged and affecting the driver's view of the road
+visibility/wipers/not-working	Wipers: not working
+wheels/attachment/fixing-missing-multiple-fixings	Attachment: fixing missing (multiple fixings)
+wheels/attachment/spindle-locking-device-missing	Attachment: spindle locking device missing
+wheels/condition/excessively-corroded	Condition: excessively corroded
+wheels/condition/excessively-distorted	Condition: excessively distorted
+wheels/condition/fractured	Condition: fractured
+wheels/condition/spoke-cracked	Condition: spoke cracked
+wheels/condition/spoke-excessively-bent	Condition: spoke excessively bent
+wheels/condition/spoke-excessively-corroded	Condition: spoke excessively corroded
+wheels/condition/spoke-excessively-loose	Condition: spoke excessively loose

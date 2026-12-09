@@ -1,0 +1,235 @@
+body/chains/excessively-worn	Цепи: чрезмерно изношены
+body/chassis-condition/or-chassis-has-excessive-corrosion-seriously-affecting-its-strength-within-30cm-of-a-body-mounting	Состояние шасси: или шасси имеет чрезмерную коррозию, серьёзно влияющую на его прочность в пределах 30 см от точки крепления кузова
+body/clutch-lever/bent-so-it-cannot-be-readily-operated	Рычаг сцепления: изогнут так, что им нельзя удобно пользоваться
+body/clutch-lever/shortened-so-it-cannot-be-readily-operated	Рычаг сцепления: укорочен так, что им нельзя удобно пользоваться
+body/door-condition/cannot-be-opened-from-inside-the-vehicle	Состояние двери: не открывается изнутри транспортного средства
+body/door-condition/cannot-be-opened-from-outside-the-vehicle	Состояние двери: не открывается снаружи транспортного средства
+body/drive-belt/excessively-loose	Приводной ремень: чрезмерно ослаблен
+body/drive-belt/excessively-tight	Приводной ремень: чрезмерно натянут
+body/drive-belt/pulley-worn-to-excess	Приводной ремень: шкив чрезмерно изношен
+body/drive-belt/worn-to-excess	Приводной ремень: чрезмерно изношен
+body/drive-chain/excessively-loose	Приводная цепь: чрезмерно ослаблена
+body/drive-chain/excessively-tight	Приводная цепь: чрезмерно натянута
+body/drive-chain/sprocket-excessively-loose	Приводная цепь: звёздочка чрезмерно разболтана
+body/drive-chain/sprocket-worn-to-excess	Приводная цепь: звёздочка чрезмерно изношена
+body/drive-chain/worn-to-excess	Приводная цепь: чрезмерно изношена
+body/driver-s-seat/fore-and-aft-adjustment-mechanism-not-functioning-as-intended	Сиденье водителя: механизм продольной регулировки не работает должным образом
+body/engine-mounting-condition/damaged-or-deteriorated-resulting-in-excessive-movement	Состояние опор двигателя: повреждены или износились, что приводит к чрезмерному перемещению
+body/exhaust-system/markings-indicating-not-for-road-use-or-similar-wording	Выхлопная система: маркировка «не для дорожного использования» или аналогичная надпись
+body/exhaust-system/noise-is-clearly-in-excess-of-that-emitted-by-a-similar-motorcycle-fitted-with-a-standard-silencer-i	Выхлопная система: шум явно превышает шум аналогичного мотоцикла со стандартным глушителем в среднем состоянии
+body/exhaust-system/noise-is-clearly-in-excess-of-that-emitted-by-a-similar-vehicle-fitted-with-a-standard-silencer-in-a	Выхлопная система: шум явно превышает шум аналогичного транспортного средства со стандартным глушителем в среднем состоянии
+body/exhaust-system/silencer-insecure	Выхлопная система: глушитель закреплён ненадёжно
+body/flexible-couplings/excessively-deteriorated	Гибкие муфты: чрезмерно износились
+body/footrests/insecure	Подножки: закреплены ненадёжно
+body/footrests/missing	Подножки: отсутствуют
+body/fuel-cap/missing	Крышка топливного бака: отсутствует
+body/joints/excessively-worn	Шарниры: чрезмерно изношены
+body/motorcycle-engine-mountings/damaged-or-deteriorated-resulting-in-excessive-movement	Опоры двигателя мотоцикла: повреждены или износились, что приводит к чрезмерному перемещению
+body/motorcycle-structure/corroded-to-the-extent-that-the-rigidity-of-the-assembly-is-significantly-reduced	Конструкция мотоцикла: корродировала до такой степени, что жёсткость узла значительно снижена
+body/passenger-s-seat/backrest-cannot-be-secured-in-the-upright-position	Сиденье пассажира: спинку нельзя зафиксировать в вертикальном положении
+body/riders-seat/insecure	Сиденье водителя мотоцикла: закреплено ненадёжно
+body/system/component-leaking	Система: утечка из компонента
+body/throttle/control-functioning-such-that-safe-operation-of-the-motorcycle-is-adversely-affected	Дроссель: управление работает так, что безопасная эксплуатация мотоцикла нарушена
+body/throttle/operating-incorrectly	Дроссель: работает неправильно
+brakes/air-brake-cylinder-actuator/excessively-corroded	Цилиндр/привод пневматического тормоза: чрезмерно корродирован
+brakes/brake-calipers/leaking-and-braking-performance-affected	Тормозные суппорты: течь, эффективность торможения снижена
+brakes/brake-cylinders/operating-mechanism-has-excessive-travel	Тормозные цилиндры: рабочий механизм имеет чрезмерный ход
+brakes/brake-discs/contaminated	Тормозные диски: загрязнены
+brakes/brake-discs/fractured	Тормозные диски: сломаны
+brakes/brake-discs/insecure	Тормозные диски: закреплены ненадёжно
+brakes/brake-fluid/contaminated	Тормозная жидкость: загрязнена
+brakes/brake-linings/less-than-1-0-mm-thick	Тормозные накладки: толщина менее 1,0 мм
+brakes/brake-pads/contaminated	Тормозные колодки: загрязнены
+brakes/brake-pads/less-than-1-0-mm-thick	Тормозные колодки: толщина менее 1,0 мм
+brakes/brake-pads/worn-down-to-wear-indicator	Тормозные колодки: изношены до индикатора износа
+brakes/brake-performance-not-tested/unable-to-be-tested	Эффективность тормозов не проверялась: проверку невозможно выполнить
+brakes/cable/damaged	Трос: повреждён
+brakes/decelerometer-sp/efficiency-below-requirements	Деселерометр (sp): эффективность ниже требований
+brakes/decelerometer-sp/efficiency-less-than-50-of-the-required-value	Деселерометр (sp): эффективность менее 50% от требуемого значения
+brakes/electronic-parking-brake/warning-indicates-a-malfunction	Электронный стояночный тормоз: предупреждение указывает на неисправность
+brakes/electronic-stability-control/warning-lamp-indicates-a-fault	Система электронного контроля устойчивости: сигнальная лампа указывает на неисправность
+brakes/flexible-brake-hoses/excessively-damaged	Гибкие тормозные шланги: чрезмерно повреждены
+brakes/floor-test/excessively-binding	Проверка на полу: чрезмерное заедание
+brakes/floor-test/grabbing-severely	Проверка на полу: сильное схватывание
+brakes/handlebar-lever/has-insufficient-reserve-travel	Рычаг на руле: недостаточный запас хода
+brakes/handlebar-lever/is-bent-and-the-brake-cannot-be-readily-applied	Рычаг на руле: изогнут, тормоз невозможно удобно задействовать
+brakes/handlebar-lever/is-so-short-that-the-brake-cannot-be-readily-applied	Рычаг на руле: настолько короткий, что тормоз невозможно удобно задействовать
+brakes/hand-lever/has-insufficient-reserve-travel	Ручной рычаг: недостаточный запас хода
+brakes/lever/has-excessive-movement-indicating-incorrect-adjustment	Рычаг: чрезмерный ход, указывающий на неправильную регулировку
+brakes/lever/missing	Рычаг: отсутствует
+brakes/master-cylinder/leaking	Главный тормозной цилиндр: течь
+brakes/other-braking-system-components/insecure	Прочие компоненты тормозной системы: закреплены ненадёжно
+brakes/parking-brake-efficiency-trikes-quads-and-pre-68-vehicles/efficiency-below-requirements	Эффективность стояночного тормоза (трициклы, квадроциклы и транспортные средства до 1968 г.): эффективность ниже требований
+brakes/parking-secondary-brake-performance/on-a-single-line-braking-system-has-inadequate-effort-at-a-wheel	Стояночный (вторичный) тормоз, эффективность: в тормозной системе с одним контуром недостаточное усилие на колесе
+brakes/parking-secondary-brake-performance/on-a-single-line-braking-system-imbalanced-across-an-axle	Стояночный (вторичный) тормоз, эффективность: в тормозной системе с одним контуром дисбаланс по оси
+brakes/pedal/anti-slip-provision-missing	Педаль: отсутствует противоскользящее покрытие
+brakes/pedal/anti-slip-provision-worn-smooth	Педаль: противоскользящее покрытие стёрто
+brakes/pedal/has-insufficient-reserve-travel	Педаль: недостаточный запас хода
+brakes/pedal/insecure	Педаль: закреплена ненадёжно
+brakes/pedal/is-bent-and-the-brake-cannot-be-readily-applied	Педаль: изогнута, тормоз невозможно удобно задействовать
+brakes/pedal/not-releasing-correctly-and-functionality-of-brakes-affected	Педаль: неправильно возвращается, функциональность тормозов нарушена
+brakes/pedal/pivot-excessively-tight	Педаль: ось шарнира чрезмерно тугая
+brakes/plate-brake-test/excessively-binding	Проверка на платформенном стенде: чрезмерное заедание
+brakes/plate-brake-test/indicates-excessive-fluctuation-of-brake-effort	Проверка на платформенном стенде: чрезмерные колебания тормозного усилия
+brakes/rigid-brake-pipes/connection-leaking	Жёсткие тормозные трубки: течь в соединении
+brakes/roller-brake-test/effort-inadequate-at-a-wheel	Проверка на роликовом стенде: недостаточное усилие на колесе
+brakes/roller-brake-test/excessively-binding	Проверка на роликовом стенде: чрезмерное заедание
+brakes/roller-brake-test/grabbing-severely	Проверка на роликовом стенде: сильное схватывание
+brakes/roller-brake-test/has-no-recorded-effort-at-a-wheel	Проверка на роликовом стенде: усилие на колесе не зафиксировано
+brakes/roller-brake-test/indicates-excessive-fluctuation-of-brake-effort	Проверка на роликовом стенде: чрезмерные колебания тормозного усилия
+brakes/roller-brake-test/neither-brake-control-achieves-an-efficiency-of-25	Проверка на роликовом стенде: ни один тормозной орган не достигает эффективности 25%
+brakes/roller-brake-test/the-less-effective-brake-control-does-not-achieve-an-efficiency-of-25	Проверка на роликовом стенде: менее эффективный тормозной орган не достигает эффективности 25%
+brakes/service-brake-performance/efficiency-below-requirements	Эффективность рабочего тормоза: эффективность ниже требований
+brakes/service-brake-performance/grabbing-severely	Эффективность рабочего тормоза: сильное схватывание
+exhaust/catalyst-emissions/carbon-monoxide-content-after-2nd-fast-idle-exceeds-default-limits	Выбросы катализатора: содержание угарного газа после 2-го быстрого холостого хода превышает пределы по умолчанию
+exhaust/catalyst-emissions/carbon-monoxide-content-after-2nd-fast-idle-exceeds-manufacturer-s-specified-limits	Выбросы катализатора: содержание угарного газа после 2-го быстрого холостого хода превышает пределы, установленные производителем
+exhaust/catalyst-emissions/carbon-monoxide-content-at-idle-exceeds-default-limits	Выбросы катализатора: содержание угарного газа на холостом ходу превышает пределы по умолчанию
+exhaust/catalyst-emissions/carbon-monoxide-content-at-idle-exceeds-manufacturer-s-specified-limits	Выбросы катализатора: содержание угарного газа на холостом ходу превышает пределы, установленные производителем
+exhaust/catalyst-emissions/emits-excessive-dense-blue-smoke-during-acceleration	Выбросы катализатора: при ускорении выбрасывается чрезмерно густой голубой дым
+exhaust/catalyst-emissions/hydrocarbon-content-after-2nd-fast-idle-exceeds-default-limits	Выбросы катализатора: содержание углеводородов после 2-го быстрого холостого хода превышает пределы по умолчанию
+exhaust/catalyst-emissions/hydrocarbon-content-after-2nd-fast-idle-exceeds-manufacturer-s-specified-limits	Выбросы катализатора: содержание углеводородов после 2-го быстрого холостого хода превышает пределы, установленные производителем
+exhaust/catalytic-converter/missing-where-one-was-fitted-as-standard	Каталитический нейтрализатор: отсутствует, хотя был установлен как стандартный
+exhaust/emissions-not-tested/unable-to-be-completed	Выбросы не проверялись: проверку невозможно завершить
+exhaust/hydraulic-fluid-leaks/fluid-leaking-excessively	Утечки гидравлической жидкости: жидкость вытекает чрезмерно
+exhaust/non-catalyst-emissions/emissions-carbon-monoxide-content-excessive	Выбросы без катализатора: содержание угарного газа в выбросах чрезмерно
+exhaust/non-catalyst-emissions/emissions-hydrocarbon-content-excessive	Выбросы без катализатора: содержание углеводородов в выбросах чрезмерно
+exhaust/non-catalyst-emissions/emits-excessive-dense-blue-smoke-during-acceleration	Выбросы без катализатора: при ускорении выбрасывается чрезмерно густой голубой дым
+exhaust/on-or-after-01-01-2014/emissions-exceed-manufacturer-s-specified-limit	После 01.01.2014: выбросы превышают предел, установленный производителем
+exhaust/other-leaks/leak-harmful-to-the-environment-or-a-risk-to-other-road-users	Прочие утечки: утечка, вредная для окружающей среды или опасная для других участников дорожного движения
+exhaust/particulate-filter/missing-where-one-was-fitted-as-standard	Сажевый фильтр: отсутствует, хотя был установлен как стандартный
+identification/registration-plate/does-not-conform-to-the-specified-requirements	Регистрационный знак: не соответствует установленным требованиям
+identification/registration-plate/incorrect	Регистрационный знак: неверный
+identification/registration-plate/inscription-illegible	Регистрационный знак: надпись нечитаема
+identification/registration-plate/insecure	Регистрационный знак: закреплён ненадёжно
+identification/registration-plates/does-not-conform-to-the-specified-requirements	Регистрационные знаки: не соответствуют установленным требованиям
+identification/registration-plates/incorrect	Регистрационные знаки: неверные
+identification/registration-plates/insecure	Регистрационные знаки: закреплены ненадёжно
+identification/registration-plates/missing	Регистрационные знаки: отсутствуют
+lamps/all-direction-indicators/adversely-affected-by-the-operation-of-another-lamp	Все указатели поворота: работа нарушается при включении другого фонаря
+lamps/all-direction-indicators/incorrect-colour	Все указатели поворота: неверный цвет
+lamps/all-direction-indicators/light-intensity-significantly-reduced	Все указатели поворота: сила света значительно снижена
+lamps/all-direction-indicators/missing	Все указатели поворота: отсутствуют
+lamps/all-direction-indicators/not-working	Все указатели поворота: не работают
+lamps/dipswitch/does-not-operate-immediately-when-selected-on-dipped-beam	Переключатель света: не срабатывает сразу при выборе ближнего света
+lamps/dipswitch/does-not-operate-immediately-when-selected-on-main-beam	Переключатель света: не срабатывает сразу при выборе дальнего света
+lamps/headlamp-aim-not-tested/not-tested	Регулировка фар не проверялась: не проверялась
+lamps/headlamp-aim-not-tested/unable-to-be-tested	Регулировка фар не проверялась: проверку невозможно выполнить
+lamps/headlamp-aim/projected-beam-image-obviously-incorrect	Регулировка фар: проецируемое изображение луча явно неверное
+lamps/headlamp-aim/so-that-beam-kick-up-is-not-visible-on-the-screen	Регулировка фар: так, что «подъём» луча не виден на экране
+lamps/headlamp/are-incorrectly-positioned	Фары: неправильно расположены
+lamps/headlamp-cleaning-device/for-led-or-hid-headlamp-inoperative	Устройство очистки фар: для светодиодных или газоразрядных (HID) фар не работает
+lamps/headlamp/insecure	Фара: закреплена ненадёжно
+lamps/headlamp/light-intensity-severely-reduced	Фара: сила света сильно снижена
+lamps/headlamp/not-working-on-main-beam	Фара: не работает дальний свет
+lamps/individual-direction-indicators/adversely-affected-by-the-operation-of-another-lamp	Отдельные указатели поворота: работа нарушается при включении другого фонаря
+lamps/individual-direction-indicators/light-intensity-significantly-reduced	Отдельные указатели поворота: сила света значительно снижена
+lamps/individual-direction-indicators/missing	Отдельные указатели поворота: отсутствуют
+lamps/individual-direction-indicators/not-working	Отдельные указатели поворота: не работают
+lamps/individual-direction-indicators/obviously-incorrectly-positioned	Отдельные указатели поворота: явно неправильно расположены
+lamps/outline-marker-lamp/not-working	Контурный габаритный фонарь: не работает
+lamps/position-lamp/adversely-affected-by-the-operation-of-another-lamp	Габаритный фонарь: работа нарушается при включении другого фонаря
+lamps/position-lamp/showing-white-light-to-the-rear	Габаритный фонарь: показывает белый свет назад
+lamps/rear-fog-lamp/does-not-emit-a-steady-red-light	Задний противотуманный фонарь: не излучает постоянный красный свет
+lamps/rear-fog-lamp/missing	Задний противотуманный фонарь: отсутствует
+lamps/rear-fog-lamp-tell-tale/not-working	Контрольная лампа заднего противотуманного фонаря: не работает
+lamps/rear-reflectors/missing	Задние световозвращатели: отсутствуют
+lamps/registration-plate-lamp/does-not-illuminate-simultaneously-with-the-position-lamp-s	Фонарь освещения регистрационного знака: не включается одновременно с габаритными фонарями
+lamps/registration-plate-lamp/inoperative-in-the-case-of-a-single-lamp-or-all-lamps	Фонарь освещения регистрационного знака: не работает (в случае одного фонаря или всех фонарей)
+lamps/registration-plate-lamp/missing-in-the-case-of-a-single-lamp-or-all-lamps	Фонарь освещения регистрационного знака: отсутствует (в случае одного фонаря или всех фонарей)
+lamps/reversing-lamps/inoperative	Фонари заднего хода: не работают
+lamps/side-repeaters/missing	Боковые повторители: отсутствуют
+lamps/stop-lamp/adversely-affected-by-the-operation-of-another-lamp	Стоп-сигнал: работа нарушается при включении другого фонаря
+lamps/stop-lamp/all-not-working	Стоп-сигнал: все не работают
+lamps/stop-lamp/does-not-illuminate-by-the-operation-of-both-brake-controls	Стоп-сигнал: не загорается при включении обоих тормозных органов
+lamps/stop-lamp/emits-other-than-a-steady-red-light	Стоп-сигнал: излучает не постоянный красный свет
+lamps/stop-lamp/remains-on-when-the-brakes-are-released	Стоп-сигнал: остаётся включённым при отпущенных тормозах
+lamps/stop-lamp/switch-with-a-delay-in-operation	Стоп-сигнал: выключатель срабатывает с задержкой
+lamps/switch/does-not-operate-in-accordance-with-the-requirements	Выключатель: не работает в соответствии с требованиями
+lamps/switch/inoperative	Выключатель: не работает
+lamps/switch/missing	Выключатель: отсутствует
+other/motorcycle-audible-warning-horn/not-working	Звуковой сигнал мотоцикла (клаксон): не работает
+other/motorcycle-audible-warning-horn/sound-not-in-accordance-with-requirements	Звуковой сигнал мотоцикла (клаксон): звук не соответствует требованиям
+other/non-component-advisories/chain-guard-missing	Замечания не по компонентам: отсутствует защитный кожух цепи
+other/non-component-advisories/fuel-pipe-s-corroded	Замечания не по компонентам: топливные трубки корродированы
+other/non-component-advisories/mudguard-insecure	Замечания не по компонентам: брызговик закреплён ненадёжно
+other/non-component-advisories/non-obligatory-mirror-damaged	Замечания не по компонентам: необязательное зеркало повреждено
+other/non-component-advisories/passenger-seat-s-missing-at-time-of-test	Замечания не по компонентам: пассажирские сиденья отсутствовали на момент проверки
+other/non-component-advisories/spare-tyre-defective	Замечания не по компонентам: запасная шина неисправна
+other/non-component-advisories/standard-fitment-seat-belt-missing	Замечания не по компонентам: штатный ремень безопасности отсутствует
+seatbelts/condition/buckle-not-functioning-as-intended	Состояние: пряжка работает не должным образом
+seatbelts/condition/damaged	Состояние: повреждён
+seatbelts/condition/webbing-significantly-weakened-cut-from-edge-greater-than-2mm	Состояние: лямка значительно ослаблена, надрез от кромки более 2 мм
+seatbelts/condition/webbing-significantly-weakened-cut-greater-than-4mm	Состояние: лямка значительно ослаблена, надрез более 4 мм
+steering/ball-joint/has-excessive-play	Шаровая опора: чрезмерный люфт
+steering/ball-joints/has-excessive-play	Шаровые опоры: чрезмерный люфт
+steering/drag-link-end/ball-joint-has-excessive-play	Наконечник рулевой тяги: шаровой шарнир имеет чрезмерный люфт
+steering/forks/excessively-corroded	Вилки: чрезмерно корродированы
+steering/handlebars/excessively-deformed	Руль: чрезмерно деформирован
+steering/handlebars/fractured-to-the-extent-that-detachment-is-likely	Руль: сломан до такой степени, что вероятно его отделение
+steering/handlebars/grip-insecure-to-handlebar	Руль: рукоятка плохо закреплена на руле
+steering/handlebars/mounting-so-insecure-that-steering-is-adversely-affected	Руль: крепление настолько ненадёжно, что рулевое управление нарушено
+steering/headbearings/excessively-stiff-or-notchy	Подшипники рулевой колонки: чрезмерно тугие или заедающие
+steering/headbearings/has-excessive-wear-or-free-play	Подшипники рулевой колонки: чрезмерный износ или люфт
+steering/operation/excessively-rough	Работа: чрезмерно грубая
+steering/operation/fouling-on-the-fuel-tank-or-bodywork-on-full-lock	Работа: задевает топливный бак или кузовные элементы при полном повороте
+steering/operation/impeded-by-a-fairing	Работа: затруднена обтекателем
+steering/operation/linkage-fouling-when-handlebars-turned-from-lock-to-lock	Работа: тяги задевают при повороте руля от упора до упора
+steering/other-components/leaking	Прочие компоненты: течь
+steering/pipes-and-hoses/excessively-corroded	Трубки и шланги: чрезмерно корродированы
+steering/pipes-and-hoses/leaking	Трубки и шланги: течь
+steering/steering-box/has-excessive-free-play-detected-at-the-steering-wheel-steering-box-fitted	Рулевой редуктор: чрезмерный свободный ход на рулевом колесе (установлен рулевой редуктор)
+steering/steering-box/has-excessive-movement-between-sector-shaft-and-the-drop-arm	Рулевой редуктор: чрезмерный люфт между валом сектора и рулевой сошкой
+steering/steering-box/leaking-oil	Рулевой редуктор: течь масла
+steering/steering-column/top-bearing-excessively-worn	Рулевая колонка: верхний подшипник чрезмерно изношен
+steering/steering-rack/gaiter-missing-or-no-longer-prevents-the-ingress-of-dirt	Рулевая рейка: пыльник отсутствует или больше не предотвращает попадание грязи
+steering/steering-rack/has-excessive-free-play-detected-at-the-steering-wheel-steering-rack-fitted	Рулевая рейка: чрезмерный свободный ход на рулевом колесе (установлена рулевая рейка)
+steering/track-rod-end/ball-joint-dust-cover-excessively-damaged-or-deteriorated-so-that-it-no-longer-prevents-the-ingress-	Наконечник рулевой тяги: пыльник шарового шарнира чрезмерно повреждён или износился и больше не предотвращает попадание грязи
+steering/universal-joint/has-excessive-wear-or-play	Карданный шарнир: чрезмерный износ или люфт
+steering/wheel-alignment/incorrect-which-adversely-affects-the-handling	Схождение колёс: неправильное, что ухудшает управляемость
+steering/wheel-alignment/incorrect-which-adversely-affects-the-steering	Схождение колёс: неправильное, что ухудшает рулевое управление
+suspension/anchor-pins-and-bushes/anchor-pin-or-bush-excessively-worn	Пальцы и втулки крепления: палец или втулка чрезмерно изношены
+suspension/bellows/damaged-or-deteriorated-and-function-affected	Пыльники: повреждены или износились, функция нарушена
+suspension/condition/component-corroded-and-seriously-weakened	Состояние: компонент корродирован и серьёзно ослаблен
+suspension/condition/component-has-excessive-wear-or-free-play	Состояние: компонент имеет чрезмерный износ или люфт
+suspension/condition/component-modified-so-the-suspension-is-inoperative	Состояние: компонент изменён так, что подвеска неработоспособна
+suspension/condition/corroded-and-seriously-weakened	Состояние: корродирован и серьёзно ослаблен
+suspension/condition/has-an-unsafe-modification	Состояние: имеет небезопасную модификацию
+suspension/leaf-spring/fractured	Листовая рессора: сломана
+suspension/linkage/corroded-and-seriously-weakened	Тяга: корродирована и серьёзно ослаблена
+suspension/linkage/insecure-and-impairing-directional-stability	Тяга: закреплена ненадёжно и ухудшает курсовую устойчивость
+suspension/mounting/mounting-corroded-and-seriously-weakened	Крепление: крепление корродировано и серьёзно ослаблено
+suspension/mounting/mounting-damaged-and-seriously-weakened	Крепление: крепление повреждено и серьёзно ослаблено
+suspension/pins-and-bushes/pin-or-bush-likely-to-become-detached	Пальцы и втулки: палец или втулка могут отделиться
+suspension/pins-bushes-ball-joints/ball-joint-excessively-worn	Пальцы/втулки/шаровые шарниры: шаровой шарнир чрезмерно изношен
+suspension/pins-bushes-ball-joints/component-ball-joint-excessively-worn	Пальцы/втулки/шаровые шарниры: шаровой шарнир компонента чрезмерно изношен
+suspension/pins-bushes-ball-joints/component-pin-or-bush-excessively-worn	Пальцы/втулки/шаровые шарниры: палец или втулка компонента чрезмерно изношены
+suspension/pins-bushes-ball-joints/pin-or-bush-excessively-worn	Пальцы/втулки/шаровые шарниры: палец или втулка чрезмерно изношены
+suspension/shackle-pins-and-bushes/shackle-pin-or-bush-excessively-worn	Пальцы и втулки серьги: палец или втулка серьги чрезмерно изношены
+suspension/springs/corroded-so-that-its-cross-sectional-area-is-reduced-and-seriously-weakened	Пружины: корродированы так, что площадь поперечного сечения уменьшена и пружина серьёзно ослаблена
+suspension/wheel-bearings/play-so-excessive-it-is-likely-to-break-up	Подшипники колёс: люфт настолько чрезмерный, что подшипник, вероятно, разрушится
+tyres/condition/fouling-a-part-of-the-vehicle	Состояние: задевает часть транспортного средства
+tyres/condition/has-a-lump-caused-by-separation-or-partial-failure-of-its-structure	Состояние: имеет вздутие из-за расслоения или частичного разрушения структуры
+tyres/condition/has-had-the-tread-recut	Состояние: протектор был нарезан заново
+tyres/condition/has-ply-or-cord-exposed	Состояние: оголены слои или корд
+tyres/condition/has-ply-or-cords-damaged	Состояние: повреждены слои или корд
+tyres/condition/incorrectly-seated-on-the-wheel-rim	Состояние: неправильно посажена на обод колеса
+tyres/condition/not-fitted-in-accordance-with-side-wall-instructions	Состояние: установлена не в соответствии с указаниями на боковине
+tyres/condition/tread-depth-is-below-minimum-requirements-of-1-0mm	Состояние: глубина протектора ниже минимального требования 1,0 мм
+tyres/condition/tread-not-clearly-visible	Состояние: протектор нечётко виден
+tyres/fitment/is-unsuitable	Установка: неподходящая
+tyres/size-type/of-different-sizes-are-fitted-on-the-same-axle	Размер/тип: шины разных размеров установлены на одной оси
+tyres/tyre-pressure-monitoring-system/malfunctioning-or-obviously-inoperative	Система контроля давления в шинах: неисправна или явно не работает
+tyres/valve-stem/seriously-damaged	Вентиль: серьёзно повреждён
+tyres/valve-stem/seriously-misaligned	Вентиль: серьёзно перекошен
+visibility/driver-s-view/of-an-obligatory-external-mirror-significantly-affected-by-an-obstruction	Обзор водителя: обзор обязательного наружного зеркала значительно ухудшен препятствием
+visibility/windscreen/damaged-and-affecting-the-driver-s-view-of-the-road	Лобовое стекло: повреждено и ухудшает водителю обзор дороги
+visibility/wipers/not-working	Стеклоочистители: не работают
+wheels/attachment/fixing-missing-multiple-fixings	Крепление: отсутствует крепёж (несколько крепёжных элементов)
+wheels/attachment/spindle-locking-device-missing	Крепление: отсутствует стопорное устройство оси
+wheels/condition/excessively-corroded	Состояние: чрезмерно корродировано
+wheels/condition/excessively-distorted	Состояние: чрезмерно деформировано
+wheels/condition/fractured	Состояние: разрушено
+wheels/condition/spoke-cracked	Состояние: спица треснула
+wheels/condition/spoke-excessively-bent	Состояние: спица чрезмерно погнута
+wheels/condition/spoke-excessively-corroded	Состояние: спица чрезмерно корродирована
+wheels/condition/spoke-excessively-loose	Состояние: спица чрезмерно ослаблена

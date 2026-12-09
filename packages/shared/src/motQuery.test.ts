@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildMotLexicon, motNameKey, motSkeleton, parseMileageKm, resolveMotQuery } from './motQuery.js'
+import { buildMotLexicon, motNameKey, motSkeleton, parseMileageKm, resolveMotQuery, stripMileage } from './motQuery.js'
 
 const lexicon = buildMotLexicon([
   { key: 'volkswagen/golf', makeNames: ['Volkswagen', 'Фольксваген'], modelNames: ['Golf', 'Гольф'] },
@@ -169,6 +169,25 @@ describe('ru / ua names that sound different from the catalog spelling (A5i)', (
       'генератор'
     ]
     for (const w of words) expect(resolveMotQuery(w + ' 100 тис', lexicon).models, w).toEqual([])
+  })
+})
+
+describe('make names by sound and stripMileage', () => {
+  it('reads "Нісан" as Nissan and cuts the make word from the symptoms', () => {
+    expect(resolveMotQuery('Нісан Джук 85 тис гальма', lexicon)).toMatchObject({
+      models: ['nissan/juke'],
+      symptoms: 'гальма'
+    })
+  })
+
+  it.each([
+    ['Golf 100 тис гальма', 'Golf гальма'],
+    ['Kia EV6 100k brakes', 'Kia EV6 brakes'],
+    ['Audi 100 brakes', 'Audi 100 brakes'],
+    ['part 12345', 'part 12345'],
+    ['150 000 км', '150 000 км']
+  ])('stripMileage %s -> %s', (text, out) => {
+    expect(stripMileage(text)).toBe(out)
   })
 })
 

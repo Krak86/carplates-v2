@@ -172,6 +172,7 @@
     "ingest:rdw-recalls:csv": "pnpm --filter @carplates/scripts ingest:rdw-recalls:csv",
     "ingest:rdw-recalls:translate": "pnpm --filter @carplates/scripts ingest:rdw-recalls:translate",
     "ingest:ca-recalls:translate": "pnpm --filter @carplates/scripts ingest:ca-recalls:translate",
+    "ingest:mot-reasons:translate": "pnpm --filter @carplates/scripts ingest:mot-reasons:translate",
     "export:rdw-recalls:csv": "pnpm --filter @carplates/scripts export:rdw-recalls:csv",
     "db:refresh-fuel-stats": "pnpm --filter @carplates/scripts refresh-fuel-stats",
     "ingest:vehiclesdb": "pnpm --filter @carplates/scripts ingest:vehiclesdb",

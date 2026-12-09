@@ -1006,11 +1006,13 @@ export {
   type MotResponse
 } from './mot.js'
 export { commonModelName, evKeyOf, mergeIssueRows, motFamilyOf, type MotFamilyKey } from './motFamily.js'
-export { motReasonLabel } from './motReasonLabels.js'
+export { GENERATED_LABELS as GENERATED_MOT_REASON_LABELS } from './motReasonLabels.generated.js'
+export { hasHandWrittenMotReasonLabel, motReasonLabel } from './motReasonLabels.js'
 export {
   buildMotLexicon,
   motNameKey,
   motSkeleton,
+  stripMileage,
   parseMileageKm,
   resolveMotQuery,
   type MotLexicon,
