@@ -3,18 +3,18 @@
  * only new or changed text is embedded (locally, `@carplates/ai`), rows whose text disappeared are deleted, the embedder id is
  * stored per row. Touches only `app.ai_chunks`, and only the sources this run manages, never `registry.*`.
  *
- *   pnpm ai:index              # index help, catalog and recall
+ *   pnpm ai:index              # index help, catalog, recall and mot
  *   pnpm ai:index --dry-run    # read the table and print the plan, embed and write nothing
  *
  * Not on a cron: run it after the corpus changes and as a deploy step. A source is added to `PROVIDERS` by the box that builds it
- * (help, catalog, recall so far; law is still missing); a source without a provider is never deleted from.
+ * (help, catalog, recall, mot so far; law is still missing); a source without a provider is never deleted from.
  */
 import { aiChunks, createDb, type AiChunkSource, type Db } from '@carplates/db'
 import { EMBEDDING_MODEL, embed } from '@carplates/ai'
 import { inArray, sql } from 'drizzle-orm'
 import { fileURLToPath } from 'node:url'
 import { docToChunks, loadHelpDocs, planIndex, plateRegionDocs, type CorpusChunk } from './ai-corpus.js'
-import { loadCatalogDocs, loadRecallDocs } from './ai-sources.js'
+import { loadCatalogDocs, loadMotDocs, loadRecallDocs } from './ai-sources.js'
 
 const CORPUS_DIR = fileURLToPath(new URL('../seed-data/ai-corpus', import.meta.url))
 const MODEL_CACHE = fileURLToPath(new URL('../.cache/models', import.meta.url))
@@ -28,7 +28,8 @@ const PROVIDERS: { source: AiChunkSource; load: (db: Db) => Promise<CorpusChunk[
     load: async () => [...(await loadHelpDocs(CORPUS_DIR)), ...plateRegionDocs()].flatMap(docToChunks)
   },
   { source: 'catalog', load: async db => (await loadCatalogDocs(db)).flatMap(docToChunks) },
-  { source: 'recall', load: async db => (await loadRecallDocs(db)).flatMap(docToChunks) }
+  { source: 'recall', load: async db => (await loadRecallDocs(db)).flatMap(docToChunks) },
+  { source: 'mot', load: async db => (await loadMotDocs(db)).flatMap(docToChunks) }
 ]
 
 const log = (...m: unknown[]): void => {
@@ -45,7 +46,13 @@ async function main(): Promise<void> {
     log(`corpus: ${wanted.length} chunk(s) from ${managed.join(', ')}`)
 
     const existing = await db
-      .select({ contentHash: aiChunks.contentHash, model: aiChunks.model, title: aiChunks.title, url: aiChunks.url })
+      .select({
+        contentHash: aiChunks.contentHash,
+        model: aiChunks.model,
+        title: aiChunks.title,
+        url: aiChunks.url,
+        models: aiChunks.models
+      })
       .from(aiChunks)
       .where(inArray(aiChunks.source, managed))
     const plan = planIndex(wanted, existing, EMBEDDING_MODEL)
@@ -73,6 +80,7 @@ async function main(): Promise<void> {
             lang: c.lang,
             title: c.title,
             url: c.url,
+            models: c.models,
             content: c.content,
             contentHash: c.contentHash,
             model: EMBEDDING_MODEL,
@@ -84,6 +92,7 @@ async function main(): Promise<void> {
           set: {
             title: sql`excluded.title`,
             url: sql`excluded.url`,
+            models: sql`excluded.models`,
             model: sql`excluded.model`,
             embedding: sql`excluded.embedding`,
             updatedAt: sql`now()`
@@ -95,7 +104,7 @@ async function main(): Promise<void> {
     for (const c of plan.retitle) {
       await db
         .update(aiChunks)
-        .set({ title: c.title, url: c.url, updatedAt: sql`now()` })
+        .set({ title: c.title, url: c.url, models: c.models, updatedAt: sql`now()` })
         .where(sql`${aiChunks.contentHash} = ${c.contentHash}`)
     }
 

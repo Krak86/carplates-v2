@@ -66,3 +66,22 @@ export const hazardKey = (hazard: string): string | null => {
 
 /** How many campaigns show before "Show more". */
 export const RECALLS_PREVIEW = 3
+
+export type RecallHitTarget = { market: 'rdw' | 'ca'; code: string }
+
+/** Campaign a semantic recall hit points at: `recall/<rdw|ca>/<id>` (id = RDW `referenceCode` / CA `recallNumber` = the list row's `code`). */
+export function recallHitTarget(docId: string): RecallHitTarget | null {
+  const m = /^recall\/(rdw|ca)\/(.+)$/.exec(docId)
+  const market = m?.[1]
+  const code = m?.[2]
+  return (market === 'rdw' || market === 'ca') && code ? { market, code } : null
+}
+
+/** DOM id of a campaign row in the RDW / CA lists (the jump target of a recall search hit). */
+export const recallRowId = (market: 'rdw' | 'ca', code: string): string => `recall-${market}-${code}`
+
+/** A requested jump to one campaign row; `nonce` grows on every request so jumping to the same row twice still fires. */
+export type RecallFocus = RecallHitTarget & { nonce: number }
+
+/** Row with the given code sits past the collapsed preview, so the list has to be expanded to show it. */
+export const isPastPreview = (codes: readonly string[], code: string): boolean => codes.indexOf(code) >= RECALLS_PREVIEW

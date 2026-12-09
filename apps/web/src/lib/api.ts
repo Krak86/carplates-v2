@@ -271,6 +271,7 @@ import type {
   WikiRecolorResponse,
   SemanticLang,
   SemanticSearchResponse,
+  SemanticSource,
   SimilarModelsResponse
 } from '@carplates/shared'
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
@@ -643,11 +644,15 @@ export async function getFuelEconomy({
 export async function getSemanticSearch(
   q: string,
   lang: SemanticLang,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  scope?: { source: SemanticSource; forModel?: string }
 ): Promise<SemanticSearchResponse> {
-  return semanticSearchResponseSchema.parse(
-    await getJson(`${SEMANTIC_SEARCH_PATH}?${new URLSearchParams({ q, lang })}`, signal)
-  )
+  const params = new URLSearchParams({ q, lang })
+  if (scope) {
+    params.set('source', scope.source)
+    if (scope.forModel) params.set('forModel', scope.forModel)
+  }
+  return semanticSearchResponseSchema.parse(await getJson(`${SEMANTIC_SEARCH_PATH}?${params}`, signal))
 }
 
 /** Catalog models nearest to a model page in the vector index, in the page language; online-only, empty when the model is not indexed. */

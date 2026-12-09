@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { type MotFamilyKey, commonModelName, evKeyOf, mergeIssueRows, motFamilyOf } from './mot-family.js'
+import { type MotFamilyKey, commonModelName, evKeyOf, mergeIssueRows, motFamilyOf } from './motFamily.js'
 
 const k = (modelKey: string, model: string, tests = 100, makeKey = 'kia', kind = 'car'): MotFamilyKey => ({
   kind,

@@ -17,7 +17,7 @@ type Props = {
  */
 export default function SemanticResults({ q }: Props): ReactNode {
   const { t } = useTranslation()
-  const { state, hits } = useSemanticSearchActions(q)
+  const { state, faults, hits } = useSemanticSearchActions(q)
 
   let message: string | null = null
   if (state === 'found') message = t('search.semantic.found', { value: q })
@@ -45,12 +45,15 @@ export default function SemanticResults({ q }: Props): ReactNode {
           {message}
         </p>
       )}
-      {hits.length > 0 && (
+      {(faults.length > 0 || hits.length > 0) && (
         <>
           {state === 'miss' && (
             <p className="mt-3 mb-2 text-sm text-[var(--color-muted)]">{t('search.semantic.suggestions')}</p>
           )}
           <ul className="flex flex-col gap-2">
+            {faults.map(hit => (
+              <SemanticHitCard key={hit.docId} hit={hit} />
+            ))}
             {hits.map(hit => (
               <SemanticHitCard key={hit.docId} hit={hit} />
             ))}

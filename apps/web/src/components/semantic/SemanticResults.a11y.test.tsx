@@ -21,6 +21,17 @@ const hit = {
   distance: 0.12
 }
 
+const noFaults = { q: 'x', lang: 'ua' as const, hits: [], miss: true, resolved: null }
+
+/** The home search asks twice: the unfiltered answer and `source=mot`. */
+function mockAnswers(main: { hits: (typeof hit)[]; miss: boolean }, faults: object = noFaults) {
+  return vi
+    .spyOn(api, 'getSemanticSearch')
+    .mockImplementation(async (_q, _lang, _signal, scope) =>
+      scope?.source === 'mot' ? (faults as never) : { q: 'x', lang: 'ua', ...main }
+    )
+}
+
 function renderResults(q = 'brake recall Golf') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
@@ -36,7 +47,7 @@ describe('SemanticResults', () => {
   beforeEach(() => vi.restoreAllMocks())
 
   it('shows typed cards linking to existing routes, axe clean', async () => {
-    vi.spyOn(api, 'getSemanticSearch').mockResolvedValue({ q: 'x', lang: 'ua', hits: [hit], miss: false })
+    mockAnswers({ hits: [hit], miss: false })
     const { container } = renderResults()
     const link = await screen.findByRole('link', { name: 'Volkswagen Golf' })
     expect(link).toHaveAttribute('href', '/cars/volkswagen/golf')
@@ -44,11 +55,40 @@ describe('SemanticResults', () => {
   })
 
   it('on a miss shows "not found" first and the hits as suggestions', async () => {
-    vi.spyOn(api, 'getSemanticSearch').mockResolvedValue({ q: 'x', lang: 'ua', hits: [hit], miss: true })
+    mockAnswers({ hits: [hit], miss: true })
     const { container } = renderResults('zzzz qqqq')
     const text = (await screen.findByRole('link', { name: 'Volkswagen Golf' })).closest('section')?.textContent ?? ''
     expect(text.indexOf('zzzz qqqq')).toBeGreaterThanOrEqual(0)
-    expect(text.indexOf('zzzz qqqq')).toBeLessThan(text.indexOf('Volkswagen Golf'))
+    expect(text.indexOf('zzzz qqqq')).toBeLessThan(text.indexOf('Volkswagen Golf, hatchback'))
+    await expectNoA11yViolations(container)
+  })
+
+  it('puts a "Common faults" card with the UK caveat first, even when the main answer is a miss', async () => {
+    const faultHit = {
+      docId: 'mot/volkswagen/golf/b3',
+      source: 'mot' as const,
+      title: 'Volkswagen Golf: 100 000 km',
+      snippet: 'Failed 30%',
+      url: '/cars/volkswagen/golf?section=faults&tab=b3',
+      distance: 0.2
+    }
+    mockAnswers(
+      { hits: [hit], miss: true },
+      {
+        q: 'x',
+        lang: 'ua',
+        hits: [faultHit],
+        miss: false,
+        resolved: { models: ['volkswagen/golf'], km: 100000, band: 3, symptoms: 'brakes' }
+      }
+    )
+    const { container } = renderResults('Golf 100000 km brakes')
+    const link = await screen.findByRole('link', { name: 'Volkswagen Golf: 100 000 km' })
+    expect(link).toHaveAttribute('href', '/cars/volkswagen/golf?section=faults&tab=b3')
+    expect(screen.getByText('UK')).toBeInTheDocument()
+    expect(screen.getByText(/британськ|UK inspections/i)).toBeInTheDocument()
+    const text = link.closest('ul')?.textContent ?? ''
+    expect(text.indexOf('Volkswagen Golf: 100 000 km')).toBeLessThan(text.indexOf('Volkswagen Golf, hatchback'))
     await expectNoA11yViolations(container)
   })
 

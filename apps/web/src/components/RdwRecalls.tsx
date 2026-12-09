@@ -11,6 +11,7 @@ import InfoText from '@/components/InfoText'
 import MarketFlag from '@/components/MarketFlag'
 import NhtsaRecallList from '@/components/NhtsaRecallList'
 import RdwRecallField from '@/components/RdwRecallField'
+import RecallSearch from '@/components/RecallSearch'
 import RecallTranslateAll from '@/components/RecallTranslateAll'
 import {
   categoryKey,
@@ -18,8 +19,11 @@ import {
   formatRecallDate,
   formatVehicleCount,
   hazardKey,
+  isPastPreview,
+  recallRowId,
   RECALLS_PREVIEW
 } from '@/components/RdwRecalls.helpers'
+import { useRecallFocus } from '@/components/use-recall-focus'
 import SectionCount from '@/components/SectionCount'
 import SectionHeader from '@/components/SectionHeader'
 import ShareButton from '@/components/ShareButton'
@@ -38,6 +42,8 @@ type Props = {
   year: number | null
   /** Registry kind text: only used to read the (already cached) RDW specs for the open-recall share. */
   kind?: string | null
+  /** `<makeSlug>/<modelSlug>` of the catalog model page: only then the scoped "Search recalls" field shows. */
+  modelKey?: string
 }
 
 /**
@@ -46,12 +52,14 @@ type Props = {
  * market-labelled — it says nothing about whether this particular car is affected. Collapsed by default (open from a
  * `?section=recalls` share link); renders nothing while loading, on error, or without a match.
  */
-export default function RdwRecalls({ brand, model, year, kind }: Props): ReactNode {
+export default function RdwRecalls({ brand, model, year, kind, modelKey }: Props): ReactNode {
   const { t, i18n } = useTranslation()
   const [searchParams] = useSearchParams()
   const isShared = searchParams.get('section') === 'recalls'
   const [open, setOpen] = useState(() => isShared)
   const [expanded, setExpanded] = useState(false)
+  const { focus, highlightedId, show } = useRecallFocus()
+  const [seenNonce, setSeenNonce] = useState(0)
   // Campaign codes whose header shows RDW's Dutch instead of the machine translation.
   const [originals, setOriginals] = useState<string[]>([])
   const sectionRef = useRef<HTMLDivElement>(null)
@@ -80,6 +88,20 @@ export default function RdwRecalls({ brand, model, year, kind }: Props): ReactNo
   useEffect(() => {
     if (isShared && sectionRef.current) scrollElementIntoView(sectionRef.current)
   }, [isShared])
+
+  // A "Show in list" request for an RDW row past the preview expands the list (adjusted during render, no effect).
+  if (focus && focus.nonce !== seenNonce) {
+    setSeenNonce(focus.nonce)
+    if (
+      focus.market === 'rdw' &&
+      match &&
+      isPastPreview(
+        match.recalls.map(x => x.code),
+        focus.code
+      )
+    )
+      setExpanded(true)
+  }
 
   if (!brand || !model) return null
 
@@ -148,8 +170,18 @@ export default function RdwRecalls({ brand, model, year, kind }: Props): ReactNo
             </div>
           )}
 
+          {modelKey && (match || ca) && (
+            <RecallSearch
+              modelKey={modelKey}
+              rdwCodes={match?.recalls.map(x => x.code) ?? []}
+              caCodes={ca?.recalls.map(x => x.code) ?? []}
+              onShow={show}
+            />
+          )}
+
           {match && (
             <VinToggleSection
+              openSignal={focus?.market === 'rdw' ? focus.nonce : 0}
               nested
               icon="📂"
               showLabel={t('vin.group.show')}
@@ -183,7 +215,15 @@ export default function RdwRecalls({ brand, model, year, kind }: Props): ReactNo
                   })
                   const tr = recall.translations?.[locale]
                   return (
-                    <li key={recall.code} className="py-2">
+                    <li
+                      key={recall.code}
+                      id={recallRowId('rdw', recall.code)}
+                      className={cn(
+                        'py-2',
+                        highlightedId === recallRowId('rdw', recall.code) &&
+                          'rounded-lg ring-2 ring-[var(--color-primary)] ring-inset'
+                      )}
+                    >
                       <details>
                         <summary className="cursor-pointer text-base">
                           <span className="mr-2 inline-flex items-center gap-1 rounded-full border border-[var(--color-border)] px-2 py-0.5 align-middle text-xs text-[var(--color-muted)]">
@@ -343,6 +383,7 @@ export default function RdwRecalls({ brand, model, year, kind }: Props): ReactNo
 
           {ca && (
             <VinToggleSection
+              openSignal={focus?.market === 'ca' ? focus.nonce : 0}
               nested
               icon="📂"
               showLabel={t('vin.group.show')}
@@ -359,7 +400,7 @@ export default function RdwRecalls({ brand, model, year, kind }: Props): ReactNo
                 </InfoPopover>
               }
             >
-              <CaRecallList data={ca} year={year} locale={locale} />
+              <CaRecallList data={ca} year={year} locale={locale} focus={focus} highlightedId={highlightedId} />
             </VinToggleSection>
           )}
           <ReadGuideLink guide={RECALLS_PATH} />

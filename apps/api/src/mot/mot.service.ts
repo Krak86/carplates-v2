@@ -7,8 +7,12 @@ import {
   MOT_GROUP_CODES,
   MOT_MIN_BAND_TESTS,
   MOT_MIN_EV_KEY_TESTS,
+  commonModelName,
+  evKeyOf,
   makeKey,
   matchVdbModelAcrossMakes,
+  mergeIssueRows,
+  motFamilyOf,
   vdbCandidateKeys,
   vdbRelatedMakeKeys,
   vdbVehicleClass
@@ -25,7 +29,6 @@ import type {
 import { and, eq, inArray } from 'drizzle-orm'
 
 import { DbService } from '../db/db.service.js'
-import { commonModelName, evKeyOf, mergeIssueRows, motFamilyOf } from './mot-family.js'
 
 /** MOT kinds a registry vehicle class may match, most preferred first (the registry files vans as cars or as trucks). */
 const KINDS_BY_CLASS: Readonly<Partial<Record<VdbVehicleClass, readonly MotKind[]>>> = {

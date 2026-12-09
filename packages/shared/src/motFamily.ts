@@ -1,4 +1,5 @@
-import type { MotCounts } from '@carplates/db'
+/** Per code: [fails, tests with the issue]; the shape of the db `MotCounts` (shared cannot import the db package). */
+export type MotCounts = Record<string, [number, number]>
 
 /** A stored MOT make/model key; DVSA's 2024+ files put the trim in the model ("EV6 GT-LINE"), so one model is many keys. */
 export type MotFamilyKey = { kind: string; makeKey: string; modelKey: string; model: string; tests: number }

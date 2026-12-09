@@ -5181,3 +5181,44 @@ Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (pa
 - Web: `routes/admin/vectors/` (`AdminVectorsTab`, `VectorHitsTable`, `IlikeList`, `VectorMissesList`, `use-admin-vectors-actions`, `helpers`), `adminVectorsQuery` / `adminVectorMissesQuery`, `admin.vectors.*` ua / ru / en. Tests: api helpers, service, controller (401 / 403 / 400); web tab incl. axe.
 - **Not verified in a real browser as admin:** sign-in is Google / Telegram / email and the dev DB is real, so no admin session was made; only the 401 guard on the running dev API was checked.
 - No release entry and no app version bump: admin-only tab, no user-visible change.
+
+## AI chat Phase A4b: "Search recalls" on the model page ✅ DONE (2026-12-08)
+
+- API: migration 0109 `app.ai_chunks.models text[]` (+ GIN), filled by `recallDocs` with every covered `<make>/<model>`; `GET /api/search/semantic?source=recall&forModel=<make>/<model>` (Zod refine: `forModel` needs `source=recall`), no `search_misses` row.
+- Web: `recallSearchQuery`, `recallHitTarget`, `id="recall-<market>-<code>"` on the list rows, `useRecallFocus` (open group, expand row, scroll, highlight), `components/RecallSearch.tsx` (debounced, min 3 chars, online-only, hits hidden on `miss`), `modelKey` plumbed `ModelVariants` -> `ModelSections` -> `RdwRecalls`. Keys `vin.recallSearch.*` (vin pack; `RecallSearch.tsx` is an owner).
+- Release entry v2.1735. Not done: the 0.152 recall miss cutoff is unchecked on per-model queries; prod check after deploy is the owner's (PLAN "After deploy").
+
+## AI chat Phase A5b: `mot` provider (UK MOT common faults) ✅ DONE (2026-12-09)
+
+- DB: migration 0110 widens `ck_ai_chunks_source` with `mot` (one ALTER, drop + add); `AI_CHUNK_SOURCES` / `SEMANTIC_SOURCES` + `mot`; `models` (0109) holds the one `<make>/<model>`.
+- Scripts: `loadMotDocs` + pure `motDocs` / `motBandBody` / `motPercent` / `motBandCaption` in `ai-sources.ts` (unit-tested), wired into `ai-index.ts` `PROVIDERS`. Reason names moved to `packages/shared/src/motReasonLabels.ts` (`motReasonLabel`; web `MotReasons.ts` re-exports it).
+- Shared / API: `SEMANTIC_DEFAULT_SOURCES` (no `mot`) is what an unfiltered search and `ai:golden` query, so the all-sources answer and its miss rule did not change; `mot` is 0 in the bonus and in the per-source cutoff (not a real cutoff, see features-reference).
+- Not done (A5c / A5e): resolver, `model` / `band` narrowing, UI card. Trim-family models (70 on dev) have no chunks.
+
+## AI chat Phase A5c: `mot` query side ✅ DONE (2026-12-09)
+
+- Shared: `packages/shared/src/motQuery.ts` (pure, unit-tested): `parseMileageKm` ("200 тис", "200 тыс. км", "150k km", "150 000 км", "120000 miles" -> km; a bare number counts from 10 000 up, so "2015", "2.0 TDI", "190 км" are not mileage), `buildMotLexicon`, `resolveMotQuery` -> `{ models, km, band, symptoms }` (band = `motBandOf('car', km)`). Contract: `forModel` now also valid with `source=mot`, new `band` (0-7, needs `source=mot`), response `resolved` (nullable optional).
+- API: `MotLexiconService` (names of the models the `mot` chunks cover: catalog make / model names, make slug, ua / ru make respelling; 1 h cache). `SemanticSearchService.searchMot`: model and band are a filter, only the symptom words are embedded; no known model = `miss: true` with no hits; a band without a document for the model is dropped and `resolved.band` is null. `nearestChunks` takes an optional `ChunkScope`; `forModel` uses `arrayOverlaps` (same result for one model). The unfiltered path is untouched (dev: "how do I check a VIN" still returns help/search first).
+- Dev check (4283-doc index): "Volkswagen Golf 150k km suspension noise" -> golf / b5; "Ford Focus 120000 miles rust" -> 193 121 km -> focus / b5; "how do I check a VIN" and "brakes worn" -> miss; "Golf 2015 brakes" -> no mileage, 3 bands listed.
+- Not done: a Cyrillic **model** name ("Гольф", "Королла") does not resolve (the catalog has Latin model names only; `catalog_alias` holds raw registry spellings like "GOLF ЗНГ"), a Cyrillic make with a Latin model does ("Фольксваген Golf"). Trim-family models still have no chunks. UI is A5e, query translation A5d.
+
+## AI chat Phase A5c2: Cyrillic model names ✅ DONE (2026-12-09)
+
+- Shared: `motSkeleton` (sound-alike key: Cyrillic transliterated, c/k/q, s/z, g/h, sh/ch/zh/kh/ph and double letters merged, a vowel run = `_`) and `MotLexicon.skeletons`; `resolveMotQuery` falls back to it for a Cyrillic word run that is not an exact model name, never for a make name. Tests in `motQuery.test.ts` (pairs Golf/Гольф, Corolla/Королла, Land Cruiser/Ленд Крузер, Qashqai/Кашкай ...; "Ауді А6" is Audi, not Fiat Idea; "гальма скрипять" is no model).
+- First draft dropped vowels entirely and read "скрип" as Scorpio, "кермо" as Croma, "мотор" as Materia: the vowel-run marker removed every collision against ~90 ua / ru symptom words on the dev lexicon (664 models, 591 keys).
+- Dev check: Гольф, Королла, Пассат, Октавія, Тігуан, Кашкай, Туарег, Фокус, Логан, Поло, Рав4, Сівік, Аккорд, Камрі resolve. Not: "Лачетті", "Джук" (differ in Latin).
+- No data change, no reindex: API deploy only. Open: A5c2b (trim families).
+
+## AI chat Phase A5c2b: trim-family `mot` chunks ✅ DONE (2026-12-09)
+
+- `apps/api/src/mot/mot-family.ts` (+ test) moved to `packages/shared/src/motFamily.ts` (`MotCounts` typed locally); `mot.service.ts` imports it from `@carplates/shared`.
+- `loadMotDocs`: reads `mot_keys` (car); a catalog model without an exact key gets `motTrimFamily` (prefix family), its issue rows merged and band stats summed. Test in `ai-sources.test.ts`.
+- Dev `pnpm ai:index`: +855 chunks, 664 -> 730 models.
+
+## AI chat Phase A5e: "Common faults" on the home results ✅ DONE (2026-12-09)
+
+- Second query `source=mot` beside the unfiltered one (no API change, no reindex, `SEMANTIC_DEFAULT_SOURCES` unchanged, so the main miss rule and `ai:golden` stay as they were). Up to 3 `faults` cards first, with a UK chip and the "UK inspections of this model, not of your car" caveat; deep link `?section=faults&tab=b<i>`.
+- A faults hit turns a main `miss` into `found` (the user named a model and a fault); a faults error is silent.
+- Admin Vectors needed nothing: the select maps `SEMANTIC_SOURCES`.
+- A5d closed without code (measured gap 3.4% of top-3 slots); open: A5f (translate the 235 `mot_reasons`, more sources).
+- Deploy: web only. Not tried against the real API in a browser yet.

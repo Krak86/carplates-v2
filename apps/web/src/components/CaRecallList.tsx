@@ -6,7 +6,15 @@ import type { CaRecallsResponse } from '@carplates/shared'
 import { caRecallUrl, systemKey } from '@/components/CaRecalls.helpers'
 import MarketFlag from '@/components/MarketFlag'
 import RdwRecallField from '@/components/RdwRecallField'
-import { formatRecallDate, formatVehicleCount, RECALLS_PREVIEW } from '@/components/RdwRecalls.helpers'
+import {
+  formatRecallDate,
+  formatVehicleCount,
+  isPastPreview,
+  recallRowId,
+  RECALLS_PREVIEW
+} from '@/components/RdwRecalls.helpers'
+import type { RecallFocus } from '@/components/RdwRecalls.helpers'
+import { cn } from '@/lib/cn'
 import ExternalLink from '@/components/ExternalLink'
 
 type Props = {
@@ -15,15 +23,31 @@ type Props = {
   year: number | null
   /** UI locale for dates and numbers (`uk` for the `ua` app language). */
   locale: string
+  /** "Show in list" request: a CA row past the preview expands the list. */
+  focus?: RecallFocus | null
+  /** DOM id of the row to ring while a jump is fresh. */
+  highlightedId?: string | null
 }
 
 /**
  * Body of the "Canada (Transport Canada) data" group of the Recalls block: only campaigns with no US counterpart, in Transport
  * Canada's English wording. Model-level: says nothing about whether this particular car is affected.
  */
-export default function CaRecallList({ data, year, locale }: Props): ReactNode {
+export default function CaRecallList({ data, year, locale, focus = null, highlightedId = null }: Props): ReactNode {
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
+  const [seenNonce, setSeenNonce] = useState(0)
+  if (focus && focus.nonce !== seenNonce) {
+    setSeenNonce(focus.nonce)
+    if (
+      focus.market === 'ca' &&
+      isPastPreview(
+        data.recalls.map(r => r.code),
+        focus.code
+      )
+    )
+      setExpanded(true)
+  }
   const shown = expanded ? data.recalls : data.recalls.slice(0, RECALLS_PREVIEW)
   const hiddenCount = data.recalls.length - shown.length
   const name = `${data.makeName} ${data.modelName}${year ? ` ${year}` : ''}`
@@ -38,7 +62,15 @@ export default function CaRecallList({ data, year, locale }: Props): ReactNode {
           const units = formatVehicleCount(recall.units, locale)
           const sysKey = recall.system ? systemKey(recall.system) : null
           return (
-            <li key={recall.code} className="py-2">
+            <li
+              key={recall.code}
+              id={recallRowId('ca', recall.code)}
+              className={cn(
+                'py-2',
+                highlightedId === recallRowId('ca', recall.code) &&
+                  'rounded-lg ring-2 ring-[var(--color-primary)] ring-inset'
+              )}
+            >
               <details>
                 <summary className="cursor-pointer text-base">
                   <span className="mr-2 inline-flex items-center gap-1 rounded-full border border-[var(--color-border)] px-2 py-0.5 align-middle text-xs text-[var(--color-muted)]">

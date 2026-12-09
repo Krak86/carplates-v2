@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { MOT_MAX_BANDS } from './mot.js'
 import { isSovietPlate, isUaPlate, isVin } from './plate.js'
 
 /**
@@ -12,9 +13,15 @@ import { isSovietPlate, isUaPlate, isVin } from './plate.js'
 export const SEMANTIC_LANGS = ['ua', 'ru', 'en'] as const
 export type SemanticLang = (typeof SEMANTIC_LANGS)[number]
 
-/** Mirrors `AI_CHUNK_SOURCES` of `@carplates/db` (the CHECK in migration 0107). */
-export const SEMANTIC_SOURCES = ['help', 'law', 'catalog', 'recall'] as const
+/** Mirrors `AI_CHUNK_SOURCES` of `@carplates/db` (the CHECK in migrations 0107 / 0110). */
+export const SEMANTIC_SOURCES = ['help', 'law', 'catalog', 'recall', 'mot'] as const
 export type SemanticSource = (typeof SEMANTIC_SOURCES)[number]
+
+/**
+ * Sources an unfiltered search queries. `mot` (UK MOT common faults, A5b) is left out until its resolver and card exist (A5c / A5e):
+ * its chunks are only reachable with `source=mot`, so the all-sources answer and its miss rule stay as they were.
+ */
+export const SEMANTIC_DEFAULT_SOURCES = SEMANTIC_SOURCES.filter(s => s !== 'mot')
 
 export const SEMANTIC_MIN_QUERY_LENGTH = 2
 export const SEMANTIC_MAX_QUERY_LENGTH = 200
@@ -24,15 +31,33 @@ export const MAX_SEMANTIC_LIMIT = 20
 /** Same path for the API route and the client. */
 export const SEMANTIC_SEARCH_PATH = '/api/search/semantic'
 
-export const semanticSearchQuerySchema = z.object({
-  q: z
-    .string()
-    .transform(v => v.replace(/\s+/g, ' ').trim())
-    .pipe(z.string().min(SEMANTIC_MIN_QUERY_LENGTH).max(SEMANTIC_MAX_QUERY_LENGTH)),
-  lang: z.enum(SEMANTIC_LANGS),
-  source: z.enum(SEMANTIC_SOURCES).optional(),
-  limit: z.coerce.number().int().min(1).max(MAX_SEMANTIC_LIMIT).default(DEFAULT_SEMANTIC_LIMIT)
-})
+/** `<make>/<model>` catalog slugs, the same key `ai_chunks.models` stores. */
+export const SEMANTIC_MODEL_KEY = /^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*$/
+
+export const semanticSearchQuerySchema = z
+  .object({
+    q: z
+      .string()
+      .transform(v => v.replace(/\s+/g, ' ').trim())
+      .pipe(z.string().min(SEMANTIC_MIN_QUERY_LENGTH).max(SEMANTIC_MAX_QUERY_LENGTH)),
+    lang: z.enum(SEMANTIC_LANGS),
+    source: z.enum(SEMANTIC_SOURCES).optional(),
+    /** Only chunks of documents covering this `<make>/<model>` (recalls A4b, `mot` A5c); needs `source=recall` or `mot`. */
+    forModel: z.string().max(120).regex(SEMANTIC_MODEL_KEY).optional(),
+    /** MOT mileage band (`MOT_BAND_EDGES_KM.car` index) of a `mot` document; needs `source=mot`. */
+    band: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(MOT_MAX_BANDS - 1)
+      .optional(),
+    limit: z.coerce.number().int().min(1).max(MAX_SEMANTIC_LIMIT).default(DEFAULT_SEMANTIC_LIMIT)
+  })
+  .refine(v => !v.forModel || v.source === 'recall' || v.source === 'mot', {
+    message: 'forModel needs source=recall or mot',
+    path: ['forModel']
+  })
+  .refine(v => v.band === undefined || v.source === 'mot', { message: 'band needs source=mot', path: ['band'] })
 export type SemanticSearchQuery = z.infer<typeof semanticSearchQuerySchema>
 
 export const semanticHitSchema = z.object({
@@ -49,12 +74,26 @@ export const semanticHitSchema = z.object({
 })
 export type SemanticHit = z.infer<typeof semanticHitSchema>
 
+/** What a `source=mot` search read from the query text (A5c): the model, the mileage and the band it filtered on. */
+export const semanticResolvedSchema = z.object({
+  /** `<make>/<model>` keys searched; empty = no known model in the query (a miss). */
+  models: z.array(z.string()),
+  km: z.number().nullable(),
+  /** Band actually applied; null without mileage or when that band has no document for the model. */
+  band: z.number().int().nullable(),
+  /** The part of the query that was embedded. */
+  symptoms: z.string()
+})
+export type SemanticResolved = z.infer<typeof semanticResolvedSchema>
+
 export const semanticSearchResponseSchema = z.object({
   q: z.string(),
   lang: z.enum(SEMANTIC_LANGS),
   hits: z.array(semanticHitSchema),
   /** True when even the best hit is farther than `SEMANTIC_MISS_DISTANCE` (the UI shows "not found" first, hits as suggestions). */
-  miss: z.boolean()
+  miss: z.boolean(),
+  /** Only for `source=mot`: how the query was read. */
+  resolved: semanticResolvedSchema.nullable().optional()
 })
 export type SemanticSearchResponse = z.infer<typeof semanticSearchResponseSchema>
 
@@ -67,7 +106,13 @@ export const SEMANTIC_MISS_DISTANCE = 0.185
  * dozen chunks next to thousands of catalog / recall chunks, whose boilerplate sits close to any generic question (2026-12-08:
  * "how do I check a VIN" returned only recalls). The distance shown to the user stays the raw one.
  */
-export const SEMANTIC_SOURCE_BONUS: Record<SemanticSource, number> = { help: 0.03, law: 0, catalog: 0, recall: 0 }
+export const SEMANTIC_SOURCE_BONUS: Record<SemanticSource, number> = {
+  help: 0.03,
+  law: 0,
+  catalog: 0,
+  recall: 0,
+  mot: 0
+}
 
 /** Distance used for ranking: raw cosine distance minus the source bonus. */
 export const rankedDistance = (source: SemanticSource, distance: number): number =>
@@ -84,7 +129,10 @@ export const SEMANTIC_MISS_DISTANCE_BY_SOURCE: Record<SemanticSource, number> = 
   help: 0.195,
   law: SEMANTIC_MISS_DISTANCE,
   catalog: 0.152,
-  recall: 0.152
+  recall: 0.152,
+  // No distance separates a fault question from an off-topic one (A5a: 0.11-0.17 vs 0.16-0.23), so this is never a match by
+  // distance: the miss rule of `mot` is "no known model in the query" (A5c).
+  mot: 0
 }
 
 /** True when a chunk of this source is close enough (raw distance, inclusive) to count as a real match. */

@@ -5,7 +5,10 @@ import { SEMANTIC_LANGS, SEMANTIC_MIN_QUERY_LENGTH } from '@carplates/shared'
 /** Home page URL param holding a free-text query (`/?q=brake recall Golf`). Plates / VINs stay path based (`/AA1234BB`). */
 export const SEMANTIC_QUERY_PARAM = 'q'
 
-export type HitKind = 'model' | 'recall' | 'help'
+export type HitKind = 'model' | 'recall' | 'help' | 'faults'
+
+/** Most "Common faults" cards on the home results (one per mileage band when the query names none). */
+export const MAX_FAULT_CARDS = 3
 
 /**
  * True when the text should go to the semantic endpoint instead of the plate / VIN lookup: not a plate or VIN shape (the shared
@@ -29,6 +32,7 @@ export function toSemanticLang(language: string): SemanticLang {
 export function hitKind(hit: Pick<SemanticHit, 'source'>): HitKind {
   if (hit.source === 'recall') return 'recall'
   if (hit.source === 'catalog') return 'model'
+  if (hit.source === 'mot') return 'faults'
   return 'help'
 }
 

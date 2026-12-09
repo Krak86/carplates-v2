@@ -48,7 +48,7 @@ jobs:
           echo "${GITLEAKS_SHA256}  gitleaks.tgz" | sha256sum -c -
           tar -xzf gitleaks.tgz gitleaks
           sudo install gitleaks /usr/local/bin/gitleaks
-      - run: gitleaks git --redact --no-banner --exit-code 1 .
+      - run: gitleaks git --redact -v --no-banner --exit-code 1 .
 
   # trivy fs + config: known CVEs in dependencies (pnpm-lock.yaml, requirements.txt), secrets in files,
   # and insecure settings in Dockerfiles and compose files.

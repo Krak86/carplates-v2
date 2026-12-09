@@ -125,10 +125,17 @@ describe('planIndex', () => {
     lang: 'en',
     title,
     url: '/a',
+    models: null,
     content: `c${n}`,
     contentHash: `h${n}`
   })
-  const row = (n: number, model = 'm1', title = 'T'): ExistingRow => ({ contentHash: `h${n}`, model, title, url: '/a' })
+  const row = (n: number, model = 'm1', title = 'T'): ExistingRow => ({
+    contentHash: `h${n}`,
+    model,
+    title,
+    url: '/a',
+    models: null
+  })
 
   it('embeds only new hashes, keeps unchanged, deletes vanished ones', () => {
     const plan = planIndex([chunk(1), chunk(2)], [row(1), row(3)], 'm1')
@@ -146,6 +153,14 @@ describe('planIndex', () => {
     const plan = planIndex([chunk(1, 'New')], [row(1)], 'm1')
     expect(plan.embed).toEqual([])
     expect(plan.retitle).toHaveLength(1)
+  })
+
+  it('retitles a row whose model list changed, without embedding', () => {
+    const wanted = { ...chunk(1), models: ['a/b'] }
+    const plan = planIndex([wanted], [row(1)], 'm1')
+    expect(plan.embed).toEqual([])
+    expect(plan.retitle).toHaveLength(1)
+    expect(planIndex([wanted], [{ ...row(1), models: ['a/b'] }], 'm1').unchanged).toBe(1)
   })
 
   it('does nothing for an identical corpus', () => {

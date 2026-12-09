@@ -27,16 +27,19 @@ export {
   SEMANTIC_MIN_QUERY_LENGTH,
   SEMANTIC_MISS_DISTANCE,
   SEMANTIC_MISS_DISTANCE_BY_SOURCE,
+  SEMANTIC_DEFAULT_SOURCES,
   SEMANTIC_SEARCH_PATH,
   SEMANTIC_SNIPPET_LENGTH,
   SEMANTIC_SOURCE_BONUS,
   SEMANTIC_SOURCES,
   semanticHitSchema,
+  semanticResolvedSchema,
   semanticSearchQuerySchema,
   semanticSearchResponseSchema,
   snippetOf,
   type SemanticHit,
   type SemanticLang,
+  type SemanticResolved,
   type SemanticSearchQuery,
   type SemanticSearchResponse,
   type SemanticSource
@@ -1002,6 +1005,18 @@ export {
   type MotReason,
   type MotResponse
 } from './mot.js'
+export { commonModelName, evKeyOf, mergeIssueRows, motFamilyOf, type MotFamilyKey } from './motFamily.js'
+export { motReasonLabel } from './motReasonLabels.js'
+export {
+  buildMotLexicon,
+  motNameKey,
+  motSkeleton,
+  parseMileageKm,
+  resolveMotQuery,
+  type MotLexicon,
+  type MotLexiconEntry,
+  type MotQueryParse
+} from './motQuery.js'
 
 export {
   GEARBOX_WORD,

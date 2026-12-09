@@ -129,6 +129,7 @@ export const PACKS = {
       'src/components/EstimatedValueSection.tsx',
       'src/components/MotFaults.tsx',
       'src/components/RdwRecalls.tsx',
+      'src/components/RecallSearch.tsx',
       'src/components/RdwSpecs.tsx',
       'src/components/WikiSpecs.tsx',
       'src/components/paid/PaidFeatureSections.tsx',

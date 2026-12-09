@@ -10,3 +10,10 @@ useDefault = true
 description = "Sonar project key (public identifier)"
 paths = ['''^sonar-project\.properties$''']
 regexes = ['''sonar\.projectKey=[\w.\-]+''']
+
+# Test fixtures: make/model slugs ("key: 'volkswagen/golf'", modelKey="...") look like high-entropy api keys to generic-api-key.
+# Scoped to the generic rule and these two test files, so real secrets elsewhere are still caught.
+[[allowlists]]
+description = "Model-key fixtures in tests"
+targetRules = ['generic-api-key']
+paths = ['''^packages/shared/src/motQuery\.test\.ts$''', '''^apps/web/src/components/RecallSearch\.test\.tsx$''']

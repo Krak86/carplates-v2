@@ -28,6 +28,28 @@ describe('semanticSearchQuerySchema', () => {
   })
 })
 
+describe('semanticSearchQuerySchema forModel', () => {
+  const base = { q: 'airbag', lang: 'en' as const }
+
+  it('accepts a <make>/<model> slug with source=recall', () => {
+    const q = semanticSearchQuerySchema.parse({ ...base, source: 'recall', forModel: 'volkswagen/golf' })
+    expect(q.forModel).toBe('volkswagen/golf')
+  })
+
+  it('rejects forModel without source=recall or with another source', () => {
+    expect(semanticSearchQuerySchema.safeParse({ ...base, forModel: 'volkswagen/golf' }).success).toBe(false)
+    expect(
+      semanticSearchQuerySchema.safeParse({ ...base, source: 'catalog', forModel: 'volkswagen/golf' }).success
+    ).toBe(false)
+  })
+
+  it('rejects anything that is not a make/model slug', () => {
+    for (const forModel of ['golf', 'VW/Golf', 'a/b/c', '/golf', "x/y'; drop", '']) {
+      expect(semanticSearchQuerySchema.safeParse({ ...base, source: 'recall', forModel }).success).toBe(false)
+    }
+  })
+})
+
 describe('maskIdentifiers / normalizeMissQuery', () => {
   it('masks plates (also with spaces, Latin or Cyrillic) and VINs', () => {
     expect(maskIdentifiers('чий номер AA 1234 BB')).toBe('чий номер ***')

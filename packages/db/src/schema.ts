@@ -2371,8 +2371,8 @@ export const marketBudget = app.table('market_budget', {
 /** Embedding dimensions of the local embedder (`multilingual-e5-small`); the column type in migration 0107 must match. `vector` is Drizzle's built-in pgvector column. */
 export const AI_EMBEDDING_DIMENSIONS = 384
 
-/** Source of an `ai_chunks` row: app help, registration law, catalog names / aliases, recall texts (the CHECK in migration 0107). */
-export const AI_CHUNK_SOURCES = ['help', 'law', 'catalog', 'recall'] as const
+/** Source of an `ai_chunks` row: app help, registration law, catalog names / aliases, recall texts, UK MOT common faults (the CHECK in migrations 0107 / 0110). */
+export const AI_CHUNK_SOURCES = ['help', 'law', 'catalog', 'recall', 'mot'] as const
 export type AiChunkSource = (typeof AI_CHUNK_SOURCES)[number]
 
 /** Embedded text chunks for semantic search / RAG (docs/ai-chat-plan.md). Written by `pnpm ai:index`, read by the API. */
@@ -2385,6 +2385,8 @@ export const aiChunks = app.table(
     lang: text('lang').$type<'ua' | 'ru' | 'en'>().notNull(),
     title: text('title').notNull(),
     url: text('url'),
+    /** `<make>/<model>` slugs the document covers (recall chunks, migration 0109; the one model of a mot chunk); null for help / catalog. */
+    models: text('models').array(),
     content: text('content').notNull(),
     /** sha256 of (source, doc_id, lang, content): unchanged text is not re-embedded. */
     contentHash: text('content_hash').notNull(),
@@ -2396,6 +2398,7 @@ export const aiChunks = app.table(
   t => [
     uniqueIndex('ux_ai_chunks_content_hash').on(t.contentHash),
     index('ix_ai_chunks_source_doc').on(t.source, t.docId),
+    index('ix_ai_chunks_models').using('gin', t.models),
     index('ix_ai_chunks_embedding').using('hnsw', t.embedding.op('vector_cosine_ops'))
   ]
 )

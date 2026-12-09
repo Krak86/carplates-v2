@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest'
 
-import { categoryKey, formatOpenShare, formatRecallDate, formatVehicleCount, hazardKey } from './RdwRecalls.helpers'
+import {
+  categoryKey,
+  formatOpenShare,
+  formatRecallDate,
+  formatVehicleCount,
+  hazardKey,
+  recallHitTarget
+} from './RdwRecalls.helpers'
 
 describe('formatRecallDate', () => {
   it('formats an ISO date in UTC', () => expect(formatRecallDate('2025-07-09', 'en')).toBe('July 9, 2025'))
@@ -33,5 +40,17 @@ describe('categoryKey / hazardKey', () => {
     expect(hazardKey('Brand met letselschade')).toBe('recalls.hazard.fire')
     expect(categoryKey('Iets nieuws')).toBeNull()
     expect(hazardKey('Iets nieuws')).toBeNull()
+  })
+})
+
+describe('recallHitTarget', () => {
+  it('reads the market and the campaign code', () => {
+    expect(recallHitTarget('recall/rdw/RCL-2021-123')).toEqual({ market: 'rdw', code: 'RCL-2021-123' })
+    expect(recallHitTarget('recall/ca/2019-045')).toEqual({ market: 'ca', code: '2019-045' })
+  })
+  it('rejects other documents', () => {
+    expect(recallHitTarget('help/plates')).toBeNull()
+    expect(recallHitTarget('recall/us/1')).toBeNull()
+    expect(recallHitTarget('recall/rdw/')).toBeNull()
   })
 })

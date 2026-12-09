@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { ApiError } from '@/lib/api'
-import { semanticSearchQuery } from '@/lib/queries'
+import { semanticFaultsQuery, semanticSearchQuery } from '@/lib/queries'
 
-import { toSemanticLang } from './helpers'
+import { MAX_FAULT_CARDS, toSemanticLang } from './helpers'
 
 export type SemanticState = 'idle' | 'offline' | 'pending' | 'unavailable' | 'failed' | 'found' | 'miss'
 
@@ -15,14 +15,19 @@ export function useSemanticSearchActions(q: string) {
   const online = useOnlineStatus()
   const lang = toSemanticLang(i18n.language)
   const query = useQuery({ ...semanticSearchQuery(q, lang), enabled: !!q && online })
+  // The faults answer is a bonus: its failure never changes the state, but the view waits for it so the cards do not jump in later.
+  const faultsQuery = useQuery({ ...semanticFaultsQuery(q, lang), enabled: !!q && online })
+  const faults = faultsQuery.data && !faultsQuery.data.miss ? faultsQuery.data.hits.slice(0, MAX_FAULT_CARDS) : []
+  const faultsPending = faultsQuery.isPending && online
 
   let state: SemanticState = 'idle'
   if (q) {
-    if (query.data) state = query.data.miss ? 'miss' : 'found'
+    if (faultsPending && query.data) state = 'pending'
+    else if (query.data) state = query.data.miss && faults.length === 0 ? 'miss' : 'found'
     else if (!online) state = 'offline'
     else if (query.error instanceof ApiError && query.error.status === 503) state = 'unavailable'
     else if (query.isError) state = 'failed'
     else state = 'pending'
   }
-  return { state, hits: query.data?.hits ?? [] }
+  return { state, faults, hits: query.data?.hits ?? [] }
 }

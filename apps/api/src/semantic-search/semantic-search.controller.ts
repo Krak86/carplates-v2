@@ -33,6 +33,17 @@ export class SemanticSearchController {
   @ApiQuery({ name: 'lang', required: true, enum: SEMANTIC_LANGS })
   @ApiQuery({ name: 'source', required: false, enum: SEMANTIC_SOURCES })
   @ApiQuery({
+    name: 'forModel',
+    required: false,
+    description: 'Only documents covering this `<make>/<model>` slug; needs source=recall or mot'
+  })
+  @ApiQuery({
+    name: 'band',
+    required: false,
+    description:
+      'MOT mileage band index 0-7 (car edges in km: 0, 25k, 50k, 75k, 100k, 150k, 200k, 250k); needs source=mot'
+  })
+  @ApiQuery({
     name: 'limit',
     required: false,
     description: `1-${MAX_SEMANTIC_LIMIT}, default ${DEFAULT_SEMANTIC_LIMIT}`

@@ -30,6 +30,8 @@ export type CorpusDoc = {
   lang: AiLang
   title: string
   url: string
+  /** Every `<make>/<model>` slug the document covers (recalls); omitted = none. */
+  models?: string[]
   /** Markdown without the title heading (`docToChunks` adds it). */
   body: string
 }
@@ -40,6 +42,7 @@ export type CorpusChunk = {
   lang: AiLang
   title: string
   url: string
+  models: string[] | null
   content: string
   contentHash: string
 }
@@ -191,6 +194,7 @@ export function docToChunks(doc: CorpusDoc): CorpusChunk[] {
       lang: doc.lang,
       title: doc.title,
       url: doc.url,
+      models: doc.models?.length ? doc.models : null,
       content,
       contentHash
     })
@@ -198,16 +202,27 @@ export function docToChunks(doc: CorpusDoc): CorpusChunk[] {
   return out
 }
 
-export type ExistingRow = { contentHash: string; model: string; title: string; url: string | null }
+export type ExistingRow = {
+  contentHash: string
+  model: string
+  title: string
+  url: string | null
+  models: string[] | null
+}
 
 export type IndexPlan = {
   /** New text, or a row embedded by another model: needs an embedding. */
   embed: CorpusChunk[]
-  /** Same text and model, but title / url changed: a cheap UPDATE, no embedding. */
+  /** Same text and model, but title / url / models changed: a cheap UPDATE, no embedding. */
   retitle: CorpusChunk[]
   /** Rows whose hash is no longer in the corpus. */
   deleteHashes: string[]
   unchanged: number
+}
+
+function sameList(a: string[] | null, b: string[] | null): boolean {
+  if (!a || !b) return a === b
+  return a.length === b.length && a.every((v, i) => v === b[i])
 }
 
 /** `existing` must be limited to the sources this run manages, or other sources would be deleted. */
@@ -218,7 +233,8 @@ export function planIndex(wanted: CorpusChunk[], existing: ExistingRow[], model:
   for (const chunk of wanted) {
     const row = have.get(chunk.contentHash)
     if (!row || row.model !== model) plan.embed.push(chunk)
-    else if (row.title !== chunk.title || row.url !== chunk.url) plan.retitle.push(chunk)
+    else if (row.title !== chunk.title || row.url !== chunk.url || !sameList(row.models, chunk.models))
+      plan.retitle.push(chunk)
     else plan.unchanged++
   }
   plan.deleteHashes = existing.filter(r => !keep.has(r.contentHash)).map(r => r.contentHash)
