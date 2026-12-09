@@ -5237,3 +5237,11 @@ Modal enter/exit animation (2026-12-02): `.modal-dialog` CSS in `global.css` (pa
 - Script `scripts/src/mot-reasons-translate.ts` (`pnpm ingest:mot-reasons:translate`), read-only on the database. Tests: `motReasonLabels.test.ts` (hand-written wins, generated resolves, every entry has 3 non-empty languages, no degenerate output / em dash / trailing period / wrong-script letters), `untranslatedReasons` shrinks for a generated code.
 - Dev: `pnpm ai:index` re-embedded the `mot` chunks (294 docs); `source=mot&lang=ru` answers in Russian.
 - Deploy: shared change = api + ingest + web.
+
+## i18n missing-key handler ✅ DONE (2026-12-09)
+
+- `apps/web/src/i18n/missing-keys.ts` `createMissingKeyHandler({ isSettling, report })`: reports a key no loaded bundle (nor the `ua` fallback) answers, **once per key**. Wired in `i18n/index.ts` as i18next `saveMissing: true` + `missingKeyHandler`.
+- **Not raised by lazy loading:** `index.ts` tracks `loading` (slices and deltas being fetched) and `isSettling` also waits for a deferred `ua` delta of the language (en core / safety / vin) once its own slice is registered. A key skipped that way is reported later if it is still missing.
+- **Report:** dev = `console.warn` (key, pack, language); prod = Sentry breadcrumb `i18n` via `addBreadcrumb` in `lib/telemetry.ts` (queued, max 20, until Sentry starts after first paint; no-op with telemetry off). Breadcrumbs ride along with the next Sentry event, they are not events themselves.
+- Closes the gap `packs.test.ts` cannot see: a pack key used through a shared / eager importer of an owner file (the prod trace of raw `stats.top.*` / `stats.weight.*` on the home page).
+- Tests: `i18n/missing-keys.test.ts` (once per key, slice name, skip while settling then report, real i18n wiring warns once and stays silent for an existing key), `lib/telemetry.test.ts` (`addBreadcrumb` safe before Sentry and when off). Web-only deploy.

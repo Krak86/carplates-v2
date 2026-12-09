@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const { init, capture, sentryInit } = vi.hoisted(() => ({ init: vi.fn(), capture: vi.fn(), sentryInit: vi.fn() }))
 
 vi.mock('posthog-js', () => ({ default: { init, capture } }))
-vi.mock('@sentry/react', () => ({ init: sentryInit }))
+vi.mock('@sentry/react', () => ({ init: sentryInit, addBreadcrumb: vi.fn() }))
 
 async function load(): Promise<typeof import('./telemetry')> {
   vi.resetModules()
@@ -70,6 +70,16 @@ describe('telemetry', () => {
     expect(beforeSend(view)).toBeNull()
     const other = { event: 'plate_searched', properties: {} }
     expect(beforeSend(other)).toBe(other)
+  })
+
+  it('addBreadcrumb never throws before Sentry has started, nor when telemetry is off', async () => {
+    const on = await load()
+    expect(() => {
+      for (let i = 0; i < 30; i++) on.addBreadcrumb('i18n', `missing key k${i}`, { slice: 'stats' })
+    }).not.toThrow()
+    vi.stubEnv('VITE_ENABLE_TELEMETRY', 'false')
+    const off = await load()
+    expect(() => off.addBreadcrumb('i18n', 'missing key x')).not.toThrow()
   })
 
   it('does not load PostHog when telemetry is off', async () => {

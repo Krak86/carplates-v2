@@ -8,7 +8,7 @@ import { ApiError } from '@/lib/api'
 import { i18nReady } from '@/i18n'
 import { expectNoA11yViolations } from '@/test/axe'
 import AdminVectorsTab from './AdminVectorsTab'
-import { canSearch, formatDistance, isPastCutoff, parseFilters } from './helpers'
+import { canSearch, formatDistance, isPastCutoff, parseFilters, summaryCutoff } from './helpers'
 
 await i18nReady
 
@@ -74,7 +74,7 @@ describe('AdminVectorsTab', () => {
     expect(within(rows[2]!).getByText('0.2000')).toBeTruthy()
     expect(within(rows[2]!).getByText('past cutoff')).toBeTruthy()
     expect(within(rows[2]!).getByText('no')).toBeTruthy()
-    expect(screen.getByRole('status').textContent).toContain('Best distance: 0.1235')
+    expect(screen.getByRole('status').textContent).toContain('Best distance: 0.1235, miss cutoff: 0.195')
     expect(screen.getByRole('status').textContent).toContain('Public search: match.')
     expect(screen.getByText('also in the vector hits')).toBeTruthy()
     expect(api.getAdminVectors).toHaveBeenCalledWith({ q: 'plate prefix', lang: 'en', source: undefined })
@@ -87,6 +87,12 @@ describe('AdminVectorsTab', () => {
     renderTab()
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Public search: miss.'))
     expect(screen.getByText('ILIKE found nothing.')).toBeTruthy()
+  })
+
+  it('prints the cutoff of the best hit source, not the global one', async () => {
+    api.getAdminVectors.mockResolvedValue(answer({ hits: [{ ...hit(1, 0.14), source: 'catalog' }] }))
+    renderTab()
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('miss cutoff: 0.152'))
   })
 
   it('does not query for text shorter than 2 characters and shows the hint', async () => {
@@ -133,6 +139,9 @@ describe('helpers', () => {
     expect(isPastCutoff('catalog', 0.1521)).toBe(true)
     expect(isPastCutoff('help', 0.195)).toBe(false)
     expect(isPastCutoff('help', 0.1951)).toBe(true)
+    expect(summaryCutoff({ source: 'help' })).toBe('0.195')
+    expect(summaryCutoff({ source: 'recall' })).toBe('0.152')
+    expect(summaryCutoff(undefined)).toBe('-')
     expect(formatDistance(0.1)).toBe('0.1000')
     expect(canSearch(' a ')).toBe(false)
     expect(canSearch('ab')).toBe(true)

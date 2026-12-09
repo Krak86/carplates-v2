@@ -13,12 +13,21 @@ const enabled = env.VITE_ENABLE_TELEMETRY === 'true'
 let posthogRef: typeof import('posthog-js').default | null = null
 let sentryRef: typeof import('@sentry/react') | null = null
 let pendingShareRef = ''
+// Breadcrumbs raised before Sentry has started (it waits for the first paint); flushed on init, capped.
+const pendingCrumbs: { category: string; message: string; data?: Record<string, unknown> }[] = []
 let lastPageview = { url: '', at: 0 }
 
 /** Tags Sentry events with a one-way fingerprint of the share token (never the token), so one share's errors can be correlated. */
 export async function tagShare(token: string): Promise<void> {
   pendingShareRef = await shareRef(token)
   sentryRef?.setTag('share_ref', pendingShareRef)
+}
+
+/** A Sentry breadcrumb (attached to the next event); a no-op while telemetry is off. */
+export function addBreadcrumb(category: string, message: string, data?: Record<string, unknown>): void {
+  if (!enabled) return
+  if (sentryRef) sentryRef.addBreadcrumb({ category, message, data, level: 'warning' })
+  else if (pendingCrumbs.length < 20) pendingCrumbs.push({ category, message, data })
 }
 
 export async function initTelemetry(): Promise<void> {
@@ -40,6 +49,7 @@ export async function initTelemetry(): Promise<void> {
     })
     sentryRef = Sentry
     if (pendingShareRef) Sentry.setTag('share_ref', pendingShareRef)
+    for (const crumb of pendingCrumbs.splice(0)) Sentry.addBreadcrumb({ ...crumb, level: 'warning' })
   }
 
   if (env.VITE_POSTHOG_KEY) {

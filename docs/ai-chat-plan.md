@@ -27,6 +27,14 @@ The goal is to learn the "AI era" stack step by step. Each phase is runnable and
 (`docs/microservices-plan.md`), image embeddings. Registry / search tools for **external** agents (Claude, ChatGPT) over a remote MCP
 endpoint, reusing Phase A retrieval with no Gemini: see [mcp-plan.md](mcp-plan.md).
 
+### Status (2026-12-09, for a new session)
+
+- **Phase A is built and on prod:** `GET /api/search/semantic` (per-source search + bonus + per-source miss cutoffs, `forModel` for recalls), sources `help` / `catalog` / `recall` / `mot`, admin Vectors tab + Misses list, similar models (A4a), recall search (A4b), "Common faults" cards on the home results (A5e), MOT reasons in ua / ru (A5f-1), Cyrillic make matching and mileage stripping (A5j, checked on prod 2026-12-09: "Нісан Джук 85 тис гальма" lists Nissan Juke first, "Golf 100 тис гальма" the faults card first). Embeddings: local `Xenova/multilingual-e5-small` (q8, 384 dims), the model name is stored per chunk.
+- **Phase B (Gemini chat, SSE) and C are not started.** Open: B1 API, B2 web, docs + release, and the prod prerequisites (`GEMINI_API_KEY`, `AI_DAILY_BUDGET`, SSE through Cloudflare / Caddy). Retrieval for B is the Phase A query as is.
+- **Decided 2026-12-09, no hybrid search yet:** keyword + vector (pg_trgm / tsvector + RRF merge in `SemanticSearchService`) is the known fix for queries where the make / model words matter more than the meaning, but the main search already resolves makes and models before the semantic fallback and the miss log holds mostly nonsense / off-topic queries. Revisit when `app.search_misses` shows real queries a keyword match would have answered. The Vectors tab "In ILIKE" column searches the whole phrase, so it is empty for any multi-word query; it is an admin-only debug aid and does not affect users (a per-word ILIKE was judged not worth it).
+- **Small open follow-ups:** the Vectors summary line prints the global cutoff 0.185 next to a per-source verdict (show the cutoff of the best hit's source, A3d follow-up in PLAN.md); recall search browser check (A4b); A5f-2 more fault sources (NHTSA complaints, RDW APK).
+- **Miss log facts:** `app.search_misses` is global (all visitors, plus the owner's tests), one row per masked query + language with a counter; no user, IP or per-request time; only public searches without a `source` filter write to it, the admin Vectors search never does.
+
 ### Embedder (decision 2026-11-18)
 
 - A local model through `@huggingface/transformers` (transformers.js, ONNX, CPU), same mechanism as the cached
