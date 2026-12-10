@@ -37,6 +37,12 @@ export const ADMIN_LINKS = [
     href: 'https://console.cloud.google.com/apis/credentials',
     icon: '🔐'
   },
+  {
+    label: 'Google AI Studio - Gemini rate limits and usage',
+    href: 'https://aistudio.google.com/rate-limit',
+    icon: '✨'
+  },
+  { label: 'Google AI Studio - Gemini API keys', href: 'https://aistudio.google.com/api-keys', icon: '🗝️' },
   { label: 'Telegram - BotFather (login bot)', href: 'https://t.me/BotFather', icon: '✈️' },
   { label: 'Disqus - comments moderation', href: 'https://disqus.com/admin/', icon: '💬' },
   { label: 'CarAPIS - cars for sale API (key and usage)', href: 'https://my.carapis.com/', icon: '🚙' }

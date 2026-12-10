@@ -35,8 +35,8 @@ export const VIN_DECODE_THROTTLE = { medium: { limit: 30, ttl: 60_000 } }
 export const PHOTOS_THROTTLE = { medium: { limit: 30, ttl: 60_000 } }
 /** NHTSA crash-test video: a cache miss downloads a file and runs ffmpeg for up to a minute, so a handful per minute per IP. */
 export const SAFETY_VIDEO_THROTTLE = { medium: { limit: 6, ttl: 60_000 }, long: { limit: 60, ttl: 3_600_000 } }
-/** Semantic search: every uncached `q` runs a local embedding (CPU, ~20-60 ms), so a tight per-IP cap (the edge absorbs repeats). */
-export const SEMANTIC_SEARCH_THROTTLE = { medium: { limit: 20, ttl: 60_000 }, long: { limit: 300, ttl: 3_600_000 } }
+/** Semantic search: every uncached `q` runs a local embedding (CPU, ~20-60 ms), so a tight per-IP cap (the edge absorbs repeats). 40/min because one home search makes 2 calls (default + `source=mot`). */
+export const SEMANTIC_SEARCH_THROTTLE = { medium: { limit: 40, ttl: 60_000 }, long: { limit: 300, ttl: 3_600_000 } }
 /** Similar models: no embedding (the stored vector of the model page is the query), but make x model is enumerable. */
 export const SIMILAR_MODELS_THROTTLE = { medium: { limit: 60, ttl: 60_000 }, long: { limit: 600, ttl: 3_600_000 } }
 /** Admin Vectors tab: each query runs a local embedding plus an ILIKE scan; only admins, so a modest cap. */

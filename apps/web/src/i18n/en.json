@@ -13,6 +13,7 @@
   "search.semantic.found": "Results found for \"{{value}}\"",
   "search.semantic.suggestions": "You may be looking for:",
   "search.semantic.offline": "Searching by text needs an internet connection.",
+  "search.semantic.rateLimited": "Too many searches. Wait about 30 s and try again.",
   "search.semantic.unavailable": "Search by text is unavailable right now. Please try again later.",
   "search.semantic.kind.model": "Model",
   "search.semantic.kind.recall": "Recall",

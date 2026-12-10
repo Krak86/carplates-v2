@@ -89,7 +89,7 @@ carsua follows the **Context7 model** (anonymous, per-IP limits, optional free k
   (`packages/shared/src/semanticSearch.ts`: `q`, `lang`, optional `source` of `SEMANTIC_SOURCES` = help / law / catalog / recall, `limit`)
   and returns `SemanticHit` (title, snippet, url). No new tables, no re-indexing, no new embedder.
 - `similar_models` wraps `SimilarModelsService` (stored vectors, no embedding).
-- A query embedding costs CPU on every cache miss, so `MCP_THROTTLE` is no looser than `SEMANTIC_SEARCH_THROTTLE` (20/min, 300/h) for the
+- A query embedding costs CPU on every cache miss, so `MCP_THROTTLE` is no looser than `SEMANTIC_SEARCH_THROTTLE` (40/min, 300/h) for the
   whole route.
 - New vector sources (for example A5 common faults) appear in the tool automatically. A source built on scraped text must be excluded
   from MCP (`legal-and-monetization.md`).

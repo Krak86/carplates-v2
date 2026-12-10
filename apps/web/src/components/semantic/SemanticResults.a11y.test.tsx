@@ -97,4 +97,10 @@ describe('SemanticResults', () => {
     renderResults()
     expect(await screen.findByText(/недоступний|unavailable/i)).toBeInTheDocument()
   })
+
+  it('shows a wait message for a 429, not the generic error', async () => {
+    vi.spyOn(api, 'getSemanticSearch').mockRejectedValue(new ApiError(429, 'Too Many Requests'))
+    renderResults()
+    expect(await screen.findByText(/30 с|30 s/)).toBeInTheDocument()
+  })
 })

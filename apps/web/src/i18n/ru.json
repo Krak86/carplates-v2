@@ -13,6 +13,7 @@
   "search.semantic.found": "Найдены результаты по запросу «{{value}}»",
   "search.semantic.suggestions": "Возможно, вам подойдёт:",
   "search.semantic.offline": "Для поиска по тексту нужно подключение к интернету.",
+  "search.semantic.rateLimited": "Слишком много поисков. Подождите около 30 с и попробуйте ещё раз.",
   "search.semantic.unavailable": "Поиск по тексту временно недоступен. Попробуйте позже.",
   "search.semantic.kind.model": "Модель",
   "search.semantic.kind.recall": "Отзыв",

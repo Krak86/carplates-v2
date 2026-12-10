@@ -14,7 +14,7 @@ import { and, arrayOverlaps, cosineDistance, eq, like, sql } from 'drizzle-orm'
 
 import { DbService } from '../db/db.service.js'
 import { EmbedderService } from './embedder.service.js'
-import { candidateCount, isMiss, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
+import { candidateCount, isMiss, scopeRecallLinks, sortByDistance, toHits, type ChunkMatch } from './helpers.js'
 import { MotLexiconService } from './mot-lexicon.service.js'
 
 /** Narrowing of one source's candidates: documents covering any of `models`, and (`mot`) one mileage band. */
@@ -36,7 +36,7 @@ export class SemanticSearchService {
     const vector = await this.embedder.embedQuery(stripMileage(query.q))
     const rows = await this.nearestChunks(vector, query)
     const sorted = sortByDistance(rows)
-    const hits = toHits(sorted, query.limit)
+    const hits = scopeRecallLinks(toHits(sorted, query.limit), query.forModel)
     const miss = isMiss(sorted)
     // A source filter narrows the corpus on purpose, so a weak answer then says nothing about a gap in it.
     if (miss && !query.source) this.recordMiss(query, sorted[0])

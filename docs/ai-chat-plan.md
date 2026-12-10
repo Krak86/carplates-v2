@@ -1,6 +1,6 @@
 # AI chat (RAG + pgvector + Gemini free tier, SSE)
 
-Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first), Phase A scope and UX decided 2026-12-03, A1 (infra + DB), A2a (embedder, `packages/ai`) and A2b (chunker, help corpus, `pnpm ai:index`) and A2c (catalog + recall providers, `ai-sources.ts`) and A3a (`GET /api/search/semantic` + `app.search_misses`, Cyrillic make names) and A3b (home input fallback UI) built 2026-12-04; A1: migration is `0107_ai_chat.sql`, image built from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
+Status: planned 2026-11-14, reordered 2026-11-18 (no-LLM phase first). **Phase A is built and on prod; Phase B (Gemini chat) is not started.** Current state: see "Status (2026-12-09, for a new session)" below. As built: migrations `0107_ai_chat.sql` .. `0110`, Postgres image from `infra/postgres/Dockerfile` (official postgres + PGDG pgvector; the `pgvector/pgvector` image lags Postgres by months). Backlog boxes: `PLAN.md` "AI chat: RAG + pgvector + Gemini free tier, SSE".
 
 ## Phases (2026-11-18: learn vectors first, add the LLM last)
 
@@ -32,8 +32,40 @@ endpoint, reusing Phase A retrieval with no Gemini: see [mcp-plan.md](mcp-plan.m
 - **Phase A is built and on prod:** `GET /api/search/semantic` (per-source search + bonus + per-source miss cutoffs, `forModel` for recalls), sources `help` / `catalog` / `recall` / `mot`, admin Vectors tab + Misses list, similar models (A4a), recall search (A4b), "Common faults" cards on the home results (A5e), MOT reasons in ua / ru (A5f-1), Cyrillic make matching and mileage stripping (A5j, checked on prod 2026-12-09: "Нісан Джук 85 тис гальма" lists Nissan Juke first, "Golf 100 тис гальма" the faults card first). Embeddings: local `Xenova/multilingual-e5-small` (q8, 384 dims), the model name is stored per chunk.
 - **Phase B (Gemini chat, SSE) and C are not started.** Open: B1 API, B2 web, docs + release, and the prod prerequisites (`GEMINI_API_KEY`, `AI_DAILY_BUDGET`, SSE through Cloudflare / Caddy). Retrieval for B is the Phase A query as is.
 - **Decided 2026-12-09, no hybrid search yet:** keyword + vector (pg_trgm / tsvector + RRF merge in `SemanticSearchService`) is the known fix for queries where the make / model words matter more than the meaning, but the main search already resolves makes and models before the semantic fallback and the miss log holds mostly nonsense / off-topic queries. Revisit when `app.search_misses` shows real queries a keyword match would have answered. The Vectors tab "In ILIKE" column searches the whole phrase, so it is empty for any multi-word query; it is an admin-only debug aid and does not affect users (a per-word ILIKE was judged not worth it).
-- **Small open follow-ups:** the Vectors summary line prints the global cutoff 0.185 next to a per-source verdict (show the cutoff of the best hit's source, A3d follow-up in PLAN.md); recall search browser check (A4b); A5f-2 more fault sources (NHTSA complaints, RDW APK).
+- **Prod findings 2026-12-09 (agent run, `PLAN.md` boxes):** (1) a model-scoped recall search (`forModel=volkswagen/golf`) returns only 3 docs, all `miss: true`, so the UI shows "No matching recalls" on a page with 31 recalls (Octavia works): fix the scoped cutoff / hide-on-miss rule and grow the recall translation coverage; (2) **unknown `/api/*` paths return the SPA HTML with 200** (`/api/chat/status` too): the SPA catch-all must return a JSON 404 for `/api/`, a **B2 prerequisite** because the launcher reads `/api/chat/status`; (3) `SEMANTIC_SEARCH_THROTTLE` (20 / min) is counted before the edge cache and one home search makes 2 calls, so 8-10 searches a minute give 429 with a generic error: plan the chat throttle and its friendly `rate` message with this in mind.
+- **Small open follow-ups:** recall search browser check on prod (A4b, checklist in PLAN.md); A5f-2 more fault sources (NHTSA complaints, RDW APK). (The Vectors summary cutoff per source is done, A3d.5, 2026-12-09.)
 - **Miss log facts:** `app.search_misses` is global (all visitors, plus the owner's tests), one row per masked query + language with a counter; no user, IP or per-request time; only public searches without a `source` filter write to it, the admin Vectors search never does.
+
+### Next session handoff (updated 2026-12-10)
+
+Do in this order, one box per session, `PLAN.md` "AI chat" block has the boxes:
+
+1. ~~**API JSON 404**~~ DONE 2026-12-10 (`spa.controller.ts` throws `NotFoundException` for `/api` and `/api/*`, test added; verify on prod after the next deploy: `/api/chat/status` must be a JSON 404).
+2. ~~**A4b-fix**~~ UI part DONE 2026-12-10 (scoped recall links, "Show in list" first click). Diagnosis: not the cutoff but translation coverage (Golf: 30 RDW campaigns, 3 indexed; 105 of 5319 RDW indexed). Open: translate slices (`pnpm ingest:rdw-recalls:translate --make volkswagen --model golf`, then `pnpm ai:index`, PLAN.md A2c), optional scope note, Dutch text in search (later).
+3. ~~**Semantic throttle + one call**~~ DONE 2026-12-10, option A: `SEMANTIC_SEARCH_THROTTLE` medium 20 -> 40/min, web `isRateLimited()` (`lib/api.ts`) + `rateLimited` state with "wait about 30 s" (en / ua / ru). Merge into one call NOT built (decided against). Reuse `isRateLimited` for the chat `rate` error.
+4. ~~**B0 verify**~~ DONE 2026-12-10 (model id, 15 RPM / 250K TPM / 500 RPD, terms; region block decided, see "Phase B decisions"). Cloudflare side of the region block is also done (IP Geolocation On, WAF rule on `POST /api/chat`). **Next: B1**: start with the SSE proposal (no `@Res()`) and ask the owner before building; B1 includes the API region check (`CF-IPCountry`, "Phase B decisions" > Region block) and must keep the route `POST /api/chat`. Also in the Dashboards tab: Google AI Studio links added.
+5. Alternatively B3a (miss triage, no LLM, no key).
+
+Backlog of everything found on prod 2026-12-09 is in `PLAN.md` (A4b-fix, API JSON 404, Semantic throttle, A11Y-3, I18N-1, Console, Search result quality) and the "Phase A VPS pass" box (owner SSH).
+
+### Phase B decisions (2026-12-09 design session, do not re-open)
+
+Verified in Google AI Studio on the owner's free-tier project the same day. Re-check the numbers before B1 ships; Google changes them.
+
+- **Verified 2026-12-10 (B0):** `models/gemini-3.5-flash-lite` is in `models.list`; the "All models" row of the free Carsua project shows **15 RPM / 250K TPM / 500 RPD**; no billing on the project.
+- **Region block (owner decision 2026-12-10, free tier only for now):** the Gemini API terms allow **only Paid Services** for API clients available to users in the EEA (the page also names Switzerland and the UK), and say "Do not submit sensitive, confidential, or personal information to the Unpaid Services". carsua stays on the free tier, so the chat is **disabled for visitors from those regions**. Mechanism: country from the `CF-IPCountry` header (Cloudflare adds it; Caddy passes headers through; absent, `XX` or `T1` = allowed, e.g. local dev and Tor), a blocked list as a shared constant (EU 27 + IS, LI, NO + GB + CH = AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH; add JE, GG, IM, GI if wanted), `GET /api/chat/status` returns `enabled: false` + `reason: "region"` (the launcher stays hidden, the status response must not be edge-cached across countries: `Cache-Control: private, no-store` or `Vary`), `POST /api/chat` answers 403 `region`. Plates are Ukrainian data, but the terms are about where users are, not where the data is. Enabling billing on the Carsua project lifts the block (paid terms: no training use, no human review).
+- **Region block, Cloudflare (owner, done 2026-12-10: IP Geolocation On, WAF rule "Chat: block EEA, UK, CH" deployed on `POST /api/chat`, Block, Active; the chat route must stay `POST /api/chat` or the rule needs editing). Steps as done:** (1) dash.cloudflare.com > carsua.app > **Network** > **IP Geolocation** = On (it adds `CF-IPCountry`; also on by default on most plans). (2) Optional belt, only after B1 is deployed and the real path is known: **Security > WAF > Custom rules > Create rule**, name "Chat: block EEA, UK, CH", expression `(http.request.uri.path eq "/api/chat" and http.request.method eq "POST" and ip.src.country in {"AT" "BE" "BG" "HR" "CY" "CZ" "DK" "EE" "FI" "FR" "DE" "GR" "HU" "IE" "IT" "LV" "LT" "LU" "MT" "NL" "PL" "PT" "RO" "SK" "SI" "ES" "SE" "IS" "LI" "NO" "GB" "CH"})`, action **Block**. Do not match `/api/chat/status`: the app answers it with `reason: region` so the launcher hides. The API check stays the source of truth (the WAF rule is only a second layer).
+- **Model:** `GEMINI_CHAT_MODEL` default **`gemini-3.5-flash-lite`** (replaces `gemini-2.5-flash` in section 3; the pricing page showed no free row for it). Verify the exact model id against the API before coding. Paid: $0.30 / $2.50 per 1M tokens in / out, about $0.0016 per question, about $1.60 per 1000. `gemini-3.8-flash` is the stronger option ($0.75 / $3.75 until 2026-12-31, then $1.50 / $7.50), its free limits were not read: use it only if Lite quality disappoints.
+- **Free-tier limits (read off the AI Studio charts, axis midpoint, confirm the exact table via "All models"):** `gemini-3.5-flash-lite` about **15 RPM, 250K TPM, 500 RPD**; `gemini-2.5-flash-lite` only about 10 RPM and **20 RPD** (unusable); search grounding about 1.5K RPD shared. Limits are **per project** (shared with any other use of the key), the day resets at **midnight Pacific**. Requests per day is the binding limit, not tokens.
+- **Budget:** `AI_DAILY_BUDGET` counts **Gemini calls, not chat messages** (a tool question costs 2), default **400** (headroom under 500 for retries and testing). Key the `ai_usage` day to `America/Los_Angeles` so it resets with Google's counter. About 385 questions a day on a 70 / 30 plain / tool mix. 15 RPM is tight: a `rate` error with a friendly message is a core path, not an edge case.
+- **Privacy:** free-tier prompts may be used by Google to improve its products **and human reviewers may read them** (the paid tier: no; verified in the Gemini API Additional Terms, effective 2026-03-23, read 2026-12-10). The drawer note and an About entry say so; nothing is prefilled into Gemini without a click; run `maskIdentifiers` on any prefilled text.
+- **Where answers appear:** in the drawer only, as streamed plain text in the visitor's language, then 1-3 source chips that link to internal pages (same tab, drawer stays open). No auto-redirect (it would wipe the conversation). A plate / VIN question gets an "Open AA1234BB" link instead of the record pasted in.
+- **Promotion (B2):** an "Ask the assistant" link, only when `/api/chat/status` is enabled, opens the drawer with the query prefilled: under the invalid plate / VIN message, as a banner above the semantic fallback cards, and in "nothing found" states. Always a click, never automatic.
+- **Chunks vs tools:** chunks are static text (help, law, catalog, recall, MOT faults, maybe per-model safety ratings). **Live numbers go through tools**, never chunks (they go stale at index time): `lookup_plate`, `plate_history`, `decode_vin`, plus `stats_top` (make / model / colour / fuel / year, by region) and `auction_top`. Later, on demand evidence: wanted (**aggregates only, never individual records**), fuel / emissions, safety ratings. Skipped for now: road crashes, air raid alerts, imports. Each tool wraps an **existing service** (so it reuses the stats page's matviews / caches), returns at most 10-20 rows, carries the data date, and runs under a statement timeout.
+- **Tokens:** typical input 1.5-3k (system prompt 300-500, chunks 0.5-2.5k, tool declarations 0.5-1k with five tools, Cyrillic costs more), output 200-500. Trim: 4 chunks instead of 6, snippets where enough, last 6 history messages. A tool question is 2 Gemini calls (the second re-sends prompt, history and result). Embedding is local (CPU / RAM on the VPS), zero Gemini tokens.
+- **Freshness / honesty:** the model only repeats our data, stale or not. Prompt rules: state "as of <date>" for tool data, say "I don't know" when the context does not answer, treat retrieved chunks as possibly irrelevant (the home search shows weak hits next to the right one, e.g. a VW recall for a Nissan query), cite sources.
+- **Admin "AI usage" tab (B1 or follow-up):** extend `ai_usage` with per-day calls, messages, tool calls, input / output tokens (from the response usage metadata) and error counts by code. Counters only, never message text. Google's remaining quota is visible in AI Studio only.
+- **SSE without `@Res()`:** propose first (rule from the owner). Candidate: `StreamableFile` over `Readable.from(sseEncode(service.stream()))` as in `wiki-recolor.controller.ts`, `Cache-Control: no-store`, `X-Accel-Buffering: no`, abort the Gemini call on request `close`. Verify it flushes incrementally on the pinned Nest version before building on it.
 
 ### Embedder (decision 2026-11-18)
 
@@ -108,29 +140,25 @@ Decisions already made:
 - **Access:** public, with a per-IP throttle and a global daily cap.
 - **UI:** a floating button that opens a drawer, on every page.
 
-**Conflict to resolve:** `docs/assistant-plan.md` ("Rule-based assistant, **no AI**") is still unapproved in `PLAN.md:1462`.
-This plan replaces its in-app chat part. The embeddable iframe widget in that plan stays rule-based and separate. Edit that doc
-to say so; its "Without AI? Yes" answer is superseded for the in-app chat.
+**Resolved:** `docs/assistant-plan.md` ("Rule-based assistant, **no AI**") carries a note that this plan replaces its in-app chat part;
+the embeddable iframe widget in that plan stays rule-based and separate.
 
-Current state: there is no AI, embedding or SSE code anywhere. Postgres is `postgres:18.6`, which has no pgvector.
+Current state (2026-12-09): Phase A (embedder, `app.ai_chunks`, semantic search, admin Vectors tab) is built and on prod. There is
+**no chat, Gemini or SSE code yet** (`apps/api/src/chat/`, `components/chat/` and `shared/src/chat.ts` do not exist). The **law corpus
+(`law/ua`) is not built either** (see section 4): the chat starts on help / catalog / recall / mot, and law is its own later box.
 
-## 0. Save this plan in the repo (first step after approval)
+## 0. Save this plan in the repo - DONE
 
-- Create **`docs/ai-chat-plan.md`** containing this plan (sections 1-6 and Verification), in the same style as
-  `docs/assistant-plan.md`: `# AI chat (RAG + pgvector + Gemini, SSE)`, then `## Context`, `## Architecture` and so on.
-- In `PLAN.md`, next to the assistant-plan entry (~line 1462), add an open item:
-  `- [ ] AI chat (RAG + pgvector + Gemini free tier, SSE) - see docs/ai-chat-plan.md`.
-  Add one sub-box per phase: infra/DB, API, corpus + index, web, docs/release.
-- At the top of `docs/assistant-plan.md`, add a note: "In-app chat: superseded by `docs/ai-chat-plan.md` (AI). The embed widget
-  below stays rule-based."
+The plan lives in this file; the `PLAN.md` boxes and the `assistant-plan.md` note exist.
 
-## 1. Infra + DB
+## 1. Infra + DB (as built: Phase A, kept for reference)
 
-- **Postgres image:** in `infra/docker-compose.yml:7` and `infra/docker-compose.prod.yml:79`, change `postgres:18.6` to a pinned
-  `pgvector/pgvector:0.8.x-pg18` tag. Verify the exact tag exists at implementation time. The image is built on the official
-  pg18 image, so the data directory is compatible.
-  - Add a `PLAN.md` "After deploy" box: swap the image on the VPS **before** the migration runs.
-- **Migration** `packages/db/migrations/0105_ai_chat.sql` (new tables only, so it is safe for blue/green):
+- **Postgres image:** as built, `infra/postgres/Dockerfile` (official postgres + PGDG pgvector), image `carsua-postgres:18.7-pgvector0.8.7`;
+  the original idea of a `pgvector/pgvector:0.8.x-pg18` tag was dropped because that image lags Postgres.
+- **Migrations:** `0107_ai_chat.sql` (below), `0108_search_misses.sql`, `0109_ai_chunks_models.sql`, `0110_ai_chunks_source_mot.sql`.
+  **Phase B adds a new migration (`0111_*`) that extends `app.ai_usage`** (per-day calls, messages, tool calls, input / output tokens,
+  error counts by code, day keyed to `America/Los_Angeles`, see "Phase B decisions"); never edit the applied 0107.
+- **Original 0107 design** (new tables only, so it is safe for blue/green):
   - `CREATE EXTENSION IF NOT EXISTS vector;`
   - Table `app.ai_chunks`:
     - columns: `id bigserial PK`, `source text` (`'help'|'law'|'catalog'|'recall'`), `doc_id text`, `lang text CHECK (ua|ru|en)`, `title text`,
@@ -144,18 +172,19 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
 
 - `CHAT_ROLES = ['user','model'] as const` and the type derived from it.
 - `chatRequestSchema`:
-  - `messages`: up to 12 items, each `{ role, text }`, with `text` up to 2000 characters;
+  - `messages`: up to 12 items, each `{ role, text }`, with `text` up to 2000 characters (the schema caps at 12; **the server sends only the last 6** to Gemini);
   - `lang`;
   - `context?`: `{ kind: 'plate'|'vin', value }`.
-- `CHAT_EVENT_TYPES = ['token','tool','sources','done','error'] as const`, plus a Zod schema for each event payload. For example,
-  `sources` is `[{ title, url, source }]` and `error` is `{ code: 'rate'|'budget'|'unavailable'|'disabled' }`.
+- `CHAT_EVENT_TYPES = ['token','tool_start','tool_end','sources','done','error'] as const` (one list, also used by the drawer reducer in
+  section 5), plus a Zod schema for each event payload: `token` `{ text }`, `tool_start` `{ id, name, label }`,
+  `tool_end` `{ id, ok, dataDate? }`, `sources` `[{ title, url, source }]`, `error` `{ code: 'rate'|'budget'|'unavailable'|'disabled' }`.
 - Export from the package index, then run `pnpm --filter @carplates/shared build`.
 
 ## 3. API: `apps/api/src/chat/`
 
 - **`env.ts`:**
-  - variables: `GEMINI_API_KEY` (optional secret), `GEMINI_CHAT_MODEL` (default `gemini-2.5-flash`), `AI_DAILY_BUDGET`
-    (default 200); embeddings are local (see "Embedder"), so there is no Gemini embed model;
+  - variables: `GEMINI_API_KEY` (optional secret), `GEMINI_CHAT_MODEL` (default `gemini-3.5-flash-lite`, see "Phase B decisions"), `AI_DAILY_BUDGET`
+    (default 400, counts Gemini calls); embeddings are local (see "Embedder"), so there is no Gemini embed model;
   - gate: `aiChatEnabled = (env) => Boolean(env.GEMINI_API_KEY)`, next to `marketEnabled` (~line 172);
   - list the new variables in `deploy-api.yml` and `docs/deploy.md`.
 - **`gemini.provider.ts`:**
@@ -164,13 +193,14 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
   - `streamChat({ system, contents, tools, signal })`;
   - maps 429 / 5xx to a typed `ChatUpstreamError('rate'|'unavailable')`, following the pattern in
     `market/carapis.provider.ts:50-76`.
-- **`retrieval.service.ts`:**
-  - embeds the question with the local embedder (`query: ` prefix); this is the same function Phase A's semantic-search endpoint uses;
-  - runs `ORDER BY embedding <=> $1 LIMIT 6` with a filter on `lang` (falling back to `ua`) and a distance cutoff;
-  - returns chunks plus source links.
+- **Retrieval: no new SQL, reuse Phase A.** Call `SemanticSearchService` (`apps/api/src/semantic-search/semantic-search.service.ts`,
+  as built: local embedder, per-source nearest chunks via `nearestChunks`, `SEMANTIC_SOURCE_BONUS`, per-source cutoffs, `mot` resolver
+  for model + mileage) and take the **top 4 chunks** (see "Phase B decisions"), with `maskIdentifiers` on any text sent on. Add a thin
+  `retrieval.service.ts` only if the chat needs a different default source set (e.g. including `mot`); it must not duplicate the SQL.
 - **`chat-tools.ts`:**
-  - Gemini function declarations: `lookup_plate(plate)`, `plate_history(plate)`, `decode_vin(vin)`;
-  - they call `PlateService.lookup/history` (`plate/plate.service.ts:29,102`) and `VinService.decode` (`vin/vin.service.ts:30`);
+  - Gemini function declarations: `lookup_plate(plate)`, `plate_history(plate)`, `decode_vin(vin)`, `stats_top(dimension, region?)`, `auction_top(dimension)` (more only on demand, see "Phase B decisions");
+  - they call `PlateService.lookup/history` (`plate/plate.service.ts:29,102`) and `VinService.decode` (`vin/vin.service.ts:32`);
+    `stats_top` wraps `StatsService` (`stats/stats.service.ts`) and `auction_top` wraps `AuctionsStatsService` (`auctions/auctions-stats.service.ts`);
   - inputs are normalized with `normalizePlate` from shared (plate logic is never re-implemented);
   - output is compacted to the fields the model needs, to keep the prompt small.
 - **`chat.service.ts`:**
@@ -183,7 +213,7 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
     4. Build the system prompt: answer in `lang`; use only the context, retrieved chunks and tool results; say "I don't know"
        otherwise; never invent registry facts; cite sources.
     5. Stream tokens.
-    6. Function-call loop, at most 3 tool rounds, emitting a `tool` event for each call.
+    6. Function-call loop, at most 3 tool rounds, emitting a `tool_start` and a `tool_end` event for each call.
     7. Emit `sources` and `done`.
   - Messages are **not stored**: the service is stateless and the history comes from the client.
 - **`chat.controller.ts`:**
@@ -206,7 +236,7 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
 - **Sources:**
   - `scripts/seed-data/ai-corpus/help/{ua,ru,en}/*.md`: user-facing FAQ written from the About page and i18n texts, plate format
     and regions (generated from `regions.ts`), and data sources and freshness.
-  - `scripts/seed-data/ai-corpus/law/ua/*.md`: curated excerpts from zakon.rada.gov.ua (official texts are public domain under
+  - **Not built yet (2026-12-09), optional for B1:** `scripts/seed-data/ai-corpus/law/ua/*.md`: curated excerpts from zakon.rada.gov.ua (official texts are public domain under
     Art. 10 of the Ukrainian copyright law):
     - the Law "Про дорожній рух";
     - КМУ Resolution №1388 (vehicle registration procedure);
@@ -232,10 +262,10 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
   - lazy-loads the drawer.
   - It is mounted lazily in `components/Layout.tsx`, like `ScrollButtons` (line 35).
 - **`ChatDrawer.tsx`:**
-  - a hand-rolled dialog in the same style as `TranslateDialog`;
+  - built on `components/ui/Modal` (`label`, dismiss buttons with `data-modal-close`; all dialogs moved to it in a11y Step 11). `ui/Modal` is a native `<dialog>` opened with `showModal()`, so it is modal-only: a non-modal side drawer needs a new variant, decide at B2 (modal is the default);
   - contains the message list, input, stop button, suggested-question chips, tool status lines ("Checking AA1234BB…") and
     source links;
-  - shows a privacy note: "answers by Google Gemini; don't enter personal data; may be inaccurate".
+  - shows a privacy note: "answers by Google Gemini; Google may use and human reviewers may read your text; don't enter personal data; may be inaccurate".
 - **`ChatMessage.tsx`:** plain text with `whitespace-pre-wrap` and no markdown library.
 - **`use-chat-actions.ts`:**
   - `useState` for the message list;
@@ -245,6 +275,13 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
   - It does not use `useQuery`, so nothing is persisted offline.
 - **`helpers.ts`:** a pure SSE frame parser that validates each event with the shared Zod schemas; it has tests.
   **`types.ts`.**
+- **Agentic UI contract (added 2026-12-09, B2 acceptance criteria).** The drawer is a small event-driven state machine, not a text box:
+  - **States:** `idle` / `streaming` / `tool-running` / `done` / `error(code)` / `cancelled`, kept in one pure reducer in `helpers.ts` (`reduceChatEvent(state, event)`), so every transition is unit-tested without React. Events are the SSE event types from `chat.ts` (`CHAT_EVENT_TYPES`, section 2: `token`, `tool_start`, `tool_end`, `sources`, `error`, `done`) plus the local `abort` and `retry`.
+  - **Tool steps are visible:** each `tool_start` / `tool_end` pair renders as a status row ("Checking AA1234BB...", then done or failed with the data date), never hidden behind a spinner.
+  - **Abort and retry:** Stop aborts the fetch and the server call (the API aborts Gemini on request `close`); a partial answer stays visible and marked "stopped"; Retry re-sends the last user message. A `rate` / `budget` error shows its own message with no retry loop.
+  - **Citations:** the `sources` chips link to internal pages; the chip order matches the retrieval order and a chunk that was retrieved but not cited is not shown.
+  - **Accessibility:** one polite live region announces "answer started" and "answer finished" only (never per token, which floods screen readers); the streamed text node is not itself `aria-live`; focus goes to the input on open and returns to the launcher on close; reduced motion disables the typing cursor; the drawer follows the `ui/Modal` conventions (`docs/accessibility-plan.md` Step 13).
+  - **Tests:** reducer unit tests (all transitions, out-of-order and unknown events ignored); an SSE parser test that splits frames across chunk boundaries; a Playwright spec with a **mocked SSE route** (`page.route('/api/chat')` fulfilling a chunked body) covering stream, tool row, stop, 429 and `disabled`; an axe pass on the open drawer.
 - **Other web changes:**
   - `lib/api.ts`: add `chatUrl` and `getChatStatus`.
   - `lib/queries.ts`: add `chatStatusQuery`.
@@ -261,14 +298,30 @@ Current state: there is no AI, embedding or SSE code anywhere. Postgres is `post
   - "After deploy" boxes: swap the pgvector image, set `GEMINI_API_KEY`, run `pnpm ai:index` on the VPS, and test streaming
     through Cloudflare;
   - a version-pin row only if `@google/genai` is held back.
-- About / privacy: describe the Gemini free tier (Google may use prompts to improve its models; chats aren't stored by carsua).
+- About / privacy: describe the Gemini free tier (Google may use prompts to improve its models and human reviewers may read them; chats aren't stored by carsua; the assistant is not offered in the EEA, UK and Switzerland).
 - `releases.ts`: bump the day's version and add a `new` item in ua, ru and en.
 - Suggest a commit message (no attribution line).
 
+## 6b. Phase B3: review and eval tooling (added 2026-12-09, after B1/B2 work)
+
+Goal: close the loop between what visitors ask, what retrieval and the model return, and the golden set. Admin-only, dense UI, no new public surface. Privacy first: the chat is "not stored by carsua" (About note), so **nothing here keeps message text** unless a visitor explicitly opts in per answer.
+
+- **B3a - Miss triage queue** (no LLM, can ship before Phase B; builds on the Vectors tab "Misses" list):
+  - a queue view over `app.search_misses` (masked query, language, count) with one label per row: `off-topic` / `needs help chunk` / `needs synonym or alias` / `real fault query` / `ignore`; new `triage_label` and `triaged_at` columns in a new migration;
+  - keyboard-first: arrow keys move, a digit key applies a label, `Enter` opens the row's semantic results, bulk-select with `Shift`, undo the last label; filters by label, language and count; the table follows the sortable-header and roving-focus conventions from `docs/accessibility-plan.md`;
+  - **"Promote to golden set":** one action copies a labelled row (query, expected source or model) into a pending list the owner exports with `pnpm ai:golden:export` as a ready-to-paste `ai-golden-set.ts` entry (the file stays reviewed by hand, never written by the UI);
+  - tests: reducer / selection logic unit tests, a Playwright spec on the seeded DB (label, undo, bulk, promote), axe on the page.
+- **B3b - Chat answer quality** (needs B1 / B2):
+  - a thumbs up / down on each answer sends only `{ answerId, rating, reason? }`, where `reason` is a fixed enum (`wrong` / `outdated` / `unhelpful` / `off-topic`); no free text, no message content;
+  - a **trace row per answer, counters and ids only:** day, language, retrieved chunk ids and distances, tool names and durations, Gemini calls, input / output tokens, error code, latency to first token and to done. The masked query may be stored only if the owner confirms it is no more revealing than `search_misses` (open decision below);
+  - an admin "Chat quality" tab: ratings by day, p50 / p95 first-token latency, tool error rate, cited-source click-through, and a list of down-voted traces to open in the B3a-style queue;
+  - **generation eval** next to the retrieval golden set: `pnpm ai:chat-eval` runs a small fixed question list against the real chat service and checks cheap, deterministic things (the cited source is the expected page, a tool question calls the expected tool, an out-of-scope question answers "I don't know", no unmasked plate / VIN echo). It spends Gemini calls, so it is run by hand and counts against `AI_DAILY_BUDGET`.
+- **Open decisions for the owner:** (1) is storing the masked query per rated answer acceptable under the About privacy note; (2) thumbs shown to everyone or only after the answer is complete; (3) does `ai:chat-eval` run in CI (it needs a key) or by hand only (recommended).
+
 ## Verification
 
-1. `pnpm db:up` (pgvector image), then `pnpm db:migrate`, then check `SELECT extname FROM pg_extension` includes `vector`.
-2. With `GEMINI_API_KEY` set, run `pnpm ai:index`; the rows appear. A second run embeds 0 chunks.
+1. (Done in Phase A) `pnpm db:up` (pgvector image), `pnpm db:migrate`, `SELECT extname FROM pg_extension` includes `vector`; B1 adds migration `0111_*`.
+2. `pnpm ai:index` (local embedder, no Gemini key needed): the rows appear. A second run embeds 0 chunks.
 3. Unit tests (Vitest):
    - chunker;
    - SSE parser;
