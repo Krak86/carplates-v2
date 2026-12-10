@@ -195,7 +195,7 @@ export function plotSeries(
 }
 
 /** Loosely-typed `t`, so these helpers don't fight i18next's generic overloads. */
-type Translate = (key: string, options?: Record<string, unknown>) => string
+import type { Translate } from '@/lib/translate'
 
 /** The "how is this estimated" explanation, one line per fact — shared by the on-screen details and the export. */
 export function valueInfoLines(match: RdwMatchInfo, estimate: Estimate, locale: string, t: Translate): string[] {

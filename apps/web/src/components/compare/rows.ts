@@ -8,7 +8,7 @@ import { engineMatchesCar, formatEngine } from '@/components/WikiSpecs.helpers'
 import { COMPARE_GROUPS } from './types'
 import type { CompareGroup, CompareLoaded, CompareRow, CompareValue } from './types'
 
-type Translate = (key: string, options?: Record<string, unknown>) => string
+import type { Translate } from '@/lib/translate'
 type Side = readonly [CompareLoaded, CompareLoaded]
 type Direction = CompareRow['direction']
 

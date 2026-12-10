@@ -322,7 +322,7 @@ export const formatMm = (mm: number, language: string): string =>
 /** "≈ " in front of a forecast value, nothing for a published one. */
 export const estimatePrefix = (source: SizeSource): string => (source === 'estimate' ? '≈ ' : '')
 
-type Translate = (key: string, options?: Record<string, unknown>) => string
+import type { Translate } from '@/lib/translate'
 
 /** Display name of a figure's source: "RDW (NL)", "Wikipedia (DE)", "VIN (NHTSA)" or "≈ estimate". */
 export function sourceLabel(source: SizeSource, wiki: Pick<WikiSource, 'lang' | 'title'> | null, t: Translate): string {

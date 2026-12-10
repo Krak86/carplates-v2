@@ -10,7 +10,7 @@ import {
 
 import { ccToLitres, cmToMetres, kgToTonnes, kwToHp } from '@/components/RdwSpecs.helpers'
 
-type Translate = (key: string, options?: Record<string, unknown>) => string
+import type { Translate } from '@/lib/translate'
 
 /** "Wikipedia (RU)"; the Ukrainian edition's subdomain is `uk`, shown as the app's `UA`. A curated source is the cited site's own name. */
 export function wikiSourceLabel(source: Pick<WikiSource, 'lang' | 'title'>): string {

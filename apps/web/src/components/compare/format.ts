@@ -2,7 +2,7 @@ import { registryLabel } from '@carplates/shared'
 
 import type { CompareRow, CompareValue } from './types'
 
-type Translate = (key: string, options?: Record<string, unknown>) => string
+import type { Translate } from '@/lib/translate'
 
 export type FormatContext = {
   /** BCP-47 tag for digit grouping. */
