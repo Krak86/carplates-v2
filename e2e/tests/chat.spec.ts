@@ -43,7 +43,9 @@ test('streams an answer with a tool row and a source chip, axe clean', async ({ 
   await expect(dialog.getByRole('link', { name: 'Help page' })).toHaveAttribute('href', '/about')
   const results = await new AxeBuilder({ page }).include('dialog[open]').analyze()
   expect(results.violations.filter(v => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
+  // A conversation asks before closing (keep / discard / stay).
   await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /Discard and close|Видалити й закрити|Удалить и закрыть/ }).click()
   await expect(dialog).toBeHidden()
 })
 
@@ -72,4 +74,31 @@ test('no launcher when the status is disabled or region-blocked', async ({ page 
   await page.goto('/')
   await expect(page.getByRole('searchbox').or(page.getByRole('textbox')).first()).toBeVisible()
   await expect(page.locator('button[aria-label]', { hasText: '💬' })).toHaveCount(0)
+})
+
+test('an invalid plate offers "Ask the assistant", which prefills the input without sending', async ({ page }) => {
+  await mockStatus(page, { enabled: true })
+  let sent = 0
+  await page.route('**/api/chat', route => {
+    sent++
+    return route.fulfill({ status: 200, contentType: 'text/event-stream', body: frame({ type: 'done' }) })
+  })
+  await page.goto('/AA0001BB')
+  // The launcher has the same name; the link under the not-found card comes first in the DOM.
+  const asks = page.getByRole('button', { name: /Ask the assistant|Запитати помічника|Спросить помощника/ })
+  await expect(asks).toHaveCount(2)
+  await asks.first().click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('textbox')).not.toHaveValue('')
+  await expect(dialog.getByRole('textbox')).toBeFocused()
+  expect(sent).toBe(0)
+})
+
+test('no "Ask the assistant" link under a not-found result when the chat is disabled', async ({ page }) => {
+  await mockStatus(page, { enabled: false, reason: 'disabled' })
+  await page.goto('/AA0001BB')
+  await expect(page.getByText(/AA0001BB/).first()).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: /Ask the assistant|Запитати помічника|Спросить помощника/ })
+  ).toHaveCount(0)
 })

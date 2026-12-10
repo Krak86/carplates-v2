@@ -28,7 +28,7 @@ export default function ChatDrawer(): ReactNode {
   const { width, max, reset: resetWidth, handleProps } = useChatResize()
   const { state, send, stop, reset, retry } = useChatActions()
   const [confirmClose, setConfirmClose] = useState(false)
-  const [draft, setDraft] = useState(() => prefillFromParam(params.get('q')))
+  const [draft, setDraft] = useState(() => prefillFromParam(params.get('q')) || useUiStore.getState().chatPrefill)
   const listRef = useRef<HTMLDivElement>(null)
   const { turns, phase, error } = state
   const busy = isChatBusy(phase)

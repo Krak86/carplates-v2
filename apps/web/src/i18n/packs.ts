@@ -118,9 +118,10 @@ export const PACKS = {
   },
   chat: {
     prefixes: ['chat'],
-    // The drawer and its parts load with the first click; the always-lazy launcher only needs its label.
+    // The drawer and its parts load with the first click; the launcher only needs its label.
     owners: ['src/components/chat/'],
-    keep: ['chat.launcher', 'chat.loading']
+    // `chat.ask.`: the "Ask the assistant" link and its questions, used by the not-found card and the semantic fallback.
+    keep: ['chat.launcher', 'chat.loading', 'chat.ask.']
   },
   vin: {
     prefixes: ['vin'],

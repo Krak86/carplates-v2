@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { isShortSeriesPlate, isSovietPlate, isUaPlate, normalizePlate } from '@carplates/shared'
 
+import AskAssistantLink from '@/components/chat/AskAssistantLink'
 import FavoriteButton from '@/components/FavoriteButton'
 import NotFoundWhy from '@/components/NotFoundWhy'
 import OtherSourcesFound from '@/components/OtherSourcesFound'
@@ -42,6 +43,9 @@ export default function NotFoundInfo({ value, hasAttachedPhoto = false }: Props)
       ) : (
         <p className="mt-2 text-sm text-[var(--color-muted)]">{t('result.notFound.hintFormat')}</p>
       )}
+
+      {/* The question carries no plate or VIN: the generic wording is what the model can answer without the value. */}
+      <AskAssistantLink question={t(isPlate ? 'chat.ask.q.notFound' : 'chat.ask.q.invalid')} className="mt-2" />
 
       {isSoviet && (
         <p className="mt-2 text-sm">

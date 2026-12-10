@@ -20,6 +20,7 @@ import { useSession } from '@/components/auth/use-session'
 import LazySection from '@/components/LazySection'
 import LoadErrorBoundary from '@/components/LoadErrorBoundary'
 import FavoriteButton from '@/components/FavoriteButton'
+import AskAssistantLink from '@/components/chat/AskAssistantLink'
 import NotFoundInfo from '@/components/NotFoundInfo'
 import RiaCheckLink from '@/components/RiaCheckLink'
 import PhotoMetaInfo from '@/components/PhotoMetaInfo'
@@ -513,6 +514,9 @@ export default function SearchRoute(): ReactNode {
               </div>
 
               {notFound && kind === 'vin' && <RiaCheckLink kind="vin" value={raw.replace(/\s+/g, '').toUpperCase()} />}
+              {notFound && kind === 'vin' && (
+                <AskAssistantLink question={t('chat.ask.q.notFoundVin')} className="mt-2" />
+              )}
             </div>
           )}
         </Presence>

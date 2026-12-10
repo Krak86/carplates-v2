@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { i18nReady } from '@/i18n'
+import { useUiStore } from '@/store/ui-store'
 import { expectNoA11yViolations } from '@/test/axe'
 
 import ChatDrawer from './ChatDrawer'
@@ -50,6 +51,16 @@ describe('ChatDrawer', () => {
     expect(screen.getByRole('textbox')).toHaveValue('what is a recall')
     expect(screen.getByRole('button', { name: /link/i })).toBeInTheDocument()
     expect(screen.getByRole('separator')).toHaveAttribute('aria-valuenow', '448')
+  })
+
+  it('prefills the input from an entry point and does not send it', () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    useUiStore.getState().openChat('why is this missing')
+    renderDrawer()
+    expect(screen.getByRole('textbox')).toHaveValue('why is this missing')
+    expect(fetchMock).not.toHaveBeenCalled()
+    useUiStore.getState().setChatOpen(false)
   })
 
   it('asks before closing a conversation and keeps or discards it', async () => {

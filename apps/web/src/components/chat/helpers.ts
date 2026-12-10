@@ -1,5 +1,7 @@
-import { CHAT_MAX_MESSAGE_CHARS, maskIdentifiers } from '@carplates/shared'
+import { CHAT_MAX_MESSAGE_CHARS } from '@carplates/shared'
 import type { ChatMessage } from '@carplates/shared'
+
+import { sanitizeChatPrefill } from '@/lib/chat-prefill'
 
 import type { ChatAction, ChatPhase, ChatState, ChatTurn, ChatUiError } from './types'
 
@@ -26,7 +28,7 @@ export function clampChatWidth(width: number, viewport: number): number {
 
 /** The `?q=` of a shared chat link as a draft: identifiers masked, capped to the message limit. Never sent automatically. */
 export function prefillFromParam(q: string | null): string {
-  return q ? maskIdentifiers(q).trim().slice(0, CHAT_MAX_MESSAGE_CHARS) : ''
+  return sanitizeChatPrefill(q)
 }
 
 /** Link that opens a new, empty chat on any page (`?chat=1`). */
