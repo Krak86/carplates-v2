@@ -13,6 +13,7 @@
   "search.semantic.found": "Знайдено результати за запитом «{{value}}»",
   "search.semantic.suggestions": "Можливо, вам підійде:",
   "search.semantic.offline": "Для пошуку за текстом потрібне зʼєднання з інтернетом.",
+  "search.semantic.rateLimited": "Забагато пошуків. Зачекайте близько 30 с і спробуйте ще раз.",
   "search.semantic.unavailable": "Пошук за текстом тимчасово недоступний. Спробуйте пізніше.",
   "search.semantic.kind.model": "Модель",
   "search.semantic.kind.recall": "Відкликання",

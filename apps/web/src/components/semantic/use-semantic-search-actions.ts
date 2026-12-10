@@ -2,12 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
-import { ApiError } from '@/lib/api'
+import { ApiError, isRateLimited } from '@/lib/api'
 import { semanticFaultsQuery, semanticSearchQuery } from '@/lib/queries'
 
 import { MAX_FAULT_CARDS, toSemanticLang } from './helpers'
 
-export type SemanticState = 'idle' | 'offline' | 'pending' | 'unavailable' | 'failed' | 'found' | 'miss'
+export type SemanticState = 'idle' | 'offline' | 'pending' | 'unavailable' | 'rateLimited' | 'failed' | 'found' | 'miss'
 
 /** Data fetching for the home free-text fallback: the answer plus one derived state the view and the announcer share. */
 export function useSemanticSearchActions(q: string) {
@@ -26,6 +26,7 @@ export function useSemanticSearchActions(q: string) {
     else if (query.data) state = query.data.miss && faults.length === 0 ? 'miss' : 'found'
     else if (!online) state = 'offline'
     else if (query.error instanceof ApiError && query.error.status === 503) state = 'unavailable'
+    else if (isRateLimited(query.error)) state = 'rateLimited'
     else if (query.isError) state = 'failed'
     else state = 'pending'
   }

@@ -293,6 +293,9 @@ export class ApiError extends Error {
   }
 }
 
+/** A 429 from the per-IP throttle (the UI says "wait about 30 s"; the same check serves the chat `rate` error). */
+export const isRateLimited = (err: unknown): boolean => err instanceof ApiError && err.status === 429
+
 /** The reverse proxy's answer while the API is restarting or in planned maintenance (infra/Caddyfile `handle_errors`). */
 const maintenanceBodySchema = z.object({
   status: z.literal('maintenance'),
