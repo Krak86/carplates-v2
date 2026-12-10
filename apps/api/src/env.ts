@@ -83,6 +83,9 @@ const envSchema = z.object({
   /** Dev only: serve a fixed fake alert list instead of calling upstream. Ignored in production. */
   ALARM_MOCK: boolish,
 
+  /** Dev only: answer the AI chat from a canned fake provider (no Gemini key needed). Ignored in production. */
+  AI_CHAT_FAKE: boolish,
+
   PIXABAY_BASE_URL: z.string().default('https://pixabay.com/api/'),
   /** Absent → the photos route answers 503. */
   PIXABAY_API_KEY: z.string().optional(),
@@ -216,4 +219,6 @@ export const sharesStorageConfigured = (env: Env): boolean =>
 export const sharesEnabled = (env: Env): boolean => sharesStorageConfigured(env) && alprLocalEnabled(env)
 export const lokiEnabled = (env: Env): boolean => Boolean(env.LOKI_URL)
 export const marketEnabled = (env: Env): boolean => Boolean(env.CARAPIS_API_KEY)
+/** Step 1 of B1: only the fake provider exists. The Gemini key joins this check when its provider lands. */
+export const aiChatEnabled = (env: Env): boolean => env.AI_CHAT_FAKE && env.NODE_ENV !== 'production'
 export const pixabayEnabled = (env: Env): boolean => Boolean(env.PIXABAY_API_KEY)

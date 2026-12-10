@@ -1304,3 +1304,24 @@ export {
   type MailSend,
   type QueueName
 } from './events.js'
+
+export {
+  CHAT_BLOCKED_COUNTRIES,
+  CHAT_DISABLED_REASONS,
+  CHAT_ERROR_CODES,
+  CHAT_MAX_MESSAGES,
+  CHAT_MAX_MESSAGE_CHARS,
+  chatEventSchema,
+  chatMessageSchema,
+  chatRequestSchema,
+  chatSourceSchema,
+  chatStatusSchema,
+  isChatRegionBlocked,
+  type ChatDisabledReason,
+  type ChatErrorCode,
+  type ChatEvent,
+  type ChatMessage,
+  type ChatRequest,
+  type ChatSource,
+  type ChatStatus
+} from './chat.js'
