@@ -1,4 +1,4 @@
-type Translate = (key: string, options?: Record<string, unknown>) => string
+import type { Translate } from '@/lib/translate'
 
 export const ENGINE_POSITIONS = ['front', 'mid', 'rear'] as const
 export type EnginePosition = (typeof ENGINE_POSITIONS)[number]

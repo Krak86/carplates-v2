@@ -137,7 +137,7 @@ export default function UkrPriceBreakdown({
       <ul className="space-y-0.5 text-xs text-[var(--color-muted)]">
         <li>⚠️ {t('value.warn.notPrice')}</li>
         {warnings.map(w => (
-          <li key={w.key}>⚠️ {t(`value.warn.${w.key}`, w.values)}</li>
+          <li key={w.key}>⚠️ {t(`value.warn.${w.key}`, w.values ?? {})}</li>
         ))}
       </ul>
 

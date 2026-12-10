@@ -69,7 +69,8 @@ import {
 import { rankingBadges } from '@/routes/stats/helpers'
 
 /** Loosely-typed `t` so this module doesn't have to fight i18next's generic overloads. */
-export type Translate = (key: string, options?: Record<string, unknown>) => string
+import type { Translate } from '@/lib/translate'
+export type { Translate }
 
 export const EXPORT_FORMATS = ['clipboard', 'txt', 'md', 'csv', 'docx', 'pdf'] as const
 export type ExportFormat = (typeof EXPORT_FORMATS)[number]

@@ -1,7 +1,7 @@
 import type { Generation } from '@carplates/shared'
 import { generationSpan } from '@carplates/shared'
 
-type Translate = (key: string, options?: Record<string, unknown>) => string
+import type { Translate } from '@/lib/translate'
 
 /** "2007–2021"; an open span reads "2023–present" instead of a bare dash. */
 export function generationSpanText(g: Pick<Generation, 'yearFrom' | 'yearTo'>, t: Translate): string {
