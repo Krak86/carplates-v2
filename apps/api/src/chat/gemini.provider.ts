@@ -12,6 +12,7 @@ import type { ChatUsage } from './chat-budget.service.js'
 
 export const CHAT_RETRIEVAL_LIMIT = 4
 export const CHAT_MAX_TOOL_ROUNDS = 3
+export const CHAT_MOT_HITS = 2
 const MAX_RETRIEVED_SOURCES = 3
 const MAX_SOURCES = 5
 
@@ -109,15 +110,31 @@ export class GeminiChatProvider implements ChatProvider {
     }
   }
 
-  /** Top chunks of the last question. A weak result (`miss`) is dropped; a failing embedder must not stop the chat. */
+  /**
+   * Top chunks of the last question: the general sources plus, in parallel, the UK MOT common-faults search (`source: 'mot'`),
+   * which only answers when the text names a known model, so a fault question about a model reaches its fault document.
+   * MOT hits go first (at most `CHAT_MOT_HITS`), the rest is filled from the general hits. A weak result (`miss`) is dropped;
+   * a failing search must not stop the chat.
+   */
   private async retrieve(request: ChatRequest): Promise<SemanticHit[]> {
     const question = request.messages[request.messages.length - 1]?.content ?? ''
     const lang = SEMANTIC_LANGS.find(l => l === request.lang) ?? 'en'
+    const [general, mot] = await Promise.all([
+      this.search({ q: question, lang, limit: CHAT_RETRIEVAL_LIMIT }),
+      this.search({ q: question, lang, limit: CHAT_MOT_HITS, source: 'mot' })
+    ])
+    const out = mot.slice(0, CHAT_MOT_HITS)
+    for (const hit of general) {
+      if (out.length >= CHAT_RETRIEVAL_LIMIT) break
+      if (!out.some(h => h.docId === hit.docId)) out.push(hit)
+    }
+    return out
+  }
+
+  private async search(query: unknown): Promise<SemanticHit[]> {
     try {
-      const result = await this.retrieval.search(
-        semanticSearchQuerySchema.parse({ q: question, lang, limit: CHAT_RETRIEVAL_LIMIT })
-      )
-      return result.miss ? [] : result.hits.slice(0, CHAT_RETRIEVAL_LIMIT)
+      const result = await this.retrieval.search(semanticSearchQuerySchema.parse(query))
+      return result.miss ? [] : result.hits
     } catch (error) {
       this.logger.warn(`retrieval failed: ${error instanceof Error ? error.message : 'unknown'}`)
       return []

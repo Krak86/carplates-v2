@@ -22,7 +22,10 @@ const call = (name: string, args: unknown = {}): GeminiChunk => ({
 })
 
 /** One scripted round per `stream` call. */
-function setup(rounds: GeminiChunk[][], opts: { hits?: SemanticHit[]; miss?: boolean; take?: boolean[] } = {}) {
+function setup(
+  rounds: GeminiChunk[][],
+  opts: { hits?: SemanticHit[]; motHits?: SemanticHit[]; miss?: boolean; take?: boolean[] } = {}
+) {
   const seen: GeminiRequest[] = []
   const port: GeminiPort = {
     async *stream(req) {
@@ -37,7 +40,11 @@ function setup(rounds: GeminiChunk[][], opts: { hits?: SemanticHit[]; miss?: boo
     recordError: vi.fn(async () => {})
   }
   const retrieval = {
-    search: vi.fn(async () => ({ q: '', lang: 'en' as const, hits: opts.hits ?? [], miss: opts.miss ?? false }))
+    search: vi.fn(async (q: { source?: string }) =>
+      q.source === 'mot'
+        ? { q: '', lang: 'en' as const, hits: opts.motHits ?? [], miss: !opts.motHits }
+        : { q: '', lang: 'en' as const, hits: opts.hits ?? [], miss: opts.miss ?? false }
+    )
   }
   const tools = {
     declarations: [{ name: 'lookup_plate', description: 'd', parametersJsonSchema: {} }],
@@ -76,6 +83,25 @@ describe('GeminiChatProvider', () => {
     expect(seen[0]?.system).toContain('Today is 2026-12-10')
     expect(seen[0]?.system).toContain('Type the plate')
     expect(seen[0]?.tools).toHaveLength(1)
+  })
+
+  it('puts MOT fault hits first and fills the rest from the general hits without duplicates', async () => {
+    const mot = [
+      hit('/cars/vw/golf?section=faults', 'Golf faults'),
+      hit('/cars/vw/golf2', 'Golf faults 2'),
+      hit('/m3', 'Golf faults 3')
+    ]
+    const { provider, seen, retrieval } = setup([[text('ok')]], {
+      motHits: mot,
+      hits: [hit('/cars/vw/golf', 'Catalog'), { ...mot[0]!, url: '/dup' }, hit('/r1', 'R1'), hit('/r2', 'R2')]
+    })
+    const events = await collect(provider)
+    expect(retrieval.search).toHaveBeenCalledWith(expect.objectContaining({ source: 'mot', limit: 2 }))
+    const system = seen[0]?.system ?? ''
+    expect(system.indexOf('Golf faults')).toBeLessThan(system.indexOf('Catalog'))
+    expect(system.match(/\[\d\]/g)).toHaveLength(4)
+    const urls = events.flatMap(e => (e.type === 'sources' ? e.sources.map(s => s.url) : []))
+    expect(urls.slice(0, 2)).toEqual(['/cars/vw/golf?section=faults', '/cars/vw/golf2'])
   })
 
   it('drops weak retrieval and survives a failing retrieval', async () => {
