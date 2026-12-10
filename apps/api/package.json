@@ -18,6 +18,7 @@
     "@carplates/shared": "workspace:*",
     "@fastify/multipart": "10.1.9",
     "@fastify/static": "11.0.0",
+    "@google/genai": "3.8.0",
     "@nestjs/common": "11.2.12",
     "@nestjs/core": "11.2.12",
     "@nestjs/platform-fastify": "11.2.12",

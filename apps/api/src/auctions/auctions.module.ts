@@ -7,6 +7,6 @@ import { AuctionsStatsService } from './auctions-stats.service.js'
 @Module({
   controllers: [AuctionsController],
   providers: [AuctionsService, AuctionsStatsService],
-  exports: [AuctionsService]
+  exports: [AuctionsService, AuctionsStatsService]
 })
 export class AuctionsModule {}
