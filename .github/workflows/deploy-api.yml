@@ -95,6 +95,9 @@ jobs:
           MARKET_SHOW_BUDGET: ${{ vars.MARKET_SHOW_BUDGET }}
           PHOTO_VEHICLE_CHECK: ${{ vars.PHOTO_VEHICLE_CHECK }}
           ALARM_API_KEY: ${{ secrets.ALARM_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_CHAT_MODEL: ${{ vars.GEMINI_CHAT_MODEL }}
+          AI_DAILY_BUDGET: ${{ vars.AI_DAILY_BUDGET }}
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
           POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
           POSTHOG_API_HOST: ${{ vars.POSTHOG_API_HOST }}

@@ -11,6 +11,7 @@ import { SimilarModelsService } from './similar-models.service.js'
 
 @Module({
   controllers: [SemanticSearchController, SimilarModelsController, AdminVectorsController],
-  providers: [SemanticSearchService, SimilarModelsService, AdminVectorsService, EmbedderService, MotLexiconService]
+  providers: [SemanticSearchService, SimilarModelsService, AdminVectorsService, EmbedderService, MotLexiconService],
+  exports: [SemanticSearchService]
 })
 export class SemanticSearchModule {}

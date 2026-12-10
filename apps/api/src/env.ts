@@ -85,6 +85,12 @@ const envSchema = z.object({
 
   /** Dev only: answer the AI chat from a canned fake provider (no Gemini key needed). Ignored in production. */
   AI_CHAT_FAKE: boolish,
+  /** Absent → the chat is off in production (and in dev unless AI_CHAT_FAKE). A secret: never log it. */
+  GEMINI_API_KEY: z.string().min(1).optional(),
+  /** Verified against models.list on 2026-12-10 (docs/ai-chat-plan.md "Phase B decisions"). */
+  GEMINI_CHAT_MODEL: z.string().min(1).default('gemini-3.5-flash-lite'),
+  /** Gemini calls per day (a tool question costs 2), counted per America/Los_Angeles day like Google's quota (free tier: 500 RPD). */
+  AI_DAILY_BUDGET: z.coerce.number().int().min(1).max(100_000).default(400),
 
   PIXABAY_BASE_URL: z.string().default('https://pixabay.com/api/'),
   /** Absent → the photos route answers 503. */
@@ -219,6 +225,9 @@ export const sharesStorageConfigured = (env: Env): boolean =>
 export const sharesEnabled = (env: Env): boolean => sharesStorageConfigured(env) && alprLocalEnabled(env)
 export const lokiEnabled = (env: Env): boolean => Boolean(env.LOKI_URL)
 export const marketEnabled = (env: Env): boolean => Boolean(env.CARAPIS_API_KEY)
-/** Step 1 of B1: only the fake provider exists. The Gemini key joins this check when its provider lands. */
-export const aiChatEnabled = (env: Env): boolean => env.AI_CHAT_FAKE && env.NODE_ENV !== 'production'
+/** Which model answers the chat: the dev fake wins when `AI_CHAT_FAKE` is set (never in production), else Gemini when a key exists. */
+export const aiChatProvider = (env: Env): 'fake' | 'gemini' | null => {
+  if (env.AI_CHAT_FAKE && env.NODE_ENV !== 'production') return 'fake'
+  return env.GEMINI_API_KEY ? 'gemini' : null
+}
 export const pixabayEnabled = (env: Env): boolean => Boolean(env.PIXABAY_API_KEY)

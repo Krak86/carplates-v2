@@ -2427,5 +2427,11 @@ export type SearchMissRow = typeof searchMisses.$inferSelect
 export const aiUsage = app.table('ai_usage', {
   day: date('day').primaryKey(),
   requests: integer('requests').notNull().default(0),
-  tokens: integer('tokens').notNull().default(0)
+  tokens: integer('tokens').notNull().default(0),
+  messages: integer('messages').notNull().default(0),
+  toolCalls: integer('tool_calls').notNull().default(0),
+  inputTokens: integer('input_tokens').notNull().default(0),
+  outputTokens: integer('output_tokens').notNull().default(0),
+  /** Error count per code (`rate`, `unavailable`, `budget`), counters only. */
+  errors: jsonb('errors').$type<Record<string, number>>().notNull().default({})
 })
