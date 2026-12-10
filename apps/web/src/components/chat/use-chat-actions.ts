@@ -5,6 +5,7 @@ import { useEffect, useReducer, useRef } from 'react'
 import { ApiError, chatUrl, isRateLimited } from '@/lib/api'
 import { useUiStore } from '@/store/ui-store'
 
+import { loadChatTurns } from './chat-storage'
 import {
   CHAT_RATE_COOLDOWN_MS,
   errorForStatus,
@@ -19,17 +20,19 @@ type Result = {
   state: ChatState
   send: (text: string) => void
   stop: () => void
+  /** Aborts a running answer and empties the conversation. */
+  reset: () => void
   retry: () => void
 }
 
 /**
  * The chat conversation: a local reducer over the SSE events of `POST /api/chat` (`fetch` + `eventsource-parser`, every
  * frame validated with the shared `chatEventSchema`). One `AbortController` is the Stop button and also fires on unmount,
- * which closes the stream and so aborts the provider call on the server. Nothing is persisted.
+ * which closes the stream and so aborts the provider call on the server. Persistence is the drawer's call (`chat-storage.ts`, only when the visitor chooses to keep it).
  */
 export function useChatActions(): Result {
   const lang = useUiStore(s => s.lang)
-  const [state, dispatch] = useReducer(reduceChat, initialChatState)
+  const [state, dispatch] = useReducer(reduceChat, initialChatState, init => ({ ...init, turns: loadChatTurns() }))
   const controllerRef = useRef<AbortController | null>(null)
   const cooldownRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const turnsRef = useRef(state.turns)
@@ -120,5 +123,10 @@ export function useChatActions(): Result {
     void stream(toRequestMessages(turnsRef.current))
   }
 
-  return { state, send, stop, retry }
+  const reset = (): void => {
+    controllerRef.current?.abort()
+    dispatch({ type: 'reset' })
+  }
+
+  return { state, send, stop, reset, retry }
 }

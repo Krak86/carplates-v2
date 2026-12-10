@@ -5422,5 +5422,16 @@
   "chat.error.budget": "The daily limit of assistant questions is used up. Please try tomorrow.",
   "chat.error.region": "The assistant is not available in your region.",
   "chat.live.started": "The assistant is answering",
-  "chat.live.finished": "The answer is ready"
+  "chat.live.finished": "The answer is ready",
+  "chat.loading": "Loading the assistant...",
+  "chat.share": "Copy a link to a new chat",
+  "chat.share.copied": "Link copied",
+  "chat.share.failed": "Could not copy the link",
+  "chat.resize": "Resize the chat panel",
+  "chat.new": "New chat",
+  "chat.closeDialog.title": "Leave the chat?",
+  "chat.closeDialog.body": "The chat window will close. Keep this conversation to continue later (saved on this device only), or discard it and start from scratch next time.",
+  "chat.closeDialog.keep": "Keep and close",
+  "chat.closeDialog.discard": "Discard and close",
+  "chat.closeDialog.stay": "Stay in chat"
 }

@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import { errorForStatus, initialChatState, reduceChat, toRequestMessages, toolLabelKey } from './helpers'
+import {
+  CHAT_WIDTH_MIN,
+  chatShareUrl,
+  clampChatWidth,
+  errorForStatus,
+  prefillFromParam,
+  initialChatState,
+  reduceChat,
+  toRequestMessages,
+  toolLabelKey
+} from './helpers'
 import type { ChatAction, ChatState } from './types'
 
 const run = (actions: ChatAction[], from: ChatState = initialChatState): ChatState => actions.reduce(reduceChat, from)
@@ -154,5 +164,21 @@ describe('mappings', () => {
   it('labels known tools and falls back for others', () => {
     expect(toolLabelKey('lookup_plate')).toBe('chat.tool.lookup_plate')
     expect(toolLabelKey('whatever')).toBe('chat.tool.other')
+  })
+})
+
+describe('drawer width and share link', () => {
+  it('clamps the width between the minimum and 70 % of the window', () => {
+    expect(clampChatWidth(100, 1400)).toBe(CHAT_WIDTH_MIN)
+    expect(clampChatWidth(500, 1400)).toBe(500)
+    expect(clampChatWidth(5000, 1400)).toBe(979)
+    expect(clampChatWidth(5000, 300)).toBe(CHAT_WIDTH_MIN)
+  })
+
+  it('builds the new-chat link and a masked, capped prefill', () => {
+    expect(chatShareUrl('https://carsua.app')).toBe('https://carsua.app/?chat=1')
+    expect(prefillFromParam(null)).toBe('')
+    expect(prefillFromParam('x'.repeat(5000))).toHaveLength(1000)
+    expect(prefillFromParam('check AA1234BB please')).not.toContain('AA1234BB')
   })
 })

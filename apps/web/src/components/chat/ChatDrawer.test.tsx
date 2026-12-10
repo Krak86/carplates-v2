@@ -23,16 +23,19 @@ function sseResponse(chunks: string[], status = 200): Response {
   return new Response(body, { status, headers: { 'content-type': 'text/event-stream' } })
 }
 
-function renderDrawer() {
+function renderDrawer(url = '/') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <ChatDrawer />
     </MemoryRouter>
   )
 }
 
 describe('ChatDrawer', () => {
-  beforeEach(() => vi.restoreAllMocks())
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    localStorage.clear()
+  })
   afterEach(() => vi.unstubAllGlobals())
 
   it('is axe clean when open and empty, with the privacy note and the input focused first', async () => {
@@ -40,6 +43,41 @@ describe('ChatDrawer', () => {
     expect(screen.getByRole('dialog', { name: /carsua/i })).toBeInTheDocument()
     expect(screen.getByText(/Google/)).toBeInTheDocument()
     await expectNoA11yViolations(baseElement)
+  })
+
+  it('prefills the input from ?q= (masked) and offers a link to a new chat', () => {
+    renderDrawer('/?chat=1&q=what+is+a+recall')
+    expect(screen.getByRole('textbox')).toHaveValue('what is a recall')
+    expect(screen.getByRole('button', { name: /link/i })).toBeInTheDocument()
+    expect(screen.getByRole('separator')).toHaveAttribute('aria-valuenow', '448')
+  })
+
+  it('asks before closing a conversation and keeps or discards it', async () => {
+    localStorage.clear()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => sseResponse([frame({ type: 'token', text: 'Hi there' }), frame({ type: 'done' })]))
+    )
+    renderDrawer()
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'hello' } })
+    fireEvent.click(screen.getByRole('button', { name: /send|надіслати/i }))
+    await screen.findByText('Hi there')
+    fireEvent(screen.getAllByRole('dialog')[0]!, new Event('cancel', { cancelable: true }))
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /keep|зберегти/i }))
+    expect(localStorage.getItem('carplates.chat.history')).toContain('Hi there')
+  })
+
+  it('starts a new chat from a restored conversation', () => {
+    localStorage.setItem(
+      'carplates.chat.history',
+      JSON.stringify([{ role: 'user', text: 'old question', sources: [] }])
+    )
+    renderDrawer()
+    expect(screen.getByText('old question')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^(new chat|новий чат)$/i }))
+    expect(screen.queryByText('old question')).not.toBeInTheDocument()
+    expect(localStorage.getItem('carplates.chat.history')).toBeNull()
   })
 
   it('streams an answer with a tool row and source chips', async () => {

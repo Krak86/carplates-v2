@@ -28,3 +28,4 @@ export type ChatAction =
   | { type: 'retry' }
   | { type: 'fail'; code: ChatUiError }
   | { type: 'cooldown_end' }
+  | { type: 'reset' }

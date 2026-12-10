@@ -1,4 +1,4 @@
-import { CHAT_MAX_MESSAGE_CHARS } from '@carplates/shared'
+import { CHAT_MAX_MESSAGE_CHARS, maskIdentifiers } from '@carplates/shared'
 import type { ChatMessage } from '@carplates/shared'
 
 import type { ChatAction, ChatPhase, ChatState, ChatTurn, ChatUiError } from './types'
@@ -7,6 +7,32 @@ import type { ChatAction, ChatPhase, ChatState, ChatTurn, ChatUiError } from './
 export const CHAT_HISTORY_TURNS = 6
 /** How long the input stays locked after a `rate` error (the per-IP window is about 30 s). */
 export const CHAT_RATE_COOLDOWN_MS = 30_000
+
+/** Drawer width (desktop): default is the old `max-w-md`, the user can drag it between the min and 70 % of the window. */
+/** Turns kept for "continue later" (the same 12 the server accepts). */
+export const CHAT_STORED_TURNS = 12
+export const CHAT_WIDTH_DEFAULT = 448
+export const CHAT_WIDTH_MIN = 320
+export const CHAT_WIDTH_STEP = 24
+export const CHAT_WIDTH_KEY = 'carplates.chat.width'
+
+export function chatWidthMax(viewport: number): number {
+  return Math.max(CHAT_WIDTH_MIN, Math.floor(viewport * 0.7))
+}
+
+export function clampChatWidth(width: number, viewport: number): number {
+  return Math.min(chatWidthMax(viewport), Math.max(CHAT_WIDTH_MIN, Math.round(width)))
+}
+
+/** The `?q=` of a shared chat link as a draft: identifiers masked, capped to the message limit. Never sent automatically. */
+export function prefillFromParam(q: string | null): string {
+  return q ? maskIdentifiers(q).trim().slice(0, CHAT_MAX_MESSAGE_CHARS) : ''
+}
+
+/** Link that opens a new, empty chat on any page (`?chat=1`). */
+export function chatShareUrl(origin: string): string {
+  return `${origin}/?chat=1`
+}
 
 export const initialChatState: ChatState = { turns: [], phase: 'idle', error: null }
 
@@ -57,6 +83,7 @@ export function reduceChat(state: ChatState, action: ChatAction): ChatState {
     if (last?.role !== 'assistant') return state
     return { turns: [...state.turns.slice(0, -1), emptyAssistant()], phase: 'streaming', error: null }
   }
+  if (action.type === 'reset') return initialChatState
   if (action.type === 'cooldown_end') {
     return state.phase === 'error' && state.error === 'rate' ? { ...state, phase: 'idle', error: null } : state
   }

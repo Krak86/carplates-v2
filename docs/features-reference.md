@@ -933,6 +933,8 @@ Plan, probe numbers and per-step notes: `docs/brand-pronounce-plan.md`.
 
 ## AI chat drawer (web, B2, 2026-12-10)
 
+- **UX additions (2026-12-10):** `?chat=1` (+ `?q=` masked prefill, never auto-sent) opens the drawer, the header link button copies `/?chat=1`; drawer width is draggable / keyboard resizable (`use-chat-resize.ts`, `localStorage` `carplates.chat.width`); closing with a conversation asks keep / discard / stay (`ChatCloseDialog`, `Modal` `beforeClose`), kept turns live in `localStorage` `carplates.chat.history` (`chat-storage.ts`); the first open shows a `ChatLoading` pill while the chunk + pack load.
+
 Plan: `docs/ai-chat-plan.md` section 5. API contract: `packages/shared/src/chat.ts`.
 
 - **Launcher:** `components/chat/ChatLauncher.tsx`, lazy in `Layout`, bottom-left (ScrollButtons own the bottom-right corner). Renders only when `chatStatusQuery` (`['chat', 'status']`, online-only, not in `OFFLINE_LIMITS`, no retry) says `enabled`; hidden on `region` / `disabled` / a failed request / zen mode. The drawer and its `chat` dictionary pack load on the first click (`lazyWithPacks`); `chat.launcher` is the only key kept in core. Chunks are in `globIgnores` (online-only).

@@ -120,7 +120,7 @@ export const PACKS = {
     prefixes: ['chat'],
     // The drawer and its parts load with the first click; the always-lazy launcher only needs its label.
     owners: ['src/components/chat/'],
-    keep: ['chat.launcher']
+    keep: ['chat.launcher', 'chat.loading']
   },
   vin: {
     prefixes: ['vin'],

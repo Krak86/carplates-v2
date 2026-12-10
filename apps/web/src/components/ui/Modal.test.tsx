@@ -23,6 +23,20 @@ describe('Modal', () => {
     vi.useRealTimers()
   })
 
+  it('stays open when beforeClose vetoes a close', () => {
+    const onClose = vi.fn()
+    render(
+      <Modal labelledBy="t" onClose={onClose} beforeClose={() => false}>
+        <div>
+          <h2 id="t">Title</h2>
+        </div>
+      </Modal>
+    )
+    cancel(screen.getByRole('dialog'))
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
   it('opens as a modal dialog named by its heading', async () => {
     render(
       <Modal labelledBy="t" onClose={() => {}}>
