@@ -30,6 +30,7 @@ export default function ChatDrawer(): ReactNode {
   const [confirmClose, setConfirmClose] = useState(false)
   const [draft, setDraft] = useState(() => prefillFromParam(params.get('q')) || useUiStore.getState().chatPrefill)
   const listRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
   const { turns, phase, error } = state
   const busy = isChatBusy(phase)
   const locked = phase === 'error' && error === 'rate'
@@ -41,6 +42,15 @@ export default function ChatDrawer(): ReactNode {
     const el = listRef.current
     if (el) el.scrollTop = el.scrollHeight
   }, [turns, phase])
+
+  // Grow the input with its text (typing, paste, a prefill); CSS `max-h` caps it and the rest scrolls.
+  // Width is a dependency because narrowing the sheet re-wraps the text.
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [draft, width])
 
   // Start / finish only: announcing every token would flood a screen reader.
   const announcedRef = useRef(phase)
@@ -234,6 +244,7 @@ export default function ChatDrawer(): ReactNode {
             </label>
             <textarea
               id="chat-input"
+              ref={inputRef}
               data-autofocus
               rows={2}
               value={draft}
@@ -242,7 +253,7 @@ export default function ChatDrawer(): ReactNode {
               placeholder={t('chat.input.placeholder')}
               onChange={e => setDraft(e.target.value)}
               onKeyDown={onKeyDown}
-              className="min-w-0 flex-1 resize-none rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm disabled:opacity-50"
+              className="max-h-48 min-w-0 flex-1 resize-none rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm disabled:opacity-50"
             />
             {busy ? (
               <button
