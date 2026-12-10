@@ -145,6 +145,8 @@ export class SpaController {
   @Get('*')
   async serve(@Req() req: FastifyRequest, @Res() reply: FastifyReply): Promise<void> {
     const pathname = (req.url.split('?')[0] ?? '/') || '/'
+    // An unknown API path is a JSON 404 (Nest's default body), never the SPA shell with a 200.
+    if (pathname === '/api' || pathname.startsWith('/api/')) throw new NotFoundException()
     const rel = safeDecode(pathname.replace(/^\/+/, ''))
 
     // real file under the dist dir → serve it

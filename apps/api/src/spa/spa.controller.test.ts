@@ -382,6 +382,18 @@ describe('SpaController meta injection', () => {
     expect(await get('/about')).toContain('data-build="new"')
   })
 
+  it('answers an unknown /api/* path with a JSON 404, not the SPA shell', async () => {
+    for (const url of ['/api/chat/status', '/api/nope?x=1', '/api/', '/api']) {
+      const res = await app.inject({ method: 'GET', url })
+      expect(res.statusCode, url).toBe(404)
+      expect(res.headers['content-type'], url).toContain('application/json')
+      expect(res.body, url).not.toContain('<html')
+      expect(JSON.parse(res.body)).toMatchObject({ statusCode: 404 })
+    }
+    // a path that merely starts with "api" is still an SPA route
+    expect((await app.inject({ method: 'GET', url: '/apiary' })).statusCode).toBe(200)
+  })
+
   describe('hostile paths', () => {
     const SECRET = 'TOP-SECRET-OUTSIDE-DIST'
     const secretName = 'spa-secret-outside.txt'
