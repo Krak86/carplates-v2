@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import AskAssistantLink from '@/components/chat/AskAssistantLink'
 import { announce } from '@/store/announcer-store'
 
 import SemanticHitCard from './SemanticHitCard'
@@ -47,6 +48,7 @@ export default function SemanticResults({ q }: Props): ReactNode {
           {message}
         </p>
       )}
+      {(state === 'found' || state === 'miss') && <AskAssistantLink question={q} className="mt-2" />}
       {(faults.length > 0 || hits.length > 0) && (
         <>
           {state === 'miss' && (

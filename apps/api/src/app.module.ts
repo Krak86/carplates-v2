@@ -20,6 +20,7 @@ import { SharesModule, SharesStorageModule } from './shares/shares.module.js'
 import { SyncModule } from './sync/sync.module.js'
 import { FuelModule } from './fuel/fuel.module.js'
 import { FxModule } from './fx/fx.module.js'
+import { ChatModule } from './chat/chat.module.js'
 import { CardModule } from './card/card.module.js'
 import { EvModule } from './ev/ev.module.js'
 import { MotModule } from './mot/mot.module.js'
@@ -109,6 +110,7 @@ import { WikispecsModule } from './wikispecs/wikispecs.module.js'
     LossesModule,
     DreamModule,
     MarketModule,
+    ChatModule,
     RiaModule,
     GenerationsModule,
     WikispecsModule,

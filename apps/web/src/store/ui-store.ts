@@ -2,6 +2,7 @@ import { flushSync } from 'react-dom'
 import { create } from 'zustand'
 
 import i18n, { initialLang, loadLang, persistLang } from '@/i18n'
+import { sanitizeChatPrefill } from '@/lib/chat-prefill'
 import { LOCAL_MODELS_CLEARED_EVENT } from '@/lib/local-models'
 import { runLangTransition } from '@/lib/view-transition'
 import type { Lang } from '@/i18n'
@@ -225,6 +226,10 @@ interface UiState {
   textSize: TextSize
   font: Font
   drawerOpen: boolean
+  /** The AI chat drawer (components/chat). The conversation itself is local to the drawer and dies with it. */
+  chatOpen: boolean
+  /** Text for the chat input set by an "Ask the assistant" link (already masked); the drawer reads it once on open, closing clears it. */
+  chatPrefill: string
   /** Relax zen mode: header, footer links and share buttons are hidden so only the background shows (never persisted). */
   zen: boolean
   cardTiltEnabled: boolean
@@ -240,6 +245,9 @@ interface UiState {
   setTextSize: (size: TextSize) => void
   setFont: (font: Font) => void
   setDrawerOpen: (open: boolean) => void
+  setChatOpen: (open: boolean) => void
+  /** Opens the chat with `prefill` in the input (masked, never sent). */
+  openChat: (prefill?: string) => void
   setZen: (zen: boolean) => void
   toggleCardTilt: () => void
   setBlueprintEnabled: (enabled: boolean) => void
@@ -256,6 +264,8 @@ export const useUiStore = create<UiState>((set, get) => ({
   textSize: startTextSize,
   font: startFont,
   drawerOpen: false,
+  chatOpen: false,
+  chatPrefill: '',
   zen: false,
   cardTiltEnabled: initialCardTiltEnabled(),
   blueprintEnabled: initialBlueprintEnabled(),
@@ -326,6 +336,8 @@ export const useUiStore = create<UiState>((set, get) => ({
     }
   },
   setDrawerOpen: (drawerOpen): void => set({ drawerOpen }),
+  setChatOpen: (chatOpen): void => set(chatOpen ? { chatOpen } : { chatOpen, chatPrefill: '' }),
+  openChat: (prefill): void => set({ chatOpen: true, chatPrefill: sanitizeChatPrefill(prefill) }),
   setZen: (zen): void => set(zen ? { zen, drawerOpen: false } : { zen }),
   toggleCardTilt: (): void =>
     set(s => {

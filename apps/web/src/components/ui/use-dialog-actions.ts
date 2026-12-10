@@ -5,6 +5,8 @@ type Options = {
   onClose: () => void
   /** False while Escape and a backdrop click must not close (e.g. a request is pending). */
   dismissible: boolean
+  /** Called before a close starts; return false to veto it (the caller then asks, e.g. "keep the conversation?"). */
+  beforeClose?: () => boolean
 }
 
 /** Longest exit we wait for: the CSS duration is ~180 ms, so a missed `transitionend` never strands the dialog. */
@@ -33,16 +35,18 @@ function hasExitTransition(dialog: HTMLDialogElement): boolean {
  * `onClose` after `transitionend` (timeout fallback; at once without a transition). The native close is always prevented
  * so React owns the open state.
  */
-export function useDialogActions({ onClose, dismissible }: Options) {
+export function useDialogActions({ onClose, dismissible, beforeClose }: Options) {
   const ref = useRef<HTMLDialogElement>(null)
   const pressedOnBackdropRef = useRef(false)
   const onCloseRef = useRef(onClose)
+  const beforeCloseRef = useRef(beforeClose)
   const closingRef = useRef(false)
   const cleanupExitRef = useRef<(() => void) | null>(null)
   const fullscreenExitedAtRef = useRef(0)
 
   useEffect(() => {
     onCloseRef.current = onClose
+    beforeCloseRef.current = beforeClose
   })
 
   useEffect(() => {
@@ -72,6 +76,7 @@ export function useDialogActions({ onClose, dismissible }: Options) {
   const requestClose = (): void => {
     const dialog = ref.current
     if (!dialog || closingRef.current) return
+    if (beforeCloseRef.current && !beforeCloseRef.current()) return
     closingRef.current = true
     if (!hasExitTransition(dialog)) {
       onCloseRef.current()

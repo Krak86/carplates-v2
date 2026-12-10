@@ -38,7 +38,8 @@ const SLICES: Record<Lang, Record<SliceKind, Loader>> = {
     read: () => import('./ua.read.pack.json'),
     size: () => import('./ua.size.pack.json'),
     safety: () => import('./ua.safety.pack.json'),
-    vin: () => import('./ua.vin.pack.json')
+    vin: () => import('./ua.vin.pack.json'),
+    chat: () => import('./ua.chat.pack.json')
   },
   ru: {
     core: () => import('./ru.core.pack.json'),
@@ -59,7 +60,8 @@ const SLICES: Record<Lang, Record<SliceKind, Loader>> = {
     read: () => import('./ru.read.pack.json'),
     size: () => import('./ru.size.pack.json'),
     safety: () => import('./ru.safety.pack.json'),
-    vin: () => import('./ru.vin.pack.json')
+    vin: () => import('./ru.vin.pack.json'),
+    chat: () => import('./ru.chat.pack.json')
   },
   en: {
     core: () => import('./en.core.pack.json'),
@@ -80,7 +82,8 @@ const SLICES: Record<Lang, Record<SliceKind, Loader>> = {
     read: () => import('./en.read.pack.json'),
     size: () => import('./en.size.pack.json'),
     safety: () => import('./en.safety.pack.json'),
-    vin: () => import('./en.vin.pack.json')
+    vin: () => import('./en.vin.pack.json'),
+    chat: () => import('./en.chat.pack.json')
   }
 }
 const DELTAS: Partial<Record<Lang, Partial<Record<SliceKind, Loader>>>> = {

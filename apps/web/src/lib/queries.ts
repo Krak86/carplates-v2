@@ -23,6 +23,7 @@ import {
   getAlarmHistory,
   getAlarmStats,
   getAlarms,
+  getChatStatus,
   getDreamSummary,
   getLosses,
   getLossesHistory,
@@ -992,6 +993,16 @@ export function sharedPhotoQuery(token: string) {
     queryFn: () => getShare(token),
     retry: false,
     staleTime: 60_000
+  })
+}
+
+/** Online-only and not in `OFFLINE_LIMITS`, so never persisted. A failed fetch just means no launcher. */
+export function chatStatusQuery() {
+  return queryOptions({
+    queryKey: ['chat', 'status'],
+    queryFn: ({ signal }) => getChatStatus(signal),
+    staleTime: 5 * 60_000,
+    retry: false
   })
 }
 

@@ -36,6 +36,7 @@ const HASH_SCROLL_MS = 100
 const HASH_SCROLL_TRIES = 30
 
 const ScrollButtons = lazy(() => import('@/components/ScrollButtons'))
+const ChatLauncher = lazy(() => import('@/components/chat/ChatLauncher'))
 
 type Props = {
   children: ReactNode
@@ -250,6 +251,12 @@ export default function Layout({ children }: Props): ReactNode {
           </Suspense>
         </LoadErrorBoundary>
       )}
+      {/* Shows itself only when GET /api/chat/status says enabled (not in a blocked region / without a key). */}
+      <LoadErrorBoundary silent>
+        <Suspense fallback={null}>
+          <ChatLauncher />
+        </Suspense>
+      </LoadErrorBoundary>
       <PwaUpdatePrompt />
 
       {/* Edge-to-edge (viewport-fit=cover): the system nav bar turns transparent, so blur what scrolls under it. */}

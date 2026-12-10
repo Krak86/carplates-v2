@@ -16,6 +16,8 @@ type Props = {
   alert?: boolean
   /** `fade` drops the panel's scale/translate (a full-screen viewer). Default `scale`. */
   motion?: 'scale' | 'fade'
+  /** Return false to veto a close (Escape, backdrop, a `data-modal-close` click) and ask first; the modal stays open. */
+  beforeClose?: () => boolean
   /** Layout of the full-screen dialog box (alignment, padding, `backdrop:` colour). The panel is the child. */
   className?: string
   children: ReactNode
@@ -39,12 +41,14 @@ export default function Modal({
   describedBy,
   alert = false,
   motion = 'scale',
+  beforeClose,
   className = DEFAULT_LAYOUT,
   children
 }: Props): ReactNode {
   const { ref, handleKeyDown, handleCancel, handlePointerDown, handleClick } = useDialogActions({
     onClose,
-    dismissible
+    dismissible,
+    beforeClose
   })
 
   return createPortal(
