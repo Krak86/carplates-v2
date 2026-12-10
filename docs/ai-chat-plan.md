@@ -69,6 +69,15 @@ Verified in Google AI Studio on the owner's free-tier project the same day. Re-c
 - **Admin "AI usage" tab (B1 or follow-up):** extend `ai_usage` with per-day calls, messages, tool calls, input / output tokens (from the response usage metadata) and error counts by code. Counters only, never message text. Google's remaining quota is visible in AI Studio only.
 - **SSE without `@Res()`:** propose first (rule from the owner). Candidate: `StreamableFile` over `Readable.from(sseEncode(service.stream()))` as in `wiki-recolor.controller.ts`, `Cache-Control: no-store`, `X-Accel-Buffering: no`, abort the Gemini call on request `close`. Verify it flushes incrementally on the pinned Nest version before building on it.
 
+### Chat UX follow-ups (discussed 2026-12-10, nothing built)
+
+- **Share history:** the server stores nothing today (the client sends the history each time), so "share" has no source. Step 1 is client-only copy / download as text. A shareable snapshot link needs a table, expiry, `noindex` and a privacy-page entry, and the free-tier terms (Google reviewers may read prompts) argue for keeping it opt-in and last.
+- **Shareable "open the chat" link:** `?chat=1` (+ optional `&q=` prefill, never auto-sent, masked). Only opens when `/api/chat/status` is enabled, so a blocked region just sees the page.
+- **History for signed-in users:** possible with `app` schema tables (see the PLAN.md B2b box); anonymous keeps "dies on close" (decision 4c). Needs account-deletion cascade and privacy copy.
+- **Context limit:** server 12 messages x 1000 chars; client sends the last 6 turns, each cut to 1000 chars. The model window is not binding; TPM / RPD are.
+- **Movable / resizable drawer:** a drag handle on the left edge, width remembered; a real "mover" needs a non-modal variant of `ui/Modal`. Library optional (`react-resizable-panels` is not a dependency).
+- **Lazy loading:** drawer, reducer and `chat` pack already load on the first click (`lazyWithPacks`), only the launcher + status query load with the layout. Gap: no loading indicator during that first load.
+
 ### Embedder (decision 2026-11-18)
 
 - A local model through `@huggingface/transformers` (transformers.js, ONNX, CPU), same mechanism as the cached
