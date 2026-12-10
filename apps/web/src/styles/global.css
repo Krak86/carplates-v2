@@ -1170,3 +1170,25 @@ body:has(dialog[open]) {
   background: var(--color-primary);
   background: linear-gradient(90deg, var(--color-primary), oklch(0.78 0.19 230));
 }
+
+/* AI chat: the typing cursor of the answer being streamed (static under reduced motion, never announced). */
+.chat-cursor {
+  display: inline-block;
+  width: 0.5ch;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: currentColor;
+  opacity: 0.6;
+  animation: chat-cursor-blink 1s steps(2, start) infinite;
+}
+@keyframes chat-cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-cursor {
+    animation: none;
+  }
+}

@@ -116,6 +116,12 @@ export const PACKS = {
     // `safety.video`: YouTubeModal / CrashVideoModal, also opened from VideoStrip.
     keep: ['safety.viewLink', 'safety.chip.', 'safety.tab', 'safety.video']
   },
+  chat: {
+    prefixes: ['chat'],
+    // The drawer and its parts load with the first click; the always-lazy launcher only needs its label.
+    owners: ['src/components/chat/'],
+    keep: ['chat.launcher']
+  },
   vin: {
     prefixes: ['vin'],
     // The plate card, the VIN card and everything in them. `rdw` stays core (RdwSpecs.helpers is eager and builds

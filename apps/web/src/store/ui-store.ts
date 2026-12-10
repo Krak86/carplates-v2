@@ -225,6 +225,8 @@ interface UiState {
   textSize: TextSize
   font: Font
   drawerOpen: boolean
+  /** The AI chat drawer (components/chat). The conversation itself is local to the drawer and dies with it. */
+  chatOpen: boolean
   /** Relax zen mode: header, footer links and share buttons are hidden so only the background shows (never persisted). */
   zen: boolean
   cardTiltEnabled: boolean
@@ -240,6 +242,7 @@ interface UiState {
   setTextSize: (size: TextSize) => void
   setFont: (font: Font) => void
   setDrawerOpen: (open: boolean) => void
+  setChatOpen: (open: boolean) => void
   setZen: (zen: boolean) => void
   toggleCardTilt: () => void
   setBlueprintEnabled: (enabled: boolean) => void
@@ -256,6 +259,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   textSize: startTextSize,
   font: startFont,
   drawerOpen: false,
+  chatOpen: false,
   zen: false,
   cardTiltEnabled: initialCardTiltEnabled(),
   blueprintEnabled: initialBlueprintEnabled(),
@@ -326,6 +330,7 @@ export const useUiStore = create<UiState>((set, get) => ({
     }
   },
   setDrawerOpen: (drawerOpen): void => set({ drawerOpen }),
+  setChatOpen: (chatOpen): void => set({ chatOpen }),
   setZen: (zen): void => set(zen ? { zen, drawerOpen: false } : { zen }),
   toggleCardTilt: (): void =>
     set(s => {

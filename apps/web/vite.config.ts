@@ -207,6 +207,9 @@ export default defineConfig({
           'assets/SettingsRoute-*.js',
           'assets/ProfileRoute-*.js',
           'assets/AdminRoute-*.js',
+          // The AI chat needs the API (status, SSE stream); the drawer and its dictionary pack load on the first click.
+          'assets/ChatDrawer-*.js',
+          'assets/_i18n_*-chat-*.js',
           // Sharing a photo needs the session and the API; the dialog is fetched on the first click.
           'assets/SharePhotoDialog-*.js',
           'assets/PendingShareResume-*.js',

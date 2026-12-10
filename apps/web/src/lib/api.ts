@@ -1,5 +1,6 @@
 import {
   alarmHistoryResponseSchema,
+  chatStatusSchema,
   alarmStatsResponseSchema,
   alarmsResponseSchema,
   dreamSummaryResponseSchema,
@@ -125,6 +126,7 @@ import {
   similarModelsResponseSchema
 } from '@carplates/shared'
 import type {
+  ChatStatus,
   AlarmHistoryResponse,
   AlarmStatsResponse,
   AlarmsResponse,
@@ -1099,6 +1101,14 @@ export async function signOut(): Promise<SessionResponse> {
 
 export async function deleteAccount(): Promise<SessionResponse> {
   return sessionResponseSchema.parse(await sendJson('DELETE', '/api/auth/me'))
+}
+
+/** `POST` target of the chat stream (the route must stay exactly `POST /api/chat`, the Cloudflare region rule matches it). */
+export const chatUrl = `${BASE}/api/chat`
+
+/** Visitors the chat is off for (region, no key) get `enabled: false`; the launcher stays hidden. Never edge-cached. */
+export async function getChatStatus(signal?: AbortSignal): Promise<ChatStatus> {
+  return chatStatusSchema.parse(await getJson('/api/chat/status', signal))
 }
 
 export async function getFeatures(): Promise<FeaturesResponse> {

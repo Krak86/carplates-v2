@@ -1,0 +1,110 @@
+import { CHAT_MAX_MESSAGE_CHARS } from '@carplates/shared'
+import type { ChatMessage } from '@carplates/shared'
+
+import type { ChatAction, ChatPhase, ChatState, ChatTurn, ChatUiError } from './types'
+
+/** The history sent with a request (the server keeps 12 at most; fewer tokens for Gemini). */
+export const CHAT_HISTORY_TURNS = 6
+/** How long the input stays locked after a `rate` error (the per-IP window is about 30 s). */
+export const CHAT_RATE_COOLDOWN_MS = 30_000
+
+export const initialChatState: ChatState = { turns: [], phase: 'idle', error: null }
+
+const emptyAssistant = (): ChatTurn => ({ role: 'assistant', text: '', tools: [], sources: [] })
+
+export const isChatBusy = (phase: ChatPhase): boolean => phase === 'streaming' || phase === 'tool-running'
+
+function patchLast(turns: ChatTurn[], patch: (turn: ChatTurn) => ChatTurn): ChatTurn[] {
+  const last = turns[turns.length - 1]
+  if (last?.role !== 'assistant') return turns
+  return [...turns.slice(0, -1), patch(last)]
+}
+
+/**
+ * The request body messages for `turns`: trailing assistant turns (the empty one being filled, or a stopped / failed one
+ * on retry) are dropped so the last message is the user's, empty assistant turns are skipped, and only the last
+ * `CHAT_HISTORY_TURNS` are sent, each capped to the server's limit.
+ */
+export function toRequestMessages(turns: readonly ChatTurn[]): ChatMessage[] {
+  let end = turns.length
+  while (end > 0 && turns[end - 1]?.role === 'assistant') end--
+  return turns
+    .slice(0, end)
+    .filter(t => t.text.trim().length > 0)
+    .slice(-CHAT_HISTORY_TURNS)
+    .map(t => ({ role: t.role, content: t.text.trim().slice(0, CHAT_MAX_MESSAGE_CHARS) }))
+}
+
+/** HTTP status of a failed `POST /api/chat` (429 is checked with `isRateLimited` by the caller). */
+export function errorForStatus(status: number): ChatUiError {
+  return status === 403 ? 'region' : 'unavailable'
+}
+
+/**
+ * The chat state machine, pure so every transition is unit-tested without React. Server events only apply while an
+ * answer is being produced (`streaming` / `tool-running`): late or out-of-order events after Stop, an error or `done` are ignored.
+ */
+export function reduceChat(state: ChatState, action: ChatAction): ChatState {
+  if (action.type === 'send') {
+    if (isChatBusy(state.phase)) return state
+    const user: ChatTurn = { role: 'user', text: action.text, tools: [], sources: [] }
+    return { turns: [...state.turns, user, emptyAssistant()], phase: 'streaming', error: null }
+  }
+  if (action.type === 'retry') {
+    if (state.phase !== 'error' && state.phase !== 'cancelled') return state
+    if (state.error === 'rate' || state.error === 'budget') return state
+    const last = state.turns[state.turns.length - 1]
+    if (last?.role !== 'assistant') return state
+    return { turns: [...state.turns.slice(0, -1), emptyAssistant()], phase: 'streaming', error: null }
+  }
+  if (action.type === 'cooldown_end') {
+    return state.phase === 'error' && state.error === 'rate' ? { ...state, phase: 'idle', error: null } : state
+  }
+  if (!isChatBusy(state.phase)) return state
+
+  switch (action.type) {
+    case 'abort':
+      return { ...state, phase: 'cancelled' }
+    case 'fail':
+      return { ...state, phase: 'error', error: action.code }
+    case 'error':
+      return { ...state, phase: 'error', error: action.code }
+    case 'done':
+      return { ...state, phase: 'done' }
+    case 'token':
+      return {
+        ...state,
+        phase: 'streaming',
+        turns: patchLast(state.turns, t => ({ ...t, text: t.text + action.text }))
+      }
+    case 'tool_start':
+      return {
+        ...state,
+        phase: 'tool-running',
+        turns: patchLast(state.turns, t => ({ ...t, tools: [...t.tools, { name: action.name, status: 'running' }] }))
+      }
+    case 'tool_end': {
+      const last = state.turns[state.turns.length - 1]
+      if (!last?.tools.some(s => s.name === action.name && s.status === 'running')) return state
+      let closed = false
+      const turns = patchLast(state.turns, t => ({
+        ...t,
+        tools: t.tools.map(s => {
+          if (closed || s.name !== action.name || s.status !== 'running') return s
+          closed = true
+          return { ...s, status: 'done' as const }
+        })
+      }))
+      const stillRunning = turns[turns.length - 1]?.tools.some(s => s.status === 'running')
+      return { ...state, turns, phase: stillRunning ? 'tool-running' : 'streaming' }
+    }
+    case 'sources':
+      return { ...state, turns: patchLast(state.turns, t => ({ ...t, sources: action.sources })) }
+    default:
+      return state
+  }
+}
+
+/** Server tool names with a translated label (`chat.tool.<name>`); anything else gets the generic one. */
+const KNOWN_TOOLS = new Set(['lookup_plate', 'plate_history', 'decode_vin', 'stats_top', 'auction_top'])
+export const toolLabelKey = (name: string): string => (KNOWN_TOOLS.has(name) ? `chat.tool.${name}` : 'chat.tool.other')
