@@ -213,7 +213,7 @@ services:
   # DAC_OVERRIDE (root without it cannot write the deploy-owned ../logs: "Permission denied" on the archive sink, seen 2026-11-27),
   # read-only root filesystem, no-new-privileges. Its own logs are dropped (no feedback loop).
   vector:
-    image: timberio/vector:0.62.0-alpine@sha256:149c77c09aabf16a3aa543abf9cea2e2152c1d9a7d4a45669fe7ad05f4ed8b27 # exact pin (PLAN.md "Version pins"); bump on purpose
+    image: timberio/vector:0.63.0-alpine@sha256:de96ff111a4a060b655d75d0d2a3ced2e6d8c83399803b726e4800fc2a1dd343 # exact pin (PLAN.md "Version pins"); bump on purpose
     restart: unless-stopped
     command: ['--config', '/etc/vector/vector.yaml']
     environment:
