@@ -1,7 +1,13 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { RECALL_HIGHLIGHT_MS, RECALL_JUMP_DELAY_MS, useRecallFocus } from './use-recall-focus'
+import {
+  RECALL_HIGHLIGHT_MS,
+  RECALL_JUMP_DELAY_MS,
+  RECALL_JUMP_GIVE_UP_MS,
+  RECALL_JUMP_RETRY_MS,
+  useRecallFocus
+} from './use-recall-focus'
 
 describe('useRecallFocus', () => {
   beforeEach(() => {
@@ -22,7 +28,7 @@ describe('useRecallFocus', () => {
     expect(result.current.focus).toEqual({ market: 'ca', code: '2019-045', nonce: 1 })
     expect(result.current.highlightedId).toBe('recall-ca-2019-045')
 
-    act(() => void vi.advanceTimersByTime(RECALL_JUMP_DELAY_MS))
+    act(() => void vi.advanceTimersByTime(RECALL_JUMP_DELAY_MS + RECALL_JUMP_RETRY_MS))
     expect(document.querySelector('details')?.hasAttribute('open')).toBe(true)
     expect(window.scrollTo).toHaveBeenCalledTimes(1)
 
@@ -40,10 +46,21 @@ describe('useRecallFocus', () => {
     expect(result.current.highlightedId).toBe('recall-rdw-A1')
   })
 
+  it('waits for a row that is mounted after the click (first click on a collapsed list)', () => {
+    const { result } = renderHook(() => useRecallFocus())
+    act(() => result.current.show({ market: 'rdw', code: 'LATE' }))
+    act(() => void vi.advanceTimersByTime(RECALL_JUMP_DELAY_MS + RECALL_JUMP_RETRY_MS * 3))
+    expect(window.scrollTo).not.toHaveBeenCalled()
+    document.body.innerHTML = '<ul><li id="recall-rdw-LATE"><details><summary>x</summary></details></li></ul>'
+    act(() => void vi.advanceTimersByTime(RECALL_JUMP_RETRY_MS * 3))
+    expect(document.querySelector('details')?.hasAttribute('open')).toBe(true)
+    expect(window.scrollTo).toHaveBeenCalledTimes(1)
+  })
+
   it('does nothing when the row is not in the lists', () => {
     const { result } = renderHook(() => useRecallFocus())
     act(() => result.current.show({ market: 'rdw', code: 'missing' }))
-    act(() => void vi.advanceTimersByTime(RECALL_JUMP_DELAY_MS))
+    act(() => void vi.advanceTimersByTime(RECALL_JUMP_GIVE_UP_MS + RECALL_JUMP_DELAY_MS))
     expect(window.scrollTo).not.toHaveBeenCalled()
   })
 })

@@ -46,6 +46,15 @@ export function toHits(rows: ChunkMatch[], limit: number): SemanticHit[] {
   return hits
 }
 
+/**
+ * A recall doc links to the most common model it covers, which for a multi-model campaign is not the page the reader searched
+ * from: in a search scoped to `forModel` (`<make>/<model>`) its recall hits link to that model's recalls section instead.
+ */
+export function scopeRecallLinks(hits: SemanticHit[], forModel: string | undefined): SemanticHit[] {
+  if (!forModel) return hits
+  return hits.map(h => (h.source === 'recall' && h.url ? { ...h, url: `/cars/${forModel}?section=recalls` } : h))
+}
+
 /** True when nothing was found or no candidate is within the cutoff of its own source (`SEMANTIC_MISS_DISTANCE_BY_SOURCE`). */
 export const isMiss = (rows: readonly ChunkMatch[]): boolean => isSemanticMiss(rows)
 

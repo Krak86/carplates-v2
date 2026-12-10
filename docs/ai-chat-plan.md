@@ -41,8 +41,8 @@ endpoint, reusing Phase A retrieval with no Gemini: see [mcp-plan.md](mcp-plan.m
 Do in this order, one box per session, `PLAN.md` "AI chat" block has the boxes:
 
 1. ~~**API JSON 404**~~ DONE 2026-12-10 (`spa.controller.ts` throws `NotFoundException` for `/api` and `/api/*`, test added; verify on prod after the next deploy: `/api/chat/status` must be a JSON 404).
-2. **A4b-fix (next)** (Golf recall search shows nothing): first count Golf recall chunks and look at the `forModel` miss rule / cutoff, then fix, reindex, recheck on prod.
-3. **Semantic throttle + one call** for the home faults card, friendly 429 message.
+2. ~~**A4b-fix**~~ UI part DONE 2026-12-10 (scoped recall links, "Show in list" first click). Diagnosis: not the cutoff but translation coverage (Golf: 30 RDW campaigns, 3 indexed; 105 of 5319 RDW indexed). Open: translate slices (`pnpm ingest:rdw-recalls:translate --make volkswagen --model golf`, then `pnpm ai:index`, PLAN.md A2c), optional scope note, Dutch text in search (later).
+3. **Semantic throttle + one call** (next) for the home faults card, friendly 429 message.
 4. **B0 verify** (owner, AI Studio) then **B1**: start with the SSE proposal (no `@Res()`) and ask the owner before building.
 5. Alternatively B3a (miss triage, no LLM, no key).
 

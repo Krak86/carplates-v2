@@ -4,6 +4,7 @@ import {
   candidateCount,
   escapeLike,
   isMiss,
+  scopeRecallLinks,
   scoreOf,
   sortByDistance,
   toHits,
@@ -51,6 +52,26 @@ describe('toHits', () => {
     expect(hit?.url).toBeNull()
     expect(hit?.snippet.length).toBeLessThanOrEqual(223)
     expect(hit?.snippet.endsWith('...')).toBe(true)
+  })
+})
+
+describe('scopeRecallLinks', () => {
+  const hits = toHits(
+    [
+      chunk({ docId: 'recall/rdw/1', source: 'recall', url: '/cars/skoda/octavia?section=recalls' }),
+      chunk({ docId: 'catalog/vw/golf', url: '/cars/vw/golf' })
+    ],
+    5
+  )
+
+  it('points a recall hit at the scoped model, leaves other sources alone', () => {
+    const scoped = scopeRecallLinks(hits, 'volkswagen/golf')
+    expect(scoped.find(h => h.source === 'recall')?.url).toBe('/cars/volkswagen/golf?section=recalls')
+    expect(scoped.find(h => h.source === 'catalog')?.url).toBe('/cars/vw/golf')
+  })
+
+  it('is a no-op without forModel', () => {
+    expect(scopeRecallLinks(hits, undefined)).toBe(hits)
   })
 })
 
