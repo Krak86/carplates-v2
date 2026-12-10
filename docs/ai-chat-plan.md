@@ -36,12 +36,12 @@ endpoint, reusing Phase A retrieval with no Gemini: see [mcp-plan.md](mcp-plan.m
 - **Small open follow-ups:** recall search browser check on prod (A4b, checklist in PLAN.md); A5f-2 more fault sources (NHTSA complaints, RDW APK). (The Vectors summary cutoff per source is done, A3d.5, 2026-12-09.)
 - **Miss log facts:** `app.search_misses` is global (all visitors, plus the owner's tests), one row per masked query + language with a counter; no user, IP or per-request time; only public searches without a `source` filter write to it, the admin Vectors search never does.
 
-### Next session handoff (2026-12-09)
+### Next session handoff (updated 2026-12-10)
 
 Do in this order, one box per session, `PLAN.md` "AI chat" block has the boxes:
 
-1. **API JSON 404** for unknown `/api/*` (SPA catch-all in `spa.controller.ts`): small, and a B2 prerequisite.
-2. **A4b-fix** (Golf recall search shows nothing): first count Golf recall chunks and look at the `forModel` miss rule / cutoff, then fix, reindex, recheck on prod.
+1. ~~**API JSON 404**~~ DONE 2026-12-10 (`spa.controller.ts` throws `NotFoundException` for `/api` and `/api/*`, test added; verify on prod after the next deploy: `/api/chat/status` must be a JSON 404).
+2. **A4b-fix (next)** (Golf recall search shows nothing): first count Golf recall chunks and look at the `forModel` miss rule / cutoff, then fix, reindex, recheck on prod.
 3. **Semantic throttle + one call** for the home faults card, friendly 429 message.
 4. **B0 verify** (owner, AI Studio) then **B1**: start with the SSE proposal (no `@Res()`) and ask the owner before building.
 5. Alternatively B3a (miss triage, no LLM, no key).
