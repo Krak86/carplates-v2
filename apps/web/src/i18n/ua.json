@@ -5963,6 +5963,7 @@
   "chat.stop": "Зупинити",
   "chat.retry": "Повторити",
   "chat.stopped": "Зупинено",
+  "chat.typing": "друкує...",
   "chat.sources": "Джерела",
   "chat.sources.label": "Сторінки на carsua (чат збережеться):",
   "chat.source.open": "Відкрити сторінку",

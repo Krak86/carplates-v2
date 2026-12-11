@@ -42,13 +42,15 @@ export default function ChatMessage({
   const isUser = turn.role === 'user'
   const persona = CHAT_PERSONAS.find(p => p.id === personaIndex) ?? { id: 0, avatar: null }
   const personaName = t(`chat.persona.${persona.id}`)
+  /** Streaming but no text yet: animated dots + "typing" label instead of an empty bubble. */
+  const typing = streaming && !isUser && !turn.text
   const sources = turn.sources.filter((s, i, all) => all.findIndex(o => o.url === s.url) === i)
   return (
     <li className={cn('flex gap-2', isUser ? 'flex-row-reverse' : 'flex-row')}>
       {isUser ? <ChatAvatar user={user} /> : <ChatAvatar persona={persona} name={personaName} />}
       <div className={cn('flex min-w-0 flex-1 flex-col gap-1.5', isUser ? 'items-end' : 'items-start')}>
         <span className={cn('text-xs text-[var(--color-muted)]', isUser && 'sr-only')}>
-          {isUser ? t('chat.you') : `${personaName} · ${t('chat.assistant')}`}
+          {isUser ? t('chat.you') : `${personaName} · ${typing ? t('chat.typing') : t('chat.assistant')}`}
         </span>
         {turn.tools.length > 0 && (
           <ul className="flex flex-col gap-1 text-xs text-[var(--color-muted)]">
@@ -62,7 +64,17 @@ export default function ChatMessage({
             ))}
           </ul>
         )}
-        {(turn.text || streaming) && (
+        {typing && (
+          <span
+            aria-hidden
+            className="chat-typing inline-flex items-center gap-1 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-3"
+          >
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
+        {(turn.text || (streaming && isUser)) && (
           <p
             className={cn(
               'max-w-[92%] rounded-2xl px-3 py-2 text-sm break-words whitespace-pre-wrap',

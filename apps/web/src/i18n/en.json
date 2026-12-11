@@ -5447,6 +5447,7 @@
   "chat.stop": "Stop",
   "chat.retry": "Retry",
   "chat.stopped": "Stopped",
+  "chat.typing": "typing...",
   "chat.sources": "Sources",
   "chat.sources.label": "Pages on carsua (the chat is kept):",
   "chat.source.open": "Open page",
