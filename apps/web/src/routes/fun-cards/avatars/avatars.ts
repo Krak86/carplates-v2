@@ -1,5 +1,6 @@
-// Test avatars for the photo picker: drop .jpg / .jpeg / .png / .webp files into this folder, they are listed
-// automatically (sorted by file name). An empty folder just hides the avatar row.
+// Avatars for the photo picker and the random placeholder photo shown until the user uploads their own: drop 3:4
+// .jpg / .jpeg / .png / .webp files into this folder, they are listed automatically (sorted by file name). An empty
+// folder hides the avatar row and the placeholder. Keep to non-sexual, non-copyrighted, non-real-person pictures.
 const files = import.meta.glob<string>('./*.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' })
 
 export type Avatar = { id: string; src: string }

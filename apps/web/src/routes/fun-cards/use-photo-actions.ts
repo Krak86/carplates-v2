@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { deleteSavedPhoto, loadSavedPhoto, savePhoto } from './photo-db'
 import { decodeImage, imageToBlob, initialCrop, makePhotoCanvas, MAX_UPLOAD_BYTES } from './photo'
 import { DEFAULT_PHOTO_ADJUST, type CropRect, type PhotoAdjust } from './types'
-import type { Avatar } from './avatars/avatars'
+import { AVATARS, type Avatar } from './avatars/avatars'
 
 const SAVE_DELAY_MS = 500
 
@@ -21,6 +21,8 @@ export function usePhotoActions(grayscale: boolean) {
   const [zoom, setZoom] = useState(1)
   const [adjust, setAdjust] = useState<PhotoAdjust>(DEFAULT_PHOTO_ADJUST)
   const [error, setError] = useState<PhotoError | null>(null)
+  // True while the photo is the random placeholder avatar: it is not written to IndexedDB, a real choice or upload is.
+  const [isDefault, setIsDefault] = useState(false)
   const urlRef = useRef<string | null>(null)
 
   // Derived, not stored: the card photo follows the crop, the lighting and the grayscale tick.
@@ -29,7 +31,7 @@ export function usePhotoActions(grayscale: boolean) {
     [source, area, adjust, grayscale]
   )
 
-  async function open(blob: Blob, saved?: { area: CropRect; adjust: PhotoAdjust }): Promise<void> {
+  async function open(blob: Blob, saved?: { area: CropRect; adjust: PhotoAdjust }, placeholder = false): Promise<void> {
     const url = URL.createObjectURL(blob)
     try {
       const image = await decodeImage(url)
@@ -41,6 +43,7 @@ export function usePhotoActions(grayscale: boolean) {
       setInitialArea(rect)
       setCropKey(key => key + 1)
       setAdjust(saved?.adjust ?? DEFAULT_PHOTO_ADJUST)
+      setIsDefault(placeholder)
       setError(null)
     } catch {
       URL.revokeObjectURL(url)
@@ -51,8 +54,18 @@ export function usePhotoActions(grayscale: boolean) {
   // Restore the saved photo once; the URL is revoked when the page goes away.
   useEffect(() => {
     let cancelled = false
-    void loadSavedPhoto().then(saved => {
-      if (saved && !cancelled) void open(saved.blob, saved)
+    void loadSavedPhoto().then(async saved => {
+      if (cancelled) return
+      if (saved) return open(saved.blob, saved)
+      // Nothing saved: show a random avatar until the user uploads or picks a photo.
+      const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)]
+      if (!avatar) return
+      try {
+        const blob = await imageToBlob(await decodeImage(avatar.src))
+        if (!cancelled && urlRef.current === null) await open(blob, undefined, true)
+      } catch {
+        // The placeholder is optional: no avatar, no error.
+      }
     })
     return (): void => {
       cancelled = true
@@ -63,10 +76,10 @@ export function usePhotoActions(grayscale: boolean) {
 
   // IndexedDB is an external system: write the photo and its crop shortly after the last change.
   useEffect(() => {
-    if (!source || !area) return
+    if (!source || !area || isDefault) return
     const timer = setTimeout(() => void savePhoto({ blob: source.blob, area, adjust }), SAVE_DELAY_MS)
     return (): void => clearTimeout(timer)
-  }, [source, area, adjust])
+  }, [source, area, adjust, isDefault])
 
   async function openImage(image: HTMLImageElement): Promise<void> {
     try {
@@ -79,6 +92,7 @@ export function usePhotoActions(grayscale: boolean) {
   return {
     photo,
     hasPhoto: !!source,
+    isDefault,
     url: source?.url ?? null,
     error,
     crop,
@@ -121,6 +135,7 @@ export function usePhotoActions(grayscale: boolean) {
       if (urlRef.current) URL.revokeObjectURL(urlRef.current)
       urlRef.current = null
       setSource(null)
+      setIsDefault(false)
       setArea(null)
       setInitialArea(null)
       setAdjust(DEFAULT_PHOTO_ADJUST)
