@@ -1,6 +1,6 @@
 # MCP server for AI agents - plan
 
-Status: **plan only, nothing built (2026-12-08).** Decided: a **remote** MCP endpoint (option 1 below), phase 1 = public stats + knowledge
+Status: **phase 1a built 2026-12-11** (endpoint + `search_knowledge` / `similar_models`; stats / catalog tools, discovery, docs still open). Decided: a **remote** MCP endpoint (option 1 below), phase 1 = public stats + knowledge
 search. Open: phase 2 (plate / VIN tools). Backlog boxes live in PLAN.md "MCP server".
 
 Context: until now the stance was "no MCP" (`assistant-plan.md`, `features-reference.md` "Agent discovery": no per-vehicle endpoints in
@@ -101,8 +101,7 @@ carsua follows the **Context7 model** (anonymous, per-IP limits, optional free k
    input schemas: one source for listing and validation), `helpers.ts`.
    - Stateless Streamable HTTP (`sessionIdGenerator: undefined`, `enableJsonResponse: true`): one request in, one JSON reply out, so it works
      behind Cloudflare and with several API replicas.
-   - The transport needs the raw Node req / res and the rule is "never `@Res()`": mount it as a Fastify route in `main.ts` (like the CSP
-     content-type parsers), a documented exception like the SPA catch-all; get services with `app.get(...)`.
+   - **As built:** a normal Nest controller (`mcp.controller.ts`) using the SDK's `WebStandardStreamableHTTPServerTransport` (Fetch `Request` in, `Response` out), NOT a raw Fastify route: a raw route would skip the Nest guards (throttle, origin). `@Res({ passthrough: true })` is used only to set the status (notification = 202). One `McpServer` + transport per request.
    - Path `/api/mcp`, so the global `ThrottlerGuard` counts it (`skipThrottle` only counts `/api/*`); add `MCP_THROTTLE` to
      `common/throttle.ts`. `OriginGuard` passes non-browser POSTs and blocks cross-site browser POSTs, which is what we want.
    - Env flag `MCP_ENABLED` in `apps/api/src/env.ts` (kill switch, like `MARKET_UA_ENABLED`).
@@ -116,6 +115,13 @@ carsua follows the **Context7 model** (anonymous, per-IP limits, optional free k
    `/about` (ua / ru / en packs, no em dash), submit to the MCP Registry as a remote server.
 6. Docs: `docs/checklists.md` "new endpoint", `features-reference.md` section, `commands-reference.md` (local test).
 
+## MCP Registry submission (after the first prod deploy)
+
+Remote-only server, so no npm package. Steps: install `mcp-publisher` (github.com/modelcontextprotocol/registry), `mcp-publisher init` writes `server.json`
+(`name` `com.carsua/carsua` or `app.carsua/carsua` as the reverse-DNS namespace, `description`, `version`, `remotes: [{ "type": "streamable-http", "url": "https://carsua.app/api/mcp" }]`),
+then `mcp-publisher login dns` (a TXT record on carsua.app, or `login http` with a file under `/.well-known/`) proves the domain, then `mcp-publisher publish`.
+Verify the field names against the registry's current `server.json` schema first (it is still moving). Re-publish when the tool list changes.
+
 ## Verification (when built)
 
 - Unit `mcp.service.test.ts`: tool list matches `tools.ts`; bad input gives an MCP error; results carry a link; `search_knowledge` returns
@@ -124,3 +130,14 @@ carsua follows the **Context7 model** (anonymous, per-IP limits, optional free k
   `claude mcp add --transport http carsua-local http://localhost:3000/api/mcp` and ask a stats question.
 - Throttle: loop past `MCP_THROTTLE` gives 429; `MCP_ENABLED=false` gives 404.
 - After deploy: add the URL as a custom connector in Claude.ai, ask one question, confirm Cloudflare does not challenge the POST, Sentry quiet.
+
+Checked 2026-12-11 against the registry docs: draft is `infra/mcp/server.json` (`$schema` `.../schemas/2025-12-11/server.schema.json`, `description` max 100 chars,
+at least one of `packages` / `remotes` / HTTPS `websiteUrl`). Domain namespace is the reverse domain (`app.carsua/carsua`). DNS proof: Ed25519 key, apex TXT
+`v=MCPv1; k=ed25519; p=<pubkey>` (not a selector subdomain), then `MCP_PRIVATE_KEY=<hex> mcp-publisher login dns --domain carsua.app`. HTTP proof: file at
+`/.well-known/mcp-registry-auth` (no redirects, max 4096 bytes). Not yet verified against `server.schema.json` itself (required list, version regex).
+
+## Answer size
+
+Every tool answer stays under `MAX_RESULT_CHARS` (100k characters, `helpers.ts`); `jsonResult` returns an MCP error past it. `registry_stats` `overview` keeps the 50 biggest
+brands and bodies (`brandCount` / `bodyCount` hold the full counts; topic `brands` has the 100 biggest). Measured on prod-size data 2026-12-11: overview 3.3 MB -> 21 KB; the
+other tools were already 2-52 KB.

@@ -6,6 +6,10 @@ Read the matching item before the change; CLAUDE.md only points here.
 
 A new cacheable `/api/*` endpoint: `common/cache.ts` headers (`ROLLUP_CACHE`, `STATS_CACHE`, `LOSSES_CACHE`, …) + a Cloudflare Cache Rule (+ `PUBLIC_API_PATH_PREFIXES` if public). Details: `docs/features-reference.md` "Edge cache", `docs/deploy.md`. All layers (browser to Postgres) in one table: `docs/features-reference.md` "Cache layers".
 
+## New endpoint
+
+A new `/api/*` route: `@Throttle` for anything enumerable, a Zod pipe on every input, an `@Inject(Token)` on every dependency, and a `ROLLUP_CACHE` / `STATS_CACHE` header if cacheable (see "Edge cache"). If it is registry-derived, aggregate and non-enumerable, decide whether it joins `PUBLIC_API_PATH_PREFIXES` (`openapi/public-doc.ts`, extend `public-doc.test.ts`) **and the MCP tools** (`apps/api/src/mcp/tools.ts` `TOOL_NAMES` + `TOOL_DESCRIPTIONS` + shape, `mcp.service.ts`, a test in `mcp.service.test.ts`; no per-vehicle or scraped-source fields). Re-publish the MCP Registry entry when the tool list changes.
+
 ## Lazy sections
 
 Below-the-fold sections are `LazySection`s; a new shareable one must list its id in `sections` (and `lib/share-section.ts`). Shared pure helpers of lazy chunks go in `vite.config.ts` `HELPER_GROUPS`.

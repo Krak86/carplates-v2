@@ -1731,14 +1731,19 @@ Rule-based (no AI, no MCP) Q&A assistant for a plate / VIN built on our own API,
 
 - [ ] Discuss and approve the plan (embed scope, data shown on other sites, phasing)
 
-## MCP server for AI agents (plan 2026-12-08, docs only, nothing built)
+## MCP server for AI agents (plan 2026-12-08, phase 1 built 2026-12-11: endpoint + 7 tools; registry submission open)
 
 Remote MCP endpoint (`/api/mcp`, Streamable HTTP, anonymous, per-IP limits) so Claude / ChatGPT users can add carsua.app as a connector. Phase 1 = public stats + `search_knowledge` / `similar_models` reusing the Phase A vectors (no Gemini, no new tables). npm stdio package and WebMCP rejected / deferred. Comparison with 10 existing servers, risks and steps: [docs/mcp-plan.md](docs/mcp-plan.md).
 
 - [ ] Owner decision: phase 2 plate / VIN tools (registry-only fields, tighter cap) or stats + knowledge only
-- [ ] Phase 1: `apps/api/src/mcp/` + `MCP_THROTTLE` + `MCP_ENABLED`, tools over existing services, tests, inspector check
-- [ ] Discovery: `ard.json` + `ai-catalog.json`, `llms.txt`, `/about` note, MCP Registry submission
-- [ ] Docs: checklists "new endpoint", features-reference section, commands-reference
+- [x] Phase 1a (2026-12-11): `apps/api/src/mcp/` (controller + service, stateless web-standard transport), `MCP_THROTTLE`, `MCP_ENABLED`, tools `search_knowledge` + `similar_models`, unit test, curl check
+- [x] Phase 1b (2026-12-11): `registry_stats` (8 topics), `wanted_stats` (aggregates only, no vehicle lists), `auction_stats`, `catalog_makes`, `catalog_model`; each result carries a carsua.app URL, tests. `growth` is not in `PUBLIC_API_PATH_PREFIXES`, so it is not exposed
+- [x] Phase 1c (2026-12-11): `mcp.controller.test.ts` (429, 404, 405), inspector CLI lists 7 tools, curl calls verified locally
+- [ ] Owner: `claude mcp add --transport http carsua-local http://localhost:3000/api/mcp` and ask a stats question (not run by the agent: it edits the user's Claude config)
+- [x] Discovery (2026-12-11): `ard.json` + `ai-catalog.json` entry (`application/mcp-server-card+json`, url = the endpoint), `llms.txt`, `/about` note (ua/ru/en)
+- [ ] MCP Registry submission (after deploy, notes in docs/mcp-plan.md "MCP Registry submission")
+- [ ] After deploy: add `https://carsua.app/api/mcp` as a custom connector in Claude.ai, ask one question, confirm Cloudflare does not challenge the POST, Sentry quiet
+- [x] Docs: checklists "new endpoint", features-reference section, commands-reference
 
 ## AI chat: RAG + pgvector + Gemini free tier, SSE (plan 2026-11-14)
 

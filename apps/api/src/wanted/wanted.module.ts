@@ -7,6 +7,6 @@ import { WantedStatsService } from './wanted-stats.service.js'
 @Module({
   controllers: [WantedController],
   providers: [WantedService, WantedStatsService],
-  exports: [WantedService]
+  exports: [WantedService, WantedStatsService]
 })
 export class WantedModule {}

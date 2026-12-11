@@ -464,6 +464,9 @@ export default function AboutRoute(): ReactNode {
             {t('contact.heading')}
           </Link>
         </p>
+        <p>
+          <strong>{t('about.aiHeading')}.</strong> {t('about.ai')}
+        </p>
         <p className="text-[var(--color-muted)]">
           {t('about.plateNotice')}{' '}
           <a

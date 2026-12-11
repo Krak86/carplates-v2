@@ -208,6 +208,19 @@ node services/alpr/eval.mjs --shrink   # same, but photos re-encoded like the we
 them with `extractVins` in `packages/shared/src/vin-read.ts`, WMI table in `packages/shared/src/wmi.ts`) — see docs/plan-done.md
 "VIN photo search" and PLAN.md "Own ALPR model".
 
+## MCP endpoint (local test)
+
+With `pnpm dev` running (the corpus must be indexed for `search_knowledge`, `pnpm ai:index`):
+
+```
+npx @modelcontextprotocol/inspector --cli http://localhost:3000/api/mcp --transport http --method tools/list
+npx @modelcontextprotocol/inspector --cli http://localhost:3000/api/mcp --transport http --method tools/call --tool-name registry_stats --tool-arg topic=monthly
+claude mcp add --transport http carsua-local http://localhost:3000/api/mcp
+curl -s -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' localhost:3000/api/mcp -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+`MCP_ENABLED=false` answers 404. Remove the local connector with `claude mcp remove carsua-local`. Tests: `pnpm --filter @carplates/api test src/mcp`.
+
 ## Load test
 
 ```bash

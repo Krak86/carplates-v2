@@ -37,6 +37,8 @@ export const PHOTOS_THROTTLE = { medium: { limit: 30, ttl: 60_000 } }
 export const SAFETY_VIDEO_THROTTLE = { medium: { limit: 6, ttl: 60_000 }, long: { limit: 60, ttl: 3_600_000 } }
 /** Semantic search: every uncached `q` runs a local embedding (CPU, ~20-60 ms), so a tight per-IP cap (the edge absorbs repeats). 40/min because one home search makes 2 calls (default + `source=mot`). */
 export const SEMANTIC_SEARCH_THROTTLE = { medium: { limit: 40, ttl: 60_000 }, long: { limit: 300, ttl: 3_600_000 } }
+/** MCP endpoint for external agents: no looser than semantic search, because `search_knowledge` runs a local embedding per uncached query. */
+export const MCP_THROTTLE = SEMANTIC_SEARCH_THROTTLE
 /** AI chat: every message is 1-3 Gemini calls and the free tier is 15 RPM for the whole project, so one visitor must not take it all. */
 export const CHAT_THROTTLE = { medium: { limit: 4, ttl: 60_000 }, long: { limit: 10, ttl: 600_000 } }
 /** Chat feedback: one tiny UPDATE per call (thumb, reason, citation click = 3 per answer), no model call, so looser than the chat itself. */
