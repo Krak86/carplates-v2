@@ -220,6 +220,7 @@ const SOURCES: readonly Source[] = [
     url: 'https://translate.google.com',
     icon: '/logos/google-translate.svg'
   },
+  { key: 'gemini', label: 'Google Gemini', url: 'https://ai.google.dev', tile: 'bg-blue-700' },
   {
     key: 'opusMt',
     label: 'Hugging Face / OPUS-MT',
@@ -429,7 +430,8 @@ const FEATURES = [
   'commonFaults',
   'similarModels',
   'recallSearch',
-  'hero3d'
+  'hero3d',
+  'assistant'
 ] as const
 
 // Lazy-loaded (see App.tsx).

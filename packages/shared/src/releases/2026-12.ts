@@ -4,6 +4,48 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-11',
+    version: 'v2.1795',
+    items: [
+      item(
+        'new',
+        'Чат-помічник: історія розмов (до 20, зберігаються лише у вашому браузері), автозбереження, окремі кнопки для підказок і посилань на сторінки; перед відправкою перевіряємо, чи не вводите ви картку, IBAN, телефон чи e-mail',
+        'Чат-помощник: история разговоров (до 20, хранятся только в вашем браузере), автосохранение, отдельные кнопки для подсказок и ссылок на страницы; перед отправкой проверяем, не вводите ли вы карту, IBAN, телефон или e-mail',
+        'Chat assistant: conversation history (up to 20, kept only in your browser), autosave, separate buttons for suggestions and page links; before sending we check that you are not typing a card, IBAN, phone or e-mail'
+      ),
+      item(
+        'improved',
+        'Тривоги: джерело опитується кожні 40 секунд (ліміт джерела - 2 запити на хвилину)',
+        'Тревоги: источник опрашивается каждые 40 секунд (лимит источника - 2 запроса в минуту)',
+        'Air raid alerts: the source is polled every 40 seconds (the source allows 2 requests a minute)'
+      )
+    ]
+  },
+  {
+    date: '2026-12-10',
+    version: 'v2.1787',
+    items: [
+      item(
+        'new',
+        'Чат-помічник (не для ЄС, Великої Британії та Швейцарії): кнопка внизу ліворуч відкриває чат, який відповідає за даними сайту, шукає номер чи VIN, показує статистику й аукціони та дає посилання на джерела. Не вводьте персональні дані: Google може використовувати текст і його можуть читати люди',
+        'Чат-помощник (не для ЕС, Великобритании и Швейцарии): кнопка внизу слева открывает чат, который отвечает по данным сайта, ищет номер или VIN, показывает статистику и аукционы и даёт ссылки на источники. Не вводите персональные данные: Google может использовать текст, и его могут читать люди',
+        'Chat assistant (not available in the EU, UK and Switzerland): the button at the bottom left opens a chat that answers from the site data, looks up a plate or VIN, shows statistics and auctions and links its sources. Do not enter personal data: Google may use the text and people may read it'
+      ),
+      item(
+        'new',
+        'Чат: можна відкрити за посиланням (?chat=1), змінювати ширину вікна, а біля «не знайдено» та результатів пошуку за текстом є посилання «Запитати помічника»',
+        'Чат: можно открыть по ссылке (?chat=1), менять ширину окна, а рядом с «не найдено» и результатами поиска по тексту есть ссылка «Спросить помощника»',
+        'Chat: opens from a link (?chat=1), the window can be resized, and "Ask the assistant" links sit next to "not found" and text search results'
+      ),
+      item(
+        'improved',
+        'Пошук за текстом: зрозуміле повідомлення «зачекайте приблизно 30 с» замість «Запит не вдався», ліміт піднято до 40 запитів на хвилину; «Показати в списку» для відкликання тепер працює з першого кліку',
+        'Поиск по тексту: понятное сообщение «подождите примерно 30 с» вместо «Запрос не удался», лимит поднят до 40 запросов в минуту; «Показать в списке» для отзыва теперь работает с первого клика',
+        'Search by text: a clear "wait about 30 s" message instead of "Request failed", the limit is raised to 40 requests a minute; "Show in list" for a recall now works on the first click'
+      )
+    ]
+  },
+  {
     date: '2026-12-09',
     version: 'v2.1762',
     items: [
