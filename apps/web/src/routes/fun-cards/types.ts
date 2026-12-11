@@ -6,8 +6,11 @@ export const DEFAULT_DOC_KIND: DocKind = 'licence'
 export const CATEGORIES = ['A1', 'A', 'B1', 'B', 'C1', 'C', 'D1', 'D', 'BE', 'C1E', 'CE', 'D1E', 'DE', 'T'] as const
 export type Category = (typeof CATEGORIES)[number]
 
-export const WATERMARK_STYLES = ['tiled', 'stamp', 'ribbon'] as const
+export const WATERMARK_STYLES = ['tiled', 'stamp', 'ribbon', 'corner', 'strip'] as const
 export type WatermarkStyle = (typeof WATERMARK_STYLES)[number]
+/** Where the quiet styles ('corner' badge, 'strip' along the top or bottom edge) sit: top / bottom + left / right. */
+export const WATERMARK_CORNERS = ['br', 'bl', 'tr', 'tl'] as const
+export type WatermarkCorner = (typeof WATERMARK_CORNERS)[number]
 export const WATERMARK_COLORS = ['red', 'blue', 'grey'] as const
 export type WatermarkColor = (typeof WATERMARK_COLORS)[number]
 /** The watermark opacity stays inside this range (percent): there is no way to switch it off. */
@@ -32,6 +35,9 @@ export type CardStyle = {
   labels: LabelLang
   watermark: WatermarkStyle
   watermarkColor: WatermarkColor
+  watermarkCorner: WatermarkCorner
+  /** Title band reads "carsua FUN CARD" (true) or just the "carsua" brand (false). */
+  funTitle: boolean
   /** Percent, clamped to `WATERMARK_OPACITY`. */
   watermarkOpacity: number
   /** 0-100 */
@@ -48,6 +54,8 @@ export const DEFAULT_STYLE: CardStyle = {
   labels: 'ua-en',
   watermark: 'tiled',
   watermarkColor: 'red',
+  watermarkCorner: 'br',
+  funTitle: true,
   watermarkOpacity: 50,
   gloss: 40,
   wear: 0,
@@ -69,6 +77,8 @@ export type FunCardState = {
 /** Text the card always prints, in every render and export. */
 export const WATERMARK_TEXT = 'ЗРАЗОК · SPECIMEN · НЕ Є ДОКУМЕНТОМ · carsua.app'
 export const TITLE_BAND = 'carsua FUN CARD'
+/** The brand stays in the title band even when "FUN CARD" is hidden. */
+export const TITLE_BRAND = 'carsua'
 export const NOVELTY_NOTE = 'Novelty image, not a document'
 
 /** A crop rectangle in source-image pixels. */

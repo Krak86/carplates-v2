@@ -7,6 +7,7 @@ import {
   LABEL_LANGS,
   THEMES,
   WATERMARK_COLORS,
+  WATERMARK_CORNERS,
   WATERMARK_OPACITY,
   WATERMARK_STYLES,
   type CardStyle,
@@ -98,6 +99,16 @@ export default function FunCardStyleForm({ doc, style, onChange }: Props): React
         group="watermarks"
         onChange={watermark => onChange({ watermark })}
       />
+      {(style.watermark === 'corner' || style.watermark === 'strip') && (
+        <Select
+          id="fc-wmp"
+          label={t('funCards.watermarkCorner')}
+          value={style.watermarkCorner}
+          options={WATERMARK_CORNERS}
+          group="watermarkCorners"
+          onChange={watermarkCorner => onChange({ watermarkCorner })}
+        />
+      )}
       <Select
         id="fc-wmc"
         label={t('funCards.watermarkColor')}
@@ -130,6 +141,10 @@ export default function FunCardStyleForm({ doc, style, onChange }: Props): React
         max={100}
         onChange={wear => onChange({ wear })}
       />
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={style.funTitle} onChange={e => onChange({ funTitle: e.target.checked })} />
+        {t('funCards.funTitle')}
+      </label>
       {doc === 'licence' && (
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={style.signature} onChange={e => onChange({ signature: e.target.checked })} />

@@ -4,6 +4,7 @@ import { catKey, FIELD_DEFS, isHidden, latKey, selectedCategories } from './help
 import {
   CATEGORIES,
   TITLE_BAND,
+  TITLE_BRAND,
   WATERMARK_OPACITY,
   WATERMARK_TEXT,
   type CardStyle,
@@ -128,7 +129,7 @@ function drawBand(
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'left'
   ctx.font = `700 ${Math.round(bandH * 0.42)}px ${SANS}`
-  ctx.fillText(TITLE_BAND, Math.round(w * 0.04), bandH / 2)
+  ctx.fillText(style.funTitle ? TITLE_BAND : TITLE_BRAND, Math.round(w * 0.04), bandH / 2)
   ctx.textAlign = 'right'
   ctx.font = `600 ${Math.round(bandH * 0.3)}px ${SANS}`
   ctx.fillText(labelText(titleKey, style.labels), w - Math.round(w * 0.04), bandH / 2)
@@ -366,8 +367,9 @@ function drawFinish(ctx: CanvasRenderingContext2D, w: number, h: number, style: 
 
 /**
  * The fixed watermark. It is the last thing every render draws (the preview canvas, PNG, PDF and the scan all go through
- * `renderCard`), crosses the photo and the main fields in every style, and only its style, colour and opacity (inside
- * `WATERMARK_OPACITY`) are the user's.
+ * `renderCard`) and only its style, corner, colour and opacity (inside `WATERMARK_OPACITY`) are the user's. The big styles
+ * cross the photo and the main fields; the quiet ones ('corner', 'strip') are a clearly sized, opaque-backed label that
+ * can move to any corner but never shrinks below the sizes here or disappears.
  */
 export function drawWatermark(ctx: CanvasRenderingContext2D, w: number, h: number, style: CardStyle): void {
   const opacity = Math.min(WATERMARK_OPACITY.max, Math.max(WATERMARK_OPACITY.min, style.watermarkOpacity)) / 100
@@ -400,6 +402,30 @@ export function drawWatermark(ctx: CanvasRenderingContext2D, w: number, h: numbe
     ctx.strokeStyle = `rgba(${rgb}, ${opacity})`
     ctx.lineWidth = Math.max(4, w * 0.008)
     ctx.strokeRect(-w * 0.46, -big * 1.2, w * 0.92, big * 2.9)
+  } else if (style.watermark === 'corner') {
+    const bw = Math.round(w * 0.42)
+    const bh = Math.round(w * 0.1)
+    const margin = Math.round(w * 0.025)
+    const x = style.watermarkCorner[1] === 'l' ? margin : w - margin - bw
+    const y = style.watermarkCorner[0] === 't' ? margin : h - margin - bh
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)'
+    ctx.fillRect(x, y, bw, bh)
+    ctx.strokeStyle = `rgba(${rgb}, ${Math.min(1, opacity + 0.25)})`
+    ctx.lineWidth = Math.max(3, w * 0.005)
+    ctx.strokeRect(x, y, bw, bh)
+    ctx.fillStyle = `rgba(${rgb}, ${Math.min(1, opacity + 0.25)})`
+    ctx.font = `800 ${Math.round(bh * 0.42)}px ${SANS}`
+    ctx.fillText('ЗРАЗОК · SPECIMEN', x + bw / 2, y + bh * 0.34, bw * 0.92)
+    ctx.font = `700 ${Math.round(bh * 0.2)}px ${SANS}`
+    ctx.fillText(WATERMARK_TEXT, x + bw / 2, y + bh * 0.76, bw * 0.94)
+  } else if (style.watermark === 'strip') {
+    const sh = Math.round(h * 0.09)
+    const y = style.watermarkCorner[0] === 't' ? 0 : h - sh
+    ctx.fillStyle = `rgba(255, 255, 255, 0.78)`
+    ctx.fillRect(0, y, w, sh)
+    ctx.fillStyle = `rgba(${rgb}, ${Math.min(1, opacity + 0.25)})`
+    ctx.font = `800 ${Math.round(sh * 0.5)}px ${SANS}`
+    ctx.fillText(WATERMARK_TEXT, w / 2, y + sh / 2, w * 0.95)
   } else {
     ctx.translate(w / 2, h / 2)
     ctx.rotate(-Math.atan2(h, w))

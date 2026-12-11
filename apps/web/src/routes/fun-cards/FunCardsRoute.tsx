@@ -76,7 +76,7 @@ export default function FunCardsRoute(): ReactNode {
 
       {doc && input ? (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-3 lg:sticky lg:top-4 lg:self-start">
+          <div className="flex flex-col gap-3 lg:sticky lg:top-20 lg:self-start">
             {loading ? (
               <div
                 role="status"

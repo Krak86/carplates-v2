@@ -5723,5 +5723,13 @@
   "funCards.prefill.missed": "Could not load that car, so the card has random data.",
   "funCards.prefill.offline": "You are offline, so the card has random data.",
   "about.feature.funCards": "Fun cards: a generator of novelty cards (driver licence, vehicle registration, MTPL policy) with random editable data, your own photo, PNG, PDF or \"scan\" export and a \"drunk\" mode with a heavy tilt. Every card always carries a SPECIMEN watermark and is not a document; the photo stays on your device",
-  "legal.privacy.funCards.note": "The photo for fun cards (/fun-cards) is kept only on your device (IndexedDB) and is never uploaded to our server; the card text is kept in your browser for guests and also in your account settings when you are signed in."
+  "legal.privacy.funCards.note": "The photo for fun cards (/fun-cards) is kept only on your device (IndexedDB) and is never uploaded to our server; the card text is kept in your browser for guests and also in your account settings when you are signed in.",
+  "funCards.watermarks.corner": "Corner badge",
+  "funCards.watermarks.strip": "Edge strip",
+  "funCards.watermarkCorner": "Badge / strip position",
+  "funCards.watermarkCorners.br": "Bottom right",
+  "funCards.watermarkCorners.bl": "Bottom left",
+  "funCards.watermarkCorners.tr": "Top right",
+  "funCards.watermarkCorners.tl": "Top left",
+  "funCards.funTitle": "Show \"FUN CARD\" in the title (the carsua logo always stays)"
 }

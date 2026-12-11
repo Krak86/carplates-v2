@@ -3,7 +3,17 @@ import { describe, expect, it } from 'vitest'
 import { hideKey, randomFields } from './helpers'
 import { CARD_SIZE, labelText, renderCard, type RenderInput } from './render'
 import { recorder, watermarkDrawn } from './test-canvas'
-import { DEFAULT_STYLE, DOC_KINDS, FINISHES, WATERMARK_STYLES, WATERMARK_TEXT, type CardStyle } from './types'
+import {
+  DEFAULT_STYLE,
+  DOC_KINDS,
+  FINISHES,
+  TITLE_BAND,
+  TITLE_BRAND,
+  WATERMARK_CORNERS,
+  WATERMARK_STYLES,
+  WATERMARK_TEXT,
+  type CardStyle
+} from './types'
 
 const input = (doc: (typeof DOC_KINDS)[number], style: Partial<CardStyle> = {}): RenderInput => ({
   doc,
@@ -46,6 +56,42 @@ describe('renderCard watermark', () => {
       const fill = rec.calls.length ? String((rec.ctx as unknown as Record<string, unknown>).fillStyle) : ''
       expect(fill).toContain(String(expected))
     }
+  })
+})
+
+describe('quiet watermark styles', () => {
+  it.each(
+    WATERMARK_CORNERS.flatMap(corner => (['corner', 'strip'] as const).map(watermark => [watermark, corner] as const))
+  )('%s in %s is drawn inside the card, with the full text last', (watermark, watermarkCorner) => {
+    const { ctx, calls } = recorder()
+    renderCard(ctx, input('licence', { watermark, watermarkCorner }), null)
+    const texts = calls.filter(c => c.name === 'fillText')
+    expect(texts[texts.length - 1]?.args[0]).toBe(WATERMARK_TEXT)
+    const { width, height } = CARD_SIZE.licence
+    const text = texts[texts.length - 1]
+    expect(Number(text?.args[1])).toBeGreaterThan(0)
+    expect(Number(text?.args[1])).toBeLessThan(width)
+    expect(Number(text?.args[2])).toBeGreaterThan(0)
+    expect(Number(text?.args[2])).toBeLessThan(height)
+  })
+})
+
+describe('title band', () => {
+  const bandText = (funTitle: boolean): unknown[] => {
+    const { ctx, calls } = recorder()
+    renderCard(ctx, input('licence', { funTitle }), null)
+    return calls.filter(c => c.name === 'fillText').map(c => c.args[0])
+  }
+
+  it('says carsua FUN CARD by default', () => {
+    expect(bandText(true)).toContain(TITLE_BAND)
+  })
+
+  it('keeps only the carsua brand when FUN CARD is hidden, the watermark still drawn', () => {
+    const texts = bandText(false)
+    expect(texts).toContain(TITLE_BRAND)
+    expect(texts).not.toContain(TITLE_BAND)
+    expect(texts).toContain(WATERMARK_TEXT)
   })
 })
 
