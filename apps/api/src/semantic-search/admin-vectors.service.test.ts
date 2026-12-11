@@ -60,15 +60,79 @@ describe('AdminVectorsService.inspect', () => {
   })
 })
 
+const MISS_QUERY = { label: 'all', minHits: 1, sort: 'seen', limit: 100 } as const
+
+/** select().from().leftJoin().where().orderBy().limit() resolving to `rows`; update().set().where().returning() to `updated`. */
+function missDb(rows: unknown[], updated: unknown[] = []) {
+  const sets: unknown[] = []
+  const limit = async (): Promise<unknown[]> => rows
+  const select = { from: () => ({ leftJoin: () => ({ where: () => ({ orderBy: () => ({ limit }) }) }) }) }
+  const update = () => ({
+    set: (values: unknown) => {
+      sets.push(values)
+      return { where: () => ({ returning: async () => updated }) }
+    }
+  })
+  const db = { select: () => select, update, transaction: async (fn: (tx: unknown) => unknown) => fn({ update }) }
+  return { dbService: { db } as unknown as DbService, sets }
+}
+
+const missService = (dbService: DbService): AdminVectorsService =>
+  new AdminVectorsService(dbService, {} as EmbedderService, {} as SemanticSearchService)
+
 describe('AdminVectorsService.misses', () => {
-  it('returns ISO dates and no other columns', async () => {
+  it('returns ISO dates, the triage state and no identifiers', async () => {
     const lastSeen = new Date('2026-12-01T10:00:00Z')
-    const row = { queryNorm: 'zzz', lang: 'ua', hits: 3, bestScore: 0.2, lastSeen }
-    const res = await new AdminVectorsService(
-      fakeDb([row]) as never,
-      {} as EmbedderService,
-      {} as SemanticSearchService
-    ).misses()
-    expect(res.misses).toEqual([{ ...row, lastSeen: '2026-12-01T10:00:00.000Z' }])
+    const row = {
+      queryNorm: 'zzz',
+      lang: 'ua',
+      hits: 3,
+      bestScore: 0.2,
+      lastSeen,
+      triageLabel: 'needs_chunk',
+      triagedAt: new Date('2026-12-02T10:00:00Z'),
+      promotedAt: null,
+      promoteExpect: null,
+      nearestDocId: 'help/ua/search'
+    }
+    const res = await missService(missDb([row]).dbService).misses(MISS_QUERY)
+    expect(res.misses).toEqual([
+      { ...row, lastSeen: '2026-12-01T10:00:00.000Z', triagedAt: '2026-12-02T10:00:00.000Z', promotedAt: null }
+    ])
+  })
+})
+
+describe('AdminVectorsService.setLabels', () => {
+  it('runs one update per distinct label and sums the rows', async () => {
+    const { dbService, sets } = missDb([], [{ queryNorm: 'a' }])
+    const res = await missService(dbService).setLabels({
+      items: [
+        { queryNorm: 'a', lang: 'en', label: 'ignore' },
+        { queryNorm: 'b', lang: 'en', label: 'ignore' },
+        { queryNorm: 'c', lang: 'en', label: null }
+      ]
+    })
+    expect(sets).toHaveLength(2)
+    expect(res.updated).toBe(2)
+  })
+
+  it('drops the export mark for a label that cannot be promoted, keeps it for one that can', async () => {
+    const { dbService, sets } = missDb([], [{ queryNorm: 'a' }])
+    await missService(dbService).setLabels({ items: [{ queryNorm: 'a', lang: 'en', label: 'ignore' }] })
+    await missService(dbService).setLabels({ items: [{ queryNorm: 'a', lang: 'en', label: 'real_fault' }] })
+    expect(sets[0]).toMatchObject({ triageLabel: 'ignore', promotedAt: null, promoteExpect: null })
+    expect(sets[1]).toMatchObject({ triageLabel: 'real_fault' })
+    expect(sets[1]).not.toHaveProperty('promotedAt')
+  })
+})
+
+describe('AdminVectorsService.promote', () => {
+  it('marks a row, or clears the mark with null', async () => {
+    const { dbService, sets } = missDb([], [{ queryNorm: 'a' }])
+    const svc = missService(dbService)
+    expect(await svc.promote({ queryNorm: 'a', lang: 'en', expect: 'help/en/search' })).toEqual({ updated: 1 })
+    await svc.promote({ queryNorm: 'a', lang: 'en', expect: null })
+    expect(sets[0]).toMatchObject({ promoteExpect: 'help/en/search' })
+    expect(sets[1]).toEqual({ promotedAt: null, promoteExpect: null })
   })
 })

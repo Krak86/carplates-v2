@@ -24,6 +24,9 @@ import {
   adminVectorMissesResponseSchema,
   adminVectorsResponseSchema,
   ADMIN_VECTOR_MISSES_PATH,
+  ADMIN_VECTOR_MISS_LABELS_PATH,
+  ADMIN_VECTOR_MISS_PROMOTE_PATH,
+  adminMissUpdateResponseSchema,
   ADMIN_VECTORS_PATH,
   adminStatsResponseSchema,
   adminDigestStatusSchema,
@@ -155,6 +158,10 @@ import type {
   AdminLogsQueryInput,
   AdminLogsResponse,
   AdminServerResponse,
+  AdminMissLabelsRequest,
+  AdminMissPromoteRequest,
+  AdminMissUpdateResponse,
+  AdminVectorMissesQuery,
   AdminVectorMissesResponse,
   AdminVectorsQuery,
   AdminVectorsResponse,
@@ -1181,8 +1188,26 @@ export async function getAdminVectors(
   return adminVectorsResponseSchema.parse(await sendJson('GET', `${ADMIN_VECTORS_PATH}?${params}`))
 }
 
-export async function getAdminVectorMisses(): Promise<AdminVectorMissesResponse> {
-  return adminVectorMissesResponseSchema.parse(await sendJson('GET', ADMIN_VECTOR_MISSES_PATH))
+export async function getAdminVectorMisses(
+  query: Partial<AdminVectorMissesQuery> = {}
+): Promise<AdminVectorMissesResponse> {
+  const params = new URLSearchParams()
+  if (query.label && query.label !== 'all') params.set('label', query.label)
+  if (query.lang) params.set('lang', query.lang)
+  if (query.minHits && query.minHits > 1) params.set('minHits', String(query.minHits))
+  if (query.sort && query.sort !== 'seen') params.set('sort', query.sort)
+  const qs = params.size > 0 ? `?${params}` : ''
+  return adminVectorMissesResponseSchema.parse(await sendJson('GET', `${ADMIN_VECTOR_MISSES_PATH}${qs}`))
+}
+
+/** Sets or clears triage labels, one per item (a row, a bulk selection or an undo). */
+export async function putAdminMissLabels(request: AdminMissLabelsRequest): Promise<AdminMissUpdateResponse> {
+  return adminMissUpdateResponseSchema.parse(await sendJson('PUT', ADMIN_VECTOR_MISS_LABELS_PATH, request))
+}
+
+/** Marks a labelled miss for `pnpm ai:golden:export` (`expect: null` takes it off the list). */
+export async function putAdminMissPromote(request: AdminMissPromoteRequest): Promise<AdminMissUpdateResponse> {
+  return adminMissUpdateResponseSchema.parse(await sendJson('PUT', ADMIN_VECTOR_MISS_PROMOTE_PATH, request))
 }
 
 export async function getAdminLogContainers(): Promise<AdminLogContainersResponse> {
