@@ -1,4 +1,4 @@
-import type { ChatErrorCode } from '@carplates/shared'
+import type { ChatErrorCode, ChatFeedback } from '@carplates/shared'
 
 export type ChatToolTrace = { name: string; ms: number; ok: boolean }
 
@@ -30,4 +30,8 @@ export const newTrace = (lang: ChatTrace['lang']): ChatTrace => ({
 })
 
 /** What `ChatService` needs from the store (`ChatTraceService` in Nest, a stub in tests). */
-export type ChatTraceSink = { save(id: string, trace: ChatTrace): Promise<void> }
+export type ChatTraceSink = {
+  save(id: string, trace: ChatTrace): Promise<void>
+  /** False = no such answer. */
+  feedback(id: string, body: ChatFeedback): Promise<boolean>
+}

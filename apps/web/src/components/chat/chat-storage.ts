@@ -1,4 +1,4 @@
-import { chatSourceSchema } from '@carplates/shared'
+import { CHAT_RATING_REASONS, CHAT_RATINGS, chatSourceSchema } from '@carplates/shared'
 import { z } from 'zod'
 
 import { CHAT_STORED_CONVERSATIONS, CHAT_STORED_TURNS } from './helpers'
@@ -9,7 +9,17 @@ const KEY = 'carplates.chat.conversations'
 const LEGACY_KEY = 'carplates.chat.history'
 
 const turnsSchema = z
-  .array(z.object({ role: z.enum(['user', 'assistant']), text: z.string(), sources: z.array(chatSourceSchema).max(5) }))
+  .array(
+    z.object({
+      role: z.enum(['user', 'assistant']),
+      text: z.string(),
+      sources: z.array(chatSourceSchema).max(5),
+      // Feedback state of an answer (ids and enums only): a reopened chat shows the thumb, and the id lets a late citation click reach the same trace row.
+      answerId: z.string().uuid().optional(),
+      rating: z.enum(CHAT_RATINGS).optional(),
+      reason: z.enum(CHAT_RATING_REASONS).optional()
+    })
+  )
   .max(CHAT_STORED_TURNS)
 
 const storedSchema = z
@@ -37,7 +47,14 @@ function write(list: readonly StoredChat[]): void {
       const plain = list.map(({ id, updatedAt, turns }) => ({
         id,
         updatedAt,
-        turns: turns.map(({ role, text, sources }) => ({ role, text, sources }))
+        turns: turns.map(({ role, text, sources, answerId, rating, reason }) => ({
+          role,
+          text,
+          sources,
+          answerId,
+          rating,
+          reason
+        }))
       }))
       localStorage.setItem(KEY, JSON.stringify(plain))
     }

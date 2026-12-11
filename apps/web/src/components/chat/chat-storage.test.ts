@@ -18,6 +18,28 @@ describe('chat-storage', () => {
     expect(list[0]?.turns).toHaveLength(2)
   })
 
+  it('keeps the answer id and the rating, so a reopened chat shows the thumb', () => {
+    const id = '0b8f6a52-6c0a-4f0e-9d4e-2f7c1b1c9a11'
+    saveConversation('a', [turn('q'), { ...turn('a', 'assistant'), answerId: id, rating: 'down', reason: 'wrong' }])
+    expect(loadConversations()[0]?.turns[1]).toMatchObject({ answerId: id, rating: 'down', reason: 'wrong' })
+  })
+
+  it('reads a conversation saved before ratings existed', () => {
+    localStorage.setItem(
+      'carplates.chat.conversations',
+      JSON.stringify([{ id: 'old', updatedAt: 1, turns: [{ role: 'assistant', text: 'a', sources: [] }] }])
+    )
+    expect(loadConversations()[0]?.turns[0]?.rating).toBeUndefined()
+  })
+
+  it('drops a conversation with an unknown rating value instead of showing it', () => {
+    localStorage.setItem(
+      'carplates.chat.conversations',
+      JSON.stringify([{ id: 'x', updatedAt: 1, turns: [{ role: 'assistant', text: 'a', sources: [], rating: 'meh' }] }])
+    )
+    expect(loadConversations()).toEqual([])
+  })
+
   it('drops text-less conversations and caps the list', () => {
     saveConversation('empty', [turn('  ')])
     expect(loadConversations()).toEqual([])

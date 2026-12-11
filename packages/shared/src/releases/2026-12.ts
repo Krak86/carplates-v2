@@ -5,13 +5,19 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-11',
-    version: 'v2.1795',
+    version: 'v2.1803',
     items: [
       item(
         'new',
         'Чат-помічник: історія розмов (до 20, зберігаються лише у вашому браузері), автозбереження, окремі кнопки для підказок і посилань на сторінки; перед відправкою перевіряємо, чи не вводите ви картку, IBAN, телефон чи e-mail',
         'Чат-помощник: история разговоров (до 20, хранятся только в вашем браузере), автосохранение, отдельные кнопки для подсказок и ссылок на страницы; перед отправкой проверяем, не вводите ли вы карту, IBAN, телефон или e-mail',
         'Chat assistant: conversation history (up to 20, kept only in your browser), autosave, separate buttons for suggestions and page links; before sending we check that you are not typing a card, IBAN, phone or e-mail'
+      ),
+      item(
+        'improved',
+        'Чат: під кожною відповіддю є 👍 / 👎 (за бажанням з причиною зі списку); зберігається лише оцінка, текст повідомлень - ні',
+        'Чат: под каждым ответом есть 👍 / 👎 (по желанию с причиной из списка); сохраняется только оценка, текст сообщений - нет',
+        'Chat: every answer has 👍 / 👎 (optionally with a reason from a list); only the rating is stored, never the message text'
       ),
       item(
         'improved',

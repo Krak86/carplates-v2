@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common'
 import type { OnModuleDestroy, OnModuleInit } from '@nestjs/common'
 import { sql } from 'drizzle-orm'
+import type { ChatFeedback } from '@carplates/shared'
 
 import { DbService } from '../db/db.service.js'
 import { loadEnv } from '../env.js'
@@ -42,6 +43,23 @@ export class ChatTraceService implements ChatTraceSink, OnModuleInit, OnModuleDe
     } catch (error) {
       this.logger.warn(`chat trace failed: ${error instanceof Error ? error.message : 'unknown'}`)
     }
+  }
+
+  /**
+   * Stores the visitor's feedback on one answer and touches only `rating`, `reason` and `cited_click`. A body with a rating
+   * replaces the reason (a thumbs-up or a bare thumbs-down clears it); without one the reason stays. `cited_click` only
+   * ever turns on. Returns false for an unknown id (also for rows already purged); a DB failure throws (the caller shows an error).
+   */
+  async feedback(id: string, body: ChatFeedback): Promise<boolean> {
+    const rating = body.rating ?? null
+    const { rowCount } = await this.dbService.db.execute(
+      sql`UPDATE app.chat_traces
+          SET rating = COALESCE(${rating}::text, rating),
+              reason = CASE WHEN ${rating}::text IS NULL THEN reason ELSE ${body.reason ?? null}::text END,
+              cited_click = cited_click OR ${body.cited_click ?? false}::boolean
+          WHERE id = ${id}::uuid`
+    )
+    return (rowCount ?? 0) > 0
   }
 
   /** Deletes traces older than the retention; returns the row count (0 on failure). */

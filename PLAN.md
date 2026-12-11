@@ -1835,7 +1835,9 @@ Scope + UX decided 2026-12-03 (`docs/ai-chat-plan.md` "Phase A scope and UX deci
   - [ ] Playwright spec for the triage queue (no admin e2e fixture exists yet; reducer, component and axe tests cover it for now)
 - [ ] B3b (needs B1 / B2; decided 2026-12-11: no query text in traces, 90-day retention, one `PATCH /api/chat/answers/:id` for rating + citation click):
   - [x] Step 1 trace row DONE 2026-12-11 (code + tests, **not deployed**): migration 0113 `app.chat_traces`, `ChatTraceService` (save + daily 90-day purge), `done` event carries `answerId`; provider fills chunks / tools / calls / tokens, service the latency and error code
-  - [ ] Step 2 thumbs + `PATCH /api/chat/answers/:id` (visitor UI, ua/ru/en strings, privacy text) · [ ] step 3 admin "Chat quality" tab · [ ] step 4 `ai:chat-eval`
+  - [x] Step 2 thumbs + `PATCH /api/chat/answers/:id` DONE 2026-12-11 (code, tests, privacy + About text, **not deployed**; `docs/features-reference.md` "AI chat answer feedback")
+  - [ ] Step 3 admin "Chat quality" tab · [ ] step 4 `ai:chat-eval`
+  - [ ] Steps 3 / 4 left: admin "Chat quality" tab · `ai:chat-eval`. After deploy (with step 1): `PATCH` reaches the API through Cloudflare, e.g. from the dev machine `curl -i -X PATCH https://carsua.app/api/chat/answers/00000000-0000-4000-8000-000000000000 -H "content-type: application/json" -d '{"rating":"up"}'` answers a JSON **404** (not a 403 / 405 from the edge); then rate one real answer in the browser and check the row: `SELECT rating, reason, cited_click FROM app.chat_traces ORDER BY created_at DESC LIMIT 3`
   - Original scope: per-answer thumbs (enum reason only, no free text), trace row per answer with ids and counters only, admin "Chat quality" tab (ratings, p50 / p95 first-token latency, tool errors, citation clicks), `pnpm ai:chat-eval` generation eval (by hand, counts against `AI_DAILY_BUDGET`). Owner decisions first: store the masked query per rated answer or not; thumbs timing; eval in CI or by hand
 - [ ] Docs + release: features-reference, About privacy note, `releases.ts`
 - After deploy:

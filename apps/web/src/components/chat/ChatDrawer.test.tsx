@@ -179,6 +179,65 @@ describe('ChatDrawer', () => {
     await expectNoA11yViolations(baseElement)
   })
 
+  it('rates an answer: thumb, reason after a thumbs-down, a PATCH with enums only, kept for the reopened chat', async () => {
+    const id = '0b8f6a52-6c0a-4f0e-9d4e-2f7c1b1c9a11'
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === 'PATCH'
+        ? new Response(null, { status: 204 })
+        : sseResponse([
+            frame({ type: 'token', text: 'Hello' }),
+            frame({ type: 'sources', sources: [{ title: 'Golf', url: '/cars/volkswagen/golf' }] }),
+            frame({ type: 'done', answerId: id })
+          ])
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const { baseElement } = renderDrawer()
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'hello' } })
+    fireEvent.click(screen.getByRole('button', { name: /Надіслати|Send/ }))
+    await screen.findByText('Hello')
+
+    const down = await screen.findByRole('button', { name: /Некорисна|Not helpful/ })
+    expect(down).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('group', { name: /Що було не так|What was wrong/ })).not.toBeInTheDocument()
+    fireEvent.click(down)
+    expect(down).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: /Застаріло|Outdated/ }))
+    await expectNoA11yViolations(baseElement)
+
+    const patches = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PATCH')
+    expect(patches.map(([url]) => url)).toEqual([`/api/chat/answers/${id}`, `/api/chat/answers/${id}`])
+    expect(patches.map(([, init]) => JSON.parse(String(init?.body)))).toEqual([
+      { rating: 'down' },
+      { rating: 'down', reason: 'outdated' }
+    ])
+    const stored = localStorage.getItem('carplates.chat.conversations') ?? ''
+    expect(stored).toContain('"rating":"down"')
+    expect(stored).toContain('"reason":"outdated"')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Golf' }))
+    const cites = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PATCH').map(([, i]) => String(i?.body))
+    expect(cites.at(-1)).toBe('{"cited_click":true}')
+  })
+
+  it('shows the kept thumb on a reopened chat and sends nothing for an old answer without an id', () => {
+    const id = '0b8f6a52-6c0a-4f0e-9d4e-2f7c1b1c9a11'
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    saveConversation('a', [
+      { role: 'user', text: 'q', tools: [], sources: [] },
+      { role: 'assistant', text: 'old answer', tools: [], sources: [] },
+      { role: 'user', text: 'q2', tools: [], sources: [] },
+      { role: 'assistant', text: 'rated answer', tools: [], sources: [], answerId: id, rating: 'up' }
+    ])
+    renderDrawer()
+    expect(screen.getAllByRole('button', { name: /Корисна відповідь|Helpful answer/ })).toHaveLength(1)
+    expect(screen.getByRole('button', { name: /Корисна відповідь|Helpful answer/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('shows a friendly message and locks the input on 429', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 429 })))
     renderDrawer()

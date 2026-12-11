@@ -129,6 +129,7 @@ import {
   similarModelsResponseSchema
 } from '@carplates/shared'
 import type {
+  ChatFeedback,
   ChatStatus,
   AlarmHistoryResponse,
   AlarmStatsResponse,
@@ -1112,6 +1113,23 @@ export async function deleteAccount(): Promise<SessionResponse> {
 
 /** `POST` target of the chat stream (the route must stay exactly `POST /api/chat`, the Cloudflare region rule matches it). */
 export const chatUrl = `${BASE}/api/chat`
+
+/**
+ * `PATCH` target of the feedback on one answer (the `answerId` of the `done` event). Enums and one boolean only, no text.
+ * Best effort: the answer is already shown, so a failure (offline, a trace older than the 90-day retention = 404) is dropped.
+ */
+export async function sendChatFeedback(answerId: string, body: ChatFeedback): Promise<void> {
+  try {
+    await fetch(`${BASE}/api/chat/answers/${encodeURIComponent(answerId)}`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      keepalive: true
+    })
+  } catch {
+    // best effort
+  }
+}
 
 /** Visitors the chat is off for (region, no key) get `enabled: false`; the launcher stays hidden. Never edge-cached. */
 export async function getChatStatus(signal?: AbortSignal): Promise<ChatStatus> {

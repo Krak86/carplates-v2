@@ -1,3 +1,4 @@
+import type { ChatRating, ChatRatingReason } from '@carplates/shared'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -5,6 +6,7 @@ import { Link } from 'react-router'
 import { cn } from '@/lib/cn'
 
 import ChatAvatar from './ChatAvatar'
+import ChatFeedback from './ChatFeedback'
 import { CHAT_PERSONAS, toolLabelKey } from './helpers'
 import type { ChatTurn } from './types'
 
@@ -19,6 +21,10 @@ type Props = {
   stopped?: boolean
   /** A source link was clicked: the drawer keeps the chat and closes, so the page behind is usable. */
   onNavigate?: () => void
+  /** Thumbs under a finished answer that has a trace id; without it (old kept chats) no thumbs are shown. */
+  onRate?: (rating: ChatRating, reason?: ChatRatingReason) => void
+  /** A source chip was clicked (feeds the citation click-through of the quality stats). */
+  onCite?: () => void
 }
 
 /** One message: plain text (no markdown), the tool steps, then the page links (square chips with ↗; the drawer closes and keeps the chat). */
@@ -28,7 +34,9 @@ export default function ChatMessage({
   user = null,
   streaming = false,
   stopped = false,
-  onNavigate
+  onNavigate,
+  onRate,
+  onCite
 }: Props): ReactNode {
   const { t } = useTranslation()
   const isUser = turn.role === 'user'
@@ -68,6 +76,9 @@ export default function ChatMessage({
           </p>
         )}
         {stopped && <span className="text-xs text-[var(--color-muted)] italic">{t('chat.stopped')}</span>}
+        {!isUser && !streaming && !stopped && turn.answerId && turn.text && onRate && (
+          <ChatFeedback rating={turn.rating} reason={turn.reason} onRate={onRate} />
+        )}
         {sources.length > 0 && (
           <nav aria-label={t('chat.sources')} className="flex max-w-[92%] flex-col gap-1">
             <span className="text-xs text-[var(--color-muted)]">{t('chat.sources.label')}</span>
@@ -77,7 +88,10 @@ export default function ChatMessage({
                   key={source.url}
                   to={source.url}
                   title={`${t('chat.source.open')}: ${source.title}`}
-                  onClick={onNavigate}
+                  onClick={() => {
+                    onCite?.()
+                    onNavigate?.()
+                  }}
                   className="inline-flex items-center gap-1 rounded-md border border-[var(--color-primary)]/50 bg-[var(--color-bg)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
                 >
                   {source.title}

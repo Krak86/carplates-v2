@@ -1,5 +1,5 @@
 import { CHAT_MAX_MESSAGE_CHARS, detectPersonalData, personalDataKinds, redactPersonalData } from '@carplates/shared'
-import type { PersonalDataKind } from '@carplates/shared'
+import type { ChatRating, ChatRatingReason, PersonalDataKind } from '@carplates/shared'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent, KeyboardEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -23,7 +23,7 @@ import {
   saveConversation
 } from './chat-storage'
 import type { StoredChat } from './chat-storage'
-import { chatPersonaIndex, chatShareUrl, isChatBusy, prefillFromParam } from './helpers'
+import { applyRating, chatPersonaIndex, chatShareUrl, isChatBusy, prefillFromParam } from './helpers'
 import { useChatActions } from './use-chat-actions'
 import { useChatResize } from './use-chat-resize'
 
@@ -42,7 +42,7 @@ export default function ChatDrawer(): ReactNode {
   // The newest kept conversation is shown first; every finished answer is saved under `chatId` (see the effect below).
   const [initial] = useState(() => loadConversations())
   const [chatId, setChatId] = useState(() => initial[0]?.id ?? newChatId())
-  const { state, send, stop, reset, load, retry } = useChatActions(initial[0]?.turns ?? [])
+  const { state, send, stop, reset, load, retry, rate, cite } = useChatActions(initial[0]?.turns ?? [])
   const [saved, setSaved] = useState<StoredChat[]>(initial)
   const [showHistory, setShowHistory] = useState(false)
   // The slide-in plays only after a switch between the chat and the history, not when the drawer opens.
@@ -117,6 +117,13 @@ export default function ChatDrawer(): ReactNode {
     setChatId(newChatId())
     setDraft('')
     showView(false)
+  }
+
+  // The effect above saves only after an answer ends, so a thumb on a reopened (idle) chat is written here.
+  const rateAnswer = (answerId: string, rating: ChatRating, reason?: ChatRatingReason): void => {
+    rate(answerId, rating, reason)
+    saveConversation(chatId, applyRating(turns, answerId, rating, reason))
+    announce(t('chat.rate.thanks'))
   }
 
   const openHistory = (): void => {
@@ -310,17 +317,22 @@ export default function ChatDrawer(): ReactNode {
                 </div>
               ) : (
                 <ul className="flex flex-col gap-3" aria-label={t('chat.history')}>
-                  {turns.map((turn, i) => (
-                    <ChatMessage
-                      key={i}
-                      turn={turn}
-                      personaIndex={personaIndex}
-                      user={chatUser}
-                      onNavigate={keepAndLeave}
-                      streaming={busy && i === lastIndex}
-                      stopped={phase === 'cancelled' && i === lastIndex}
-                    />
-                  ))}
+                  {turns.map((turn, i) => {
+                    const { answerId } = turn
+                    return (
+                      <ChatMessage
+                        key={i}
+                        turn={turn}
+                        personaIndex={personaIndex}
+                        user={chatUser}
+                        onNavigate={keepAndLeave}
+                        onRate={answerId ? (rating, reason): void => rateAnswer(answerId, rating, reason) : undefined}
+                        onCite={answerId ? (): void => cite(answerId) : undefined}
+                        streaming={busy && i === lastIndex}
+                        stopped={phase === 'cancelled' && i === lastIndex}
+                      />
+                    )
+                  })}
                 </ul>
               )}
 

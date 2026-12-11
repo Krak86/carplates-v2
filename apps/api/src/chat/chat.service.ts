@@ -1,13 +1,15 @@
 import { randomUUID } from 'node:crypto'
-import { Inject, Injectable, Logger, Optional } from '@nestjs/common'
+import { Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common'
 import { isChatRegionBlocked } from '@carplates/shared'
-import type { ChatEvent, ChatRequest, ChatStatus } from '@carplates/shared'
+import type { ChatEvent, ChatFeedback, ChatRequest, ChatStatus } from '@carplates/shared'
 
 import { CHAT_PROVIDER, ChatUpstreamError } from './chat-provider.js'
 import type { ChatProvider } from './chat-provider.js'
 import { ChatTraceService } from './chat-trace.service.js'
 import { newTrace } from './chat-trace.js'
 import type { ChatTraceSink } from './chat-trace.js'
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 @Injectable()
 export class ChatService {
@@ -27,6 +29,14 @@ export class ChatService {
   status(country: string | undefined): ChatStatus {
     if (isChatRegionBlocked(country)) return { enabled: false, reason: 'region' }
     return this.provider ? { enabled: true } : { enabled: false, reason: 'disabled' }
+  }
+
+  /**
+   * Feedback on one answer. An id that is not a UUID, an unknown or purged one, and "tracing is off" all answer the same
+   * 404, so nothing about the stored rows leaks.
+   */
+  async feedback(id: string, body: ChatFeedback): Promise<void> {
+    if (!UUID_RE.test(id) || !this.traces || !(await this.traces.feedback(id, body))) throw new NotFoundException()
   }
 
   /** Always ends with `done` or `error`, never throws (the stream has already started when it runs). */

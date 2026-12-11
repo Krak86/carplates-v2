@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   CHAT_WIDTH_MIN,
+  applyRating,
   chatShareUrl,
   clampChatWidth,
   errorForStatus,
@@ -130,6 +131,49 @@ describe('reduceChat', () => {
     const s = run([{ type: 'token', text: 'a' }, { type: 'done' }, { type: 'send', text: 'next' }], asked())
     expect(s.turns).toHaveLength(4)
     expect(s.phase).toBe('streaming')
+  })
+})
+
+describe('feedback state', () => {
+  const ID = '0b8f6a52-6c0a-4f0e-9d4e-2f7c1b1c9a11'
+  const answered = (): ChatState =>
+    run(
+      [
+        { type: 'token', text: 'ok' },
+        { type: 'done', answerId: ID }
+      ],
+      asked()
+    )
+
+  it('done stores the answer id on the last answer, and tolerates a missing one', () => {
+    expect(answered().turns[1]?.answerId).toBe(ID)
+    expect(run([{ type: 'token', text: 'ok' }, { type: 'done' }], asked()).turns[1]?.answerId).toBeUndefined()
+  })
+
+  it('rate sets the thumb on that answer only, and a new thumb replaces the old reason', () => {
+    const down = reduceChat(answered(), { type: 'rate', answerId: ID, rating: 'down', reason: 'wrong' })
+    expect(down.turns[1]).toMatchObject({ rating: 'down', reason: 'wrong' })
+    expect(down.turns[0]?.rating).toBeUndefined()
+    expect(down.phase).toBe('done')
+    const up = reduceChat(down, { type: 'rate', answerId: ID, rating: 'up' })
+    expect(up.turns[1]?.rating).toBe('up')
+    expect(up.turns[1]?.reason).toBeUndefined()
+  })
+
+  it('rate ignores an unknown id and works while the next answer streams', () => {
+    const state = answered()
+    expect(reduceChat(state, { type: 'rate', answerId: 'x', rating: 'up' }).turns).toEqual(state.turns)
+    const next = reduceChat(state, { type: 'send', text: 'again' })
+    const rated = reduceChat(next, { type: 'rate', answerId: ID, rating: 'up' })
+    expect(rated.phase).toBe('streaming')
+    expect(rated.turns[1]?.rating).toBe('up')
+  })
+
+  it('applyRating leaves the other turns as they are', () => {
+    const turns = answered().turns
+    const out = applyRating(turns, ID, 'down', 'outdated')
+    expect(out[0]).toBe(turns[0])
+    expect(out[1]).toMatchObject({ rating: 'down', reason: 'outdated' })
   })
 })
 
