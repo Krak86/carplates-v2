@@ -1731,12 +1731,14 @@ Rule-based (no AI, no MCP) Q&A assistant for a plate / VIN built on our own API,
 
 - [ ] Discuss and approve the plan (embed scope, data shown on other sites, phasing)
 
-## MCP server for AI agents (plan 2026-12-08, docs only, nothing built)
+## MCP server for AI agents (plan 2026-12-08, step 2 built 2026-12-11: endpoint + 2 search tools)
 
 Remote MCP endpoint (`/api/mcp`, Streamable HTTP, anonymous, per-IP limits) so Claude / ChatGPT users can add carsua.app as a connector. Phase 1 = public stats + `search_knowledge` / `similar_models` reusing the Phase A vectors (no Gemini, no new tables). npm stdio package and WebMCP rejected / deferred. Comparison with 10 existing servers, risks and steps: [docs/mcp-plan.md](docs/mcp-plan.md).
 
 - [ ] Owner decision: phase 2 plate / VIN tools (registry-only fields, tighter cap) or stats + knowledge only
-- [ ] Phase 1: `apps/api/src/mcp/` + `MCP_THROTTLE` + `MCP_ENABLED`, tools over existing services, tests, inspector check
+- [x] Phase 1a (2026-12-11): `apps/api/src/mcp/` (controller + service, stateless web-standard transport), `MCP_THROTTLE`, `MCP_ENABLED`, tools `search_knowledge` + `similar_models`, unit test, curl check
+- [ ] Phase 1b: stats / catalog tools over the `PUBLIC_API_PATH_PREFIXES` services (each result with a carsua.app link), tests
+- [ ] Phase 1c: throttle 429 / `MCP_ENABLED=false` 404 test, `npx @modelcontextprotocol/inspector` + `claude mcp add --transport http` check
 - [ ] Discovery: `ard.json` + `ai-catalog.json`, `llms.txt`, `/about` note, MCP Registry submission
 - [ ] Docs: checklists "new endpoint", features-reference section, commands-reference
 

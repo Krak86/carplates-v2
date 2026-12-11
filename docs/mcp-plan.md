@@ -1,6 +1,6 @@
 # MCP server for AI agents - plan
 
-Status: **plan only, nothing built (2026-12-08).** Decided: a **remote** MCP endpoint (option 1 below), phase 1 = public stats + knowledge
+Status: **phase 1a built 2026-12-11** (endpoint + `search_knowledge` / `similar_models`; stats / catalog tools, discovery, docs still open). Decided: a **remote** MCP endpoint (option 1 below), phase 1 = public stats + knowledge
 search. Open: phase 2 (plate / VIN tools). Backlog boxes live in PLAN.md "MCP server".
 
 Context: until now the stance was "no MCP" (`assistant-plan.md`, `features-reference.md` "Agent discovery": no per-vehicle endpoints in
@@ -101,8 +101,7 @@ carsua follows the **Context7 model** (anonymous, per-IP limits, optional free k
    input schemas: one source for listing and validation), `helpers.ts`.
    - Stateless Streamable HTTP (`sessionIdGenerator: undefined`, `enableJsonResponse: true`): one request in, one JSON reply out, so it works
      behind Cloudflare and with several API replicas.
-   - The transport needs the raw Node req / res and the rule is "never `@Res()`": mount it as a Fastify route in `main.ts` (like the CSP
-     content-type parsers), a documented exception like the SPA catch-all; get services with `app.get(...)`.
+   - **As built:** a normal Nest controller (`mcp.controller.ts`) using the SDK's `WebStandardStreamableHTTPServerTransport` (Fetch `Request` in, `Response` out), NOT a raw Fastify route: a raw route would skip the Nest guards (throttle, origin). `@Res({ passthrough: true })` is used only to set the status (notification = 202). One `McpServer` + transport per request.
    - Path `/api/mcp`, so the global `ThrottlerGuard` counts it (`skipThrottle` only counts `/api/*`); add `MCP_THROTTLE` to
      `common/throttle.ts`. `OriginGuard` passes non-browser POSTs and blocks cross-site browser POSTs, which is what we want.
    - Env flag `MCP_ENABLED` in `apps/api/src/env.ts` (kill switch, like `MARKET_UA_ENABLED`).

@@ -384,7 +384,7 @@ Static page text (`STATIC_PAGES`): title ≤ 65, description ≤ 200 characters,
   to `PUBLIC_API_PATH_PREFIXES` (`/api/stats*`, `/api/wanted/stats`, `/api/catalog`) and prunes unreferenced schemas; JSON only, always on, independent of `ENABLE_SWAGGER`.
   **Only registry-derived, non-enumerable, read-only endpoints**; never per-vehicle lookups, admin / auth / account routes, or anything built on scraped
   third-party sources (`docs/legal-and-monetization.md`). Widen one prefix at a time and extend `public-doc.test.ts`.
-- **MCP (planned 2026-12-08, not built):** a remote MCP endpoint `/api/mcp` for external agents, phase 1 = the same public data as the OpenAPI above
+- **MCP (phase 1a built 2026-12-11, `apps/api/src/mcp/`):** a remote MCP endpoint `POST /api/mcp` for external agents (stateless JSON, GET = 405, `MCP_ENABLED=false` = 404, `MCP_THROTTLE` = semantic-search cap). Built: `search_knowledge`, `similar_models`. Phase 1 target = the same public data as the OpenAPI above
   plus `search_knowledge` / `similar_models` (Phase A vectors). The "no per-vehicle endpoints" rule stays until the phase 2 plate / VIN decision is
   made. Plan: `docs/mcp-plan.md`.
 - **Edge cache**: a new cacheable `/api/*` endpoint sends `ROLLUP_CACHE` (`@Header`, global rollups; `/api/stats/*` use the longer `STATS_CACHE`, 6 h at the edge, purged per api deploy: add a new stats path to the purge list in `deploy-api.yml`) or `lookupCacheInterceptor(LOOKUP_CACHE | RECALLS_CACHE)`
