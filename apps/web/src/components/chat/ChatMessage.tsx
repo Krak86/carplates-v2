@@ -12,12 +12,15 @@ type Props = {
   /** The answer being written: shows the typing cursor (hidden under reduced motion). */
   streaming?: boolean
   stopped?: boolean
+  /** A source link was clicked: the drawer keeps the chat and closes, so the page behind is usable. */
+  onNavigate?: () => void
 }
 
-/** One message: plain text (no markdown), the tool steps, then the source chips (internal links, the drawer stays open). */
-export default function ChatMessage({ turn, streaming = false, stopped = false }: Props): ReactNode {
+/** One message: plain text (no markdown), the tool steps, then the page links (square chips with ↗; the drawer closes and keeps the chat). */
+export default function ChatMessage({ turn, streaming = false, stopped = false, onNavigate }: Props): ReactNode {
   const { t } = useTranslation()
   const isUser = turn.role === 'user'
+  const sources = turn.sources.filter((s, i, all) => all.findIndex(o => o.url === s.url) === i)
   return (
     <li className={cn('flex flex-col gap-1.5', isUser ? 'items-end' : 'items-start')}>
       <span className="sr-only">{isUser ? t('chat.you') : t('chat.assistant')}</span>
@@ -47,17 +50,34 @@ export default function ChatMessage({ turn, streaming = false, stopped = false }
         </p>
       )}
       {stopped && <span className="text-xs text-[var(--color-muted)] italic">{t('chat.stopped')}</span>}
-      {turn.sources.length > 0 && (
-        <nav aria-label={t('chat.sources')} className="flex max-w-[92%] flex-wrap gap-1.5">
-          {turn.sources.map(source => (
-            <Link
-              key={source.url}
-              to={source.url}
-              className="rounded-full border border-[var(--color-border)] px-2.5 py-1 text-xs hover:bg-[var(--color-surface)]"
-            >
-              {source.title}
-            </Link>
-          ))}
+      {sources.length > 0 && (
+        <nav aria-label={t('chat.sources')} className="flex max-w-[92%] flex-col gap-1">
+          <span className="text-xs text-[var(--color-muted)]">{t('chat.sources.label')}</span>
+          <span className="flex flex-wrap gap-1.5">
+            {sources.map(source => (
+              <Link
+                key={source.url}
+                to={source.url}
+                title={`${t('chat.source.open')}: ${source.title}`}
+                onClick={onNavigate}
+                className="inline-flex items-center gap-1 rounded-md border border-[var(--color-primary)]/50 bg-[var(--color-bg)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
+              >
+                {source.title}
+                <svg
+                  aria-hidden
+                  viewBox="0 0 16 16"
+                  className="size-3 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </Link>
+            ))}
+          </span>
         </nav>
       )}
     </li>

@@ -10,9 +10,12 @@ export const CHAT_HISTORY_TURNS = 6
 /** How long the input stays locked after a `rate` error (the per-IP window is about 30 s). */
 export const CHAT_RATE_COOLDOWN_MS = 30_000
 
-/** Drawer width (desktop): default is the old `max-w-md`, the user can drag it between the min and 70 % of the window. */
-/** Turns kept for "continue later" (the same 12 the server accepts). */
+/** Turns kept per conversation for "continue later" (the same 12 the server accepts). */
 export const CHAT_STORED_TURNS = 12
+/** Conversations kept on this device; the oldest drops out. */
+export const CHAT_STORED_CONVERSATIONS = 20
+
+/** Drawer width (desktop): default is the old `max-w-md`, the user can drag it between the min and 70 % of the window. */
 export const CHAT_WIDTH_DEFAULT = 448
 export const CHAT_WIDTH_MIN = 320
 export const CHAT_WIDTH_STEP = 24
@@ -86,6 +89,7 @@ export function reduceChat(state: ChatState, action: ChatAction): ChatState {
     return { turns: [...state.turns.slice(0, -1), emptyAssistant()], phase: 'streaming', error: null }
   }
   if (action.type === 'reset') return initialChatState
+  if (action.type === 'load') return { turns: action.turns, phase: 'idle', error: null }
   if (action.type === 'cooldown_end') {
     return state.phase === 'error' && state.error === 'rate' ? { ...state, phase: 'idle', error: null } : state
   }

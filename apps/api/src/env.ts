@@ -78,8 +78,11 @@ const envSchema = z.object({
   /** Ukraine Alarm API key (docs/alarm-plan.md). **Secret**. Absent (and no mock) → `GET /api/alarms` answers 503 and no poller runs. */
   ALARM_API_KEY: z.string().optional(),
   ALARM_BASE_URL: z.string().default('https://api.ukrainealarm.com'),
-  /** Seconds between upstream polls (the terms ask for server-side polling, not per-visitor calls). */
-  ALARM_POLL_SECONDS: z.coerce.number().int().min(10).max(300).default(30),
+  /**
+   * Seconds between upstream polls. Stfalcon confirmed 2026-11-06: **2 requests/min per key**, so 30 s sits exactly on the limit
+   * (a restart, the daily `/regions` call or a second instance trips a 429); 40 s leaves headroom. Min 30 keeps a misconfig under it.
+   */
+  ALARM_POLL_SECONDS: z.coerce.number().int().min(30).max(300).default(40),
   /** Dev only: serve a fixed fake alert list instead of calling upstream. Ignored in production. */
   ALARM_MOCK: boolish,
 

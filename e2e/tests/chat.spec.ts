@@ -43,9 +43,8 @@ test('streams an answer with a tool row and a source chip, axe clean', async ({ 
   await expect(dialog.getByRole('link', { name: 'Help page' })).toHaveAttribute('href', '/about')
   const results = await new AxeBuilder({ page }).include('dialog[open]').analyze()
   expect(results.violations.filter(v => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
-  // A conversation asks before closing (keep / discard / stay).
+  // Conversations autosave, so closing needs no confirmation.
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: /Discard and close|Видалити й закрити|Удалить и закрыть/ }).click()
   await expect(dialog).toBeHidden()
 })
 

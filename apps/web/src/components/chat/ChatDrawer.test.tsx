@@ -7,6 +7,7 @@ import { useUiStore } from '@/store/ui-store'
 import { expectNoA11yViolations } from '@/test/axe'
 
 import ChatDrawer from './ChatDrawer'
+import { saveConversation } from './chat-storage'
 
 await i18nReady
 
@@ -63,8 +64,7 @@ describe('ChatDrawer', () => {
     useUiStore.getState().setChatOpen(false)
   })
 
-  it('asks before closing a conversation and keeps or discards it', async () => {
-    localStorage.clear()
+  it('saves a finished answer on its own and closes without asking', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => sseResponse([frame({ type: 'token', text: 'Hi there' }), frame({ type: 'done' })]))
@@ -73,22 +73,82 @@ describe('ChatDrawer', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'hello' } })
     fireEvent.click(screen.getByRole('button', { name: /send|надіслати/i }))
     await screen.findByText('Hi there')
+    await waitFor(() => expect(localStorage.getItem('carplates.chat.conversations')).toContain('Hi there'))
     fireEvent(screen.getAllByRole('dialog')[0]!, new Event('cancel', { cancelable: true }))
-    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /keep|зберегти/i }))
-    expect(localStorage.getItem('carplates.chat.history')).toContain('Hi there')
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
-  it('starts a new chat from a restored conversation', () => {
+  it('hides the history button until there is something to open', () => {
+    const { unmount } = renderDrawer()
+    expect(screen.queryByRole('button', { name: /saved conversations|збережені розмови/i })).not.toBeInTheDocument()
+    unmount()
+    saveConversation('a', [{ role: 'user', text: 'old question', tools: [], sources: [] }])
+    renderDrawer()
+    expect(screen.getByRole('button', { name: /saved conversations|збережені розмови/i })).toBeInTheDocument()
+  })
+
+  it('asks before sending personal data: masks it on request, never sends on edit', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+      sseResponse([frame({ type: 'token', text: 'ok' }), frame({ type: 'done' })])
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderDrawer()
+    const text = 'my mail is ivan@example.com, is AA 1234 BB stolen?'
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: text } })
+    fireEvent.click(screen.getByRole('button', { name: /send|надіслати/i }))
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: /edit the message|редагувати повідомлення/i }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.getByRole('textbox')).toHaveValue(text)
+
+    fireEvent.click(screen.getByRole('button', { name: /send|надіслати/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /hidden|приховавши/i }))
+    await screen.findByText('ok')
+    const body = JSON.parse(fetchMock.mock.calls[0]![1].body as string) as {
+      messages: { content: string }[]
+    }
+    expect(body.messages.at(-1)!.content).toBe('my mail is ***, is AA 1234 BB stolen?')
+  })
+
+  it('moves the old single kept conversation into the list and shows it', () => {
     localStorage.setItem(
       'carplates.chat.history',
       JSON.stringify([{ role: 'user', text: 'old question', sources: [] }])
     )
     renderDrawer()
     expect(screen.getByText('old question')).toBeInTheDocument()
+    expect(localStorage.getItem('carplates.chat.history')).toBeNull()
+    expect(localStorage.getItem('carplates.chat.conversations')).toContain('old question')
+  })
+
+  it('starts a new chat and keeps the old one in the history, then reopens it', () => {
+    saveConversation('a', [{ role: 'user', text: 'old question', tools: [], sources: [] }])
+    renderDrawer()
     fireEvent.click(screen.getByRole('button', { name: /^(new chat|новий чат)$/i }))
     expect(screen.queryByText('old question')).not.toBeInTheDocument()
-    expect(localStorage.getItem('carplates.chat.history')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /saved conversations|збережені розмови/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^old question/ }))
+    expect(screen.getByRole('textbox')).toBeInTheDocument()
+    expect(screen.getByText('old question')).toBeInTheDocument()
+  })
+
+  it('deletes one conversation only after confirming, and all at once', async () => {
+    saveConversation('a', [{ role: 'user', text: 'first', tools: [], sources: [] }])
+    saveConversation('b', [{ role: 'user', text: 'second', tools: [], sources: [] }])
+    renderDrawer()
+    fireEvent.click(screen.getByRole('button', { name: /saved conversations|збережені розмови/i }))
+    fireEvent.click(screen.getByRole('button', { name: /(delete conversation|видалити розмову): first/i }))
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+    expect(localStorage.getItem('carplates.chat.conversations')).toContain('first')
+    fireEvent.click(screen.getByRole('button', { name: /^(delete|видалити)$/i }))
+    expect(localStorage.getItem('carplates.chat.conversations')).not.toContain('first')
+    expect(localStorage.getItem('carplates.chat.conversations')).toContain('second')
+    fireEvent.click(screen.getByRole('button', { name: /(delete all|видалити всі)/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /^(delete|видалити)$/i }))
+    expect(localStorage.getItem('carplates.chat.conversations')).toBeNull()
   })
 
   it('streams an answer with a tool row and source chips', async () => {
