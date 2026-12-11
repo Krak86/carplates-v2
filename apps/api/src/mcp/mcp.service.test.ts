@@ -7,6 +7,7 @@ import type { AuctionsStatsService } from '../auctions/auctions-stats.service.js
 import type { CatalogService } from '../catalog/catalog.service.js'
 import type { StatsService } from '../stats/stats.service.js'
 import type { WantedStatsService } from '../wanted/wanted-stats.service.js'
+import { jsonResult, MAX_RESULT_CHARS } from './helpers.js'
 import { McpService } from './mcp.service.js'
 import { TOOL_NAMES } from './tools.js'
 
@@ -29,7 +30,24 @@ const similarResult: SimilarModelsResponse = {
 const search = vi.fn((_q: unknown) => Promise.resolve(searchResult))
 const similar = vi.fn((_q: unknown) => Promise.resolve(similarResult))
 const statsGet = vi.fn(() =>
-  Promise.resolve({ summary: { total: 5 }, byYear: [], byBrandYear: [{ big: 1 }], byRegionYear: [{ big: 1 }] })
+  Promise.resolve({
+    summary: { total: 5 },
+    byYear: [],
+    byBody: Array.from({ length: 120 }, (_, i) => ({
+      value: `body${i}`,
+      totalRows: i,
+      distinctPlates: i,
+      distinctVins: i
+    })),
+    byBrand: Array.from({ length: 40_000 }, (_, i) => ({
+      value: `brand${i}`,
+      totalRows: i,
+      distinctPlates: i,
+      distinctVins: i
+    })),
+    byBrandYear: [{ big: 1 }],
+    byRegionYear: [{ big: 1 }]
+  })
 )
 const wantedStats = vi.fn(() =>
   Promise.resolve({
@@ -101,6 +119,23 @@ describe('McpService', () => {
     expect(data.data.summary.total).toBe(5)
     expect(data.data).not.toHaveProperty('byBrandYear')
     expect(data.data).not.toHaveProperty('byRegionYear')
+  })
+
+  it('registry_stats overview keeps the 50 biggest brands and bodies and stays small', async () => {
+    const text = (await callTool('registry_stats', {})).content[0].text
+    const data = JSON.parse(text).data
+    expect(text.length).toBeLessThan(MAX_RESULT_CHARS)
+    expect(data.byBrand).toHaveLength(50)
+    expect(data.byBrand[0].value).toBe('brand39999')
+    expect(data.brandCount).toBe(40_000)
+    expect(data.byBody).toHaveLength(50)
+    expect(data.bodyCount).toBe(120)
+  })
+
+  it('an answer over the size limit becomes an error, not a giant payload', () => {
+    const result = jsonResult({ big: 'x'.repeat(MAX_RESULT_CHARS) })
+    expect(result.isError).toBe(true)
+    expect(result.content[0]?.text).toMatch(/too large/)
   })
 
   it('wanted_stats carries no individual vehicle or plate', async () => {

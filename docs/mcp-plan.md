@@ -135,3 +135,9 @@ Checked 2026-12-11 against the registry docs: draft is `infra/mcp/server.json` (
 at least one of `packages` / `remotes` / HTTPS `websiteUrl`). Domain namespace is the reverse domain (`app.carsua/carsua`). DNS proof: Ed25519 key, apex TXT
 `v=MCPv1; k=ed25519; p=<pubkey>` (not a selector subdomain), then `MCP_PRIVATE_KEY=<hex> mcp-publisher login dns --domain carsua.app`. HTTP proof: file at
 `/.well-known/mcp-registry-auth` (no redirects, max 4096 bytes). Not yet verified against `server.schema.json` itself (required list, version regex).
+
+## Answer size
+
+Every tool answer stays under `MAX_RESULT_CHARS` (100k characters, `helpers.ts`); `jsonResult` returns an MCP error past it. `registry_stats` `overview` keeps the 50 biggest
+brands and bodies (`brandCount` / `bodyCount` hold the full counts; topic `brands` has the 100 biggest). Measured on prod-size data 2026-12-11: overview 3.3 MB -> 21 KB; the
+other tools were already 2-52 KB.
