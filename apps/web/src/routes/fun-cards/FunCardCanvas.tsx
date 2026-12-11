@@ -44,7 +44,7 @@ export default function FunCardCanvas({ input, photo, drunk }: Props): ReactNode
         {drunk && (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[3.5%] mix-blend-soft-light"
+            className="pointer-events-none absolute inset-0 rounded-[3.5%] mix-blend-soft-light motion-reduce:hidden"
             style={{
               background:
                 'radial-gradient(circle at var(--glow-x, 50%) var(--glow-y, 30%), rgb(255 255 255 / 0.7), transparent 55%)'

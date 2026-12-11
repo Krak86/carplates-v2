@@ -31,6 +31,14 @@ describe('useCardMotion tilt', () => {
     expect(getByTestId('card').style.getPropertyValue('--tilt-y')).toBe('14.40deg')
   })
 
+  it('defaults to a 1 degree swing so the result cards stay subtle', () => {
+    mockReducedMotion(false)
+    const { getByTestId } = render(<Card tilt />)
+    movePointerOverCard(getByTestId('card'))
+    expect(getByTestId('card').style.getPropertyValue('--tilt-y')).toBe('0.80deg')
+    expect(getByTestId('card').style.getPropertyValue('--glow-x')).toBe('90%')
+  })
+
   it('tilts when enabled and motion is allowed', () => {
     mockReducedMotion(false)
     const { getByTestId } = render(<Card tilt />)
