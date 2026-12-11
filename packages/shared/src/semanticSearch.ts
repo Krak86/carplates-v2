@@ -151,13 +151,30 @@ export const SEMANTIC_SNIPPET_LENGTH = 220
  * 6+ character mix of letters and digits, so a stored miss never holds a vehicle identifier.
  */
 export function maskIdentifiers(text: string): string {
-  const tokens = text.split(/\s+/).filter(Boolean)
+  const parts = text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(token => {
+      // Punctuation around a word ("aa1234bb?", "(WVW...)") is not part of the identifier, but is kept in the output.
+      const m = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u.exec(token)!
+      return { token, lead: m[1]!, core: m[2]!, trail: m[3]! }
+    })
   const out: string[] = []
-  for (let i = 0; i < tokens.length;) {
+  for (let i = 0; i < parts.length;) {
     let width = 3
-    while (width > 0 && !isPlateOrVin(tokens.slice(i, i + width).join(''))) width--
-    if (width === 0 && isMixedToken(tokens[i]!)) width = 1
-    out.push(width > 0 ? '***' : tokens[i]!)
+    while (
+      width > 0 &&
+      !isPlateOrVin(
+        parts
+          .slice(i, i + width)
+          .map(p => p.core)
+          .join('')
+      )
+    )
+      width--
+    if (width === 0 && isMixedToken(parts[i]!.core)) width = 1
+    if (width > 0) out.push(`${parts[i]!.lead}***${parts[Math.min(i + width, parts.length) - 1]!.trail}`)
+    else out.push(parts[i]!.token)
     i += Math.max(width, 1)
   }
   return out.join(' ')

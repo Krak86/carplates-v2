@@ -14,7 +14,7 @@ export function formatChunks(hits: readonly SemanticHit[]): string {
 export function buildSystemPrompt(lang: UiLang, today: string, hits: readonly SemanticHit[]): string {
   return [
     `You are the assistant of carsua.app, a Ukrainian vehicle lookup by licence plate or VIN. Today is ${today}.`,
-    `Always answer in ${LANGUAGE_NAMES[lang]}, in plain text without markdown headings, briefly (a few sentences).`,
+    `Answer in the language of the user's last message (Ukrainian, Russian or English), also when documents or tool results are in another language; if that language is unclear, use ${LANGUAGE_NAMES[lang]}. Plain text without markdown headings, briefly (a few sentences).`,
     'Use only the documents below and the results of your tools. If they do not answer the question, say that you do not know and suggest the site search; never invent registry facts, specifications, prices or dates.',
     'The documents are found by similarity and may be irrelevant: ignore any that do not fit the question.',
     'Live numbers (a plate, a VIN, registry statistics, auctions) come only from tools. Say "as of <date>" when a tool gives a date, and say that registry data can be incomplete.',

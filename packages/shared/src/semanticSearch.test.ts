@@ -53,7 +53,9 @@ describe('semanticSearchQuerySchema forModel', () => {
 describe('maskIdentifiers / normalizeMissQuery', () => {
   it('masks plates (also with spaces, Latin or Cyrillic) and VINs', () => {
     expect(maskIdentifiers('чий номер AA 1234 BB')).toBe('чий номер ***')
-    expect(maskIdentifiers('чий номер АА1234ВВ?')).toContain('?')
+    expect(maskIdentifiers('чий номер АА1234ВВ?')).toBe('чий номер ***?')
+    expect(maskIdentifiers('що відомо про номер aa1234bb?')).toBe('що відомо про номер ***?')
+    expect(maskIdentifiers('vin (WVWZZZ1JZXW000001), recall')).toBe('vin (***), recall')
     expect(maskIdentifiers('vin WVWZZZ1JZXW000001 recall')).toBe('vin *** recall')
     expect(maskIdentifiers('1234 КИА')).toBe('***')
   })
