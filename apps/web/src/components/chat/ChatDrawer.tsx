@@ -211,7 +211,7 @@ export default function ChatDrawer(): ReactNode {
         onClose={close}
         labelledBy="chat-title"
         motion="fade"
-        className="items-stretch justify-end p-0 backdrop:bg-black/40"
+        className="h-dvh items-stretch justify-end p-0 backdrop:bg-black/40"
       >
         <div
           style={{ '--chat-w': `${width}px` } as CSSProperties}

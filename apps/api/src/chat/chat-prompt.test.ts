@@ -24,6 +24,7 @@ describe('chat prompt', () => {
   it('names the language and the date and fences the documents', () => {
     const prompt = buildSystemPrompt('ua', '2026-12-10', [hit])
     expect(prompt).toContain('Ukrainian')
+    expect(prompt).toContain("language of the user's last message")
     expect(prompt).toContain('2026-12-10')
     expect(prompt).toMatch(/<documents>[\s\S]*\[1\] Title[\s\S]*<\/documents>/)
   })

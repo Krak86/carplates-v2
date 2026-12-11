@@ -224,7 +224,7 @@ The plan lives in this file; the `PLAN.md` boxes and the `assistant-plan.md` not
        `recognize/cloud-recognize.service.ts`).
     2. Retrieval for the last user message.
     3. If `context` is set, load the vehicle server-side. Client data is never trusted.
-    4. Build the system prompt: answer in `lang`; use only the context, retrieved chunks and tool results; say "I don't know"
+    4. Build the system prompt: answer in the language of the last user message (`lang` only as the fallback); use only the context, retrieved chunks and tool results; say "I don't know"
        otherwise; never invent registry facts; cite sources.
     5. Stream tokens.
     6. Function-call loop, at most 3 tool rounds, emitting a `tool_start` and a `tool_end` event for each call.
