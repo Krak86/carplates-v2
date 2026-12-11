@@ -86,6 +86,9 @@ const envSchema = z.object({
   /** Dev only: serve a fixed fake alert list instead of calling upstream. Ignored in production. */
   ALARM_MOCK: boolish,
 
+  /** Kill switch for the remote MCP endpoint `/api/mcp` (docs/mcp-plan.md): on unless set to `false` / `0`; off answers 404. */
+  MCP_ENABLED: onByDefault,
+
   /** Dev only: answer the AI chat from a canned fake provider (no Gemini key needed). Ignored in production. */
   AI_CHAT_FAKE: boolish,
   /** Absent → the chat is off in production (and in dev unless AI_CHAT_FAKE). A secret: never log it. */
