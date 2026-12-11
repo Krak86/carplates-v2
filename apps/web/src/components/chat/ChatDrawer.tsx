@@ -73,6 +73,13 @@ export default function ChatDrawer(): ReactNode {
     saveChatTurns(turns)
     close()
   }
+  // A page link was clicked: keep the chat (it is restored on the next open) and close, the link itself navigates
+  // (so no `?chat` cleanup here, it would race with that navigation).
+  const keepAndLeave = (): void => {
+    stop()
+    saveChatTurns(turns)
+    setChatOpen(false)
+  }
   const discardAndClose = (): void => {
     reset()
     clearChatTurns()
@@ -195,14 +202,16 @@ export default function ChatDrawer(): ReactNode {
             {turns.length === 0 ? (
               <div className="flex flex-col gap-3">
                 <p className="text-sm text-[var(--color-muted)]">{t('chat.empty')}</p>
+                <p className="-mb-1 text-xs text-[var(--color-muted)]">{t('chat.suggest.label')}</p>
                 <ul className="flex flex-wrap gap-2">
                   {SUGGESTIONS.map(key => (
                     <li key={key}>
                       <button
                         type="button"
                         onClick={() => submit(t(key))}
-                        className="rounded-full border border-[var(--color-border)] px-3 py-1.5 text-left text-xs hover:bg-[var(--color-bg)]"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--color-border)] px-3 py-1.5 text-left text-xs hover:bg-[var(--color-bg)]"
                       >
+                        <span aria-hidden>💬</span>
                         {t(key)}
                       </button>
                     </li>
@@ -215,6 +224,7 @@ export default function ChatDrawer(): ReactNode {
                   <ChatMessage
                     key={i}
                     turn={turn}
+                    onNavigate={keepAndLeave}
                     streaming={busy && i === lastIndex}
                     stopped={phase === 'cancelled' && i === lastIndex}
                   />
