@@ -16,7 +16,35 @@ import {
 
 export const ADMIN_VECTORS_PATH = '/api/admin/vectors'
 export const ADMIN_VECTOR_MISSES_PATH = '/api/admin/vectors/misses'
-export const MAX_ADMIN_MISSES = 50
+export const ADMIN_VECTOR_MISS_LABELS_PATH = '/api/admin/vectors/misses/labels'
+export const ADMIN_VECTOR_MISS_PROMOTE_PATH = '/api/admin/vectors/misses/promote'
+export const MAX_ADMIN_MISSES = 200
+export const DEFAULT_ADMIN_MISSES = 100
+/** Most rows one label / undo call may touch (a bulk selection). */
+export const MAX_TRIAGE_BATCH = 200
+
+/** Triage labels of a missed query (B3a). The digit keys 1-5 in the UI follow this order; the order is presentation only. */
+export const TRIAGE_LABELS = ['off_topic', 'needs_chunk', 'needs_alias', 'real_fault', 'ignore'] as const
+export type TriageLabel = (typeof TRIAGE_LABELS)[number]
+export const triageLabelSchema = z.enum(TRIAGE_LABELS)
+
+/** Labels a row may be promoted to the golden set with (a real gap, or an off-topic query that must stay a miss). */
+export const PROMOTABLE_LABELS: readonly TriageLabel[] = ['off_topic', 'needs_chunk', 'needs_alias', 'real_fault']
+export const GOLDEN_EXPECT_MISS = 'miss'
+export const GOLDEN_EXPECT_MAX_LENGTH = 120
+
+export const MISS_FILTER_LABELS = ['all', 'unlabeled', ...TRIAGE_LABELS] as const
+export const MISS_SORTS = ['seen', 'hits', 'best'] as const
+export type MissSort = (typeof MISS_SORTS)[number]
+
+export const adminVectorMissesQuerySchema = z.object({
+  label: z.enum(MISS_FILTER_LABELS).default('all'),
+  lang: z.enum(SEMANTIC_LANGS).optional(),
+  minHits: z.coerce.number().int().min(1).max(100000).default(1),
+  sort: z.enum(MISS_SORTS).default('seen'),
+  limit: z.coerce.number().int().min(1).max(MAX_ADMIN_MISSES).default(DEFAULT_ADMIN_MISSES)
+})
+export type AdminVectorMissesQuery = z.infer<typeof adminVectorMissesQuerySchema>
 
 export const adminVectorsQuerySchema = z.object({
   q: z
@@ -76,9 +104,37 @@ export const adminVectorMissSchema = z.object({
   lang: z.enum(SEMANTIC_LANGS),
   hits: z.number(),
   bestScore: z.number().nullable(),
-  lastSeen: z.string()
+  lastSeen: z.string(),
+  triageLabel: triageLabelSchema.nullable().optional(),
+  triagedAt: z.string().nullable().optional(),
+  /** Set = waiting for `pnpm ai:golden:export`. */
+  promotedAt: z.string().nullable().optional(),
+  promoteExpect: z.string().nullable().optional(),
+  /** `docId` of the chunk that was nearest when the miss was recorded (default for "expect" when promoting); gone after a reindex. */
+  nearestDocId: z.string().nullable().optional()
 })
 export type AdminVectorMiss = z.infer<typeof adminVectorMissSchema>
 
 export const adminVectorMissesResponseSchema = z.object({ misses: z.array(adminVectorMissSchema) })
 export type AdminVectorMissesResponse = z.infer<typeof adminVectorMissesResponseSchema>
+
+const missKey = { queryNorm: z.string().min(1).max(SEMANTIC_MAX_QUERY_LENGTH), lang: z.enum(SEMANTIC_LANGS) }
+
+/** `PUT labels`: one label per row (`null` clears). Covers one row, a bulk selection and undo (previous labels). */
+export const adminMissLabelsRequestSchema = z.object({
+  items: z
+    .array(z.object({ ...missKey, label: triageLabelSchema.nullable() }))
+    .min(1)
+    .max(MAX_TRIAGE_BATCH)
+})
+export type AdminMissLabelsRequest = z.infer<typeof adminMissLabelsRequestSchema>
+
+/** `PUT promote`: `expect` = docId prefix or 'miss' puts the row on the export list, `null` takes it off. */
+export const adminMissPromoteRequestSchema = z.object({
+  ...missKey,
+  expect: z.string().trim().min(1).max(GOLDEN_EXPECT_MAX_LENGTH).nullable()
+})
+export type AdminMissPromoteRequest = z.infer<typeof adminMissPromoteRequestSchema>
+
+export const adminMissUpdateResponseSchema = z.object({ updated: z.number() })
+export type AdminMissUpdateResponse = z.infer<typeof adminMissUpdateResponseSchema>

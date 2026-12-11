@@ -10,7 +10,7 @@ import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import IlikeList from './IlikeList'
 import VectorHitsTable from './VectorHitsTable'
-import VectorMissesList from './VectorMissesList'
+import MissTriage from './MissTriage'
 import { canSearch, formatDistance, ilikeChunkIds, summaryCutoff } from './helpers'
 import { useAdminVectorsActions } from './use-admin-vectors-actions'
 
@@ -39,7 +39,7 @@ function Summary({ data }: SummaryProps): ReactNode {
 
 export default function AdminVectorsTab(): ReactNode {
   const { t } = useTranslation()
-  const { filters, vectors, misses, setQuery, setSearch, setLang, setSource } = useAdminVectorsActions()
+  const { filters, vectors, setQuery, setSearch, setLang, setSource } = useAdminVectorsActions()
   const [draft, setDraft] = useState(filters.q)
 
   const data = vectors.data
@@ -123,17 +123,12 @@ export default function AdminVectorsTab(): ReactNode {
         <h2 id="vectors-misses-title" className="text-base font-semibold">
           {t('admin.vectors.missesTitle')}
         </h2>
-        {misses.isError && <p className="text-red-600 dark:text-red-400">{t('result.error')}</p>}
-        {misses.data && (
-          <VectorMissesList
-            misses={misses.data.misses}
-            onPick={miss => {
-              setDraft(miss.queryNorm)
-              setSearch(miss.queryNorm, miss.lang)
-            }}
-          />
-        )}
-        {!misses.data && !misses.isError && <Spinner />}
+        <MissTriage
+          onPick={miss => {
+            setDraft(miss.queryNorm)
+            setSearch(miss.queryNorm, miss.lang)
+          }}
+        />
       </section>
       <p className="text-xs text-[var(--color-muted)]">{t('admin.vectors.note')}</p>
     </div>

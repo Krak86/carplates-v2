@@ -130,6 +130,7 @@
     "ingest:losses": "pnpm --filter @carplates/scripts ingest:losses",
     "ai:index": "pnpm --filter @carplates/scripts ai:index",
     "ai:golden": "pnpm --filter @carplates/scripts ai:golden",
+    "ai:golden:export": "pnpm --filter @carplates/scripts ai:golden:export",
     "ingest:dream": "pnpm --filter @carplates/scripts ingest:dream",
     "ingest:oem-links": "pnpm --filter @carplates/scripts ingest:oem-links",
     "ingest:oem-links:csv": "pnpm --filter @carplates/scripts ingest:oem-links:csv",

@@ -3,6 +3,7 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import { normalizePlate } from '@carplates/shared'
 import type {
   AdminLogsQueryInput,
+  AdminVectorMissesQuery,
   AuctionListQuery,
   CardBundleResponse,
   LossCategory,
@@ -1062,8 +1063,12 @@ export function adminVectorsQuery(params: AdminVectorsParams) {
   })
 }
 
-export function adminVectorMissesQuery() {
-  return queryOptions({ queryKey: ['admin', 'vector-misses'], queryFn: getAdminVectorMisses, staleTime: 30_000 })
+export function adminVectorMissesQuery(query: Partial<AdminVectorMissesQuery> = {}) {
+  return queryOptions({
+    queryKey: ['admin', 'vector-misses', query],
+    queryFn: () => getAdminVectorMisses(query),
+    staleTime: 30_000
+  })
 }
 
 export function adminLogContainersQuery() {

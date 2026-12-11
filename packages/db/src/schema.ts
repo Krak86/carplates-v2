@@ -2417,7 +2417,13 @@ export const searchMisses = app.table(
     hits: integer('hits').notNull().default(1),
     bestScore: real('best_score'),
     nearestChunkId: bigint('nearest_chunk_id', { mode: 'number' }),
-    lastSeen: timestamp('last_seen', { withTimezone: true }).notNull().defaultNow()
+    lastSeen: timestamp('last_seen', { withTimezone: true }).notNull().defaultNow(),
+    /** Admin triage label (B3a, migration 0112); NULL = not triaged. */
+    triageLabel: text('triage_label').$type<'off_topic' | 'needs_chunk' | 'needs_alias' | 'real_fault' | 'ignore'>(),
+    triagedAt: timestamp('triaged_at', { withTimezone: true }),
+    /** Set = "promote to golden set": `pnpm ai:golden:export` prints it, `promoteExpect` is the expected docId prefix or 'miss'. */
+    promotedAt: timestamp('promoted_at', { withTimezone: true }),
+    promoteExpect: text('promote_expect')
   },
   t => [primaryKey({ columns: [t.queryNorm, t.lang] }), index('ix_search_misses_last_seen').on(t.lastSeen.desc())]
 )
