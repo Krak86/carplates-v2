@@ -4,11 +4,16 @@ import { Link } from 'react-router'
 
 import { cn } from '@/lib/cn'
 
-import { toolLabelKey } from './helpers'
+import ChatAvatar from './ChatAvatar'
+import { CHAT_PERSONAS, toolLabelKey } from './helpers'
 import type { ChatTurn } from './types'
 
 type Props = {
   turn: ChatTurn
+  /** Which assistant persona answers this conversation (`chatPersonaIndex`). */
+  personaIndex?: number
+  /** The signed-in user (picture / initial); null = anonymous, shown as a neutral person icon. */
+  user?: { avatarUrl?: string | null; label: string | null } | null
   /** The answer being written: shows the typing cursor (hidden under reduced motion). */
   streaming?: boolean
   stopped?: boolean
@@ -17,69 +22,83 @@ type Props = {
 }
 
 /** One message: plain text (no markdown), the tool steps, then the page links (square chips with ↗; the drawer closes and keeps the chat). */
-export default function ChatMessage({ turn, streaming = false, stopped = false, onNavigate }: Props): ReactNode {
+export default function ChatMessage({
+  turn,
+  personaIndex = 0,
+  user = null,
+  streaming = false,
+  stopped = false,
+  onNavigate
+}: Props): ReactNode {
   const { t } = useTranslation()
   const isUser = turn.role === 'user'
+  const persona = CHAT_PERSONAS.find(p => p.id === personaIndex) ?? { id: 0, avatar: null }
+  const personaName = t(`chat.persona.${persona.id}`)
   const sources = turn.sources.filter((s, i, all) => all.findIndex(o => o.url === s.url) === i)
   return (
-    <li className={cn('flex flex-col gap-1.5', isUser ? 'items-end' : 'items-start')}>
-      <span className="sr-only">{isUser ? t('chat.you') : t('chat.assistant')}</span>
-      {turn.tools.length > 0 && (
-        <ul className="flex flex-col gap-1 text-xs text-[var(--color-muted)]">
-          {turn.tools.map((step, i) => (
-            <li key={`${step.name}-${i}`} className="flex items-center gap-1.5">
-              <span aria-hidden>{step.status === 'running' ? '…' : '✓'}</span>
-              <span>
-                {t(toolLabelKey(step.name))} - {t(step.status === 'running' ? 'chat.tool.running' : 'chat.tool.done')}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {(turn.text || streaming) && (
-        <p
-          className={cn(
-            'max-w-[92%] rounded-2xl px-3 py-2 text-sm break-words whitespace-pre-wrap',
-            isUser
-              ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)]'
-              : 'border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-fg)]'
-          )}
-        >
-          {turn.text}
-          {streaming && <span aria-hidden className="chat-cursor" />}
-        </p>
-      )}
-      {stopped && <span className="text-xs text-[var(--color-muted)] italic">{t('chat.stopped')}</span>}
-      {sources.length > 0 && (
-        <nav aria-label={t('chat.sources')} className="flex max-w-[92%] flex-col gap-1">
-          <span className="text-xs text-[var(--color-muted)]">{t('chat.sources.label')}</span>
-          <span className="flex flex-wrap gap-1.5">
-            {sources.map(source => (
-              <Link
-                key={source.url}
-                to={source.url}
-                title={`${t('chat.source.open')}: ${source.title}`}
-                onClick={onNavigate}
-                className="inline-flex items-center gap-1 rounded-md border border-[var(--color-primary)]/50 bg-[var(--color-bg)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
-              >
-                {source.title}
-                <svg
-                  aria-hidden
-                  viewBox="0 0 16 16"
-                  className="size-3 shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 8h10M9 4l4 4-4 4" />
-                </svg>
-              </Link>
+    <li className={cn('flex gap-2', isUser ? 'flex-row-reverse' : 'flex-row')}>
+      {isUser ? <ChatAvatar user={user} /> : <ChatAvatar persona={persona} name={personaName} />}
+      <div className={cn('flex min-w-0 flex-1 flex-col gap-1.5', isUser ? 'items-end' : 'items-start')}>
+        <span className={cn('text-xs text-[var(--color-muted)]', isUser && 'sr-only')}>
+          {isUser ? t('chat.you') : `${personaName} · ${t('chat.assistant')}`}
+        </span>
+        {turn.tools.length > 0 && (
+          <ul className="flex flex-col gap-1 text-xs text-[var(--color-muted)]">
+            {turn.tools.map((step, i) => (
+              <li key={`${step.name}-${i}`} className="flex items-center gap-1.5">
+                <span aria-hidden>{step.status === 'running' ? '…' : '✓'}</span>
+                <span>
+                  {t(toolLabelKey(step.name))} - {t(step.status === 'running' ? 'chat.tool.running' : 'chat.tool.done')}
+                </span>
+              </li>
             ))}
-          </span>
-        </nav>
-      )}
+          </ul>
+        )}
+        {(turn.text || streaming) && (
+          <p
+            className={cn(
+              'max-w-[92%] rounded-2xl px-3 py-2 text-sm break-words whitespace-pre-wrap',
+              isUser
+                ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)]'
+                : 'border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-fg)]'
+            )}
+          >
+            {turn.text}
+            {streaming && <span aria-hidden className="chat-cursor" />}
+          </p>
+        )}
+        {stopped && <span className="text-xs text-[var(--color-muted)] italic">{t('chat.stopped')}</span>}
+        {sources.length > 0 && (
+          <nav aria-label={t('chat.sources')} className="flex max-w-[92%] flex-col gap-1">
+            <span className="text-xs text-[var(--color-muted)]">{t('chat.sources.label')}</span>
+            <span className="flex flex-wrap gap-1.5">
+              {sources.map(source => (
+                <Link
+                  key={source.url}
+                  to={source.url}
+                  title={`${t('chat.source.open')}: ${source.title}`}
+                  onClick={onNavigate}
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--color-primary)]/50 bg-[var(--color-bg)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
+                >
+                  {source.title}
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 16 16"
+                    className="size-3 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M3 8h10M9 4l4 4-4 4" />
+                  </svg>
+                </Link>
+              ))}
+            </span>
+          </nav>
+        )}
+      </div>
     </li>
   )
 }

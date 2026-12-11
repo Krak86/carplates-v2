@@ -1192,3 +1192,25 @@ body:has(dialog[open]) {
     animation: none;
   }
 }
+
+/* AI chat: assistant avatars (initial on a colour), sRGB first, wide-gamut oklch where supported. */
+.chat-avatar-0 {
+  color: #fff;
+  background: #2f7d6d;
+  background: oklch(0.55 0.11 175);
+}
+.chat-avatar-1 {
+  color: #fff;
+  background: #5a6bd1;
+  background: oklch(0.55 0.16 275);
+}
+.chat-avatar-2 {
+  color: #fff;
+  background: #c0577a;
+  background: oklch(0.58 0.15 0);
+}
+.chat-avatar-3 {
+  color: #fff;
+  background: #b0722a;
+  background: oklch(0.56 0.11 65);
+}

@@ -141,3 +141,18 @@ export function reduceChat(state: ChatState, action: ChatAction): ChatState {
 /** Server tool names with a translated label (`chat.tool.<name>`); anything else gets the generic one. */
 const KNOWN_TOOLS = new Set(['lookup_plate', 'plate_history', 'decode_vin', 'stats_top', 'auction_top'])
 export const toolLabelKey = (name: string): string => (KNOWN_TOOLS.has(name) ? `chat.tool.${name}` : 'chat.tool.other')
+
+/** The assistant's "team": one persona answers a whole conversation (picked by `chatPersonaIndex`, names are `chat.persona.<id>`). `avatar` = a picture path once one is supplied, null = initial on a colour. */
+export const CHAT_PERSONAS: readonly { id: number; avatar: string | null }[] = [
+  { id: 0, avatar: null },
+  { id: 1, avatar: null },
+  { id: 2, avatar: null },
+  { id: 3, avatar: null }
+]
+
+/** Stable per conversation without storing anything: a hash of its first message (a kept chat shows the same person on restore). */
+export function chatPersonaIndex(seed: string): number {
+  let h = 0
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0
+  return h % CHAT_PERSONAS.length
+}

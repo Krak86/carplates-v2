@@ -6,6 +6,10 @@ import { i18nReady } from '@/i18n'
 import { useUiStore } from '@/store/ui-store'
 import { expectNoA11yViolations } from '@/test/axe'
 
+vi.mock('@/components/auth/use-session', () => ({
+  useSession: () => ({ user: null, isAdmin: false, isPending: false })
+}))
+
 import ChatDrawer from './ChatDrawer'
 import { saveConversation } from './chat-storage'
 

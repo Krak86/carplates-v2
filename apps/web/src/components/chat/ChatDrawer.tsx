@@ -5,6 +5,7 @@ import type { CSSProperties, FormEvent, KeyboardEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
+import { useSession } from '@/components/auth/use-session'
 import Modal from '@/components/ui/Modal'
 import { announce } from '@/store/announcer-store'
 import { useUiStore } from '@/store/ui-store'
@@ -22,7 +23,7 @@ import {
   saveConversation
 } from './chat-storage'
 import type { StoredChat } from './chat-storage'
-import { chatShareUrl, isChatBusy, prefillFromParam } from './helpers'
+import { chatPersonaIndex, chatShareUrl, isChatBusy, prefillFromParam } from './helpers'
 import { useChatActions } from './use-chat-actions'
 import { useChatResize } from './use-chat-resize'
 
@@ -54,6 +55,9 @@ export default function ChatDrawer(): ReactNode {
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const { turns, phase, error } = state
+  const { user } = useSession()
+  const chatUser = user ? { avatarUrl: user.avatarUrl, label: user.name ?? user.email ?? null } : null
+  const personaIndex = chatPersonaIndex(turns[0]?.text ?? '')
   const busy = isChatBusy(phase)
   const locked = phase === 'error' && error === 'rate'
   const canRetry = (phase === 'error' && error === 'unavailable') || phase === 'cancelled'
@@ -310,6 +314,8 @@ export default function ChatDrawer(): ReactNode {
                     <ChatMessage
                       key={i}
                       turn={turn}
+                      personaIndex={personaIndex}
+                      user={chatUser}
                       onNavigate={keepAndLeave}
                       streaming={busy && i === lastIndex}
                       stopped={phase === 'cancelled' && i === lastIndex}
