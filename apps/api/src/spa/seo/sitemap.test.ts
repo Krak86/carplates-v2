@@ -17,7 +17,8 @@ describe('sitemap', () => {
       '/road-safety',
       '/play',
       '/race',
-      '/relax'
+      '/relax',
+      '/fun-cards'
     ]) {
       expect(paths).toContain(p)
     }

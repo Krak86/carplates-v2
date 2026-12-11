@@ -635,6 +635,23 @@ export const STATIC_PAGES: Record<string, Record<Lang, PageText>> = {
     ru: { title: 'Cars UA - Релакс', description: 'Живой фон: карта, Земля из космоса, трафик и город.' },
     en: { title: 'Cars UA - Relax', description: 'A live backdrop: map, Earth from space, traffic and city.' }
   },
+  '/fun-cards': {
+    ua: {
+      title: 'Cars UA - Фан-документи',
+      description:
+        'Жартівливі картки у стилі посвідчення водія, техпаспорта та полісу: випадкові дані, фото, PNG і PDF. Завжди з водяним знаком ЗРАЗОК.'
+    },
+    ru: {
+      title: 'Cars UA - Фан-документы',
+      description:
+        'Шуточные карточки в стиле водительского удостоверения, техпаспорта и полиса: случайные данные, фото, PNG и PDF. Всегда с водяным знаком ОБРАЗЕЦ.'
+    },
+    en: {
+      title: 'Cars UA - Fun docs',
+      description:
+        'Novelty cards in the style of a driver licence, registration and liability policy: random data, a photo, PNG and PDF export. Always watermarked SPECIMEN.'
+    }
+  },
   '/advanced-search': {
     ua: {
       title: 'Cars UA - Розширений пошук',

@@ -31,6 +31,7 @@ export const ROUTE_TITLE_KEYS: Record<string, string> = {
   '/play': 'nav.play',
   '/race': 'nav.race',
   '/relax': 'nav.relax',
+  '/fun-cards': 'nav.funCards',
   '/releases': 'nav.releases',
   '/alternatives': 'nav.alternatives',
   '/read': 'nav.read',

@@ -28,6 +28,7 @@ const AlarmsRoute = lazyWithPacks(() => import('@/routes/alarms/AlarmsRoute'), '
 const RoadSafetyRoute = lazyWithPacks(() => import('@/routes/road-safety/RoadSafetyRoute'), 'roadSafety')
 const NewsRoute = lazy(() => import('@/routes/news/NewsRoute'))
 const DiscussRoute = lazyWithPacks(() => import('@/routes/DiscussRoute'), 'discuss')
+const FunCardsRoute = lazyWithPacks(() => import('@/routes/fun-cards/FunCardsRoute'), 'funCards')
 const RelaxRoute = lazyWithPacks(() => import('@/routes/RelaxRoute'), 'relax')
 const ReleasesRoute = lazy(() => import('@/routes/releases/ReleasesRoute'))
 const AlternativesRoute = lazyWithPacks(() => import('@/routes/alternatives/AlternativesRoute'), 'alternatives')
@@ -116,6 +117,7 @@ export default function App(): ReactNode {
             <Route path="/advanced-search" element={<AdvancedSearchRoute />} />
             <Route path="/play" element={<PlayRoute />} />
             <Route path="/race" element={<RaceRoute />} />
+            <Route path="/fun-cards" element={<FunCardsRoute />} />
             <Route path="/relax" element={<RelaxRoute />} />
             <Route path="/releases" element={<ReleasesRoute />} />
             <Route path="/alternatives" element={<AlternativesRoute />} />

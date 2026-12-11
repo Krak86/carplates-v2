@@ -65,6 +65,7 @@ export const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
     id: 'misc',
     links: [
       { to: '/relax', icon: '🧘', labelKey: 'nav.relax' },
+      { to: '/fun-cards', icon: '🪪', labelKey: 'nav.funCards' },
       { to: '/share', icon: '🔗', labelKey: 'nav.share' },
       { to: '/install', icon: '📲', labelKey: 'nav.install' }
     ]

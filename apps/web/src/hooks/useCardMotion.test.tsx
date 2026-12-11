@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { useCardMotion } from '@/hooks/useCardMotion'
 
-function Card({ tilt }: { tilt: boolean }): ReactNode {
-  const ref = useCardMotion<HTMLDivElement>(tilt)
+function Card({ tilt, max }: { tilt: boolean; max?: number }): ReactNode {
+  const ref = useCardMotion<HTMLDivElement>(tilt, max)
   return <div ref={ref} data-testid="card" />
 }
 
@@ -24,6 +24,13 @@ function movePointerOverCard(card: HTMLElement): void {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('useCardMotion tilt', () => {
+  it('scales the swing with maxTiltDeg', () => {
+    mockReducedMotion(false)
+    const { getByTestId } = render(<Card tilt max={18} />)
+    movePointerOverCard(getByTestId('card'))
+    expect(getByTestId('card').style.getPropertyValue('--tilt-y')).toBe('14.40deg')
+  })
+
   it('tilts when enabled and motion is allowed', () => {
     mockReducedMotion(false)
     const { getByTestId } = render(<Card tilt />)
