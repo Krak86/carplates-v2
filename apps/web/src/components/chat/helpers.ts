@@ -144,10 +144,10 @@ export const toolLabelKey = (name: string): string => (KNOWN_TOOLS.has(name) ? `
 
 /** The assistant's "team": one persona answers a whole conversation (picked by `chatPersonaIndex`, names are `chat.persona.<id>`). `avatar` = a picture path once one is supplied, null = initial on a colour. */
 export const CHAT_PERSONAS: readonly { id: number; avatar: string | null }[] = [
-  { id: 0, avatar: null },
-  { id: 1, avatar: null },
-  { id: 2, avatar: null },
-  { id: 3, avatar: null }
+  { id: 0, avatar: '/chat/olena.webp' },
+  { id: 1, avatar: '/chat/andrii.webp' },
+  { id: 2, avatar: '/chat/maria.webp' },
+  { id: 3, avatar: '/chat/taras.webp' }
 ]
 
 /** Stable per conversation without storing anything: a hash of its first message (a kept chat shows the same person on restore). */
