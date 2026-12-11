@@ -17,6 +17,7 @@ import CatalogMakeViewChips from '@/components/catalog/CatalogMakeViewChips'
 import LazySection from '@/components/LazySection'
 import NewCarsLink from '@/components/NewCarsLink'
 import TopStatBadges from '@/components/TopStatBadges'
+import AskAssistantLink from '@/components/chat/AskAssistantLink'
 import Card from '@/components/ui/Card'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { ApiError } from '@/lib/api'
@@ -53,6 +54,7 @@ function CatalogMakeNotFound(): ReactNode {
       <Link to={CATALOG_INDEX_PATH} className="text-[var(--color-primary)] underline">
         {t('catalog.browseLink')}
       </Link>
+      <AskAssistantLink question={t('chat.ask.q.catalogMake')} className="mt-3" />
     </Card>
   )
 }

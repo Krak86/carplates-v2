@@ -21,7 +21,9 @@ import {
   adminLogContainersResponseSchema,
   adminLogsResponseSchema,
   adminServerResponseSchema,
+  adminAiUsageResponseSchema,
   adminChatQualityResponseSchema,
+  ADMIN_AI_USAGE_PATH,
   ADMIN_CHAT_QUALITY_PATH,
   adminVectorMissesResponseSchema,
   adminVectorsResponseSchema,
@@ -167,6 +169,7 @@ import type {
   AdminVectorMissesQuery,
   AdminVectorMissesResponse,
   AdminVectorsQuery,
+  AdminAiUsageResponse,
   AdminChatQualityResponse,
   AdminVectorsResponse,
   AdminStatsResponse,
@@ -1350,4 +1353,9 @@ export async function getDreamSummary(): Promise<DreamSummaryResponse> {
 /** Online-only: one loss category over time, oldest first. */
 export async function getLossesHistory(category: LossCategory): Promise<LossesHistoryResponse> {
   return lossesHistoryResponseSchema.parse(await getJson(`/api/losses/history?category=${category}`))
+}
+
+/** Daily Gemini counters over the last `days` days (admin only, online only, never cached). */
+export async function getAdminAiUsage(days: number): Promise<AdminAiUsageResponse> {
+  return adminAiUsageResponseSchema.parse(await sendJson('GET', `${ADMIN_AI_USAGE_PATH}?days=${days}`))
 }

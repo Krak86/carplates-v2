@@ -36,3 +36,19 @@ export const qualityRates = (totals: AdminChatQualityTotals): QualityRates => ({
   toolErrorRate: percent(totals.toolErrors, totals.toolCalls),
   clickThrough: percent(totals.citedClicks, totals.withSources)
 })
+
+/** A token count with thousands separators (the numbers run into the hundred thousands). */
+export const formatTokens = (value: number): string => value.toLocaleString('en')
+
+/** `rate x2, budget x1` for a day's errors by code, `-` when none. */
+export const formatErrorCodes = (byCode: Record<string, number>): string => {
+  const parts = Object.entries(byCode)
+    .filter(([, n]) => n > 0)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([code, n]) => `${code} x${n}`)
+  return parts.length === 0 ? '-' : parts.join(', ')
+}
+
+/** Average tokens (input + output) per chat message, `null` with no messages. */
+export const tokensPerMessage = (inputTokens: number, outputTokens: number, messages: number): number | null =>
+  messages > 0 ? Math.round((inputTokens + outputTokens) / messages) : null

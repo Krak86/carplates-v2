@@ -12,11 +12,12 @@ import { formatMs, formatPercent, parseDays, percent, qualityRates, shortId } fr
 
 await i18nReady
 
-const api = vi.hoisted(() => ({ getAdminChatQuality: vi.fn() }))
+const api = vi.hoisted(() => ({ getAdminChatQuality: vi.fn(), getAdminAiUsage: vi.fn() }))
 
 vi.mock('@/lib/api', async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
-  getAdminChatQuality: api.getAdminChatQuality
+  getAdminChatQuality: api.getAdminChatQuality,
+  getAdminAiUsage: api.getAdminAiUsage
 }))
 
 const ID = '3f1c2a9e-1111-4222-8333-444455556666'
@@ -72,6 +73,8 @@ describe('AdminChatQualityTab', () => {
   beforeEach(() => {
     api.getAdminChatQuality.mockReset()
     api.getAdminChatQuality.mockResolvedValue(answer())
+    api.getAdminAiUsage.mockReset()
+    api.getAdminAiUsage.mockResolvedValue({ days: 30, budget: 400, today: '2026-12-11', totals: {}, byDay: [] })
   })
 
   it('shows the stats and the three tables, with no message text anywhere', async () => {

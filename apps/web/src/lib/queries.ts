@@ -44,6 +44,7 @@ import {
   getAdminLinks,
   getAdminLogContainers,
   getAdminLogs,
+  getAdminAiUsage,
   getAdminChatQuality,
   getAdminVectorMisses,
   getAdminVectors,
@@ -1076,6 +1077,15 @@ export function adminChatQualityQuery(days: number) {
   return queryOptions({
     queryKey: ['admin', 'chat-quality', days],
     queryFn: () => getAdminChatQuality(days),
+    staleTime: 30_000,
+    retry: false
+  })
+}
+
+export function adminAiUsageQuery(days: number) {
+  return queryOptions({
+    queryKey: ['admin', 'ai-usage', days],
+    queryFn: () => getAdminAiUsage(days),
     staleTime: 30_000,
     retry: false
   })

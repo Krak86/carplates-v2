@@ -17,6 +17,7 @@ import CatalogSiblingChips from '@/components/catalog/CatalogSiblingChips'
 import CatalogViewChips from '@/components/catalog/CatalogViewChips'
 import ModelVariants from '@/components/catalog/ModelVariants'
 import TopStatBadges from '@/components/TopStatBadges'
+import AskAssistantLink from '@/components/chat/AskAssistantLink'
 import Card from '@/components/ui/Card'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { ApiError } from '@/lib/api'
@@ -42,6 +43,7 @@ function CatalogNotFound(): ReactNode {
       <Link to="/" className="text-[var(--color-primary)] underline">
         {t('catalog.lookup')}
       </Link>
+      <AskAssistantLink question={t('chat.ask.q.catalogModel')} className="mt-3" />
     </Card>
   )
 }

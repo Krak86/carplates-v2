@@ -94,6 +94,17 @@ export {
   type AdminVectorsResponse
 } from './adminVectors.js'
 export {
+  ADMIN_AI_USAGE_PATH,
+  adminAiUsageCountersSchema,
+  adminAiUsageDaySchema,
+  adminAiUsageQuerySchema,
+  adminAiUsageResponseSchema,
+  type AdminAiUsageCounters,
+  type AdminAiUsageDay,
+  type AdminAiUsageQuery,
+  type AdminAiUsageResponse
+} from './adminAiUsage.js'
+export {
   ADMIN_CHAT_QUALITY_PATH,
   DEFAULT_QUALITY_DAYS,
   MAX_DOWNVOTED_TRACES,
