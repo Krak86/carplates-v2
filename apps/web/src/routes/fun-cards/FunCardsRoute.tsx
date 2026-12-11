@@ -65,6 +65,9 @@ export default function FunCardsRoute(): ReactNode {
             <FunCardCanvas input={input} photo={photo.photo} drunk={drunk} />
             <FunCardExport input={input} photo={photo.photo} />
             <p className="text-center text-xs text-[var(--color-muted)]">{t('funCards.novelty')}</p>
+            <p className="text-center text-xs text-[var(--color-muted)]">
+              {t(actions.synced ? 'funCards.save.account' : 'funCards.save.guest')}
+            </p>
           </div>
           <FunCardEditor doc={doc} actions={actions} photo={photo} />
         </div>

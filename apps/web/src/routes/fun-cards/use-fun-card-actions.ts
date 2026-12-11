@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 
+import { useSession } from '@/components/auth/use-session'
+import { useSettingsStore } from '@/store/settings-store'
+
 import {
   catKey,
   clampStyle,
@@ -12,9 +15,8 @@ import {
   toggleCategory
 } from './helpers'
 import { loadStored, saveStored } from './storage'
+import { cardsSignature, fromSyncCards, toSyncCards, type CardsByDoc } from './sync'
 import { DEFAULT_STYLE, DOC_KINDS, type CardStyle, type Category, type DocKind, type Fields } from './types'
-
-type CardsByDoc = Record<DocKind, Fields>
 
 function initialFields(): CardsByDoc {
   const stored = loadStored().fields
@@ -31,6 +33,33 @@ export function useFunCardActions(doc: DocKind | null, preselect: Category | und
       : fields
   })
 
+  // Signed in: the account copy follows the editor (text + look, never the photo). A guest copy stays in localStorage.
+  const { user } = useSession()
+  const ownerId = useSettingsStore(s => s.ownerId)
+  const accountCards = useSettingsStore(s => s.settings.funCards)
+  const setAccountCards = useSettingsStore(s => s.setFunCards)
+  const ready = !!user && ownerId === user.id
+  const accountSig = cardsSignature(accountCards)
+  const [seenSig, setSeenSig] = useState('')
+  const [edited, setEdited] = useState(false)
+
+  // Derived during render: a changed account copy (sign-in, pull from another device) replaces the local text.
+  if (ready && accountSig !== seenSig) {
+    setSeenSig(accountSig)
+    if (accountCards && accountSig !== cardsSignature(toSyncCards(style, cards))) {
+      const synced = fromSyncCards(accountCards)
+      if (synced.style) setStyleState(synced.style)
+      setCards(prev => ({ ...prev, ...synced.fields }))
+    }
+  }
+
+  // Only a user's own edit is pushed: signing in must not overwrite the account copy with this device's defaults.
+  useEffect(() => {
+    if (!ready || !edited) return
+    const next = toSyncCards(style, cards)
+    if (cardsSignature(next) !== accountSig) setAccountCards(next)
+  }, [ready, edited, style, cards, accountSig, setAccountCards])
+
   // localStorage is an external system; the effect only writes to it.
   useEffect(() => {
     saveStored(style, cards)
@@ -40,13 +69,19 @@ export function useFunCardActions(doc: DocKind | null, preselect: Category | und
 
   function update(change: (current: Fields) => Fields): void {
     if (!doc) return
+    setEdited(true)
     setCards(prev => ({ ...prev, [doc]: change(prev[doc]) }))
   }
 
   return {
     style,
     fields,
-    setStyle: (patch: Partial<CardStyle>): void => setStyleState(prev => clampStyle({ ...prev, ...patch })),
+    /** True while edits also go to the signed-in account (the photo never does). */
+    synced: ready,
+    setStyle: (patch: Partial<CardStyle>): void => {
+      setEdited(true)
+      setStyleState(prev => clampStyle({ ...prev, ...patch }))
+    },
     setField: (key: string, value: string): void => update(current => ({ ...current, [key]: value })),
     setBilingualField: (key: string, side: 'cyr' | 'lat', value: string): void =>
       update(current => setBilingual(current, key, side, value)),
@@ -69,7 +104,9 @@ export function useFunCardActions(doc: DocKind | null, preselect: Category | und
     toggleCategory: (cat: Category): void => update(current => toggleCategory(current, cat)),
     setCategoryDate: (cat: Category, value: string): void => update(current => ({ ...current, [catKey(cat)]: value })),
     /** Merges a partial field set into a document (the lookup prefill), keeping what is already there elsewhere. */
-    merge: (target: DocKind, patch: Fields): void =>
+    merge: (target: DocKind, patch: Fields): void => {
+      setEdited(true)
       setCards(prev => ({ ...prev, [target]: { ...prev[target], ...patch } }))
+    }
   }
 }

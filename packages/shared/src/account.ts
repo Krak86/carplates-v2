@@ -454,6 +454,22 @@ export type BackgroundPreset = z.infer<typeof backgroundPresetSchema>
  * The signed-in user's preferences, stored as one JSON document (`app.user_settings.data`) and mirrored in
  * localStorage. New settings tabs add fields here; the whole document is last-write-wins by `updatedAt`.
  */
+/** Fun cards (/fun-cards) a user may keep in the account. The photo is never part of it: it stays on the device. */
+export const FUN_CARD_LIMIT = 10
+export const FUN_CARD_DOCS = ['licence', 'registration', 'policy'] as const
+const FUN_CARD_MAX_FIELDS = 120
+
+export const funCardSchema = z.object({
+  doc: z.enum(FUN_CARD_DOCS),
+  /** The look; the web app validates each value against its own list, so a newer client's value never breaks this one. */
+  style: z
+    .record(z.string().max(32), z.union([z.string().max(32), z.number(), z.boolean()]))
+    .refine(s => Object.keys(s).length <= 32),
+  /** Flat text map (Cyrillic / Latin pairs, category dates, hide flags), plain strings only. */
+  fields: z.record(z.string().max(64), z.string().max(200)).refine(f => Object.keys(f).length <= FUN_CARD_MAX_FIELDS)
+})
+export type FunCard = z.infer<typeof funCardSchema>
+
 export const userSettingsSchema = z.object({
   /** Layer shown on load (the layers panel only changes it for the session). `.catch`: a layer added later reads as photos in a client that does not know it. */
   defaultMode: z.enum(BACKGROUND_MODES).catch('images'),
@@ -465,7 +481,9 @@ export const userSettingsSchema = z.object({
   /** Use the built-in defaults even though presets exist (the active one is kept for later). */
   useDefaultBackground: z.boolean(),
   /** Favorite labels (≤ FAVORITE_LABEL_LIMIT). Defaulted so documents saved before labels existed still parse. */
-  labels: z.array(favoriteLabelSchema).max(FAVORITE_LABEL_LIMIT).default([])
+  labels: z.array(favoriteLabelSchema).max(FAVORITE_LABEL_LIMIT).default([]),
+  /** Saved fun cards (≤ FUN_CARD_LIMIT). `.nullable().optional()`: documents saved before it existed still parse. */
+  funCards: z.array(funCardSchema).max(FUN_CARD_LIMIT).nullable().optional()
 })
 export type UserSettings = z.infer<typeof userSettingsSchema>
 

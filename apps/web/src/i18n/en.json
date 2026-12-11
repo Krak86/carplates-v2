@@ -5692,6 +5692,8 @@
   "funCards.grayscale": "Grayscale photo",
   "funCards.watermarkFixed": "The SPECIMEN watermark is always there: in the preview, PNG, PDF and scan. Only its look can be changed.",
   "funCards.novelty": "A novelty image, not a document.",
+  "funCards.save.account": "Saved on this device and in your account. The photo stays on this device.",
+  "funCards.save.guest": "Saved on this device only. Sign in to keep your cards in your account (the photo still stays on this device).",
   "funCards.export.png": "Download PNG",
   "funCards.export.pdf": "Download PDF",
   "funCards.export.scan": "Download scan",

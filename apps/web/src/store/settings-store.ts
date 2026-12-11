@@ -4,6 +4,7 @@ import {
   userSettingsSchema,
   type BackgroundMode,
   type BackgroundPreset,
+  type FunCard,
   type SettingsDocument,
   type StreamMode,
   type UserSettings
@@ -31,6 +32,8 @@ type SettingsStore = {
   createLabel: (id: string, name: string) => void
   renameLabel: (id: string, name: string) => void
   removeLabel: (id: string) => void
+  /** Saves the fun cards' text and look (never the photo) in the account document. */
+  setFunCards: (cards: FunCard[]) => void
 }
 
 export const useSettingsStore = create<SettingsStore>()(
@@ -67,7 +70,8 @@ export const useSettingsStore = create<SettingsStore>()(
         removePreset: (id): void => edit(s => deletePreset(s, id)),
         createLabel: (id, name): void => edit(s => addLabel(s, id, name)),
         renameLabel: (id, name): void => edit(s => renameLabelIn(s, id, name)),
-        removeLabel: (id): void => edit(s => deleteLabel(s, id))
+        removeLabel: (id): void => edit(s => deleteLabel(s, id)),
+        setFunCards: (funCards): void => edit(s => ({ ...s, funCards }))
       }
     },
     {
