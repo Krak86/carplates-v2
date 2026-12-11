@@ -9,6 +9,7 @@ import { useUiStore } from '@/store/ui-store'
 
 import FunCardCanvas from './FunCardCanvas'
 import FunCardEditor from './FunCardEditor'
+import FunCardExport from './FunCardExport'
 import FunCardsHub from './FunCardsHub'
 import { parseFunCardsParams } from './helpers'
 import type { RenderInput } from './render'
@@ -62,6 +63,7 @@ export default function FunCardsRoute(): ReactNode {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-3 lg:sticky lg:top-4 lg:self-start">
             <FunCardCanvas input={input} photo={photo.photo} drunk={drunk} />
+            <FunCardExport input={input} photo={photo.photo} />
             <p className="text-center text-xs text-[var(--color-muted)]">{t('funCards.novelty')}</p>
           </div>
           <FunCardEditor doc={doc} actions={actions} photo={photo} />

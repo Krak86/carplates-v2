@@ -1,41 +1,15 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { hideKey, randomFields } from './helpers'
 import { CARD_SIZE, labelText, renderCard, type RenderInput } from './render'
+import { recorder, watermarkDrawn } from './test-canvas'
 import { DEFAULT_STYLE, DOC_KINDS, FINISHES, WATERMARK_STYLES, WATERMARK_TEXT, type CardStyle } from './types'
-
-type Call = { name: string; args: unknown[] }
-
-/** A recording 2D context: every method is a spy, gradients are inert objects. */
-function recorder(): { ctx: CanvasRenderingContext2D; calls: Call[] } {
-  const calls: Call[] = []
-  const props: Record<string, unknown> = {}
-  const ctx = new Proxy(props, {
-    get(target, name: string) {
-      if (name in target) return target[name]
-      return (...args: unknown[]) => {
-        calls.push({ name, args })
-        if (name === 'createLinearGradient' || name === 'createRadialGradient') return { addColorStop: vi.fn() }
-        if (name === 'measureText') return { width: 10 }
-        return undefined
-      }
-    },
-    set(target, name: string, value) {
-      target[name] = value
-      return true
-    }
-  }) as unknown as CanvasRenderingContext2D
-  return { ctx, calls }
-}
 
 const input = (doc: (typeof DOC_KINDS)[number], style: Partial<CardStyle> = {}): RenderInput => ({
   doc,
   fields: randomFields(doc),
   style: { ...DEFAULT_STYLE, ...style }
 })
-const watermarkDrawn = (calls: Call[]): boolean =>
-  calls.some(c => c.name === 'fillText' && c.args[0] === WATERMARK_TEXT)
-
 describe('renderCard watermark', () => {
   it.each(DOC_KINDS.flatMap(doc => WATERMARK_STYLES.map(watermark => [doc, watermark] as const)))(
     'draws it on %s with the %s style',
