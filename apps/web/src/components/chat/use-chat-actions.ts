@@ -5,7 +5,6 @@ import { useEffect, useReducer, useRef } from 'react'
 import { ApiError, chatUrl, isRateLimited } from '@/lib/api'
 import { useUiStore } from '@/store/ui-store'
 
-import { loadChatTurns } from './chat-storage'
 import {
   CHAT_RATE_COOLDOWN_MS,
   errorForStatus,
@@ -14,7 +13,7 @@ import {
   reduceChat,
   toRequestMessages
 } from './helpers'
-import type { ChatState, ChatUiError } from './types'
+import type { ChatState, ChatTurn, ChatUiError } from './types'
 
 type Result = {
   state: ChatState
@@ -22,17 +21,20 @@ type Result = {
   stop: () => void
   /** Aborts a running answer and empties the conversation. */
   reset: () => void
+  /** Aborts a running answer and shows another (kept) conversation. */
+  load: (turns: ChatTurn[]) => void
   retry: () => void
 }
 
 /**
  * The chat conversation: a local reducer over the SSE events of `POST /api/chat` (`fetch` + `eventsource-parser`, every
  * frame validated with the shared `chatEventSchema`). One `AbortController` is the Stop button and also fires on unmount,
- * which closes the stream and so aborts the provider call on the server. Persistence is the drawer's call (`chat-storage.ts`, only when the visitor chooses to keep it).
+ * which closes the stream and so aborts the provider call on the server. Persistence is the drawer's call (`chat-storage.ts`);
+ * `initialTurns` is the conversation shown first (the newest kept one).
  */
-export function useChatActions(): Result {
+export function useChatActions(initialTurns: ChatTurn[]): Result {
   const lang = useUiStore(s => s.lang)
-  const [state, dispatch] = useReducer(reduceChat, initialChatState, init => ({ ...init, turns: loadChatTurns() }))
+  const [state, dispatch] = useReducer(reduceChat, initialChatState, init => ({ ...init, turns: initialTurns }))
   const controllerRef = useRef<AbortController | null>(null)
   const cooldownRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const turnsRef = useRef(state.turns)
@@ -128,5 +130,10 @@ export function useChatActions(): Result {
     dispatch({ type: 'reset' })
   }
 
-  return { state, send, stop, reset, retry }
+  const load = (turns: ChatTurn[]): void => {
+    controllerRef.current?.abort()
+    dispatch({ type: 'load', turns })
+  }
+
+  return { state, send, stop, reset, load, retry }
 }

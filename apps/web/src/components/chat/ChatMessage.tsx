@@ -63,7 +63,18 @@ export default function ChatMessage({ turn, streaming = false, stopped = false, 
                 className="inline-flex items-center gap-1 rounded-md border border-[var(--color-primary)]/50 bg-[var(--color-bg)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
               >
                 {source.title}
-                <span aria-hidden>↗</span>
+                <svg
+                  aria-hidden
+                  viewBox="0 0 16 16"
+                  className="size-3 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
               </Link>
             ))}
           </span>

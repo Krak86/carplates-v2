@@ -1,44 +1,91 @@
 import { chatSourceSchema } from '@carplates/shared'
 import { z } from 'zod'
 
-import { CHAT_STORED_TURNS } from './helpers'
+import { CHAT_STORED_CONVERSATIONS, CHAT_STORED_TURNS } from './helpers'
 import type { ChatTurn } from './types'
 
-const KEY = 'carplates.chat.history'
+const KEY = 'carplates.chat.conversations'
+/** The single kept conversation of the first version; moved into the list on the first read. */
+const LEGACY_KEY = 'carplates.chat.history'
 
-const storedSchema = z
+const turnsSchema = z
   .array(z.object({ role: z.enum(['user', 'assistant']), text: z.string(), sources: z.array(chatSourceSchema).max(5) }))
   .max(CHAT_STORED_TURNS)
 
-/** A kept conversation, restored on the next open. Local to this device only (never sent anywhere until the next message). */
-export function loadChatTurns(): ChatTurn[] {
-  try {
-    const raw = localStorage.getItem(KEY)
-    const parsed = raw ? storedSchema.safeParse(JSON.parse(raw)) : null
-    return parsed?.success ? parsed.data.map(t => ({ ...t, tools: [] })) : []
-  } catch {
-    return []
-  }
+const storedSchema = z
+  .array(z.object({ id: z.string().min(1).max(40), updatedAt: z.number(), turns: turnsSchema }))
+  .max(CHAT_STORED_CONVERSATIONS)
+
+export type StoredChat = { id: string; updatedAt: number; turns: ChatTurn[] }
+
+export const newChatId = (): string => crypto.randomUUID()
+
+/** The list title: the first question, cut short. */
+export function chatTitle(turns: readonly Pick<ChatTurn, 'role' | 'text'>[]): string {
+  const first =
+    turns
+      .find(t => t.role === 'user')
+      ?.text.trim()
+      .replace(/\s+/g, ' ') ?? ''
+  return first.length > 60 ? `${first.slice(0, 59)}…` : first
 }
 
-/** Keeps the last turns that have text (an empty or stopped-before-any-token answer is not worth restoring). */
-export function saveChatTurns(turns: readonly ChatTurn[]): void {
+function write(list: readonly StoredChat[]): void {
   try {
-    const keep = turns
-      .filter(t => t.text.trim())
-      .slice(-CHAT_STORED_TURNS)
-      .map(({ role, text, sources }) => ({ role, text, sources }))
-    if (keep.length === 0) localStorage.removeItem(KEY)
-    else localStorage.setItem(KEY, JSON.stringify(keep))
+    if (list.length === 0) localStorage.removeItem(KEY)
+    else {
+      const plain = list.map(({ id, updatedAt, turns }) => ({
+        id,
+        updatedAt,
+        turns: turns.map(({ role, text, sources }) => ({ role, text, sources }))
+      }))
+      localStorage.setItem(KEY, JSON.stringify(plain))
+    }
   } catch {
     // storage blocked or full: the conversation just is not kept
   }
 }
 
-export function clearChatTurns(): void {
+/** Turns that are worth keeping: with text (an empty or stopped-before-any-token answer is not), the last few. */
+const keepable = (turns: readonly ChatTurn[]): ChatTurn[] => turns.filter(t => t.text.trim()).slice(-CHAT_STORED_TURNS)
+
+/** Every conversation kept on this device, newest first. Zod-validated; a bad value reads as empty. */
+export function loadConversations(): StoredChat[] {
   try {
-    localStorage.removeItem(KEY)
+    const raw = localStorage.getItem(KEY)
+    const parsed = raw ? storedSchema.safeParse(JSON.parse(raw)) : null
+    const list = parsed?.success ? parsed.data.map(c => ({ ...c, turns: c.turns.map(t => ({ ...t, tools: [] })) })) : []
+    const legacy = localStorage.getItem(LEGACY_KEY)
+    if (legacy === null) return list.sort((a, b) => b.updatedAt - a.updatedAt)
+    const old = turnsSchema.safeParse(JSON.parse(legacy))
+    localStorage.removeItem(LEGACY_KEY)
+    if (old.success && old.data.length > 0) {
+      list.push({ id: newChatId(), updatedAt: Date.now(), turns: old.data.map(t => ({ ...t, tools: [] })) })
+      write(list)
+    }
+    return list.sort((a, b) => b.updatedAt - a.updatedAt)
   } catch {
-    // nothing stored, or storage blocked
+    return []
+  }
+}
+
+/** Creates or updates one conversation (it moves to the top); no text at all removes it. Keeps the newest few. */
+export function saveConversation(id: string, turns: readonly ChatTurn[]): void {
+  const keep = keepable(turns)
+  const others = loadConversations().filter(c => c.id !== id)
+  if (keep.length === 0) return write(others)
+  write([{ id, updatedAt: Date.now(), turns: keep }, ...others].slice(0, CHAT_STORED_CONVERSATIONS))
+}
+
+export function deleteConversation(id: string): void {
+  write(loadConversations().filter(c => c.id !== id))
+}
+
+export function clearConversations(): void {
+  write([])
+  try {
+    localStorage.removeItem(LEGACY_KEY)
+  } catch {
+    // storage blocked
   }
 }

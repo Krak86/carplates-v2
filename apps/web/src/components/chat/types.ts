@@ -29,3 +29,4 @@ export type ChatAction =
   | { type: 'fail'; code: ChatUiError }
   | { type: 'cooldown_end' }
   | { type: 'reset' }
+  | { type: 'load'; turns: ChatTurn[] }

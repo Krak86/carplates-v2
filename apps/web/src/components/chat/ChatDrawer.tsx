@@ -8,9 +8,18 @@ import Modal from '@/components/ui/Modal'
 import { announce } from '@/store/announcer-store'
 import { useUiStore } from '@/store/ui-store'
 
-import ChatCloseDialog from './ChatCloseDialog'
+import ChatDeleteDialog from './ChatDeleteDialog'
+import ChatHistory from './ChatHistory'
 import ChatMessage from './ChatMessage'
-import { clearChatTurns, saveChatTurns } from './chat-storage'
+import {
+  chatTitle,
+  clearConversations,
+  deleteConversation,
+  loadConversations,
+  newChatId,
+  saveConversation
+} from './chat-storage'
+import type { StoredChat } from './chat-storage'
 import { chatShareUrl, isChatBusy, prefillFromParam } from './helpers'
 import { useChatActions } from './use-chat-actions'
 import { useChatResize } from './use-chat-resize'
@@ -19,15 +28,22 @@ const SUGGESTIONS = ['chat.suggest.faults', 'chat.suggest.vin', 'chat.suggest.re
 
 /**
  * The assistant as a side sheet on `ui/Modal` (native `<dialog>`: focus trap, Escape, inert page, focus back to the
- * launcher). The conversation lives in this component, so closing the drawer discards it and aborts a running answer.
+ * launcher). The conversation lives in this component and every finished answer is saved on this device (`chat-storage.ts`), so
+ * closing, a link click or a reload keeps it; the history view lists, reopens and deletes the kept ones.
  */
 export default function ChatDrawer(): ReactNode {
   const { t } = useTranslation()
   const setChatOpen = useUiStore(s => s.setChatOpen)
   const [params, setParams] = useSearchParams()
   const { width, max, reset: resetWidth, handleProps } = useChatResize()
-  const { state, send, stop, reset, retry } = useChatActions()
-  const [confirmClose, setConfirmClose] = useState(false)
+  // The newest kept conversation is shown first; every finished answer is saved under `chatId` (see the effect below).
+  const [initial] = useState(() => loadConversations())
+  const [chatId, setChatId] = useState(() => initial[0]?.id ?? newChatId())
+  const { state, send, stop, reset, load, retry } = useChatActions(initial[0]?.turns ?? [])
+  const [saved, setSaved] = useState<StoredChat[]>(initial)
+  const [showHistory, setShowHistory] = useState(false)
+  // `null` = nothing to confirm; `'all'` = delete every kept conversation; otherwise the one to delete.
+  const [toDelete, setToDelete] = useState<StoredChat | 'all' | null>(null)
   const [draft, setDraft] = useState(() => prefillFromParam(params.get('q')) || useUiStore.getState().chatPrefill)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -62,39 +78,61 @@ export default function ChatDrawer(): ReactNode {
     else if (phase === 'done') announce(t('chat.live.finished'))
   }, [phase, t])
 
-  // With a conversation in it, closing asks first (keep it for later / discard / stay).
-  const beforeClose = (): boolean => {
-    if (turns.length === 0) return true
-    setConfirmClose(true)
-    return false
-  }
-  const keepAndClose = (): void => {
-    stop()
-    saveChatTurns(turns)
-    close()
-  }
-  // A page link was clicked: keep the chat (it is restored on the next open) and close, the link itself navigates
+  // Every finished (or stopped / failed) answer is kept on this device, so closing, a link click or a reload loses nothing.
+  // Saving is an external-system sync (localStorage); a running answer is saved when it ends.
+  useEffect(() => {
+    if (phase === 'done' || phase === 'error' || phase === 'cancelled') saveConversation(chatId, turns)
+  }, [chatId, turns, phase])
+
+  // A page link was clicked: save what is there (a running answer is cut off) and close, the link itself navigates
   // (so no `?chat` cleanup here, it would race with that navigation).
   const keepAndLeave = (): void => {
     stop()
-    saveChatTurns(turns)
+    saveConversation(chatId, turns)
     setChatOpen(false)
   }
-  const discardAndClose = (): void => {
+
+  // "New chat": the current conversation stays in the history, an empty one starts.
+  const newChat = (): void => {
+    stop()
+    saveConversation(chatId, turns)
     reset()
-    clearChatTurns()
-    close()
+    setChatId(newChatId())
+    setDraft('')
+    setShowHistory(false)
   }
 
-  // "New chat": drop the conversation (and the kept copy) and stay in the drawer.
-  const discardAndStay = (): void => {
-    reset()
-    clearChatTurns()
+  const openHistory = (): void => {
+    saveConversation(chatId, turns)
+    setSaved(loadConversations())
+    setShowHistory(true)
+  }
+
+  const openConversation = (chat: StoredChat): void => {
+    saveConversation(chatId, turns)
+    setChatId(chat.id)
+    load(chat.turns)
     setDraft('')
+    setShowHistory(false)
+  }
+
+  const confirmDelete = (): void => {
+    const target = toDelete
+    setToDelete(null)
+    if (target === null) return
+    const removed = target === 'all' ? saved.map(c => c.id) : [target.id]
+    if (target === 'all') clearConversations()
+    else deleteConversation(target.id)
+    setSaved(loadConversations())
+    if (removed.includes(chatId)) {
+      reset()
+      setChatId(newChatId())
+    }
   }
 
   // Closing also drops `?chat=1&q=` (a shared link), else the drawer would open again.
   const close = (): void => {
+    saveConversation(chatId, turns)
     setChatOpen(false)
     if (params.has('chat') || params.has('q')) {
       const next = new URLSearchParams(params)
@@ -135,7 +173,6 @@ export default function ChatDrawer(): ReactNode {
     <>
       <Modal
         onClose={close}
-        beforeClose={beforeClose}
         labelledBy="chat-title"
         motion="fade"
         className="items-stretch justify-end p-0 backdrop:bg-black/40"
@@ -163,10 +200,21 @@ export default function ChatDrawer(): ReactNode {
               {t('chat.title')}
             </h2>
             <div className="flex items-center gap-1">
+              {!showHistory && (
+                <button
+                  type="button"
+                  onClick={openHistory}
+                  aria-label={t('chat.historyOpen')}
+                  title={t('chat.historyOpen')}
+                  className="flex size-9 items-center justify-center rounded-lg hover:bg-[var(--color-bg)]"
+                >
+                  <span aria-hidden>🕘</span>
+                </button>
+              )}
               {turns.length > 0 && (
                 <button
                   type="button"
-                  onClick={discardAndStay}
+                  onClick={newChat}
                   aria-label={t('chat.new')}
                   title={t('chat.new')}
                   className="flex size-9 items-center justify-center rounded-lg hover:bg-[var(--color-bg)]"
@@ -199,7 +247,16 @@ export default function ChatDrawer(): ReactNode {
           </p>
 
           <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-3">
-            {turns.length === 0 ? (
+            {showHistory ? (
+              <ChatHistory
+                items={saved}
+                currentId={chatId}
+                onOpen={openConversation}
+                onDelete={chat => setToDelete(chat)}
+                onDeleteAll={() => setToDelete('all')}
+                onBack={() => setShowHistory(false)}
+              />
+            ) : turns.length === 0 ? (
               <div className="flex flex-col gap-3">
                 <p className="text-sm text-[var(--color-muted)]">{t('chat.empty')}</p>
                 <p className="-mb-1 text-xs text-[var(--color-muted)]">{t('chat.suggest.label')}</p>
@@ -232,12 +289,12 @@ export default function ChatDrawer(): ReactNode {
               </ul>
             )}
 
-            {phase === 'error' && error && (
+            {!showHistory && phase === 'error' && error && (
               <p role="alert" className="mt-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm">
                 {t(`chat.error.${error}`)}
               </p>
             )}
-            {canRetry && (
+            {!showHistory && canRetry && (
               <button
                 type="button"
                 onClick={retry}
@@ -248,7 +305,11 @@ export default function ChatDrawer(): ReactNode {
             )}
           </div>
 
-          <form onSubmit={onSubmit} className="flex items-end gap-2 border-t border-[var(--color-border)] p-3">
+          <form
+            onSubmit={onSubmit}
+            hidden={showHistory}
+            className="flex items-end gap-2 border-t border-[var(--color-border)] p-3"
+          >
             <label htmlFor="chat-input" className="sr-only">
               {t('chat.input.label')}
             </label>
@@ -285,8 +346,13 @@ export default function ChatDrawer(): ReactNode {
           </form>
         </div>
       </Modal>
-      {confirmClose && (
-        <ChatCloseDialog onKeep={keepAndClose} onDiscard={discardAndClose} onStay={() => setConfirmClose(false)} />
+      {toDelete !== null && (
+        <ChatDeleteDialog
+          title={toDelete === 'all' ? null : chatTitle(toDelete.turns)}
+          count={saved.length}
+          onConfirm={confirmDelete}
+          onCancel={() => setToDelete(null)}
+        />
       )}
     </>
   )
