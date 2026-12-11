@@ -21,6 +21,8 @@ import {
   adminLogContainersResponseSchema,
   adminLogsResponseSchema,
   adminServerResponseSchema,
+  adminChatQualityResponseSchema,
+  ADMIN_CHAT_QUALITY_PATH,
   adminVectorMissesResponseSchema,
   adminVectorsResponseSchema,
   ADMIN_VECTOR_MISSES_PATH,
@@ -165,6 +167,7 @@ import type {
   AdminVectorMissesQuery,
   AdminVectorMissesResponse,
   AdminVectorsQuery,
+  AdminChatQualityResponse,
   AdminVectorsResponse,
   AdminStatsResponse,
   AdminDigestStatus,
@@ -1194,6 +1197,11 @@ export async function getAdminLogs(query: AdminLogsQueryInput): Promise<AdminLog
     params.set(key, Array.isArray(value) ? value.join(',') : String(value))
   }
   return adminLogsResponseSchema.parse(await sendJson('GET', `/api/admin/logs?${params}`))
+}
+
+/** Chat answer quality aggregates over the last `days` days (admin only, online only, never cached). */
+export async function getAdminChatQuality(days: number): Promise<AdminChatQualityResponse> {
+  return adminChatQualityResponseSchema.parse(await sendJson('GET', `${ADMIN_CHAT_QUALITY_PATH}?days=${days}`))
 }
 
 /** Raw vector retrieval + ILIKE comparison (admin only, online only, never cached). `limit` is optional (server default). */
