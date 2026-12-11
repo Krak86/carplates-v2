@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-11',
-    version: 'v2.1822',
+    version: 'v2.1829',
     items: [
+      item(
+        'new',
+        'Жартівливі картки (/fun-cards): посвідчення водія, техпаспорт і поліс ОСЦПВ з випадковими редагованими даними, вашим фото, експортом у PNG, PDF чи «скан» і режимом «підпиті». На кожній картці завжди є водяний знак «ЗРАЗОК», це не документи; фото лишається на пристрої. Біля номера чи VIN є кнопка «🪪 Жартівливі документи», а ще гід «Документи водія: що возити з собою»',
+        'Шуточные карточки (/fun-cards): водительские права, техпаспорт и полис ОСАГО со случайными редактируемыми данными, вашим фото, экспортом в PNG, PDF или «скан» и режимом «подвыпивший». На каждой карточке всегда есть водяной знак «ОБРАЗЕЦ», это не документы; фото остаётся на устройстве. У номера или VIN есть кнопка «🪪 Шуточные документы», а ещё гид «Документы водителя: что возить с собой»',
+        'Fun cards (/fun-cards): a driver licence, vehicle registration and MTPL policy with random editable data, your own photo, PNG, PDF or "scan" export and a "drunk" mode. Every card always carries a SPECIMEN watermark and is not a document; the photo stays on your device. A "🪪 Fun docs" chip sits next to a plate or VIN, plus a guide "Driver documents: what to carry"'
+      ),
       item(
         'new',
         'Сторінка «ШІ-конектор (MCP)»: як підключити carsua.app до Claude, ChatGPT, Cursor чи VS Code (команди й налаштування для копіювання), що вміє сервер і приклади запитань',

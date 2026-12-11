@@ -431,7 +431,8 @@ const FEATURES = [
   'similarModels',
   'recallSearch',
   'hero3d',
-  'assistant'
+  'assistant',
+  'funCards'
 ] as const
 
 // Lazy-loaded (see App.tsx).

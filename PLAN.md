@@ -1876,11 +1876,11 @@ Admin-only `/admin/parking` page: on-demand snapshot from 2 home cameras (Reolin
 - [ ] Home parking cameras (admin-only) - see docs/home-parking-cameras.md
 - [ ] ⏳ Owner: check the RT-BE50 supports WireGuard client (VPN Fusion) and pick the cameras (hub + 1x Argus PT Ultra or 2x Argus 4 Pro)
 
-## Fun cards `/fun-cards` (plan 2026-12-11, steps 1-3 of 10 built 2026-12-11)
+## Fun cards `/fun-cards` (plan 2026-12-11, built 2026-12-11)
 
 Novelty UA driver licence / техпаспорт / ОСЦПВ cards with editable random text, photo upload, PNG / PDF / "scan" export and a drunk-mode tilt; always watermarked. Boundary rules, URLs, libraries and steps: [docs/fun-cards-plan.md](docs/fun-cards-plan.md).
 
-- [ ] Fun cards (`/fun-cards`, `/read/driver-docs`) - steps 1-3 done (helpers, renderer, route + editor), steps 4-10 open, see docs/fun-cards-plan.md
+- [x] ✅ Fun cards (`/fun-cards`, `/read/driver-docs`) built, steps 1-10 (2026-12-11); write-up `docs/plan-done.md` "Fun cards `/fun-cards`", conventions `features-reference.md` "Fun cards". Open: sync with a real sign-in, guide banner + fact check, drunk-tilt nit (`docs/fun-cards-plan.md` "Open items")
 
 ## Microservices + RabbitMQ + Kafka (idea 2026-11-18, plan only, nothing built)
 
