@@ -17,6 +17,19 @@
         "how many electric vehicles are registered in Ukraine",
         "how many vehicles are wanted in Ukraine by region"
       ]
+    },
+    {
+      "identifier": "urn:air:carsua.app:mcp:carsua",
+      "displayName": "Cars UA MCP server",
+      "description": "Remote MCP server (Streamable HTTP, anonymous, read-only): aggregate statistics of Ukraine's open vehicle registry, the car model catalog, wanted-vehicle and seized-vehicle auction aggregates, and semantic search over carsua.app guides, law and recalls.",
+      "type": "application/mcp-server-card+json",
+      "url": "https://carsua.app/api/mcp",
+      "representativeQueries": [
+        "what are the most common car makes in Ukraine",
+        "how many electric cars are registered in Ukraine",
+        "which car models are similar to the Volkswagen Golf",
+        "what does Ukrainian law say about importing a used car"
+      ]
     }
   ]
 }

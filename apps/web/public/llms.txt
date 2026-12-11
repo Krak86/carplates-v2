@@ -17,6 +17,11 @@ Individual plate and VIN result pages are per-vehicle lookups and are not meant 
 - [Ukrainian auctions](https://carsua.app/auctions): Cars and trucks from SETAM auctions of seized property in Ukraine: lots, sale prices and statistics by region, make and year.
 - [Wanted vehicles](https://carsua.app/wanted): How many vehicles are wanted in Ukraine and how many were found, by region, make, colour and year.
 
+## For AI assistants
+
+- [MCP server](https://carsua.app/api/mcp): Remote MCP endpoint (Streamable HTTP, anonymous, read-only) with registry statistics, the car model catalog and search over guides and law. Aggregate data only, no per-vehicle lookups.
+- [Public OpenAPI](https://carsua.app/.well-known/openapi.json): The same statistics as a REST API.
+
 ## About
 
 - [About](https://carsua.app/about): Where the data comes from, how search works, and what Cars UA is.

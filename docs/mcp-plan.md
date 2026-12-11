@@ -115,6 +115,13 @@ carsua follows the **Context7 model** (anonymous, per-IP limits, optional free k
    `/about` (ua / ru / en packs, no em dash), submit to the MCP Registry as a remote server.
 6. Docs: `docs/checklists.md` "new endpoint", `features-reference.md` section, `commands-reference.md` (local test).
 
+## MCP Registry submission (after the first prod deploy)
+
+Remote-only server, so no npm package. Steps: install `mcp-publisher` (github.com/modelcontextprotocol/registry), `mcp-publisher init` writes `server.json`
+(`name` `com.carsua/carsua` or `app.carsua/carsua` as the reverse-DNS namespace, `description`, `version`, `remotes: [{ "type": "streamable-http", "url": "https://carsua.app/api/mcp" }]`),
+then `mcp-publisher login dns` (a TXT record on carsua.app, or `login http` with a file under `/.well-known/`) proves the domain, then `mcp-publisher publish`.
+Verify the field names against the registry's current `server.json` schema first (it is still moving). Re-publish when the tool list changes.
+
 ## Verification (when built)
 
 - Unit `mcp.service.test.ts`: tool list matches `tools.ts`; bad input gives an MCP error; results carry a link; `search_knowledge` returns

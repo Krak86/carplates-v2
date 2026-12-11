@@ -3,6 +3,10 @@ import type { SemanticSearchResponse, SimilarModelsResponse } from '@carplates/s
 
 import type { SemanticSearchService } from '../semantic-search/semantic-search.service.js'
 import type { SimilarModelsService } from '../semantic-search/similar-models.service.js'
+import type { AuctionsStatsService } from '../auctions/auctions-stats.service.js'
+import type { CatalogService } from '../catalog/catalog.service.js'
+import type { StatsService } from '../stats/stats.service.js'
+import type { WantedStatsService } from '../wanted/wanted-stats.service.js'
 import { McpService } from './mcp.service.js'
 import { TOOL_NAMES } from './tools.js'
 
@@ -24,9 +28,34 @@ const similarResult: SimilarModelsResponse = {
 
 const search = vi.fn((_q: unknown) => Promise.resolve(searchResult))
 const similar = vi.fn((_q: unknown) => Promise.resolve(similarResult))
+const statsGet = vi.fn(() =>
+  Promise.resolve({ summary: { total: 5 }, byYear: [], byBrandYear: [{ big: 1 }], byRegionYear: [{ big: 1 }] })
+)
+const wantedStats = vi.fn(() =>
+  Promise.resolve({
+    summary: { wantedNow: 3 },
+    byYear: [],
+    recentStolen: [{ plate: 'AA0000AA' }],
+    recentFound: [{ plate: 'BB0000BB' }],
+    plates: { summary: { wantedNow: 1 }, byYear: [], recent: [{ plate: 'CC0000CC' }], checkedAt: null },
+    checkedAt: null
+  })
+)
+const auctionStats = vi.fn((_source?: string) => Promise.resolve({ summary: { lots: 2 } }))
+const catalogGet = vi.fn((make: string, model: string) =>
+  Promise.resolve(make === 'volkswagen' && model === 'golf' ? { make, model, n: 9 } : null)
+)
+const catalogMake = vi.fn((make: string) =>
+  Promise.resolve(make === 'skoda' ? { make, models: [{ model: 'octavia', modelName: 'Octavia', n: 4 }] } : null)
+)
+const catalogMakes = vi.fn(() => Promise.resolve([{ make: 'skoda', makeName: 'Skoda', n: 4 }]))
 const service = new McpService(
   { search } as unknown as SemanticSearchService,
-  { similar } as unknown as SimilarModelsService
+  { similar } as unknown as SimilarModelsService,
+  { get: statsGet } as unknown as StatsService,
+  { stats: wantedStats } as unknown as WantedStatsService,
+  { stats: auctionStats } as unknown as AuctionsStatsService,
+  { get: catalogGet, make: catalogMake, makes: catalogMakes } as unknown as CatalogService
 )
 
 async function rpc(method: string, params?: unknown): Promise<{ status: number; json: Record<string, any> | null }> {
@@ -63,6 +92,45 @@ describe('McpService', () => {
     const result = await callTool('similar_models', { make: 'volkswagen', model: 'golf', lang: 'en' })
     const data = JSON.parse(result.content[0].text)
     expect(data.models[0].url).toMatch(/\/cars\/skoda\/octavia$/)
+  })
+
+  it('registry_stats drops the heavy grids and links the stats page', async () => {
+    const data = JSON.parse((await callTool('registry_stats', {})).content[0].text)
+    expect(data.topic).toBe('overview')
+    expect(data.url).toMatch(/\/stats$/)
+    expect(data.data.summary.total).toBe(5)
+    expect(data.data).not.toHaveProperty('byBrandYear')
+    expect(data.data).not.toHaveProperty('byRegionYear')
+  })
+
+  it('wanted_stats carries no individual vehicle or plate', async () => {
+    const text = (await callTool('wanted_stats', {})).content[0].text
+    expect(text).not.toMatch(/AA0000AA|BB0000BB|CC0000CC/)
+    const data = JSON.parse(text)
+    expect(data.url).toMatch(/\/wanted$/)
+    expect(data.data.summary.wantedNow).toBe(3)
+    expect(data.data.plates.summary.wantedNow).toBe(1)
+  })
+
+  it('auction_stats passes the source and links the page', async () => {
+    const data = JSON.parse((await callTool('auction_stats', { source: 'setam' })).content[0].text)
+    expect(auctionStats).toHaveBeenCalledWith('setam')
+    expect(data.url).toMatch(/\/auctions$/)
+    expect(data.data.summary.lots).toBe(2)
+  })
+
+  it('catalog_makes links every make', async () => {
+    const data = JSON.parse((await callTool('catalog_makes', {})).content[0].text)
+    expect(data.makes[0].url).toMatch(/\/cars\/skoda$/)
+  })
+
+  it('catalog_model returns a model, a make with model links, or an error for an unknown page', async () => {
+    const model = JSON.parse((await callTool('catalog_model', { make: 'volkswagen', model: 'golf' })).content[0].text)
+    expect(model.url).toMatch(/\/cars\/volkswagen\/golf$/)
+    const make = JSON.parse((await callTool('catalog_model', { make: 'skoda' })).content[0].text)
+    expect(make.models[0].url).toMatch(/\/cars\/skoda\/octavia$/)
+    const missing = await callTool('catalog_model', { make: 'nope' })
+    expect(missing.isError).toBe(true)
   })
 
   it('answers bad input with an error, not a service call', async () => {

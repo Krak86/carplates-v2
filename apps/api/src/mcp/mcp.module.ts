@@ -1,11 +1,15 @@
 import { Module } from '@nestjs/common'
 
+import { AuctionsModule } from '../auctions/auctions.module.js'
+import { CatalogModule } from '../catalog/catalog.module.js'
 import { SemanticSearchModule } from '../semantic-search/semantic-search.module.js'
+import { StatsModule } from '../stats/stats.module.js'
+import { WantedModule } from '../wanted/wanted.module.js'
 import { McpController } from './mcp.controller.js'
 import { McpService } from './mcp.service.js'
 
 @Module({
-  imports: [SemanticSearchModule],
+  imports: [SemanticSearchModule, StatsModule, WantedModule, AuctionsModule, CatalogModule],
   controllers: [McpController],
   providers: [McpService]
 })

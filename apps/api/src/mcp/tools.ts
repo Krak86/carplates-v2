@@ -7,6 +7,7 @@ import {
   SEMANTIC_MAX_QUERY_LENGTH,
   SEMANTIC_MIN_QUERY_LENGTH,
   SEMANTIC_SOURCES,
+  AUCTION_SOURCES,
   catalogSlugSchema
 } from '@carplates/shared'
 import { z } from 'zod'
@@ -15,7 +16,15 @@ import { z } from 'zod'
  * One source for the MCP tool list and its input validation (docs/mcp-plan.md). Raw Zod shapes, as the SDK wants them; the
  * handlers re-parse with the shared schemas (`semanticSearchQuerySchema`, `similarModelsQuerySchema`) so the rules stay in one place.
  */
-export const TOOL_NAMES = ['search_knowledge', 'similar_models'] as const
+export const TOOL_NAMES = [
+  'search_knowledge',
+  'similar_models',
+  'registry_stats',
+  'wanted_stats',
+  'auction_stats',
+  'catalog_makes',
+  'catalog_model'
+] as const
 export type ToolName = (typeof TOOL_NAMES)[number]
 
 export const searchKnowledgeShape = {
@@ -39,6 +48,53 @@ export const similarModelsShape = {
   limit: z.number().int().min(1).max(MAX_SIMILAR_LIMIT).optional().describe(`Default ${DEFAULT_SIMILAR_LIMIT}.`)
 }
 
+/** Topics of `registry_stats`, each one a public `/api/stats/*` rollup and the site page that shows it. */
+export const REGISTRY_STATS_TOPICS = [
+  'overview',
+  'top',
+  'brands',
+  'monthly',
+  'ev',
+  'imports',
+  'origin',
+  'regions'
+] as const
+export type RegistryStatsTopic = (typeof REGISTRY_STATS_TOPICS)[number]
+export const DEFAULT_REGISTRY_STATS_TOPIC: RegistryStatsTopic = 'overview'
+
+export const REGISTRY_STATS_PAGES: Record<RegistryStatsTopic, string> = {
+  overview: '/stats',
+  top: '/stats',
+  brands: '/stats',
+  monthly: '/stats',
+  ev: '/read/electric',
+  imports: '/read/imports',
+  origin: '/stats',
+  regions: '/stats'
+}
+
+export const registryStatsShape = {
+  topic: z
+    .enum(REGISTRY_STATS_TOPICS)
+    .optional()
+    .describe(
+      'overview: totals by year, region, body, fuel, colour, brand. top: record holders. brands: 100 biggest brands. ' +
+        'monthly: new, imported and resold registrations, last 24 months. ev: electrified cars. imports: used imports vs dealer sales. ' +
+        'origin: brand and assembly countries. regions: biggest brands per plate region. Default overview.'
+    )
+}
+
+export const auctionStatsShape = {
+  source: z.enum(AUCTION_SOURCES).optional().describe('setam or prozorro. Omit for both.')
+}
+
+export const catalogModelShape = {
+  make: catalogSlugSchema.describe('Catalog make slug, for example "volkswagen".'),
+  model: catalogSlugSchema
+    .optional()
+    .describe('Catalog model slug, for example "golf". Omit to get the make and its models.')
+}
+
 export const TOOL_DESCRIPTIONS: Record<ToolName, { title: string; description: string }> = {
   search_knowledge: {
     title: 'Search carsua.app knowledge',
@@ -51,5 +107,34 @@ export const TOOL_DESCRIPTIONS: Record<ToolName, { title: string; description: s
     description:
       'Car models closest to a given catalog model (same make slug and model slug as on carsua.app), nearest first, ' +
       'each with its carsua.app page.'
+  },
+  registry_stats: {
+    title: 'Ukrainian vehicle registry statistics',
+    description:
+      'Aggregate statistics of the Ukrainian vehicle registry (counts by year, region, brand, fuel, body, colour, EV share, imports). ' +
+      'Totals only, never a single vehicle. Includes the carsua.app page that charts the same data.'
+  },
+  wanted_stats: {
+    title: 'Wanted vehicles statistics',
+    description:
+      'Aggregates of the National Police list of vehicles wanted for unlawful taking: by year, region, brand, colour, ' +
+      'median days to found. No individual vehicles or plates.'
+  },
+  auction_stats: {
+    title: 'Seized vehicle auction statistics',
+    description:
+      'Aggregates of Ukrainian state auctions of seized vehicles (SETAM, Prozorro.Sale): lots, sold share, median prices, ' +
+      'by month, region, make and model year. No individual lots.'
+  },
+  catalog_makes: {
+    title: 'Car makes on the Ukrainian roads',
+    description:
+      'Every car make of the carsua.app catalog with its number of cars in Ukraine, biggest first, with its page.'
+  },
+  catalog_model: {
+    title: 'Car make or model rollup',
+    description:
+      'Registry rollup of one catalog model (cars on the road, model years, fuel, body, colours, regions), or, without a model, ' +
+      'the make with all its models. Slugs as on carsua.app.'
   }
 }

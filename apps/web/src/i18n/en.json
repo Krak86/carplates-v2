@@ -1356,6 +1356,8 @@
   "about.p4": "The portal is intended to provide access to public information in the form of open data and provides access to information from authorities with the possibility of its subsequent use.",
   "about.p5": "Anyone may freely copy, publish, distribute and use public information in the form of open data, including for commercial purposes and in combination with other information or one's own product, provided there is a mandatory link to the source of such information.",
   "about.custom": "The carsua.app team also builds custom websites and web apps, turnkey. Tell us about your idea:",
+  "about.aiHeading": "For AI assistants",
+  "about.ai": "AI assistants (Claude, ChatGPT, Cursor and others) can use carsua.app data through our MCP server: add the connector URL https://carsua.app/api/mcp. It is free, read-only and gives statistics of the Ukrainian vehicle registry, the car model catalog and search over our guides and law, never data about a single vehicle.",
   "about.plateNotice": "Since May 2026 (plates are in the database for January 2013 – 29 April 2026), a Ministry of Internal Affairs order (№ 67/ОД) has stopped the portal from publishing plate numbers for new registrations. Where possible, this app reconstructs a vehicle's plate from its own VIN's earlier registration history - such entries are marked as reconstructed.",
   "about.plateNoticeSource": "Coverage: Leopolis News (in Ukrainian)",
   "about.licenseHeading": "MIT License",
