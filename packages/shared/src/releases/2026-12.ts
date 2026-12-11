@@ -5,13 +5,19 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-11',
-    version: 'v2.1803',
+    version: 'v2.1809',
     items: [
       item(
         'new',
         'Чат-помічник: історія розмов (до 20, зберігаються лише у вашому браузері), автозбереження, окремі кнопки для підказок і посилань на сторінки; перед відправкою перевіряємо, чи не вводите ви картку, IBAN, телефон чи e-mail',
         'Чат-помощник: история разговоров (до 20, хранятся только в вашем браузере), автосохранение, отдельные кнопки для подсказок и ссылок на страницы; перед отправкой проверяем, не вводите ли вы карту, IBAN, телефон или e-mail',
         'Chat assistant: conversation history (up to 20, kept only in your browser), autosave, separate buttons for suggestions and page links; before sending we check that you are not typing a card, IBAN, phone or e-mail'
+      ),
+      item(
+        'improved',
+        'Чат: посилання «Запитати помічника» тепер є і на порожніх сторінках: модель або марку не знайдено в каталозі, історія пошуку порожня',
+        'Чат: ссылка «Спросить помощника» теперь есть и на пустых страницах: модель или марка не найдена в каталоге, история поиска пуста',
+        'Chat: the "Ask the assistant" link now also appears on empty pages: a model or make missing from the catalog, an empty search history'
       ),
       item(
         'improved',

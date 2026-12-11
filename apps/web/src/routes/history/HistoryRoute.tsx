@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import LocalRecordRow from '@/components/LocalRecordRow'
 import LocalRecordsExportButton from '@/components/LocalRecordsExportButton'
+import AskAssistantLink from '@/components/chat/AskAssistantLink'
 import Card from '@/components/ui/Card'
 import Spinner from '@/components/ui/Spinner'
 import { useOfflineAvailability } from '@/components/use-offline-availability'
@@ -80,7 +81,10 @@ export default function HistoryRoute(): ReactNode {
       )}
 
       {history.isSuccess && groups.length === 0 && (
-        <p className="text-[var(--color-muted)]">{t(hasEntries ? 'history.noMatch' : 'history.empty')}</p>
+        <>
+          <p className="text-[var(--color-muted)]">{t(hasEntries ? 'history.noMatch' : 'history.empty')}</p>
+          {!hasEntries && <AskAssistantLink question={t('chat.ask.q.history')} className="mt-2" />}
+        </>
       )}
 
       <div className="space-y-3">

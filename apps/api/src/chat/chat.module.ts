@@ -12,6 +12,8 @@ import { CHAT_PROVIDER } from './chat-provider.js'
 import type { ChatProvider } from './chat-provider.js'
 import { ChatQualityController } from './chat-quality.controller.js'
 import { ChatQualityService } from './chat-quality.service.js'
+import { ChatUsageController } from './chat-usage.controller.js'
+import { ChatUsageService } from './chat-usage.service.js'
 import { ChatTools } from './chat-tools.js'
 import { ChatTraceService } from './chat-trace.service.js'
 import { ChatController } from './chat.controller.js'
@@ -22,12 +24,13 @@ import { GeminiChatProvider } from './gemini.provider.js'
 
 @Module({
   imports: [PlateModule, VinModule, StatsModule, AuctionsModule, SemanticSearchModule],
-  controllers: [ChatController, ChatQualityController],
+  controllers: [ChatController, ChatQualityController, ChatUsageController],
   providers: [
     ChatService,
     ChatBudgetService,
     ChatTraceService,
     ChatQualityService,
+    ChatUsageService,
     ChatTools,
     {
       // null = chat not configured (status says `disabled`, POST answers 503). The dev fake wins over a key (see `aiChatProvider`).

@@ -5,6 +5,7 @@ import type { AdminChatQualityResponse } from '@carplates/shared'
 
 import Card from '@/components/ui/Card'
 import Spinner from '@/components/ui/Spinner'
+import AiUsageSection from './AiUsageSection'
 import { formatMs, formatPercent, qualityRates } from './helpers'
 import { ByDayTable, DownvotedTable, ErrorsTable } from './QualityTables'
 import { useChatQualityActions } from './use-chat-quality-actions'
@@ -129,6 +130,9 @@ export default function AdminChatQualityTab(): ReactNode {
           </select>
         </div>
         <p className="text-xs text-[var(--color-muted)]">{t('admin.quality.privacy')}</p>
+      </Card>
+      <Card>
+        <AiUsageSection days={days} />
       </Card>
       {body}
     </div>
