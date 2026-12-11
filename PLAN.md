@@ -1833,7 +1833,10 @@ Scope + UX decided 2026-12-03 (`docs/ai-chat-plan.md` "Phase A scope and UX deci
   - [ ] Optional: hide the Promote link for masked (`***`) rows (export skips them anyway); ua / en duplicate of one miss is a search-side language issue, not triage
   - [ ] Deploy (api + web; migration 0112 is additive, blue/green safe), then check `/admin?tab=vectors` on prod: label one row, Ctrl+Z, `PUT /api/admin/vectors/misses/labels` 200
   - [ ] Playwright spec for the triage queue (no admin e2e fixture exists yet; reducer, component and axe tests cover it for now)
-- [ ] B3b (needs B1 / B2): per-answer thumbs (enum reason only, no free text), trace row per answer with ids and counters only, admin "Chat quality" tab (ratings, p50 / p95 first-token latency, tool errors, citation clicks), `pnpm ai:chat-eval` generation eval (by hand, counts against `AI_DAILY_BUDGET`). Owner decisions first: store the masked query per rated answer or not; thumbs timing; eval in CI or by hand
+- [ ] B3b (needs B1 / B2; decided 2026-12-11: no query text in traces, 90-day retention, one `PATCH /api/chat/answers/:id` for rating + citation click):
+  - [x] Step 1 trace row DONE 2026-12-11 (code + tests, **not deployed**): migration 0113 `app.chat_traces`, `ChatTraceService` (save + daily 90-day purge), `done` event carries `answerId`; provider fills chunks / tools / calls / tokens, service the latency and error code
+  - [ ] Step 2 thumbs + `PATCH /api/chat/answers/:id` (visitor UI, ua/ru/en strings, privacy text) · [ ] step 3 admin "Chat quality" tab · [ ] step 4 `ai:chat-eval`
+  - Original scope: per-answer thumbs (enum reason only, no free text), trace row per answer with ids and counters only, admin "Chat quality" tab (ratings, p50 / p95 first-token latency, tool errors, citation clicks), `pnpm ai:chat-eval` generation eval (by hand, counts against `AI_DAILY_BUDGET`). Owner decisions first: store the masked query per rated answer or not; thumbs timing; eval in CI or by hand
 - [ ] Docs + release: features-reference, About privacy note, `releases.ts`
 - After deploy:
   - [x] (2026-12-09, `ai_chunks` serves queries on prod) First deploy builds `carsua-postgres:18.7-pgvector0.8.7` on the VPS and **recreates the Postgres container** (brief DB restart, same data dir; `docker compose build postgres` runs before migration `0107`).

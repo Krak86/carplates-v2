@@ -1,11 +1,13 @@
 import type { ChatErrorCode, ChatEvent, ChatRequest } from '@carplates/shared'
 
+import type { ChatTrace } from './chat-trace.js'
+
 /** Injection token for the model behind the chat (the fake one now, Gemini next). */
 export const CHAT_PROVIDER = Symbol('CHAT_PROVIDER')
 
 export type ChatProvider = {
-  /** Yields `token` / `tool_*` / `sources` events; the service adds `done` and maps errors. Must stop when `signal` aborts. */
-  stream(request: ChatRequest, signal: AbortSignal): AsyncIterable<ChatEvent>
+  /** Yields `token` / `tool_*` / `sources` events; the service adds `done` and maps errors. Must stop when `signal` aborts. Fills the model side of `trace` (chunks, tools, calls, tokens) when given. */
+  stream(request: ChatRequest, signal: AbortSignal, trace?: ChatTrace): AsyncIterable<ChatEvent>
 }
 
 /** Thrown by a provider for upstream trouble; the stream turns it into an `error` event with this code. */

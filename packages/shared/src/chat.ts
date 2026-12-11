@@ -101,6 +101,7 @@ export const chatEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('tool_end'), name: z.string() }),
   z.object({ type: z.literal('sources'), sources: z.array(chatSourceSchema).max(5) }),
   z.object({ type: z.literal('error'), code: z.enum(CHAT_ERROR_CODES) }),
-  z.object({ type: z.literal('done') })
+  /** `answerId` = the trace row id (B3b), absent when tracing is off. */
+  z.object({ type: z.literal('done'), answerId: z.string().uuid().optional() })
 ])
 export type ChatEvent = z.infer<typeof chatEventSchema>

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ChatEvent, ChatRequest, SemanticHit } from '@carplates/shared'
 
 import { ChatUpstreamError } from './chat-provider.js'
+import { newTrace } from './chat-trace.js'
 import type { GeminiChunk, GeminiPort, GeminiRequest } from './gemini-client.js'
 import { CHAT_MAX_TOOL_ROUNDS, GeminiChatProvider } from './gemini.provider.js'
 
@@ -61,6 +62,26 @@ async function collect(provider: GeminiChatProvider, signal = new AbortControlle
 }
 
 describe('GeminiChatProvider', () => {
+  it('fills the trace: chunks, distances, calls, tokens and tool timings', async () => {
+    const { provider } = setup(
+      [
+        [{ ...call('lookup_plate'), usage: { inputTokens: 10, outputTokens: 2 } }],
+        [{ ...text('ok'), usage: { inputTokens: 30, outputTokens: 5 } }]
+      ],
+      { hits: [hit('/read/help', 'A')] }
+    )
+    const trace = newTrace('en')
+    for await (const _ of provider.stream(request, new AbortController().signal, trace)) void _
+    expect(trace).toMatchObject({
+      chunkIds: ['help/A'],
+      distances: [0.12],
+      geminiCalls: 2,
+      tokensIn: 40,
+      tokensOut: 7
+    })
+    expect(trace.tools).toEqual([{ name: 'lookup_plate', ms: expect.any(Number), ok: true }])
+  })
+
   it('streams tokens, then the retrieved pages as sources (internal links only, no duplicates)', async () => {
     const { provider, seen, retrieval } = setup([[text('Hello '), text('there')]], {
       hits: [hit('/read/help', 'A'), hit(null, 'B'), hit('/read/help', 'C'), hit('/x', 'D')]

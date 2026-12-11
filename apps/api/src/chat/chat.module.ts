@@ -11,6 +11,7 @@ import { ChatBudgetService } from './chat-budget.service.js'
 import { CHAT_PROVIDER } from './chat-provider.js'
 import type { ChatProvider } from './chat-provider.js'
 import { ChatTools } from './chat-tools.js'
+import { ChatTraceService } from './chat-trace.service.js'
 import { ChatController } from './chat.controller.js'
 import { ChatService } from './chat.service.js'
 import { FakeChatProvider } from './fake-chat.provider.js'
@@ -23,6 +24,7 @@ import { GeminiChatProvider } from './gemini.provider.js'
   providers: [
     ChatService,
     ChatBudgetService,
+    ChatTraceService,
     ChatTools,
     {
       // null = chat not configured (status says `disabled`, POST answers 503). The dev fake wins over a key (see `aiChatProvider`).

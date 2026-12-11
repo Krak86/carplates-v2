@@ -3,6 +3,7 @@ import type { ChatEvent, ChatRequest } from '@carplates/shared'
 
 import { ChatUpstreamError } from './chat-provider.js'
 import type { ChatProvider } from './chat-provider.js'
+import type { ChatTrace } from './chat-trace.js'
 import { ChatService } from './chat.service.js'
 import { FakeChatProvider } from './fake-chat.provider.js'
 
@@ -77,6 +78,35 @@ describe('ChatService.stream', () => {
     const types = (await run(service, '!tool')).map(e => e.type)
     expect(types.slice(0, 2)).toEqual(['tool_start', 'tool_end'])
     expect(types).toContain('sources')
+  })
+
+  it('saves one trace per answer and puts its id in done', async () => {
+    const saved: { id: string; trace: ChatTrace }[] = []
+    const traced = new ChatService(new FakeChatProvider(), {
+      save: async (id, trace) => void saved.push({ id, trace })
+    })
+    const events = await run(traced, 'hello')
+    const done = events.at(-1)
+    expect(done).toMatchObject({ type: 'done', answerId: saved[0]?.id })
+    expect(saved).toHaveLength(1)
+    expect(saved[0]?.trace).toMatchObject({ lang: 'en', errorCode: null })
+    expect(saved[0]?.trace.msFirstToken).toBeGreaterThanOrEqual(0)
+    expect(saved[0]?.trace.msDone).toBeGreaterThanOrEqual(saved[0]?.trace.msFirstToken ?? 0)
+  })
+
+  it('traces a failed answer with its error code and no done', async () => {
+    const saved: ChatTrace[] = []
+    const traced = new ChatService(new FakeChatProvider(), { save: async (_id, trace) => void saved.push(trace) })
+    expect(await run(traced, '!budget')).toEqual([{ type: 'error', code: 'budget' }])
+    expect(saved[0]?.errorCode).toBe('budget')
+  })
+
+  it('does not trace an aborted answer', async () => {
+    const saved: ChatTrace[] = []
+    const traced = new ChatService(new FakeChatProvider(), { save: async (_id, trace) => void saved.push(trace) })
+    const ac = new AbortController()
+    for await (const _ of traced.stream(request('one two three four'), ac.signal)) ac.abort()
+    expect(saved).toHaveLength(0)
   })
 
   it('exports ChatUpstreamError with its code', () => {
