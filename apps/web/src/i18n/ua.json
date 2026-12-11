@@ -6207,5 +6207,20 @@
   "funCards.signature": "Підпис",
   "funCards.grayscale": "Чорно-біле фото",
   "funCards.watermarkFixed": "Водяний знак ЗРАЗОК є завжди: у перегляді, PNG, PDF і скані. Змінити можна лише його вигляд.",
-  "funCards.novelty": "Жартівливе зображення, не документ."
+  "funCards.novelty": "Жартівливе зображення, не документ.",
+  "funCards.photo.title": "Фото",
+  "funCards.photo.upload": "Завантажити фото",
+  "funCards.photo.avatars": "Або оберіть тестовий аватар",
+  "funCards.photo.avatar": "Аватар {{n}}",
+  "funCards.photo.remove": "Прибрати фото",
+  "funCards.photo.autoCrop": "Автообрізання",
+  "funCards.photo.zoom": "Масштаб",
+  "funCards.photo.autoLevels": "Автокоригування рівнів",
+  "funCards.photo.brightness": "Яскравість",
+  "funCards.photo.contrast": "Контраст",
+  "funCards.photo.rights": "Ви самі відповідаєте за права на фото, яке завантажуєте. Використовуйте лише фото, які вам можна використовувати.",
+  "funCards.photo.local": "Фото залишається на цьому пристрої (сховище браузера) і нікуди не завантажується.",
+  "funCards.photo.error.type": "Цей файл не є зображенням.",
+  "funCards.photo.error.size": "Фото завелике (не більше 20 МБ).",
+  "funCards.photo.error.load": "Не вдалося відкрити фото."
 }

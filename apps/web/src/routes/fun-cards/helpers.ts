@@ -6,12 +6,15 @@ import { CAR_PRESETS, presetBrand, randomPreset } from '@/lib/racer/presets'
 import {
   CATEGORIES,
   DOC_KINDS,
+  PHOTO_ASPECT,
   WATERMARK_OPACITY,
   type CardStyle,
   type Category,
+  type CropRect,
   type DocKind,
   type FieldDef,
-  type Fields
+  type Fields,
+  type PhotoAdjust
 } from './types'
 
 export type Rng = () => number
@@ -583,4 +586,72 @@ export type FunCardsParams = z.infer<typeof funCardsParamsSchema>
 
 export function parseFunCardsParams(search: URLSearchParams): FunCardsParams {
   return funCardsParamsSchema.parse(Object.fromEntries(search))
+}
+
+// ---- Photo pipeline: crop maths and pixel ops (canvas glue lives in photo.ts) ----
+
+/** Structurally an `ImageData`; a plain `{ data }` works too (tests). */
+type PixelData = { data: Uint8ClampedArray }
+
+/** The biggest centred 3:4 portrait rectangle inside an image. */
+export function centreCrop(width: number, height: number): CropRect {
+  const w = Math.min(width, Math.floor(height * PHOTO_ASPECT))
+  const h = Math.floor(w / PHOTO_ASPECT)
+  return { x: Math.floor((width - w) / 2), y: Math.floor((height - h) / 2), width: w, height: h }
+}
+
+/** A 3:4 portrait crop around a detected face box (the face fills ~55 % of the height), kept inside the image. */
+export function faceCrop(face: CropRect, imageWidth: number, imageHeight: number): CropRect {
+  const maxHeight = Math.min(imageHeight, imageWidth / PHOTO_ASPECT)
+  const h = Math.min(face.height / 0.55, maxHeight)
+  const w = h * PHOTO_ASPECT
+  const cx = face.x + face.width / 2
+  const cy = face.y + face.height / 2
+  const x = Math.min(Math.max(cx - w / 2, 0), imageWidth - w)
+  const y = Math.min(Math.max(cy - h / 2, 0), imageHeight - h)
+  return { x: Math.round(x), y: Math.round(y), width: Math.round(w), height: Math.round(h) }
+}
+
+/** Per-channel histogram stretch: the darkest and brightest `clip` share of each channel is cut, the rest spans 0-255. */
+export function autoLevels(image: PixelData, clip = 0.005): void {
+  const { data } = image
+  const pixels = data.length / 4
+  if (pixels === 0) return
+  for (let channel = 0; channel < 3; channel++) {
+    const histogram = new Uint32Array(256)
+    for (let i = channel; i < data.length; i += 4) histogram[data[i] ?? 0] = (histogram[data[i] ?? 0] ?? 0) + 1
+    const cut = Math.floor(pixels * clip)
+    let lo = 0
+    for (let seen = 0; lo < 255 && seen + (histogram[lo] ?? 0) <= cut; lo++) seen += histogram[lo] ?? 0
+    let hi = 255
+    for (let seen = 0; hi > lo && seen + (histogram[hi] ?? 0) <= cut; hi--) seen += histogram[hi] ?? 0
+    // A flat channel has nothing to stretch.
+    if (hi - lo < 8) continue
+    const scale = 255 / (hi - lo)
+    for (let i = channel; i < data.length; i += 4) data[i] = ((data[i] ?? 0) - lo) * scale
+  }
+}
+
+/** Brightness and contrast in -100..100 (0 = unchanged), then optional grayscale; alpha is untouched. */
+export function adjustPixels(image: PixelData, brightness: number, contrast: number, grayscale: boolean): void {
+  const { data } = image
+  const shift = brightness * 2.55
+  const c = contrast * 2.55
+  const factor = (259 * (c + 255)) / (255 * (259 - c))
+  for (let i = 0; i < data.length; i += 4) {
+    let r = factor * ((data[i] ?? 0) + shift - 128) + 128
+    let g = factor * ((data[i + 1] ?? 0) + shift - 128) + 128
+    let b = factor * ((data[i + 2] ?? 0) + shift - 128) + 128
+    if (grayscale) r = g = b = 0.299 * r + 0.587 * g + 0.114 * b
+    data[i] = r
+    data[i + 1] = g
+    data[i + 2] = b
+  }
+}
+
+/** The whole lighting pass in a fixed order: levels, brightness / contrast, grayscale. */
+export function applyPhotoAdjust(image: PixelData, adjust: PhotoAdjust, grayscale: boolean): void {
+  if (adjust.autoLevels) autoLevels(image)
+  if (adjust.brightness !== 0 || adjust.contrast !== 0 || grayscale)
+    adjustPixels(image, adjust.brightness, adjust.contrast, grayscale)
 }

@@ -2,7 +2,12 @@ import { isUaPlate } from '@carplates/shared'
 import { describe, expect, it } from 'vitest'
 
 import {
+  adjustPixels,
+  applyPhotoAdjust,
+  autoLevels,
   categoryForVehicle,
+  centreCrop,
+  faceCrop,
   catKey,
   clampStyle,
   FIELD_DEFS,
@@ -189,5 +194,70 @@ describe('URL params', () => {
     })
     expect(parseFunCardsParams(new URLSearchParams('doc=passport&cat=Z&plate=junk&vin=short'))).toEqual({})
     expect(parseFunCardsParams(new URLSearchParams('vin=jt2ae09v5r0123456')).vin).toBe('JT2AE09V5R0123456')
+  })
+})
+
+describe('photo pipeline', () => {
+  const pixels = (...rgb: number[][]): { data: Uint8ClampedArray } => ({
+    data: new Uint8ClampedArray(rgb.flatMap(([r, g, b]) => [r ?? 0, g ?? 0, b ?? 0, 255]))
+  })
+
+  it('stretches a dull image to the full range, per channel', () => {
+    const image = pixels([60, 100, 10], [120, 150, 20], [180, 200, 30], [100, 100, 100])
+    autoLevels(image, 0)
+    const [r, g, b] = [0, 1, 2].map(c => [0, 4, 8, 12].map(i => image.data[i + c]))
+    expect(r?.[0]).toBe(0)
+    expect(r?.[2]).toBe(255)
+    expect(g?.[0]).toBe(0)
+    expect(g?.[2]).toBe(255)
+    // Blue spans 10-100, so its bright end is the 100 sample.
+    expect(b?.[0]).toBe(0)
+    expect(b?.[3]).toBe(255)
+    expect(image.data[3]).toBe(255)
+  })
+
+  it('leaves a flat image alone', () => {
+    const image = pixels([90, 90, 90], [92, 92, 92])
+    autoLevels(image, 0)
+    expect(Array.from(image.data)).toEqual([90, 90, 90, 255, 92, 92, 92, 255])
+  })
+
+  it('brightens, raises contrast and converts to gray', () => {
+    const bright = pixels([100, 100, 100])
+    adjustPixels(bright, 50, 0, false)
+    expect(bright.data[0]).toBe(228)
+    const contrasty = pixels([100, 100, 100], [160, 160, 160])
+    adjustPixels(contrasty, 0, 50, false)
+    expect(contrasty.data[0]).toBeLessThan(100)
+    expect(contrasty.data[4]).toBeGreaterThan(160)
+    const gray = pixels([255, 0, 0])
+    adjustPixels(gray, 0, 0, true)
+    expect(gray.data[0]).toBe(gray.data[1])
+    expect(gray.data[1]).toBe(gray.data[2])
+    expect(gray.data[0]).toBe(76)
+    expect(gray.data[3]).toBe(255)
+  })
+
+  it('applyPhotoAdjust skips every pass at the defaults', () => {
+    const image = pixels([10, 20, 30], [200, 210, 220])
+    applyPhotoAdjust(image, { autoLevels: false, brightness: 0, contrast: 0 }, false)
+    expect(Array.from(image.data)).toEqual([10, 20, 30, 255, 200, 210, 220, 255])
+  })
+
+  it('centre crop is the biggest 3:4 rectangle', () => {
+    expect(centreCrop(1000, 1000)).toEqual({ x: 125, y: 0, width: 750, height: 1000 })
+    expect(centreCrop(300, 800)).toEqual({ x: 0, y: 200, width: 300, height: 400 })
+  })
+
+  it('face crop is 3:4, around the face and inside the image', () => {
+    const crop = faceCrop({ x: 400, y: 300, width: 200, height: 220 }, 1000, 1000)
+    expect(crop.width / crop.height).toBeCloseTo(0.75, 1)
+    expect(crop.x).toBeLessThanOrEqual(400)
+    expect(crop.x + crop.width).toBeGreaterThanOrEqual(600)
+    const corner = faceCrop({ x: 0, y: 0, width: 500, height: 500 }, 600, 600)
+    expect(corner.x).toBeGreaterThanOrEqual(0)
+    expect(corner.y).toBeGreaterThanOrEqual(0)
+    expect(corner.x + corner.width).toBeLessThanOrEqual(600)
+    expect(corner.y + corner.height).toBeLessThanOrEqual(600)
   })
 })

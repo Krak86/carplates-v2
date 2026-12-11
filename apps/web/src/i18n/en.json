@@ -5691,5 +5691,20 @@
   "funCards.signature": "Signature",
   "funCards.grayscale": "Grayscale photo",
   "funCards.watermarkFixed": "The SPECIMEN watermark is always there: in the preview, PNG, PDF and scan. Only its look can be changed.",
-  "funCards.novelty": "A novelty image, not a document."
+  "funCards.novelty": "A novelty image, not a document.",
+  "funCards.photo.title": "Photo",
+  "funCards.photo.upload": "Upload a photo",
+  "funCards.photo.avatars": "Or pick a test avatar",
+  "funCards.photo.avatar": "Avatar {{n}}",
+  "funCards.photo.remove": "Remove photo",
+  "funCards.photo.autoCrop": "Auto crop",
+  "funCards.photo.zoom": "Zoom",
+  "funCards.photo.autoLevels": "Auto levels",
+  "funCards.photo.brightness": "Brightness",
+  "funCards.photo.contrast": "Contrast",
+  "funCards.photo.rights": "You are responsible for the rights to any photo you upload. Use only photos you may use.",
+  "funCards.photo.local": "The photo stays on this device (browser storage). It is never uploaded.",
+  "funCards.photo.error.type": "That file is not an image.",
+  "funCards.photo.error.size": "The photo is too big (20 MB at most).",
+  "funCards.photo.error.load": "The photo could not be opened."
 }

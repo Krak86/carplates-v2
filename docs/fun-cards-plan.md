@@ -1,4 +1,4 @@
-# Fun cards (`/fun-cards`) - plan 2026-12-11, steps 1-3 built 2026-12-11
+# Fun cards (`/fun-cards`) - plan 2026-12-11, steps 1-4 built 2026-12-11
 
 A just-for-fun route that generates **novelty** Ukrainian car documents (driver licence per category, техпаспорт, ОСЦПВ policy) with random, editable text and an uploaded photo, exported as PNG / PDF / "scan". Drunk mode (bigger tilt angles) makes the card look like a 3D scan.
 
@@ -45,6 +45,7 @@ Photo: IndexedDB `carplates.fun-cards` (add to `lib/clear-device-data.ts`). Text
 - Card text is a flat `Fields` string map per document (`<key>` + `<key>Lat`, `cat.<CAT>` = issue date, `hide.<key>` = '1'), so it syncs as plain strings in step 7. Style is `CardStyle`.
 - `renderCard(ctx, {doc, fields, style}, photo)` takes a ready photo (`CanvasImageSource | null`, cropped 3:4, levels and grayscale already applied - that is step 4's job; `style.grayscale` is NOT applied in render). The watermark is drawn last inside `renderCard`; every export must go through it. `renderToCanvas(input, photo, scale)` exists for exports.
 - Drunk mode = the existing global `cardTiltEnabled` store flag + `CardTiltToggle`; `useCardMotion(enabled, maxTiltDeg)` (done early, 18 deg in `FunCardCanvas`), sway = `fun-card-sway` utility in `global.css`. Step 5 is mostly left to verify in a browser (reduced motion, glare).
+- Step 4: `PhotoPicker.tsx` + `use-photo-actions.ts` (state, derived card canvas via `useMemo`, debounced IndexedDB save), `photo.ts` (decode, downscale to 1600 px JPEG which also drops EXIF, FaceDetector, `makePhotoCanvas` applies levels / brightness / contrast / grayscale), `photo-db.ts` (`carplates.fun-cards`, in `DEVICE_DATABASES`), `avatars/avatars.ts` (`import.meta.glob` over the folder: just drop images in, an empty folder hides the row). Pixel ops + crop maths are in `helpers.ts`. The picker shows only on the licence tab (the other kinds draw no photo). Grayscale is the existing style checkbox. Not yet tried in a browser.
 - `spa-text.ts` is path-only: one title/description for all `?doc=` pages (no per-doc meta).
 - i18n: keys `funCards.*` (pack) plus `nav.funCards`, `play.funCards.*` (core). Add new keys with a Node script that rewrites the three JSONs (see `apps/web/src/i18n/*.json`, flat, 2-space indent), then run prettier.
 - `FunCardsRoute` passes `photo={null}`; `prefillFromLookup` / `parseFunCardsParams` (plate, vin) exist but are not wired (step 9); `actions.merge(doc, patch)` is ready for it.
@@ -55,7 +56,7 @@ Photo: IndexedDB `carplates.fun-cards` (add to `lib/clear-device-data.ts`). Text
 - [x] 1. Pure bits in `routes/fun-cards/helpers.ts` + `types.ts`: `DOC_KINDS`, `CATEGORIES`, URL params schema, `translitUa` + reverse, random generators, `categoryForVehicle`, `prefillFromLookup`; tests
 - [x] 2. `render.ts`: card frame, watermark (3 styles, always on), `renderLicence` / `renderRegistration` / `renderPolicy`; tests that the watermark is drawn for every kind and style
 - [x] 3. Route `/fun-cards` hub + `?doc=` tabs, editor form (checkboxes, selectors, 🎲, Cyr / Lat pairs), live preview; register per `docs/checklists.md` "new route"; `funCards` lazy i18n pack (ua/ru/en)
-- [ ] 4. `PhotoPicker`: upload, test avatars, crop, auto-crop, levels / brightness / contrast / grayscale, rights note, IndexedDB, `clear-device-data.ts`
+- [x] 4. `PhotoPicker`: upload, test avatars, crop, auto-crop, levels / brightness / contrast / grayscale, rights note, IndexedDB, `clear-device-data.ts`
 - [ ] 5. Drunk mode: `useCardMotion(maxTiltDeg)`, sway, glare
 - [ ] 6. Export: PNG, PDF, "scan" PNG; test the watermark on every path
 - [ ] 7. Saving: `funCards` in `userSettingsSchema` (rebuild `@carplates/shared`), localStorage for guests, sync for signed-in users

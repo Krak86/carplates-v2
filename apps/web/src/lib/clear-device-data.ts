@@ -2,12 +2,13 @@ import { clearLocalModels } from '@/lib/local-models'
 import { clearCachedImages, queryPersister } from '@/lib/offline-storage'
 import { notifySavedChanged } from '@/lib/saved-events'
 
-// Must match DB_NAME in history-db / favorites-db / compare-db / offline-storage.
+// Must match DB_NAME in history-db / favorites-db / compare-db / offline-storage / fun-cards/photo-db (the card photo).
 export const DEVICE_DATABASES = [
   'carplates.history',
   'carplates.favorites',
   'carplates.compare',
-  'carplates.offline'
+  'carplates.offline',
+  'carplates.fun-cards'
 ] as const
 
 function deleteDatabase(name: string): Promise<void> {

@@ -48,6 +48,7 @@ by re-reading this section before bumping. `.github/dependabot.yml` `ignore` mir
 
 - **Accessibility guard rails** (added 2026-12-01, `docs/accessibility-plan.md` Step 2), all exact and all the current `latest`: `eslint-plugin-jsx-a11y@6.10.2` (root; its peer range stops at `eslint ^9` while we run ESLint 10.15, so `pnpm peers check` lists it and it works only because the flat `recommended` config does not call the removed `context.getFilename()`: re-run `pnpm lint` on every ESLint or plugin bump, and watch for a release that adds `^10`), `vitest-axe@0.1.0` (`apps/web`; last stable is from 2022, a `1.0.0-pre.5` exists; its `toHaveNoViolations` typings still augment the removed `Vi` namespace, so `src/test/axe.ts` asserts on a plain list instead) and `axe-core@4.14.1` (`apps/web`; the engine vitest-axe runs, same copy the Chrome audit used). Revisit trigger: jsx-a11y with an ESLint 10 peer, or vitest-axe 1.0 stable.
 
+- **react-easy-crop** (added 2026-12-11, `/fun-cards` photo picker, `docs/fun-cards-plan.md`): exact `6.2.5` in `apps/web/package.json` (no caret), the current `latest`, so not held back; pinned exactly because the crop maths feeds the card photo.
 - **pnpm** — we _are_ on `latest` (`12.3.4`, pinned in `packageManager`). This
   machine's global launcher was broken (pnpm 10's self-management shim can't hand
   off to pnpm 12's layout, and pnpm 10 can't read a pnpm-12 lockfile); it was

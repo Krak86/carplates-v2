@@ -6207,5 +6207,20 @@
   "funCards.signature": "Подпись",
   "funCards.grayscale": "Чёрно-белое фото",
   "funCards.watermarkFixed": "Водяной знак ОБРАЗЕЦ есть всегда: в просмотре, PNG, PDF и скане. Менять можно только его вид.",
-  "funCards.novelty": "Шуточное изображение, не документ."
+  "funCards.novelty": "Шуточное изображение, не документ.",
+  "funCards.photo.title": "Фото",
+  "funCards.photo.upload": "Загрузить фото",
+  "funCards.photo.avatars": "Или выберите тестовый аватар",
+  "funCards.photo.avatar": "Аватар {{n}}",
+  "funCards.photo.remove": "Убрать фото",
+  "funCards.photo.autoCrop": "Автообрезка",
+  "funCards.photo.zoom": "Масштаб",
+  "funCards.photo.autoLevels": "Автокоррекция уровней",
+  "funCards.photo.brightness": "Яркость",
+  "funCards.photo.contrast": "Контраст",
+  "funCards.photo.rights": "Вы сами отвечаете за права на загружаемое фото. Используйте только те фото, которые вам можно использовать.",
+  "funCards.photo.local": "Фото остаётся на этом устройстве (хранилище браузера) и никуда не загружается.",
+  "funCards.photo.error.type": "Этот файл не является изображением.",
+  "funCards.photo.error.size": "Фото слишком большое (не более 20 МБ).",
+  "funCards.photo.error.load": "Не удалось открыть фото."
 }

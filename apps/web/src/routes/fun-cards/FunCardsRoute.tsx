@@ -14,6 +14,7 @@ import { parseFunCardsParams } from './helpers'
 import type { RenderInput } from './render'
 import { DOC_KINDS } from './types'
 import { useFunCardActions } from './use-fun-card-actions'
+import { usePhotoActions } from './use-photo-actions'
 
 // Lazy-loaded (see App.tsx). A just-for-fun novelty generator: the watermark is part of every render and export.
 export default function FunCardsRoute(): ReactNode {
@@ -22,6 +23,7 @@ export default function FunCardsRoute(): ReactNode {
   const params = parseFunCardsParams(search)
   const doc = params.doc ?? null
   const actions = useFunCardActions(doc, params.cat)
+  const photo = usePhotoActions(actions.style.grayscale)
   const drunk = useUiStore(s => s.cardTiltEnabled)
 
   const input: RenderInput | null = doc ? { doc, fields: actions.fields, style: actions.style } : null
@@ -59,10 +61,10 @@ export default function FunCardsRoute(): ReactNode {
       {doc && input ? (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-3 lg:sticky lg:top-4 lg:self-start">
-            <FunCardCanvas input={input} photo={null} drunk={drunk} />
+            <FunCardCanvas input={input} photo={photo.photo} drunk={drunk} />
             <p className="text-center text-xs text-[var(--color-muted)]">{t('funCards.novelty')}</p>
           </div>
-          <FunCardEditor doc={doc} actions={actions} />
+          <FunCardEditor doc={doc} actions={actions} photo={photo} />
         </div>
       ) : (
         <FunCardsHub />

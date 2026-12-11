@@ -70,3 +70,9 @@ export type FunCardState = {
 export const WATERMARK_TEXT = 'ЗРАЗОК · SPECIMEN · НЕ Є ДОКУМЕНТОМ · carsua.app'
 export const TITLE_BAND = 'carsua FUN CARD'
 export const NOVELTY_NOTE = 'Novelty image, not a document'
+
+/** A crop rectangle in source-image pixels. */
+export type CropRect = { x: number; y: number; width: number; height: number }
+
+/** Photo slot of the card: width / height. */
+export const PHOTO_ASPECT = 3 / 4

@@ -8,15 +8,18 @@ import { BUTTON_CLASS } from './form-classes'
 import FunCardFieldRow from './FunCardFieldRow'
 import FunCardStyleForm from './FunCardStyleForm'
 import { FIELD_DEFS, isHidden } from './helpers'
+import PhotoPicker from './PhotoPicker'
 import type { useFunCardActions } from './use-fun-card-actions'
+import type { usePhotoActions } from './use-photo-actions'
 import type { DocKind } from './types'
 
 type Props = {
   doc: DocKind
   actions: ReturnType<typeof useFunCardActions>
+  photo: ReturnType<typeof usePhotoActions>
 }
 
-export default function FunCardEditor({ doc, actions }: Props): ReactNode {
+export default function FunCardEditor({ doc, actions, photo }: Props): ReactNode {
   const { t } = useTranslation()
   const { fields, style } = actions
 
@@ -50,6 +53,12 @@ export default function FunCardEditor({ doc, actions }: Props): ReactNode {
           />
         )}
       </Card>
+      {doc === 'licence' && (
+        <Card className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">{t('funCards.photo.title')}</h2>
+          <PhotoPicker photo={photo} />
+        </Card>
+      )}
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t('funCards.look')}</h2>
         <FunCardStyleForm doc={doc} style={style} onChange={actions.setStyle} />
