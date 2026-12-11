@@ -130,3 +130,8 @@ Verify the field names against the registry's current `server.json` schema first
   `claude mcp add --transport http carsua-local http://localhost:3000/api/mcp` and ask a stats question.
 - Throttle: loop past `MCP_THROTTLE` gives 429; `MCP_ENABLED=false` gives 404.
 - After deploy: add the URL as a custom connector in Claude.ai, ask one question, confirm Cloudflare does not challenge the POST, Sentry quiet.
+
+Checked 2026-12-11 against the registry docs: draft is `infra/mcp/server.json` (`$schema` `.../schemas/2025-12-11/server.schema.json`, `description` max 100 chars,
+at least one of `packages` / `remotes` / HTTPS `websiteUrl`). Domain namespace is the reverse domain (`app.carsua/carsua`). DNS proof: Ed25519 key, apex TXT
+`v=MCPv1; k=ed25519; p=<pubkey>` (not a selector subdomain), then `MCP_PRIVATE_KEY=<hex> mcp-publisher login dns --domain carsua.app`. HTTP proof: file at
+`/.well-known/mcp-registry-auth` (no redirects, max 4096 bytes). Not yet verified against `server.schema.json` itself (required list, version regex).
