@@ -1,0 +1,58 @@
+# Fun cards (`/fun-cards`) - plan 2026-12-11, nothing built
+
+A just-for-fun route that generates **novelty** Ukrainian car documents (driver licence per category, техпаспорт, ОСЦПВ policy) with random, editable text and an uploaded photo, exported as PNG / PDF / "scan". Drunk mode (bigger tilt angles) makes the card look like a 3D scan.
+
+## Boundary rules (fixed, not configurable)
+
+A faithful licence / техпаспорт / policy with a face upload and export works as a fake-ID kit, so these are novelty cards, not replicas:
+
+- The watermark "ЗРАЗОК · SPECIMEN · НЕ Є ДОКУМЕНТОМ · carsua.app" is **always burned into every render and export** (canvas, PNG, PDF, scan). Only its _style_ is selectable (tiled diagonal / big stamp / ribbon, colour, opacity 35-70 %); it always crosses the photo and the main fields. No "real / no watermark" mode.
+- No тризуб / state emblem, no official "УКРАЇНА / МВС" headers, no МВС / ГСЦ / МТСБУ logos, no MRZ / QR / barcode, no copy of the КМУ №844 layout. Title band: "carsua FUN CARD".
+- Photo stays on the device (IndexedDB). Test avatars are added by the owner; the picker says users are responsible for the rights to photos they upload.
+
+## User controls
+
+- Numbers and codes are generated from scratch in a realistic format (series + digits, policy no., VIN-like id, plate from `REGIONS`); every one is editable, 🎲 per field and "🎲 all".
+- Every name / place / issuer is `{ cyr, lat }`; typing either side fills the other (КМУ №55 transliteration; the reverse is best-effort). Dates `DD.MM.YYYY`.
+- Checkboxes: shown fields, licence categories (A1 A B1 B C1 C D1 D BE C1E CE D1E DE T, each with its own issue date), signature, photo grayscale.
+- Selectors: doc kind, finish (plastic / laminated paper / worn), gloss + wear, watermark style, colour theme, label languages (UA+EN, UA+EN+FR, UA only).
+
+## URLs
+
+- `/fun-cards` = hub (3 tiles). `/fun-cards?doc=licence|registration|policy` = that generator; tabs switch `doc` via `setSearchParams`. Optional `&cat=B` preselects a licence category. Zod-parsed; unknown `doc` = hub.
+- Later: `&plate=` / `&vin=` prefill (below). Each `doc` gets its own title / meta text (check whether `spa-text.ts` can key on the query).
+- Guide `/read/driver-docs` with anchors `#carry #licence #registration #policy #other #sources`, cross-linked both ways with `?doc=`.
+
+## Libraries
+
+No UA document library exists and none is wanted. Reuse: Canvas 2D (pattern of `apps/web/src/lib/plate-card.ts`; the preview is the export canvas), `jspdf` (already a dep), `canvas.toBlob` for PNG. New: `react-easy-crop` (MIT, pin the version in PLAN.md). Auto-crop = browser `FaceDetector` if present, else a centre 3:4 crop; lighting = auto-levels + brightness / contrast / grayscale on canvas. Background removal and MediaPipe are follow-ups (too heavy).
+
+## Drunk / scan mode
+
+`useCardMotion` (`apps/web/src/hooks/useCardMotion.ts`) gets an optional `maxTiltDeg` (default `1`; the route passes ~18 in drunk mode) plus an idle sway and moving glare; honour `prefers-reduced-motion`; reuse `CardTiltToggle`. "Scan" export: the flat card (watermark already drawn) on a desk background with a perspective warp, shadow, glare and noise.
+
+## Saving
+
+Photo: IndexedDB `carplates.fun-cards` (add to `lib/clear-device-data.ts`). Text: `funCards` (≤ 10, `.nullable().optional()`) in `userSettingsSchema` (`packages/shared/src/account.ts`, not `schemas.ts`) for signed-in users; localStorage for guests. No migration, no endpoint.
+
+## Prefill from a lookup (after the 3 kinds work)
+
+`?plate=` / `?vin=` Zod-parsed (plate through `normalizePlate`), refetched with `plateQuery` / `vinQuery` (`apps/web/src/lib/queries.ts`). `prefillFromLookup`: техпаспорт = plate, make / model / year, colour, body, fuel, engine, mass, seats, VIN; policy = plate + make / model; licence = `categoryForVehicle` (car B, motorbike A, truck by mass C1 / C, bus D1 / D, trailer BE / CE). Person fields stay random, never from the registry. Miss / offline = random data with a note. Entry chip "🪪 Fun docs" on `ResultCard` / `VinResult` (menu: licence / техпаспорт / policy, hidden offline).
+
+## Steps
+
+- [ ] 1. Pure bits in `routes/fun-cards/helpers.ts` + `types.ts`: `DOC_KINDS`, `CATEGORIES`, URL params schema, `translitUa` + reverse, random generators, `categoryForVehicle`, `prefillFromLookup`; tests
+- [ ] 2. `render.ts`: card frame, watermark (3 styles, always on), `renderLicence` / `renderRegistration` / `renderPolicy`; tests that the watermark is drawn for every kind and style
+- [ ] 3. Route `/fun-cards` hub + `?doc=` tabs, editor form (checkboxes, selectors, 🎲, Cyr / Lat pairs), live preview; register per `docs/checklists.md` "new route"; `funCards` lazy i18n pack (ua/ru/en)
+- [ ] 4. `PhotoPicker`: upload, test avatars, crop, auto-crop, levels / brightness / contrast / grayscale, rights note, IndexedDB, `clear-device-data.ts`
+- [ ] 5. Drunk mode: `useCardMotion(maxTiltDeg)`, sway, glare
+- [ ] 6. Export: PNG, PDF, "scan" PNG; test the watermark on every path
+- [ ] 7. Saving: `funCards` in `userSettingsSchema` (rebuild `@carplates/shared`), localStorage for guests, sync for signed-in users
+- [ ] 8. Guide `/read/driver-docs` (inline `L10n` ua/ru/en, dated `SOURCES`, banner via `build:read-images`) + cross-links
+- [ ] 9. Prefill via `?plate=` / `?vin=`, then the "🪪 Fun docs" chip
+- [ ] 10. Docs: features-reference "Fun cards", plan-done entry, privacy note (photo stays local)
+- [ ] Backlog: міжнародне посвідчення (A6), зелена карта, тимчасовий талон, довіреність, довідка 083/о; MediaPipe face crop; background removal
+
+## Verification
+
+`pnpm --filter @carplates/shared build`, `pnpm format`, `pnpm -r type-check`, `pnpm --filter @carplates/web test`. In the browser: guide links open the right `?doc=`; tabs + back button; each kind generates; photo crop / lighting; drunk mode; PNG / PDF / scan all show the watermark; plate chip prefills the техпаспорт and licence category; `?plate=junk` falls back to random; sign in, save, reload elsewhere (text syncs, photo does not).

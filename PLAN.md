@@ -1867,6 +1867,12 @@ Admin-only `/admin/parking` page: on-demand snapshot from 2 home cameras (Reolin
 - [ ] Home parking cameras (admin-only) - see docs/home-parking-cameras.md
 - [ ] ⏳ Owner: check the RT-BE50 supports WireGuard client (VPN Fusion) and pick the cameras (hub + 1x Argus PT Ultra or 2x Argus 4 Pro)
 
+## Fun cards `/fun-cards` (plan 2026-12-11, plan only, nothing built)
+
+Novelty UA driver licence / техпаспорт / ОСЦПВ cards with editable random text, photo upload, PNG / PDF / "scan" export and a drunk-mode tilt; always watermarked. Boundary rules, URLs, libraries and steps: [docs/fun-cards-plan.md](docs/fun-cards-plan.md).
+
+- [ ] Fun cards (`/fun-cards`, `/read/driver-docs`) - see docs/fun-cards-plan.md
+
 ## Microservices + RabbitMQ + Kafka (idea 2026-11-18, plan only, nothing built)
 
 Learning playground, not a need: one VPS and one API are enough today. Rule of thumb: "do this" tasks go to RabbitMQ (queue, ack, retry, DLQ), "this happened" events go to Kafka (log, replay, consumer groups). Everything opt-in behind flags, brokers in a compose profile `mq`, own schema + role per service, inline fallback when a broker is down. Ideas ranked, library notes, memory budget and verification: [docs/microservices-plan.md](docs/microservices-plan.md).
