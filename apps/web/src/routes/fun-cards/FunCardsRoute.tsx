@@ -4,7 +4,9 @@ import { NavLink, useSearchParams } from 'react-router'
 
 import CardTiltToggle from '@/components/CardTiltToggle'
 import Card from '@/components/ui/Card'
+import ReadGuideLink from '@/components/ReadGuideLink'
 import { cn } from '@/lib/cn'
+import { DRIVER_DOCS_PATH } from '@/routes/read/links'
 import { useUiStore } from '@/store/ui-store'
 
 import FunCardCanvas from './FunCardCanvas'
@@ -57,6 +59,7 @@ export default function FunCardsRoute(): ReactNode {
             </NavLink>
           ))}
         </nav>
+        <ReadGuideLink guide={DRIVER_DOCS_PATH} href={doc ? `${DRIVER_DOCS_PATH}#${doc}` : DRIVER_DOCS_PATH} />
       </Card>
 
       {doc && input ? (

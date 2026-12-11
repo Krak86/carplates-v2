@@ -14,6 +14,7 @@ export const VIN_PATH = '/read/vin'
 export const EXTREMES_PATH = '/read/extremes'
 export const RECALLS_PATH = '/read/recalls'
 export const AUCTIONS_GUIDE_PATH = '/read/auctions'
+export const DRIVER_DOCS_PATH = '/read/driver-docs'
 /** Not a guide: the import customs calculator the imports and auctions guides link to. */
 export const CUSTOMS_PATH = '/customs'
 
@@ -30,7 +31,8 @@ export const GUIDE_PATHS = [
   FUEL_PATH,
   EXTREMES_PATH,
   RECALLS_PATH,
-  AUCTIONS_GUIDE_PATH
+  AUCTIONS_GUIDE_PATH,
+  DRIVER_DOCS_PATH
 ] as const
 export type GuidePath = (typeof GUIDE_PATHS)[number]
 
@@ -48,7 +50,8 @@ export const GUIDE_META: Record<GuidePath, { icon: string; titleKey: string; hue
   [FUEL_PATH]: { icon: '⛽', titleKey: 'nav.readFuel', hue: 100 },
   [EXTREMES_PATH]: { icon: '🏆', titleKey: 'nav.readExtremes', hue: 80 },
   [RECALLS_PATH]: { icon: '🔧', titleKey: 'nav.readRecalls', hue: 45 },
-  [AUCTIONS_GUIDE_PATH]: { icon: '🔨', titleKey: 'nav.readAuctions', hue: 15 }
+  [AUCTIONS_GUIDE_PATH]: { icon: '🔨', titleKey: 'nav.readAuctions', hue: 15 },
+  [DRIVER_DOCS_PATH]: { icon: '📑', titleKey: 'nav.readDriverDocs', hue: 120 }
 }
 
 /** Shapes the body-types article has a card for (the plate card links only these). */

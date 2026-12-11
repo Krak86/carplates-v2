@@ -6230,5 +6230,6 @@
   "funCards.photo.local": "Фото залишається на цьому пристрої (сховище браузера) і нікуди не завантажується.",
   "funCards.photo.error.type": "Цей файл не є зображенням.",
   "funCards.photo.error.size": "Фото завелике (не більше 20 МБ).",
-  "funCards.photo.error.load": "Не вдалося відкрити фото."
+  "funCards.photo.error.load": "Не вдалося відкрити фото.",
+  "nav.readDriverDocs": "Документи водія: що возити з собою"
 }

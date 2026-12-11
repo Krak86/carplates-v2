@@ -49,6 +49,7 @@ export const ROUTE_TITLE_KEYS: Record<string, string> = {
   '/read/extremes': 'nav.readExtremes',
   '/read/recalls': 'nav.readRecalls',
   '/read/auctions': 'nav.readAuctions',
+  '/read/driver-docs': 'nav.readDriverDocs',
   '/share': 'nav.share',
   '/sitemap': 'nav.sitemap',
   '/data-status': 'nav.dataStatus',

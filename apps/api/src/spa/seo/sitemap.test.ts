@@ -33,7 +33,8 @@ describe('sitemap', () => {
       '/read/generations',
       '/read/vin',
       '/read/recalls',
-      '/read/auctions'
+      '/read/auctions',
+      '/read/driver-docs'
     ])
       expect(paths).toContain(p)
     expect(paths).not.toContain('/history')

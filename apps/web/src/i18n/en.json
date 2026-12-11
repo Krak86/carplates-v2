@@ -5714,5 +5714,6 @@
   "funCards.photo.local": "The photo stays on this device (browser storage). It is never uploaded.",
   "funCards.photo.error.type": "That file is not an image.",
   "funCards.photo.error.size": "The photo is too big (20 MB at most).",
-  "funCards.photo.error.load": "The photo could not be opened."
+  "funCards.photo.error.load": "The photo could not be opened.",
+  "nav.readDriverDocs": "Driver documents: what to carry"
 }

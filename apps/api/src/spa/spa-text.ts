@@ -502,6 +502,23 @@ export const STATIC_PAGES: Record<string, Record<Lang, PageText>> = {
         'What a lot is at a seized-property auction, how to take part, what our SETAM lot data shows, how it differs from the USA and the UK and what to check before you bid.'
     }
   },
+  '/read/driver-docs': {
+    ua: {
+      title: 'Cars UA - Документи водія: права, техпаспорт, поліс',
+      description:
+        'Що водій має возити з собою, з чого складаються посвідчення, свідоцтво про реєстрацію та поліс ОСЦПВ, які бувають категорії й де це перевірити. Словами, без копій бланків.'
+    },
+    ru: {
+      title: 'Cars UA - Документы водителя: права, техпаспорт, полис',
+      description:
+        'Что водитель должен возить с собой, из чего состоят удостоверение, свидетельство о регистрации и полис ОСГПО, какие бывают категории и где это проверить. Словами, без копий бланков.'
+    },
+    en: {
+      title: 'Cars UA - Driver documents: licence, registration, policy',
+      description:
+        'What a driver carries, what the licence, the registration certificate and the ОСЦПВ policy hold, how the categories differ and where to check. In words, with no copies of the forms.'
+    }
+  },
   '/read/imports': {
     ua: {
       title: 'Cars UA - Авто з-за кордону: імпорт, дилери, країна за VIN',

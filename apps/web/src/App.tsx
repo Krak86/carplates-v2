@@ -29,7 +29,7 @@ const AlarmsRoute = lazyWithPacks(() => import('@/routes/alarms/AlarmsRoute'), '
 const RoadSafetyRoute = lazyWithPacks(() => import('@/routes/road-safety/RoadSafetyRoute'), 'roadSafety')
 const NewsRoute = lazy(() => import('@/routes/news/NewsRoute'))
 const DiscussRoute = lazyWithPacks(() => import('@/routes/DiscussRoute'), 'discuss')
-const FunCardsRoute = lazyWithPacks(() => import('@/routes/fun-cards/FunCardsRoute'), 'funCards')
+const FunCardsRoute = lazyWithPacks(() => import('@/routes/fun-cards/FunCardsRoute'), 'funCards', 'read')
 const RelaxRoute = lazyWithPacks(() => import('@/routes/RelaxRoute'), 'relax')
 const ReleasesRoute = lazy(() => import('@/routes/releases/ReleasesRoute'))
 const AlternativesRoute = lazyWithPacks(() => import('@/routes/alternatives/AlternativesRoute'), 'alternatives')
@@ -47,6 +47,7 @@ const VinRoute = lazyWithPacks(() => import('@/routes/read/vin/VinRoute'), 'read
 const ExtremesRoute = lazyWithPacks(() => import('@/routes/read/extremes/ExtremesRoute'), 'read', 'stats')
 const RecallsRoute = lazyWithPacks(() => import('@/routes/read/recalls/RecallsRoute'), 'read')
 const AuctionsGuideRoute = lazyWithPacks(() => import('@/routes/read/auctions/AuctionsGuideRoute'), 'read')
+const DriverDocsRoute = lazyWithPacks(() => import('@/routes/read/driver-docs/DriverDocsRoute'), 'read')
 const CatalogIndexRoute = lazy(() => import('@/routes/catalog/CatalogIndexRoute'))
 const CatalogMakeRoute = lazy(() => import('@/routes/catalog/CatalogMakeRoute'))
 const CatalogModelRoute = lazy(() => import('@/routes/catalog/CatalogModelRoute'))
@@ -137,6 +138,7 @@ export default function App(): ReactNode {
             <Route path="/read/extremes" element={<ExtremesRoute />} />
             <Route path="/read/recalls" element={<RecallsRoute />} />
             <Route path="/read/auctions" element={<AuctionsGuideRoute />} />
+            <Route path="/read/driver-docs" element={<DriverDocsRoute />} />
             <Route path="/cars" element={<CatalogIndexRoute />} />
             <Route path="/cars/:make" element={<CatalogMakeRoute />} />
             <Route path="/cars/:make/:model" element={<CatalogModelRoute />} />
