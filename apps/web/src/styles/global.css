@@ -478,14 +478,14 @@ body:has(dialog[open]) {
   }
 }
 
-/* /fun-cards drunk mode: a slow idle sway under the pointer tilt (the tilt sits on the inner node, so the two never fight over transform). */
+/* /fun-cards drunk mode: a slow idle sway under the pointer tilt (the tilt sits on the inner node, so the two never fight over transform); the scale keeps the swung card inside its column at ~1280px. */
 @keyframes fun-card-sway {
   0%,
   100% {
-    transform: rotate(-2.5deg) translateY(0);
+    transform: scale(0.93) rotate(-2.5deg) translateY(0);
   }
   50% {
-    transform: rotate(2.5deg) translateY(-6px);
+    transform: scale(0.93) rotate(2.5deg) translateY(-6px);
   }
 }
 

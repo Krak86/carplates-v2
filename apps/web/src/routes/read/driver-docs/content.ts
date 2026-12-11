@@ -70,9 +70,9 @@ export const SECTIONS: Section[] = [
         id: 'diia',
         title: { ua: 'Дія та електронні копії', ru: 'Дия и электронные копии', en: 'Diia and digital copies' },
         text: {
-          ua: 'Цифрові версії посвідчення та свідоцтва в застосунку Дія й «Кабінеті водія» прирівняні до пластикових, а електронний поліс перевіряється за базою МТСБУ. Чи достатньо телефона саме у вашій ситуації - дивіться чинні правила, а за кордоном потрібні паперові або пластикові документи.',
-          ru: 'Цифровые версии удостоверения и свидетельства в приложении Дия и «Кабинете водителя» приравнены к пластиковым, а электронный полис проверяется по базе МТСБУ. Достаточно ли телефона именно в вашей ситуации - смотрите действующие правила, а за границей нужны бумажные или пластиковые документы.',
-          en: 'The digital licence and registration certificate in the Diia app and the “Driver’s cabinet” are treated like the plastic ones, and an electronic policy is checked in the MTSBU database. Whether a phone is enough in your situation depends on the current rules, and abroad you need the paper or plastic documents.'
+          ua: 'Цифрові версії посвідчення та свідоцтва в застосунку Дія й «Кабінеті водія» прирівняні до пластикових, а поліс перевіряється за базою МТСБУ. Якщо документ не відображається в застосунку, потрібен фізичний; чи достатньо телефона саме у вашій ситуації - дивіться чинні правила, а за кордоном потрібні паперові або пластикові документи.',
+          ru: 'Цифровые версии удостоверения и свидетельства в приложении Дия и «Кабинете водителя» приравнены к пластиковым, а полис проверяется по базе МТСБУ. Если документ не отображается в приложении, нужен физический; достаточно ли телефона именно в вашей ситуации - смотрите действующие правила, а за границей нужны бумажные или пластиковые документы.',
+          en: 'The digital licence and registration certificate in the Diia app and the “Driver’s cabinet” are treated like the plastic ones, and a policy is checked in the MTSBU database. If a document does not show in the app, the physical one is needed; whether a phone is enough in your situation depends on the current rules, and abroad you need the paper or plastic documents.'
         }
       }
     ]
@@ -99,9 +99,9 @@ export const SECTIONS: Section[] = [
         id: 'categories',
         title: { ua: 'Категорії', ru: 'Категории', en: 'Categories' },
         text: {
-          ua: 'A1 і A - мотоцикли (A1 - легші); B1 - квадроцикли й подібні; B - легкові авто до 3,5 т і до 8 місць пасажирів; C1 і C - вантажні понад 3,5 т (C1 - до 7,5 т); D1 і D - автобуси (D1 - малі); BE, C1E, CE, D1E, DE - те саме з причепом; T - окрема категорія поза звичайними легковими й вантажними. Точні межі за масою й потужністю беріть із чинних правил.',
-          ru: 'A1 и A - мотоциклы (A1 - легче); B1 - квадроциклы и подобные; B - легковые авто до 3,5 т и до 8 мест пассажиров; C1 и C - грузовые свыше 3,5 т (C1 - до 7,5 т); D1 и D - автобусы (D1 - малые); BE, C1E, CE, D1E, DE - то же с прицепом; T - отдельная категория вне обычных легковых и грузовых. Точные границы по массе и мощности берите из действующих правил.',
-          en: 'A1 and A - motorcycles (A1 is the lighter one); B1 - quadricycles and similar; B - cars up to 3.5 t and up to 8 passenger seats; C1 and C - trucks over 3.5 t (C1 up to 7.5 t); D1 and D - buses (D1 the small ones); BE, C1E, CE, D1E, DE - the same with a trailer; T - a separate category outside ordinary cars and trucks. Take the exact weight and power limits from the current rules.'
+          ua: 'A1 і A - мотоцикли (A1 - легші); B1 - квадроцикли й подібні; B - легкові авто до 3,5 т і до 8 місць пасажирів; C1 і C - вантажні понад 3,5 т (C1 - від 3,5 до 7,5 т, C - понад 7,5 т); D1 і D - автобуси (D1 - малі, 9-16 місць); BE, C1E, CE, D1E, DE - те саме з причепом; T - трамваї й тролейбуси. Точні межі за масою й потужністю беріть із чинних правил.',
+          ru: 'A1 и A - мотоциклы (A1 - легче); B1 - квадроциклы и подобные; B - легковые авто до 3,5 т и до 8 мест пассажиров; C1 и C - грузовые свыше 3,5 т (C1 - от 3,5 до 7,5 т, C - свыше 7,5 т); D1 и D - автобусы (D1 - малые, 9-16 мест); BE, C1E, CE, D1E, DE - то же с прицепом; T - трамваи и троллейбусы. Точные границы по массе и мощности берите из действующих правил.',
+          en: 'A1 and A - motorcycles (A1 is the lighter one); B1 - quadricycles and similar; B - cars up to 3.5 t and up to 8 passenger seats; C1 and C - trucks over 3.5 t (C1 from 3.5 to 7.5 t, C over 7.5 t); D1 and D - buses (D1 the small ones, 9 to 16 seats); BE, C1E, CE, D1E, DE - the same with a trailer; T - trams and trolleybuses. Take the exact weight and power limits from the current rules.'
         }
       },
       {
@@ -177,9 +177,9 @@ export const SECTIONS: Section[] = [
         id: 'check',
         title: { ua: 'Як перевірити', ru: 'Как проверить', en: 'How to check one' },
         text: {
-          ua: 'Чинність поліса видно в базі МТСБУ за номерним знаком чи VIN, тож перевірка не потребує самого аркуша. Користуйтеся офіційним сайтом бюро.',
-          ru: 'Действие полиса видно в базе МТСБУ по номерному знаку или VIN, так что для проверки не нужен сам лист. Пользуйтесь официальным сайтом бюро.',
-          en: 'A policy’s validity shows in the MTSBU database by plate or VIN, so the check does not need the sheet itself. Use the bureau’s official site.'
+          ua: 'Чинність поліса видно в базі МТСБУ за номерним знаком, VIN чи номером поліса, тож перевірка не потребує самого аркуша. Користуйтеся офіційним сайтом бюро.',
+          ru: 'Действие полиса видно в базе МТСБУ по номерному знаку, VIN или номеру полиса, так что для проверки не нужен сам лист. Пользуйтесь официальным сайтом бюро.',
+          en: 'A policy’s validity shows in the MTSBU database by plate, VIN or policy number, so the check does not need the sheet itself. Use the bureau’s official site.'
         }
       },
       {
@@ -222,9 +222,9 @@ export const SECTIONS: Section[] = [
         id: 'medical',
         title: { ua: 'Медична довідка', ru: 'Медицинская справка', en: 'Medical certificate' },
         text: {
-          ua: 'Для отримання чи обміну посвідчення потрібна медична довідка встановленої форми (форма 083/о). Її видає медичний заклад, а не сервісний центр.',
-          ru: 'Для получения или обмена удостоверения нужна медицинская справка установленной формы (форма 083/о). Её выдаёт медицинское учреждение, а не сервисный центр.',
-          en: 'To get or exchange a licence you need a medical certificate of the set form (form 083/о). A medical facility issues it, not a service centre.'
+          ua: 'Для отримання чи обміну посвідчення потрібна медична довідка встановленої форми. Номер форми й порядок видачі змінювалися (раніше її знали як 083/о), тому актуальні вимоги уточнюйте в МОЗ чи медзакладі. Довідку видає медичний заклад, а не сервісний центр.',
+          ru: 'Для получения или обмена удостоверения нужна медицинская справка установленной формы. Номер формы и порядок выдачи менялись (раньше её знали как 083/о), поэтому актуальные требования уточняйте в МОЗ или медучреждении. Справку выдаёт медицинское учреждение, а не сервисный центр.',
+          en: 'To get or exchange a licence you need a medical certificate of the set form. The form number and the procedure have changed (it used to be known as 083/о), so check the current requirements with the Ministry of Health or the clinic. A medical facility issues it, not a service centre.'
         }
       },
       {

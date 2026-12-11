@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn'
 import { CARD_SIZE, renderCard, type CardPhoto, type RenderInput } from './render'
 
 /** Swing at the card's edge in drunk mode (the result cards use 1). */
-export const DRUNK_TILT_DEG = 18
+export const DRUNK_TILT_DEG = 12
 
 type Props = {
   input: RenderInput
