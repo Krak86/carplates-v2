@@ -1,4 +1,4 @@
-# Fun cards (`/fun-cards`) - plan 2026-12-11, nothing built
+# Fun cards (`/fun-cards`) - plan 2026-12-11, steps 1-3 built 2026-12-11
 
 A just-for-fun route that generates **novelty** Ukrainian car documents (driver licence per category, техпаспорт, ОСЦПВ policy) with random, editable text and an uploaded photo, exported as PNG / PDF / "scan". Drunk mode (bigger tilt angles) makes the card look like a 3D scan.
 
@@ -38,6 +38,17 @@ Photo: IndexedDB `carplates.fun-cards` (add to `lib/clear-device-data.ts`). Text
 ## Prefill from a lookup (after the 3 kinds work)
 
 `?plate=` / `?vin=` Zod-parsed (plate through `normalizePlate`), refetched with `plateQuery` / `vinQuery` (`apps/web/src/lib/queries.ts`). `prefillFromLookup`: техпаспорт = plate, make / model / year, colour, body, fuel, engine, mass, seats, VIN; policy = plate + make / model; licence = `categoryForVehicle` (car B, motorbike A, truck by mass C1 / C, bus D1 / D, trailer BE / CE). Person fields stay random, never from the registry. Miss / offline = random data with a note. Entry chip "🪪 Fun docs" on `ResultCard` / `VinResult` (menu: licence / техпаспорт / policy, hidden offline).
+
+## Built so far (steps 1-3) - notes for the next session
+
+- Files in `apps/web/src/routes/fun-cards/`: `types.ts`, `helpers.ts` (+test), `render.ts` (+test), `storage.ts` (guest localStorage `carplates.funCards`, `cardStyleSchema` reusable for step 7), `use-fun-card-actions.ts`, `FunCardsRoute.tsx`, `FunCardsHub.tsx`, `FunCardCanvas.tsx`, `FunCardEditor.tsx`, `FunCardFieldRow.tsx`, `FunCardStyleForm.tsx`, `CategoryPicker.tsx`, `form-classes.ts`.
+- Card text is a flat `Fields` string map per document (`<key>` + `<key>Lat`, `cat.<CAT>` = issue date, `hide.<key>` = '1'), so it syncs as plain strings in step 7. Style is `CardStyle`.
+- `renderCard(ctx, {doc, fields, style}, photo)` takes a ready photo (`CanvasImageSource | null`, cropped 3:4, levels and grayscale already applied - that is step 4's job; `style.grayscale` is NOT applied in render). The watermark is drawn last inside `renderCard`; every export must go through it. `renderToCanvas(input, photo, scale)` exists for exports.
+- Drunk mode = the existing global `cardTiltEnabled` store flag + `CardTiltToggle`; `useCardMotion(enabled, maxTiltDeg)` (done early, 18 deg in `FunCardCanvas`), sway = `fun-card-sway` utility in `global.css`. Step 5 is mostly left to verify in a browser (reduced motion, glare).
+- `spa-text.ts` is path-only: one title/description for all `?doc=` pages (no per-doc meta).
+- i18n: keys `funCards.*` (pack) plus `nav.funCards`, `play.funCards.*` (core). Add new keys with a Node script that rewrites the three JSONs (see `apps/web/src/i18n/*.json`, flat, 2-space indent), then run prettier.
+- `FunCardsRoute` passes `photo={null}`; `prefillFromLookup` / `parseFunCardsParams` (plate, vin) exist but are not wired (step 9); `actions.merge(doc, patch)` is ready for it.
+- Not yet run in a browser. Work step by step and STOP after each step (owner's instruction).
 
 ## Steps
 
