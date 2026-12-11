@@ -1739,10 +1739,11 @@ Remote MCP endpoint (`/api/mcp`, Streamable HTTP, anonymous, per-IP limits) so C
 - [x] Phase 1a (2026-12-11): `apps/api/src/mcp/` (controller + service, stateless web-standard transport), `MCP_THROTTLE`, `MCP_ENABLED`, tools `search_knowledge` + `similar_models`, unit test, curl check
 - [x] Phase 1b (2026-12-11): `registry_stats` (8 topics), `wanted_stats` (aggregates only, no vehicle lists), `auction_stats`, `catalog_makes`, `catalog_model`; each result carries a carsua.app URL, tests. `growth` is not in `PUBLIC_API_PATH_PREFIXES`, so it is not exposed
 - [x] Phase 1c (2026-12-11): `mcp.controller.test.ts` (429, 404, 405), inspector CLI lists 7 tools, curl calls verified locally
-- [ ] Owner: `claude mcp add --transport http carsua-local http://localhost:3000/api/mcp` and ask a stats question (not run by the agent: it edits the user's Claude config)
+- [x] Local `claude mcp add` check (2026-12-11): `registry_stats` answered through Claude Code against the dev server (found the 3.3 MB overview; now capped at 50 brands / bodies, 21 KB, `MAX_RESULT_CHARS` guard)
 - [x] Discovery (2026-12-11): `ard.json` + `ai-catalog.json` entry (`application/mcp-server-card+json`, url = the endpoint), `llms.txt`, `/about` note (ua/ru/en)
-- [ ] MCP Registry submission (after deploy, notes in docs/mcp-plan.md "MCP Registry submission")
-- [ ] After deploy: add `https://carsua.app/api/mcp` as a custom connector in Claude.ai, ask one question, confirm Cloudflare does not challenge the POST, Sentry quiet
+- [ ] MCP Registry submission (notes in docs/mcp-plan.md "MCP Registry submission"): done 2026-12-11: `infra/mcp/server.json`, Ed25519 key in `secrets/mcp-registry-key.pem`, apex TXT `v=MCPv1; k=ed25519; p=<pubkey>` live on Cloudflare (the first record held the private key by mistake, deleted, key regenerated). Open: `mcp-publisher login dns --domain carsua.app` + `mcp-publisher publish` from `infra/mcp/`
+- [x] After deploy (2026-12-11): `https://carsua.app/api/mcp` added as a custom connector in Claude.ai, 7 tools listed, "most common brands in Lviv region" answered via `registry_stats` `regions`; curl `initialize` / `tools/list` through Cloudflare gave 200, no challenge
+- [ ] After deploy: Sentry stayed quiet around the connector test (owner check)
 - [x] Docs: checklists "new endpoint", features-reference section, commands-reference
 
 ## AI chat: RAG + pgvector + Gemini free tier, SSE (plan 2026-11-14)
