@@ -8,7 +8,7 @@ A new cacheable `/api/*` endpoint: `common/cache.ts` headers (`ROLLUP_CACHE`, `S
 
 ## New endpoint
 
-A new `/api/*` route: `@Throttle` for anything enumerable, a Zod pipe on every input, an `@Inject(Token)` on every dependency, and a `ROLLUP_CACHE` / `STATS_CACHE` header if cacheable (see "Edge cache"). If it is registry-derived, aggregate and non-enumerable, decide whether it joins `PUBLIC_API_PATH_PREFIXES` (`openapi/public-doc.ts`, extend `public-doc.test.ts`) **and the MCP tools** (`apps/api/src/mcp/tools.ts` `TOOL_NAMES` + `TOOL_DESCRIPTIONS` + shape, `mcp.service.ts`, a test in `mcp.service.test.ts`; no per-vehicle or scraped-source fields). Re-publish the MCP Registry entry when the tool list changes.
+A new `/api/*` route: `@Throttle` for anything enumerable, a Zod pipe on every input, an `@Inject(Token)` on every dependency, and a `ROLLUP_CACHE` / `STATS_CACHE` header if cacheable (see "Edge cache"). If it is registry-derived, aggregate and non-enumerable, decide whether it joins `PUBLIC_API_PATH_PREFIXES` (`openapi/public-doc.ts`, extend `public-doc.test.ts`) **and the MCP tools** (`apps/api/src/mcp/tools.ts` `TOOL_NAMES` + `TOOL_DESCRIPTIONS` + shape, `mcp.service.ts`, a test in `mcp.service.test.ts`; no per-vehicle or scraped-source fields). Re-publish the MCP Registry entry when the tool list changes, and update the `/mcp` page (`routes/mcp/helpers.ts` `MCP_TOOLS`, `mcp.tool.*`).
 
 ## Lazy sections
 

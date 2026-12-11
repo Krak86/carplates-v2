@@ -1,6 +1,7 @@
 import {
   AUCTIONS_GUIDE_PATH,
   BODY_TYPES_PATH,
+  DRIVER_DOCS_PATH,
   ELECTRIC_PATH,
   EXTREMES_PATH,
   FLEET_PATH,
@@ -94,6 +95,12 @@ export const AUCTIONS_LEAD: L10n = {
   en: 'What is a lot at an auction of seized property, who sells cars on SETAM and Prozorro.Sale, how many lots are in our data, how do you take part, and how does it differ from the USA or the UK? Plus examples of real lots, a short history of auctions and what to check before you bid.'
 }
 
+export const DRIVER_DOCS_LEAD: L10n = {
+  ua: 'Що водій має возити з собою: посвідчення, свідоцтво про реєстрацію й поліс ОСЦПВ. З чого складається кожен документ, чим відрізняються категорії та де це перевірити - словами, без копій офіційних бланків.',
+  ru: 'Что водитель должен возить с собой: удостоверение, свидетельство о регистрации и полис ОСГПО. Из чего состоит каждый документ, чем отличаются категории и где это проверить - словами, без копий официальных бланков.',
+  en: 'What a driver carries: the licence, the registration certificate and the ОСЦПВ policy. What each document holds, how the categories differ and where to check - in words, with no copies of the official forms.'
+}
+
 export const BODY_TYPES_TAGS: L10n[] = [
   { ua: 'Кузови', ru: 'Кузова', en: 'Bodies' },
   { ua: 'Приклади з реєстру', ru: 'Примеры из реестра', en: 'Registry examples' }
@@ -159,6 +166,12 @@ export const RECALLS_TAGS: L10n[] = [
   { ua: 'Несправності', ru: 'Неисправности', en: 'Faults' }
 ]
 
+export const DRIVER_DOCS_TAGS: L10n[] = [
+  { ua: 'Документи', ru: 'Документы', en: 'Documents' },
+  { ua: 'Водій', ru: 'Водитель', en: 'Driver' },
+  { ua: 'ОСЦПВ', ru: 'ОСГПО', en: 'Insurance' }
+]
+
 export const AUCTIONS_TAGS: L10n[] = [
   { ua: 'Аукціони', ru: 'Аукционы', en: 'Auctions' },
   { ua: 'СЕТАМ', ru: 'СЕТАМ', en: 'SETAM' },
@@ -179,7 +192,8 @@ export const ARTICLES: readonly ArticleMeta[] = [
   { path: FUEL_PATH, ...GUIDE_META[FUEL_PATH], lead: FUEL_LEAD, tags: FUEL_TAGS },
   { path: EXTREMES_PATH, ...GUIDE_META[EXTREMES_PATH], lead: EXTREMES_LEAD, tags: EXTREMES_TAGS },
   { path: RECALLS_PATH, ...GUIDE_META[RECALLS_PATH], lead: RECALLS_LEAD, tags: RECALLS_TAGS },
-  { path: AUCTIONS_GUIDE_PATH, ...GUIDE_META[AUCTIONS_GUIDE_PATH], lead: AUCTIONS_LEAD, tags: AUCTIONS_TAGS }
+  { path: AUCTIONS_GUIDE_PATH, ...GUIDE_META[AUCTIONS_GUIDE_PATH], lead: AUCTIONS_LEAD, tags: AUCTIONS_TAGS },
+  { path: DRIVER_DOCS_PATH, ...GUIDE_META[DRIVER_DOCS_PATH], lead: DRIVER_DOCS_LEAD, tags: DRIVER_DOCS_TAGS }
 ]
 
 /** Themes planned next, listed in the hub so readers see where it is going. */

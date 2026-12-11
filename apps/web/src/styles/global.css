@@ -478,6 +478,25 @@ body:has(dialog[open]) {
   }
 }
 
+/* /fun-cards drunk mode: a slow idle sway under the pointer tilt (the tilt sits on the inner node, so the two never fight over transform); the scale keeps the swung card inside its column at ~1280px. */
+@keyframes fun-card-sway {
+  0%,
+  100% {
+    transform: scale(0.93) rotate(-2.5deg) translateY(0);
+  }
+  50% {
+    transform: scale(0.93) rotate(2.5deg) translateY(-6px);
+  }
+}
+
+@utility fun-card-sway {
+  animation: fun-card-sway 5s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* Tab content shifting: the new tab's content slides in from the side it sits on (second tab from the right, first from the left). */
 @keyframes tab-shift-from-right {
   from {

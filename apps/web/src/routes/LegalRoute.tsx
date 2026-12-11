@@ -65,6 +65,7 @@ export default function LegalRoute({ doc }: Props): ReactNode {
               )}
             </p>
             {doc === 'privacy' && TABLES[id] && <LegalTable id={id} {...TABLES[id]} />}
+            {doc === 'privacy' && id === 'device' && <p className="mt-2">{t('legal.privacy.funCards.note')}</p>}
             {id === 'cookies' && <p className="mt-2">{t('legal.privacy.cookies.note')}</p>}
           </section>
         ))}

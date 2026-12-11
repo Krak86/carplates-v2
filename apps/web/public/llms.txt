@@ -19,6 +19,7 @@ Individual plate and VIN result pages are per-vehicle lookups and are not meant 
 
 ## For AI assistants
 
+- [MCP setup guide](https://carsua.app/mcp): How to connect the MCP server to Claude, ChatGPT, Cursor and VS Code, with example questions.
 - [MCP server](https://carsua.app/api/mcp): Remote MCP endpoint (Streamable HTTP, anonymous, read-only) with registry statistics, the car model catalog and search over guides and law. Aggregate data only, no per-vehicle lookups.
 - [Public OpenAPI](https://carsua.app/.well-known/openapi.json): The same statistics as a REST API.
 

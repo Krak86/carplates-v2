@@ -16,6 +16,7 @@ import { useUiStore } from '@/store/ui-store'
 const AboutRoute = lazyWithPacks(() => import('@/routes/AboutRoute'), 'about')
 const LegalRoute = lazyWithPacks(() => import('@/routes/LegalRoute'), 'legal')
 const ContactRoute = lazy(() => import('@/routes/ContactRoute'))
+const McpRoute = lazyWithPacks(() => import('@/routes/mcp/McpRoute'), 'mcp')
 const InstallRoute = lazyWithPacks(() => import('@/routes/install/InstallRoute'), 'install')
 const HistoryRoute = lazy(() => import('@/routes/history/HistoryRoute'))
 const FavoritesRoute = lazy(() => import('@/routes/favorites/FavoritesRoute'))
@@ -28,6 +29,7 @@ const AlarmsRoute = lazyWithPacks(() => import('@/routes/alarms/AlarmsRoute'), '
 const RoadSafetyRoute = lazyWithPacks(() => import('@/routes/road-safety/RoadSafetyRoute'), 'roadSafety')
 const NewsRoute = lazy(() => import('@/routes/news/NewsRoute'))
 const DiscussRoute = lazyWithPacks(() => import('@/routes/DiscussRoute'), 'discuss')
+const FunCardsRoute = lazyWithPacks(() => import('@/routes/fun-cards/FunCardsRoute'), 'funCards', 'read')
 const RelaxRoute = lazyWithPacks(() => import('@/routes/RelaxRoute'), 'relax')
 const ReleasesRoute = lazy(() => import('@/routes/releases/ReleasesRoute'))
 const AlternativesRoute = lazyWithPacks(() => import('@/routes/alternatives/AlternativesRoute'), 'alternatives')
@@ -45,6 +47,7 @@ const VinRoute = lazyWithPacks(() => import('@/routes/read/vin/VinRoute'), 'read
 const ExtremesRoute = lazyWithPacks(() => import('@/routes/read/extremes/ExtremesRoute'), 'read', 'stats')
 const RecallsRoute = lazyWithPacks(() => import('@/routes/read/recalls/RecallsRoute'), 'read')
 const AuctionsGuideRoute = lazyWithPacks(() => import('@/routes/read/auctions/AuctionsGuideRoute'), 'read')
+const DriverDocsRoute = lazyWithPacks(() => import('@/routes/read/driver-docs/DriverDocsRoute'), 'read')
 const CatalogIndexRoute = lazy(() => import('@/routes/catalog/CatalogIndexRoute'))
 const CatalogMakeRoute = lazy(() => import('@/routes/catalog/CatalogMakeRoute'))
 const CatalogModelRoute = lazy(() => import('@/routes/catalog/CatalogModelRoute'))
@@ -99,6 +102,7 @@ export default function App(): ReactNode {
             <Route path="/" element={<SearchRoute />} />
             <Route path="/about" element={<AboutRoute />} />
             <Route path="/install" element={<InstallRoute />} />
+            <Route path="/mcp" element={<McpRoute />} />
             <Route path="/privacy" element={<LegalRoute doc="privacy" />} />
             <Route path="/terms" element={<LegalRoute doc="terms" />} />
             <Route path="/contact" element={<ContactRoute />} />
@@ -116,6 +120,7 @@ export default function App(): ReactNode {
             <Route path="/advanced-search" element={<AdvancedSearchRoute />} />
             <Route path="/play" element={<PlayRoute />} />
             <Route path="/race" element={<RaceRoute />} />
+            <Route path="/fun-cards" element={<FunCardsRoute />} />
             <Route path="/relax" element={<RelaxRoute />} />
             <Route path="/releases" element={<ReleasesRoute />} />
             <Route path="/alternatives" element={<AlternativesRoute />} />
@@ -133,6 +138,7 @@ export default function App(): ReactNode {
             <Route path="/read/extremes" element={<ExtremesRoute />} />
             <Route path="/read/recalls" element={<RecallsRoute />} />
             <Route path="/read/auctions" element={<AuctionsGuideRoute />} />
+            <Route path="/read/driver-docs" element={<DriverDocsRoute />} />
             <Route path="/cars" element={<CatalogIndexRoute />} />
             <Route path="/cars/:make" element={<CatalogMakeRoute />} />
             <Route path="/cars/:make/:model" element={<CatalogModelRoute />} />

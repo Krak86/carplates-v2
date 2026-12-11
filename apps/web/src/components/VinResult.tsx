@@ -31,6 +31,7 @@ import VinRegistryHistory from '@/components/vin/VinRegistryHistory'
 import VinDecodeTabs from '@/components/vin/VinDecodeTabs'
 import VinTypicalData from '@/components/vin/VinTypicalData'
 import LazySection from '@/components/LazySection'
+import FunDocsChip from '@/components/FunDocsChip'
 import OriginChip from '@/components/OriginChip'
 import UaAuctionChip from '@/components/ua-auctions/UaAuctionChip'
 import SteeringChip from '@/components/SteeringChip'
@@ -137,6 +138,7 @@ export default function VinResult({ data, searchedPlate = null }: Props): ReactN
           <SteeringChip steering={fields.get('Steering Location')} />
           <CatalogModelChip brand={vehicle.brand} model={vehicle.model} />
           <UaAuctionChip plate={sourcePlate} vin={data.vin} onOpen={() => setUaAuctionOpenSignal(n => n + 1)} />
+          <FunDocsChip vin={data.vin} />
           <CompareChip
             from={{ kind: 'vin', vin: data.vin }}
             label={[vehicle.brand, vehicle.model, vehicle.year, data.vin].filter(Boolean).join(' ')}

@@ -9,6 +9,7 @@ const HTML_LANG: Record<Lang, string> = { ua: 'uk', ru: 'ru', en: 'en' }
 export const ROUTE_TITLE_KEYS: Record<string, string> = {
   '/about': 'nav.about',
   '/install': 'install.heading',
+  '/mcp': 'nav.mcp',
   '/privacy': 'legal.privacy.heading',
   '/terms': 'legal.terms.heading',
   '/contact': 'contact.heading',
@@ -31,6 +32,7 @@ export const ROUTE_TITLE_KEYS: Record<string, string> = {
   '/play': 'nav.play',
   '/race': 'nav.race',
   '/relax': 'nav.relax',
+  '/fun-cards': 'nav.funCards',
   '/releases': 'nav.releases',
   '/alternatives': 'nav.alternatives',
   '/read': 'nav.read',
@@ -47,6 +49,7 @@ export const ROUTE_TITLE_KEYS: Record<string, string> = {
   '/read/extremes': 'nav.readExtremes',
   '/read/recalls': 'nav.readRecalls',
   '/read/auctions': 'nav.readAuctions',
+  '/read/driver-docs': 'nav.readDriverDocs',
   '/share': 'nav.share',
   '/sitemap': 'nav.sitemap',
   '/data-status': 'nav.dataStatus',

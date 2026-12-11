@@ -48,6 +48,7 @@ by re-reading this section before bumping. `.github/dependabot.yml` `ignore` mir
 
 - **Accessibility guard rails** (added 2026-12-01, `docs/accessibility-plan.md` Step 2), all exact and all the current `latest`: `eslint-plugin-jsx-a11y@6.10.2` (root; its peer range stops at `eslint ^9` while we run ESLint 10.15, so `pnpm peers check` lists it and it works only because the flat `recommended` config does not call the removed `context.getFilename()`: re-run `pnpm lint` on every ESLint or plugin bump, and watch for a release that adds `^10`), `vitest-axe@0.1.0` (`apps/web`; last stable is from 2022, a `1.0.0-pre.5` exists; its `toHaveNoViolations` typings still augment the removed `Vi` namespace, so `src/test/axe.ts` asserts on a plain list instead) and `axe-core@4.14.1` (`apps/web`; the engine vitest-axe runs, same copy the Chrome audit used). Revisit trigger: jsx-a11y with an ESLint 10 peer, or vitest-axe 1.0 stable.
 
+- **react-easy-crop** (added 2026-12-11, `/fun-cards` photo picker, `docs/fun-cards-plan.md`): exact `6.2.5` in `apps/web/package.json` (no caret), the current `latest`, so not held back; pinned exactly because the crop maths feeds the card photo.
 - **pnpm** — we _are_ on `latest` (`12.3.4`, pinned in `packageManager`). This
   machine's global launcher was broken (pnpm 10's self-management shim can't hand
   off to pnpm 12's layout, and pnpm 10 can't read a pnpm-12 lockfile); it was
@@ -1739,10 +1740,13 @@ Remote MCP endpoint (`/api/mcp`, Streamable HTTP, anonymous, per-IP limits) so C
 - [x] Phase 1a (2026-12-11): `apps/api/src/mcp/` (controller + service, stateless web-standard transport), `MCP_THROTTLE`, `MCP_ENABLED`, tools `search_knowledge` + `similar_models`, unit test, curl check
 - [x] Phase 1b (2026-12-11): `registry_stats` (8 topics), `wanted_stats` (aggregates only, no vehicle lists), `auction_stats`, `catalog_makes`, `catalog_model`; each result carries a carsua.app URL, tests. `growth` is not in `PUBLIC_API_PATH_PREFIXES`, so it is not exposed
 - [x] Phase 1c (2026-12-11): `mcp.controller.test.ts` (429, 404, 405), inspector CLI lists 7 tools, curl calls verified locally
-- [ ] Owner: `claude mcp add --transport http carsua-local http://localhost:3000/api/mcp` and ask a stats question (not run by the agent: it edits the user's Claude config)
+- [x] Local `claude mcp add` check (2026-12-11): `registry_stats` answered through Claude Code against the dev server (found the 3.3 MB overview; now capped at 50 brands / bodies, 21 KB, `MAX_RESULT_CHARS` guard)
 - [x] Discovery (2026-12-11): `ard.json` + `ai-catalog.json` entry (`application/mcp-server-card+json`, url = the endpoint), `llms.txt`, `/about` note (ua/ru/en)
-- [ ] MCP Registry submission (after deploy, notes in docs/mcp-plan.md "MCP Registry submission")
-- [ ] After deploy: add `https://carsua.app/api/mcp` as a custom connector in Claude.ai, ask one question, confirm Cloudflare does not challenge the POST, Sentry quiet
+- [x] MCP Registry submission (2026-12-11): `app.carsua/carsua@1.0.0` published and listed (`curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=carsua"` shows status active); `infra/mcp/server.json`, DNS TXT proof on Cloudflare (the first record held the private key by mistake: deleted, key regenerated). Re-publish with a bumped `version` when the tool list changes (notes in docs/mcp-plan.md "MCP Registry submission")
+- [x] After deploy (2026-12-11): `https://carsua.app/api/mcp` added as a custom connector in Claude.ai, 7 tools listed, "most common brands in Lviv region" answered via `registry_stats` `regions`; curl `initialize` / `tools/list` through Cloudflare gave 200, no challenge
+- [x] Guide page `/mcp` (2026-12-11): connect steps and copy-ready snippets for Claude, Claude Code, ChatGPT, Cursor, VS Code, curl; tools, example questions, limits; sidebar, sitemap, footer, `/about` link, `llms.txt`, `STATIC_PAGES` (ua/ru/en)
+- [ ] After deploy: `https://carsua.app/mcp` renders, appears in `/sitemap-pages.xml` (owner check)
+- [ ] After deploy: Sentry stayed quiet around the connector test (owner check)
 - [x] Docs: checklists "new endpoint", features-reference section, commands-reference
 
 ## AI chat: RAG + pgvector + Gemini free tier, SSE (plan 2026-11-14)
@@ -1872,11 +1876,11 @@ Admin-only `/admin/parking` page: on-demand snapshot from 2 home cameras (Reolin
 - [ ] Home parking cameras (admin-only) - see docs/home-parking-cameras.md
 - [ ] ⏳ Owner: check the RT-BE50 supports WireGuard client (VPN Fusion) and pick the cameras (hub + 1x Argus PT Ultra or 2x Argus 4 Pro)
 
-## Fun cards `/fun-cards` (plan 2026-12-11, plan only, nothing built)
+## Fun cards `/fun-cards` (plan 2026-12-11, built 2026-12-11)
 
 Novelty UA driver licence / техпаспорт / ОСЦПВ cards with editable random text, photo upload, PNG / PDF / "scan" export and a drunk-mode tilt; always watermarked. Boundary rules, URLs, libraries and steps: [docs/fun-cards-plan.md](docs/fun-cards-plan.md).
 
-- [ ] Fun cards (`/fun-cards`, `/read/driver-docs`) - see docs/fun-cards-plan.md
+- [x] ✅ Fun cards (`/fun-cards`, `/read/driver-docs`) built, steps 1-10 (2026-12-11); write-up `docs/plan-done.md` "Fun cards `/fun-cards`", conventions `features-reference.md` "Fun cards". Open: sync with a real sign-in, guide banner (`docs/fun-cards-plan.md` "Open items")
 
 ## Microservices + RabbitMQ + Kafka (idea 2026-11-18, plan only, nothing built)
 

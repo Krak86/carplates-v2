@@ -22,7 +22,11 @@ const PERSPECTIVE_RATIO = 1.6
 // tiltEnabled is a user-facing on/off (the card's own tilt toggle) — when false,
 // the tilt vars are immediately zeroed (the card's transition eases it flat) and
 // pointermove stops recomputing them, while the glow keeps tracking as before.
-export function useCardMotion<T extends HTMLElement>(tiltEnabled: boolean): RefObject<T | null> {
+// maxTiltDeg is the swing at the node's edge (default 1, the subtle result-card tilt); /fun-cards passes a big angle for its drunk mode.
+export function useCardMotion<T extends HTMLElement>(
+  tiltEnabled: boolean,
+  maxTiltDeg: number = MAX_TILT_DEG
+): RefObject<T | null> {
   const ref = useRef<T>(null)
 
   useEffect(() => {
@@ -45,15 +49,15 @@ export function useCardMotion<T extends HTMLElement>(tiltEnabled: boolean): RefO
       if (reducedMotion.matches || !tiltEnabled) return
       node.style.setProperty('--tilt-perspective', `${rect.height * PERSPECTIVE_RATIO}px`)
       const withinBounds = x >= 0 && x <= 100 && y >= 0 && y <= 100
-      const tiltX = withinBounds ? (((50 - y) / 50) * MAX_TILT_DEG).toFixed(2) : '0'
-      const tiltY = withinBounds ? (((x - 50) / 50) * MAX_TILT_DEG).toFixed(2) : '0'
+      const tiltX = withinBounds ? (((50 - y) / 50) * maxTiltDeg).toFixed(2) : '0'
+      const tiltY = withinBounds ? (((x - 50) / 50) * maxTiltDeg).toFixed(2) : '0'
       node.style.setProperty('--tilt-x', `${tiltX}deg`)
       node.style.setProperty('--tilt-y', `${tiltY}deg`)
     }
 
     window.addEventListener('pointermove', handlePointerMove)
     return (): void => window.removeEventListener('pointermove', handlePointerMove)
-  }, [tiltEnabled])
+  }, [tiltEnabled, maxTiltDeg])
 
   return ref
 }

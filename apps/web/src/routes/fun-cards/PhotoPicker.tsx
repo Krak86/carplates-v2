@@ -1,0 +1,157 @@
+import { useRef, type ReactNode } from 'react'
+import Cropper from 'react-easy-crop'
+import { useTranslation } from 'react-i18next'
+
+import { AVATARS } from './avatars/avatars'
+import { BUTTON_CLASS } from './form-classes'
+import { PHOTO_ASPECT } from './types'
+import type { usePhotoActions } from './use-photo-actions'
+
+type Props = {
+  photo: ReturnType<typeof usePhotoActions>
+}
+
+type RangeProps = {
+  id: string
+  label: string
+  value: number
+  min: number
+  max: number
+  step?: number
+  onChange: (value: number) => void
+}
+
+function Range({ id, label, value, min, max, step = 1, onChange }: RangeProps): ReactNode {
+  return (
+    <label className="flex flex-col gap-1 text-xs text-[var(--color-muted)]" htmlFor={id}>
+      {label} ({step < 1 ? value.toFixed(1) : value})
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={e => onChange(Number(e.target.value))}
+      />
+    </label>
+  )
+}
+
+export default function PhotoPicker({ photo }: Props): ReactNode {
+  const { t } = useTranslation()
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          aria-label={t('funCards.photo.upload')}
+          onChange={e => {
+            const file = e.target.files?.[0]
+            if (file) void photo.upload(file)
+            e.target.value = ''
+          }}
+        />
+        <button type="button" className={BUTTON_CLASS} onClick={() => fileRef.current?.click()}>
+          {t('funCards.photo.upload')}
+        </button>
+        {photo.hasPhoto && (
+          <>
+            <button type="button" className={BUTTON_CLASS} onClick={() => void photo.autoCrop()}>
+              {t('funCards.photo.autoCrop')}
+            </button>
+            <button type="button" className={BUTTON_CLASS} onClick={photo.remove}>
+              {t('funCards.photo.remove')}
+            </button>
+          </>
+        )}
+      </div>
+
+      {AVATARS.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-[var(--color-muted)]">{t('funCards.photo.avatars')}</span>
+          <div className="flex flex-wrap gap-2">
+            {AVATARS.map((avatar, index) => (
+              <button
+                key={avatar.id}
+                type="button"
+                aria-label={t('funCards.photo.avatar', { n: index + 1 })}
+                onClick={() => void photo.pickAvatar(avatar)}
+                className="size-12 overflow-hidden rounded-lg border border-[var(--color-border)] transition-colors hover:border-[var(--color-primary)]"
+              >
+                <img src={avatar.src} alt="" className="size-full object-cover" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {photo.error && (
+        <p role="alert" className="text-sm text-red-500">
+          {t(`funCards.photo.error.${photo.error}`)}
+        </p>
+      )}
+
+      {photo.url && (
+        <>
+          <div className="relative mx-auto h-72 w-full max-w-sm overflow-hidden rounded-lg bg-black/80">
+            <Cropper
+              key={photo.cropKey}
+              image={photo.url}
+              crop={photo.crop}
+              zoom={photo.zoom}
+              minZoom={1}
+              maxZoom={5}
+              aspect={PHOTO_ASPECT}
+              initialCroppedAreaPixels={photo.initialArea ?? undefined}
+              onCropChange={photo.setCrop}
+              onZoomChange={photo.setZoom}
+              onCropComplete={(_, pixels) => photo.setArea(pixels)}
+            />
+          </div>
+          <Range
+            id="fun-card-photo-zoom"
+            label={t('funCards.photo.zoom')}
+            value={photo.zoom}
+            min={1}
+            max={5}
+            step={0.1}
+            onChange={photo.setZoom}
+          />
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={photo.adjust.autoLevels}
+              onChange={e => photo.setAdjust({ autoLevels: e.target.checked })}
+            />
+            {t('funCards.photo.autoLevels')}
+          </label>
+          <Range
+            id="fun-card-photo-brightness"
+            label={t('funCards.photo.brightness')}
+            value={photo.adjust.brightness}
+            min={-100}
+            max={100}
+            onChange={brightness => photo.setAdjust({ brightness })}
+          />
+          <Range
+            id="fun-card-photo-contrast"
+            label={t('funCards.photo.contrast')}
+            value={photo.adjust.contrast}
+            min={-100}
+            max={100}
+            onChange={contrast => photo.setAdjust({ contrast })}
+          />
+        </>
+      )}
+
+      <p className="text-xs text-[var(--color-muted)]">{t('funCards.photo.rights')}</p>
+      <p className="text-xs text-[var(--color-muted)]">{t('funCards.photo.local')}</p>
+    </div>
+  )
+}

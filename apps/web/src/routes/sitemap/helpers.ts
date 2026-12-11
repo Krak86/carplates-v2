@@ -88,6 +88,7 @@ export const SITEMAP_GROUPS: readonly SitemapGroup[] = [
       link('/customs', '🧮', 'nav.customs'),
       link('/share', '🔗', 'nav.share'),
       link('/install', '📲', 'nav.install'),
+      link('/mcp', '🤖', 'nav.mcp'),
       link('/features', '✨', 'nav.features'),
       link('/contact', '✉️', 'contact.heading'),
       link('/privacy', '🔒', 'legal.privacy.heading'),

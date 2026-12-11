@@ -5,13 +5,37 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-11',
-    version: 'v2.1809',
+    version: 'v2.1835',
     items: [
+      item(
+        'new',
+        'Жартівливі картки (/fun-cards): посвідчення водія, техпаспорт і поліс ОСЦПВ з випадковими редагованими даними, вашим фото, експортом у PNG, PDF чи «скан» і режимом «підпиті». На кожній картці завжди є водяний знак «ЗРАЗОК», це не документи; фото лишається на пристрої. Біля номера чи VIN є кнопка «🪪 Жартівливі документи», а ще гід «Документи водія: що возити з собою»',
+        'Шуточные карточки (/fun-cards): водительские права, техпаспорт и полис ОСАГО со случайными редактируемыми данными, вашим фото, экспортом в PNG, PDF или «скан» и режимом «подвыпивший». На каждой карточке всегда есть водяной знак «ОБРАЗЕЦ», это не документы; фото остаётся на устройстве. У номера или VIN есть кнопка «🪪 Шуточные документы», а ещё гид «Документы водителя: что возить с собой»',
+        'Fun cards (/fun-cards): a driver licence, vehicle registration and MTPL policy with random editable data, your own photo, PNG, PDF or "scan" export and a "drunk" mode. Every card always carries a SPECIMEN watermark and is not a document; the photo stays on your device. A "🪪 Fun docs" chip sits next to a plate or VIN, plus a guide "Driver documents: what to carry"'
+      ),
+      item(
+        'new',
+        'Сторінка «ШІ-конектор (MCP)»: як підключити carsua.app до Claude, ChatGPT, Cursor чи VS Code (команди й налаштування для копіювання), що вміє сервер і приклади запитань',
+        'Страница «ИИ-коннектор (MCP)»: как подключить carsua.app к Claude, ChatGPT, Cursor или VS Code (команды и настройки для копирования), что умеет сервер и примеры вопросов',
+        'An "AI connector (MCP)" page: how to connect carsua.app to Claude, ChatGPT, Cursor or VS Code (copy-ready commands and settings), what the server can do and example questions'
+      ),
       item(
         'new',
         'Чат-помічник: історія розмов (до 20, зберігаються лише у вашому браузері), автозбереження, окремі кнопки для підказок і посилань на сторінки; перед відправкою перевіряємо, чи не вводите ви картку, IBAN, телефон чи e-mail',
         'Чат-помощник: история разговоров (до 20, хранятся только в вашем браузере), автосохранение, отдельные кнопки для подсказок и ссылок на страницы; перед отправкой проверяем, не вводите ли вы карту, IBAN, телефон или e-mail',
         'Chat assistant: conversation history (up to 20, kept only in your browser), autosave, separate buttons for suggestions and page links; before sending we check that you are not typing a card, IBAN, phone or e-mail'
+      ),
+      item(
+        'improved',
+        "Жартівливі картки: поки ви не завантажили фото, на картці випадковий аватар; тихіші стилі водяного знака, можна сховати напис FUN CARD; картка в режимі «п'яний» не виходить за свою колонку",
+        'Шуточные карточки: пока вы не загрузили фото, на карточке случайный аватар; более тихие стили водяного знака, надпись FUN CARD можно скрыть; карточка в режиме «пьяный» не выходит за свою колонку',
+        'Fun cards: a random placeholder avatar until you upload a photo; quieter watermark styles, the FUN CARD title can be hidden; the card in drunk mode stays inside its column'
+      ),
+      item(
+        'improved',
+        'Гід «Документи водія» (/read/driver-docs): уточнено факти про права, техпаспорт і поліс, перехресні посилання з жартівливими картками',
+        'Гид «Документы водителя» (/read/driver-docs): уточнены факты о правах, техпаспорте и полисе, перекрёстные ссылки с шуточными карточками',
+        'Driver documents guide (/read/driver-docs): facts about the licence, registration and policy corrected, cross-linked with the fun cards'
       ),
       item(
         'improved',

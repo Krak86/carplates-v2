@@ -76,6 +76,23 @@ export const STATIC_PAGES: Record<string, Record<Lang, PageText>> = {
         'How to install Cars UA on your phone or computer, what works offline, and how to update or remove it.'
     }
   },
+  '/mcp': {
+    ua: {
+      title: 'Cars UA - ШІ-конектор (MCP)',
+      description:
+        'Підключіть Cars UA до Claude, ChatGPT, Cursor чи VS Code через MCP: статистика реєстру, каталог моделей і пошук по статтях та законах. Безкоштовно, лише читання.'
+    },
+    ru: {
+      title: 'Cars UA - ИИ-коннектор (MCP)',
+      description:
+        'Подключите Cars UA к Claude, ChatGPT, Cursor или VS Code через MCP: статистика реестра, каталог моделей и поиск по статьям и законам. Бесплатно, только чтение.'
+    },
+    en: {
+      title: 'Cars UA - AI connector (MCP)',
+      description:
+        'Connect Cars UA to Claude, ChatGPT, Cursor or VS Code over MCP: registry statistics, the car model catalog and search over guides and law. Free and read-only.'
+    }
+  },
   '/privacy': {
     ua: { title: 'Cars UA - Політика конфіденційності', description: 'Які дані ми зберігаємо і чого не збираємо.' },
     ru: { title: 'Cars UA - Политика конфиденциальности', description: 'Какие данные мы храним и чего не собираем.' },
@@ -485,6 +502,23 @@ export const STATIC_PAGES: Record<string, Record<Lang, PageText>> = {
         'What a lot is at a seized-property auction, how to take part, what our SETAM lot data shows, how it differs from the USA and the UK and what to check before you bid.'
     }
   },
+  '/read/driver-docs': {
+    ua: {
+      title: 'Cars UA - Документи водія: права, техпаспорт, поліс',
+      description:
+        'Що водій має возити з собою, з чого складаються посвідчення, свідоцтво про реєстрацію та поліс ОСЦПВ, які бувають категорії й де це перевірити. Словами, без копій бланків.'
+    },
+    ru: {
+      title: 'Cars UA - Документы водителя: права, техпаспорт, полис',
+      description:
+        'Что водитель должен возить с собой, из чего состоят удостоверение, свидетельство о регистрации и полис ОСГПО, какие бывают категории и где это проверить. Словами, без копий бланков.'
+    },
+    en: {
+      title: 'Cars UA - Driver documents: licence, registration, policy',
+      description:
+        'What a driver carries, what the licence, the registration certificate and the ОСЦПВ policy hold, how the categories differ and where to check. In words, with no copies of the forms.'
+    }
+  },
   '/read/imports': {
     ua: {
       title: 'Cars UA - Авто з-за кордону: імпорт, дилери, країна за VIN',
@@ -634,6 +668,23 @@ export const STATIC_PAGES: Record<string, Record<Lang, PageText>> = {
     ua: { title: 'Cars UA - Релакс', description: 'Живий фон: карта, Земля з космосу, трафік та місто.' },
     ru: { title: 'Cars UA - Релакс', description: 'Живой фон: карта, Земля из космоса, трафик и город.' },
     en: { title: 'Cars UA - Relax', description: 'A live backdrop: map, Earth from space, traffic and city.' }
+  },
+  '/fun-cards': {
+    ua: {
+      title: 'Cars UA - Фан-документи',
+      description:
+        'Жартівливі картки у стилі посвідчення водія, техпаспорта та полісу: випадкові дані, фото, PNG і PDF. Завжди з водяним знаком ЗРАЗОК.'
+    },
+    ru: {
+      title: 'Cars UA - Фан-документы',
+      description:
+        'Шуточные карточки в стиле водительского удостоверения, техпаспорта и полиса: случайные данные, фото, PNG и PDF. Всегда с водяным знаком ОБРАЗЕЦ.'
+    },
+    en: {
+      title: 'Cars UA - Fun docs',
+      description:
+        'Novelty cards in the style of a driver licence, registration and liability policy: random data, a photo, PNG and PDF export. Always watermarked SPECIMEN.'
+    }
   },
   '/advanced-search': {
     ua: {
