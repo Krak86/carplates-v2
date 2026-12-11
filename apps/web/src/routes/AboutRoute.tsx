@@ -465,7 +465,10 @@ export default function AboutRoute(): ReactNode {
           </Link>
         </p>
         <p>
-          <strong>{t('about.aiHeading')}.</strong> {t('about.ai')}
+          <strong>{t('about.aiHeading')}.</strong> {t('about.ai')}{' '}
+          <Link to="/mcp" className="text-[var(--color-primary)] underline">
+            {t('nav.mcp')}
+          </Link>
         </p>
         <p className="text-[var(--color-muted)]">
           {t('about.plateNotice')}{' '}

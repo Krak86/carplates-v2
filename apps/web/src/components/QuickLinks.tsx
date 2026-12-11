@@ -19,6 +19,7 @@ const ROWS = [
 
 const LEGAL_LINKS = [
   { to: '/install', key: 'install.heading' },
+  { to: '/mcp', key: 'nav.mcp' },
   { to: '/privacy', key: 'legal.privacy.heading' },
   { to: '/terms', key: 'legal.terms.heading' },
   { to: '/contact', key: 'contact.footerLink' },

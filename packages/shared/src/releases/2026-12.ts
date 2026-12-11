@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-11',
-    version: 'v2.1809',
+    version: 'v2.1822',
     items: [
+      item(
+        'new',
+        'Сторінка «ШІ-конектор (MCP)»: як підключити carsua.app до Claude, ChatGPT, Cursor чи VS Code (команди й налаштування для копіювання), що вміє сервер і приклади запитань',
+        'Страница «ИИ-коннектор (MCP)»: как подключить carsua.app к Claude, ChatGPT, Cursor или VS Code (команды и настройки для копирования), что умеет сервер и примеры вопросов',
+        'An "AI connector (MCP)" page: how to connect carsua.app to Claude, ChatGPT, Cursor or VS Code (copy-ready commands and settings), what the server can do and example questions'
+      ),
       item(
         'new',
         'Чат-помічник: історія розмов (до 20, зберігаються лише у вашому браузері), автозбереження, окремі кнопки для підказок і посилань на сторінки; перед відправкою перевіряємо, чи не вводите ви картку, IBAN, телефон чи e-mail',

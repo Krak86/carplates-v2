@@ -16,6 +16,7 @@ import { useUiStore } from '@/store/ui-store'
 const AboutRoute = lazyWithPacks(() => import('@/routes/AboutRoute'), 'about')
 const LegalRoute = lazyWithPacks(() => import('@/routes/LegalRoute'), 'legal')
 const ContactRoute = lazy(() => import('@/routes/ContactRoute'))
+const McpRoute = lazyWithPacks(() => import('@/routes/mcp/McpRoute'), 'mcp')
 const InstallRoute = lazyWithPacks(() => import('@/routes/install/InstallRoute'), 'install')
 const HistoryRoute = lazy(() => import('@/routes/history/HistoryRoute'))
 const FavoritesRoute = lazy(() => import('@/routes/favorites/FavoritesRoute'))
@@ -100,6 +101,7 @@ export default function App(): ReactNode {
             <Route path="/" element={<SearchRoute />} />
             <Route path="/about" element={<AboutRoute />} />
             <Route path="/install" element={<InstallRoute />} />
+            <Route path="/mcp" element={<McpRoute />} />
             <Route path="/privacy" element={<LegalRoute doc="privacy" />} />
             <Route path="/terms" element={<LegalRoute doc="terms" />} />
             <Route path="/contact" element={<ContactRoute />} />

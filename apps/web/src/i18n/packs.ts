@@ -21,6 +21,7 @@ export const PACKS = {
   funCards: { prefixes: ['funCards'], owners: ['src/routes/fun-cards/'] },
   relax: { prefixes: ['relax'], owners: ['src/routes/RelaxRoute.tsx'] },
   install: { prefixes: ['install'], owners: ['src/routes/install/'], keep: ['install.heading'] },
+  mcp: { prefixes: ['mcp'], owners: ['src/routes/mcp/'] },
   legal: {
     prefixes: ['legal'],
     owners: ['src/routes/LegalRoute.tsx', 'src/routes/legal/'],

@@ -76,6 +76,23 @@ export const STATIC_PAGES: Record<string, Record<Lang, PageText>> = {
         'How to install Cars UA on your phone or computer, what works offline, and how to update or remove it.'
     }
   },
+  '/mcp': {
+    ua: {
+      title: 'Cars UA - ШІ-конектор (MCP)',
+      description:
+        'Підключіть Cars UA до Claude, ChatGPT, Cursor чи VS Code через MCP: статистика реєстру, каталог моделей і пошук по статтях та законах. Безкоштовно, лише читання.'
+    },
+    ru: {
+      title: 'Cars UA - ИИ-коннектор (MCP)',
+      description:
+        'Подключите Cars UA к Claude, ChatGPT, Cursor или VS Code через MCP: статистика реестра, каталог моделей и поиск по статьям и законам. Бесплатно, только чтение.'
+    },
+    en: {
+      title: 'Cars UA - AI connector (MCP)',
+      description:
+        'Connect Cars UA to Claude, ChatGPT, Cursor or VS Code over MCP: registry statistics, the car model catalog and search over guides and law. Free and read-only.'
+    }
+  },
   '/privacy': {
     ua: { title: 'Cars UA - Політика конфіденційності', description: 'Які дані ми зберігаємо і чого не збираємо.' },
     ru: { title: 'Cars UA - Политика конфиденциальности', description: 'Какие данные мы храним и чего не собираем.' },

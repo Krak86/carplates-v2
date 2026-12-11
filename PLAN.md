@@ -1743,6 +1743,8 @@ Remote MCP endpoint (`/api/mcp`, Streamable HTTP, anonymous, per-IP limits) so C
 - [x] Discovery (2026-12-11): `ard.json` + `ai-catalog.json` entry (`application/mcp-server-card+json`, url = the endpoint), `llms.txt`, `/about` note (ua/ru/en)
 - [x] MCP Registry submission (2026-12-11): `app.carsua/carsua@1.0.0` published and listed (`curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=carsua"` shows status active); `infra/mcp/server.json`, DNS TXT proof on Cloudflare (the first record held the private key by mistake: deleted, key regenerated). Re-publish with a bumped `version` when the tool list changes (notes in docs/mcp-plan.md "MCP Registry submission")
 - [x] After deploy (2026-12-11): `https://carsua.app/api/mcp` added as a custom connector in Claude.ai, 7 tools listed, "most common brands in Lviv region" answered via `registry_stats` `regions`; curl `initialize` / `tools/list` through Cloudflare gave 200, no challenge
+- [x] Guide page `/mcp` (2026-12-11): connect steps and copy-ready snippets for Claude, Claude Code, ChatGPT, Cursor, VS Code, curl; tools, example questions, limits; sidebar, sitemap, footer, `/about` link, `llms.txt`, `STATIC_PAGES` (ua/ru/en)
+- [ ] After deploy: `https://carsua.app/mcp` renders, appears in `/sitemap-pages.xml` (owner check)
 - [ ] After deploy: Sentry stayed quiet around the connector test (owner check)
 - [x] Docs: checklists "new endpoint", features-reference section, commands-reference
 
