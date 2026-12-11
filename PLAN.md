@@ -202,6 +202,19 @@ not a parallel feature, hence the step order below.
 - [x] After deploy (2026-12-02, verified on prod: AA0104AC shows the hint and the red outline after the deploy-api env fix; `PHOTO_VEHICLE_CHECK=true` is already set in GitHub variables; deploy api + web + ALPR, then check a clash photo on prod): set `PHOTO_VEHICLE_CHECK=1` in the VPS api env and redeploy ALPR (the new image carries `yolox_nano.onnx`), only after the eval gate passed.
 - [ ] (2026-12-02) Owner triage of the `scan-clashes.mjs` shortlist on prod: BC0697AA (bus vs motorcycle, yellow bus vs registry black motorcycle) and AA0104AC (truck vs motorcycle) are real clashes and show the hint and outline; BC3700AA (blue vs white) and BC8444CP (gray vs red, likely false) are not yet checked in the UI. If either is false, read the FALSE lines of the eval before touching thresholds, never widen `PHOTO_COLOR_CONFUSABLE`; then move real clash photos to `services/alpr/eval/clash/`.
 
+### Photo search: car model guess + live progress (plan 2026-12-11, nothing built)
+
+When a photo has no readable plate, guess the car make/model self-hosted (SigLIP 2 base int8 vs CLIP B/32 baseline, probe on frozen embeddings for Lanos / VAZ / ZAZ) and show catalog-link cards; plus real step-by-step progress while recognizing. Plan, model choice and the S3 eval gate: [docs/photo-model-guess-plan.md](docs/photo-model-guess-plan.md). One session per step (each under ~150K tokens), do them in order; **stop after S3 if the gate fails** (make top-1 >= 70 %, model top-3 >= 50 %).
+
+- [ ] S1 labels + pinned model files (`export:model-labels`, `car_text_emb.npy`); owner reports ALPR container RSS (`docker stats`)
+- [ ] S2 zero-shot guesser `model_guess.py` + `POST /recognize/model` + `eval-model.mjs`, numbers recorded here
+- [ ] S3 gallery + probe (`build-gallery.mjs`, `car_probe.npz`), pick the model, thresholds, gate verdict
+- [ ] S4 shared contract `photoModels.ts` + API `POST /api/recognize/model` (`PHOTO_MODEL_GUESS`, default off)
+- [ ] S5 web cards `PhotoModelGuesses` on a plate-photo 404
+- [ ] S6 progress, client steps (reducer, `xhrPost` upload %, `PhotoThumbnail` step list)
+- [ ] S7 progress, server steps (NDJSON `?progress=1`)
+- [ ] S8 manual check, docs, release entry; After deploy: set `PHOTO_MODEL_GUESS=1`, redeploy ALPR + api + web
+
 **Own ALPR — open actions (as of 2026-10-26, continue here):**
 
 - ⏳ **Ground truth for the eval — partly done.** `services/alpr/eval/labels.csv` (gitignored) has 3 plates, recall 3/3 (`forte_ft__645663814hd.webp` `AB1918AB`, `imz-ural_m-67-36__605381145hd.webp` `AH4018AC`, `ua_ai1920ja.jpg` `AI1920JA`). **Still to do:** the photos for `BX5213BO` (white-rack Mercedes 1940) and `BC3064XC` (red truck) are not in `eval/images/` (not found; copy them in and add the rows), and the other 85 photos are unlabelled, so recall is still measured on 3 files only. The `ALT_CONFIDENT_*` and `ALT_MIN_SCORE` values stay untuned until more are labelled.
