@@ -39,6 +39,8 @@ export const SAFETY_VIDEO_THROTTLE = { medium: { limit: 6, ttl: 60_000 }, long: 
 export const SEMANTIC_SEARCH_THROTTLE = { medium: { limit: 40, ttl: 60_000 }, long: { limit: 300, ttl: 3_600_000 } }
 /** AI chat: every message is 1-3 Gemini calls and the free tier is 15 RPM for the whole project, so one visitor must not take it all. */
 export const CHAT_THROTTLE = { medium: { limit: 4, ttl: 60_000 }, long: { limit: 10, ttl: 600_000 } }
+/** Chat feedback: one tiny UPDATE per call (thumb, reason, citation click = 3 per answer), no model call, so looser than the chat itself. */
+export const CHAT_FEEDBACK_THROTTLE = { medium: { limit: 20, ttl: 60_000 }, long: { limit: 120, ttl: 3_600_000 } }
 /** Similar models: no embedding (the stored vector of the model page is the query), but make x model is enumerable. */
 export const SIMILAR_MODELS_THROTTLE = { medium: { limit: 60, ttl: 60_000 }, long: { limit: 600, ttl: 3_600_000 } }
 /** Admin Vectors tab: each query runs a local embedding plus an ILIKE scan; only admins, so a modest cap. */

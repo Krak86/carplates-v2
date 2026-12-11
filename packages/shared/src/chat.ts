@@ -95,12 +95,34 @@ export const chatSourceSchema = z.object({
 })
 export type ChatSource = z.infer<typeof chatSourceSchema>
 
+export const CHAT_RATINGS = ['up', 'down'] as const
+export type ChatRating = (typeof CHAT_RATINGS)[number]
+export const CHAT_RATING_REASONS = ['wrong', 'outdated', 'unhelpful', 'off-topic'] as const
+export type ChatRatingReason = (typeof CHAT_RATING_REASONS)[number]
+
+/**
+ * `PATCH /api/chat/answers/:id` (B3b): the visitor's feedback on one answer. Enums and one boolean only, no free text.
+ * Every field is optional but at least one is required; a `reason` only makes sense with a thumbs-down in the same body.
+ * `.strict()` so an unknown key (a text field someone adds later) is a 400, never silently stored.
+ */
+export const chatFeedbackSchema = z
+  .object({
+    rating: z.enum(CHAT_RATINGS).optional(),
+    reason: z.enum(CHAT_RATING_REASONS).optional(),
+    cited_click: z.boolean().optional()
+  })
+  .strict()
+  .refine(b => b.rating !== undefined || b.cited_click !== undefined, 'Nothing to update')
+  .refine(b => b.reason === undefined || b.rating === 'down', 'A reason needs rating "down"')
+export type ChatFeedback = z.infer<typeof chatFeedbackSchema>
+
 export const chatEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('token'), text: z.string() }),
   z.object({ type: z.literal('tool_start'), name: z.string() }),
   z.object({ type: z.literal('tool_end'), name: z.string() }),
   z.object({ type: z.literal('sources'), sources: z.array(chatSourceSchema).max(5) }),
   z.object({ type: z.literal('error'), code: z.enum(CHAT_ERROR_CODES) }),
-  z.object({ type: z.literal('done') })
+  /** `answerId` = the trace row id (B3b), absent when tracing is off. */
+  z.object({ type: z.literal('done'), answerId: z.string().uuid().optional() })
 ])
 export type ChatEvent = z.infer<typeof chatEventSchema>

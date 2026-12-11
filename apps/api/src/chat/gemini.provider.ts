@@ -6,6 +6,7 @@ import type { ChatEvent, ChatRequest, ChatSource, SemanticHit, SemanticSearchRes
 import { buildSystemPrompt, toContents } from './chat-prompt.js'
 import { ChatUpstreamError } from './chat-provider.js'
 import type { ChatProvider } from './chat-provider.js'
+import type { ChatTrace } from './chat-trace.js'
 import type { ChatToolResult } from './chat-tools.js'
 import type { GeminiPort } from './gemini-client.js'
 import type { ChatUsage } from './chat-budget.service.js'
@@ -46,17 +47,21 @@ export class GeminiChatProvider implements ChatProvider {
     private readonly options: GeminiProviderOptions
   ) {}
 
-  async *stream(request: ChatRequest, signal: AbortSignal): AsyncIterable<ChatEvent> {
+  async *stream(request: ChatRequest, signal: AbortSignal, trace?: ChatTrace): AsyncIterable<ChatEvent> {
     try {
-      yield* this.run(request, signal)
+      yield* this.run(request, signal, trace)
     } catch (error) {
       if (error instanceof ChatUpstreamError) await this.budget.recordError(error.code)
       throw error
     }
   }
 
-  private async *run(request: ChatRequest, signal: AbortSignal): AsyncGenerator<ChatEvent> {
+  private async *run(request: ChatRequest, signal: AbortSignal, trace?: ChatTrace): AsyncGenerator<ChatEvent> {
     const hits = await this.retrieve(request)
+    if (trace) {
+      trace.chunkIds = hits.map(h => h.docId)
+      trace.distances = hits.map(h => h.distance)
+    }
     const system = buildSystemPrompt(request.lang, (this.options.today ?? isoToday)(), hits)
     const contents = toContents(request.messages)
     const toolSources: ChatSource[] = []
@@ -66,6 +71,7 @@ export class GeminiChatProvider implements ChatProvider {
     for (let round = 0; round <= CHAT_MAX_TOOL_ROUNDS; round++) {
       if (!(await this.budget.take())) throw new ChatUpstreamError('budget')
       // The last round offers no tools, so the model has to answer with what it has.
+      if (trace) trace.geminiCalls++
       const tools = round < CHAT_MAX_TOOL_ROUNDS ? this.tools.declarations : []
       const parts: Part[] = []
       let usage = { inputTokens: 0, outputTokens: 0 }
@@ -74,6 +80,10 @@ export class GeminiChatProvider implements ChatProvider {
         if (chunk.parts) parts.push(...chunk.parts)
         if (chunk.usage) usage = chunk.usage // cumulative: the last chunk carries the totals
         if (chunk.text) yield { type: 'token', text: chunk.text }
+      }
+      if (trace) {
+        trace.tokensIn += usage.inputTokens
+        trace.tokensOut += usage.outputTokens
       }
       await this.budget.record(usage)
 
@@ -86,7 +96,7 @@ export class GeminiChatProvider implements ChatProvider {
         const name = call.name ?? ''
         yield { type: 'tool_start', name }
         toolCalls++
-        const result = await this.runTool(name, call.args)
+        const result = await this.runTool(name, call.args, trace)
         if (signal.aborted) return
         if (result.source && !toolSources.some(s => s.url === result.source?.url)) toolSources.push(result.source)
         responses.push({ functionResponse: { name, response: { output: result.data } } })
@@ -101,12 +111,17 @@ export class GeminiChatProvider implements ChatProvider {
   }
 
   /** A failed or slow tool is reported to the model as an error, so it can still answer; only the model call itself can fail the stream. */
-  private async runTool(name: string, args: unknown): Promise<ChatToolResult> {
+  private async runTool(name: string, args: unknown, trace?: ChatTrace): Promise<ChatToolResult> {
+    const started = performance.now()
+    let ok = true
     try {
       return await this.tools.run(name, args)
     } catch (error) {
+      ok = false
       this.logger.warn(`tool ${name} failed: ${error instanceof Error ? error.message : 'unknown'}`)
       return { data: { error: 'tool_failed' } }
+    } finally {
+      trace?.tools.push({ name, ms: Math.round(performance.now() - started), ok })
     }
   }
 

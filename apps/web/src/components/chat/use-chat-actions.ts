@@ -1,8 +1,9 @@
 import { chatEventSchema } from '@carplates/shared'
+import type { ChatRating, ChatRatingReason } from '@carplates/shared'
 import { createParser } from 'eventsource-parser'
 import { useEffect, useReducer, useRef } from 'react'
 
-import { ApiError, chatUrl, isRateLimited } from '@/lib/api'
+import { ApiError, chatUrl, isRateLimited, sendChatFeedback } from '@/lib/api'
 import { useUiStore } from '@/store/ui-store'
 
 import {
@@ -24,6 +25,10 @@ type Result = {
   /** Aborts a running answer and shows another (kept) conversation. */
   load: (turns: ChatTurn[]) => void
   retry: () => void
+  /** A thumb on a finished answer (shown at once, sent best effort). `reason` only after a thumbs-down. */
+  rate: (answerId: string, rating: ChatRating, reason?: ChatRatingReason) => void
+  /** A source link of that answer was clicked (once per answer and session). */
+  cite: (answerId: string) => void
 }
 
 /**
@@ -135,5 +140,17 @@ export function useChatActions(initialTurns: ChatTurn[]): Result {
     dispatch({ type: 'load', turns })
   }
 
-  return { state, send, stop, reset, load, retry }
+  const rate = (answerId: string, rating: ChatRating, reason?: ChatRatingReason): void => {
+    dispatch({ type: 'rate', answerId, rating, reason })
+    void sendChatFeedback(answerId, reason ? { rating, reason } : { rating })
+  }
+
+  const citedRef = useRef(new Set<string>())
+  const cite = (answerId: string): void => {
+    if (citedRef.current.has(answerId)) return
+    citedRef.current.add(answerId)
+    void sendChatFeedback(answerId, { cited_click: true })
+  }
+
+  return { state, send, stop, reset, load, retry, rate, cite }
 }

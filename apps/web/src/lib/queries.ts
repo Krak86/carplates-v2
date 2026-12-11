@@ -44,6 +44,7 @@ import {
   getAdminLinks,
   getAdminLogContainers,
   getAdminLogs,
+  getAdminChatQuality,
   getAdminVectorMisses,
   getAdminVectors,
   getAdminServer,
@@ -1068,6 +1069,15 @@ export function adminVectorMissesQuery(query: Partial<AdminVectorMissesQuery> = 
     queryKey: ['admin', 'vector-misses', query],
     queryFn: () => getAdminVectorMisses(query),
     staleTime: 30_000
+  })
+}
+
+export function adminChatQualityQuery(days: number) {
+  return queryOptions({
+    queryKey: ['admin', 'chat-quality', days],
+    queryFn: () => getAdminChatQuality(days),
+    staleTime: 30_000,
+    retry: false
   })
 }
 

@@ -1,8 +1,10 @@
+import { NotFoundException } from '@nestjs/common'
 import { describe, expect, it } from 'vitest'
 import type { ChatEvent, ChatRequest } from '@carplates/shared'
 
 import { ChatUpstreamError } from './chat-provider.js'
 import type { ChatProvider } from './chat-provider.js'
+import type { ChatTrace, ChatTraceSink } from './chat-trace.js'
 import { ChatService } from './chat.service.js'
 import { FakeChatProvider } from './fake-chat.provider.js'
 
@@ -77,6 +79,71 @@ describe('ChatService.stream', () => {
     const types = (await run(service, '!tool')).map(e => e.type)
     expect(types.slice(0, 2)).toEqual(['tool_start', 'tool_end'])
     expect(types).toContain('sources')
+  })
+
+  it('saves one trace per answer and puts its id in done', async () => {
+    const saved: { id: string; trace: ChatTrace }[] = []
+    const traced = new ChatService(new FakeChatProvider(), {
+      save: async (id, trace) => void saved.push({ id, trace }),
+      feedback: async () => true
+    })
+    const events = await run(traced, 'hello')
+    const done = events.at(-1)
+    expect(done).toMatchObject({ type: 'done', answerId: saved[0]?.id })
+    expect(saved).toHaveLength(1)
+    expect(saved[0]?.trace).toMatchObject({ lang: 'en', errorCode: null })
+    expect(saved[0]?.trace.msFirstToken).toBeGreaterThanOrEqual(0)
+    expect(saved[0]?.trace.msDone).toBeGreaterThanOrEqual(saved[0]?.trace.msFirstToken ?? 0)
+  })
+
+  it('traces a failed answer with its error code and no done', async () => {
+    const saved: ChatTrace[] = []
+    const traced = new ChatService(new FakeChatProvider(), {
+      save: async (_id, trace) => void saved.push(trace),
+      feedback: async () => true
+    })
+    expect(await run(traced, '!budget')).toEqual([{ type: 'error', code: 'budget' }])
+    expect(saved[0]?.errorCode).toBe('budget')
+  })
+
+  it('does not trace an aborted answer', async () => {
+    const saved: ChatTrace[] = []
+    const traced = new ChatService(new FakeChatProvider(), {
+      save: async (_id, trace) => void saved.push(trace),
+      feedback: async () => true
+    })
+    const ac = new AbortController()
+    for await (const _ of traced.stream(request('one two three four'), ac.signal)) ac.abort()
+    expect(saved).toHaveLength(0)
+  })
+
+  describe('feedback', () => {
+    const id = '0b8f6a52-6c0a-4f0e-9d4e-2f7c1b1c9a11'
+    const sink = (known: string[], calls: unknown[] = []): ChatTraceSink => ({
+      save: async () => undefined,
+      feedback: async (answer, body) => {
+        calls.push([answer, body])
+        return known.includes(answer)
+      }
+    })
+
+    it('passes a known answer id and the body through', async () => {
+      const calls: unknown[] = []
+      await new ChatService(new FakeChatProvider(), sink([id], calls)).feedback(id, { rating: 'down', reason: 'wrong' })
+      expect(calls).toEqual([[id, { rating: 'down', reason: 'wrong' }]])
+    })
+
+    it('404s an unknown id, a non-uuid (the store is not asked) and a chat without tracing, all the same', async () => {
+      const calls: unknown[] = []
+      const traced = new ChatService(new FakeChatProvider(), sink([], calls))
+      await expect(traced.feedback(id, { rating: 'up' })).rejects.toBeInstanceOf(NotFoundException)
+      calls.length = 0
+      await expect(traced.feedback('not-a-uuid', { rating: 'up' })).rejects.toBeInstanceOf(NotFoundException)
+      expect(calls).toHaveLength(0)
+      await expect(new ChatService(new FakeChatProvider()).feedback(id, { rating: 'up' })).rejects.toMatchObject({
+        status: 404
+      })
+    })
   })
 
   it('exports ChatUpstreamError with its code', () => {

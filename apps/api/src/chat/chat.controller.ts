@@ -7,6 +7,8 @@ import {
   Headers,
   HttpCode,
   Inject,
+  Param,
+  Patch,
   Post,
   ServiceUnavailableException,
   StreamableFile
@@ -14,10 +16,10 @@ import {
 import { ApiTags } from '@nestjs/swagger'
 import { Throttle } from '@nestjs/throttler'
 import { Readable } from 'node:stream'
-import { chatRequestSchema, isChatRegionBlocked } from '@carplates/shared'
-import type { ChatRequest, ChatStatus } from '@carplates/shared'
+import { chatFeedbackSchema, chatRequestSchema, isChatRegionBlocked } from '@carplates/shared'
+import type { ChatFeedback, ChatRequest, ChatStatus } from '@carplates/shared'
 
-import { CHAT_THROTTLE } from '../common/throttle.js'
+import { CHAT_FEEDBACK_THROTTLE, CHAT_THROTTLE } from '../common/throttle.js'
 import { zodParam } from '../common/zod-param.pipe.js'
 import { ChatService } from './chat.service.js'
 import { sseStream } from './sse.js'
@@ -56,5 +58,14 @@ export class ChatController {
     const controller = new AbortController()
     const events = this.chat.stream(body, controller.signal)
     return new StreamableFile(Readable.from(sseStream(events, () => controller.abort())), { type: 'text/event-stream' })
+  }
+
+  /** Thumbs / reason / citation click for one answer (B3b). 404 for any id that is not a stored answer; no body is echoed. */
+  @Patch('answers/:id')
+  @HttpCode(204)
+  @Throttle(CHAT_FEEDBACK_THROTTLE)
+  @Header('Cache-Control', 'no-store')
+  feedback(@Param('id') id: string, @Body(zodParam(chatFeedbackSchema)) body: ChatFeedback): Promise<void> {
+    return this.chat.feedback(id, body)
   }
 }

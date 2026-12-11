@@ -1,5 +1,5 @@
 import { CHAT_MAX_MESSAGE_CHARS } from '@carplates/shared'
-import type { ChatMessage } from '@carplates/shared'
+import type { ChatMessage, ChatRating, ChatRatingReason } from '@carplates/shared'
 
 import { sanitizeChatPrefill } from '@/lib/chat-prefill'
 
@@ -71,6 +71,16 @@ export function errorForStatus(status: number): ChatUiError {
   return status === 403 ? 'region' : 'unavailable'
 }
 
+/** The answer `answerId` with the visitor's rating (a new thumb replaces the old one and its reason); other turns are the same objects. */
+export function applyRating(
+  turns: ChatTurn[],
+  answerId: string,
+  rating: ChatRating,
+  reason?: ChatRatingReason
+): ChatTurn[] {
+  return turns.map(t => (t.answerId === answerId ? { ...t, rating, reason } : t))
+}
+
 /**
  * The chat state machine, pure so every transition is unit-tested without React. Server events only apply while an
  * answer is being produced (`streaming` / `tool-running`): late or out-of-order events after Stop, an error or `done` are ignored.
@@ -89,6 +99,9 @@ export function reduceChat(state: ChatState, action: ChatAction): ChatState {
     return { turns: [...state.turns.slice(0, -1), emptyAssistant()], phase: 'streaming', error: null }
   }
   if (action.type === 'reset') return initialChatState
+  // A thumb is allowed in any phase (a finished answer stays rateable while the next one streams).
+  if (action.type === 'rate')
+    return { ...state, turns: applyRating(state.turns, action.answerId, action.rating, action.reason) }
   if (action.type === 'load') return { turns: action.turns, phase: 'idle', error: null }
   if (action.type === 'cooldown_end') {
     return state.phase === 'error' && state.error === 'rate' ? { ...state, phase: 'idle', error: null } : state
@@ -103,7 +116,11 @@ export function reduceChat(state: ChatState, action: ChatAction): ChatState {
     case 'error':
       return { ...state, phase: 'error', error: action.code }
     case 'done':
-      return { ...state, phase: 'done' }
+      return {
+        ...state,
+        phase: 'done',
+        turns: action.answerId ? patchLast(state.turns, t => ({ ...t, answerId: action.answerId })) : state.turns
+      }
     case 'token':
       return {
         ...state,
@@ -141,3 +158,18 @@ export function reduceChat(state: ChatState, action: ChatAction): ChatState {
 /** Server tool names with a translated label (`chat.tool.<name>`); anything else gets the generic one. */
 const KNOWN_TOOLS = new Set(['lookup_plate', 'plate_history', 'decode_vin', 'stats_top', 'auction_top'])
 export const toolLabelKey = (name: string): string => (KNOWN_TOOLS.has(name) ? `chat.tool.${name}` : 'chat.tool.other')
+
+/** The assistant's "team": one persona answers a whole conversation (picked by `chatPersonaIndex`, names are `chat.persona.<id>`). `avatar` = a picture path once one is supplied, null = initial on a colour. */
+export const CHAT_PERSONAS: readonly { id: number; avatar: string | null }[] = [
+  { id: 0, avatar: '/chat/olena.webp' },
+  { id: 1, avatar: '/chat/andrii.webp' },
+  { id: 2, avatar: '/chat/maria.webp' },
+  { id: 3, avatar: '/chat/taras.webp' }
+]
+
+/** Stable per conversation without storing anything: a hash of its first message (a kept chat shows the same person on restore). */
+export function chatPersonaIndex(seed: string): number {
+  let h = 0
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0
+  return h % CHAT_PERSONAS.length
+}

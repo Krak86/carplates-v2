@@ -21,6 +21,8 @@ import {
   adminLogContainersResponseSchema,
   adminLogsResponseSchema,
   adminServerResponseSchema,
+  adminChatQualityResponseSchema,
+  ADMIN_CHAT_QUALITY_PATH,
   adminVectorMissesResponseSchema,
   adminVectorsResponseSchema,
   ADMIN_VECTOR_MISSES_PATH,
@@ -129,6 +131,7 @@ import {
   similarModelsResponseSchema
 } from '@carplates/shared'
 import type {
+  ChatFeedback,
   ChatStatus,
   AlarmHistoryResponse,
   AlarmStatsResponse,
@@ -164,6 +167,7 @@ import type {
   AdminVectorMissesQuery,
   AdminVectorMissesResponse,
   AdminVectorsQuery,
+  AdminChatQualityResponse,
   AdminVectorsResponse,
   AdminStatsResponse,
   AdminDigestStatus,
@@ -1113,6 +1117,23 @@ export async function deleteAccount(): Promise<SessionResponse> {
 /** `POST` target of the chat stream (the route must stay exactly `POST /api/chat`, the Cloudflare region rule matches it). */
 export const chatUrl = `${BASE}/api/chat`
 
+/**
+ * `PATCH` target of the feedback on one answer (the `answerId` of the `done` event). Enums and one boolean only, no text.
+ * Best effort: the answer is already shown, so a failure (offline, a trace older than the 90-day retention = 404) is dropped.
+ */
+export async function sendChatFeedback(answerId: string, body: ChatFeedback): Promise<void> {
+  try {
+    await fetch(`${BASE}/api/chat/answers/${encodeURIComponent(answerId)}`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      keepalive: true
+    })
+  } catch {
+    // best effort
+  }
+}
+
 /** Visitors the chat is off for (region, no key) get `enabled: false`; the launcher stays hidden. Never edge-cached. */
 export async function getChatStatus(signal?: AbortSignal): Promise<ChatStatus> {
   return chatStatusSchema.parse(await getJson('/api/chat/status', signal))
@@ -1176,6 +1197,11 @@ export async function getAdminLogs(query: AdminLogsQueryInput): Promise<AdminLog
     params.set(key, Array.isArray(value) ? value.join(',') : String(value))
   }
   return adminLogsResponseSchema.parse(await sendJson('GET', `/api/admin/logs?${params}`))
+}
+
+/** Chat answer quality aggregates over the last `days` days (admin only, online only, never cached). */
+export async function getAdminChatQuality(days: number): Promise<AdminChatQualityResponse> {
+  return adminChatQualityResponseSchema.parse(await sendJson('GET', `${ADMIN_CHAT_QUALITY_PATH}?days=${days}`))
 }
 
 /** Raw vector retrieval + ILIKE comparison (admin only, online only, never cached). `limit` is optional (server default). */

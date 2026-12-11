@@ -1,4 +1,4 @@
-import type { ChatErrorCode, ChatEvent, ChatSource } from '@carplates/shared'
+import type { ChatErrorCode, ChatEvent, ChatRating, ChatRatingReason, ChatSource } from '@carplates/shared'
 
 /** `region` = HTTP 403 from `POST /api/chat` (the stream's own errors are `ChatErrorCode`). */
 export type ChatUiError = ChatErrorCode | 'region'
@@ -12,6 +12,11 @@ export type ChatTurn = {
   text: string
   tools: ToolStep[]
   sources: ChatSource[]
+  /** Trace row id from the `done` event; the feedback target. Absent on user turns, old kept chats and when tracing is off. */
+  answerId?: string
+  /** The visitor's thumb on this answer (kept on this device so a reopened chat shows it). */
+  rating?: ChatRating
+  reason?: ChatRatingReason
 }
 
 export type ChatState = {
@@ -28,5 +33,6 @@ export type ChatAction =
   | { type: 'retry' }
   | { type: 'fail'; code: ChatUiError }
   | { type: 'cooldown_end' }
+  | { type: 'rate'; answerId: string; rating: ChatRating; reason?: ChatRatingReason }
   | { type: 'reset' }
   | { type: 'load'; turns: ChatTurn[] }

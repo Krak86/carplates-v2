@@ -2441,3 +2441,33 @@ export const aiUsage = app.table('ai_usage', {
   /** Error count per code (`rate`, `unavailable`, `budget`), counters only. */
   errors: jsonb('errors').$type<Record<string, number>>().notNull().default({})
 })
+
+/** One row per finished chat answer: ids and counters only, never message text (migration 0113). */
+export const chatTraces = app.table(
+  'chat_traces',
+  {
+    id: uuid('id').primaryKey(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    day: date('day').notNull().defaultNow(),
+    lang: text('lang').notNull(),
+    chunkIds: text('chunk_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    distances: real('distances')
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    tools: jsonb('tools').$type<{ name: string; ms: number; ok: boolean }[]>().notNull().default([]),
+    geminiCalls: integer('gemini_calls').notNull().default(0),
+    tokensIn: integer('tokens_in').notNull().default(0),
+    tokensOut: integer('tokens_out').notNull().default(0),
+    errorCode: text('error_code'),
+    msFirstToken: integer('ms_first_token'),
+    msDone: integer('ms_done'),
+    rating: text('rating'),
+    reason: text('reason'),
+    citedClick: boolean('cited_click').notNull().default(false)
+  },
+  t => [index('ix_chat_traces_day').on(t.day)]
+)

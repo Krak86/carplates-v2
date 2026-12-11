@@ -4,16 +4,26 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { CHAT_PROVIDER } from './chat-provider.js'
+import { ChatTraceService } from './chat-trace.service.js'
 import { ChatController } from './chat.controller.js'
 import { ChatService } from './chat.service.js'
 import { FakeChatProvider } from './fake-chat.provider.js'
 
 const body = (content: string) => ({ messages: [{ role: 'user', content }], lang: 'en' })
 
+const KNOWN = '0b8f6a52-6c0a-4f0e-9d4e-2f7c1b1c9a11'
+
 async function app(provider: FakeChatProvider | null): Promise<NestFastifyApplication> {
   const moduleRef = await Test.createTestingModule({
     controllers: [ChatController],
-    providers: [ChatService, { provide: CHAT_PROVIDER, useValue: provider }]
+    providers: [
+      ChatService,
+      { provide: CHAT_PROVIDER, useValue: provider },
+      {
+        provide: ChatTraceService,
+        useValue: { save: async () => undefined, feedback: async (id: string) => id === KNOWN }
+      }
+    ]
   }).compile()
   const nest = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter())
   await nest.init()
@@ -48,7 +58,7 @@ describe('ChatController (configured)', () => {
     expect(res.headers['cache-control']).toBe('no-store')
     expect(res.headers['x-accel-buffering']).toBe('no')
     expect(res.body).toContain('event: token\ndata: {"type":"token"')
-    expect(res.body.trimEnd().endsWith('event: done\ndata: {"type":"done"}')).toBe(true)
+    expect(res.body.trimEnd()).toMatch(/event: done\ndata: \{"type":"done"(,"answerId":"[0-9a-f-]{36}")?\}$/)
   })
 
   it('POST: a rate error mid-stream is an SSE error event, not an HTTP error', async () => {
@@ -88,6 +98,47 @@ describe('ChatController (configured)', () => {
       payload: { messages: [{ role: 'assistant', content: 'hi' }] }
     })
     expect(res.statusCode).toBe(400)
+  })
+})
+
+describe('ChatController feedback (PATCH /api/chat/answers/:id)', () => {
+  let nest: NestFastifyApplication
+  beforeAll(async () => {
+    nest = await app(new FakeChatProvider())
+  })
+  afterAll(() => nest.close())
+
+  const patch = (id: string, payload: unknown) =>
+    nest.inject({ method: 'PATCH', url: `/api/chat/answers/${id}`, payload: payload as object })
+
+  it('204 with no body for a known answer', async () => {
+    const res = await patch(KNOWN, { rating: 'down', reason: 'outdated' })
+    expect(res.statusCode).toBe(204)
+    expect(res.body).toBe('')
+    expect(res.headers['cache-control']).toBe('no-store')
+  })
+
+  it('404 for an unknown id and for a malformed one, the same body', async () => {
+    const unknown = await patch('11111111-1111-4111-8111-111111111111', { rating: 'up' })
+    const malformed = await patch('nope', { rating: 'up' })
+    expect(unknown.statusCode).toBe(404)
+    expect(malformed.statusCode).toBe(404)
+    expect(malformed.json().message).toBe(unknown.json().message)
+  })
+
+  it.each([
+    ['empty body', {}],
+    ['unknown rating', { rating: 'meh' }],
+    ['unknown reason', { rating: 'down', reason: 'rude' }],
+    ['reason without a thumbs-down', { rating: 'up', reason: 'wrong' }],
+    ['free text key', { rating: 'down', comment: 'my plate is AA1234BB' }],
+    ['cited_click not a boolean', { cited_click: 'yes' }]
+  ])('400 for %s', async (_name, payload) => {
+    expect((await patch(KNOWN, payload)).statusCode).toBe(400)
+  })
+
+  it('accepts a citation click on its own', async () => {
+    expect((await patch(KNOWN, { cited_click: true })).statusCode).toBe(204)
   })
 })
 

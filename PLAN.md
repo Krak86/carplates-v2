@@ -1833,7 +1833,15 @@ Scope + UX decided 2026-12-03 (`docs/ai-chat-plan.md` "Phase A scope and UX deci
   - [ ] Optional: hide the Promote link for masked (`***`) rows (export skips them anyway); ua / en duplicate of one miss is a search-side language issue, not triage
   - [ ] Deploy (api + web; migration 0112 is additive, blue/green safe), then check `/admin?tab=vectors` on prod: label one row, Ctrl+Z, `PUT /api/admin/vectors/misses/labels` 200
   - [ ] Playwright spec for the triage queue (no admin e2e fixture exists yet; reducer, component and axe tests cover it for now)
-- [ ] B3b (needs B1 / B2): per-answer thumbs (enum reason only, no free text), trace row per answer with ids and counters only, admin "Chat quality" tab (ratings, p50 / p95 first-token latency, tool errors, citation clicks), `pnpm ai:chat-eval` generation eval (by hand, counts against `AI_DAILY_BUDGET`). Owner decisions first: store the masked query per rated answer or not; thumbs timing; eval in CI or by hand
+- [ ] B3b (needs B1 / B2; decided 2026-12-11: no query text in traces, 90-day retention, one `PATCH /api/chat/answers/:id` for rating + citation click):
+  - [x] Step 1 trace row DONE 2026-12-11 (code + tests, **not deployed**): migration 0113 `app.chat_traces`, `ChatTraceService` (save + daily 90-day purge), `done` event carries `answerId`; provider fills chunks / tools / calls / tokens, service the latency and error code
+  - [x] Step 2 thumbs + `PATCH /api/chat/answers/:id` DONE 2026-12-11 (code, tests, privacy + About text, **not deployed**; `docs/features-reference.md` "AI chat answer feedback")
+  - [x] Step 3 admin "Chat quality" tab DONE 2026-12-11 (`GET /api/admin/chat-quality`, `/admin?tab=quality`, tests, **not deployed**; `docs/features-reference.md` "AI chat answer feedback") · [ ] step 4 `ai:chat-eval`
+  - [x] Owner: migration 0113 applied on dev (2026-12-11, `app.chat_traces` exists, 0 rows until an answer is traced)
+  - [ ] Owner: open `/admin?tab=quality` on dev after rating a few answers (stats, tables, 7 / 30 / 90 switch, down-voted ids match `app.chat_traces`)
+  - [ ] Owner: rate one answer in the dev browser and check the row (SQL in the After deploy box below)
+  - [ ] Step 4 left: `ai:chat-eval`. After deploy (with step 1): `PATCH` reaches the API through Cloudflare, e.g. from the dev machine `curl -i -X PATCH https://carsua.app/api/chat/answers/00000000-0000-4000-8000-000000000000 -H "content-type: application/json" -d '{"rating":"up"}'` answers a JSON **404** (not a 403 / 405 from the edge); then rate one real answer in the browser and check the row: `SELECT rating, reason, cited_click FROM app.chat_traces ORDER BY created_at DESC LIMIT 3`
+  - Original scope: per-answer thumbs (enum reason only, no free text), trace row per answer with ids and counters only, admin "Chat quality" tab (ratings, p50 / p95 first-token latency, tool errors, citation clicks), `pnpm ai:chat-eval` generation eval (by hand, counts against `AI_DAILY_BUDGET`). Owner decisions first: store the masked query per rated answer or not; thumbs timing; eval in CI or by hand
 - [ ] Docs + release: features-reference, About privacy note, `releases.ts`
 - After deploy:
   - [x] (2026-12-09, `ai_chunks` serves queries on prod) First deploy builds `carsua-postgres:18.7-pgvector0.8.7` on the VPS and **recreates the Postgres container** (brief DB restart, same data dir; `docker compose build postgres` runs before migration `0107`).
@@ -1858,6 +1866,12 @@ Admin-only `/admin/parking` page: on-demand snapshot from 2 home cameras (Reolin
 
 - [ ] Home parking cameras (admin-only) - see docs/home-parking-cameras.md
 - [ ] ⏳ Owner: check the RT-BE50 supports WireGuard client (VPN Fusion) and pick the cameras (hub + 1x Argus PT Ultra or 2x Argus 4 Pro)
+
+## Fun cards `/fun-cards` (plan 2026-12-11, plan only, nothing built)
+
+Novelty UA driver licence / техпаспорт / ОСЦПВ cards with editable random text, photo upload, PNG / PDF / "scan" export and a drunk-mode tilt; always watermarked. Boundary rules, URLs, libraries and steps: [docs/fun-cards-plan.md](docs/fun-cards-plan.md).
+
+- [ ] Fun cards (`/fun-cards`, `/read/driver-docs`) - see docs/fun-cards-plan.md
 
 ## Microservices + RabbitMQ + Kafka (idea 2026-11-18, plan only, nothing built)
 

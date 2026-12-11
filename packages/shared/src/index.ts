@@ -94,6 +94,25 @@ export {
   type AdminVectorsResponse
 } from './adminVectors.js'
 export {
+  ADMIN_CHAT_QUALITY_PATH,
+  DEFAULT_QUALITY_DAYS,
+  MAX_DOWNVOTED_TRACES,
+  MAX_QUALITY_DAYS,
+  QUALITY_DAY_OPTIONS,
+  adminChatDownvotedSchema,
+  adminChatQualityDaySchema,
+  adminChatQualityErrorSchema,
+  adminChatQualityQuerySchema,
+  adminChatQualityResponseSchema,
+  adminChatQualityTotalsSchema,
+  type AdminChatDownvoted,
+  type AdminChatQualityDay,
+  type AdminChatQualityError,
+  type AdminChatQualityQuery,
+  type AdminChatQualityResponse,
+  type AdminChatQualityTotals
+} from './adminChatQuality.js'
+export {
   DEFAULT_LOSS_CATEGORY,
   LOSSES_SOURCE_URL,
   lossIncrease,
@@ -1332,7 +1351,10 @@ export {
   CHAT_ERROR_CODES,
   CHAT_MAX_MESSAGES,
   CHAT_MAX_MESSAGE_CHARS,
+  CHAT_RATINGS,
+  CHAT_RATING_REASONS,
   chatEventSchema,
+  chatFeedbackSchema,
   chatMessageSchema,
   chatRequestSchema,
   chatSourceSchema,
@@ -1341,7 +1363,10 @@ export {
   type ChatDisabledReason,
   type ChatErrorCode,
   type ChatEvent,
+  type ChatFeedback,
   type ChatMessage,
+  type ChatRating,
+  type ChatRatingReason,
   type ChatRequest,
   type ChatSource,
   type ChatStatus
