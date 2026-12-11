@@ -5290,4 +5290,16 @@ Plan: `docs/ai-chat-plan.md` sections 3 and 5; conventions: `docs/features-refer
 
 Steps 1-10 of `docs/fun-cards-plan.md`: pure helpers and renderer, hub + editor route, photo picker (IndexedDB, crop, levels), drunk mode, PNG / PDF / scan export, saving (guest localStorage, account `funCards` in `userSettingsSchema`), guide `/read/driver-docs`, prefill via `?plate=` / `?vin=` and the "🪪 Fun docs" chip, docs. The watermark is always burned in; the photo never leaves the device (privacy page updated). Conventions: `features-reference.md` "Fun cards".
 
-Open after the build: the account sync was not browser-checked with a real sign-in; the guide banner is a placeholder (replace, then `pnpm build:read-images`) and its facts were not re-read against the sources; chip offline hiding is only unit-tested; the 18 deg drunk tilt overlaps the header at ~1280 px. Backlog: international licence, green card, temporary permit, power of attorney, form 083/o; MediaPipe face crop; background removal.
+Later the same day (v2.1834 / v2.1835): a random placeholder avatar until a photo is uploaded, quieter watermark styles (the mark itself stays on every render), a hideable "FUN CARD" title, the sticky card clears the header, the drunk tilt cut from 18 to 12 deg so the card stays in its column, `/read/driver-docs` facts re-checked; About gets the brief entry and the jsPDF / react-easy-crop sources.
+
+Open after the build: the account sync was not browser-checked with a real sign-in; the guide banner is a placeholder (replace, then `pnpm build:read-images`); chip offline hiding is only unit-tested; Backlog: international licence, green card, temporary permit, power of attorney, form 083/o; MediaPipe face crop; background removal.
+
+## MCP server for AI agents ✅ DONE (phase 1, 2026-12-11)
+
+Plan: `docs/mcp-plan.md`; conventions: `features-reference.md` and `checklists.md` "new endpoint".
+
+- `POST /api/mcp` (Streamable HTTP, stateless, anonymous, per-IP `MCP_THROTTLE`, `MCP_ENABLED`) with 7 tools: `search_knowledge`, `similar_models`, `registry_stats` (capped at 50 brands / bodies, `MAX_RESULT_CHARS` guard), `wanted_stats` (aggregates only), `auction_stats`, `catalog_makes`, `catalog_model`. No plate / VIN tools (owner decision on phase 2 still open).
+- Discovery: `ard.json`, `ai-catalog.json` (`application/mcp-server-card+json`), `llms.txt`, About note.
+- Published in the official MCP Registry as `app.carsua/carsua@1.0.0` (DNS TXT proof on Cloudflare; re-publish with a bumped `version` when the tool list changes, `infra/mcp/server.json`). Checked as a custom connector in Claude.ai.
+- Guide page `/mcp` (Claude, Claude Code, ChatGPT, Cursor, VS Code, curl snippets), in the sidebar, sitemap, footer and About.
+- Docs 2026-12-11: About gets the Model Context Protocol source.

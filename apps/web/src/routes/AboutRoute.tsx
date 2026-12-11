@@ -321,6 +321,19 @@ const SOURCES: readonly Source[] = [
     icon: '/icons/sources/github.webp'
   },
   { key: 'uqr', label: 'uqr', url: 'https://github.com/unjs/uqr', icon: '/icons/sources/github.webp' },
+  {
+    key: 'mcpRegistry',
+    label: 'Model Context Protocol',
+    url: 'https://modelcontextprotocol.io',
+    icon: '/icons/sources/github.webp'
+  },
+  { key: 'jspdf', label: 'jsPDF', url: 'https://github.com/parallax/jsPDF', icon: '/icons/sources/github.webp' },
+  {
+    key: 'reactEasyCrop',
+    label: 'react-easy-crop',
+    url: 'https://github.com/ValentinH/react-easy-crop',
+    icon: '/icons/sources/github.webp'
+  },
   { key: 'exifr', label: 'exifr', url: 'https://github.com/MikeKovarik/exifr', icon: '/icons/sources/github.webp' },
   // No logo: plain tile.
   { key: 'onnx', label: 'ONNX Runtime Web', url: 'https://onnxruntime.ai', tile: 'bg-slate-500' },
