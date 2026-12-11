@@ -128,6 +128,18 @@ describe('ChatTools', () => {
     expect((await tools.run('stats_top', { dimension: 'wheels' })).data).toEqual({ error: 'invalid_arguments' })
   })
 
+  it('compare_cars links the page with the cars it can describe', async () => {
+    const { tools } = make()
+    const both = await tools.run('compare_cars', {
+      a: { make: 'Kia', model: 'Ceed', year: 2018 },
+      b: { make: 'Kia', model: 'Sportage', year: 2019 }
+    })
+    expect(both.source?.url).toBe('/compare?a=m:kia/ceed/2018&b=m:kia/sportage/2019')
+    const vague = await tools.run('compare_cars', { a: { make: 'Kia', model: 'Ceed' }, b: null })
+    expect(vague.source?.url).toBe('/compare')
+    expect(vague.data).toMatchObject({ carsPreloaded: 0 })
+  })
+
   it('auction_top sorts by lots, caps to 10 and carries the data date', async () => {
     const rows = Array.from({ length: 14 }, (_, i) => ({
       label: `L${i}`,

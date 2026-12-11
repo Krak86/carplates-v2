@@ -1,7 +1,7 @@
 import { HttpException, Inject, Injectable } from '@nestjs/common'
 import { z } from 'zod'
-import { isUaPlate, isVin, normalizePlate } from '@carplates/shared'
-import type { ChatSource, PlateHistoryResponse, Registration, StatsFieldDimension } from '@carplates/shared'
+import { formatCompareRef, isUaPlate, isVin, normalizePlate, slugify } from '@carplates/shared'
+import type { ChatSource, CompareRef, PlateHistoryResponse, Registration, StatsFieldDimension } from '@carplates/shared'
 
 import { AuctionsStatsService } from '../auctions/auctions-stats.service.js'
 import { PlateService } from '../plate/plate.service.js'
@@ -29,6 +29,30 @@ const statsArgs = z.object({
   region: z.string().min(1).max(60).optional()
 })
 const auctionArgs = z.object({ dimension: z.enum(AUCTION_TOP_DIMENSIONS) })
+const compareSlot = z
+  .object({
+    plate: z.string().max(20).optional(),
+    vin: z.string().max(30).optional(),
+    make: z.string().max(40).optional(),
+    model: z.string().max(60).optional(),
+    year: z.number().int().min(1900).max(2100).optional()
+  })
+  .nullish()
+const compareArgs = z.object({ a: compareSlot, b: compareSlot })
+type CompareSlot = z.infer<typeof compareSlot>
+
+/** A slot the model described, as a `/compare` ref; null when it is too vague (a model needs make, model and year). */
+function compareRef(slot: CompareSlot): CompareRef | null {
+  if (!slot) return null
+  const plate = slot.plate ? normalizePlate(slot.plate) : ''
+  if (isUaPlate(plate)) return { kind: 'plate', plate }
+  const vin = slot.vin?.trim().toUpperCase() ?? ''
+  if (isVin(vin)) return { kind: 'vin', vin }
+  const make = slugify(slot.make ?? '')
+  const model = slugify(slot.model ?? '')
+  if (make && model && slot.year) return { kind: 'model', make, model, year: slot.year, fuel: null }
+  return null
+}
 
 export const CHAT_TOOL_DECLARATIONS: ChatToolDeclaration[] = [
   {
@@ -78,6 +102,30 @@ export const CHAT_TOOL_DECLARATIONS: ChatToolDeclaration[] = [
       type: 'object',
       properties: { dimension: { type: 'string', enum: [...AUCTION_TOP_DIMENSIONS] } },
       required: ['dimension']
+    }
+  },
+  {
+    name: 'compare_cars',
+    description:
+      'Side-by-side comparison page of two vehicles on carsua (/compare). Call it when the user wants to compare cars. Give each car as a plate, a VIN, or make + model + year (Latin make and model names, e.g. Kia, Sportage; the year is required for a model). Omit a car you cannot describe: the user then picks it on the page.',
+    parametersJsonSchema: {
+      type: 'object',
+      properties: {
+        a: { $ref: '#/$defs/slot' },
+        b: { $ref: '#/$defs/slot' }
+      },
+      $defs: {
+        slot: {
+          type: 'object',
+          properties: {
+            plate: { type: 'string' },
+            vin: { type: 'string' },
+            make: { type: 'string', description: 'e.g. Kia' },
+            model: { type: 'string', description: 'e.g. Sportage' },
+            year: { type: 'integer', description: 'Model year, required with make and model' }
+          }
+        }
+      }
     }
   }
 ]
@@ -172,6 +220,8 @@ export class ChatTools {
         return this.statsTop(args)
       case 'auction_top':
         return this.auctionTop(args)
+      case 'compare_cars':
+        return this.compareCars(args)
       default:
         return { data: { error: 'unknown_tool' } }
     }
@@ -276,6 +326,29 @@ export class ChatTools {
         return top.byRegion.map(r => ({ value: r.region, plates: r.distinctPlates }))
       case 'model':
         return top.topModels.map(r => ({ value: `${r.brand} ${r.model}`, plates: r.distinctPlates }))
+    }
+  }
+
+  private async compareCars(args: unknown): Promise<ChatToolResult> {
+    const parsed = compareArgs.safeParse(args)
+    if (!parsed.success) return { data: { error: 'invalid_arguments' } }
+    const refs = [compareRef(parsed.data.a), compareRef(parsed.data.b)]
+    const params = new URLSearchParams()
+    if (refs[0]) params.set('a', formatCompareRef(refs[0]))
+    if (refs[1]) params.set('b', formatCompareRef(refs[1]))
+    // Same readable separators as the web's `compareHref`.
+    const query = params.toString().replace(/%3A/gi, ':').replace(/%2F/gi, '/')
+    const filled = refs.filter(Boolean).length
+    return {
+      data: {
+        page: '/compare',
+        carsPreloaded: filled,
+        note:
+          filled === 2
+            ? 'The page opens with both cars filled in.'
+            : 'The page opens with an empty slot: tell the user they can pick the car there (add a year to preload a model).'
+      },
+      source: { title: 'Compare cars', url: query ? `/compare?${query}` : '/compare' }
     }
   }
 
