@@ -499,7 +499,7 @@ export function clampStyle(style: CardStyle): CardStyle {
 
 // ---------------------------------------------------------------- lookup prefill
 
-type VehicleSource = Partial<
+export type VehicleSource = Partial<
   Pick<
     Registration,
     | 'plate'

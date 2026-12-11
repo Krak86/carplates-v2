@@ -6231,5 +6231,11 @@
   "funCards.photo.error.type": "Этот файл не является изображением.",
   "funCards.photo.error.size": "Фото слишком большое (не более 20 МБ).",
   "funCards.photo.error.load": "Не удалось открыть фото.",
-  "nav.readDriverDocs": "Документы водителя: что возить с собой"
+  "nav.readDriverDocs": "Документы водителя: что возить с собой",
+  "funCards.chip.label": "Шуточные документы",
+  "funCards.chip.title": "Сделать шуточное удостоверение, техпаспорт или полис для этого авто",
+  "funCards.prefill.loading": "Загружаем авто",
+  "funCards.prefill.done": "Данные авто подставлены. Имена владельца и водителя случайные.",
+  "funCards.prefill.missed": "Не удалось загрузить авто, поэтому в карточке случайные данные.",
+  "funCards.prefill.offline": "Вы офлайн, поэтому в карточке случайные данные."
 }

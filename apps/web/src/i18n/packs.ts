@@ -18,7 +18,12 @@ export const PACKS = {
   sitemap: { prefixes: ['sitemap'], owners: ['src/routes/sitemap/'] },
   alternatives: { prefixes: ['alt'], owners: ['src/routes/alternatives/'] },
   discuss: { prefixes: ['discuss'], owners: ['src/routes/DiscussRoute.tsx'] },
-  funCards: { prefixes: ['funCards'], owners: ['src/routes/fun-cards/'] },
+  funCards: {
+    prefixes: ['funCards'],
+    owners: ['src/routes/fun-cards/'],
+    // FunDocsChip (a shared card chip) names the three documents.
+    keep: ['funCards.chip.', 'funCards.doc.']
+  },
   relax: { prefixes: ['relax'], owners: ['src/routes/RelaxRoute.tsx'] },
   install: { prefixes: ['install'], owners: ['src/routes/install/'], keep: ['install.heading'] },
   mcp: { prefixes: ['mcp'], owners: ['src/routes/mcp/'] },

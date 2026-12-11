@@ -1,4 +1,4 @@
-# Fun cards (`/fun-cards`) - plan 2026-12-11, steps 1-8 built 2026-12-11
+# Fun cards (`/fun-cards`) - plan 2026-12-11, steps 1-9 built 2026-12-11
 
 A just-for-fun route that generates **novelty** Ukrainian car documents (driver licence per category, техпаспорт, ОСЦПВ policy) with random, editable text and an uploaded photo, exported as PNG / PDF / "scan". Drunk mode (bigger tilt angles) makes the card look like a 3D scan.
 
@@ -39,7 +39,7 @@ Photo: IndexedDB `carplates.fun-cards` (add to `lib/clear-device-data.ts`). Text
 
 `?plate=` / `?vin=` Zod-parsed (plate through `normalizePlate`), refetched with `plateQuery` / `vinQuery` (`apps/web/src/lib/queries.ts`). `prefillFromLookup`: техпаспорт = plate, make / model / year, colour, body, fuel, engine, mass, seats, VIN; policy = plate + make / model; licence = `categoryForVehicle` (car B, motorbike A, truck by mass C1 / C, bus D1 / D, trailer BE / CE). Person fields stay random, never from the registry. Miss / offline = random data with a note. Entry chip "🪪 Fun docs" on `ResultCard` / `VinResult` (menu: licence / техпаспорт / policy, hidden offline).
 
-## Built so far (steps 1-8) - notes for the next session
+## Built so far (steps 1-9) - notes for the next session
 
 - Files in `apps/web/src/routes/fun-cards/`: `types.ts`, `helpers.ts` (+test), `render.ts` (+test), `storage.ts` (guest localStorage `carplates.funCards`, `cardStyleSchema` reusable for step 7), `use-fun-card-actions.ts`, `FunCardsRoute.tsx`, `FunCardsHub.tsx`, `FunCardCanvas.tsx`, `FunCardEditor.tsx`, `FunCardFieldRow.tsx`, `FunCardStyleForm.tsx`, `CategoryPicker.tsx`, `form-classes.ts`.
 - Card text is a flat `Fields` string map per document (`<key>` + `<key>Lat`, `cat.<CAT>` = issue date, `hide.<key>` = '1'), so it syncs as plain strings in step 7. Style is `CardStyle`.
@@ -51,8 +51,15 @@ Photo: IndexedDB `carplates.fun-cards` (add to `lib/clear-device-data.ts`). Text
 - Step 8: guide `/read/driver-docs` in `apps/web/src/routes/read/driver-docs/` (`content.ts` inline ua/ru/en: `SECTIONS` carry / licence / registration / policy / other, dated `SOURCES`, `RULES_CHANGE`, `FUN_LABEL`; `DriverDocsSections.tsx` = generic `DocSection` + `SourcesSection`; `DriverDocsRoute.tsx`). Registered: `App.tsx` (pack `read`), `ROUTE_TITLE_KEYS`, `STATIC_PAGES` + `sitemap.test.ts`, `DRIVER_DOCS_PATH` in `GUIDE_PATHS` / `GUIDE_META` (📑, hue 120), `ARTICLES` (`DRIVER_DOCS_LEAD` / `_TAGS`), key `nav.readDriverDocs`. Links both ways: each section with a card ends with "Make a fun card" to `/fun-cards?doc=`; `FunCardsRoute` shows `<ReadGuideLink>` to `#<doc>` (hub: top of the guide), and its route now loads the `read` pack too. Fields are described in words only; no fees, validity periods or weight limits beyond the category summary. **The banner `assets-src/read/driver-docs.webp` is a generated placeholder (two flat cards on a gradient): replace it with a Fooocus picture and re-run `pnpm build:read-images`.** Browser-checked: all anchors, the 3 links each way, hub card + banner, no console errors. Facts (category limits, Diia equivalence, 083/o, MTSBU check) are from memory of the cited pages, not re-read: skim them before release.
 - `spa-text.ts` is path-only: one title/description for all `?doc=` pages (no per-doc meta).
 - i18n: keys `funCards.*` (pack) plus `nav.funCards`, `play.funCards.*` (core). Add new keys with a Node script that rewrites the three JSONs (see `apps/web/src/i18n/*.json`, flat, 2-space indent), then run prettier.
-- `FunCardsRoute` passes `photo={null}`; `prefillFromLookup` / `parseFunCardsParams` (plate, vin) exist but are not wired (step 9); `actions.merge(doc, patch)` is ready for it.
+- Step 9: `use-lookup-prefill.ts` (`?plate=` / `?vin=` refetched with `plateQuery` / `vinQuery`, no new /api query so nothing for `offline-cache.ts`; VIN falls back to the decoded make/model/year when the registry has no row) returns none / loading / ready / missed(offline). `FunCardsRoute` merges `prefillFromLookup` into all three documents once per lookup key (derived during render), shows a skeleton card while loading and a small note on done / miss / offline; junk params are dropped silently (random data, no note). Doc tabs carry the plate / vin along. Licence prefill ticks the `categoryForVehicle` category with today's date but does not untick the random ones. Chip: `components/FunDocsChip.tsx` (inline 3-link expander, hidden offline, test) on `ResultCard` (plate link) and `VinResult` (VIN link); its keys `funCards.chip.*` and `funCards.doc.*` are `keep` in core (`packs.ts`). Browser-checked: chip -> техпаспорт prefilled, licence category, `?plate=junk` random; offline hiding only by unit test (dev server cannot load lazy chunks offline).
 - Steps 4-5 verified in a browser (chrome-devtools MCP, dev server on :5173). Work step by step and STOP after each step (owner's instruction).
+
+## Open items (carried over, not part of a step)
+
+- Step 7 sync NOT browser-checked with a real sign-in.
+- Step 8 banner `assets-src/read/driver-docs.webp` is a generated placeholder: owner replaces it with a Fooocus picture, then `pnpm build:read-images`. Step 8 facts (category limits, Diia, 083/o, MTSBU) not re-verified against sources.
+- Step 9: offline hiding of the chip only unit-tested (dev server cannot load lazy chunks offline); `FunDocsChip` links by the Cyrillic-normalised plate from `data.plate` (parser normalises it, works).
+- Optional nit (ask the owner): at ~1280px the drunk-mode 18 deg tilt overlaps the header and clips at the left edge.
 
 ## Steps
 
@@ -64,7 +71,7 @@ Photo: IndexedDB `carplates.fun-cards` (add to `lib/clear-device-data.ts`). Text
 - [x] 6. Export: PNG, PDF, "scan" PNG; watermark tested on every path, doc kind and style (verified in a browser)
 - [x] 7. Saving: `funCards` in `userSettingsSchema` (rebuild `@carplates/shared`), localStorage for guests, sync for signed-in users
 - [x] 8. Guide `/read/driver-docs` (inline `L10n` ua/ru/en, dated `SOURCES`, banner via `build:read-images`) + cross-links
-- [ ] 9. Prefill via `?plate=` / `?vin=`, then the "🪪 Fun docs" chip
+- [x] 9. Prefill via `?plate=` / `?vin=`, then the "🪪 Fun docs" chip
 - [ ] 10. Docs: features-reference "Fun cards", plan-done entry, privacy note (photo stays local)
 - [ ] Backlog: міжнародне посвідчення (A6), зелена карта, тимчасовий талон, довіреність, довідка 083/о; MediaPipe face crop; background removal
 

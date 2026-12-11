@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useSearchParams } from 'react-router'
@@ -13,10 +14,11 @@ import FunCardCanvas from './FunCardCanvas'
 import FunCardEditor from './FunCardEditor'
 import FunCardExport from './FunCardExport'
 import FunCardsHub from './FunCardsHub'
-import { parseFunCardsParams } from './helpers'
+import { parseFunCardsParams, prefillFromLookup } from './helpers'
 import type { RenderInput } from './render'
 import { DOC_KINDS } from './types'
 import { useFunCardActions } from './use-fun-card-actions'
+import { useLookupPrefill } from './use-lookup-prefill'
 import { usePhotoActions } from './use-photo-actions'
 
 // Lazy-loaded (see App.tsx). A just-for-fun novelty generator: the watermark is part of every render and export.
@@ -28,6 +30,16 @@ export default function FunCardsRoute(): ReactNode {
   const actions = useFunCardActions(doc, params.cat)
   const photo = usePhotoActions(actions.style.grayscale)
   const drunk = useUiStore(s => s.cardTiltEnabled)
+
+  // A lookup (?plate= / ?vin=) fills the vehicle fields of every document once; person fields stay random.
+  const lookup = useLookupPrefill(params)
+  const [appliedKey, setAppliedKey] = useState('')
+  if (lookup.status === 'ready' && lookup.key !== appliedKey) {
+    setAppliedKey(lookup.key)
+    for (const kind of DOC_KINDS) actions.merge(kind, prefillFromLookup(kind, lookup.source))
+  }
+  const loading = lookup.status === 'loading' || (lookup.status === 'ready' && lookup.key !== appliedKey)
+  const carry = params.plate ? `&plate=${params.plate}` : params.vin ? `&vin=${params.vin}` : ''
 
   const input: RenderInput | null = doc ? { doc, fields: actions.fields, style: actions.style } : null
 
@@ -45,7 +57,7 @@ export default function FunCardsRoute(): ReactNode {
           {DOC_KINDS.map(kind => (
             <NavLink
               key={kind}
-              to={`/fun-cards?doc=${kind}`}
+              to={`/fun-cards?doc=${kind}${carry}`}
               viewTransition
               aria-current={kind === doc ? 'page' : undefined}
               className={cn(
@@ -65,8 +77,26 @@ export default function FunCardsRoute(): ReactNode {
       {doc && input ? (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-3 lg:sticky lg:top-4 lg:self-start">
-            <FunCardCanvas input={input} photo={photo.photo} drunk={drunk} />
-            <FunCardExport input={input} photo={photo.photo} />
+            {loading ? (
+              <div
+                role="status"
+                aria-label={t('funCards.prefill.loading')}
+                className="aspect-[1.586] w-full animate-pulse rounded-2xl bg-border"
+              />
+            ) : (
+              <>
+                <FunCardCanvas input={input} photo={photo.photo} drunk={drunk} />
+                <FunCardExport input={input} photo={photo.photo} />
+              </>
+            )}
+            {lookup.status === 'ready' && (
+              <p className="text-center text-xs text-[var(--color-muted)]">{t('funCards.prefill.done')}</p>
+            )}
+            {lookup.status === 'missed' && (
+              <p role="status" className="text-center text-xs text-[var(--color-muted)]">
+                {t(lookup.offline ? 'funCards.prefill.offline' : 'funCards.prefill.missed')}
+              </p>
+            )}
             <p className="text-center text-xs text-[var(--color-muted)]">{t('funCards.novelty')}</p>
             <p className="text-center text-xs text-[var(--color-muted)]">
               {t(actions.synced ? 'funCards.save.account' : 'funCards.save.guest')}

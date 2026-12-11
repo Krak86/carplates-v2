@@ -6231,5 +6231,11 @@
   "funCards.photo.error.type": "Цей файл не є зображенням.",
   "funCards.photo.error.size": "Фото завелике (не більше 20 МБ).",
   "funCards.photo.error.load": "Не вдалося відкрити фото.",
-  "nav.readDriverDocs": "Документи водія: що возити з собою"
+  "nav.readDriverDocs": "Документи водія: що возити з собою",
+  "funCards.chip.label": "Жартівливі документи",
+  "funCards.chip.title": "Зробити жартівливе посвідчення, техпаспорт або поліс для цього авто",
+  "funCards.prefill.loading": "Завантажуємо авто",
+  "funCards.prefill.done": "Дані авто підставлено. Імена власника та водія випадкові.",
+  "funCards.prefill.missed": "Не вдалося завантажити авто, тож у картці випадкові дані.",
+  "funCards.prefill.offline": "Ви офлайн, тож у картці випадкові дані."
 }

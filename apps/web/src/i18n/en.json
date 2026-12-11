@@ -5715,5 +5715,11 @@
   "funCards.photo.error.type": "That file is not an image.",
   "funCards.photo.error.size": "The photo is too big (20 MB at most).",
   "funCards.photo.error.load": "The photo could not be opened.",
-  "nav.readDriverDocs": "Driver documents: what to carry"
+  "nav.readDriverDocs": "Driver documents: what to carry",
+  "funCards.chip.label": "Fun docs",
+  "funCards.chip.title": "Make a novelty licence, registration certificate or policy for this car",
+  "funCards.prefill.loading": "Loading the car",
+  "funCards.prefill.done": "Car details filled in. Owner and holder names are random.",
+  "funCards.prefill.missed": "Could not load that car, so the card has random data.",
+  "funCards.prefill.offline": "You are offline, so the card has random data."
 }

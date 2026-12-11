@@ -23,6 +23,7 @@ import PageShareButton from '@/components/PageShareButton'
 import PlateCardButton from '@/components/PlateCardButton'
 import NewCarsLink from '@/components/NewCarsLink'
 import EstimatedValueChip from '@/components/EstimatedValueChip'
+import FunDocsChip from '@/components/FunDocsChip'
 import CardTiltToggle from '@/components/CardTiltToggle'
 import RaceGameButton from '@/components/game/RaceGameButton'
 import RaceTestDriveChip from '@/components/game/RaceTestDriveChip'
@@ -444,6 +445,7 @@ export default function ResultCard({ data }: Props): ReactNode {
                 <Model360Button brand={c.brand} model={c.model} />
                 <TuningChip brand={c.brand} model={c.model} year={c.makeYear} body={c.body} />
                 <PartsCatalogChip vin={hasVin ? c.vin : null} brand={c.brand} />
+                <FunDocsChip plate={data.plate} vin={hasVin ? c.vin : null} />
                 <RaceTestDriveChip onOpen={() => setRaceOpenSignal(n => n + 1)} />
                 {data.plate && (
                   <PlateCardButton
