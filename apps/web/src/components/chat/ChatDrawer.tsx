@@ -1,4 +1,5 @@
-import { CHAT_MAX_MESSAGE_CHARS } from '@carplates/shared'
+import { CHAT_MAX_MESSAGE_CHARS, detectPersonalData, personalDataKinds, redactPersonalData } from '@carplates/shared'
+import type { PersonalDataKind } from '@carplates/shared'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent, KeyboardEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +12,7 @@ import { useUiStore } from '@/store/ui-store'
 import ChatDeleteDialog from './ChatDeleteDialog'
 import ChatHistory from './ChatHistory'
 import ChatMessage from './ChatMessage'
+import ChatPersonalDataDialog from './ChatPersonalDataDialog'
 import {
   chatTitle,
   clearConversations,
@@ -42,6 +44,10 @@ export default function ChatDrawer(): ReactNode {
   const { state, send, stop, reset, load, retry } = useChatActions(initial[0]?.turns ?? [])
   const [saved, setSaved] = useState<StoredChat[]>(initial)
   const [showHistory, setShowHistory] = useState(false)
+  // The slide-in plays only after a switch between the chat and the history, not when the drawer opens.
+  const [switched, setSwitched] = useState(false)
+  // A message that looks like it holds personal data waits here for the visitor's choice (mask, send as typed, edit).
+  const [pending, setPending] = useState<{ text: string; kinds: PersonalDataKind[] } | null>(null)
   // `null` = nothing to confirm; `'all'` = delete every kept conversation; otherwise the one to delete.
   const [toDelete, setToDelete] = useState<StoredChat | 'all' | null>(null)
   const [draft, setDraft] = useState(() => prefillFromParam(params.get('q')) || useUiStore.getState().chatPrefill)
@@ -52,6 +58,13 @@ export default function ChatDrawer(): ReactNode {
   const locked = phase === 'error' && error === 'rate'
   const canRetry = (phase === 'error' && error === 'unavailable') || phase === 'cancelled'
   const lastIndex = turns.length - 1
+  // Nothing to open while there is no kept conversation and the current one is empty.
+  const hasHistory = saved.length > 0 || turns.length > 0
+
+  const showView = (history: boolean): void => {
+    setShowHistory(history)
+    setSwitched(true)
+  }
 
   // Keep the newest text in view while it streams.
   useEffect(() => {
@@ -99,13 +112,13 @@ export default function ChatDrawer(): ReactNode {
     reset()
     setChatId(newChatId())
     setDraft('')
-    setShowHistory(false)
+    showView(false)
   }
 
   const openHistory = (): void => {
     saveConversation(chatId, turns)
     setSaved(loadConversations())
-    setShowHistory(true)
+    showView(true)
   }
 
   const openConversation = (chat: StoredChat): void => {
@@ -113,7 +126,7 @@ export default function ChatDrawer(): ReactNode {
     setChatId(chat.id)
     load(chat.turns)
     setDraft('')
-    setShowHistory(false)
+    showView(false)
   }
 
   const confirmDelete = (): void => {
@@ -153,8 +166,20 @@ export default function ChatDrawer(): ReactNode {
 
   const submit = (text: string): void => {
     if (!text.trim() || busy || locked) return
+    const matches = detectPersonalData(text)
+    if (matches.length > 0) {
+      setPending({ text, kinds: personalDataKinds(matches) })
+      return
+    }
     send(text)
     setDraft('')
+  }
+
+  const sendPending = (masked: boolean): void => {
+    if (!pending) return
+    send(masked ? redactPersonalData(pending.text) : pending.text)
+    setDraft('')
+    setPending(null)
   }
 
   const onSubmit = (e: FormEvent): void => {
@@ -200,7 +225,7 @@ export default function ChatDrawer(): ReactNode {
               {t('chat.title')}
             </h2>
             <div className="flex items-center gap-1">
-              {!showHistory && (
+              {!showHistory && hasHistory && (
                 <button
                   type="button"
                   onClick={openHistory}
@@ -246,63 +271,68 @@ export default function ChatDrawer(): ReactNode {
             {t('chat.privacy')}
           </p>
 
-          <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-3">
-            {showHistory ? (
-              <ChatHistory
-                items={saved}
-                currentId={chatId}
-                onOpen={openConversation}
-                onDelete={chat => setToDelete(chat)}
-                onDeleteAll={() => setToDelete('all')}
-                onBack={() => setShowHistory(false)}
-              />
-            ) : turns.length === 0 ? (
-              <div className="flex flex-col gap-3">
-                <p className="text-sm text-[var(--color-muted)]">{t('chat.empty')}</p>
-                <p className="-mb-1 text-xs text-[var(--color-muted)]">{t('chat.suggest.label')}</p>
-                <ul className="flex flex-wrap gap-2">
-                  {SUGGESTIONS.map(key => (
-                    <li key={key}>
-                      <button
-                        type="button"
-                        onClick={() => submit(t(key))}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--color-border)] px-3 py-1.5 text-left text-xs hover:bg-[var(--color-bg)]"
-                      >
-                        <span aria-hidden>💬</span>
-                        {t(key)}
-                      </button>
-                    </li>
+          <div ref={listRef} className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-3">
+            <div
+              key={showHistory ? 'history' : 'chat'}
+              className={switched ? (showHistory ? 'animate-tab-from-right' : 'animate-tab-from-left') : undefined}
+            >
+              {showHistory ? (
+                <ChatHistory
+                  items={saved}
+                  currentId={chatId}
+                  onOpen={openConversation}
+                  onDelete={chat => setToDelete(chat)}
+                  onDeleteAll={() => setToDelete('all')}
+                  onBack={() => showView(false)}
+                />
+              ) : turns.length === 0 ? (
+                <div className="flex flex-col gap-3">
+                  <p className="text-sm text-[var(--color-muted)]">{t('chat.empty')}</p>
+                  <p className="-mb-1 text-xs text-[var(--color-muted)]">{t('chat.suggest.label')}</p>
+                  <ul className="flex flex-wrap gap-2">
+                    {SUGGESTIONS.map(key => (
+                      <li key={key}>
+                        <button
+                          type="button"
+                          onClick={() => submit(t(key))}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--color-border)] px-3 py-1.5 text-left text-xs hover:bg-[var(--color-bg)]"
+                        >
+                          <span aria-hidden>💬</span>
+                          {t(key)}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <ul className="flex flex-col gap-3" aria-label={t('chat.history')}>
+                  {turns.map((turn, i) => (
+                    <ChatMessage
+                      key={i}
+                      turn={turn}
+                      onNavigate={keepAndLeave}
+                      streaming={busy && i === lastIndex}
+                      stopped={phase === 'cancelled' && i === lastIndex}
+                    />
                   ))}
                 </ul>
-              </div>
-            ) : (
-              <ul className="flex flex-col gap-3" aria-label={t('chat.history')}>
-                {turns.map((turn, i) => (
-                  <ChatMessage
-                    key={i}
-                    turn={turn}
-                    onNavigate={keepAndLeave}
-                    streaming={busy && i === lastIndex}
-                    stopped={phase === 'cancelled' && i === lastIndex}
-                  />
-                ))}
-              </ul>
-            )}
+              )}
 
-            {!showHistory && phase === 'error' && error && (
-              <p role="alert" className="mt-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm">
-                {t(`chat.error.${error}`)}
-              </p>
-            )}
-            {!showHistory && canRetry && (
-              <button
-                type="button"
-                onClick={retry}
-                className="mt-3 rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-sm hover:bg-[var(--color-bg)]"
-              >
-                {t('chat.retry')}
-              </button>
-            )}
+              {!showHistory && phase === 'error' && error && (
+                <p role="alert" className="mt-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm">
+                  {t(`chat.error.${error}`)}
+                </p>
+              )}
+              {!showHistory && canRetry && (
+                <button
+                  type="button"
+                  onClick={retry}
+                  className="mt-3 rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-sm hover:bg-[var(--color-bg)]"
+                >
+                  {t('chat.retry')}
+                </button>
+              )}
+            </div>
           </div>
 
           <form
@@ -346,6 +376,14 @@ export default function ChatDrawer(): ReactNode {
           </form>
         </div>
       </Modal>
+      {pending && (
+        <ChatPersonalDataDialog
+          kinds={pending.kinds}
+          onSendMasked={() => sendPending(true)}
+          onSendAsIs={() => sendPending(false)}
+          onEdit={() => setPending(null)}
+        />
+      )}
       {toDelete !== null && (
         <ChatDeleteDialog
           title={toDelete === 'all' ? null : chatTitle(toDelete.turns)}

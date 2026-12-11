@@ -5450,5 +5450,15 @@
   "chat.ask.link": "Ask the assistant",
   "chat.ask.q.notFound": "Why might a Ukrainian plate not be found in the registry?",
   "chat.ask.q.notFoundVin": "Why might a VIN not be found in the registry?",
-  "chat.ask.q.invalid": "How do I check that a plate or VIN is typed correctly, and what formats are valid?"
+  "chat.ask.q.invalid": "How do I check that a plate or VIN is typed correctly, and what formats are valid?",
+  "chat.pii.title": "Personal data in your message?",
+  "chat.pii.body": "Your message may contain personal data. Google may use it and human reviewers may read it. Found:",
+  "chat.pii.kind.card": "a bank card number",
+  "chat.pii.kind.iban": "an IBAN",
+  "chat.pii.kind.email": "an e-mail address",
+  "chat.pii.kind.phone": "a phone number",
+  "chat.pii.kind.taxId": "a 10-digit tax number",
+  "chat.pii.sendMasked": "Send with the data hidden (***)",
+  "chat.pii.edit": "Edit the message",
+  "chat.pii.sendAsIs": "Send as typed"
 }

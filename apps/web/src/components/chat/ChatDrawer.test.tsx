@@ -78,6 +78,41 @@ describe('ChatDrawer', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
+  it('hides the history button until there is something to open', () => {
+    const { unmount } = renderDrawer()
+    expect(screen.queryByRole('button', { name: /saved conversations|збережені розмови/i })).not.toBeInTheDocument()
+    unmount()
+    saveConversation('a', [{ role: 'user', text: 'old question', tools: [], sources: [] }])
+    renderDrawer()
+    expect(screen.getByRole('button', { name: /saved conversations|збережені розмови/i })).toBeInTheDocument()
+  })
+
+  it('asks before sending personal data: masks it on request, never sends on edit', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+      sseResponse([frame({ type: 'token', text: 'ok' }), frame({ type: 'done' })])
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderDrawer()
+    const text = 'my mail is ivan@example.com, is AA 1234 BB stolen?'
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: text } })
+    fireEvent.click(screen.getByRole('button', { name: /send|надіслати/i }))
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: /edit the message|редагувати повідомлення/i }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.getByRole('textbox')).toHaveValue(text)
+
+    fireEvent.click(screen.getByRole('button', { name: /send|надіслати/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /hidden|приховавши/i }))
+    await screen.findByText('ok')
+    const body = JSON.parse(fetchMock.mock.calls[0]![1].body as string) as {
+      messages: { content: string }[]
+    }
+    expect(body.messages.at(-1)!.content).toBe('my mail is ***, is AA 1234 BB stolen?')
+  })
+
   it('moves the old single kept conversation into the list and shows it', () => {
     localStorage.setItem(
       'carplates.chat.history',

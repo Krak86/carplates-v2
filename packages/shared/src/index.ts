@@ -1325,3 +1325,11 @@ export {
   type ChatSource,
   type ChatStatus
 } from './chat.js'
+export {
+  detectPersonalData,
+  PERSONAL_DATA_KINDS,
+  personalDataKinds,
+  redactPersonalData,
+  type PersonalDataKind,
+  type PersonalDataMatch
+} from './personalData.js'
