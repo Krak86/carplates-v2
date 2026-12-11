@@ -141,3 +141,5 @@ at least one of `packages` / `remotes` / HTTPS `websiteUrl`). Domain namespace i
 Every tool answer stays under `MAX_RESULT_CHARS` (100k characters, `helpers.ts`); `jsonResult` returns an MCP error past it. `registry_stats` `overview` keeps the 50 biggest
 brands and bodies (`brandCount` / `bodyCount` hold the full counts; topic `brands` has the 100 biggest). Measured on prod-size data 2026-12-11: overview 3.3 MB -> 21 KB; the
 other tools were already 2-52 KB.
+
+Published 2026-12-11 as `app.carsua/carsua` 1.0.0 (mcp-publisher from the registry GitHub releases, asset `mcp-publisher_windows_amd64.tar.gz`, NOT the `registry_*` assets, those are the registry server). To update: bump `version` in `infra/mcp/server.json`, run `mcp-publisher login dns --domain carsua.app` again, then `mcp-publisher publish`.
