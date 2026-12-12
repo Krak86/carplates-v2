@@ -164,13 +164,14 @@ Held out by plate, SigLIP 2: probe make top-1 39.6 % / model top-3 43.8 %, kNN 5
 
 ```
 Continue "Photo search: car model guess + live progress".
-Read docs/photo-model-guess-plan.md (the plan; it is short) and the
-PLAN.md section "Photo search: car model guess + live progress" for which
-step is next (first unchecked box). Do ONLY that one step (S1..S8), reading only the
-files it names; grep `^## ` in big docs, never read them whole.
-Self-hosted only (no Gemini). Model: SigLIP 2 base int8 vs CLIP B/32
-baseline, decided by the eval gate in S3; stop the plan if the gate fails.
-S1 and S2 are done (see "S1 result" / "S2 result" in the plan); the next box is S3.
-When done: tests green, tick the box, record numbers in PLAN.md, end with
-a commit message (no git commit).
+Read docs/photo-model-guess-plan.md (the plan, incl. "S3 result" and the S4/S5 notes) and the
+PLAN.md section "Photo search: car model guess + live progress". Next is S6, then S7, then S8
+(do ONE step per session, reading only the files it names; grep `^## ` in big docs, never read them whole).
+State: S1-S5 are done. The S3 gate FAILED (make top-1 51 %, model top-3 44 % held out), but the owner
+decided to ship the model-guess cards as an EXPERIMENT (ALPR tower "auto" = SigLIP 2 + probe vs CLIP, higher
+top-1 wins; cards only from score 0.35) and may remove it after trying it on prod (removal recipe in PLAN.md S5).
+GitHub variable PHOTO_MODEL_GUESS=1 is already set. Do not tune or extend the guess itself; S6/S7 (live progress)
+and S8 (manual check, docs, release entry) do not depend on its accuracy. S8 bookkeeping must state the failed gate
+and the numbers honestly. Self-hosted only (no Gemini). No Python on this machine (ALPR tests: pnpm alpr:test).
+When done: tests green, tick the box, record numbers in PLAN.md, end with a commit message (no git commit/push).
 ```
