@@ -93,6 +93,10 @@ Zero-shot knows these cars only as well as its web data does: Lada and Lanos fai
   - Check `eval.mjs`: plate reads and latency unchanged.
   - Record the gate verdict. **Stop the plan here if it fails.**
 
+### S3 result (2026-12-12): GATE FAILED, plan stopped before S4
+
+Held out by plate, SigLIP 2: probe make top-1 39.6 % / model top-3 43.8 %, kNN 51.0 % / 36.5 %; CLIP probe 39.6 % / 42.7 %. Needed 70 % / 50 %; not even make-only passes. Numbers, method and caveats: PLAN.md S3. S4-S5 are not built; S6-S7 (progress) are independent and can proceed.
+
 ### S4 - shared contract + API
 
 - `packages/shared/src/photoModels.ts` (own file, **never `schemas.ts`**; fields `.nullable().optional()`): the response schema, threshold constants and a weak-guess filter. Tests, then `pnpm --filter @carplates/shared build`.

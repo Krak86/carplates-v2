@@ -5,7 +5,9 @@ CLIP B/32, int8 ONNX, fetched at image build) and compared by cosine against the
 with UA registrations (`models/car_labels.json`, `car_text_emb_<name>.npy`). Kept apart from app.py so it imports without the plate
 models. Best-effort by design: the caller treats any failure as "no guess".
 
-Scores are a softmax over the cosines (`SOFTMAX_SCALE`), a stand-in until S3 calibrates them on the eval.
+Without a probe, scores are a softmax over the cosines (`SOFTMAX_SCALE`). With `models/car_probe_<name>.npz` (`build_gallery.py`, S3) the
+logits are SCALE * x . (T + D)^T: T = mean text embedding of a model, D = learned delta of the classes that had photos (zero-shot
+for every other class), and the softmax temperature is the one calibrated on held-out photos.
 """
 
 import json
@@ -58,11 +60,38 @@ _lock = threading.Lock()
 _sessions: dict[str, Any] = {}
 _text: dict[str, np.ndarray] = {}
 _labels: list[dict[str, Any]] | None = None
+_probes: dict[str, "Probe | None"] = {}
 
 
 class Guess(NamedTuple):
     key: str
     score: float
+
+
+class Probe(NamedTuple):
+    base: np.ndarray  # (labels, dim) L2-normalised mean text embedding
+    classes: np.ndarray  # label rows that have a delta
+    delta: np.ndarray  # (classes, dim)
+    temperature: float
+
+
+def _probe(name: str) -> "Probe | None":
+    """The trained probe of a tower, or None (zero-shot only) when `car_probe_<name>.npz` is not shipped."""
+    with _lock:
+        if name not in _probes:
+            path = MODELS_DIR / f"car_probe_{name}.npz"
+            if not path.exists():
+                _probes[name] = None
+            else:
+                data = np.load(path)
+                text = np.load(MODELS_DIR / f"car_text_emb_{name}.npy").astype(np.float32).mean(axis=1)
+                _probes[name] = Probe(
+                    text / np.linalg.norm(text, axis=1, keepdims=True),
+                    data["classes"],
+                    data["delta"].astype(np.float32),
+                    float(data["temperature"]),
+                )
+        return _probes[name]
 
 
 def _session(name: str) -> Any:
@@ -116,10 +145,27 @@ def embed(rgb: np.ndarray, name: str) -> np.ndarray:
     return out / np.linalg.norm(out)
 
 
-def rank(embedding: np.ndarray, text: np.ndarray, labels: list[dict[str, Any]], count: int = GUESS_COUNT) -> list[Guess]:
-    """Top `count` labels by cosine (best prompt per label), score = softmax over all labels."""
-    cos = (text @ embedding).max(axis=1)
-    logits = SOFTMAX_SCALE * (cos - cos.max())
+def probe_logits(embedding: np.ndarray, probe: Probe) -> np.ndarray:
+    """Calibrated logits of every label: zero-shot cosine plus the learned delta of the classes that have one."""
+    logits = SOFTMAX_SCALE * (probe.base @ embedding)
+    logits[probe.classes] += SOFTMAX_SCALE * (probe.delta @ embedding)
+    return logits * probe.temperature
+
+
+def rank(
+    embedding: np.ndarray,
+    text: np.ndarray,
+    labels: list[dict[str, Any]],
+    count: int = GUESS_COUNT,
+    probe: "Probe | None" = None,
+) -> list[Guess]:
+    """Top `count` labels, score = softmax over all labels. Zero-shot: cosine of the best prompt; with a probe: its logits."""
+    if probe is None:
+        cos = (text @ embedding).max(axis=1)
+        logits = SOFTMAX_SCALE * (cos - cos.max())
+    else:
+        cos = logits = probe_logits(embedding, probe)
+        logits = logits - logits.max()
     probs = np.exp(logits)
     probs /= probs.sum()
     top = np.argsort(-cos)[:count]
@@ -140,6 +186,7 @@ def pick_vehicles(vehicles: list[Vehicle], frame_size: tuple[int, int]) -> list[
 def guess_models(frame: np.ndarray, name: str = DEFAULT_MODEL) -> list[dict[str, Any]]:
     """`[{box (0-1 fractions), kind, guesses [{key, score}], ms}]` for a BGR frame, largest vehicle first."""
     labels, text = _labels_and_text(name)
+    probe = _probe(name)
     height, width = frame.shape[:2]
     results = []
     for v in pick_vehicles(detect_vehicles(frame), (height, width)):
@@ -149,7 +196,7 @@ def guess_models(frame: np.ndarray, name: str = DEFAULT_MODEL) -> list[dict[str,
         cx2, cy2 = int(min(x2 + pad_x, width)), int(min(y2 + pad_y, height))
         crop = np.ascontiguousarray(frame[cy1:cy2, cx1:cx2, ::-1])  # BGR -> RGB
         started = time.perf_counter()
-        guesses = rank(embed(crop, name), text, labels)
+        guesses = rank(embed(crop, name), text, labels, probe=probe)
         results.append(
             {
                 "box": {"x": x1 / width, "y": y1 / height, "w": (x2 - x1) / width, "h": (y2 - y1) / height},

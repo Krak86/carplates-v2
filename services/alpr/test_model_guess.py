@@ -5,6 +5,7 @@ import unittest
 
 import numpy as np
 
+import build_gallery
 import model_guess
 from vehicle import Vehicle
 
@@ -34,6 +35,50 @@ class Rank(unittest.TestCase):
         self.assertEqual([g.key for g in guesses], ["m/1", "m/3", "m/0"])
         self.assertTrue(guesses[0].score > guesses[1].score > guesses[2].score)
         self.assertLessEqual(sum(g.score for g in guesses), 1.0 + 1e-6)
+
+
+class ProbeRank(unittest.TestCase):
+    def setUp(self) -> None:
+        self.labels = [{"key": f"m/{i}"} for i in range(3)]
+        self.base = np.eye(3, 4, dtype=np.float32)  # three orthogonal "text" directions in 4 dims
+        self.x = np.array([0.6, 0.8, 0, 0], dtype=np.float32)
+
+    def test_a_class_without_delta_keeps_its_zero_shot_logit(self) -> None:
+        probe = model_guess.Probe(self.base, np.array([2]), np.zeros((1, 4), np.float32), 1.0)
+        logits = model_guess.probe_logits(self.x, probe)
+        np.testing.assert_allclose(logits, model_guess.SOFTMAX_SCALE * (self.base @ self.x), rtol=1e-5)
+
+    def test_a_delta_can_overturn_the_zero_shot_order_and_temperature_flattens_scores(self) -> None:
+        delta = np.array([[0.6, 0.8, 0.9, 0]], np.float32)  # pulls class 2 towards x
+        probe = model_guess.Probe(self.base, np.array([2]), delta, 1.0)
+        text = self.base[:, None, :]
+        self.assertEqual(model_guess.rank(self.x, text, self.labels)[0].key, "m/1")
+        self.assertEqual(model_guess.rank(self.x, text, self.labels, probe=probe)[0].key, "m/2")
+        flat = model_guess.Probe(self.base, np.array([2]), delta, 0.1)
+        self.assertLess(model_guess.rank(self.x, text, self.labels, probe=flat)[0].score, model_guess.rank(self.x, text, self.labels, probe=probe)[0].score)
+
+    def test_a_missing_probe_file_means_zero_shot(self) -> None:
+        self.assertIsNone(model_guess._probe("no-such-tower"))
+
+
+class Gallery(unittest.TestCase):
+    def test_folds_keep_a_group_together_and_use_every_fold(self) -> None:
+        groups = np.array([f"p{i % 12}" for i in range(60)])
+        ids = build_gallery.grouped_folds(groups, 5)
+        for g in np.unique(groups):
+            self.assertEqual(len(set(ids[groups == g])), 1)
+        self.assertEqual(set(ids), set(range(5)))
+
+    def test_fit_learns_a_class_and_leaves_the_others_to_the_text(self) -> None:
+        rng = np.random.default_rng(1)
+        base = np.eye(4, 8, dtype=np.float32)
+        x = np.tile(np.array([0, 0, 0, 0, 1, 0, 0, 0], np.float32), (6, 1)) + rng.normal(0, 0.02, (6, 8)).astype(np.float32)
+        x /= np.linalg.norm(x, axis=1, keepdims=True)
+        y = np.full(6, 3)  # class 3's text says "dim 3", the photos sit at dim 4
+        classes, d = build_gallery.fit(x, y, base, lam=1.0)
+        self.assertEqual(list(classes), [3])
+        self.assertEqual(int(np.argmax(build_gallery.logits_of(x[:1], base, classes, d))), 3)
+        self.assertNotEqual(int(np.argmax(build_gallery.logits_of(x[:1], base, None, None))), 3)
 
 
 class PickVehicles(unittest.TestCase):
