@@ -66,6 +66,8 @@
     "ingest:iihs": "pnpm --filter @carplates/scripts ingest:iihs",
     "ingest:iihs:csv": "pnpm --filter @carplates/scripts ingest:iihs:csv",
     "export:model-families:csv": "pnpm --filter @carplates/scripts export:model-families:csv",
+    "export:model-labels": "pnpm --filter @carplates/scripts export:model-labels",
+    "alpr:labels": "pnpm --filter @carplates/scripts export:model-labels && docker compose -f infra/docker-compose.alpr.yml run --rm --no-deps -v ./services/alpr/models:/app/models -v ./services/alpr/build_text_emb.py:/app/build_text_emb.py:ro -v ./services/alpr/fetch_car_models.py:/app/fetch_car_models.py:ro -v ./services/alpr/car_models.lock.json:/app/car_models.lock.json:ro --entrypoint sh alpr -c \"pip install -q --target /tmp/p tokenizers && python fetch_car_models.py --text && PYTHONPATH=/tmp/p python build_text_emb.py\"",
     "export:iihs:csv": "pnpm --filter @carplates/scripts export:iihs:csv",
     "ingest:infocar": "pnpm --filter @carplates/scripts ingest:infocar",
     "ingest:infocar:csv": "pnpm --filter @carplates/scripts ingest:infocar:csv",

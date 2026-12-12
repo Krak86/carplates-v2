@@ -72,3 +72,7 @@ e2e/test-results/
 
 # temporary axe-core copy for manual accessibility audits (docs/accessibility-plan.md 5a)
 apps/web/public/axe-tmp*.js
+
+# Photo model guess: downloaded vision/text towers (pinned in services/alpr/car_models.lock.json); only the small .npy/.json outputs are committed
+services/alpr/models/*_vision_int8.onnx
+services/alpr/models/text/

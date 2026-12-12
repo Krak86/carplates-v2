@@ -56,6 +56,16 @@ Zero-shot knows these cars only as well as its web data does: Lada and Lanos fai
 - Pin the SigLIP 2 base and CLIP B/32 int8 ONNX files (sha256, build-time download like the api embedder, or committed if ≤ ~100 MB like YOLOX). Add a Python step `pnpm alpr:labels` that runs the text encoder once → `car_text_emb.npy` (committed). The text encoder is not in the runtime image.
 - Done when: both embedding files exist for both models and `pnpm alpr:test` is green.
 
+### S1 result (done 2026-12-12), what S2 can rely on
+
+- `services/alpr/models/car_labels.json`: `{version, labels:[{key 'make_slug/model_slug', make, model, makeName, modelName, n, prompts:{en, ua}}]}`, 1689 labels. Row order = row order of the embeddings.
+- `car_text_emb_siglip2.npy`: fp16 (1689, 2, 768), prompt 0 = en, 1 = ua. `car_text_emb_clip.npy`: fp16 (1689, 1, 512), en only. Rows are L2-normalised.
+- Vision towers `models/siglip2_vision_int8.onnx` (in: `pixel_values`, out: `pooler_output` 768) and `clip_vision_int8.onnx` (out: `image_embeds` 512): gitignored, fetched at image build by `fetch_car_models.py` (pins in `car_models.lock.json`). Locally they are already in `models/`.
+- Preprocessing (from the HF preprocessor configs): SigLIP 2 = resize to 224x224 (no crop, bilinear), rescale 1/255, mean/std 0.5. CLIP = resize shortest edge 224 (bicubic), centre crop 224, mean [0.481,0.458,0.408], std [0.269,0.261,0.276]. Normalise the image embedding before the cosine.
+- SigLIP's learned logit scale / bias are not in the ONNX: calibrate scores yourself (softmax temperature on the eval).
+- VPS ALPR container baseline: 503 MiB / 1.5 GiB; local dev container idles at 185 MiB. Measure RSS with the model loaded and record it.
+- The eval needs the Docker image rebuilt (`pnpm alpr:build`); `pnpm alpr:test` runs the unit tests; new test files must be added to the `alpr:test` script (mounts + module list in package.json).
+
 ### S2 - zero-shot guesser + eval
 
 - `services/alpr/model_guess.py`:
@@ -148,6 +158,7 @@ step is next (first unchecked box). Do ONLY that one step (S1..S8), reading only
 files it names; grep `^## ` in big docs, never read them whole.
 Self-hosted only (no Gemini). Model: SigLIP 2 base int8 vs CLIP B/32
 baseline, decided by the eval gate in S3; stop the plan if the gate fails.
+S1 is done (see "S1 result" in the plan); the next box is S2.
 When done: tests green, tick the box, record numbers in PLAN.md, end with
 a commit message (no git commit).
 ```

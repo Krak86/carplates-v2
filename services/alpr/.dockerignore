@@ -1,0 +1,5 @@
+# Keep the build context small: dev-only text towers and the eval photos are never part of the image; the vision towers are fetched (and sha256-checked) by the Dockerfile.
+models/text
+models/*_vision_int8.onnx
+eval
+__pycache__
