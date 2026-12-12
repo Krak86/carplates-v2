@@ -53,12 +53,18 @@ const get = async (url, binary = false) => {
   }
   throw new Error(`gave up ${url}`)
 }
-const strip = s =>
-  (s ?? '')
-    .replace(/<[^>]*>/g, '')
+const strip = s => {
+  // Repeat until stable: one pass over "<scr<b>ipt>" would leave a tag behind.
+  let t = s ?? ''
+  for (let prev = null; prev !== t; ) {
+    prev = t
+    t = t.replace(/<[^>]*>/g, '')
+  }
+  return t
     .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
+}
 
 const fetchClass = async (c, i) => {
   if (done.has(c.key)) return
