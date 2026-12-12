@@ -97,6 +97,7 @@ import {
   modelSuggestionsResponseSchema,
   plateHistoryResponseSchema,
   plateLookupResponseSchema,
+  photoModelsResponseSchema,
   plateRecognizeResponseSchema,
   photoVehiclesSchema,
   vinRecognizeResponseSchema,
@@ -255,6 +256,7 @@ import type {
   ModelSuggestionsResponse,
   PlateHistoryResponse,
   PlateLookupResponse,
+  PhotoModelsResponse,
   PlateRecognizeResponse,
   VinRecognizeResponse,
   SafetyRatingsResponse,
@@ -885,6 +887,19 @@ export async function recognizePlate(
     // Best-effort extra (outside `schemas.ts`): a malformed one is simply no check, never a failed recognition.
     vehicles: photoVehiclesSchema.safeParse(body).data?.vehicles ?? []
   }
+}
+
+/** Looks-like guesses of the cars in a photo with no readable plate. Best-effort for the caller: 503 (feature off) and errors mean "no cards". */
+export async function recognizeModel(file: File, signal?: AbortSignal): Promise<PhotoModelsResponse> {
+  const form = new FormData()
+  form.append('image', file)
+  const res = await fetch(`${BASE}/api/recognize/model`, {
+    method: 'POST',
+    body: form,
+    signal,
+    headers: { accept: 'application/json' }
+  })
+  return photoModelsResponseSchema.parse(await unwrap(res))
 }
 
 export async function recognizeVin(file: File, signal?: AbortSignal): Promise<VinRecognizeResponse> {

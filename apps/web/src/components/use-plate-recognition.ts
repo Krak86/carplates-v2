@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { normalizePlate } from '@carplates/shared'
-import type { PhotoMeta, PhotoVehicle, PlateCandidate, ShareMetaResponse } from '@carplates/shared'
+import type { PhotoMeta, PhotoModelCar, PhotoVehicle, PlateCandidate, ShareMetaResponse } from '@carplates/shared'
 
-import { ApiError, recognizePlate, recognizeVin, shareImageUrl } from '@/lib/api'
+import { ApiError, recognizeModel, recognizePlate, recognizeVin, shareImageUrl } from '@/lib/api'
 import { shrinkImage } from '@/lib/image'
 import { readPhotoMeta } from '@/lib/photo-meta'
 import { readVinBarcode } from '@/lib/vin-barcode'
@@ -29,6 +29,8 @@ export type PhotoThumbnail = {
   fromDocument: boolean
   /** The car the ALPR saw around each plate (matched to a candidate by its plate box); empty when the check is off. */
   vehicles: PhotoVehicle[]
+  /** "Looks like" cars for a plate photo that had no readable plate (best-effort, empty when the feature is off or nothing was clear). */
+  modelCars: PhotoModelCar[]
   /** Opened from someone's shared link: shown as is, nothing was recognized here. */
   shared: boolean
 }
@@ -72,8 +74,23 @@ async function readVin(file: File, signal: AbortSignal): Promise<Reads> {
 
 // The whole photo goes to the server, which tiles it for small plates. Uploading only on-device crops was tried and
 // dropped: it lost plates the detector misses (docs/plan-done.md "Photo search: on-device plate crops").
-async function readPlate(file: File, signal: AbortSignal): Promise<Reads> {
-  const res = await recognizePlate(await shrinkImage(file), signal)
+async function readPlate(file: File, signal: AbortSignal, onNoPlate: (cars: PhotoModelCar[]) => void): Promise<Reads> {
+  const shrunk = await shrinkImage(file)
+  let res: Awaited<ReturnType<typeof recognizePlate>>
+  try {
+    res = await recognizePlate(shrunk, signal)
+  } catch (error) {
+    // No plate: try to say what the car looks like. Never fails the recognition (503 = feature off, errors = no cards).
+    if (error instanceof ApiError && error.status === 404) {
+      onNoPlate(
+        await recognizeModel(shrunk, signal).then(
+          r => r.cars,
+          () => []
+        )
+      )
+    }
+    throw error
+  }
   return {
     values: res.candidates.map(c => c.plate),
     candidates: res.candidates,
@@ -112,7 +129,9 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
     mutationFn: async ({ file, mode }: Job) => {
       abortRef.current = new AbortController()
       const { signal } = abortRef.current
-      return mode === 'vin' ? readVin(file, signal) : readPlate(file, signal)
+      return mode === 'vin'
+        ? readVin(file, signal)
+        : readPlate(file, signal, modelCars => setPhoto(prev => (prev ? { ...prev, modelCars } : prev)))
     },
     onSuccess: data => {
       const top = data.values[0]
@@ -151,6 +170,7 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
         file,
         fromDocument: false,
         vehicles: [],
+        modelCars: [],
         shared: false
       }
     })
@@ -174,6 +194,7 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
         file: null,
         fromDocument: false,
         vehicles: [],
+        modelCars: [],
         shared: true
       }
     })

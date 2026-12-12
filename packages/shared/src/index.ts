@@ -1394,3 +1394,16 @@ export {
   type PersonalDataKind,
   type PersonalDataMatch
 } from './personalData.js'
+export {
+  PHOTO_MODEL_ALT_MIN_SCORE,
+  PHOTO_MODEL_MAX_ALTERNATIVES,
+  PHOTO_MODEL_MAX_CARS,
+  PHOTO_MODEL_MIN_SCORE,
+  keepPhotoModelGuesses,
+  photoModelCarSchema,
+  photoModelGuessSchema,
+  photoModelsResponseSchema,
+  type PhotoModelCar,
+  type PhotoModelGuess,
+  type PhotoModelsResponse
+} from './photoModels.js'

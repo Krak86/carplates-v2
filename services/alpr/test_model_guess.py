@@ -61,6 +61,15 @@ class ProbeRank(unittest.TestCase):
         self.assertIsNone(model_guess._probe("no-such-tower"))
 
 
+class Auto(unittest.TestCase):
+    def test_auto_keeps_the_tower_with_the_higher_top_score(self) -> None:
+        crop = np.full((300, 400, 3), 128, dtype=np.uint8)
+        guesses, tower = model_guess._guess_crop(crop, "auto")
+        scores = {t: model_guess._guess_crop(crop, t)[0][0].score for t in model_guess.AUTO_TOWERS}
+        self.assertEqual(tower, max(scores, key=scores.get))
+        self.assertEqual(len(guesses), 3)
+
+
 class Gallery(unittest.TestCase):
     def test_folds_keep_a_group_together_and_use_every_fold(self) -> None:
         groups = np.array([f"p{i % 12}" for i in range(60)])

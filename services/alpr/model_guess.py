@@ -22,7 +22,10 @@ from PIL import Image
 from vehicle import Vehicle, detect_vehicles
 
 MODELS_DIR = Path(__file__).parent / "models"
-DEFAULT_MODEL = "siglip2"
+# "auto" runs every tower on a crop and keeps the guess with the higher top-1 score: the SigLIP 2 probe knows the common UA
+# models, zero-shot CLIP is confidently right on many cars the probe never saw (local trial on 15 stock photos).
+DEFAULT_MODEL = "auto"
+AUTO_TOWERS = ("siglip2", "clip")
 # name -> (vision file, output name, resize, mean, std). Preprocessing is the HF preprocessor config of each model.
 SPECS: dict[str, dict[str, Any]] = {
     "siglip2": {
@@ -183,10 +186,20 @@ def pick_vehicles(vehicles: list[Vehicle], frame_size: tuple[int, int]) -> list[
     return sorted(big, key=lambda v: -(v.box[2] - v.box[0]) * (v.box[3] - v.box[1]))[:MAX_VEHICLES]
 
 
+def _guess_crop(crop: np.ndarray, name: str) -> tuple[list[Guess], str]:
+    towers = AUTO_TOWERS if name == "auto" else (name,)
+    best: tuple[list[Guess], str] | None = None
+    for tower in towers:
+        labels, text = _labels_and_text(tower)
+        guesses = rank(embed(crop, tower), text, labels, probe=_probe(tower))
+        if best is None or guesses[0].score > best[0][0].score:
+            best = (guesses, tower)
+    assert best is not None
+    return best
+
+
 def guess_models(frame: np.ndarray, name: str = DEFAULT_MODEL) -> list[dict[str, Any]]:
-    """`[{box (0-1 fractions), kind, guesses [{key, score}], ms}]` for a BGR frame, largest vehicle first."""
-    labels, text = _labels_and_text(name)
-    probe = _probe(name)
+    """`[{box (0-1 fractions), kind, guesses [{key, score}], model, ms}]` for a BGR frame, largest vehicle first."""
     height, width = frame.shape[:2]
     results = []
     for v in pick_vehicles(detect_vehicles(frame), (height, width)):
@@ -196,12 +209,13 @@ def guess_models(frame: np.ndarray, name: str = DEFAULT_MODEL) -> list[dict[str,
         cx2, cy2 = int(min(x2 + pad_x, width)), int(min(y2 + pad_y, height))
         crop = np.ascontiguousarray(frame[cy1:cy2, cx1:cx2, ::-1])  # BGR -> RGB
         started = time.perf_counter()
-        guesses = rank(embed(crop, name), text, labels, probe=probe)
+        guesses, tower = _guess_crop(crop, name)
         results.append(
             {
                 "box": {"x": x1 / width, "y": y1 / height, "w": (x2 - x1) / width, "h": (y2 - y1) / height},
                 "kind": v.cls,
                 "guesses": [{"key": g.key, "score": round(g.score, 4)} for g in guesses],
+                "model": tower,
                 "ms": round((time.perf_counter() - started) * 1000),
             }
         )
