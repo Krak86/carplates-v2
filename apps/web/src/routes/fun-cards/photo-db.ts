@@ -9,7 +9,14 @@ const STORE = 'photo'
 const RECORD_ID = 'photo'
 
 /** The (already downscaled) photo plus how it is cropped and lit. */
-export type SavedPhoto = { id: typeof RECORD_ID; blob: Blob; area: CropRect; adjust: PhotoAdjust }
+export type SavedPhoto = {
+  id: typeof RECORD_ID
+  blob: Blob
+  area: CropRect
+  adjust: PhotoAdjust
+  /** Id of the bundled avatar the photo came from (absent for an upload): lets a share link carry the choice. */
+  avatar?: string
+}
 
 export async function loadSavedPhoto(): Promise<SavedPhoto | undefined> {
   try {

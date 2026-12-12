@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useSearchParams } from 'react-router'
@@ -16,6 +16,7 @@ import FunCardExport from './FunCardExport'
 import FunCardsHub from './FunCardsHub'
 import { parseFunCardsParams, prefillFromLookup } from './helpers'
 import type { RenderInput } from './render'
+import { decodeShare } from './share'
 import { DOC_KINDS } from './types'
 import { useFunCardActions } from './use-fun-card-actions'
 import { useLookupPrefill } from './use-lookup-prefill'
@@ -24,11 +25,13 @@ import { usePhotoActions } from './use-photo-actions'
 // Lazy-loaded (see App.tsx). A just-for-fun novelty generator: the watermark is part of every render and export.
 export default function FunCardsRoute(): ReactNode {
   const { t } = useTranslation()
-  const [search] = useSearchParams()
+  const [search, setSearch] = useSearchParams()
   const params = parseFunCardsParams(search)
   const doc = params.doc ?? null
   const actions = useFunCardActions(doc, params.cat)
-  const photo = usePhotoActions(actions.style.grayscale)
+  // A share link (`c=`): look + text of this document and the chosen avatar. An uploaded photo never travels.
+  const shared = decodeShare(params.c)
+  const photo = usePhotoActions(actions.style.grayscale, shared?.avatar)
   const drunk = useUiStore(s => s.cardTiltEnabled)
 
   // A lookup (?plate= / ?vin=) fills the vehicle fields of every document once; person fields stay random.
@@ -38,6 +41,23 @@ export default function FunCardsRoute(): ReactNode {
     setAppliedKey(lookup.key)
     for (const kind of DOC_KINDS) actions.merge(kind, prefillFromLookup(kind, lookup.source))
   }
+  const [appliedShare, setAppliedShare] = useState('')
+  if (doc && shared && params.c && params.c !== appliedShare) {
+    setAppliedShare(params.c)
+    actions.applyShared(doc, shared)
+  }
+  // Once applied, drop `c` from the address so the recipient's own edits survive a reload.
+  useEffect(() => {
+    if (!appliedShare || params.c !== appliedShare) return
+    setSearch(
+      prev => {
+        const next = new URLSearchParams(prev)
+        next.delete('c')
+        return next
+      },
+      { replace: true }
+    )
+  }, [appliedShare, params.c, setSearch])
   const loading = lookup.status === 'loading' || (lookup.status === 'ready' && lookup.key !== appliedKey)
   const carry = params.plate ? `&plate=${params.plate}` : params.vin ? `&vin=${params.vin}` : ''
 
@@ -86,7 +106,7 @@ export default function FunCardsRoute(): ReactNode {
             ) : (
               <>
                 <FunCardCanvas input={input} photo={photo.photo} drunk={drunk} />
-                <FunCardExport input={input} photo={photo.photo} />
+                <FunCardExport input={input} photo={photo.photo} avatar={photo.avatarId} />
               </>
             )}
             {lookup.status === 'ready' && (

@@ -580,7 +580,9 @@ export const funCardsParamsSchema = z.object({
     .transform(vin => vin.trim().toUpperCase())
     .refine(isVin)
     .optional()
-    .catch(undefined)
+    .catch(undefined),
+  /** A share link (`share.ts`): decoded and validated there, only its length is capped here. */
+  c: z.string().max(8000).optional().catch(undefined)
 })
 export type FunCardsParams = z.infer<typeof funCardsParamsSchema>
 
