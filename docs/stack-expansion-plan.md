@@ -1,0 +1,244 @@
+# Stack expansion: GraphQL + Apollo, Angular, Vue, Strapi, Astro, Next.js (learning playground)
+
+> Status (2026-12-12): plan only, nothing built. Phase U (upgrade gate) comes first. Tick the boxes in PLAN.md "Stack expansion" as phases land.
+
+## Decisions log
+
+- 2026-12-12: GraphQL server = Apollo Server 6 + Pothos + our own Fastify handler (not `@nestjs/apollo`: it peers Apollo Server 5, which is EOL 2027-06-10).
+- 2026-12-12: Vue admin uses TanStack Vue Query (Apollo's Vue binding is beta). Angular and Next use Apollo Client 4.
+- 2026-12-12: Strapi lives in the repo but outside the pnpm workspace (own npm lockfile).
+- 2026-12-12: Angular + Vue admins are static files served by Caddy on the VPS. Landing on Cloudflare Pages, console on Vercel Hobby.
+- 2026-12-12: Phase U (upgrade libs, TS 6.0, Nest 12 spike, verify all current apps) is a hard gate before anything new starts.
+
+## Context
+
+Goal: learn new tech on the latest versions while reusing the current stack: pnpm monorepo, `@carplates/shared` (Zod, `normalizePlate`), NestJS API, Postgres, Caddy and Cloudflare on the VPS, and the GitHub Actions deploy chain. Each new app has a real carsua job and is **optional and safe to break**: `apps/web` + `apps/api` never depend on it, and everything sits behind flags (the same rule as `docs/microservices-plan.md`). Reference: nexity.build runs Next.js 16.4 + Sanity at `/admin` + tag revalidation on Vercel. We copy that pattern with Strapi.
+
+## 1. One repo: everything lives in this monorepo
+
+| Piece                          | Where                          | Note                                                                                                                                                                                                                                                                                |
+| ------------------------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GraphQL server (Apollo Server) | inside `apps/api/src/graphql/` | not a new app, a module behind `GRAPHQL_ENABLED`                                                                                                                                                                                                                                    |
+| GraphQL schema + codegen types | `packages/graphql`             | shared by the Angular, Vue and Next clients                                                                                                                                                                                                                                         |
+| Angular admin                  | `apps/admin-ng`                | pnpm workspace package                                                                                                                                                                                                                                                              |
+| Vue admin                      | `apps/admin-vue`               | pnpm workspace package                                                                                                                                                                                                                                                              |
+| Strapi CMS                     | `apps/cms`                     | **in the repo, but its own npm lockfile, excluded from the pnpm workspace** (`'!apps/cms'`). Strapi's admin pins React 18 + styled-components and is known to be fragile under pnpm's strict layout. Plan B if it installs cleanly with pnpm 12: make it a normal workspace package |
+| Astro landing                  | `apps/landing`                 | Cloudflare Pages builds it from the monorepo (root dir `apps/landing`)                                                                                                                                                                                                              |
+| Next console                   | `apps/console`                 | Vercel builds it from the monorepo (Root Directory `apps/console`)                                                                                                                                                                                                                  |
+
+No second repo is needed: Vercel and Cloudflare Pages both build a subfolder of a monorepo, and our own CI is path-filtered (section 5).
+
+## 2. Versions checked on npm (2026-12-12), conflicts and Plan B
+
+Our base: Node 24.21, pnpm 12.3.4, TS 5.9, Nest 11 (pinned by `nestjs-zod` 5.6.0, still `^10 || ^11`), React 19.3, Vite 8.4, Zod 4.6, Fastify 5.
+
+| Lib (latest)                                                                                         | Fits?                                                                                          | Plan A                                                                                                                                                              | Plan B                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `@apollo/server` **6.0.0** (GA 2026-12-10; **v5 deprecated the same day, EOL 2027-06-10**)           | ✅ Node ≥22.18, needs graphql ≥17.1, ESM-only                                                  | **6.0.x**                                                                                                                                                           | 5.5.x + `@nestjs/apollo` 13.4.5 (works today, but dies in June 2027)                                                                    |
+| `graphql` **17.1**                                                                                   | ✅ with Apollo Server 6 (Apollo Client 4, codegen 8, apollo-angular and Pothos all accept 17)  | **17.1**                                                                                                                                                            | 16.x only with the Plan B server                                                                                                        |
+| `@nestjs/apollo` 14.2 / 13.4                                                                         | ❌ both peer `@apollo/server ^5` (14 also needs Nest 12). No AS6 support yet                   | **not used**                                                                                                                                                        | Plan B above. Switch to it later if it gains AS6 support and we want decorators                                                         |
+| `@as-integrations/fastify` 3.1                                                                       | ❌ peers AS `^4 \|\| ^5`                                                                       | **not used**: our own ~50-line Fastify handler on AS6's public `server.executeHTTPGraphQLRequest()` (that's how every integration is built, and it's a good lesson) | `@apollo/server/standalone` on an internal port behind Caddy `/api/graphql`                                                             |
+| Schema builder: **Pothos 4.18** + `plugin-zod` 4.3, `plugin-dataloader` 4.5, `plugin-scope-auth` 4.6 | ✅ graphql 17, Zod 4                                                                           | code-first, fully typed, **no decorators**, so no `design:type` problem under `tsx`/esbuild. Reuses our Zod schemas                                                 | `@nestjs/graphql` 13.4.5 decorators (only with Plan B)                                                                                  |
+| graphql-armor rules `max-depth` 2.4, `cost-limit` 2.4, `max-aliases` 2.6                             | ✅ plain validation rules (the `graphql-armor` umbrella peers AS ≤5, so use the rule packages) | AS6 `validationRules`                                                                                                                                               | `graphql-depth-limit` 1.1                                                                                                               |
+| `dataloader` 2.2                                                                                     | ✅                                                                                             | N+1 batching                                                                                                                                                        | -                                                                                                                                       |
+| `@apollo/client` **4.3**                                                                             | ✅                                                                                             | Angular + Next clients                                                                                                                                              | -                                                                                                                                       |
+| `apollo-angular` **14.2**                                                                            | ✅ Angular 22 + Apollo Client 4.2+                                                             | yes                                                                                                                                                                 | -                                                                                                                                       |
+| `@angular/*` **22.3**                                                                                | ⚠️ needs **TS `>=6.0 <6.1`**, Node `^24.15` ✅                                                 | `apps/admin-ng` gets its own `typescript ~6.0` (pnpm isolates it). typescript-eslint 8.75 accepts `<6.1`, so 6.0 is fine                                            | Angular 21 (TS 5.9), if TS 6.0 breaks something                                                                                         |
+| `vue` **3.5.47** (3.6 still `rc.19`)                                                                 | ✅                                                                                             | **3.5 stable** + Vite 8 + `@vitejs/plugin-vue` 6.1 + Pinia 4.1                                                                                                      | Vapor mode (3.6 rc) only as a later experiment branch                                                                                   |
+| `@vue/apollo-composable` 5.0 **beta** (4.x = Apollo 3)                                               | ❌ no stable for Apollo 4                                                                      | **TanStack Vue Query 5.108** (same mental model as web) + codegen `TypedDocumentNode` + a small typed `fetch`                                                       | `@urql/vue` 2.1                                                                                                                         |
+| `@strapi/strapi` **5.66**                                                                            | ✅ Node `>=22 <=26`, own React 18                                                              | 5.66 exact, Postgres via `pg`                                                                                                                                       | Postgres 18 untested by Strapi → its own DB on the same container is cheap to drop. If it breaks: `postgres:17` sidecar only for Strapi |
+| `astro` **7.5** + `@astrojs/react` 7.1 + `@astrojs/cloudflare` 15                                    | ✅ Node `>=22.23.4`, React 19                                                                  | yes                                                                                                                                                                 | static output only (no adapter)                                                                                                         |
+| `next` **16.5**                                                                                      | ✅ React 19                                                                                    | yes                                                                                                                                                                 | -                                                                                                                                       |
+| Auth for Next                                                                                        | `next-auth` latest = 4.24 (v5 still beta)                                                      | **Better Auth 1.7** (Next 16, React 19, Drizzle 0.45 peers OK; Google + stateless/cookie session)                                                                   | `next-auth` 4.24 (stable, Next 16 peer)                                                                                                 |
+| `@graphql-codegen/cli` 8 + `client-preset` 7                                                         | ✅ Node `>=22.18`                                                                              | yes                                                                                                                                                                 | -                                                                                                                                       |
+| `turbo` 2.11                                                                                         | ✅                                                                                             | optional, later                                                                                                                                                     | pnpm `--filter ...[origin/main]` (already enough)                                                                                       |
+
+Root TS stays 5.9 (the PLAN.md pin). Optional side quest: the root could move to TS 6.0, which typescript-eslint now allows (`<6.1`). Only Angular needs 6.0.
+
+Step 0.2 below re-runs this check (`npm view <pkg> version peerDependencies engines`) right before each phase. Exact versions are pinned, never `latest`, and recorded in PLAN.md "Version pins".
+
+## First action after approval: the task's own md file
+
+1. Create **`docs/stack-expansion-plan.md`**: this whole plan (versions table, blockers, Apollo notes, Phase U gate, phases 0-6 with their small steps, access, hosting limits, CI, verification), plus a "Decisions log" (2026-12-12: Apollo Server 6 + Pothos, Vue → TanStack, Strapi outside the pnpm workspace, upgrade gate first).
+2. Add a short **PLAN.md** section "Stack expansion (plan 2026-12-12)" linking to it, with one `[ ]` box per phase (U, 0-6), the same style as "Microservices + RabbitMQ + Kafka".
+3. Format with Prettier. Then start Phase U.
+
+## Blockers in one glance
+
+| Item                                                  | Blocks a new app?                      | What it is                                                                                                                               |
+| ----------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **TS 6.0**                                            | No                                     | Not a blocker, an easy upgrade (U1). typescript-eslint allows `<6.1`. Angular 22 _needs_ 6.0, so either do U1 or give Angular a local TS |
+| **TS 6.1+ / 7**                                       | No                                     | Still blocked by typescript-eslint. Nothing in this plan needs it                                                                        |
+| **Nest 12**                                           | **No** (since the AS6 + Pothos switch) | Blocked by `nestjs-zod` (Nest ≤11). Only our own optional upgrade (U2 spike)                                                             |
+| `@nestjs/apollo`, `@as-integrations/fastify` lack AS6 | No                                     | Worked around with our own handler                                                                                                       |
+| Vue Apollo only beta                                  | No                                     | Vue uses TanStack Vue Query                                                                                                              |
+| Vue 3.6 Vapor rc                                      | No                                     | Use 3.5 stable                                                                                                                           |
+
+So nothing hard-blocks the new apps. The only real held-back upgrade is Nest 12, and that one is about our existing API, not the new stack.
+
+## 2a. Apollo: where it runs (and why it needs GraphQL)
+
+- **Backend**: Apollo Server **6** (the latest; v5 hits EOL 2027-06-10) inside a Nest module in `apps/api`, with the schema built by Pothos. It is the GraphQL engine (parse, validate, execute).
+- **Frontend**: Apollo Client 4 in **Angular** (`apollo-angular`) and **Next** (RSC integration). **Vue** uses TanStack Vue Query, because Apollo's Vue binding is still beta.
+- Without GraphQL? No, not in practice. Both Apollo Server and Apollo Client are GraphQL-only. Apollo Client can wrap REST through `apollo-link-rest`, but that link is legacy, so for REST keep TanStack Query (as in `apps/web`). Apollo is what you learn _for_ GraphQL: normalized cache, typed documents, optimistic updates.
+
+## 2b. Phase U: upgrade our own libs first (time-boxed), new apps don't wait on it
+
+Checked 2026-12-12. The only real blocker is **Nest 12**: `nestjs-zod` 5.6.0 (last release Nov 2026, no Nest 12 prerelease) peers `@nestjs/common ^10 || ^11`, and the API uses it in 55 files (149 `createZodDto`, `ZodValidationPipe`, `cleanupOpenApiDoc`). Everything else either fits already or is a cheap bump.
+
+| Step | Upgrade                                                                                                                                                                                   | Risk   | How to verify                                                                                                  | If it fails (Plan B)                                                                                                                                  |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| U1   | **TypeScript 5.9 → 6.0.x** in all packages (one pnpm catalog entry). typescript-eslint 8.75 allows `<6.1`. Matches Angular 22's `>=6.0 <6.1`, so the whole repo uses one TS               | low    | `pnpm type-check && pnpm lint && pnpm lint:types && pnpm test && pnpm build && pnpm test:int && pnpm e2e:fast` | revert. Stay on 5.9, and `apps/admin-ng` alone uses TS 6.0 (pnpm isolates it)                                                                         |
+| U2   | **Nest 11 → 12 spike** on a branch: bump all `@nestjs/*` + `@nestjs/swagger` 12, let `nestjs-zod` through with `peerDependencyRules.allowedVersions` (its range may just be conservative) | medium | same as U1 + OpenAPI doc diff (`openapi/public-doc.test.ts`) + manual smoke on `pnpm preview:prod`             | **time-box 1 session**. If red: stay on Nest 11 and watch nestjs-zod. GraphQL doesn't care: Apollo Server 6 + Pothos don't depend on the Nest version |
+| -    | Not upgraded on purpose: **Vue 3.6 Vapor** (rc), **Node 26**, **TS 6.1+/7**, **Drizzle 1.0** (PLAN.md pins)                                                                               | -      | -                                                                                                              | revisit triggers go in PLAN.md "Version pins"                                                                                                         |
+
+### Phase U is a hard gate: nothing new starts until it's done and verified
+
+Order:
+
+- **U0**: `pnpm outdated -r`. Bump everything that is not pinned (one commit per Dependabot-style group). Re-read PLAN.md "Version pins" first.
+- **U1**: TS 6.0.
+- **U2**: Nest 12 spike (time-boxed).
+- **U4**: update the PLAN.md "Version pins" table + `.github/dependabot.yml` ignores for whatever moved or stayed pinned (with the reason and the revisit trigger).
+
+**Gate checklist**, all green after U0-U2 on the current apps (web, api, shared, db, ai, scripts, e2e, ALPR untouched):
+
+1. `pnpm build`, `pnpm type-check`, `pnpm lint`, `pnpm lint:types`, `pnpm format:check`
+2. `pnpm test`, `pnpm test:int`, `pnpm e2e`, `pnpm e2e:a11y`
+3. `pnpm preview:prod` smoke: plate + VIN lookup, admin tabs, chat, MCP endpoint, OpenAPI doc diff (`openapi/public-doc.test.ts`)
+4. CI green on the `stage` branch → deploy → 24 h with no new Sentry issues and steady error rates in the admin Logs tab
+5. Commit message + PLAN.md box ticked → only then Phase 0
+
+If U2 (Nest 12) is red after the time-box, the gate still passes with Nest 11 kept and recorded as a pin. Nothing in the new apps depends on it. Plan C (replace `nestjs-zod` with an in-house shim) becomes its own backlog item. Long-term Plan C for Nest 12, only if nestjs-zod stays stale for months: replace it with an in-house `createZodDto` + pipe + `z.toJSONSchema()` for OpenAPI (a separate refactor task, not part of this plan).
+
+## 3. Order: related apps go together, each phase deploys and is tested before the next
+
+```
+Phase U  GATE: bump libs (U0), TS 6.0 (U1), Nest 12 spike (U2),
+         pins doc (U4) → verify all current apps + deploy + 24 h      no new host
+Phase 0  Prep (repo, CI skeleton, auth plumbing)                     no new host
+Phase 1  GraphQL in API  ─┐ same deploy (VPS)                         VPS
+Phase 2  Angular admin   ─┘ consumes GraphQL (Apollo Angular)         VPS (Caddy static)
+Phase 3  Strapi CMS      ─┐                                           VPS
+Phase 4  Vue admin       ─┤ consumes Strapi REST + GraphQL            VPS (Caddy static)
+Phase 5  Astro landing   ─┘ consumes Strapi + API, rebuilt on publish Cloudflare Pages
+Phase 6  Next console       consumes API admin + GraphQL + Strapi     Vercel
+```
+
+Why this order: phases 1-2 need no outside account and teach the GraphQL server and client end to end. Phases 3-5 make up the content chain. Next comes last because it uses everything before it and adds the only new outside host.
+
+### Phase 0 - Prep
+
+1. (The doc already exists from the first action.) Tick boxes in `docs/stack-expansion-plan.md` as steps land.
+2. Re-run the npm version check, then add pnpm **catalog** entries for the shared versions: `react`, `react-dom`, `zod`, `graphql`, `@apollo/client`, `vite`.
+3. `pnpm-workspace.yaml`: add `'!apps/cms'`. Root `dev` → filter web+api+shared, plus `dev:ng`, `dev:vue`, `dev:cms`, `dev:landing`, `dev:console`.
+4. Root ESLint: ignore the `apps/admin-ng`, `admin-vue`, `landing`, `console` and `cms` folders. Each app lints itself.
+5. API: `ServiceTokenGuard` (header `x-service-token`, env `CONSOLE_SERVICE_TOKEN` in `env.ts`) + `GET /api/admin/check?email=` (is the email `role='admin'`?) with a unit test. Follow the `docs/checklists.md` new-endpoint item.
+6. CI skeleton: `.github/workflows/apps.yml` (section 5) + an extra paths list in `deploy.yml` for the new VPS pieces.
+
+### Phase 1 - GraphQL in `apps/api`
+
+1. Add `@apollo/server@6.0.x`, `graphql@17.1`, `@pothos/core` + `plugin-zod`/`plugin-dataloader`/`plugin-scope-auth`, the armor rule packages, `dataloader` (exact pins; the 24 h `minimumReleaseAge` gate is already passed).
+2. `src/graphql/graphql.module.ts`: `GraphqlService` builds the Pothos schema + `new ApolloServer({ schema, validationRules })`, `await server.start()` in `onModuleInit`. `fastify-handler.ts` registers `GET|POST /api/graphql` on the Fastify instance via `HttpAdapterHost` (no `@Res()`), maps the request → `executeHTTPGraphQLRequest` → reply (status, headers, body), with a unit test. Registered only when `GRAPHQL_ENABLED`. Context = `{ sessionUser, loaders }` from the existing session cookie logic.
+3. First type + query: `Make { id, name, models }` → the resolver calls the existing catalog service (taken from Nest DI and passed into the schema builder). `printSchema` → `packages/graphql/schema.graphql`.
+4. Smoke test: `curl -X POST /api/graphql -d '{"query":"{ makes { name } }"}'` + an int test.
+5. Add `Model`, `PlateLookup(plate)` (input through `normalizePlate`), `RegionStats`, `Recall`, each reusing services in `catalog`, `plate`, `stats`, `rdw`/`ca-recalls`.
+6. DataLoader for `Make.models` / `Model.recalls` (request-scoped). Test: the query count stays flat.
+7. Security: armor (depth ≤ 8, cost limit, alias limit), introspection + landing page off in prod, throttler, CSP for `/api/graphql`.
+8. Admin side: `ingestRuns`, `dataStatus`, `queueStats` queries + `refreshDerived` mutation, guarded by Pothos `scope-auth` (`admin` scope = `sessionUser.role === 'admin'` or a valid service token), wrapping the existing admin services.
+9. `packages/graphql`: committed `schema.graphql` + `codegen.ts`, and a CI check that the schema snapshot is up to date.
+10. Deploy (normal api deploy, flag on) → check with a prod `curl`, then the depth-limit rejection.
+
+### Phase 2 - Angular admin `apps/admin-ng` (ingest and jobs dashboard)
+
+1. `ng new admin-ng --standalone --zoneless --style=css --ssr=false` inside `apps/`, TS `~6.0` (the root catalog after U1, else a local devDep), Vitest runner, base href `/admin-ng/`.
+2. Dev proxy `/api` → local API, so the session cookie works same-origin in dev.
+3. Auth shell: `GET /api/auth/me`. Not admin → "Sign in on carsua.app" link. Admin → layout (sidebar, header).
+4. `provideApollo` (apollo-angular 14) + codegen typed documents from `packages/graphql`.
+5. Page 1: Data status table (`dataStatus` query, signals, `@for`/`@if`, `httpResource` for REST bits).
+6. Page 2: Ingest runs list + detail route (router `withComponentInputBinding`).
+7. Page 3: "Run refresh" button → `refreshDerived` mutation, optimistic UI, toast.
+8. Signal Forms filter bar (date range, source). Tailwind v4 with the same tokens as `global.css`.
+9. Tests (Vitest + Angular testing), `@angular-eslint`, i18n optional (uk/en).
+10. Deploy: CI builds `dist/admin-ng/browser` → VPS volume → Caddy `handle_path /admin-ng/*` with `try_files {path} /index.html` + CSP headers (`csp/caddyfile-headers.test.ts`). Test on prod: an admin sees data, a non-admin gets 403.
+
+### Phase 3 - Strapi `apps/cms` (VPS)
+
+1. `npx create-strapi@5.66.0 apps/cms --no-run --dbclient=postgres --typescript` (npm, own lockfile).
+2. DB: an `infra/postgres` init script creates DB `strapi` + role `strapi` (no access to the `registry`/`app` schemas). Local compose service `cms`.
+3. Content types: `Article`, `DataStory` (brand/region slug, blocks, cover), `LandingBlock`, `Faq`, with i18n uk/ru/en (Strapi i18n plugin).
+4. Upload provider → Cloudflare R2 (S3 provider). Media never lands on the VPS disk.
+5. Roles: public API = read-only `find`/`findOne` on published content. An API token for builds (Astro, Next).
+6. Webhook on publish → Cloudflare Pages deploy hook (used in phase 5) + Next `revalidateTag` endpoint (phase 6).
+7. Prod: `docker-compose.prod.yml` service `cms` (exact image tag, mem limit ~768 MB, `stop_grace_period`, JSON logs, healthcheck), `infra/vps/deploy-cms.sh`, Caddy vhost `cms.carsua.app`, Cloudflare Access on `/admin`.
+8. Test: create + publish an article; `GET https://cms.carsua.app/api/articles` returns it; `/admin` asks for the Access login.
+
+### Phase 4 - Vue admin `apps/admin-vue` (content dashboard)
+
+1. `pnpm create vue@latest` → Vue 3.5, TS, Router, Pinia, Vitest, ESLint. `base: '/admin-vue/'`, proxy `/api` + `/cms`.
+2. Auth shell (same `/api/auth/me` check as Angular).
+3. TanStack Vue Query + a typed Strapi client (Zod schemas for Strapi responses).
+4. Page 1: drafts and publish queue (Strapi REST).
+5. Page 2: "content gaps", meaning top brands from our GraphQL (`makes` + stats) with no `DataStory`. GraphQL via codegen `TypedDocumentNode` + fetch.
+6. Page 3: quick-create a DataStory draft prefilled from API stats.
+7. Tests + deploy, same as Angular (`/admin-vue/`, Caddy static). Test on prod.
+
+### Phase 5 - Astro landing `apps/landing` (Cloudflare Pages)
+
+1. `pnpm create astro@latest` (7.5), static output, `@astrojs/react` for islands, `@astrojs/sitemap`.
+2. Content Layer loaders: `articles`/`dataStories` from Strapi (API token), `makes`/`regionStats` from our API, validated with Zod.
+3. Pages: `/` landing, `/stories/[slug]`, `/brands/[make]`, `/regions/[region]` (uses `@carplates/shared` regions), language routes uk/ru/en.
+4. One React island (a stats chart) to learn islands (`client:visible`).
+5. SEO: canonical/hreflang, OG images, JSON-LD. Lighthouse ≥ 95.
+6. Cloudflare Pages project: root `apps/landing`, build `pnpm --filter @carplates/landing... build`, **build watch paths** `apps/landing/**`, `packages/shared/**`. Custom domain (e.g. `data.carsua.app`). The deploy hook URL goes into the Strapi webhook.
+7. Test: publish in Strapi → Pages rebuild → story is live.
+
+### Phase 6 - Next console `apps/console` (Vercel Hobby)
+
+1. `create-next-app@16.5` (App Router, TS, Tailwind 4, Turbopack) + shadcn.
+2. Better Auth: Google provider, stateless session. The sign-in callback calls `GET /api/admin/check` with the service token, and non-admins are refused.
+3. `lib/api.ts`: server-only fetch to the API (service token + acting email header for audit) + Apollo Client 4 for RSC (`@apollo/client-integration-nextjs`, check the version in step 0.2).
+4. Page 1: dashboard via RSC + `use cache` + `cacheTag('stats')`.
+5. Page 2: curation queue (wiki image candidates approve/reject) via Server Actions → API admin endpoints → `revalidateTag`.
+6. Page 3: Strapi draft preview (Draft Mode) of stories before publish.
+7. Vercel project: Root Directory `apps/console`, **Ignored Build Step** `git diff --quiet HEAD^ HEAD -- apps/console packages/shared packages/graphql`. Env: API URL, service token, Google keys.
+8. Test: an allowlisted admin logs in and approves a candidate, the API reflects it. A non-admin is refused.
+
+## 4. Admin access (manual to start, one source of truth)
+
+The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/api/src/auth/session.guard.ts`). Grant it by hand, as now.
+
+- Angular + Vue (same origin, VPS): the normal carsua login cookie → `AdminGuard`. Nothing new to manage.
+- Strapi `/admin`: Strapi's own admin users (invite by email) **+** a Cloudflare Access email allowlist.
+- Next console (Vercel, other domain): Google login checked against `role='admin'` through `/api/admin/check`. API calls use the service token + acting email.
+- Later: an "Admins" tab (grant/revoke + audit table).
+
+## 5. Hosting and outside limits (check the pricing pages at build time)
+
+| App                                                                        | Host                             | Limits that matter                                                                                                                                                            |
+| -------------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| web, api (+GraphQL), Postgres, ALPR, Angular + Vue admins (static), Strapi | VPS                              | Strapi ~400-700 MB RAM. The admins are just files                                                                                                                             |
+| Strapi media                                                               | Cloudflare R2 free               | 10 GB, 1M write / 10M read ops a month, no egress fees                                                                                                                        |
+| Astro landing                                                              | Cloudflare Pages free            | unlimited static traffic, 500 builds/month, 1 concurrent build, 20 min build, 20k files, 25 MiB per file. SSR = Workers: 100k requests/day, 10 ms CPU                         |
+| Next console                                                               | Vercel Hobby (free, not a trial) | **non-commercial only**, 1 member, ~100 GB transfer, ~1M function calls, ~4 h active CPU a month. Paused (not billed) when over. Plan B: VPS `output: 'standalone'` (~200 MB) |
+| Strapi `/admin` gate                                                       | Cloudflare Zero Trust free       | ≤ 50 users                                                                                                                                                                    |
+
+## 6. CI: build only what changed
+
+- **Tooling**: each app has its own build tool and output (React = Vite 8, Angular = Angular CLI, Vue = Vite 8 own config, Astro = Astro CLI, Next = Turbopack, Strapi = its CLI). Nothing shares a bundle. Shared code is only `@carplates/shared` + `packages/graphql`.
+- **PR checks**: the new `.github/workflows/apps.yml` has one job per app, each gated by `dorny/paths-filter` (pin the SHA, like the other actions):
+  - `admin-ng`: `apps/admin-ng/**`, `packages/graphql/**`, `packages/shared/**`
+  - `admin-vue`: `apps/admin-vue/**`, `packages/graphql/**`, `packages/shared/**`
+  - `cms`: `apps/cms/**` (npm ci + build + Strapi tests)
+  - `landing` / `console`: their folders + shared (lint, type-check, test, build only; deploys happen on CF/Vercel)
+
+  Each job runs `./.github/actions/setup-node-pnpm` with `filter: '@carplates/<app>...'` (installs only that app + its deps), then lint/test/build. The existing `ci.yml` keeps its scope (web/api/packages): the root `vitest` projects and ESLint don't include the new apps, so editing one line of Vue never runs the React/API suite, and vice versa.
+
+- **Deploys**: `deploy.yml` (push to main) gets `apps/admin-ng/**`, `apps/admin-vue/**`, `apps/cms/**` in `paths` and new components `admins` and `cms` in its "auto = what changed" logic, with new reusable `deploy-admins.yml` / `deploy-cms.yml`. Shell goes in `infra/ci/*.sh` (CLAUDE_RULES). Landing and console are deployed by Cloudflare Pages (build watch paths) and Vercel (ignored build step), never by our workflow.
+- Optional later: Turborepo remote cache. `pnpm --filter ...[origin/main]` already gives "only changed + dependents".
+
+## 7. Verification (per phase, before starting the next)
+
+- `pnpm --filter <app> lint test build` green locally and in `apps.yml`. Root `pnpm type-check && pnpm lint && pnpm test` unchanged.
+- Phase 1: GraphQL int tests + depth-limit rejection + prod curl. Phase 2/4: prod admin sees data, non-admin gets 403. Phase 3: publish → REST returns it. Phase 5: publish → Pages rebuild → page live, Lighthouse ≥ 95 (chrome-devtools MCP). Phase 6: admin login + a curation action round-trips, non-admin refused.
+- Regression: `pnpm e2e:fast` on the main site with all new flags off. A one-line change in `apps/admin-vue` triggers only the `admin-vue` job (check the Actions run).
