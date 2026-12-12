@@ -2,7 +2,14 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { normalizePlate } from '@carplates/shared'
-import type { PhotoMeta, PhotoModelCar, PhotoVehicle, PlateCandidate, ShareMetaResponse } from '@carplates/shared'
+import type {
+  PhotoMeta,
+  PhotoModelCar,
+  PhotoServerStep,
+  PhotoVehicle,
+  PlateCandidate,
+  ShareMetaResponse
+} from '@carplates/shared'
 
 import { ApiError, recognizeModel, recognizePlate, recognizeVin, shareImageUrl } from '@/lib/api'
 import { shrinkImage } from '@/lib/image'
@@ -91,13 +98,13 @@ async function readPlate(
   notify({ type: 'step', step: 'upload' })
   let res: Awaited<ReturnType<typeof recognizePlate>>
   try {
-    res = await recognizePlate(shrunk, signal, uploadHandlers(notify))
+    res = await recognizePlate(shrunk, signal, uploadHandlers(notify), onServerStep(notify))
   } catch (error) {
     // No plate: try to say what the car looks like. Never fails the recognition (503 = feature off, errors = no cards).
     if (error instanceof ApiError && error.status === 404) {
-      notify({ type: 'step', step: 'model' })
+      notify({ type: 'step', step: 'cars' })
       onNoPlate(
-        await recognizeModel(shrunk, signal).then(
+        await recognizeModel(shrunk, signal, undefined, onServerStep(notify)).then(
           r => r.cars,
           () => []
         )
@@ -120,6 +127,12 @@ function uploadHandlers(notify: Notify): (pct: number) => void {
     if (pct >= 100) notify({ type: 'step', step: 'server' })
   }
 }
+
+/** Steps the server streams (`?progress=1`) go straight to the progress reducer. */
+const onServerStep =
+  (notify: Notify) =>
+  (step: PhotoServerStep): void =>
+    notify({ type: 'step', step })
 
 function errorKeyFor(error: Error | null, mode: Job['mode']): string | null {
   if (!error) return null

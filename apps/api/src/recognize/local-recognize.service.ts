@@ -8,7 +8,7 @@ import {
   NotFoundException,
   ServiceUnavailableException
 } from '@nestjs/common'
-import type { PhotoVehicle, PlateRecognizeResponse } from '@carplates/shared'
+import type { PhotoServerStep, PhotoVehicle, PlateRecognizeResponse } from '@carplates/shared'
 
 import { alprLocalEnabled, loadEnv } from '../env.js'
 import { photoVehiclesOf } from './photo-vehicles.js'
@@ -35,7 +35,7 @@ export class LocalRecognizeService {
   /** `documentFallback: false` = a plate in the photo only (shared photos must not accept a registration certificate). */
   async recognize(
     image: UploadedImage,
-    options: { documentFallback?: boolean } = {}
+    options: { documentFallback?: boolean; onStep?: (step: PhotoServerStep) => void } = {}
   ): Promise<PlateRecognizeResponse & { source?: 'document'; vehicles?: PhotoVehicle[] }> {
     if (!alprLocalEnabled(this.env)) {
       throw new ServiceUnavailableException('Local plate recognition is not configured')
@@ -49,6 +49,7 @@ export class LocalRecognizeService {
     form.append('image', new Blob([image.buffer], { type: image.mimetype }), 'plate')
 
     let payload: PlateReaderResponse
+    options.onStep?.('detect')
     try {
       const res = await fetch(`${this.env.ALPR_LOCAL_URL}/recognize`, {
         method: 'POST',
@@ -67,6 +68,7 @@ export class LocalRecognizeService {
     let candidates = mapPlateReaderResults(payload.results ?? [])
     let fromDocument = false
     if (candidates.length === 0 && options.documentFallback !== false) {
+      options.onStep?.('document')
       candidates = mapPlateReaderResults(await this.readDocumentPlates(form))
       fromDocument = candidates.length > 0
     }
@@ -76,6 +78,7 @@ export class LocalRecognizeService {
       options.documentFallback !== false && !fromDocument && this.env.PHOTO_VEHICLE_CHECK
         ? photoVehiclesOf(payload.results ?? [])
         : []
+    options.onStep?.('registry')
     return {
       candidates: await this.registryRank.rank(candidates),
       ...(fromDocument && { source: 'document' as const }),

@@ -19,7 +19,7 @@ describe('PhotoProgressList', () => {
   it('lists the steps with the upload bar and no axe violations', async () => {
     const p = at({ type: 'start' }, { type: 'step', step: 'upload' }, { type: 'upload', pct: 40 })
     const { container } = render(<PhotoProgressList progress={p} slow={false} />)
-    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+    expect(screen.getAllByRole('listitem')).toHaveLength(4)
     expect(screen.getByRole('status')).toHaveTextContent(/.+/)
     await expectNoA11yViolations(container)
   })

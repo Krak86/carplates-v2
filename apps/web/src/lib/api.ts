@@ -131,7 +131,9 @@ import {
   SEMANTIC_SEARCH_PATH,
   semanticSearchResponseSchema,
   SIMILAR_MODELS_PATH,
-  similarModelsResponseSchema
+  similarModelsResponseSchema,
+  drainNdjson,
+  parsePhotoStreamLine
 } from '@carplates/shared'
 import type {
   ChatFeedback,
@@ -290,7 +292,9 @@ import type {
   SemanticLang,
   SemanticSearchResponse,
   SemanticSource,
-  SimilarModelsResponse
+  SimilarModelsResponse,
+  PhotoServerStep,
+  PhotoStreamEvent
 } from '@carplates/shared'
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
 import { z } from 'zod'
@@ -331,6 +335,8 @@ async function unwrap(res: Response): Promise<unknown> {
   return unwrapBody(res.status, res.statusText, await res.json().catch(() => null))
 }
 
+const isNdjson = (xhr: XMLHttpRequest): boolean => (xhr.getResponseHeader('content-type') ?? '').includes('ndjson')
+
 /** The shared status / body mapping of `unwrap` (fetch) and `xhrPost` (upload progress). */
 function unwrapBody(status: number, statusText: string, body: unknown): unknown {
   if (status === 503) {
@@ -350,12 +356,16 @@ function unwrapBody(status: number, statusText: string, body: unknown): unknown 
 /**
  * POST of one image as multipart, through XHR because `fetch` has no upload progress. Same `ApiError` / maintenance
  * mapping and `AbortSignal` as the fetch calls; `onUpload` gets 0-100 while the body goes out.
+ * With `onStep` the call asks for `?progress=1` and reads the NDJSON answer while it arrives (an XHR `responseText` grows
+ * during the download, so no `fetch` stream is needed): each step goes to `onStep`, the `result` line resolves. An older
+ * server that ignores `progress` answers plain JSON, which still works.
  */
 function xhrPostImage(
   path: string,
   file: File,
   signal?: AbortSignal,
-  onUpload?: (pct: number) => void
+  onUpload?: (pct: number) => void,
+  onStep?: (step: PhotoServerStep) => void
 ): Promise<unknown> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
@@ -365,15 +375,42 @@ function xhrPostImage(
     const xhr = new XMLHttpRequest()
     const onAbort = (): void => xhr.abort()
     const done = (): void => signal?.removeEventListener('abort', onAbort)
-    xhr.open('POST', `${BASE}${path}`)
-    xhr.setRequestHeader('accept', 'application/json')
+    xhr.open('POST', `${BASE}${path}${onStep ? '?progress=1' : ''}`)
+    xhr.setRequestHeader('accept', onStep ? 'application/x-ndjson, application/json' : 'application/json')
     xhr.responseType = 'text'
     xhr.upload.onprogress = (e): void => {
       if (e.lengthComputable && e.total > 0) onUpload?.((e.loaded / e.total) * 100)
     }
     xhr.upload.onload = (): void => onUpload?.(100)
+    // The stream: `outcome` is the `result` / `error` line once it has arrived.
+    let offset = 0
+    let outcome: PhotoStreamEvent | undefined
+    const drain = (final: boolean): void => {
+      const next = drainNdjson(xhr.responseText, offset, final)
+      offset = next.offset
+      for (const line of next.lines) {
+        const event = parsePhotoStreamLine(line)
+        if (event?.type === 'step') onStep?.(event.step)
+        else if (event) outcome = event
+      }
+    }
+    xhr.onprogress = (): void => {
+      if (onStep && xhr.status >= 200 && xhr.status < 300 && isNdjson(xhr)) drain(false)
+    }
     xhr.onload = (): void => {
       done()
+      if (onStep && xhr.status >= 200 && xhr.status < 300 && isNdjson(xhr)) {
+        drain(true)
+        try {
+          if (outcome?.type === 'result') resolve(outcome.data)
+          else if (outcome?.type === 'error')
+            resolve(unwrapBody(outcome.status, outcome.message, { message: outcome.message }))
+          else reject(new TypeError('Incomplete response'))
+        } catch (error) {
+          reject(error)
+        }
+        return
+      }
       const body = ((): unknown => {
         try {
           return JSON.parse(xhr.responseText)
@@ -929,9 +966,10 @@ export async function getAlarmGeography(
 export async function recognizePlate(
   file: File,
   signal?: AbortSignal,
-  onUpload?: (pct: number) => void
+  onUpload?: (pct: number) => void,
+  onStep?: (step: PhotoServerStep) => void
 ): Promise<PlateRecognizeResponse & { fromDocument: boolean; vehicles: PhotoVehicle[] }> {
-  const body = await xhrPostImage('/api/recognize/plate/local', file, signal, onUpload)
+  const body = await xhrPostImage('/api/recognize/plate/local', file, signal, onUpload, onStep)
   return {
     ...plateRecognizeResponseSchema.parse(body),
     fromDocument: isDocumentRead(body),
@@ -944,9 +982,10 @@ export async function recognizePlate(
 export async function recognizeModel(
   file: File,
   signal?: AbortSignal,
-  onUpload?: (pct: number) => void
+  onUpload?: (pct: number) => void,
+  onStep?: (step: PhotoServerStep) => void
 ): Promise<PhotoModelsResponse> {
-  return photoModelsResponseSchema.parse(await xhrPostImage('/api/recognize/model', file, signal, onUpload))
+  return photoModelsResponseSchema.parse(await xhrPostImage('/api/recognize/model', file, signal, onUpload, onStep))
 }
 
 export async function recognizeVin(

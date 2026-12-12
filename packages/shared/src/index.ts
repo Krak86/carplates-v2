@@ -1407,3 +1407,12 @@ export {
   type PhotoModelGuess,
   type PhotoModelsResponse
 } from './photoModels.js'
+export {
+  PHOTO_SERVER_STEPS,
+  drainNdjson,
+  encodePhotoStreamEvent,
+  parsePhotoStreamLine,
+  photoStreamEventSchema,
+  type PhotoServerStep,
+  type PhotoStreamEvent
+} from './photoStream.js'

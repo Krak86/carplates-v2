@@ -9,20 +9,35 @@ const run = (...events: PhotoProgressEvent[]): PhotoProgress =>
 describe('photoProgressReducer', () => {
   it('walks shrink -> upload -> server -> done', () => {
     let p = run({ type: 'start' })
-    expect(photoStepViews(p).map(v => v.status)).toEqual(['active', 'todo', 'todo'])
+    expect(photoStepViews(p).map(v => v.status)).toEqual(['active', 'todo', 'todo', 'todo'])
     p = photoProgressReducer(p, { type: 'step', step: 'upload' })
     p = photoProgressReducer(p, { type: 'upload', pct: 40.4 })
     expect(p.pct).toBe(40)
     p = photoProgressReducer(p, { type: 'step', step: 'server' })
-    expect(photoStepViews(p).map(v => v.status)).toEqual(['done', 'done', 'active'])
+    expect(photoStepViews(p).map(v => v.status)).toEqual(['done', 'done', 'active', 'todo'])
     p = photoProgressReducer(p, { type: 'done' })
     expect(photoStepViews(p).every(v => v.status === 'done')).toBe(true)
   })
 
-  it('lists the model step only once reached', () => {
-    const p = run({ type: 'start' }, { type: 'step', step: 'server' }, { type: 'step', step: 'model' })
-    expect(photoStepViews(p).map(v => v.step)).toEqual(['shrink', 'upload', 'server', 'model'])
-    expect(photoStepViews(p).at(-1)?.status).toBe('active')
+  it('lists the optional steps only once reached', () => {
+    const p = run({ type: 'start' }, { type: 'step', step: 'server' }, { type: 'step', step: 'detect' })
+    expect(photoStepViews(p).map(v => v.step)).toEqual(['shrink', 'upload', 'server', 'detect'])
+    const guess = photoProgressReducer(photoProgressReducer(p, { type: 'step', step: 'cars' }), {
+      type: 'step',
+      step: 'compare'
+    })
+    expect(photoStepViews(guess).map(v => v.step)).toEqual(['shrink', 'upload', 'server', 'detect', 'cars', 'compare'])
+    expect(photoStepViews(guess).at(-1)?.status).toBe('active')
+  })
+
+  it('walks the streamed plate steps in order', () => {
+    const p = run(
+      { type: 'start' },
+      { type: 'step', step: 'server' },
+      { type: 'step', step: 'detect' },
+      { type: 'step', step: 'registry' }
+    )
+    expect(photoStepViews(p).map(v => v.status)).toEqual(['done', 'done', 'done', 'done', 'active'])
   })
 
   it('never moves the upload % backwards or outside 0-100', () => {
@@ -46,7 +61,7 @@ describe('photoProgressReducer', () => {
   })
 
   it('start bumps the run and resets everything', () => {
-    const p = run({ type: 'start' }, { type: 'step', step: 'model' }, { type: 'error' }, { type: 'start' })
-    expect(p).toMatchObject({ run: 2, stage: 'shrink', pct: 0, guessing: false })
+    const p = run({ type: 'start' }, { type: 'step', step: 'cars' }, { type: 'error' }, { type: 'start' })
+    expect(p).toMatchObject({ run: 2, stage: 'shrink', pct: 0, seen: [] })
   })
 })

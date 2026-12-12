@@ -12,6 +12,7 @@ import {
   keepPhotoModelGuesses,
   type PhotoModelCar,
   type PhotoModelGuess,
+  type PhotoServerStep,
   type PhotoModelsResponse
 } from '@carplates/shared'
 import { z } from 'zod'
@@ -45,7 +46,10 @@ export class ModelGuessService {
 
   constructor(@Inject(CatalogService) private readonly catalog: CatalogService) {}
 
-  async recognize(image: UploadedImage): Promise<PhotoModelsResponse> {
+  async recognize(
+    image: UploadedImage,
+    options: { onStep?: (step: PhotoServerStep) => void } = {}
+  ): Promise<PhotoModelsResponse> {
     if (!alprLocalEnabled(this.env) || !this.env.PHOTO_MODEL_GUESS) {
       throw new ServiceUnavailableException('Car model guess is not enabled')
     }
@@ -55,6 +59,7 @@ export class ModelGuessService {
     const form = new FormData()
     form.append('image', new Blob([image.buffer], { type: image.mimetype }), 'car')
     let payload: z.infer<typeof alprModelSchema>
+    options.onStep?.('cars')
     try {
       const res = await fetch(`${this.env.ALPR_LOCAL_URL}/recognize/model`, {
         method: 'POST',
@@ -70,6 +75,7 @@ export class ModelGuessService {
       throw new BadGatewayException('Car model guess request failed')
     }
 
+    options.onStep?.('compare')
     const cars: PhotoModelCar[] = []
     for (const r of payload.results.slice(0, PHOTO_MODEL_MAX_CARS)) {
       const named: PhotoModelGuess[] = []
