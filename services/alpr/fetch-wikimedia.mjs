@@ -56,6 +56,7 @@ const get = async (url, binary = false) => {
 const strip = s =>
   (s ?? '')
     .replace(/<[^>]*>/g, '')
+    .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
 

@@ -33,6 +33,9 @@ export default tseslint.config(
       'services/alpr/eval.mjs',
       'services/alpr/eval-faces.mjs',
       'services/alpr/eval-vehicle.mjs',
+      'services/alpr/eval-model.mjs',
+      'services/alpr/fetch-wikimedia.mjs',
+      'services/alpr/guess-photo.mjs',
       'services/alpr/scan-clashes.mjs',
       'services/alpr/eval/**',
       'infra/db/migrations/**'

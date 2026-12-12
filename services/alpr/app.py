@@ -493,8 +493,10 @@ def recognize_model(image: UploadFile = File(...), model: str | None = None) -> 
     frame = _decode_frame(raw)
     if os.environ.get("ALPR_MODEL_GUESS") == "0":
         return {"results": []}
-    name = model or os.environ.get("ALPR_MODEL_GUESS_MODEL", DEFAULT_MODEL)
-    if name != "auto" and name not in MODEL_SPECS:
+    requested = model or os.environ.get("ALPR_MODEL_GUESS_MODEL", DEFAULT_MODEL)
+    # Take the name from our own table, never the request string (it ends up in a model file path).
+    name = next((k for k in ("auto", *MODEL_SPECS) if k == requested), None)
+    if name is None:
         raise HTTPException(status_code=400, detail="Unknown model")
     try:
         return {"results": guess_models(frame, name)}
