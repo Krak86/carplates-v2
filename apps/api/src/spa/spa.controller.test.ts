@@ -228,6 +228,11 @@ describe('SpaController meta injection', () => {
     expect(html).toContain('og:image" content="https://carsua.app/og-race.png"')
   })
 
+  it('gives /read/driver-docs its committed image as the share image', async () => {
+    const html = await get('/read/driver-docs?lang=en')
+    expect(html).toContain('og:image" content="https://carsua.app/og-driver-docs.png"')
+  })
+
   it('gives every sitemap page an og:image (its own card, never the home default)', async () => {
     const { sitemapPaths } = await import('./seo/sitemap.js')
     const images = new Map<string, string>()
