@@ -30,6 +30,7 @@ from PIL import Image, ImageOps
 from rapidocr_onnxruntime import RapidOCR
 
 from anonymize import UndecodableImage, anonymize
+from model_guess import DEFAULT_MODEL, SPECS as MODEL_SPECS, guess_models
 from vehicle import describe_vehicle, detect_vehicles
 
 logging.basicConfig(level=logging.INFO)
@@ -471,6 +472,37 @@ def recognize(image: UploadFile = File(...)) -> dict[str, list[dict[str, Any]]]:
         raise HTTPException(status_code=502, detail="ALPR inference failed")
 
     return {"results": results}
+
+
+def _decode_frame(raw: bytes) -> np.ndarray:
+    try:
+        pil_image = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="Could not decode image") from exc
+    return np.ascontiguousarray(np.array(pil_image)[:, :, ::-1])
+
+
+# Car make/model guess for a photo without a readable plate (docs/photo-model-guess-plan.md). Best-effort: an inference
+# failure gives an empty list, never an error. `ALPR_MODEL_GUESS=0` turns it off; `ALPR_MODEL_GUESS_MODEL` picks the tower
+# (the `model` query parameter overrides it, for the eval only: the API never sends it).
+@app.post("/recognize/model", dependencies=[Depends(_require_key)])
+def recognize_model(image: UploadFile = File(...), model: str | None = None) -> dict[str, list[dict[str, Any]]]:
+    raw = _read_capped(image)
+    if not raw:
+        raise HTTPException(status_code=400, detail="Uploaded image is empty")
+    frame = _decode_frame(raw)
+    if os.environ.get("ALPR_MODEL_GUESS") == "0":
+        return {"results": []}
+    requested = model or os.environ.get("ALPR_MODEL_GUESS_MODEL", DEFAULT_MODEL)
+    # Take the name from our own table, never the request string (it ends up in a model file path).
+    name = next((k for k in ("auto", *MODEL_SPECS) if k == requested), None)
+    if name is None:
+        raise HTTPException(status_code=400, detail="Unknown model")
+    try:
+        return {"results": guess_models(frame, name)}
+    except Exception:
+        logger.exception("Model guess failed")
+        return {"results": []}
 
 
 # Face blur for a shared photo (the API stores the returned JPEG). Server-side so a client cannot skip it. The face

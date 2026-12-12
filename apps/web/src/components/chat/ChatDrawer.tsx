@@ -229,8 +229,14 @@ export default function ChatDrawer(): ReactNode {
             tabIndex={0}
             onDoubleClick={resetWidth}
             {...handleProps}
-            className="absolute inset-y-0 -left-1 hidden w-2 cursor-col-resize touch-none hover:bg-[var(--color-primary)]/40 focus-visible:bg-[var(--color-primary)]/60 sm:block"
-          />
+            className="group absolute inset-y-0 -left-1.5 hidden w-3 cursor-col-resize touch-none items-center justify-center hover:bg-[var(--color-primary)]/20 focus-visible:bg-[var(--color-primary)]/30 sm:flex"
+          >
+            {/* Grip pill: shows the drawer is draggable. */}
+            <span
+              aria-hidden
+              className="h-10 w-1 rounded-full bg-[var(--color-muted)]/60 group-hover:bg-[var(--color-primary)] group-focus-visible:bg-[var(--color-primary)]"
+            />
+          </div>
           <header className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] px-4 py-3">
             <h2 id="chat-title" className="text-base font-semibold">
               {t('chat.title')}

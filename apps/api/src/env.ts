@@ -53,6 +53,8 @@ const envSchema = z.object({
   /** Photo vs registry check: send the car's class and body colour (read by the ALPR) with a plate recognize response.
    *  Off by default until `services/alpr/eval-vehicle.mjs` shows < 2 % false mismatches (docs/features-reference.md). */
   PHOTO_VEHICLE_CHECK: boolish,
+  /** Car make/model guess for a photo without a readable plate (`POST /api/recognize/model`, docs/photo-model-guess-plan.md). Off by default: the route answers 503. */
+  PHOTO_MODEL_GUESS: boolish,
 
   /** Private R2 bucket for shared photo links (S3 API). All of endpoint + both keys needed (and ALPR_LOCAL_URL for the face blur),
    *  else `POST /api/shares` answers 503. The token is scoped to this bucket only, separate from the backup token. */

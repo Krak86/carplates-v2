@@ -9,7 +9,10 @@ export const pageCardSlug = (path: string): string | null => (path === '/' ? nul
  * Static pages whose share image is a committed screenshot (`apps/web/public/`, served from the web dist root) instead of the
  * generated text card. Outside `/og/` on purpose: robots.txt disallows that prefix and Twitterbot/Google skip such images.
  */
-export const PAGE_IMAGES: Readonly<Record<string, string>> = { '/race': '/og-race.png' }
+export const PAGE_IMAGES: Readonly<Record<string, string>> = {
+  '/race': '/og-race.png',
+  '/read/driver-docs': '/og-driver-docs.png'
+}
 
 /** The static path a card slug names, or null for an unknown slug (so the route cannot render arbitrary text). */
 export const pagePathForSlug = (slug: string): string | null =>

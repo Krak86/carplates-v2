@@ -1,11 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { normalizePlate } from '@carplates/shared'
-import type { PhotoMeta, PhotoVehicle, PlateCandidate, ShareMetaResponse } from '@carplates/shared'
+import type {
+  PhotoMeta,
+  PhotoModelCar,
+  PhotoServerStep,
+  PhotoVehicle,
+  PlateCandidate,
+  ShareMetaResponse
+} from '@carplates/shared'
 
-import { ApiError, recognizePlate, recognizeVin, shareImageUrl } from '@/lib/api'
+import { ApiError, recognizeModel, recognizePlate, recognizeVin, shareImageUrl } from '@/lib/api'
 import { shrinkImage } from '@/lib/image'
+import { initialPhotoProgress, photoProgressReducer } from '@/components/photo-progress'
+import type { PhotoProgress, PhotoProgressEvent } from '@/components/photo-progress'
 import { readPhotoMeta } from '@/lib/photo-meta'
 import { readVinBarcode } from '@/lib/vin-barcode'
 
@@ -29,6 +38,8 @@ export type PhotoThumbnail = {
   fromDocument: boolean
   /** The car the ALPR saw around each plate (matched to a candidate by its plate box); empty when the check is off. */
   vehicles: PhotoVehicle[]
+  /** "Looks like" cars for a plate photo that had no readable plate (best-effort, empty when the feature is off or nothing was clear). */
+  modelCars: PhotoModelCar[]
   /** Opened from someone's shared link: shown as is, nothing was recognized here. */
   shared: boolean
 }
@@ -46,6 +57,8 @@ type UsePlateRecognition = {
   /** Fills the photo state from a shared link's metadata (no recognition) and keeps the route on its plate. */
   openShared: (token: string, meta: ShareMetaResponse) => void
   isPending: boolean
+  /** Where the running (or just finished) recognition is: drives the step list under the photo. */
+  progress: PhotoProgress
   errorKey: string | null
   photo: PhotoThumbnail | null
   dismissPhoto: () => void
@@ -53,13 +66,16 @@ type UsePlateRecognition = {
 }
 
 type Job = { file: File; mode: 'plate' | 'vin' }
+type Notify = (event: PhotoProgressEvent) => void
 type Reads = { values: string[]; candidates: PlateCandidate[]; fromDocument?: boolean; vehicles?: PhotoVehicle[] }
 
 /** A VIN barcode is read on-device when the browser can; otherwise the photo goes to the server OCR. */
-async function readVin(file: File, signal: AbortSignal): Promise<Reads> {
+async function readVin(file: File, signal: AbortSignal, notify: Notify): Promise<Reads> {
   const barcode = await readVinBarcode(file)
   if (barcode) return { values: [barcode], candidates: [] }
-  const res = await recognizeVin(await shrinkImage(file), signal)
+  const shrunk = await shrinkImage(file)
+  notify({ type: 'step', step: 'upload' })
+  const res = await recognizeVin(shrunk, signal, uploadHandlers(notify))
   // VIN reads reuse the plate-candidate shape (key = the VIN), so the photo outlines and the "also found" chips just work.
   const candidates: PlateCandidate[] = res.candidates.map(c => ({
     plate: c.vin,
@@ -72,8 +88,30 @@ async function readVin(file: File, signal: AbortSignal): Promise<Reads> {
 
 // The whole photo goes to the server, which tiles it for small plates. Uploading only on-device crops was tried and
 // dropped: it lost plates the detector misses (docs/plan-done.md "Photo search: on-device plate crops").
-async function readPlate(file: File, signal: AbortSignal): Promise<Reads> {
-  const res = await recognizePlate(await shrinkImage(file), signal)
+async function readPlate(
+  file: File,
+  signal: AbortSignal,
+  notify: Notify,
+  onNoPlate: (cars: PhotoModelCar[]) => void
+): Promise<Reads> {
+  const shrunk = await shrinkImage(file)
+  notify({ type: 'step', step: 'upload' })
+  let res: Awaited<ReturnType<typeof recognizePlate>>
+  try {
+    res = await recognizePlate(shrunk, signal, uploadHandlers(notify), onServerStep(notify))
+  } catch (error) {
+    // No plate: try to say what the car looks like. Never fails the recognition (503 = feature off, errors = no cards).
+    if (error instanceof ApiError && error.status === 404) {
+      notify({ type: 'step', step: 'cars' })
+      onNoPlate(
+        await recognizeModel(shrunk, signal, undefined, onServerStep(notify)).then(
+          r => r.cars,
+          () => []
+        )
+      )
+    }
+    throw error
+  }
   return {
     values: res.candidates.map(c => c.plate),
     candidates: res.candidates,
@@ -81,6 +119,20 @@ async function readPlate(file: File, signal: AbortSignal): Promise<Reads> {
     vehicles: res.vehicles
   }
 }
+
+/** Upload % while the body goes out; once it is out the server step starts (a no-progress browser still reaches it at 100). */
+function uploadHandlers(notify: Notify): (pct: number) => void {
+  return pct => {
+    notify({ type: 'upload', pct })
+    if (pct >= 100) notify({ type: 'step', step: 'server' })
+  }
+}
+
+/** Steps the server streams (`?progress=1`) go straight to the progress reducer. */
+const onServerStep =
+  (notify: Notify) =>
+  (step: PhotoServerStep): void =>
+    notify({ type: 'step', step })
 
 function errorKeyFor(error: Error | null, mode: Job['mode']): string | null {
   if (!error) return null
@@ -107,15 +159,19 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
   const photoRef = useRef(photo)
   photoRef.current = photo
   const abortRef = useRef<AbortController | null>(null)
+  const [progress, notify] = useReducer(photoProgressReducer, initialPhotoProgress)
 
   const { mutate, reset, isPending, error, variables } = useMutation({
     mutationFn: async ({ file, mode }: Job) => {
       abortRef.current = new AbortController()
       const { signal } = abortRef.current
-      return mode === 'vin' ? readVin(file, signal) : readPlate(file, signal)
+      return mode === 'vin'
+        ? readVin(file, signal, notify)
+        : readPlate(file, signal, notify, modelCars => setPhoto(prev => (prev ? { ...prev, modelCars } : prev)))
     },
     onSuccess: data => {
       const top = data.values[0]
+      notify({ type: 'done' })
       if (!top) return
       setPhoto(prev =>
         prev
@@ -131,7 +187,8 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
       )
       void navigate(`/${encodeURIComponent(top)}`, { viewTransition: true })
     },
-    onError: () => {
+    onError: error => {
+      notify({ type: error instanceof DOMException && error.name === 'AbortError' ? 'abort' : 'error' })
       setPhoto(prev => (prev ? { ...prev, settled: true } : prev))
     }
   })
@@ -139,6 +196,7 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
   const start = (file: File, mode: Job['mode']): void => {
     // Drop the previous result and input: the route goes back to idle until the new photo resolves.
     void navigate('/', { viewTransition: true })
+    notify({ type: 'start' })
     setPhoto(prev => {
       if (prev) URL.revokeObjectURL(prev.url)
       return {
@@ -151,6 +209,7 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
         file,
         fromDocument: false,
         vehicles: [],
+        modelCars: [],
         shared: false
       }
     })
@@ -174,6 +233,7 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
         file: null,
         fromDocument: false,
         vehicles: [],
+        modelCars: [],
         shared: true
       }
     })
@@ -186,6 +246,7 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
   const dismissPhoto = (): void => {
     // Also drops a request still in flight, so a slow recognition can be skipped without reloading.
     abortRef.current?.abort()
+    notify({ type: 'abort' })
     // Stay on the current route; the URL is revoked after the fade-out so the image doesn't vanish mid-animation.
     const url = photoRef.current?.url
     if (url) setTimeout(() => URL.revokeObjectURL(url), DISMISS_REVOKE_MS)
@@ -232,6 +293,7 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
     recognizeVin: recognizeVinPhoto,
     openShared,
     isPending,
+    progress,
     errorKey: errorKeyFor(error, variables?.mode ?? 'plate'),
     photo,
     dismissPhoto,

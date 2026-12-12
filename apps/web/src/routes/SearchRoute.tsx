@@ -27,6 +27,7 @@ import PhotoMetaInfo from '@/components/PhotoMetaInfo'
 import PhotoWarnings from '@/components/PhotoWarnings'
 import { photoMismatch } from '@/components/photo-mismatch'
 import PhotoSourcesStrip, { type StripImage } from '@/components/PhotoSourcesStrip'
+import PhotoModelGuesses from '@/components/PhotoModelGuesses'
 import PhotoThumbnail from '@/components/PhotoThumbnail'
 import PlateCandidates from '@/components/PlateCandidates'
 import SearchField from '@/components/SearchField'
@@ -231,6 +232,7 @@ export default function SearchRoute(): ReactNode {
     recognizeVin,
     openShared,
     isPending: isRecognizing,
+    progress: photoProgress,
     errorKey: recognizeErrorKey,
     photo,
     dismissPhoto,
@@ -422,6 +424,7 @@ export default function SearchRoute(): ReactNode {
               clashBox={selectedOther ? null : mismatch?.box}
               active={raw || null}
               pending={isRecognizing}
+              progress={photo.shared ? undefined : photoProgress}
               shareFile={!selectedOther && isShareable(photo, photo.candidates.length) ? photo.file : null}
               onClose={dismissPhoto}
               onPrev={photoOthers.length > 0 ? () => stepPhoto(-1) : undefined}
@@ -525,6 +528,10 @@ export default function SearchRoute(): ReactNode {
           <p className="w-full max-w-content rounded-md bg-[var(--color-surface)]/20 px-3 py-2 text-center text-[var(--color-muted)]">
             {recognizeErrorKey ? t(recognizeErrorKey) : null}
           </p>
+        </Presence>
+
+        <Presence show={recognizeErrorKey === 'recognize.noPlate' && !!photo && photo.modelCars.length > 0}>
+          {photo && <PhotoModelGuesses cars={photo.modelCars} />}
         </Presence>
 
         <Presence show={showHomeStats && !stats.isError && (online || !!stats.data)}>

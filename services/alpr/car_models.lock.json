@@ -1,0 +1,39 @@
+{
+  "_comment": "Pinned Hugging Face files for the photo model guess. sha256 = the file's LFS hash (git files: sha of the bytes). Vision towers are downloaded at image build; text towers + tokenizers only by `pnpm alpr:labels` (dev machine, never in the runtime image).",
+  "models": {
+    "siglip2": {
+      "repo": "onnx-community/siglip2-base-patch16-224-ONNX",
+      "revision": "dedd1e35000301332db9d8d769b3c0f9d5af72ad",
+      "license": "Apache-2.0",
+      "vision": {
+        "file": "onnx/vision_model_int8.onnx",
+        "sha256": "0dd31785a2713f1113ef2272472165c69d580473dae38d7b47568ac587795e70"
+      },
+      "text": {
+        "file": "onnx/text_model.onnx",
+        "sha256": "baf12d941beabafafb14f7b4adb38dc15be18681b964a84410ec53d9d65e6293"
+      },
+      "tokenizer": {
+        "file": "tokenizer.json",
+        "sha256": "cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322"
+      }
+    },
+    "clip": {
+      "repo": "Xenova/clip-vit-base-patch32",
+      "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+      "license": "MIT",
+      "vision": {
+        "file": "onnx/vision_model_int8.onnx",
+        "sha256": "0ab0c1b3ace708e539633af1744d5a95247fe4e14d3e08ff197ef82a6cb9bd93"
+      },
+      "text": {
+        "file": "onnx/text_model.onnx",
+        "sha256": "3f6571f5bad13a97c469c1622e1cfc4d9aef78b79fdbfcff804ca357bfada8cc"
+      },
+      "tokenizer": {
+        "file": "tokenizer.json",
+        "sha256": "f7f3b7af117d467b58374797691a6438d3e6b9e9cef800dfd5dced7f697a90cd"
+      }
+    }
+  }
+}

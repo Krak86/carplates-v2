@@ -104,6 +104,11 @@ export function useFunCardActions(doc: DocKind | null, preselect: Category | und
     toggleCategory: (cat: Category): void => update(current => toggleCategory(current, cat)),
     setCategoryDate: (cat: Category, value: string): void => update(current => ({ ...current, [catKey(cat)]: value })),
     /** Merges a partial field set into a document (the lookup prefill), keeping what is already there elsewhere. */
+    /** A share link replaces the look and the text of one document. Not an edit: nothing is pushed to the account. */
+    applyShared: (target: DocKind, shared: { style: CardStyle; fields: Fields }): void => {
+      setStyleState(shared.style)
+      setCards(prev => ({ ...prev, [target]: shared.fields }))
+    },
     merge: (target: DocKind, patch: Fields): void => {
       setEdited(true)
       setCards(prev => ({ ...prev, [target]: { ...prev[target], ...patch } }))

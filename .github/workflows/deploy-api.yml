@@ -94,6 +94,7 @@ jobs:
           MARKET_UA_ENABLED: ${{ vars.MARKET_UA_ENABLED }}
           MARKET_SHOW_BUDGET: ${{ vars.MARKET_SHOW_BUDGET }}
           PHOTO_VEHICLE_CHECK: ${{ vars.PHOTO_VEHICLE_CHECK }}
+          PHOTO_MODEL_GUESS: ${{ vars.PHOTO_MODEL_GUESS }}
           ALARM_API_KEY: ${{ secrets.ALARM_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_CHAT_MODEL: ${{ vars.GEMINI_CHAT_MODEL }}

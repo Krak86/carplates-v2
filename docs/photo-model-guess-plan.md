@@ -56,6 +56,16 @@ Zero-shot knows these cars only as well as its web data does: Lada and Lanos fai
 - Pin the SigLIP 2 base and CLIP B/32 int8 ONNX files (sha256, build-time download like the api embedder, or committed if ≤ ~100 MB like YOLOX). Add a Python step `pnpm alpr:labels` that runs the text encoder once → `car_text_emb.npy` (committed). The text encoder is not in the runtime image.
 - Done when: both embedding files exist for both models and `pnpm alpr:test` is green.
 
+### S1 result (done 2026-12-12), what S2 can rely on
+
+- `services/alpr/models/car_labels.json`: `{version, labels:[{key 'make_slug/model_slug', make, model, makeName, modelName, n, prompts:{en, ua}}]}`, 1689 labels. Row order = row order of the embeddings.
+- `car_text_emb_siglip2.npy`: fp16 (1689, 2, 768), prompt 0 = en, 1 = ua. `car_text_emb_clip.npy`: fp16 (1689, 1, 512), en only. Rows are L2-normalised.
+- Vision towers `models/siglip2_vision_int8.onnx` (in: `pixel_values`, out: `pooler_output` 768) and `clip_vision_int8.onnx` (out: `image_embeds` 512): gitignored, fetched at image build by `fetch_car_models.py` (pins in `car_models.lock.json`). Locally they are already in `models/`.
+- Preprocessing (from the HF preprocessor configs): SigLIP 2 = resize to 224x224 (no crop, bilinear), rescale 1/255, mean/std 0.5. CLIP = resize shortest edge 224 (bicubic), centre crop 224, mean [0.481,0.458,0.408], std [0.269,0.261,0.276]. Normalise the image embedding before the cosine.
+- SigLIP's learned logit scale / bias are not in the ONNX: calibrate scores yourself (softmax temperature on the eval).
+- VPS ALPR container baseline: 503 MiB / 1.5 GiB; local dev container idles at 185 MiB. Measure RSS with the model loaded and record it.
+- The eval needs the Docker image rebuilt (`pnpm alpr:build`); `pnpm alpr:test` runs the unit tests; new test files must be added to the `alpr:test` script (mounts + module list in package.json).
+
 ### S2 - zero-shot guesser + eval
 
 - `services/alpr/model_guess.py`:
@@ -66,6 +76,14 @@ Zero-shot knows these cars only as well as its web data does: Lada and Lanos fai
 - `services/alpr/eval-model.mjs`, pattern of `eval-vehicle.mjs`: plate's vehicle crop vs the registry make/model. Reports make top-1, model top-3 and ms per crop, for both models.
 - Done when: the zero-shot numbers are recorded in PLAN.md.
 
+### S2 result (done 2026-12-12), what S3 can rely on
+
+- `model_guess.py`: `guess_models(frame_bgr, name)` -> `[{box (0-1 x,y,w,h), kind, guesses [{key, score}], ms}]`; `embed(rgb, name)` (L2-normalised image embedding), `preprocess`, `rank(embedding, text, labels)` (best of the prompts per label, softmax scale 100, uncalibrated), `pick_vehicles` (car/truck/bus, max 3, side >= 96 px, area >= 2 % of the frame). The probe should reuse `embed` so gallery and runtime preprocessing match.
+- `POST /recognize/model?model=siglip2|clip` returns `{results:[...]}`; `ALPR_MODEL_GUESS=0` gives an empty list; `ALPR_MODEL_GUESS_MODEL` sets the default tower (siglip2).
+- `eval-model.mjs` caches photo -> truth (plate vehicle box + catalog key via the dev API and `/api/catalog/lookup`) in `eval/model-truth.json` (113 vehicles, 80 photos, 75 distinct models; `--refresh` rebuilds, `--models` picks towers); results per vehicle in `eval/model-results.json`. S3 can build the gallery from `model-truth.json` (crop = box) and must split by photo / plate for the held-out set.
+- Zero-shot numbers (89 of 113 vehicles got a guess): SigLIP 2 make top-1 37.1 %, model top-3 18.0 %, 167 ms median per crop; CLIP make top-1 27.0 %, model top-3 15.7 %, 47 ms. Far below the gate (70 % / 50 %); Kia ~73 % make, Lada / ZAZ 0 %. Only 75 models appear in the eval, so the gallery needs the Wikimedia rare classes to reach ~150 models.
+- ALPR container RSS 466 MiB with both towers run; the 22 % of vehicles without a guess are below the size filter or missed by YOLOX.
+
 ### S3 - probe + gallery, gate decision
 
 - `services/alpr/build-gallery.mjs` turns the eval photos into embedding + label rows. Add a Wikimedia manifest and fetch script for rare classes.
@@ -74,6 +92,10 @@ Zero-shot knows these cars only as well as its web data does: Lada and Lanos fai
   - Pick the model and set `MIN_GUESS_SCORE` / `MIN_GUESS_MARGIN`.
   - Check `eval.mjs`: plate reads and latency unchanged.
   - Record the gate verdict. **Stop the plan here if it fails.**
+
+### S3 result (2026-12-12): GATE FAILED, plan stopped before S4
+
+Held out by plate, SigLIP 2: probe make top-1 39.6 % / model top-3 43.8 %, kNN 51.0 % / 36.5 %; CLIP probe 39.6 % / 42.7 %. Needed 70 % / 50 %; not even make-only passes. Numbers, method and caveats: PLAN.md S3. S4-S5 are not built; S6-S7 (progress) are independent and can proceed.
 
 ### S4 - shared contract + API
 
@@ -142,12 +164,18 @@ Zero-shot knows these cars only as well as its web data does: Lada and Lanos fai
 
 ```
 Continue "Photo search: car model guess + live progress".
-Read docs/photo-model-guess-plan.md (the plan; it is short) and the
-PLAN.md section "Photo search: car model guess + live progress" for which
-step is next (first unchecked box). Do ONLY that one step (S1..S8), reading only the
-files it names; grep `^## ` in big docs, never read them whole.
-Self-hosted only (no Gemini). Model: SigLIP 2 base int8 vs CLIP B/32
-baseline, decided by the eval gate in S3; stop the plan if the gate fails.
-When done: tests green, tick the box, record numbers in PLAN.md, end with
-a commit message (no git commit).
+Read docs/photo-model-guess-plan.md (the plan, incl. "S3 result" and the S4/S5 notes) and the
+PLAN.md section "Photo search: car model guess + live progress". Next is S8 (the last step)
+(do ONE step per session, reading only the files it names; grep `^## ` in big docs, never read them whole).
+State: S1-S7 are done. S6: reducer `components/photo-progress.ts`, `PhotoProgressList`, `xhrPostImage` in lib/api.ts. S7: `?progress=1` NDJSON on /api/recognize/plate/local and /model
+(`packages/shared/src/photoStream.ts`, `apps/api/src/recognize/progress-stream.ts`; steps shrink, upload, server, detect, [document], [registry], [cars], [compare]);
+nothing has been checked in a real browser yet. The S3 gate FAILED (make top-1 51 %, model top-3 44 % held out), but the owner
+decided to ship the model-guess cards as an EXPERIMENT (ALPR tower "auto" = SigLIP 2 + probe vs CLIP, higher
+top-1 wins; cards only from score 0.35) and may remove it after trying it on prod (removal recipe in PLAN.md S5).
+GitHub variable PHOTO_MODEL_GUESS=1 is already set. Do not tune or extend the guess itself.
+S8 = manual check in the real browser (run skill; Challenger photo, plate photo, VIN photo, ua/ru/en, light/dark, phone width, also
+that the step list streams and looks right, and whether the stream is buffered behind the proxy), then docs: features-reference section,
+about credits, plan-done, release entry + app version (docs/checklists.md). Bookkeeping must state the failed gate and the numbers honestly.
+Self-hosted only (no Gemini). No Python on this machine (ALPR tests: pnpm alpr:test).
+When done: tests green, tick the box, record numbers in PLAN.md, end with a commit message (no git commit/push).
 ```

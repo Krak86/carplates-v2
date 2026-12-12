@@ -17,3 +17,9 @@ regexes = ['''sonar\.projectKey=[\w.\-]+''']
 description = "Model-key fixtures in tests"
 targetRules = ['generic-api-key']
 paths = ['''^packages/shared/src/motQuery\.test\.ts$''', '''^apps/web/src/components/RecallSearch\.test\.tsx$''']
+
+# Wikimedia manifest and class labels: "key": "<make/model slug>" entries look like high-entropy api keys. Data files, not secrets.
+[[allowlists]]
+description = "Model-key data files (car labels, Wikimedia manifest)"
+targetRules = ['generic-api-key']
+paths = ['''^services/alpr/wikimedia-manifest\.json$''', '''^services/alpr/models/car_labels\.json$''']
