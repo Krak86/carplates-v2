@@ -76,6 +76,14 @@ Zero-shot knows these cars only as well as its web data does: Lada and Lanos fai
 - `services/alpr/eval-model.mjs`, pattern of `eval-vehicle.mjs`: plate's vehicle crop vs the registry make/model. Reports make top-1, model top-3 and ms per crop, for both models.
 - Done when: the zero-shot numbers are recorded in PLAN.md.
 
+### S2 result (done 2026-12-12), what S3 can rely on
+
+- `model_guess.py`: `guess_models(frame_bgr, name)` -> `[{box (0-1 x,y,w,h), kind, guesses [{key, score}], ms}]`; `embed(rgb, name)` (L2-normalised image embedding), `preprocess`, `rank(embedding, text, labels)` (best of the prompts per label, softmax scale 100, uncalibrated), `pick_vehicles` (car/truck/bus, max 3, side >= 96 px, area >= 2 % of the frame). The probe should reuse `embed` so gallery and runtime preprocessing match.
+- `POST /recognize/model?model=siglip2|clip` returns `{results:[...]}`; `ALPR_MODEL_GUESS=0` gives an empty list; `ALPR_MODEL_GUESS_MODEL` sets the default tower (siglip2).
+- `eval-model.mjs` caches photo -> truth (plate vehicle box + catalog key via the dev API and `/api/catalog/lookup`) in `eval/model-truth.json` (113 vehicles, 80 photos, 75 distinct models; `--refresh` rebuilds, `--models` picks towers); results per vehicle in `eval/model-results.json`. S3 can build the gallery from `model-truth.json` (crop = box) and must split by photo / plate for the held-out set.
+- Zero-shot numbers (89 of 113 vehicles got a guess): SigLIP 2 make top-1 37.1 %, model top-3 18.0 %, 167 ms median per crop; CLIP make top-1 27.0 %, model top-3 15.7 %, 47 ms. Far below the gate (70 % / 50 %); Kia ~73 % make, Lada / ZAZ 0 %. Only 75 models appear in the eval, so the gallery needs the Wikimedia rare classes to reach ~150 models.
+- ALPR container RSS 466 MiB with both towers run; the 22 % of vehicles without a guess are below the size filter or missed by YOLOX.
+
 ### S3 - probe + gallery, gate decision
 
 - `services/alpr/build-gallery.mjs` turns the eval photos into embedding + label rows. Add a Wikimedia manifest and fetch script for rare classes.
@@ -158,7 +166,7 @@ step is next (first unchecked box). Do ONLY that one step (S1..S8), reading only
 files it names; grep `^## ` in big docs, never read them whole.
 Self-hosted only (no Gemini). Model: SigLIP 2 base int8 vs CLIP B/32
 baseline, decided by the eval gate in S3; stop the plan if the gate fails.
-S1 is done (see "S1 result" in the plan); the next box is S2.
+S1 and S2 are done (see "S1 result" / "S2 result" in the plan); the next box is S3.
 When done: tests green, tick the box, record numbers in PLAN.md, end with
 a commit message (no git commit).
 ```

@@ -19,7 +19,7 @@ RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
 # models/: YuNet face detector (MIT, ~230 KB) and YOLOX-nano vehicle detector (Apache-2.0, 3.6 MB) are committed rather
 # than downloaded, so the build needs no network beyond pip and the weights are pinned to the exact files the eval ran against.
-COPY app.py anonymize.py vehicle.py warmup.py fetch_car_models.py car_models.lock.json ./
+COPY app.py anonymize.py vehicle.py model_guess.py warmup.py fetch_car_models.py car_models.lock.json ./
 COPY models ./models
 
 # Photo model guess: the two int8 vision towers (SigLIP 2 base, CLIP B/32; ~95 + ~89 MB) are not committed: downloaded here, pinned by
