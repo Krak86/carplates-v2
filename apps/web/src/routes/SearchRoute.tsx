@@ -232,6 +232,7 @@ export default function SearchRoute(): ReactNode {
     recognizeVin,
     openShared,
     isPending: isRecognizing,
+    progress: photoProgress,
     errorKey: recognizeErrorKey,
     photo,
     dismissPhoto,
@@ -423,6 +424,7 @@ export default function SearchRoute(): ReactNode {
               clashBox={selectedOther ? null : mismatch?.box}
               active={raw || null}
               pending={isRecognizing}
+              progress={photo.shared ? undefined : photoProgress}
               shareFile={!selectedOther && isShareable(photo, photo.candidates.length) ? photo.file : null}
               onClose={dismissPhoto}
               onPrev={photoOthers.length > 0 ? () => stepPhoto(-1) : undefined}

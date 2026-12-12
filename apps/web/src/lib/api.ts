@@ -328,19 +328,78 @@ export class MaintenanceError extends ApiError {
 }
 
 async function unwrap(res: Response): Promise<unknown> {
-  const body: unknown = await res.json().catch(() => null)
-  if (res.status === 503) {
+  return unwrapBody(res.status, res.statusText, await res.json().catch(() => null))
+}
+
+/** The shared status / body mapping of `unwrap` (fetch) and `xhrPost` (upload progress). */
+function unwrapBody(status: number, statusText: string, body: unknown): unknown {
+  if (status === 503) {
     const maintenance = maintenanceBodySchema.safeParse(body)
     if (maintenance.success) throw new MaintenanceError(maintenance.data.retryAfter)
   }
-  if (!res.ok) {
+  if (status < 200 || status >= 300) {
     const message =
       body && typeof body === 'object' && 'message' in body
         ? String((body as { message: unknown }).message)
-        : res.statusText
-    throw new ApiError(res.status, message)
+        : statusText
+    throw new ApiError(status, message)
   }
   return body
+}
+
+/**
+ * POST of one image as multipart, through XHR because `fetch` has no upload progress. Same `ApiError` / maintenance
+ * mapping and `AbortSignal` as the fetch calls; `onUpload` gets 0-100 while the body goes out.
+ */
+function xhrPostImage(
+  path: string,
+  file: File,
+  signal?: AbortSignal,
+  onUpload?: (pct: number) => void
+): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'))
+      return
+    }
+    const xhr = new XMLHttpRequest()
+    const onAbort = (): void => xhr.abort()
+    const done = (): void => signal?.removeEventListener('abort', onAbort)
+    xhr.open('POST', `${BASE}${path}`)
+    xhr.setRequestHeader('accept', 'application/json')
+    xhr.responseType = 'text'
+    xhr.upload.onprogress = (e): void => {
+      if (e.lengthComputable && e.total > 0) onUpload?.((e.loaded / e.total) * 100)
+    }
+    xhr.upload.onload = (): void => onUpload?.(100)
+    xhr.onload = (): void => {
+      done()
+      const body = ((): unknown => {
+        try {
+          return JSON.parse(xhr.responseText)
+        } catch {
+          return null
+        }
+      })()
+      try {
+        resolve(unwrapBody(xhr.status, xhr.statusText, body))
+      } catch (error) {
+        reject(error)
+      }
+    }
+    xhr.onerror = (): void => {
+      done()
+      reject(new TypeError('Network error'))
+    }
+    xhr.onabort = (): void => {
+      done()
+      reject(new DOMException('Aborted', 'AbortError'))
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+    const form = new FormData()
+    form.append('image', file)
+    xhr.send(form)
+  })
 }
 
 async function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
@@ -869,18 +928,10 @@ export async function getAlarmGeography(
  */
 export async function recognizePlate(
   file: File,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  onUpload?: (pct: number) => void
 ): Promise<PlateRecognizeResponse & { fromDocument: boolean; vehicles: PhotoVehicle[] }> {
-  const form = new FormData()
-  form.append('image', file)
-
-  const res = await fetch(`${BASE}/api/recognize/plate/local`, {
-    method: 'POST',
-    body: form,
-    signal,
-    headers: { accept: 'application/json' }
-  })
-  const body = await unwrap(res)
+  const body = await xhrPostImage('/api/recognize/plate/local', file, signal, onUpload)
   return {
     ...plateRecognizeResponseSchema.parse(body),
     fromDocument: isDocumentRead(body),
@@ -890,29 +941,20 @@ export async function recognizePlate(
 }
 
 /** Looks-like guesses of the cars in a photo with no readable plate. Best-effort for the caller: 503 (feature off) and errors mean "no cards". */
-export async function recognizeModel(file: File, signal?: AbortSignal): Promise<PhotoModelsResponse> {
-  const form = new FormData()
-  form.append('image', file)
-  const res = await fetch(`${BASE}/api/recognize/model`, {
-    method: 'POST',
-    body: form,
-    signal,
-    headers: { accept: 'application/json' }
-  })
-  return photoModelsResponseSchema.parse(await unwrap(res))
+export async function recognizeModel(
+  file: File,
+  signal?: AbortSignal,
+  onUpload?: (pct: number) => void
+): Promise<PhotoModelsResponse> {
+  return photoModelsResponseSchema.parse(await xhrPostImage('/api/recognize/model', file, signal, onUpload))
 }
 
-export async function recognizeVin(file: File, signal?: AbortSignal): Promise<VinRecognizeResponse> {
-  const form = new FormData()
-  form.append('image', file)
-
-  const res = await fetch(`${BASE}/api/recognize/vin`, {
-    method: 'POST',
-    body: form,
-    signal,
-    headers: { accept: 'application/json' }
-  })
-  return vinRecognizeResponseSchema.parse(await unwrap(res))
+export async function recognizeVin(
+  file: File,
+  signal?: AbortSignal,
+  onUpload?: (pct: number) => void
+): Promise<VinRecognizeResponse> {
+  return vinRecognizeResponseSchema.parse(await xhrPostImage('/api/recognize/vin', file, signal, onUpload))
 }
 
 /** The recognizer marks a read taken from a registration certificate (name/address on it): such a photo is not shareable. */

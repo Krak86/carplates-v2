@@ -7,7 +7,8 @@ import PhotoPlateBoxes from '@/components/PhotoPlateBoxes'
 import PhotoZoomDialog from '@/components/PhotoZoomDialog'
 import { useSwipeSlide } from '@/hooks/useSwipeSlide'
 import SharePhotoButton from '@/components/SharePhotoButton'
-import Spinner from '@/components/ui/Spinner'
+import PhotoProgressList from '@/components/PhotoProgressList'
+import type { PhotoProgress } from '@/components/photo-progress'
 
 type Props = {
   url: string
@@ -17,6 +18,8 @@ type Props = {
   clashBox?: { x: number; y: number; w: number; h: number } | null
   /** True while the recognition request is in flight; a skip button appears if it drags on. */
   pending?: boolean
+  /** Step-by-step state of the recognition (the list shows while pending and lingers a moment after success). */
+  progress?: PhotoProgress
   /** The picked file when this photo may be shared (plate photo, not a certificate); null hides the Share button. */
   shareFile?: File | null
   onClose: () => void
@@ -34,6 +37,7 @@ export default function PhotoThumbnail({
   active,
   clashBox = null,
   pending = false,
+  progress,
   shareFile = null,
   onClose,
   onPrev,
@@ -131,12 +135,7 @@ export default function PhotoThumbnail({
 
       {!pending && shareFile && <SharePhotoButton file={shareFile} />}
 
-      {pending && (
-        <p role="status" className="mt-2 flex items-center justify-center gap-2 text-center text-sm text-muted">
-          <Spinner />
-          {slow ? t('photo.slowHint') : t('photo.recognizing')}
-        </p>
-      )}
+      {progress && <PhotoProgressList key={progress.run} progress={progress} slow={pending && slow} />}
 
       {zoomed && (
         <PhotoZoomDialog
