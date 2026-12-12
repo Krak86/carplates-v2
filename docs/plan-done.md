@@ -5303,3 +5303,10 @@ Plan: `docs/mcp-plan.md`; conventions: `features-reference.md` and `checklists.m
 - Published in the official MCP Registry as `app.carsua/carsua@1.0.0` (DNS TXT proof on Cloudflare; re-publish with a bumped `version` when the tool list changes, `infra/mcp/server.json`). Checked as a custom connector in Claude.ai.
 - Guide page `/mcp` (Claude, Claude Code, ChatGPT, Cursor, VS Code, curl snippets), in the sidebar, sitemap, footer and About.
 - Docs 2026-12-11: About gets the Model Context Protocol source.
+
+## Photo search: car model guess + live progress (2026-12-12)
+
+Built in S1-S8 (plan: [photo-model-guess-plan.md](photo-model-guess-plan.md); conventions: features-reference.md). **The S3 gate FAILED** (held out by plate: SigLIP 2 probe make top-1 39.6 % / model top-3 43.8 %, kNN 51.0 % / 36.5 %, CLIP probe 39.6 % / 42.7 %; needed 70 % / 50 %); the owner shipped the model-guess cards as an experiment behind `PHOTO_MODEL_GUESS` (score floor 0.35) and may remove them after trying them on prod. The live progress part (S6 client steps, S7 NDJSON server steps) does not depend on the guess and is a plain feature.
+
+- S8 manual check (2026-12-12, dev, real Chrome): a plate-less Ford Focus photo streams the steps (prepare, upload, server, detect, document, cars) and ends with the card "Ford Focus" linking to `/cars/ford/focus` (a Wikimedia photo, i.e. a training photo, so this is not an accuracy test); a second Focus photo gave no card (below the floor, nothing shown). A Ukrainian plate photo (AI1920JA) streams the steps with a registry step and makes no `/model` call. Phone width (no overflow), light theme and ua / ru strings checked. Not checked: a VIN photo (none at hand; the hook never calls the guess in VIN mode, covered by tests), the Challenger photo (not on this machine), proxy buffering on prod.
+- Docs: features-reference section, About credit (`siglip2` source, Wikimedia note), release entry v2.1848.

@@ -215,7 +215,8 @@ When a photo has no readable plate, guess the car make/model self-hosted (SigLIP
 - [ ] After deploy (experiment; GitHub variable `PHOTO_MODEL_GUESS=1` is set 2026-12-12): redeploy ALPR (new image carries the probe) + api + web; try plate-less car photos, then keep or remove
 - [x] S6 progress, client steps (2026-12-12): `photo-progress.ts` reducer (shrink -> upload % -> server -> model, done / error / abort; the plan's separate `meta` step is folded into shrink, EXIF reads in parallel), `xhrPostImage` in `lib/api.ts` (shared `unwrapBody` with fetch, same `ApiError` / maintenance / abort mapping) behind `recognizePlate` / `recognizeModel` / `recognizeVin` (optional `onUpload`), `PhotoProgressList` under the photo (✓ / spinner / thin upload bar, lingers 1 s after success, sr-only `role=status` announces step changes only, spinner off under reduced motion, 8 s slow hint kept), `photo.step.*` strings ua/ru/en. Tests: reducer + list (axe); web suite 1410 passed. Not yet checked in a real browser (S8)
 - [x] S7 progress, server steps (2026-12-12): `POST /api/recognize/plate/local?progress=1` and `/model?progress=1` answer `application/x-ndjson` (`step` lines, then one `result` or in-band `error` {status, message} line; HTTP status stays 2xx, upload / throttle / maintenance errors stay normal HTTP). Without `?progress=1` plain JSON as before (shares, third-party). Schema + `parsePhotoStreamLine` / `drainNdjson` in `packages/shared/src/photoStream.ts`, `recognize/progress-stream.ts` (`StreamableFile`, no `@Res()`), services take `onStep`. Web: **XHR is enough** (`responseText` grows in `onprogress`, no fetch needed, upload % kept); steps feed the S6 reducer; `PHOTO_STEPS` = shrink, upload, server, detect, [document], [registry], [cars], [compare] (bracketed = listed once reached; the old client `model` step became `cars`). Not done: a separate `ocr` step (the ALPR container does detect + OCR in one call, so `detect` covers both) and "N models" in `compare` (it fires after the ALPR call, just before the catalog join). Behind Cloudflare / nginx the stream may arrive in one piece (`X-Accel-Buffering: no` is set): then the steps just flash by. Tests: shared 1047, api 826 (incl. `recognize.controller.test.ts`, real Nest + Fastify stream order), web 1415; not yet checked in a real browser (S8)
-- [ ] S8 manual check, docs, release entry; After deploy: set `PHOTO_MODEL_GUESS=1`, redeploy ALPR + api + web
+- [x] S8 (2026-12-12) manual check in real Chrome (dev): plate-less Ford Focus photo -> steps stream live (no dev-proxy buffering) -> card "Ford Focus" (a training photo, not an accuracy test); a second Focus photo gave no card (below 0.35); UA plate photo AI1920JA -> steps + registry, no `/model` call; phone width, light theme, ua / ru ok. Not checked: VIN photo, Challenger photo, buffering behind Cloudflare / nginx on prod. Bookkeeping: features-reference, About credit (`siglip2`), plan-done, release v2.1848. **The S3 gate stays FAILED** (best held-out make top-1 51.0 %, model top-3 43.8 % vs 70 % / 50 % needed); the cards are an owner-approved experiment, not a validated feature.
+- [ ] After deploy S8: redeploy ALPR + api + web (`PHOTO_MODEL_GUESS=1` is already set), check on prod that the steps stream (not one flash) and try plate-less photos, then keep or remove the experiment
 
 **Own ALPR — open actions (as of 2026-10-26, continue here):**
 
@@ -1901,6 +1902,19 @@ Order (2026-11-19): after the Twelve-Factor P2/P3 items and the Redis throttler 
 - [ ] Optional: gRPC `api` → `services/alpr` (`.proto`, `ALPR_TRANSPORT=http|grpc`, HTTP fallback), see docs/microservices-plan.md idea 7
 - [ ] Optional: publish the generic plate normalizer as a public npm package (`packages/ua-plate`, provenance), idea 8
 - [ ] Optional: custom SMTP relay instead of Resend (DNS SPF/DKIM/DMARC checklist in idea 1)
+
+## Stack expansion (plan 2026-12-12, plan only, nothing built)
+
+Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, Apollo Client 4), Angular 22 and Vue 3.5 admins, Strapi 5 CMS, Astro landing, Next.js 16 console. All in this monorepo, each app built and deployed on its own (path-filtered CI), all optional behind flags. Versions, Plan B per lib, hosting limits, CI and the small steps inside each phase: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md).
+
+- [ ] Phase U (gate): bump libs, TS 6.0, Nest 12 spike, pins doc, verify all current apps + deploy + 24 h
+- [ ] Phase 0: prep (catalog, workspace excludes, service-token guard, `apps.yml` CI skeleton)
+- [ ] Phase 1: GraphQL in `apps/api` + `packages/graphql`
+- [ ] Phase 2: Angular admin `apps/admin-ng` (Apollo Angular), served by Caddy
+- [ ] Phase 3: Strapi `apps/cms` on the VPS
+- [ ] Phase 4: Vue admin `apps/admin-vue` (Strapi + GraphQL), served by Caddy
+- [ ] Phase 5: Astro landing `apps/landing` on Cloudflare Pages
+- [ ] Phase 6: Next console `apps/console` on Vercel Hobby
 
 ## Accessibility (WCAG 2.2 AA) (plan 2026-11-30, Steps 1-6, 2b, N1-N6, Step 4 leftovers, Step 10 text contrast, `prefers-contrast`, `forced-colors`, `/news` fix, overlay floor, wider axe coverage done 2026-12-01/02; Step 8 pause controls and Step 7 part 1 (data-table alternative for StatsMap, ColumnChart, RhythmChart, FleetScatter, ValueLineChart) done 2026-12-03; Step 7 part 2 and Step 11 (partly) done 2026-12-03; Step 8 game/tilt checks, axe coverage gaps, Step 7 part 3 (HazardMap keys, no-color-only review) and Step 11 done 2026-12-03 (2); open: owner checks in a real browser, Step 12)
 

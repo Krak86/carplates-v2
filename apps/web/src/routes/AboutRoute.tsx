@@ -315,6 +315,12 @@ const SOURCES: readonly Source[] = [
     icon: '/icons/sources/github.webp'
   },
   {
+    key: 'siglip2',
+    label: 'SigLIP 2 / CLIP',
+    url: 'https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX',
+    icon: '/icons/sources/github.webp'
+  },
+  {
     key: 'depthanything',
     label: 'Depth Anything V2',
     url: 'https://github.com/DepthAnything/Depth-Anything-V2',

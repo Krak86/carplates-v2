@@ -162,20 +162,17 @@ Held out by plate, SigLIP 2: probe make top-1 39.6 % / model top-3 43.8 %, kNN 5
 
 ## Handoff message for a new session
 
+S1-S8 are done (2026-12-12); only the after-deploy check is open. Message for a new session:
+
 ```
-Continue "Photo search: car model guess + live progress".
-Read docs/photo-model-guess-plan.md (the plan, incl. "S3 result" and the S4/S5 notes) and the
-PLAN.md section "Photo search: car model guess + live progress". Next is S8 (the last step)
-(do ONE step per session, reading only the files it names; grep `^## ` in big docs, never read them whole).
-State: S1-S7 are done. S6: reducer `components/photo-progress.ts`, `PhotoProgressList`, `xhrPostImage` in lib/api.ts. S7: `?progress=1` NDJSON on /api/recognize/plate/local and /model
-(`packages/shared/src/photoStream.ts`, `apps/api/src/recognize/progress-stream.ts`; steps shrink, upload, server, detect, [document], [registry], [cars], [compare]);
-nothing has been checked in a real browser yet. The S3 gate FAILED (make top-1 51 %, model top-3 44 % held out), but the owner
-decided to ship the model-guess cards as an EXPERIMENT (ALPR tower "auto" = SigLIP 2 + probe vs CLIP, higher
-top-1 wins; cards only from score 0.35) and may remove it after trying it on prod (removal recipe in PLAN.md S5).
-GitHub variable PHOTO_MODEL_GUESS=1 is already set. Do not tune or extend the guess itself.
-S8 = manual check in the real browser (run skill; Challenger photo, plate photo, VIN photo, ua/ru/en, light/dark, phone width, also
-that the step list streams and looks right, and whether the stream is buffered behind the proxy), then docs: features-reference section,
-about credits, plan-done, release entry + app version (docs/checklists.md). Bookkeeping must state the failed gate and the numbers honestly.
-Self-hosted only (no Gemini). No Python on this machine (ALPR tests: pnpm alpr:test).
-When done: tests green, tick the box, record numbers in PLAN.md, end with a commit message (no git commit/push).
+Continue "Photo search: car model guess + live progress" (PLAN.md section of that name; S1-S8 done, details in
+docs/features-reference.md "Photo search: car model guess + live progress"; grep `^## `, never read big docs whole).
+Open: the two "After deploy" boxes. Only after the owner has deployed ALPR + api + web (GitHub variable PHOTO_MODEL_GUESS=1 is set):
+1. On prod, upload a plate-less car photo: the step list must stream step by step, not flash in one piece (Cloudflare / nginx
+   buffering; the API already sends X-Accel-Buffering: no). If buffered, fix it (headers / CF cache rule), else tick the box.
+2. Try several plate-less photos and report how often the "Looks like" card is right. The S3 gate FAILED (held-out make top-1 51 %,
+   model top-3 44 % vs 70 % / 50 %); the cards are an owner-approved experiment. Owner decides keep or remove (removal recipe:
+   PLAN.md S5). Do not tune or extend the guess. Not yet checked in a browser: VIN photo, Challenger photo.
+Self-hosted only. No Python here (ALPR tests: pnpm alpr:test). Tick boxes, record results in PLAN.md,
+end with a commit message (no git commit/push).
 ```

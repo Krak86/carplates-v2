@@ -32,42 +32,46 @@ export default function PhotoProgressList({ progress, slow }: Props): ReactNode 
   const current = views.find(v => v.status === 'active')
 
   return (
-    <div className="mt-2 flex flex-col items-center gap-1 text-sm text-muted">
-      {/* Announces step changes only (never each %), so the visible list stays out of the live region. */}
-      <p role="status" className="sr-only">
-        {slow ? t('photo.slowHint') : current ? t(`photo.step.${current.step}`) : ''}
-      </p>
-      <ul className="flex flex-col gap-1">
-        {views.map(({ step, status }) => (
-          <li key={step} className={`flex items-center gap-2 ${status === 'todo' ? 'opacity-50' : ''}`}>
-            {status === 'done' ? (
-              <span aria-hidden className="w-4 shrink-0 text-center text-green-600 dark:text-green-400">
-                ✓
-              </span>
-            ) : status === 'active' ? (
-              <span
-                aria-hidden
-                className="inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
-              />
-            ) : (
-              <span aria-hidden className="w-4 shrink-0 text-center">
-                ·
-              </span>
-            )}
-            <span>{t(`photo.step.${step}`)}</span>
-            {step === 'upload' && status === 'active' && (
-              <span aria-hidden className="h-1 w-20 overflow-hidden rounded-full bg-current/20">
-                <span className="block h-full bg-current transition-[width]" style={{ width: `${progress.pct}%` }} />
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-      {slow && (
-        <p aria-hidden className="mt-1 text-center">
-          {t('photo.slowHint')}
+    // Overlay on the photo (absolute, clipped to it): steps appearing / vanishing never shift the page layout.
+    // Sits between the corner buttons (✕ top-right, 🔎 top-left) and never intercepts clicks.
+    <div className="pointer-events-none absolute inset-x-10 top-2 flex max-h-[calc(100%-1rem)] justify-start overflow-hidden text-sm">
+      <div className="flex max-w-full flex-col items-center gap-1 overflow-hidden rounded-lg bg-black/70 px-3 py-2 text-white/90 backdrop-blur-sm">
+        {/* Announces step changes only (never each %), so the visible list stays out of the live region. */}
+        <p role="status" className="sr-only">
+          {slow ? t('photo.slowHint') : current ? t(`photo.step.${current.step}`) : ''}
         </p>
-      )}
+        <ul className="flex flex-col gap-1">
+          {views.map(({ step, status }) => (
+            <li key={step} className={`flex items-center gap-2 ${status === 'todo' ? 'opacity-50' : ''}`}>
+              {status === 'done' ? (
+                <span aria-hidden className="w-4 shrink-0 text-center text-green-600 dark:text-green-400">
+                  ✓
+                </span>
+              ) : status === 'active' ? (
+                <span
+                  aria-hidden
+                  className="inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+                />
+              ) : (
+                <span aria-hidden className="w-4 shrink-0 text-center">
+                  ·
+                </span>
+              )}
+              <span>{t(`photo.step.${step}`)}</span>
+              {step === 'upload' && status === 'active' && (
+                <span aria-hidden className="h-1 w-20 overflow-hidden rounded-full bg-current/20">
+                  <span className="block h-full bg-current transition-[width]" style={{ width: `${progress.pct}%` }} />
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+        {slow && (
+          <p aria-hidden className="mt-1 text-center text-xs">
+            {t('photo.slowHint')}
+          </p>
+        )}
+      </div>
     </div>
   )
 }

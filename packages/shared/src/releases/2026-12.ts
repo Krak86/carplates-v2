@@ -4,6 +4,24 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-12',
+    version: 'v2.1848',
+    items: [
+      item(
+        'improved',
+        'Пошук за фото: під фото тепер видно кроки обробки (підготовка, завантаження зі смугою, пошук і читання номера, звірка з реєстром) і вони оновлюються наживо',
+        'Поиск по фото: под фото теперь видны шаги обработки (подготовка, загрузка с полосой, поиск и чтение номера, сверка с реестром), и они обновляются вживую',
+        'Search by photo: the photo now shows the processing steps (preparing, uploading with a progress bar, finding and reading the plate, checking the registry) and they update live'
+      ),
+      item(
+        'new',
+        'Експеримент: якщо на фото немає читабельного номера, ми пробуємо вгадати марку й модель авто та показуємо картку-посилання на каталог. Це лише здогад і він часто хибний, тому показується тільки за помітної впевненості',
+        'Эксперимент: если на фото нет читаемого номера, мы пробуем угадать марку и модель авто и показываем карточку-ссылку на каталог. Это лишь догадка и она часто неверна, поэтому показывается только при заметной уверенности',
+        'Experiment: when a photo has no readable plate, we try to guess the car make and model and show a card linking to the catalogue. It is only a guess and often wrong, so it appears only when the model is fairly sure'
+      )
+    ]
+  },
+  {
     date: '2026-12-11',
     version: 'v2.1835',
     items: [
