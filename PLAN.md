@@ -817,6 +817,10 @@ So showing their data/images (hotlinked or re-hosted) needs written permission. 
 - **If only a link/credit is allowed:** store just `source_url` per model, no facts/images.
 - **If no / no reply:** drop it; alternative = Wikidata/Wikipedia infobox dimensions (CC) like the Wikimedia hero photos.
 
+### Data insights: holding time, theft rate, VIN flags, auction prices — **planned 2026-12-13, step 0 done**
+
+Plan and steps: `docs/data-insights-plan.md` (no new route; model pages, `/stats`, `/wanted`, `/auctions`, result card).
+
 ### Ideas from the carVertical report — **researched 2026-11-09 from screenshots, nothing started**
 
 **Policy:** reuse the _shape_ of the report (summary cards, timeline, scales), never their data, wording or photos. Their damage, past-sale photos, odometer and

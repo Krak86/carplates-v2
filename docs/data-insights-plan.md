@@ -1,0 +1,51 @@
+# Data insights plan (2026-12-13)
+
+Four public insights built by joining tables we already store (no new source, no new licence question): owner holding time,
+theft rate per model, VIN consistency flags, Ukrainian auction price by age. **No new route**: everything goes into existing pages.
+
+## Rules (every step)
+
+- **Key = catalog slug.** Raw (brand, model) goes through `registry.catalog_alias`. Wanted and auction rows go plate/VIN -> `registrations` brand/model -> alias first; parsed text only when there is no match.
+- **Minimum sample.** Each metric has a `*_MIN_*` constant in `packages/shared` (like `MOT_MIN_BAND_TESTS`); below it the UI says "not enough data", never a number.
+- **Wording.** "N of M registered cars ... in <source>, <date>". Never a verdict ("risky car", "fake VIN"). UI strings use "-", not an em dash.
+- **Rule logic once, in TS.** When SQL needs a TS rule (owner regexes, import codes) pass the exported pattern or list in as a parameter, as `imports-stats.ts` does with `IMPORT_OPER_CODES`.
+- Each rollup = its own migration (new table only, blue/green safe) + a script in `DERIVED_REFRESH_SCRIPTS` (`scripts/src/derived-refresh.ts`) + `STATS_CACHE`.
+- Do not mix in CarAPIS listing prices (no aggregation, see PLAN.md carVertical item 5).
+
+## Where each insight shows
+
+| Insight        | `/cars/:make/:model` | `/stats`            | `/wanted`         | `/auctions`       | Result card (`ResultSummary`) |
+| -------------- | -------------------- | ------------------- | ----------------- | ----------------- | ----------------------------- |
+| Holding time   | block                | new "Ownership" tab |                   |                   | line next to owners count     |
+| Theft rate     | line                 |                     | "per 10k" ranking |                   | chip if >= 2x average         |
+| VIN flags      |                      | aggregate counts    |                   |                   | "Attention" chip              |
+| Auction prices | block                |                     |                   | price-by-age panel |                              |
+
+New API paths only, under existing controllers: `/api/stats/ownership`, `/api/wanted/stats` (extended), `/api/auctions/prices`.
+
+## Refresh cadence (follows the input)
+
+| Insight                 | Input changes                                   | Refresh                                                                                           |
+| ----------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Holding time, VIN flags | registry (`plates` cron Tue/Fri, new data ~monthly) | `DERIVED_REFRESH_SCRIPTS`, run by every registry ingest                                           |
+| Theft rate              | wanted (daily) + fleet (registry)               | `DERIVED_REFRESH_SCRIPTS` + weekly cron job `theft-stats` (Sun, after `auction-proceedings`)      |
+| Auction prices          | SETAM / Prozorro (daily)                        | none: live query on small tables, `STATS_CACHE`                                                   |
+
+The weekly job follows the "New ingest job" checklist (`jobs.ts`, `run-ingest.sh`, `ingest.cron`, `/data-status` row). Every block shows a "data as of" date.
+
+## Steps
+
+- [x] **0.** This doc + a PLAN.md pointer.
+- [ ] **1. Shared:** export the owner regexes, `*_MIN_*` constants, WMI -> make map, VIN year-char decoder (+ tests); rebuild shared.
+- [ ] **2. Ownership:** migration 0114 `stats_ownership` + `ownership-stats.ts` -> `GET /api/stats/ownership` -> model-page block, `/stats` "Ownership" tab, result-card line.
+  - Vehicle set = `PlateService.vehicleActions` (VIN rows + VIN-less rows of the plates it wore, same brand/model). Tenure = gap between two owner starts; the open tenure is censored and left out.
+  - Per slug x age band at purchase (0-3, 4-7, 8-12, 13+): `tenures`, `median_days`, `p25`, `p75`, `flip_1y`, `avg_owners`.
+- [ ] **3. Theft:** migration 0115 `stats_theft` + `theft-stats.ts` (derived list + weekly job + `/data-status` row) -> `/api/wanted/stats` `byModel` / `byRegionModel` -> `/wanted` ranking, model-page line, summary chip.
+  - Numerator `wanted_vehicles` per slug x `seized_at` year x region; denominator `catalog_model.n` / `stats_region_brand`. UI caveat: stolen cars are often de-registered, so the rate against the current fleet runs high.
+- [ ] **4. VIN flags:** migration 0116 `vin_flags` + `vin-flags.ts` -> `vinFlags` on plate/VIN responses (own contract file, `.nullable().optional()`) -> "Attention" chip, `/stats` totals. No list endpoint, no MCP tool.
+  - `multi_plate`: same VIN on >= 2 plates now with a different brand/model. `wmi_brand`: WMI maker != registered make (skip rebadged WMIs). `year_char`: 10th VIN char off `make_year` by > 1, only WMIs starting 1-5.
+- [ ] **5. Auction prices:** live query in `auctions-stats.service.ts` + `GET /api/auctions/prices` -> `/auctions` panel, model-page block (UAH, "forced sales, condition unknown, usually below market"); calibration note against the C4 estimate in `DATASETS_PLAN.md`.
+- [ ] **6. Wiring:** cache headers + Cloudflare rule, public API doc + MCP tools (steps 2, 3, 5), i18n ua/ru/en, `LazySection` ids.
+- [ ] **7. Docs + release:** `features-reference.md`, `plan-done.md`, PLAN.md, release entry + version, About; after deploy: `db:refresh-derived` on the VPS and spot-check 3 models against raw SQL.
+
+Each step ships on its own, tests green before the next.
