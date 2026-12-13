@@ -144,7 +144,8 @@ test('leaving mid-race gives the other player the win', async ({ browser }) => {
     )
     await b.page.getByRole('button', { name: 'Leave the race' }).click()
     await expect(a.page.getByText('You won!')).toBeVisible()
-    await expect(a.page.getByText(/dropped out/)).toBeVisible()
+    await expect(a.page.getByText(/ left the race\.$/)).toBeVisible()
+    await expect(b.page.getByText('You left the race.')).toBeVisible()
     await expect(b.page.getByText(/won$/)).toBeVisible()
   } finally {
     await Promise.all([a.context.close(), b.context.close()])
