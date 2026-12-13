@@ -1,0 +1,173 @@
+import { RACE_PING_SECONDS, serverMessageSchema, type ClientMessage, type RaceCar } from '@carplates/shared'
+import { useCallback, useEffect, useReducer, useRef } from 'react'
+
+import { raceSocketUrl } from '@/lib/api'
+
+import { initialLobbyState, isFatalError, lobbyReducer } from './race-lobby.helpers'
+import type { LobbyState } from './race-lobby.types'
+
+/** Waits before the 1st, 2nd … reconnect after a dropped socket; after the last one the visit ends ("connection lost"). */
+export const RECONNECT_DELAYS_MS = [300, 1000, 2000, 4000, 8000]
+/** A hidden tab leaves the lobby after this long (the server would only keep a dead socket busy). */
+export const HIDDEN_LEAVE_MS = 60_000
+
+/** Close codes after which the server will not take us back: policy (rate / abuse / ip), try again later (lobby full), removed. */
+const FINAL_CLOSE_CODES: readonly number[] = [1000, 1008, 1013]
+
+export type RaceLobby = {
+  state: LobbyState
+  /** Connect and join with a random name; `car` is shown to the others. */
+  join: (car: RaceCar) => void
+  leave: () => void
+  reroll: () => void
+  setCar: (car: RaceCar) => void
+  challenge: (to: string) => void
+  cancel: (id: string) => void
+  accept: (id: string) => void
+  decline: (id: string) => void
+  /** The answer to "Still here?". */
+  here: () => void
+  dismissNotice: () => void
+}
+
+/**
+ * The race lobby socket (browser WebSocket, URL in `lib/api.ts`): connects on `join`, says `hello` (with the resume token
+ * after a drop), pings every 25 s so Cloudflare keeps the socket, and reconnects with a short back-off unless the server said
+ * it will not take us back (kick, lobby full, limits). The pure state lives in `race-lobby.helpers.ts`. A tab hidden for
+ * a minute leaves. Unmounting closes the socket.
+ */
+export function useRaceLobbyActions(): RaceLobby {
+  const [state, dispatch] = useReducer(lobbyReducer, initialLobbyState)
+  const socket = useRef<WebSocket | null>(null)
+  const car = useRef<RaceCar | null>(null)
+  const token = useRef<string | null>(null)
+  const wanted = useRef(false)
+  const attempt = useRef(0)
+  const pingTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const hiddenTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  const send = (msg: ClientMessage): void => {
+    const ws = socket.current
+    if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg))
+  }
+
+  const open = (): void => {
+    const ws = new WebSocket(raceSocketUrl())
+    socket.current = ws
+    ws.onopen = () => {
+      attempt.current = 0
+      send({ t: 'hello', car: car.current, resume: token.current ?? undefined })
+      clearInterval(pingTimer.current)
+      pingTimer.current = setInterval(() => send({ t: 'ping' }), RACE_PING_SECONDS * 1000)
+    }
+    ws.onmessage = event => {
+      if (typeof event.data !== 'string') return
+      let json: unknown
+      try {
+        json = JSON.parse(event.data)
+      } catch {
+        return
+      }
+      const parsed = serverMessageSchema.safeParse(json)
+      if (!parsed.success) return
+      const msg = parsed.data
+      if (msg.t === 'welcome') token.current = msg.token
+      if (msg.t === 'error' && msg.code === 'resume-failed') {
+        // the 5 s resume window is over: a new visit with a new name
+        token.current = null
+        send({ t: 'hello', car: car.current })
+      }
+      if (msg.t === 'kick' || (msg.t === 'error' && isFatalError(msg.code, !!token.current))) wanted.current = false
+      dispatch({ type: 'server', msg })
+    }
+    ws.onclose = event => {
+      if (socket.current !== ws) return // an older socket we replaced or left
+      socket.current = null
+      clearInterval(pingTimer.current)
+      if (!wanted.current) return
+      if (FINAL_CLOSE_CODES.includes(event.code)) {
+        wanted.current = false
+        dispatch({ type: 'closed', because: 'lost' })
+        return
+      }
+      const delay = RECONNECT_DELAYS_MS[attempt.current]
+      if (delay === undefined) {
+        wanted.current = false
+        dispatch({ type: 'closed', because: 'lost' })
+        return
+      }
+      attempt.current += 1
+      dispatch({ type: 'reconnecting' })
+      retryTimer.current = setTimeout(open, delay)
+    }
+  }
+
+  // stable (it only touches refs), so the effects below can depend on it
+  const close = useCallback((): void => {
+    wanted.current = false
+    clearInterval(pingTimer.current)
+    clearTimeout(retryTimer.current)
+    const ws = socket.current
+    socket.current = null
+    ws?.close(1000, 'leave')
+  }, [])
+
+  const join = (next: RaceCar): void => {
+    close()
+    car.current = next
+    token.current = null
+    attempt.current = 0
+    wanted.current = true
+    dispatch({ type: 'connecting' })
+    open()
+  }
+
+  const leave = (): void => {
+    close()
+    dispatch({ type: 'reset' })
+  }
+
+  // a hidden tab leaves after a minute; coming back in time keeps the seat
+  useEffect(() => {
+    const handleVisibility = (): void => {
+      clearTimeout(hiddenTimer.current)
+      if (!document.hidden || !wanted.current) return
+      hiddenTimer.current = setTimeout(() => {
+        close()
+        dispatch({ type: 'closed', because: 'hidden' })
+      }, HIDDEN_LEAVE_MS)
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility)
+      clearTimeout(hiddenTimer.current)
+    }
+  }, [close])
+
+  // leaving the page closes the socket
+  useEffect(() => close, [close])
+
+  return {
+    state,
+    join,
+    leave,
+    reroll: () => send({ t: 'reroll' }),
+    setCar: next => {
+      car.current = next
+      send({ t: 'car', car: next })
+    },
+    challenge: to => send({ t: 'challenge', to }),
+    cancel: id => send({ t: 'cancel', id }),
+    accept: id => send({ t: 'accept', id }),
+    decline: id => {
+      send({ t: 'decline', id })
+      dispatch({ type: 'decline', id })
+    },
+    here: () => {
+      send({ t: 'here' })
+      dispatch({ type: 'idle-answered' })
+    },
+    dismissNotice: () => dispatch({ type: 'dismiss-notice' })
+  }
+}

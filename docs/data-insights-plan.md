@@ -14,22 +14,22 @@ theft rate per model, VIN consistency flags, Ukrainian auction price by age. **N
 
 ## Where each insight shows
 
-| Insight        | `/cars/:make/:model` | `/stats`            | `/wanted`         | `/auctions`       | Result card (`ResultSummary`) |
-| -------------- | -------------------- | ------------------- | ----------------- | ----------------- | ----------------------------- |
-| Holding time   | block                | new "Ownership" tab |                   |                   | line next to owners count     |
-| Theft rate     | line                 |                     | "per 10k" ranking |                   | chip if >= 2x average         |
-| VIN flags      |                      | aggregate counts    |                   |                   | "Attention" chip              |
-| Auction prices | block                |                     |                   | price-by-age panel |                              |
+| Insight        | `/cars/:make/:model` | `/stats`            | `/wanted`         | `/auctions`        | Result card (`ResultSummary`) |
+| -------------- | -------------------- | ------------------- | ----------------- | ------------------ | ----------------------------- |
+| Holding time   | block                | new "Ownership" tab |                   |                    | line next to owners count     |
+| Theft rate     | line                 |                     | "per 10k" ranking |                    | chip if >= 2x average         |
+| VIN flags      |                      | aggregate counts    |                   |                    | "Attention" chip              |
+| Auction prices | block                |                     |                   | price-by-age panel |                               |
 
 New API paths only, under existing controllers: `/api/stats/ownership`, `/api/wanted/stats` (extended), `/api/auctions/prices`.
 
 ## Refresh cadence (follows the input)
 
-| Insight                 | Input changes                                   | Refresh                                                                                           |
-| ----------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Holding time, VIN flags | registry (`plates` cron Tue/Fri, new data ~monthly) | `DERIVED_REFRESH_SCRIPTS`, run by every registry ingest                                           |
-| Theft rate              | wanted (daily) + fleet (registry)               | `DERIVED_REFRESH_SCRIPTS` + weekly cron job `theft-stats` (Sun, after `auction-proceedings`)      |
-| Auction prices          | SETAM / Prozorro (daily)                        | none: live query on small tables, `STATS_CACHE`                                                   |
+| Insight                 | Input changes                                       | Refresh                                                                                      |
+| ----------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Holding time, VIN flags | registry (`plates` cron Tue/Fri, new data ~monthly) | `DERIVED_REFRESH_SCRIPTS`, run by every registry ingest                                      |
+| Theft rate              | wanted (daily) + fleet (registry)                   | `DERIVED_REFRESH_SCRIPTS` + weekly cron job `theft-stats` (Sun, after `auction-proceedings`) |
+| Auction prices          | SETAM / Prozorro (daily)                            | none: live query on small tables, `STATS_CACHE`                                              |
 
 The weekly job follows the "New ingest job" checklist (`jobs.ts`, `run-ingest.sh`, `ingest.cron`, `/data-status` row). Every block shows a "data as of" date.
 

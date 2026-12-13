@@ -197,3 +197,20 @@ Built as planned; what the code does is in `docs/features-reference.md` "Test-dr
 - `state` messages skip `lobby.touch` (they only flow while racing, which the lobby sweep skips).
 - `RaceLimits` has `connectsPerMinute`; the gateway counts new connections with the shared throttler store, and the 3-per-IP cap per instance.
 - Open for step 4: a `resume` during a race returns `welcome` + `lobby` but not `start`; resend it. Open after deploy: CSP `connect-src wss:`, the load test, an admin tab for the metrics.
+
+## Step 3 result (2026-12-13)
+
+Built as in section 2; what the code does is in `docs/features-reference.md` "Test-drive racer" ("Multiplayer client"). Differences and leftovers:
+
+- The car tiles are the `CAR_PRESETS` examples (13 bodies, about 34 tiles) drawn from the road sprites; the colour row has 8 paints. The versus screen needs the engine chunk for the renders (fetched on demand), so a visitor who only opens the lobby already downloads it.
+- A matched race stops at the P2 slot with a note: the VS splash, the 3-2-1 countdown and the race are step 4. The `start` message is kept in `state.match`.
+- `rate-limited` is both the connect throttle and a too early 🎲; the client treats it as fatal only before `welcome`.
+- Challenge countdowns clamp `expiresAt - Date.now()` to 0…30 s (the server clock may differ); the server's `challenge-end` is what actually closes a card.
+- Still open: a Playwright e2e with two browsers, the CSP `connect-src wss:`, step 4 (including resending `start` after a resume).
+
+### Start here for step 4
+
+- Client entry points: `state.match` (the `start` message: `room`, `seed`, `startAt` on the server clock, `slot`, `opponent`) in `race-lobby.helpers.ts`; `RaceVersusScreen` stops at the P2 slot; `Racer.setMatch(seed)` already exists in `lib/racer/engine.ts`.
+- The hook ignores `opp-state`, `opp-hit` and `result` (reducer returns state unchanged, `result` only clears `match`); step 4 must expose them to the engine and send `state` (10 Hz), `hit`, `finish`, `forfeit`.
+- Server gap: `RoomService` needs a method that resends `start` after a `resume` during a race (the gateway's `hello` resume path then calls it).
+- Step 4 scope: VS splash + 3-2-1 from `startAt`, opponent car rendering + extrapolation, bumps, finish / results card, rematch.
