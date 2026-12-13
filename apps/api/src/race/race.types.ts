@@ -13,8 +13,20 @@ export const RACE_STORE = Symbol('RACE_STORE')
 export const RACE_LIMITS = Symbol('RACE_LIMITS')
 /** `() => number` in [0, 1): `Math.random` in production, a fixed sequence in tests. */
 export const RACE_RNG = Symbol('RACE_RNG')
+/** Carries gateway output between api instances (Redis pub/sub); a no-op bus in tests and without `REDIS_URL`. */
+export const RACE_BUS = Symbol('RACE_BUS')
+/** `RaceOptions`: what the gateway reads from the environment. */
+export const RACE_OPTIONS = Symbol('RACE_OPTIONS')
 
 export type RaceRng = () => number
+export type RaceOptions = {
+  /** Count new connections per minute per IP (off with `THROTTLE_DISABLED`, never in production). */
+  connectThrottle: boolean
+  /** The only `Origin` a browser may connect from (production); null = any. */
+  origin: string | null
+  /** Read the client IP from `X-Forwarded-For` (behind Caddy / Cloudflare). */
+  trustProxy: boolean
+}
 export type RaceLimitsValue = RaceLimits
 
 /** A message the gateway must deliver: to one player, or to everybody (`to: 'all'`, optionally except one). */

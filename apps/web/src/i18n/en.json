@@ -4603,7 +4603,7 @@
   "verification.customs.about": "A State Customs Service tool for checking whether an imported vehicle has been cleared through customs.\nTZ - transportnyi zasib, a vehicle\nCustoms clearance - paying duties and completing the paperwork for a vehicle brought in from abroad",
   "nav.fontZakon": "ZAKON (preview)",
   "about.source.zakon": "ZAKON (Zakon Text) typeface, the national Ukrainian typeface for state institutions, an optional font in the menu. Free to use.",
-  "about.source.fooocus": "Fooocus (Stable Diffusion XL): the banner pictures of the /read guides were generated with it; no real photos or people are shown",
+  "about.source.fooocus": "Fooocus (Stable Diffusion XL): the banner pictures of the /read guides and the avatars in the racer lobby were generated with it; no real photos or people are shown",
   "about.source.carvx": "CarVX - Japanese export-history report by VIN (link-out, no data fetched).",
   "about.source.checkcar": "Checkcar.vin - Korean vehicle-history report by VIN (link-out, no data fetched).",
   "about.source.chinavehiclehistory": "China Vehicle History - Chinese vehicle-history report by VIN (link-out, no data fetched).",

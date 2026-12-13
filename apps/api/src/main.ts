@@ -3,6 +3,7 @@ import './instrument.js' // Sentry — must load before anything it instruments
 import multipart from '@fastify/multipart'
 import { Logger } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
+import { WsAdapter } from '@nestjs/platform-ws'
 import { FastifyAdapter } from '@nestjs/platform-fastify'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
@@ -30,6 +31,8 @@ async function bootstrap(): Promise<void> {
     { logger: new RedactingLogger({ json: env.NODE_ENV === 'production' }) }
   )
   app.enableShutdownHooks()
+  // The racer's WebSocket (`/api/race/ws`): plain `ws` on the same HTTP server as Fastify.
+  app.useWebSocketAdapter(new WsAdapter(app))
   // Baseline hardening. The full CSP (embed allowlist: YouTube, Sketchfab, Maps, PostHog) and HSTS belong on the
   // TLS-terminating proxy (Caddy). Here only a minimal fallback, set when absent, for a request that reaches the
   // origin without Caddy (security-wiki step 10). Caddy's `header` replaces values, so nothing is doubled.

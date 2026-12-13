@@ -32,6 +32,8 @@ export type RaceLimits = {
   roomsMax: number
   /** Connections per IP. */
   perIpMax: number
+  /** New connections per IP per minute (counted by the api's throttler). */
+  connectsPerMinute: number
   /** No action in the lobby for this long: "Still here?" … */
   idleMs: number
   /** … and no answer within this long: disconnected. */
@@ -69,6 +71,7 @@ export const DEFAULT_RACE_LIMITS: RaceLimits = {
   lobbyMax: 200,
   roomsMax: 50,
   perIpMax: 3,
+  connectsPerMinute: 10,
   idleMs: 3 * 60_000,
   idleGraceMs: 30_000,
   resumeMs: 5000,
@@ -86,6 +89,22 @@ export const DEFAULT_RACE_LIMITS: RaceLimits = {
   stateSlackMs: 500,
   finishZ: 3_600_000
 }
+
+/** `GET /api/admin/race` and the one-minute log line: so the limits can be tuned from real numbers. */
+export const raceMetricsSchema = z.object({
+  /** Players in the lobby, across every api instance. */
+  online: z.number().int().min(0),
+  lobbyMax: z.number().int().min(0),
+  /** Races running now, across every api instance. */
+  activeRaces: z.number().int().min(0),
+  roomsMax: z.number().int().min(0),
+  /** Sockets held by this api instance. */
+  connections: z.number().int().min(0),
+  /** Client messages per second at this instance (smoothed over a few seconds), and the highest seen since it started. */
+  messagesPerSecond: z.number().min(0),
+  peakMessagesPerSecond: z.number().min(0)
+})
+export type RaceMetrics = z.infer<typeof raceMetricsSchema>
 
 // ── Shared pieces ──────────────────────────────────────────────────────────────
 

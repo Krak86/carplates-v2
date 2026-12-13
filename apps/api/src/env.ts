@@ -166,6 +166,20 @@ const envSchema = z.object({
    *  in each process's memory (dev, tests). Redis down at runtime degrades to that memory store, never to a 5xx. */
   REDIS_URL: z.string().min(1).optional(),
 
+  /** Racer multiplayer limits (docs/race-multiplayer-plan.md section 5). Unset = the default in `DEFAULT_RACE_LIMITS` (packages/shared/src/race.ts). */
+  RACE_LOBBY_MAX: z.coerce.number().int().min(2).max(5000).optional(),
+  RACE_ROOMS_MAX: z.coerce.number().int().min(1).max(2500).optional(),
+  RACE_PER_IP_MAX: z.coerce.number().int().min(1).max(100).optional(),
+  RACE_CONNECTS_PER_MINUTE: z.coerce.number().int().min(1).max(600).optional(),
+  RACE_IDLE_SECONDS: z.coerce.number().int().min(10).max(3600).optional(),
+  RACE_IDLE_GRACE_SECONDS: z.coerce.number().int().min(5).max(600).optional(),
+  RACE_RACE_IDLE_SECONDS: z.coerce.number().int().min(10).max(600).optional(),
+  RACE_RACE_MAX_SECONDS: z.coerce.number().int().min(60).max(3600).optional(),
+  RACE_CHALLENGE_SECONDS: z.coerce.number().int().min(5).max(300).optional(),
+  RACE_DECLINE_COOLDOWN_SECONDS: z.coerce.number().int().min(0).max(3600).optional(),
+  RACE_INCOMING_MAX: z.coerce.number().int().min(1).max(50).optional(),
+  RACE_REROLL_SECONDS: z.coerce.number().int().min(0).max(600).optional(),
+
   /** Base URL of the internal Loki (`http://loki:3100`) behind the admin Logs tab. Unset = the tab shows "logs are not configured". Loki
    *  down at runtime = a typed "unavailable" answer, never a 5xx. */
   LOKI_URL: z.string().url().optional(),

@@ -588,10 +588,11 @@ Online lobby with random names and avatars, challenge + accept, a versus car-sel
 - [x] Convert the avatars (`scripts/racer-render/avatars.mjs` with `sharp`, WebP 96 / 192 px): 48 picked, top-biased crop, 572 KB total (2026-12-13). Still to do in step 2: `AVATAR_COUNT = 48` in `race.ts`, precache like the flags, About credit line "avatars generated with Fooocus"
 - [x] Step 1: seeded random generator + equal physics (`lib/racer/rng.ts`, `Racer.setMatch(seed)`; 2026-12-13). Not yet checked: an engine-level same-seed-same-road test (needs a canvas stub)
 - [x] Step 2a (2026-12-13): shared + pure logic, with unit tests: `packages/shared/src/race.ts` (message Zod schemas, limits, `AVATAR_COUNT = 48`), `names.ts` (~200 nicknames, ua/ru/en), lobby / room / challenge services on an injectable store (limits, idle kick, challenge expiry + cooldown, name + least-used avatar assignment, resume token)
-- [ ] Step 2b: Nest gateway `apps/api/src/race/` (`@nestjs/platform-ws`, path `/api/race/ws`, Redis store + pub/sub, `@Inject(Token)` everywhere), limits in `env.ts`, `main.ts` WS adapter, per-IP connection cap, ping every 25 s, metrics; avatars: precache like the flags + About credit line
+- [x] Step 2b (2026-12-13): Nest gateway `apps/api/src/race/` (`@nestjs/websockets` + `@nestjs/platform-ws` 11.2.12, `WsAdapter` in `main.ts`, path `/api/race/ws`, ping 25 s, 30 msg/s cap, per-IP cap 3 + 10 new/min via the throttler), `RedisRaceStore` + `RedisRaceBus` (pub/sub for blue/green, sweep lock), `RACE_*` limits in `env.ts`, metrics (`GET /api/admin/race` + a log line a minute), avatars precache glob + About credit; tests: gateway (fake socket + timers), wiring (real `ws`), Redis int test + a CI `redis` service. No admin metrics tab yet
 - [ ] Step 3: versus screen + online player list
 - [ ] Step 4: racing with the opponent (extrapolation, bumps, finish, rematch)
-- [ ] After deploy: CSP `connect-src` for `wss:`, a load test of 300 sockets, then tune the limits from the admin metrics
+- [ ] After deploy: CSP `connect-src` for `wss:` (Caddyfile), a load test of 300 sockets, then tune the limits from `GET /api/admin/race` / the log line (an admin tab for it is optional)
+- [ ] Step 4 must resend `start` after a `resume` during a race (`RoomService` has no method for it yet)
 
 ### Wikimedia hero-image cache in Postgres + pre-warm — ✅ built and fully pre-warmed (2026-10-06); small tail left
 

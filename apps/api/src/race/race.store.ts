@@ -25,6 +25,9 @@ export interface RaceStore {
   getCooldown(key: string): Promise<number | null>
   setCooldown(key: string, until: number): Promise<void>
   purgeCooldowns(now: number): Promise<void>
+
+  /** A short lock so only one api instance runs the periodic sweep (blue and green overlap during a deploy). */
+  tryLock(name: string, ttlMs: number): Promise<boolean>
 }
 
 export class MemoryRaceStore implements RaceStore {
@@ -92,5 +95,10 @@ export class MemoryRaceStore implements RaceStore {
   }
   async purgeCooldowns(now: number): Promise<void> {
     for (const [key, until] of this.cooldowns) if (until <= now) this.cooldowns.delete(key)
+  }
+
+  /** One process: nobody else to exclude. */
+  async tryLock(): Promise<boolean> {
+    return true
   }
 }
