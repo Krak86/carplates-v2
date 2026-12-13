@@ -138,6 +138,8 @@ const DEFAULT_CRUISE_KMH = 40
 const BRAKE_MARGIN = 300
 /** A hit within this many seconds of the previous contact is the same bump. */
 const BUMP_COOLDOWN = 0.7
+/** A traffic car touches ours only when it is this close along the road (world units): a segment is 200 long, so sharing one is not contact. */
+const CAR_CONTACT_Z = 60
 /** A new bump keeps this share of the speed; staying inside the obstacle drags the car on (share of speed lost per second). */
 const BUMP_SPEED_KEEP = 0.8
 const BUMP_DRAG = 0.6
@@ -452,6 +454,14 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     return 0
   }
 
+  /** Whether the gap to a car (ahead + / behind -) closed through the contact window this step: swept, so a fast frame cannot jump over a car. */
+  function touchesAlongRoad(car: Car, dt: number): boolean {
+    const gapNow = car.z - (position + PLAYER_Z)
+    const gap = ((((gapNow + trackLength / 2) % trackLength) + trackLength) % trackLength) - trackLength / 2
+    const gapBefore = gap + (speed - car.speed) * dt
+    return gapBefore >= -CAR_CONTACT_Z && gap <= CAR_CONTACT_Z
+  }
+
   function updateCars(dt: number, playerSegment: Segment, playerW: number): void {
     for (const car of cars) {
       const oldSegment = findSegment(car.z)
@@ -693,7 +703,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     for (const car of playerSegment.cars) {
       if (opp && car === opp.car) continue
       const carW = car.sprite.w * SPRITE_SCALE
-      if (speed > car.speed && overlap(playerX, playerW, car.offset, carW, 0.8)) {
+      if (speed > car.speed && overlap(playerX, playerW, car.offset, carW, 0.8) && touchesAlongRoad(car, dt)) {
         registerBump(playerX < car.offset ? -1 : 1)
         break
       }
