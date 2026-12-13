@@ -1,4 +1,4 @@
-# Stack expansion: GraphQL + Apollo, Angular, Vue, Strapi, Astro, Next.js (learning playground)
+# Stack expansion: GraphQL + Apollo, Angular, Vue, Strapi, Astro, Next.js, WordPress (learning playground)
 
 > Status (2026-12-12): plan only, nothing built. Phase U (upgrade gate) comes first. Tick the boxes in PLAN.md "Stack expansion" as phases land.
 
@@ -9,6 +9,7 @@
 - 2026-12-12: Strapi lives in the repo but outside the pnpm workspace (own npm lockfile).
 - 2026-12-12: Angular + Vue admins are static files served by Caddy on the VPS. Landing on Cloudflare Pages, console on Vercel Hobby.
 - 2026-12-12: Phase U (upgrade libs, TS 6.0, Nest 12 spike, verify all current apps) is a hard gate before anything new starts.
+- 2026-12-13: WordPress = a `carsua` partner plugin (block + shortcode for dealer/forum/insurance sites) + a demo WP site on the VPS, not a second CMS (Strapi + Astro keep that job). WordPress Playground for dev and CI. AI: Claude Code builds the plugin, the WP MCP Adapter lets it run the demo site. Phase 7, independent of phases 1-6, so it may be pulled earlier.
 
 ## Context
 
@@ -25,6 +26,7 @@ Goal: learn new tech on the latest versions while reusing the current stack: pnp
 | Strapi CMS                     | `apps/cms`                     | **in the repo, but its own npm lockfile, excluded from the pnpm workspace** (`'!apps/cms'`). Strapi's admin pins React 18 + styled-components and is known to be fragile under pnpm's strict layout. Plan B if it installs cleanly with pnpm 12: make it a normal workspace package |
 | Astro landing                  | `apps/landing`                 | Cloudflare Pages builds it from the monorepo (root dir `apps/landing`)                                                                                                                                                                                                              |
 | Next console                   | `apps/console`                 | Vercel builds it from the monorepo (Root Directory `apps/console`)                                                                                                                                                                                                                  |
+| WordPress plugin               | `apps/wp-carsua`               | PHP plugin + a `@wordpress/scripts` block build. Excluded from the pnpm workspace like `apps/cms` (`'!apps/wp-carsua'`, own npm lockfile + `composer.json`), unless step 7.1 shows a workspace package works cleanly                                                                |
 
 No second repo is needed: Vercel and Cloudflare Pages both build a subfolder of a monorepo, and our own CI is path-filtered (section 5).
 
@@ -52,6 +54,9 @@ Our base: Node 24.21, pnpm 12.3.4, TS 5.9, Nest 11 (pinned by `nestjs-zod` 5.6.0
 | Auth for Next                                                                                        | `next-auth` latest = 4.24 (v5 still beta)                                                      | **Better Auth 1.7** (Next 16, React 19, Drizzle 0.45 peers OK; Google + stateless/cookie session)                                                                   | `next-auth` 4.24 (stable, Next 16 peer)                                                                                                 |
 | `@graphql-codegen/cli` 8 + `client-preset` 7                                                         | ✅ Node `>=22.18`                                                                              | yes                                                                                                                                                                 | -                                                                                                                                       |
 | `turbo` 2.11                                                                                         | ✅                                                                                             | optional, later                                                                                                                                                     | pnpm `--filter ...[origin/main]` (already enough)                                                                                       |
+| WordPress core + PHP 8.x (Docker `wordpress:<ver>-php8.x-fpm`)                                       | not checked yet                                                                                | **check at build time** (step 0.2), pin the exact image tag                                                                                                         | latest stable 6.x on the PHP version the plugin tests pass on                                                                           |
+| `@wordpress/scripts`, `@wordpress/create-block`, `@wp-playground/cli`                                | not checked yet                                                                                | **check at build time**, exact pins                                                                                                                                 | block built by hand with Vite (no `wp-scripts`)                                                                                         |
+| WordPress Abilities API + MCP Adapter, official WP AI plugin / client                                | not checked yet (young, fast-moving)                                                           | **check at build time**: only if the adapter supports our WP version                                                                                                | skip MCP, drive WP through WP-CLI + REST with an application password                                                                   |
 
 Root TS stays 5.9 (the PLAN.md pin). Optional side quest: the root could move to TS 6.0, which typescript-eslint now allows (`<6.1`). Only Angular needs 6.0.
 
@@ -123,6 +128,7 @@ Phase 3  Strapi CMS      ─┐                                           VPS
 Phase 4  Vue admin       ─┤ consumes Strapi REST + GraphQL            VPS (Caddy static)
 Phase 5  Astro landing   ─┘ consumes Strapi + API, rebuilt on publish Cloudflare Pages
 Phase 6  Next console       consumes API admin + GraphQL + Strapi     Vercel
+Phase 7  WordPress plugin   links/embeds carsua, needs nothing above  VPS (demo site) + Playground
 ```
 
 Why this order: phases 1-2 need no outside account and teach the GraphQL server and client end to end. Phases 3-5 make up the content chain. Next comes last because it uses everything before it and adds the only new outside host.
@@ -204,6 +210,38 @@ Why this order: phases 1-2 need no outside account and teach the GraphQL server 
 7. Vercel project: Root Directory `apps/console`, **Ignored Build Step** `git diff --quiet HEAD^ HEAD -- apps/console packages/shared packages/graphql`. Env: API URL, service token, Google keys.
 8. Test: an allowlisted admin logs in and approves a candidate, the API reflects it. A non-admin is refused.
 
+### Phase 7 - WordPress plugin `apps/wp-carsua` + demo site (VPS)
+
+Why: partner sites (dealers, forums, insurance blogs, see `docs/assistant-plan.md`) are often WordPress. A plugin is real distribution, and it teaches PHP/WP block development without duplicating Strapi's CMS job. Independent of phases 1-6 (v1 only links to carsua.app), so it can start any time after Phase U.
+
+**Plugin v1 (works today, no widget needed)**
+
+1. Scaffold `apps/wp-carsua` with `npx @wordpress/create-block` (dynamic block, PHP render). Decide here: workspace package or excluded like `apps/cms`. Plugin header, `readme.txt`, uk/ru/en text domain.
+2. Block "carsua: check plate/VIN" + shortcode `[carsua_check]`: a small form that opens the carsua.app plate/VIN page in a new tab (`rel="noopener"`, `?ref=wp-<host>` for attribution). The plugin does only a light format check and **never re-implements `normalizePlate`** (carsua normalizes on arrival).
+3. Optional block "carsua: region stats": server-side `wp_remote_get` to a **public aggregate** endpoint from the public OpenAPI doc (no per-plate data), cached in a transient for 24 h, output escaped (`esc_html` / `wp_kses`).
+4. Settings page (Settings API): language, theme (light/dark/auto), enabled blocks. Nonces + `sanitize_*` on every input.
+
+**Plugin v2 (after the embed widget from `assistant-plan.md` ships)**
+
+5. The block renders the carsua iframe widget (`/embed/assistant?view=…&lang=…&theme=…&q=…`) the way `embed.js` does. CORS stays closed. Block attributes map 1:1 to the widget parameters.
+
+**Demo site on the VPS**
+
+6. `infra/docker-compose.prod.yml`: `wp` (exact `wordpress:<ver>-php8.x-fpm` tag, mem limit ~384 MB, healthcheck, JSON logs) and `wp-db` (MariaDB exact tag, own volume, ~256 MB). Never touches the carsua Postgres. `infra/vps/deploy-wp.sh` installs the plugin from the CI artifact.
+7. Caddy vhost `wp.carsua.app` (`php_fastcgi`, CSP block covered by `csp/caddyfile-headers.test.ts`) behind Cloudflare. **Cloudflare Access on `/wp-admin` and `/wp-login.php`** (same allowlist as Strapi, phase 3.7). XML-RPC off. Core minor auto-updates on, plugins pinned.
+8. Backups: `mysqldump` + `wp-content/uploads` added to `backup.sh`, with a Healthchecks ping.
+
+**Where AI helps**
+
+9. **Building**: Claude Code writes the plugin (PHP to WordPress Coding Standards, the React block-editor UI, tests, the Playground blueprint).
+10. **Running the site**: install the WordPress Abilities API + MCP Adapter on the demo site, so Claude Code connects to `wp.carsua.app` as an MCP server (application-password auth, behind Access). It drafts and publishes demo posts using the block, manages pages and reads plugin settings. The plugin registers one ability `carsua/insert-check-block` to learn the Abilities API.
+11. **In-editor AI (optional)**: the official WP AI plugin/client with an Anthropic key kept in the VPS `.env` (git-ignored, never committed): summaries, alt text, title suggestions for demo content.
+
+**CI + tests**
+
+12. `apps.yml` job `wp-carsua` (paths `apps/wp-carsua/**`): `composer install`, `phpcs` (WPCS) + PHPStan (WordPress extension), `wp-scripts` build + lint, then a **Playground e2e**: `@wp-playground/cli` boots WP from `blueprint.json` with the built plugin, Playwright inserts the block and checks the form opens the right carsua URL and the stats block renders.
+13. Release: CI uploads the plugin zip as a workflow artifact. Submitting to the wordpress.org directory (review + SVN account) is a later, optional decision.
+
 ## 4. Admin access (manual to start, one source of truth)
 
 The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/api/src/auth/session.guard.ts`). Grant it by hand, as now.
@@ -211,6 +249,7 @@ The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/a
 - Angular + Vue (same origin, VPS): the normal carsua login cookie → `AdminGuard`. Nothing new to manage.
 - Strapi `/admin`: Strapi's own admin users (invite by email) **+** a Cloudflare Access email allowlist.
 - Next console (Vercel, other domain): Google login checked against `role='admin'` through `/api/admin/check`. API calls use the service token + acting email.
+- WordPress demo `/wp-admin`: WP's own admin user (strong password in the VPS `.env`) **+** a Cloudflare Access email allowlist. MCP uses a WP application password, also behind Access.
 - Later: an "Admins" tab (grant/revoke + audit table).
 
 ## 5. Hosting and outside limits (check the pricing pages at build time)
@@ -222,6 +261,7 @@ The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/a
 | Astro landing                                                              | Cloudflare Pages free            | unlimited static traffic, 500 builds/month, 1 concurrent build, 20 min build, 20k files, 25 MiB per file. SSR = Workers: 100k requests/day, 10 ms CPU                         |
 | Next console                                                               | Vercel Hobby (free, not a trial) | **non-commercial only**, 1 member, ~100 GB transfer, ~1M function calls, ~4 h active CPU a month. Paused (not billed) when over. Plan B: VPS `output: 'standalone'` (~200 MB) |
 | Strapi `/admin` gate                                                       | Cloudflare Zero Trust free       | ≤ 50 users                                                                                                                                                                    |
+| WordPress demo site (`wp` + `wp-db`)                                       | VPS                              | ~150-300 MB for php-fpm + ~200 MB MariaDB (SQLite would save that), fits the 12 GB Contabo box. Plugin dev/CI uses WordPress Playground (free, no host)                       |
 
 ## 6. CI: build only what changed
 
@@ -231,6 +271,7 @@ The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/a
   - `admin-vue`: `apps/admin-vue/**`, `packages/graphql/**`, `packages/shared/**`
   - `cms`: `apps/cms/**` (npm ci + build + Strapi tests)
   - `landing` / `console`: their folders + shared (lint, type-check, test, build only; deploys happen on CF/Vercel)
+  - `wp-carsua`: `apps/wp-carsua/**` (composer + phpcs + PHPStan, wp-scripts build, Playground e2e)
 
   Each job runs `./.github/actions/setup-node-pnpm` with `filter: '@carplates/<app>...'` (installs only that app + its deps), then lint/test/build. The existing `ci.yml` keeps its scope (web/api/packages): the root `vitest` projects and ESLint don't include the new apps, so editing one line of Vue never runs the React/API suite, and vice versa.
 
@@ -240,5 +281,5 @@ The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/a
 ## 7. Verification (per phase, before starting the next)
 
 - `pnpm --filter <app> lint test build` green locally and in `apps.yml`. Root `pnpm type-check && pnpm lint && pnpm test` unchanged.
-- Phase 1: GraphQL int tests + depth-limit rejection + prod curl. Phase 2/4: prod admin sees data, non-admin gets 403. Phase 3: publish → REST returns it. Phase 5: publish → Pages rebuild → page live, Lighthouse ≥ 95 (chrome-devtools MCP). Phase 6: admin login + a curation action round-trips, non-admin refused.
+- Phase 1: GraphQL int tests + depth-limit rejection + prod curl. Phase 2/4: prod admin sees data, non-admin gets 403. Phase 3: publish → REST returns it. Phase 5: publish → Pages rebuild → page live, Lighthouse ≥ 95 (chrome-devtools MCP). Phase 6: admin login + a curation action round-trips, non-admin refused. Phase 7: Playground e2e green in CI; on `wp.carsua.app` a post with the block opens the right carsua page; `/wp-admin` asks for the Access login; `xmlrpc.php` returns 403/404; Claude Code lists and drafts a post through the WP MCP server.
 - Regression: `pnpm e2e:fast` on the main site with all new flags off. A one-line change in `apps/admin-vue` triggers only the `admin-vue` job (check the Actions run).
