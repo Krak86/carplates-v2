@@ -18,7 +18,13 @@ export function seededRng(seed = 1): () => number {
 }
 
 /** The three services on one in-memory store, built the way the Nest module will wire them. */
-export function makeRace(limits: Partial<RaceLimits> = {}) {
+export function makeRace(limits: Partial<RaceLimits> = {}): {
+  store: MemoryRaceStore
+  limits: RaceLimits
+  lobby: LobbyService
+  rooms: RoomService
+  challenges: ChallengeService
+} {
   const store = new MemoryRaceStore()
   const merged = { ...DEFAULT_RACE_LIMITS, ...limits }
   const rng = seededRng()

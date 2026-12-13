@@ -38,59 +38,59 @@ export class MemoryRaceStore implements RaceStore {
     return structuredClone(value)
   }
 
-  async getPlayer(id: string) {
+  async getPlayer(id: string): Promise<PlayerRecord | null> {
     const p = this.players.get(id)
     return p ? MemoryRaceStore.copy(p) : null
   }
-  async findPlayerByToken(token: string) {
+  async findPlayerByToken(token: string): Promise<PlayerRecord | null> {
     for (const p of this.players.values()) if (p.token === token) return MemoryRaceStore.copy(p)
     return null
   }
-  async putPlayer(player: PlayerRecord) {
+  async putPlayer(player: PlayerRecord): Promise<void> {
     this.players.set(player.id, MemoryRaceStore.copy(player))
   }
-  async deletePlayer(id: string) {
+  async deletePlayer(id: string): Promise<void> {
     this.players.delete(id)
   }
-  async listPlayers() {
+  async listPlayers(): Promise<PlayerRecord[]> {
     return [...this.players.values()].map(p => MemoryRaceStore.copy(p))
   }
 
-  async getRoom(id: string) {
+  async getRoom(id: string): Promise<RoomRecord | null> {
     const r = this.rooms.get(id)
     return r ? MemoryRaceStore.copy(r) : null
   }
-  async putRoom(room: RoomRecord) {
+  async putRoom(room: RoomRecord): Promise<void> {
     this.rooms.set(room.id, MemoryRaceStore.copy(room))
   }
-  async deleteRoom(id: string) {
+  async deleteRoom(id: string): Promise<void> {
     this.rooms.delete(id)
   }
-  async listRooms() {
+  async listRooms(): Promise<RoomRecord[]> {
     return [...this.rooms.values()].map(r => MemoryRaceStore.copy(r))
   }
 
-  async getChallenge(id: string) {
+  async getChallenge(id: string): Promise<ChallengeRecord | null> {
     const c = this.challenges.get(id)
     return c ? MemoryRaceStore.copy(c) : null
   }
-  async putChallenge(challenge: ChallengeRecord) {
+  async putChallenge(challenge: ChallengeRecord): Promise<void> {
     this.challenges.set(challenge.id, MemoryRaceStore.copy(challenge))
   }
-  async deleteChallenge(id: string) {
+  async deleteChallenge(id: string): Promise<void> {
     this.challenges.delete(id)
   }
-  async listChallenges() {
+  async listChallenges(): Promise<ChallengeRecord[]> {
     return [...this.challenges.values()].map(c => MemoryRaceStore.copy(c))
   }
 
-  async getCooldown(key: string) {
+  async getCooldown(key: string): Promise<number | null> {
     return this.cooldowns.get(key) ?? null
   }
-  async setCooldown(key: string, until: number) {
+  async setCooldown(key: string, until: number): Promise<void> {
     this.cooldowns.set(key, until)
   }
-  async purgeCooldowns(now: number) {
+  async purgeCooldowns(now: number): Promise<void> {
     for (const [key, until] of this.cooldowns) if (until <= now) this.cooldowns.delete(key)
   }
 }

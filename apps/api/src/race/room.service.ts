@@ -83,7 +83,7 @@ export class RoomService {
     const player = await this.lobby.get(playerId)
     if (!player?.roomId) return null
     const room = await this.store.getRoom(player.roomId)
-    if (!room || !room.players.includes(playerId)) return null
+    if (!room?.players.includes(playerId)) return null
     return { room, other: room.players[0] === playerId ? room.players[1] : room.players[0] }
   }
 
@@ -188,7 +188,8 @@ export class RoomService {
         const other = room.players[0] === id ? room.players[1] : room.players[0]
         const present = await this.lobby.get(id)
         const silentSince = Math.max(room.lastSeenAt[id] ?? room.createdAt, room.startAt)
-        const reason = !present ? 'disconnect' : now - silentSince >= this.limits.raceIdleMs ? 'idle' : null
+        const idle = now - silentSince >= this.limits.raceIdleMs
+        const reason = !present ? 'disconnect' : idle ? 'idle' : null
         if (reason) {
           out.push(...(await this.finishRoom(room, { winner: other, timeMs: null, reason })).out)
           break

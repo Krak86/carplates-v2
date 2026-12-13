@@ -1,4 +1,12 @@
-import type { RaceCar, RaceErrorCode, RaceLimits, RaceName, RaceStatus, ServerMessage } from '@carplates/shared'
+import type {
+  RaceCar,
+  RaceErrorCode,
+  RaceLimits,
+  RaceName,
+  RacePlayer,
+  RaceStatus,
+  ServerMessage
+} from '@carplates/shared'
 
 /** Injection tokens (the api runs on esbuild, so every constructor dependency needs an explicit `@Inject`). */
 export const RACE_STORE = Symbol('RACE_STORE')
@@ -62,7 +70,7 @@ export type RoomRecord = {
   lastSeenAt: Record<string, number>
 }
 
-export const publicPlayer = (p: PlayerRecord) => ({
+export const publicPlayer = (p: PlayerRecord): RacePlayer => ({
   id: p.id,
   name: p.name,
   avatar: p.avatar,

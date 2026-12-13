@@ -1,6 +1,6 @@
 # Racer multiplayer (lobby, challenge, versus race)
 
-Status: **planned 2026-12-03, nothing built.** Backlog boxes: PLAN.md "Racer multiplayer". Base game: `docs/features-reference.md` "Test-drive racer".
+Status: **planned 2026-12-03; avatars, step 1 and step 2a built (2026-12-13), no gateway or UI yet.** Backlog boxes: PLAN.md "Racer multiplayer". Base game: `docs/features-reference.md` "Test-drive racer".
 
 ## Decisions (2026-12-03)
 
@@ -188,3 +188,11 @@ So the starting values are conservative, and every limit lives in `env.ts` so it
   - leave a player idle and check that they are disconnected;
   - fill the lobby and check the "Lobby full" message;
   - run a blue/green deploy during a race and check that it resumes.
+
+## Step 2b handoff (what 2a left)
+
+- Pure services are in `apps/api/src/race/` (`LobbyService`, `ChallengeService`, `RoomService` over `RaceStore`); the wire format is `packages/shared/src/race.ts`. Nothing is wired into Nest yet: no module, no gateway, no env limits.
+- Gateway: parse each text frame with `parseClientMessage` (null = `error bad-message`), more than `RACE_MESSAGES_PER_SECOND_MAX` closes the socket; `hello` with `resume` calls `lobby.resume`, otherwise `lobby.join`; map the rest to the services and deliver every `Outbound` (`to: 'all'` honours `except`). A `Failure`/`error` becomes `{t:'error', code}`. Any message except `ping` calls `lobby.touch`; `here` is just that.
+- A socket close calls `lobby.disconnect`; a player removed for good (`sweep().removed`, kick) also needs `challenges.drop` and `rooms.drop`. A timer (about every 2 s) runs `lobby.sweep`, then `challenges.sweep`, then `rooms.sweep`.
+- Providers: `RACE_STORE` (Redis implementation of `RaceStore`; keep `MemoryRaceStore` for tests), `RACE_LIMITS` (built from `env.ts` over `DEFAULT_RACE_LIMITS`), `RACE_RNG` (`Math.random`). Per-IP cap (`perIpMax`) and the new-connection throttle live in the gateway; `ip-limit` is the error code.
+- Open: the lobby sweep is not atomic across api instances (blue/green overlap); with Redis use a short lock or make the sweep idempotent. The lobby list sends every player to everyone (fine at 200).
