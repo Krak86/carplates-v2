@@ -599,7 +599,7 @@ Online lobby with random names and avatars, challenge + accept, a versus car-sel
 - [ ] After deploy: reload Caddy (`docker exec` / the usual Caddy reload; the new `connect-src wss://carsua.app`), re-run `race:load-test` against staging (Step 5b result), set `TRUST_PROXY` correctly in prod, then tune the limits from `GET /api/admin/race` / the log line (an admin tab for it is optional)
 - [x] Ramming (side, rear-end) and the idle kick driven in two real browsers (2026-12-13): fixed `SIDE_Z` 40 -> 100, a parked player now forfeits after `raceIdleMs` (it used to be only the 10 min cap), the green light compensates half the ping round trip; e2e cases added
 - [x] 300-socket load test `scripts/src/race-load-test.ts` run locally (300 sockets, 50 races, RSS 244 MB, ping p95 20 ms; docs/race-multiplayer-plan.md "Step 5b result"); limits unchanged
-- [ ] Investigate: with 250 ms of lag on one player a side contact is missed on both screens (`setLag` in the e2e proxy)
+- [x] With 250 ms of lag a side contact was missed on both screens (2026-12-13): the opponent was dead-reckoned at constant speed (150 units behind when both floor it) and `touchOpponent` only ran when the car stood in our road segment. Fixed in `engine.ts` (constant-acceleration extrapolation, segment-independent check), engine tests added; known limit: the uplink delay of the opponent is not removed (the server stamps `at` on arrival), so the lagged player's own screen is the one that reports the contact
 - [ ] Optional: same-seed-same-road engine test, admin tab for `GET /api/admin/race`, traffic drift check between the two screens
 - [x] Step 4 resends `start` after a `resume` during a race (`RoomService.resend`, called from the gateway `hello`; 2026-12-13)
 

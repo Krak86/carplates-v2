@@ -177,6 +177,8 @@ type Opponent = {
   x: number
   speed: number
   at: number
+  /** Acceleration estimated from the last two states (units/s²): a car that floors it is not at constant speed between updates. */
+  acc: number
   /** What is drawn: follows the received state, dead-reckoned between updates. */
   shownZ: number
   shownX: number
@@ -214,6 +216,8 @@ const EXTRAPOLATE_MAX = 1
 const OPP_FOLLOW = 8
 /** The shown opponent jumps (no smoothing) when this far from where the updates say (world units). */
 const OPP_SNAP = 30_000
+/** The shortest gap between two opponent states from which an acceleration is estimated (seconds). */
+const OPP_ACC_MIN_DT = 0.05
 
 const limit = (v: number, min: number, max: number): number => Math.max(min, Math.min(v, max))
 const interpolate = (a: number, b: number, p: number): number => a + (b - a) * p
@@ -478,6 +482,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       x,
       speed: 0,
       at: Date.now(),
+      acc: 0,
       shownZ: 0,
       shownX: x,
       segment: null
@@ -503,13 +508,24 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     o.segment.cars.push(o.car)
   }
 
+  /** Where the opponent is `age` seconds after its last state, at constant acceleration (never reversing, never above MAX_SPEED). */
+  function extrapolate(o: Opponent, age: number): { z: number; speed: number } {
+    // the time until it would stop or reach the top speed: the acceleration holds no longer than that
+    let until = age
+    if (o.acc < 0) until = o.speed / -o.acc
+    else if (o.acc > 0) until = (MAX_SPEED - o.speed) / o.acc
+    const t = Math.max(0, Math.min(age, until))
+    const speed = o.speed + o.acc * t
+    return { z: o.z + o.speed * t + 0.5 * o.acc * t * t + speed * (age - t), speed }
+  }
+
   /** Between two updates the car keeps going at its last speed (dead reckoning) and closes the gap to the extrapolated state smoothly. */
   function updateOpponent(dt: number): void {
     const o = opp
     if (!o) return
     const age = Math.min(EXTRAPOLATE_MAX, Math.max(0, (Date.now() - o.at) / 1000))
-    const target = o.z + o.speed * age
-    o.shownZ += o.speed * dt
+    const { z: target, speed: now } = extrapolate(o, age)
+    o.shownZ += now * dt
     const error = target - o.shownZ
     o.shownZ = Math.abs(error) > OPP_SNAP ? target : o.shownZ + error * Math.min(1, dt * OPP_FOLLOW)
     const before = o.shownX
@@ -649,11 +665,10 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       }
     }
 
+    // not through the segment's car list: a car 80 units ahead can stand in the next segment and would never be checked
+    if (opp?.segment) touchOpponent(opp, playerW)
     for (const car of playerSegment.cars) {
-      if (opp && car === opp.car) {
-        touchOpponent(opp, playerW)
-        continue
-      }
+      if (opp && car === opp.car) continue
       const carW = car.sprite.w * SPRITE_SCALE
       if (speed > car.speed && overlap(playerX, playerW, car.offset, carW, 0.8)) {
         registerBump(playerX < car.offset ? -1 : 1)
@@ -1355,6 +1370,9 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     },
     oppState(state, at): void {
       if (!opp) return
+      const dtState = (at - opp.at) / 1000
+      // two states closer than 50 ms (or out of order) say nothing reliable about the acceleration: keep the last estimate
+      if (dtState >= OPP_ACC_MIN_DT) opp.acc = limit((state.speed - opp.speed) / dtState, -MAX_SPEED, ACCEL)
       opp.z = state.z
       opp.x = state.x
       opp.speed = state.speed

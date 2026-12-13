@@ -171,6 +171,48 @@ describe('racer match: bumping the opponent', () => {
     expect(hud.bumps).toBe(1)
   })
 
+  it('a side contact is found wherever the opponent stands in the band, also when it is in the next road segment', () => {
+    for (let gap = -90; gap <= 90; gap += 15) {
+      link.hit.mockClear()
+      startMatch(0)
+      racer.oppState({ z: gap, x: -0.35, speed: 0 }, Date.now())
+      run(800) // the opponent slides over from its own side of the grid first
+      expect(link.hit, `gap ${gap}`).toHaveBeenCalledWith(expect.objectContaining({ rear: false }))
+    }
+  })
+
+  /**
+   * The opponent drives exactly like us (a twin, same lane, both flooring it), and its states reach us `delayMs` after they were true.
+   * Returns the side contacts we reported.
+   */
+  function twinOnSlowLink(delayMs: number): number {
+    startMatch(0)
+    racer.setInput({ faster: true })
+    const queue: { due: number; state: { z: number; x: number; speed: number }; at: number }[] = []
+    let seen = 0
+    const t0 = Date.now()
+    for (let ms = 0; ms < 4000; ms += 20) {
+      run(20)
+      const samples = link.state.mock.calls.slice(seen)
+      seen += samples.length
+      for (const [s] of samples) queue.push({ due: Date.now() + delayMs, state: { ...s, x: -0.35 }, at: Date.now() })
+      while (queue[0] && queue[0].due <= Date.now()) {
+        const m = queue.shift()!
+        racer.oppState(m.state, m.at)
+      }
+    }
+    expect(Date.now() - t0).toBe(4000)
+    return link.hit.mock.calls.filter(c => !c[0].rear).length
+  }
+
+  it('side by side while both accelerate: a contact is found with fresh and with 250 ms old opponent states', () => {
+    expect(twinOnSlowLink(0)).toBeGreaterThanOrEqual(1)
+  })
+
+  it('...and the same on a slow link (the opponent state is 250 ms old when it arrives)', () => {
+    expect(twinOnSlowLink(250)).toBeGreaterThanOrEqual(1)
+  })
+
   it('a car in front is not at fault: an opponent hit from behind wobbles it but adds no bump, and repeats are ignored', () => {
     startMatch(0)
     const before = hud.bumps
