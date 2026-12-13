@@ -827,9 +827,11 @@ So showing their data/images (hotlinked or re-hosted) needs written permission. 
 - **If only a link/credit is allowed:** store just `source_url` per model, no facts/images.
 - **If no / no reply:** drop it; alternative = Wikidata/Wikipedia infobox dimensions (CC) like the Wikimedia hero photos.
 
-### Data insights: holding time, theft rate, VIN flags, auction prices — **planned 2026-12-13, step 0 done**
+### Data insights: holding time, theft rate, VIN flags, auction prices — **planned 2026-12-13, steps 0-2 done (2 awaits the SQL spot-check)**
 
 Plan and steps: `docs/data-insights-plan.md` (no new route; model pages, `/stats`, `/wanted`, `/auctions`, result card).
+
+- [ ] After the first full local `db:refresh-ownership-stats`: spot-check 3 models of `stats_ownership` against raw SQL (step 2).
 
 ### Ideas from the carVertical report — **researched 2026-11-09 from screenshots, nothing started**
 

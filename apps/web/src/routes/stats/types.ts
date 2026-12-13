@@ -18,8 +18,8 @@ export type StatsMetric = (typeof STATS_METRICS)[number]
 export const STATS_VIEWS = ['table', 'map'] as const
 export type StatsView = (typeof STATS_VIEWS)[number]
 
-/** Page sections: overview (leaderboards + age), rankings (weight/spec models), origin (+ markets), registry (table/map). */
-export const STATS_TABS = ['overview', 'rankings', 'origin', 'registry'] as const
+/** Page sections: overview (leaderboards + age), rankings (weight/spec models), origin (+ markets), ownership (holding time), registry (table/map). */
+export const STATS_TABS = ['overview', 'rankings', 'origin', 'ownership', 'registry'] as const
 export type StatsTab = (typeof STATS_TABS)[number]
 export const DEFAULT_STATS_TAB: StatsTab = 'overview'
 
@@ -27,6 +27,7 @@ export const TAB_ICONS: Readonly<Record<StatsTab, string>> = {
   overview: '📊',
   rankings: '🏆',
   origin: '🌍',
+  ownership: '🔑',
   registry: '🗂️'
 }
 

@@ -16,7 +16,7 @@ export type StatsHubGroup = {
 }
 
 /** `STATS_TABS` of `/stats`, as deep links (`?tab=`). */
-const STATS_TAB_LINKS = (['overview', 'rankings', 'origin', 'registry'] as const).map(id => ({
+const STATS_TAB_LINKS = (['overview', 'rankings', 'origin', 'ownership', 'registry'] as const).map(id => ({
   id,
   to: `/stats?tab=${id}`
 }))

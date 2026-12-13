@@ -117,6 +117,7 @@ import {
   evStatsResponseSchema,
   importsStatsResponseSchema,
   monthlyStatsResponseSchema,
+  ownershipResponseSchema,
   originStatsResponseSchema,
   regionBrandStatsResponseSchema,
   regionFacetStatsResponseSchema,
@@ -272,6 +273,7 @@ import type {
   EvStatsResponse,
   ImportsStatsResponse,
   MonthlyStatsResponse,
+  OwnershipResponse,
   OriginStatsResponse,
   RegionBrandStatsResponse,
   RegionFacetStatsResponse,
@@ -512,6 +514,12 @@ export async function getImportsStats(): Promise<ImportsStatsResponse> {
 
 export async function getMonthlyStats(): Promise<MonthlyStatsResponse> {
   return monthlyStatsResponseSchema.parse(await getJson('/api/stats/monthly'))
+}
+
+/** Owner holding time: all models, plus one catalog model when both slugs are given (`/api/stats/ownership`). */
+export async function getOwnershipStats(make?: string, model?: string): Promise<OwnershipResponse> {
+  const query = make && model ? `?${new URLSearchParams({ make, model })}` : ''
+  return ownershipResponseSchema.parse(await getJson(`/api/stats/ownership${query}`))
 }
 
 /** How a make is said and written in ua / ru / en (`/api/brands/:slug/pronunciation`). A 404 means the make has none. */

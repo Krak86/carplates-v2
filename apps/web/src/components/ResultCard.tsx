@@ -61,6 +61,7 @@ import GenerationChip from '@/components/GenerationChip'
 import SizeClassChip from '@/components/size/SizeClassChip'
 import VdbChips from '@/components/VdbChips'
 import FieldRow from '@/components/FieldRow'
+import OwnershipLine from '@/components/ownership/OwnershipLine'
 import PlateSegments from '@/components/PlateSegments'
 import UaPlateBadge from '@/components/UaPlateBadge'
 import SectionHeader from '@/components/SectionHeader'
@@ -656,11 +657,14 @@ export default function ResultCard({ data }: Props): ReactNode {
                   infoExtra={<OwnerInfo person={c.person} />}
                   value={c.person === 'P' ? t('field.ownerPrivate') : t('field.ownerCompany')}
                 />
-                <FieldRow
-                  label={t('field.ownersCount')}
-                  info="ownersCount"
-                  value={t('field.ownersCountValue', { count: data.ownersCount })}
-                />
+                <div>
+                  <FieldRow
+                    label={t('field.ownersCount')}
+                    info="ownersCount"
+                    value={t('field.ownersCountValue', { count: data.ownersCount })}
+                  />
+                  <OwnershipLine brand={c.brand} model={c.model} />
+                </div>
                 <FieldRow
                   label={t('field.regDate')}
                   info="regDate"

@@ -106,6 +106,7 @@ import {
   getEvStats,
   getImportsStats,
   getMonthlyStats,
+  getOwnershipStats,
   getOriginStats,
   getRegionBrandStats,
   getBrandStats,
@@ -346,6 +347,16 @@ export function evStatsQuery() {
 
 export function importsStatsQuery() {
   return queryOptions({ queryKey: ['stats', 'imports'], queryFn: getImportsStats, staleTime: Infinity })
+}
+
+// Owner holding time: a rollup rebuilt with the registry (monthly), online-only like the other /stats panels.
+export function ownershipStatsQuery(make?: string, model?: string) {
+  return queryOptions({
+    queryKey: ['stats', 'ownership', make ?? '', model ?? ''],
+    queryFn: () => getOwnershipStats(make, model),
+    staleTime: Infinity,
+    retry: false
+  })
 }
 
 export function monthlyStatsQuery() {

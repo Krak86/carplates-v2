@@ -1,11 +1,13 @@
-import { Controller, Get, Header, Inject, Param } from '@nestjs/common'
+import { Controller, Get, Header, Inject, Param, Query } from '@nestjs/common'
 import { ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger'
-import { STATS_FIELD_DIMENSIONS, statsFieldDimensionSchema } from '@carplates/shared'
+import { STATS_FIELD_DIMENSIONS, ownershipQuerySchema, statsFieldDimensionSchema } from '@carplates/shared'
 import type {
   DistributionResponse,
   EvStatsResponse,
   ImportsStatsResponse,
   MonthlyStatsResponse,
+  OwnershipQuery,
+  OwnershipResponse,
   OriginStatsResponse,
   RegionBrandStatsResponse,
   RegionFacetStatsResponse,
@@ -86,6 +88,16 @@ export class StatsController {
   })
   monthly(): Promise<MonthlyStatsResponse> {
     return this.statsService.monthly()
+  }
+
+  @Get('ownership')
+  @Header('Cache-Control', STATS_CACHE)
+  @ApiOkResponse({
+    description:
+      'Owner holding time { asOf, overall, model, top } from the gaps between owner starts: per age band at purchase tenures, medianDays, p25Days, p75Days, flip1y (tenures of at most a year), avgOwners. Optional make + model (catalog slugs) select one model; top lists the busiest models when none is given. Gate on at least 200 tenures.'
+  })
+  ownership(@Query(zodParam(ownershipQuerySchema)) query: OwnershipQuery): Promise<OwnershipResponse> {
+    return this.statsService.ownership(query)
   }
 
   @Get('origin')

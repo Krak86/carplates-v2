@@ -1473,3 +1473,14 @@ export {
   wmiMakeMismatch,
   type OwnershipAgeBand
 } from './dataInsights.js'
+export {
+  OWNERSHIP_ALL_BANDS,
+  ownershipBandSchema,
+  ownershipModelSchema,
+  ownershipQuerySchema,
+  ownershipResponseSchema,
+  type OwnershipBand,
+  type OwnershipModel,
+  type OwnershipQuery,
+  type OwnershipResponse
+} from './ownership.js'

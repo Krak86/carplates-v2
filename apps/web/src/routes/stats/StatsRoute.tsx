@@ -34,6 +34,7 @@ import WeightModelsPanel from '@/routes/stats/WeightModelsPanel'
 import MonthlyTrendPanel from '@/routes/stats/MonthlyTrendPanel'
 import AgeStatsPanel from '@/routes/stats/AgeStatsPanel'
 import OriginStatsPanel from '@/routes/stats/OriginStatsPanel'
+import OwnershipStatsPanel from '@/routes/stats/OwnershipStatsPanel'
 import SpecModelsPanel from '@/routes/stats/SpecModelsPanel'
 import {
   DEFAULT_STATS_DIMENSION,
@@ -282,6 +283,8 @@ export default function StatsRoute(): ReactNode {
                 <VdbStatsPanel />
               </>
             )}
+
+            {tab === 'ownership' && <OwnershipStatsPanel />}
 
             {tab === 'registry' && (
               <>
