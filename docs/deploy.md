@@ -75,7 +75,7 @@ changes -> ci (once) -> build api | ingest | alpr | web (parallel) -> deploy api
   ran and a `⊘` (skipped) one. `build-<x> / build` and `deploy-<x> / deploy` are the real ones; `deploy-<x> / build` and `build-<x> / deploy` are always skipped.
 - **Permissions gotcha.** A caller job must grant every permission any nested job asks for, even a job its `if:` skips (`packages: write` for the `build` jobs), or the whole run
   fails at startup with "nested job ... is requesting 'packages: write', but is only allowed 'packages: none'". That is why the `deploy-*` callers in `deploy.yml` also carry it.
-- **Environment approvals.** `environment: production` on each deploy job means a required reviewer is asked once per job (up to four in a full run).
+- **Environment approvals: off (2026-12-13).** The `production` environment has no required reviewers (solo admin; one prompt per deploy job, up to four per run, was too much). The PR checks gate `main` and the branch limit stays. To re-enable: Settings → Environments → production → Required reviewers.
 - **Quality and Security** (`quality.yml`, `security.yml`) run on the same push in parallel and do **not** gate the deploy; the PR checks (required status checks in the `main` ruleset) are the gate.
   `ci.yml` has no `push` trigger: it runs on PRs and again inside `deploy.yml` on the merged result.
 
@@ -149,7 +149,7 @@ bucket → access key, secret, endpoint `https://<account-id>.r2.cloudflarestora
 → secret `HC_PING_BACKUP`; add email/Telegram under _Integrations_. `backup.sh` pings `/start`, success and `/fail`. One check per future cron job.
 It only notices _missing_ pings; for "site is down" add **UptimeRobot** (free, 5 min) on `https://carsua.app/healthz`.
 
-**GitHub** (public repo) — Settings → Environments → New `production` → deployment branches: `main` only (optionally required reviewers) → add the
+**GitHub** (public repo) — Settings → Environments → New `production` → deployment branches: `main` only (required reviewers are off since 2026-12-13, see "Environment approvals") → add the
 secrets/variables below. After the first image push, set the `carsua-api`, `carsua-alpr` and `carsua-ingest` packages to **Public** (Package settings; `carsua-ingest`
 confirmed public 2026-11-16) so the VPS pulls without a login. Images are public, so keep secrets out of every layer (env files are written to the VPS at deploy time, never baked in). Settings → Actions → "Require approval for all outside collaborators" (public repo; fork PRs never get secrets anyway).
 
@@ -186,7 +186,7 @@ one var set? `grep -c '^AUTH_SECRET=.' /opt/carsua/env/api.env`; what the contai
 | Web build, **repository variables** (Settings → Secrets and variables → Actions → Variables → Repository variables, not the Environment): `VITE_API_BASE` (leave empty), `VITE_DISQUS_SHORT_NAME`, `VITE_ENABLE_TELEMETRY`, `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`, `VITE_SENTRY_DSN`, `VITE_GOOGLE_MAPS_EMBED_KEY`                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 **Environment vs repository scope (the `VITE_*` gotcha, 2026-12-04).** An Environment's secrets/variables reach only jobs that declare `environment: production`, and those jobs
-wait for the required reviewer. The `deploy-*` jobs declare it; the `build-*` jobs deliberately do not (builds run unattended, only deploys are gated), so a variable read by
+are the only ones that see them (they used to wait for a required reviewer, now off). The `deploy-*` jobs declare it; the `build-*` jobs deliberately do not, so a variable read by
 a build job must be a **repository** variable. The web build is the only build job that reads any (`VITE_*`, public once bundled anyway); the api/ingest/alpr builds use only
 the built-in `GITHUB_TOKEN`. Symptom of getting it wrong: the build succeeds but the values are empty (Vite inlines `''`, dead-code-removes the branch), e.g. `/discuss` shows
 "Comments aren't available right now", no PostHog/Sentry. This happened after `ca50c88c` split build from deploy (2026-11-28) with the `VITE_*` still Environment-scoped. Check the

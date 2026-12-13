@@ -1183,7 +1183,7 @@ Security wiki (per-layer status, 33 numbered steps (20 done, rest open) with alt
 - [x] 2FA verified 2026-11-26 on GitHub, Cloudflare (security key + TOTP + email; R2 is covered by the same account), Squarespace (via Google login, which has 2-Step Verification), Contabo (TOTP), Google Cloud (same Google account), Sentry, PostHog, Resend. Backup codes are kept in Google Drive and OneDrive. Squarespace "Account recovery" stays off (it needs a phone number and Ukrainian numbers are not supported); recovery is Google account recovery.
 - [x] 2FA leftovers, done 2026-11-26: GitHub preferred method is the authenticator app and SMS is removed; Telegram (the personal account owns the bots, so BotFather is covered) has Two-Step Verification on and a passkey.
 - [x] GitHub: branch protection on `main` (ruleset `production-rule`, 8 required checks), done 2026-11-26.
-- [x] GitHub: required reviewer on the `production` environment (saved 2026-11-26; confirm on the next deploy that it waits for review).
+- [x] GitHub: required reviewer on the `production` environment (saved 2026-11-26); **removed 2026-12-13** (solo admin, approval per deploy job was too much).
 - [x] GitHub: secret scanning, push protection, dependency graph, Dependabot alerts and security updates, done 2026-11-26.
 - [x] GitHub: Dependabot malware alerts and private vulnerability reporting on (2026-11-26).
 - ✅ Security images (`trivy image`, api/alpr/ingest) green after the first manual run found fixable HIGH CVEs (2026-11-29), see `docs/plan-done.md`.
@@ -1656,7 +1656,7 @@ Before: a push could start api, web and ingest deploys in parallel (3 CI runs); 
 - [ ] Failure drill: dispatch with `image_tag` = a valid-looking SHA not in GHCR -> `deploy-api` fails, `deploy-web` shows skipped, the old api keeps serving.
 - [ ] A docs-only commit starts nothing; a `packages/shared` commit builds api + ingest + web and skips alpr; the next push after a failed run redeploys what failed (diff against the last successful push run).
 - [ ] Chain atomicity (proposals in `docs/deploy.md` "Whole-chain atomicity", 2026-11-29; today a failure after `deploy-api` leaves the api new and later components old): (1) a final `if: failure()` rollback job that restores the previous api colour, web release and ingest / alpr tags (each `deploy-*.sh` records what it replaces); (2) optional: split each deploy into prepare (side by side, health-checked) and a short commit step that flips traffic. Database migrations stay expand/contract either way.
-- [ ] Optional: the `production` environment asks for approval per deploy job (up to four per full run); remove required reviewers there if that is too much, the PR checks already gate `main`.
+- [x] Optional: removed required reviewers from the `production` environment (2026-12-13); deploys run unattended, the PR checks gate `main`, the `main`-only branch limit stays.
 
 ## CI log cleanup - lint warnings + noisy test output (found in Deploy Web #111 logs, 2026-11-13)
 
