@@ -54,6 +54,7 @@ const CatalogModelRoute = lazy(() => import('@/routes/catalog/CatalogModelRoute'
 const CompareRoute = lazyWithPacks(() => import('@/routes/compare/CompareRoute'), 'compare')
 const GoRoute = lazy(() => import('@/routes/go/GoRoute'))
 const SectionAliasRoute = lazy(() => import('@/routes/go/SectionAliasRoute'))
+const StatsHubRoute = lazyWithPacks(() => import('@/routes/sitemap/StatsHubRoute'), 'sitemap')
 const SitemapRoute = lazyWithPacks(() => import('@/routes/sitemap/SitemapRoute'), 'sitemap')
 const CustomsRoute = lazy(() => import('@/routes/customs/CustomsRoute'))
 const ShowroomRoute = lazy(() => import('@/routes/showroom/ShowroomRoute'))
@@ -108,6 +109,7 @@ export default function App(): ReactNode {
             <Route path="/contact" element={<ContactRoute />} />
             <Route path="/history" element={<HistoryRoute />} />
             <Route path="/favorites" element={<FavoritesRoute />} />
+            <Route path="/statistics" element={<StatsHubRoute />} />
             <Route path="/stats" element={<StatsRoute />} />
             <Route path="/wanted" element={<WantedStatsRoute />} />
             <Route path="/auctions" element={<AuctionsRoute />} />

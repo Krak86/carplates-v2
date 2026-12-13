@@ -37,6 +37,7 @@ export const SITEMAP_GROUPS: readonly SitemapGroup[] = [
     id: 'stats',
     icon: '📊',
     links: [
+      link('/statistics', '📈', 'nav.statsHub'),
       link('/stats', '📊', 'nav.stats'),
       link('/fuel', '🌿', 'nav.fuel'),
       link('/safety', '🛡️', 'nav.safety'),

@@ -24,6 +24,7 @@ export const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
   {
     id: 'stats',
     links: [
+      { to: '/statistics', icon: '📈', labelKey: 'nav.statsHub' },
       { to: '/stats', icon: '📊', labelKey: 'nav.stats' },
       { to: '/fuel', icon: '🌿', labelKey: 'nav.fuel' },
       { to: '/safety', icon: '🛡️', labelKey: 'nav.safety' },
