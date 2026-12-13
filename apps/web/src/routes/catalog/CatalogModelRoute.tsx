@@ -14,6 +14,7 @@ import CatalogBreadcrumb from '@/components/catalog/CatalogBreadcrumb'
 import LazySection from '@/components/LazySection'
 import { CompareTrayBar, CompareTrayButton } from '@/components/compare/CompareTray'
 import CatalogSiblingChips from '@/components/catalog/CatalogSiblingChips'
+import CatalogPhotoStrip from '@/components/catalog/CatalogPhotoStrip'
 import CatalogViewChips from '@/components/catalog/CatalogViewChips'
 import ModelVariants from '@/components/catalog/ModelVariants'
 import TopStatBadges from '@/components/TopStatBadges'
@@ -94,6 +95,16 @@ export default function CatalogModelRoute(): ReactNode {
           { label: model.makeName, to: catalogMakePath(model.make) },
           { label: model.modelName }
         ]}
+      />
+
+      <CatalogPhotoStrip
+        key={`${model.make}/${model.model}`}
+        kind={model.kind}
+        yearMin={model.yearMin}
+        yearMax={model.yearMax}
+        brand={model.topBrand}
+        model={model.topModel}
+        label={`${model.makeName} ${model.modelName}`.trim()}
       />
 
       <Card>

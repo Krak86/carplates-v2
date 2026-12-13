@@ -97,7 +97,7 @@ export default function CatalogMakeRoute(): ReactNode {
 
       <Card>
         <div className="mb-2 flex items-center gap-3">
-          <BrandLogo brand={make.topBrand} size="sm" placeholder />
+          <BrandLogo brand={make.topBrand} size="lg" placeholder />
           <h1 className="text-xl font-semibold">{t('catalog.title', { name: make.makeName })}</h1>
           {!!make.hasPronunciation && (
             <BrandPronounce

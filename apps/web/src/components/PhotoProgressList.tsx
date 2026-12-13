@@ -35,7 +35,7 @@ export default function PhotoProgressList({ progress, slow }: Props): ReactNode 
     // Overlay on the photo (absolute, clipped to it): steps appearing / vanishing never shift the page layout.
     // Sits between the corner buttons (✕ top-right, 🔎 top-left) and never intercepts clicks.
     <div className="pointer-events-none absolute inset-x-10 top-2 flex max-h-[calc(100%-1rem)] justify-start overflow-hidden text-sm">
-      <div className="flex max-w-full flex-col items-center gap-1 overflow-hidden rounded-lg bg-black/70 px-3 py-2 text-white/90 backdrop-blur-sm">
+      <div className="flex max-w-full flex-col items-start gap-1 overflow-hidden rounded-lg bg-black/70 px-3 py-2 text-white/90 backdrop-blur-sm">
         {/* Announces step changes only (never each %), so the visible list stays out of the live region. */}
         <p role="status" className="sr-only">
           {slow ? t('photo.slowHint') : current ? t(`photo.step.${current.step}`) : ''}
@@ -67,7 +67,7 @@ export default function PhotoProgressList({ progress, slow }: Props): ReactNode 
           ))}
         </ul>
         {slow && (
-          <p aria-hidden className="mt-1 text-center text-xs">
+          <p aria-hidden className="mt-1 text-left text-xs">
             {t('photo.slowHint')}
           </p>
         )}

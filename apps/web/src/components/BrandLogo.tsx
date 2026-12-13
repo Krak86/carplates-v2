@@ -4,11 +4,17 @@ import { brandLogoUrl } from '@carplates/shared'
 
 import { cn } from '@/lib/cn'
 
+const INLINE_SIZE = {
+  sm: 'h-4 w-5',
+  lg: 'h-14 w-auto max-w-28 shrink-0',
+  default: 'h-4 w-auto max-w-15 shrink-0'
+} as const
+
 type Props = {
   brand: string | null
   variant?: 'inline' | 'watermark'
   /** `inline` only — `sm` fits a fixed-width slot (leaderboard rows) so mixed logo aspect ratios don't misalign the text next to them. */
-  size?: 'default' | 'sm'
+  size?: 'default' | 'sm' | 'lg'
   /** `inline` + `sm` only — keep the logo's slot as a dummy rectangle when there is no logo, so rows stay aligned. */
   placeholder?: boolean
   className?: string
@@ -77,7 +83,7 @@ export default function BrandLogo({
       className={cn(
         // `cn` doesn't dedupe (plain clsx, no tailwind-merge) — the two sizes must never
         // both contribute a height/width class, or which one wins is cascade-order luck.
-        size === 'sm' ? 'h-4 w-5' : 'h-4 w-auto max-w-15 shrink-0',
+        INLINE_SIZE[size],
         'object-contain mix-blend-multiply',
         // Dark logos vanish on a dark surface — sit them on an opaque white chip (a translucent one
         // leaves dark-blue marks like Ford's low-contrast, and washes out the logos' own white backdrop).
