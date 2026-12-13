@@ -9,7 +9,14 @@ import { useCallback, useEffect, useReducer, useRef } from 'react'
 
 import { raceSocketUrl } from '@/lib/api'
 
-import { initialLobbyState, isFatalError, lobbyReducer, RTT_SAMPLES, serverClockOffset } from './race-lobby.helpers'
+import {
+  initialLobbyState,
+  isFatalError,
+  lobbyReducer,
+  medianRtt,
+  RTT_SAMPLES,
+  serverClockOffset
+} from './race-lobby.helpers'
 import type { LobbyState } from './race-lobby.types'
 
 /** Waits before the 1st, 2nd … reconnect after a dropped socket; after the last one the visit ends ("connection lost"). */
@@ -109,6 +116,8 @@ export function useRaceLobbyActions(): RaceLobby {
       if (msg.t === 'challenge' || msg.t === 'challenged') measure()
       if (msg.t === 'pong') {
         rtts.current = [...rtts.current, performance.now() - pingSentAt.current].slice(-RTT_SAMPLES)
+        const median = medianRtt(rtts.current)
+        if (median !== null) dispatch({ type: 'rtt', ms: Math.round(median) })
         return
       }
       if (msg.t === 'error' && msg.code === 'resume-failed') {

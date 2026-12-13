@@ -180,6 +180,7 @@ export default function RaceVersusScreen({
           canChallenge={!outgoing && !match}
           onChallenge={lobby.challenge}
           onCancel={() => outgoing && lobby.cancel(outgoing.id)}
+          rttMs={state.rttMs}
         />
       </div>
 

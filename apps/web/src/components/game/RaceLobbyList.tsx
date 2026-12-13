@@ -5,7 +5,7 @@ import type { RacePlayer } from '@carplates/shared'
 import RaceCarThumb from '@/components/game/RaceCarThumb'
 import RacePlayerBadge from '@/components/game/RacePlayerBadge'
 
-import { carLook } from './race-lobby.helpers'
+import { carLook, connectionQuality } from './race-lobby.helpers'
 import { useRacerLang } from './use-racer-lang'
 import { racerDisplayName } from '@/lib/racer/names'
 
@@ -21,6 +21,8 @@ type Props = {
   canChallenge: boolean
   onChallenge: (id: string) => void
   onCancel: () => void
+  /** Median round trip to the server (ms), null until measured. */
+  rttMs: number | null
 }
 
 /** The online players: portrait, nickname, car, status, and a Challenge button for the free ones. */
@@ -31,15 +33,24 @@ export default function RaceLobbyList({
   challengedId,
   canChallenge,
   onChallenge,
-  onCancel
+  onCancel,
+  rttMs
 }: Props): ReactNode {
   const { t } = useTranslation()
   const lang = useRacerLang()
+  const quality = connectionQuality(rttMs)
   return (
     <section aria-label={t('raceVs.online', { n: online, max })} className="flex min-h-0 flex-col gap-2">
       <h3 className="font-semibold" aria-live="polite">
         {t('raceVs.online', { n: online, max })}
       </h3>
+      {quality && (
+        <p
+          className={`text-xs ${quality === 'poor' ? 'text-[var(--color-danger,#c4161c)]' : 'text-[var(--color-muted)]'}`}
+        >
+          {t(`raceVs.net.${quality}`, { ms: rttMs })}
+        </p>
+      )}
       {players.length === 0 ? (
         <p className="rounded-lg border border-dashed border-[var(--color-border)] p-3 text-sm text-[var(--color-muted)]">
           {t('raceVs.empty')}
