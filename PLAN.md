@@ -591,6 +591,7 @@ Online lobby with random names and avatars, challenge + accept, a versus car-sel
 - [x] Step 2b (2026-12-13): Nest gateway `apps/api/src/race/` (`@nestjs/websockets` + `@nestjs/platform-ws` 11.2.12, `WsAdapter` in `main.ts`, path `/api/race/ws`, ping 25 s, 30 msg/s cap, per-IP cap 3 + 10 new/min via the throttler), `RedisRaceStore` + `RedisRaceBus` (pub/sub for blue/green, sweep lock), `RACE_*` limits in `env.ts`, metrics (`GET /api/admin/race` + a log line a minute), avatars precache glob + About credit; tests: gateway (fake socket + timers), wiring (real `ws`), Redis int test + a CI `redis` service. No admin metrics tab yet
 - [ ] Step 3: versus screen + online player list
 - [ ] Step 4: racing with the opponent (extrapolation, bumps, finish, rematch)
+- [ ] After deploy of 2b (safe to ship alone: no UI uses it, no new env/secret): smoke the socket through Cloudflare (`wscat -c wss://carsua.app/api/race/ws`, send `{"t":"hello","car":null}` -> `welcome` + `lobby`; 4th tab from one IP -> `ip-limit`), check `GET /api/admin/race` and the `race online=…` log line in Loki, check `redis-cli keys 'race:*'` is empty after the socket closes + 5 s
 - [ ] After deploy: CSP `connect-src` for `wss:` (Caddyfile), a load test of 300 sockets, then tune the limits from `GET /api/admin/race` / the log line (an admin tab for it is optional)
 - [ ] Step 4 must resend `start` after a `resume` during a race (`RoomService` has no method for it yet)
 
