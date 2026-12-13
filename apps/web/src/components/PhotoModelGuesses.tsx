@@ -5,13 +5,15 @@ import type { PhotoModelCar } from '@carplates/shared'
 
 type Props = {
   cars: PhotoModelCar[]
+  /** Seconds the guess took; null hides the timing line. */
+  secs?: number | null
 }
 
 const carPath = (g: { make: string; model: string }): string =>
   `/cars/${encodeURIComponent(g.make)}/${encodeURIComponent(g.model)}`
 
 /** "Looks like" cards for a photo with no readable plate, one per detected car (a guess from the picture, never a firm identification). */
-export default function PhotoModelGuesses({ cars }: Props): ReactNode {
+export default function PhotoModelGuesses({ cars, secs = null }: Props): ReactNode {
   const { t } = useTranslation()
   if (cars.length === 0) return null
 
@@ -48,6 +50,9 @@ export default function PhotoModelGuesses({ cars }: Props): ReactNode {
               </p>
             )}
             <p className="mt-1 text-xs text-[var(--color-muted)]">{t('recognize.model.caveat')}</p>
+            {secs != null && i === 0 && (
+              <p className="text-xs text-[var(--color-muted)]">{t('photo.tookModel', { s: secs })}</p>
+            )}
           </li>
         )
       })}

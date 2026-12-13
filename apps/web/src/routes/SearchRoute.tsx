@@ -463,6 +463,11 @@ export default function SearchRoute(): ReactNode {
             />
           )}
         </Presence>
+        <Presence show={!!photo && photo.mode === 'plate' && photo.plateSecs != null && photo.candidates.length > 0}>
+          <p className="w-full max-w-content text-xs text-[var(--color-muted)]">
+            {t('photo.tookPlate', { s: photo?.plateSecs })}
+          </p>
+        </Presence>
         {/* The hero needs brand/model from the plate/VIN answer: until then a same-size placeholder holds its slot. */}
         {!photo && !recognizeErrorKey && !wikiHeroVehicle && !!raw && active.isPending && !offlineMiss && (
           <HeroSkeleton />
@@ -531,7 +536,7 @@ export default function SearchRoute(): ReactNode {
         </Presence>
 
         <Presence show={recognizeErrorKey === 'recognize.noPlate' && !!photo && photo.modelCars.length > 0}>
-          {photo && <PhotoModelGuesses cars={photo.modelCars} />}
+          {photo && <PhotoModelGuesses cars={photo.modelCars} secs={photo.modelSecs} />}
         </Presence>
 
         <Presence show={showHomeStats && !stats.isError && (online || !!stats.data)}>

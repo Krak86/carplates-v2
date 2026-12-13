@@ -41,6 +41,8 @@
   "photo.step.compare": "Comparing with known models",
   "photo.recognizing": "Uploading and recognizing the photo...",
   "photo.slowHint": "Slow connection: this can take up to a minute. The whole photo is uploaded so no plate is missed.",
+  "photo.tookPlate": "Plate recognized in {{s}} s",
+  "photo.tookModel": "Car shape recognized in {{s}} s",
   "nav.search": "Search",
   "a11y.skipToContent": "Skip to main content",
   "a11y.photoCredit": "Background photo credit",

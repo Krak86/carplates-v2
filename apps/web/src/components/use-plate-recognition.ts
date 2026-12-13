@@ -42,6 +42,9 @@ export type PhotoThumbnail = {
   modelCars: PhotoModelCar[]
   /** Opened from someone's shared link: shown as is, nothing was recognized here. */
   shared: boolean
+  /** Seconds from pick to the plate read / to the model guess; null while there is no result (nothing to time). */
+  plateSecs: number | null
+  modelSecs: number | null
 }
 
 type UsePlateRecognitionParams = {
@@ -160,6 +163,8 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
   photoRef.current = photo
   const abortRef = useRef<AbortController | null>(null)
   const [progress, notify] = useReducer(photoProgressReducer, initialPhotoProgress)
+  const startedAtRef = useRef(0)
+  const secsSinceStart = (): number => Math.max(1, Math.round((performance.now() - startedAtRef.current) / 1000))
 
   const { mutate, reset, isPending, error, variables } = useMutation({
     mutationFn: async ({ file, mode }: Job) => {
@@ -167,7 +172,10 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
       const { signal } = abortRef.current
       return mode === 'vin'
         ? readVin(file, signal, notify)
-        : readPlate(file, signal, notify, modelCars => setPhoto(prev => (prev ? { ...prev, modelCars } : prev)))
+        : readPlate(file, signal, notify, modelCars => {
+            const modelSecs = modelCars.length > 0 ? secsSinceStart() : null
+            setPhoto(prev => (prev ? { ...prev, modelCars, modelSecs } : prev))
+          })
     },
     onSuccess: data => {
       const top = data.values[0]
@@ -181,6 +189,7 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
               candidates: data.candidates,
               fromDocument: data.fromDocument === true,
               vehicles: data.vehicles ?? [],
+              plateSecs: secsSinceStart(),
               settled: true
             }
           : prev
@@ -197,9 +206,12 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
     // Drop the previous result and input: the route goes back to idle until the new photo resolves.
     void navigate('/', { viewTransition: true })
     notify({ type: 'start' })
+    startedAtRef.current = performance.now()
     setPhoto(prev => {
       if (prev) URL.revokeObjectURL(prev.url)
       return {
+        plateSecs: null,
+        modelSecs: null,
         url: URL.createObjectURL(file),
         connected: new Set(),
         candidates: [],
@@ -234,6 +246,8 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
         fromDocument: false,
         vehicles: [],
         modelCars: [],
+        plateSecs: null,
+        modelSecs: null,
         shared: true
       }
     })
