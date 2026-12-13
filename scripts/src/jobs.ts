@@ -23,6 +23,9 @@ export const JOBS = {
   // Debtors register (~800 MB ZIP, 11 M rows streamed once) -> debt category / issuer / bailiff office of each SETAM lot's proceeding. Only OPEN
   // proceedings are listed, so a lot is covered when a run happens while its proceeding is open: weekly. Upserts, never deletes.
   'auction-proceedings': { command: 'tsx src/auction-proceedings.ts', timeoutMin: 60 },
+  // Theft rate per model (docs/data-insights-plan.md): wanted_vehicles (daily) against the registered fleet, joined through catalog_alias; a few
+  // million rows read + ~100 000 wanted records, minutes. Weekly, Sunday after auction-proceedings; a registry ingest rebuilds it too (db:refresh-derived).
+  'theft-stats': { command: 'tsx src/theft-stats.ts', timeoutMin: 30 },
   // Patrol Police road-crash XLSX (docs/road-safety-plan.md): a new NN.YYYY.xlsx appears monthly; a year is replaced in one transaction and a
   // run with nothing newer rewrites the same numbers. Hazardous-section CSVs (data.gov.ua) change about once a year. Re-export the seed CSVs
   // locally after a real change (pnpm export:dtp:csv).

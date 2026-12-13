@@ -24,6 +24,7 @@ const COUNT_TABLES: Readonly<Record<string, readonly string[]>> = {
   auctions: ['auction_lots'],
   prozorroAuctions: ['prozorro_auctions'],
   auctionProceedings: ['auction_proceedings'],
+  theftStats: ['stats_theft'],
   losses: ['war_losses_daily'],
   dream: ['dream_projects'],
   brandPronounce: ['brand_pronunciation'],

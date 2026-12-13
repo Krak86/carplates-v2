@@ -118,6 +118,7 @@ import {
   importsStatsResponseSchema,
   monthlyStatsResponseSchema,
   ownershipResponseSchema,
+  theftResponseSchema,
   originStatsResponseSchema,
   regionBrandStatsResponseSchema,
   regionFacetStatsResponseSchema,
@@ -274,6 +275,7 @@ import type {
   ImportsStatsResponse,
   MonthlyStatsResponse,
   OwnershipResponse,
+  TheftResponse,
   OriginStatsResponse,
   RegionBrandStatsResponse,
   RegionFacetStatsResponse,
@@ -1383,6 +1385,13 @@ export async function getMarketDetail(id: string): Promise<MarketDetail> {
 /** Aggregates for the /wanted page: totals, by year / region / brand / model / type / colour, recent lists. */
 export async function getWantedStats(): Promise<WantedStatsResponse> {
   return wantedStatsResponseSchema.parse(await getJson('/api/wanted/stats'))
+}
+
+/** Wanted-for-theft cases of one catalog model against its fleet and the all-model average (`/api/wanted/theft`). */
+export async function getTheft(make: string, model: string): Promise<TheftResponse> {
+  return theftResponseSchema.parse(
+    await getJson(`/api/wanted/theft?make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}`)
+  )
 }
 
 export async function getContactConfig(): Promise<ContactConfig> {

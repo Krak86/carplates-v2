@@ -82,6 +82,7 @@ import TuningChip from '@/components/TuningChip'
 import Model360Button from '@/components/Model360Button'
 import VerificationLinks from '@/components/VerificationLinks'
 import UaAuctionChip from '@/components/ua-auctions/UaAuctionChip'
+import TheftChip from '@/components/theft/TheftChip'
 import WantedChip from '@/components/WantedChip'
 import VinDecodeTabs from '@/components/vin/VinDecodeTabs'
 import OriginChip from '@/components/OriginChip'
@@ -431,6 +432,7 @@ export default function ResultCard({ data }: Props): ReactNode {
                   body={c.body}
                   onOpenSection={() => setRatingsOpenSignal(n => n + 1)}
                 />
+                <TheftChip brand={c.brand} model={c.model} />
                 <RegionAlarmChip region={data.region} />
                 <RegionCrashChip region={data.region} />
                 <VdbChips brand={c.brand} model={c.model} kind={c.kind} />

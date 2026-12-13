@@ -2013,6 +2013,25 @@ export const statsOwnership = registry.table(
 export type StatsOwnershipInsert = typeof statsOwnership.$inferInsert
 
 /**
+ * Wanted-for-theft cases vs registered fleet per catalog model x plate region ('' slugs = all models, '' region = all regions).
+ * Rebuilt by scripts/src/theft-stats.ts; see migration 0115.
+ */
+export const statsTheft = registry.table(
+  'stats_theft',
+  {
+    makeSlug: text('make_slug').notNull(),
+    modelSlug: text('model_slug').notNull(),
+    region: text('region').notNull(),
+    cases: integer('cases').notNull(),
+    wanted: integer('wanted').notNull(),
+    fleet: integer('fleet').notNull(),
+    asOf: date('as_of').notNull()
+  },
+  t => [primaryKey({ columns: [t.makeSlug, t.modelSlug, t.region] })]
+)
+export type StatsTheftInsert = typeof statsTheft.$inferInsert
+
+/**
  * Per plate region: top passenger-car models, fuel classes and brand home countries ('model' | 'fuel' | 'origin'), plus the
  * region's whole fleet ('fleet', '' value). Backs the map modes of /stats. Rebuilt by scripts/src/region-facet-stats.ts; see migration 0080.
  */

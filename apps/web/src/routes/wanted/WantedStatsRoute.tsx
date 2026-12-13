@@ -39,6 +39,7 @@ import type {
 import WantedPlatesPanel from '@/routes/wanted/WantedPlatesPanel'
 import WantedRecentList from '@/routes/wanted/WantedRecentList'
 import WantedStatsTable from '@/routes/wanted/WantedStatsTable'
+import WantedTheftRanking from '@/routes/wanted/WantedTheftRanking'
 import WantedYearChart from '@/routes/wanted/WantedYearChart'
 
 const StatsMap = lazy(() => import('@/routes/stats/StatsMap'))
@@ -289,6 +290,8 @@ export default function WantedStatsRoute(): ReactNode {
                 />
               )}
             </div>
+
+            {data.theft && <WantedTheftRanking theft={data.theft} />}
 
             <div className="mb-6 grid gap-4 lg:grid-cols-2">
               <Card>

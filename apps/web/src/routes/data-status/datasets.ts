@@ -67,6 +67,14 @@ export const DATASETS: readonly Dataset[] = [
     refreshedOn: '2026-11-04'
   },
   {
+    id: 'theftStats',
+    name: 'Theft rate per model (wanted list against the registered fleet)',
+    to: '/wanted',
+    cadence: 'weekly',
+    job: 'theft-stats',
+    refreshedOn: '2026-12-13'
+  },
+  {
     id: 'losses',
     name: 'General Staff of the Armed Forces: Russian losses (russianwarship.rip)',
     to: '/alarms',
