@@ -29,6 +29,21 @@ export const CHALLENGE_SECONDS_MAX = 30
 export const isFatalError = (code: string, joined: boolean): boolean =>
   FATAL_ERRORS.includes(code) && (code !== 'rate-limited' || !joined)
 
+/** Round trips kept to estimate the latency to the server (the median: one spike or one lucky fast answer does not move it). */
+export const RTT_SAMPLES = 5
+
+/**
+ * Server clock minus the device clock, for a server timestamp `serverNow` that reached us at device time `receivedAt`.
+ * The message spent about half of the typical round trip on the way, so the server clock has moved on by that much since:
+ * without it a player on a slow link gets the green light that late (and sees the opponent that far behind).
+ */
+export function serverClockOffset(serverNow: number | undefined, receivedAt: number, rtts: readonly number[]): number {
+  if (serverNow === undefined) return 0
+  const sorted = [...rtts].sort((a, b) => a - b)
+  const oneWay = sorted.length > 0 ? sorted[Math.floor(sorted.length / 2)]! / 2 : 0
+  return serverNow + oneWay - receivedAt
+}
+
 /** Seconds left of a challenge, 0…30. `expiresAt` is server time, so a wrong device clock is clamped, not trusted. */
 export function secondsLeft(expiresAt: number, now: number): number {
   return Math.max(0, Math.min(CHALLENGE_SECONDS_MAX, Math.ceil((expiresAt - now) / 1000)))

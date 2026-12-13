@@ -9,6 +9,7 @@ import {
   matchPhase,
   raceOutcome,
   secondsLeft,
+  serverClockOffset,
   sortedPlayers
 } from './race-lobby.helpers'
 import { player } from './race-lobby.test-utils'
@@ -237,5 +238,16 @@ describe('helpers', () => {
   it('sortedPlayers puts free players first and leaves the viewer out', () => {
     const list = [player('r', { status: 'racing' }), player('me'), player('c', { status: 'challenged' }), player('f')]
     expect(sortedPlayers(list, 'me').map(p => p.id)).toEqual(['f', 'c', 'r'])
+  })
+})
+
+describe('serverClockOffset', () => {
+  it('adds half of the median round trip: the server clock moved on while the message travelled', () => {
+    expect(serverClockOffset(10_000, 9000, [])).toBe(1000)
+    expect(serverClockOffset(10_000, 9000, [600, 400, 900])).toBe(1300) // median 600 / 2
+  })
+
+  it('is zero when the server sent no clock', () => {
+    expect(serverClockOffset(undefined, 9000, [400])).toBe(0)
   })
 })

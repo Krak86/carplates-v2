@@ -30,6 +30,8 @@ export type RoomOutcome = { out: Outbound[]; error?: Failure['error'] }
 /** Speed is checked against the engine's top speed plus this margin (the car never exceeds it, so this only catches fakes). */
 const SPEED_MARGIN = 1.1
 const HIT_ID_MEMORY = 32
+/** World units per second (0.5 km/h on the HUD) above which a car counts as moving. */
+const MOVING_SPEED = 50
 
 /**
  * Races: one room per accepted challenge. The server does not run the physics: it hands out the seed and the start time, relays
@@ -168,6 +170,7 @@ export class RoomService {
       return { out: [], error: 'bad-message' }
     }
     Object.assign(track, { z: state.z, x: state.x, speed: state.speed, at: now })
+    if (Math.abs(state.speed) > MOVING_SPEED) track.movedAt = now
     room.lastSeenAt[playerId] = now
     await this.store.putRoom(room)
     return { out: [{ to: other, msg: { t: 'opp-state', ...state, at: now } }] }
@@ -244,7 +247,9 @@ export class RoomService {
         const other = room.players[0] === id ? room.players[1] : room.players[0]
         const present = await this.lobby.get(id)
         const silentSince = Math.max(room.lastSeenAt[id] ?? room.createdAt, room.startAt)
-        const idle = now - silentSince >= this.limits.raceIdleMs
+        // a parked car keeps sending updates, so silence alone never catches an AFK player: the car must also have moved
+        const stillSince = Math.max(room.cars[id]?.movedAt ?? 0, room.startAt)
+        const idle = now - silentSince >= this.limits.raceIdleMs || now - stillSince >= this.limits.raceIdleMs
         const reason = !present ? 'disconnect' : idle ? 'idle' : null
         if (reason) {
           out.push(...(await this.finishRoom(room, { winner: other, timeMs: null, reason })).out)

@@ -62,6 +62,8 @@ export type CarTrack = {
   speed: number
   /** Time of the last accepted state update; null before the first one. */
   at: number | null
+  /** Time the car last moved (|speed| above `MOVING_SPEED`); unset before it did. A parked car is idle even while it keeps sending updates. */
+  movedAt?: number
   /** Time of the last accepted `hit`. */
   lastHitAt: number
   /** Implausible updates so far. */

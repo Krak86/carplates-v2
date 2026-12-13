@@ -9,7 +9,7 @@ import { useCallback, useEffect, useReducer, useRef } from 'react'
 
 import { raceSocketUrl } from '@/lib/api'
 
-import { initialLobbyState, isFatalError, lobbyReducer } from './race-lobby.helpers'
+import { initialLobbyState, isFatalError, lobbyReducer, RTT_SAMPLES, serverClockOffset } from './race-lobby.helpers'
 import type { LobbyState } from './race-lobby.types'
 
 /** Waits before the 1st, 2nd … reconnect after a dropped socket; after the last one the visit ends ("connection lost"). */
@@ -67,10 +67,18 @@ export function useRaceLobbyActions(): RaceLobby {
   const hiddenTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const listeners = useRef(new Set<(event: RaceEvent) => void>())
   const offset = useRef(0)
+  const pingSentAt = useRef(0)
+  const rtts = useRef<number[]>([])
 
   const send = (msg: ClientMessage): void => {
     const ws = socket.current
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg))
+  }
+
+  /** A ping the server answers at once: its round trip tells how late the server clock in a `start` message really is. */
+  const measure = (): void => {
+    pingSentAt.current = performance.now()
+    send({ t: 'ping' })
   }
 
   const open = (): void => {
@@ -80,7 +88,7 @@ export function useRaceLobbyActions(): RaceLobby {
       attempt.current = 0
       send({ t: 'hello', car: car.current, resume: token.current ?? undefined })
       clearInterval(pingTimer.current)
-      pingTimer.current = setInterval(() => send({ t: 'ping' }), RACE_PING_SECONDS * 1000)
+      pingTimer.current = setInterval(measure, RACE_PING_SECONDS * 1000)
     }
     ws.onmessage = event => {
       if (typeof event.data !== 'string') return
@@ -93,7 +101,16 @@ export function useRaceLobbyActions(): RaceLobby {
       const parsed = serverMessageSchema.safeParse(json)
       if (!parsed.success) return
       const msg = parsed.data
-      if (msg.t === 'welcome') token.current = msg.token
+      if (msg.t === 'welcome') {
+        token.current = msg.token
+        measure()
+      }
+      // a race may follow: refresh the latency estimate while there is time (the 6 s splash comes after the accept)
+      if (msg.t === 'challenge' || msg.t === 'challenged') measure()
+      if (msg.t === 'pong') {
+        rtts.current = [...rtts.current, performance.now() - pingSentAt.current].slice(-RTT_SAMPLES)
+        return
+      }
       if (msg.t === 'error' && msg.code === 'resume-failed') {
         // the 5 s resume window is over: a new visit with a new name
         token.current = null
@@ -104,7 +121,7 @@ export function useRaceLobbyActions(): RaceLobby {
         for (const listener of listeners.current) listener(msg)
         return
       }
-      if (msg.t === 'start') offset.current = msg.now === undefined ? 0 : msg.now - Date.now()
+      if (msg.t === 'start') offset.current = serverClockOffset(msg.now, Date.now(), rtts.current)
       dispatch({ type: 'server', msg, offset: msg.t === 'start' ? offset.current : 0 })
     }
     ws.onclose = event => {

@@ -229,6 +229,13 @@ Built as in sections 2 and 4; what the code does is in `docs/features-reference.
 - **Load test (not done; run after deploy of 2b, against a local api first):** a small `ws` script (node, `scripts/`) that (1) opens 300 sockets with `hello`, sends a `ping` every 25 s; (2) pairs 100 of them into 50 races (challenge + accept), sends `state` at 10 Hz (z grows ~ speed * dt, x within the road) and a `finish` at the end; run with `THROTTLE_DISABLED=true` and `RACE_PER_IP_MAX=500`. Watch: api RSS < 400 MB, event-loop lag < 20 ms, `/api/plate` latency unchanged, `GET /api/admin/race` (online, activeRaces, msgPerSec). Record the numbers here and tune `RACE_*`.
 - **Left:** deploy, the load test, the admin tab for `GET /api/admin/race`, a same-seed-same-road engine test, traffic drift between the two screens (not seen: the e2e does not compare screens).
 
+## Step 5b result: ramming, idle, load test (2026-12-13)
+
+- **Ramming in two real browsers** (e2e, 8 of 8 pass with --workers=1; never run two runs at once, they share port 3217): the contact cases assert one clean result, not exact bump counts (timing between scripted browsers is not exact, the first version was flaky). Hand-tuned runs showed a side contact bumping both cars and the rear-end bumping the car behind. Found and fixed: `SIDE_Z` 40 -> 100 (two cars side by side at equal speed each saw the other "behind", nobody bumped; engine test added).
+- **Idle kick:** a parked car kept sending `state`, so `raceIdleMs` never fired (only the 10 min cap). Fixed server-side: `CarTrack.movedAt` (speed > 50 u/s), the sweep forfeits a car that has not moved for `raceIdleMs`. Unit test + e2e (`RACE_RACE_IDLE_SECONDS=10`).
+- **Slow link:** the chromium CDP throttle does not touch WebSockets, so the e2e delays frames in the `routeWebSocket` proxy (`setLag`). Found: the green light was late by the one-way latency (the `start.now` offset ignored it). Fixed: offset += half the median ping round trip. **Still open:** with 250 ms lag on one player a side contact is missed on both screens; to investigate (log the hit detection on the lagged side).
+- **Load test** `scripts/src/race-load-test.ts` (`pnpm --filter @carplates/scripts race:load-test --url ws://127.0.0.1:3318 --sockets 300 --races 50 --seconds 60 --pid <api pid>`). Local api via `e2e/scripts/start-server.ts` with `PORT`/`E2E_PORT=3318 RACE_LOBBY_MAX=400 TRUST_PROXY=true RACE_FINISH_KM=0.5 RACE_RACE_IDLE_SECONDS=45` (each socket sends its own `X-Forwarded-For`, so the 3 per IP cap holds). Result, same machine for client and api: 300/300 sockets opened, none dropped; 50/50 races started and finished; about 530 client messages/s (31.7k in 60 s) and 167k received; ping round trip p50 10 ms / p95 20 ms / max 23 ms; `/healthz` 14.6 ms before, 17.4 ms p50 / 18.2 max during; api RSS peak 244 MB (dev DB, whole app); 100 harmless `not-in-room` (the loser sends one more `state` after the room closed). **Limits unchanged:** the defaults (200 / 50 rooms) have plenty of headroom; the production check is the same run against a staging VPS plus `GET /api/admin/race` (pass an admin `--cookie`).
+
 ### Start here for step 4 (done)
 
 - Client entry points: `state.match` (the `start` message: `room`, `seed`, `startAt` on the server clock, `slot`, `opponent`) in `race-lobby.helpers.ts`; `RaceVersusScreen` stops at the P2 slot; `Racer.setMatch(seed)` already exists in `lib/racer/engine.ts`.
@@ -236,7 +243,13 @@ Built as in sections 2 and 4; what the code does is in `docs/features-reference.
 - Server gap: `RoomService` needs a method that resends `start` after a `resume` during a race (the gateway's `hello` resume path then calls it).
 - Step 4 scope: VS splash + 3-2-1 from `startAt`, opponent car rendering + extrapolation, bumps, finish / results card, rematch.
 
-### Start here after step 5 (2026-12-13)
+### Start here after step 5b (2026-12-13, latest)
+
+- Done: steps 1-5, e2e 8 of 8 (`cd e2e && pnpm exec playwright test race-multiplayer --project=chromium --workers=1` after `pnpm build`; never two runs at once, port 3217), load test run locally (see "Step 5b result"). Nothing is deployed or committed by the agent.
+- Next: (1) find why a side contact is missed on both screens when one player has 250 ms lag (e2e `setLag`; log hit detection on the lagged side: suspects are `touchOpponent` gap / segment placement under lag and the 10 Hz extrapolation; add an engine test with a stale opponent state); (2) ask the owner before deploying (Caddy reload for `connect-src wss://carsua.app`, "After deploy" boxes in PLAN.md, staging load test with an admin `--cookie`); (3) optional: same-seed-same-road engine test, admin tab for `GET /api/admin/race`, traffic drift between the two screens.
+- Load test: start `e2e/scripts/start-server.ts` with `E2E_PORT=3318 PORT=3318 RACE_LOBBY_MAX=400 TRUST_PROXY=true RACE_FINISH_KM=0.5 RACE_RACE_IDLE_SECONDS=45`, then `pnpm --filter @carplates/scripts race:load-test --url ws://127.0.0.1:3318 --sockets 300 --races 50 --seconds 60 --pid <api pid>`.
+
+### Start here after step 5 (2026-12-13, older)
 
 - Done: steps 1-4, the Playwright e2e with two contexts (see "Step 5 result"), the CSP `wss://carsua.app`. Nothing is deployed.
 - Next, in order: (1) drive ramming (from behind, from the side) and the idle kick in two real browsers (dev servers, one throttled with bandwidth limits) and fix what shows, with tests; optionally add them to the e2e; (2) the 300-socket load test script in `scripts/` (procedure in "Step 5 result"), record numbers, tune `RACE_*`; (3) ask the owner before deploying: Caddy reload, the "After deploy" boxes in PLAN.md; (4) optional: a same-seed-same-road engine test, an admin tab for `GET /api/admin/race`, traffic drift between the two screens.

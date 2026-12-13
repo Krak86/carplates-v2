@@ -161,6 +161,16 @@ describe('racer match: bumping the opponent', () => {
     expect(hud.bumps).toBeGreaterThanOrEqual(1)
   })
 
+  it('side by side at the same speed is a contact for both, even when the screens disagree by a few metres', () => {
+    startMatch(0)
+    // the opponent is 80 units ahead in our lane, same speed: the old 40 unit band called this "they are ahead and not slower" and ignored it,
+    // while their own screen called it "we are behind" - a contact nobody reported
+    racer.oppState({ z: 80, x: -0.35, speed: 0 }, Date.now())
+    run(800)
+    expect(link.hit).toHaveBeenCalledWith(expect.objectContaining({ rear: false }))
+    expect(hud.bumps).toBe(1)
+  })
+
   it('a car in front is not at fault: an opponent hit from behind wobbles it but adds no bump, and repeats are ignored', () => {
     startMatch(0)
     const before = hud.bumps

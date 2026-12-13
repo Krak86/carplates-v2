@@ -194,6 +194,18 @@ describe('RoomService sweep', () => {
     expect(sent(late, 'result', r.b.id)[0]!.msg).toMatchObject({ winner: r.b.id, reason: 'idle' })
   })
 
+  it('forfeits a parked player who keeps sending updates', async () => {
+    const r = await startRace()
+    for (let t = 1000; t <= 46_000; t += 5000) {
+      atMs(r.room, t)
+      await r.rooms.state(r.a.id, { z: 0, x: -0.5, speed: 0 }) // parked, still chatting
+      await r.rooms.state(r.b.id, { z: t, x: 0.5, speed: 1000 })
+    }
+    atMs(r.room, 46_000)
+    const out = await r.rooms.sweep()
+    expect(sent(out, 'result', r.b.id)[0]!.msg).toMatchObject({ winner: r.b.id, reason: 'idle' })
+  })
+
   it('ends a race at the 10 minute cap with no winner', async () => {
     const r = await startRace({ raceIdleMs: 10 * 60_000 })
     atMs(r.room, 10 * 60_000 - 1)

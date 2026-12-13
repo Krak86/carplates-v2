@@ -202,8 +202,12 @@ const UNITS_PER_KM = 360_000
 const STATE_INTERVAL = 1 / 10
 /** Side of the starting grid: the two cars start this far left / right of the middle. */
 const GRID_X = 0.35
-/** Two cars closer than this along the road touch side by side; further apart, the one behind is at fault. */
-const SIDE_Z = 40
+/**
+ * Two cars closer than this along the road touch side by side (both count); further apart, the one behind is at fault.
+ * Half a road segment: each screen sees the other car a little off (10 Hz updates + latency), so a band of one car length let
+ * two cars driving side by side at the same speed each think the other one was behind - and nobody bumped.
+ */
+const SIDE_Z = 100
 /** A stale opponent state is extrapolated for at most this long (seconds). */
 const EXTRAPOLATE_MAX = 1
 /** Opponent smoothing: the shown car closes this share of its error per second. */

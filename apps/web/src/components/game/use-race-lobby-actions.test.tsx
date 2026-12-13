@@ -100,7 +100,8 @@ describe('useRaceLobbyActions', () => {
       view.result.current.decline('c3')
       view.result.current.setCar({ body: 'sport', color: '#111111' })
     })
-    expect(ws.sent.slice(1)).toEqual([
+    expect(ws.sent).toContainEqual({ t: 'ping' }) // the clock ping after the welcome
+    expect(ws.sent.slice(1).filter(m => (m as { t: string }).t !== 'ping')).toEqual([
       { t: 'reroll' },
       { t: 'challenge', to: 'a' },
       { t: 'cancel', id: 'c1' },

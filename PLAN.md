@@ -596,7 +596,11 @@ Online lobby with random names and avatars, challenge + accept, a versus car-sel
 - [x] CSP `connect-src` has `wss://carsua.app` (Caddyfile; ships with the next Caddy reload)
 - [ ] After deploy of 4: two browsers race (same road, ram from behind and from the side, finish, rematch, leave mid-race, drop the network < 5 s and > 10 s, blue/green deploy during a race)
 - [ ] After deploy of 2b (safe to ship alone: no UI uses it, no new env/secret): smoke the socket through Cloudflare (`wscat -c wss://carsua.app/api/race/ws`, send `{"t":"hello","car":null}` -> `welcome` + `lobby`; 4th tab from one IP -> `ip-limit`), check `GET /api/admin/race` and the `race online=…` log line in Loki, check `redis-cli keys 'race:*'` is empty after the socket closes + 5 s
-- [ ] After deploy: reload Caddy (new `connect-src`), a load test of 300 sockets (procedure in docs/race-multiplayer-plan.md "Step 5 result"), then tune the limits from `GET /api/admin/race` / the log line (an admin tab for it is optional)
+- [ ] After deploy: reload Caddy (`docker exec` / the usual Caddy reload; the new `connect-src wss://carsua.app`), re-run `race:load-test` against staging (Step 5b result), set `TRUST_PROXY` correctly in prod, then tune the limits from `GET /api/admin/race` / the log line (an admin tab for it is optional)
+- [x] Ramming (side, rear-end) and the idle kick driven in two real browsers (2026-12-13): fixed `SIDE_Z` 40 -> 100, a parked player now forfeits after `raceIdleMs` (it used to be only the 10 min cap), the green light compensates half the ping round trip; e2e cases added
+- [x] 300-socket load test `scripts/src/race-load-test.ts` run locally (300 sockets, 50 races, RSS 244 MB, ping p95 20 ms; docs/race-multiplayer-plan.md "Step 5b result"); limits unchanged
+- [ ] Investigate: with 250 ms of lag on one player a side contact is missed on both screens (`setLag` in the e2e proxy)
+- [ ] Optional: same-seed-same-road engine test, admin tab for `GET /api/admin/race`, traffic drift check between the two screens
 - [x] Step 4 resends `start` after a `resume` during a race (`RoomService.resend`, called from the gateway `hello`; 2026-12-13)
 
 ### Wikimedia hero-image cache in Postgres + pre-warm — ✅ built and fully pre-warmed (2026-10-06); small tail left
