@@ -97,6 +97,8 @@ import {
   modelSuggestionsResponseSchema,
   plateHistoryResponseSchema,
   plateLookupResponseSchema,
+  vinFlagsFieldSchema,
+  vinFlagsStatsResponseSchema,
   photoModelsResponseSchema,
   plateRecognizeResponseSchema,
   photoVehiclesSchema,
@@ -276,6 +278,8 @@ import type {
   MonthlyStatsResponse,
   OwnershipResponse,
   TheftResponse,
+  VinFlagsField,
+  VinFlagsStatsResponse,
   OriginStatsResponse,
   RegionBrandStatsResponse,
   RegionFacetStatsResponse,
@@ -461,8 +465,13 @@ async function sendJson(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string,
   )
 }
 
-export async function lookupPlate(plate: string): Promise<PlateLookupResponse> {
-  return plateLookupResponseSchema.parse(await getJson(`/api/plate/${encodeURIComponent(plate)}`))
+/** The lookup plus the VIN flags, read apart from `schemas.ts` (editing that discards offline data): an old payload has none. */
+export async function lookupPlate(plate: string): Promise<PlateLookupResponse & VinFlagsField> {
+  const body = await getJson(`/api/plate/${encodeURIComponent(plate)}`)
+  return {
+    ...plateLookupResponseSchema.parse(body),
+    vinFlags: vinFlagsFieldSchema.safeParse(body).data?.vinFlags ?? null
+  }
 }
 
 /** The above-the-fold reference data of a plate's card in one answer (see `cardBundleResponseSchema`); asked alongside the plate lookup. */
@@ -474,8 +483,17 @@ export async function plateHistory(plate: string): Promise<PlateHistoryResponse>
   return plateHistoryResponseSchema.parse(await getJson(`/api/plate/${encodeURIComponent(plate)}/history`))
 }
 
-export async function decodeVin(vin: string): Promise<VinDecodeResponse> {
-  return vinDecodeResponseSchema.parse(await getJson(`/api/vin/${encodeURIComponent(vin)}`))
+export async function decodeVin(vin: string): Promise<VinDecodeResponse & VinFlagsField> {
+  const body = await getJson(`/api/vin/${encodeURIComponent(vin)}`)
+  return {
+    ...vinDecodeResponseSchema.parse(body),
+    vinFlags: vinFlagsFieldSchema.safeParse(body).data?.vinFlags ?? null
+  }
+}
+
+/** VIN consistency flag totals for /stats (counts only). */
+export async function getVinFlagTotals(): Promise<VinFlagsStatsResponse> {
+  return vinFlagsStatsResponseSchema.parse(await getJson('/api/stats/vin-flags'))
 }
 
 export async function getDataStatus(): Promise<DataStatusResponse> {

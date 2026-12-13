@@ -20,6 +20,7 @@ import {
   catalogModel,
   statsByMonth,
   statsOwnership,
+  statsVinFlags,
   statsOrigin,
   statsRegionBrand,
   statsRegionFacet,
@@ -41,6 +42,7 @@ import {
   mergeBodyStats,
   monthlyStatsResponseSchema,
   ownershipResponseSchema,
+  vinFlagsStatsResponseSchema,
   originStatsResponseSchema,
   regionBrandStatsResponseSchema,
   regionFacetStatsResponseSchema,
@@ -63,6 +65,7 @@ import type {
   MonthlyStatsResponse,
   OwnershipQuery,
   OwnershipResponse,
+  VinFlagsStatsResponse,
   OriginStatsResponse,
   RegionBrandStatsResponse,
   RegionFacetStatsResponse,
@@ -239,6 +242,16 @@ export class StatsService {
       for (const m of models) names.set(`${m.make}/${m.model}`, { makeName: m.makeName, modelName: m.modelName })
     }
     return ownershipResponseSchema.parse(foldOwnership(rows, slugs, names))
+  }
+
+  /** VIN consistency flag totals (a rollup rebuilt by `db:refresh-vin-flags`): counts only, never a list of VINs. */
+  async vinFlagTotals(): Promise<VinFlagsStatsResponse> {
+    const rows = await this.dbService.db.select().from(statsVinFlags)
+    const asOf = rows.map(r => r.asOf).sort()[rows.length - 1] ?? null
+    return vinFlagsStatsResponseSchema.parse({
+      asOf,
+      totals: rows.map(r => ({ flag: r.flag, flagged: r.flagged, checked: r.checked }))
+    })
   }
 
   /** Passenger cars by brand home country and VIN assembly country (a rollup rebuilt by `db:refresh-origin-stats`). */

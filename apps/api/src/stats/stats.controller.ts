@@ -8,6 +8,7 @@ import type {
   MonthlyStatsResponse,
   OwnershipQuery,
   OwnershipResponse,
+  VinFlagsStatsResponse,
   OriginStatsResponse,
   RegionBrandStatsResponse,
   RegionFacetStatsResponse,
@@ -88,6 +89,16 @@ export class StatsController {
   })
   monthly(): Promise<MonthlyStatsResponse> {
     return this.statsService.monthly()
+  }
+
+  @Get('vin-flags')
+  @Header('Cache-Control', STATS_CACHE)
+  @ApiOkResponse({
+    description:
+      'VIN consistency flag totals { asOf, totals: [{ flag, flagged, checked }] } for multi_plate, wmi_brand and year_char: flagged VINs out of the registered cars the rule could be applied to. Counts only.'
+  })
+  vinFlags(): Promise<VinFlagsStatsResponse> {
+    return this.statsService.vinFlagTotals()
   }
 
   @Get('ownership')

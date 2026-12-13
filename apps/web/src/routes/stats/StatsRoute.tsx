@@ -35,6 +35,7 @@ import MonthlyTrendPanel from '@/routes/stats/MonthlyTrendPanel'
 import AgeStatsPanel from '@/routes/stats/AgeStatsPanel'
 import OriginStatsPanel from '@/routes/stats/OriginStatsPanel'
 import OwnershipStatsPanel from '@/routes/stats/OwnershipStatsPanel'
+import VinFlagsStatsPanel from '@/routes/stats/VinFlagsStatsPanel'
 import SpecModelsPanel from '@/routes/stats/SpecModelsPanel'
 import {
   DEFAULT_STATS_DIMENSION,
@@ -281,6 +282,8 @@ export default function StatsRoute(): ReactNode {
                 <OriginStatsPanel />
 
                 <VdbStatsPanel />
+
+                <VinFlagsStatsPanel />
               </>
             )}
 

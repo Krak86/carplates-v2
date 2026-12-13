@@ -1,12 +1,13 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import { currentRegistration, registrations } from '@carplates/db'
 import { countOwners, hasImportOperation, normalizePlate, regionName } from '@carplates/shared'
-import type { PlateHistoryResponse, PlateLookupResponse, Registration } from '@carplates/shared'
+import type { PlateHistoryResponse, PlateLookupResponse, Registration, VinFlagsField } from '@carplates/shared'
 import { and, desc, eq, inArray, isNotNull, isNull, or, type SQL } from 'drizzle-orm'
 
 import { DbService } from '../db/db.service.js'
 import { MissedService } from '../missed/missed.service.js'
 import { toRegistrationDto } from './plate.dto.js'
+import { lookupVinFlags } from './vin-flags.js'
 
 @Injectable()
 export class PlateService {
@@ -26,7 +27,7 @@ export class PlateService {
     return or(eq(registrations.plate, plate), and(isNull(registrations.plate), eq(registrations.vin, vin))) as SQL
   }
 
-  async lookup(rawPlate: string): Promise<PlateLookupResponse> {
+  async lookup(rawPlate: string): Promise<PlateLookupResponse & VinFlagsField> {
     const plate = normalizePlate(rawPlate)
     const db = this.dbService.db
 
@@ -51,7 +52,8 @@ export class PlateService {
       current: toRegistrationDto(current),
       historyCount: actions.length || 1,
       ownersCount: countOwners(vehicleActions) || 1,
-      everImported: hasImportOperation(vehicleActions)
+      everImported: hasImportOperation(vehicleActions),
+      vinFlags: await lookupVinFlags(this.dbService, current.vin)
     }
   }
 

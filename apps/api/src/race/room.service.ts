@@ -213,7 +213,10 @@ export class RoomService {
     return this.finishRoom(room, { winner: playerId, timeMs: now - room.startAt, reason: 'finish' })
   }
 
-  async forfeit(playerId: string, reason: 'forfeit' | 'wreck' | 'disconnect' | 'idle' = 'forfeit'): Promise<RoomOutcome> {
+  async forfeit(
+    playerId: string,
+    reason: 'forfeit' | 'wreck' | 'disconnect' | 'idle' = 'forfeit'
+  ): Promise<RoomOutcome> {
     const found = await this.roomOf(playerId)
     if (!found) return { out: [] }
     return this.finishRoom(found.room, { winner: found.other, timeMs: null, reason })

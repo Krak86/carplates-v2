@@ -168,8 +168,28 @@ export function wmiCatalogMake(vin: string): string | null {
 /** True when the VIN's WMI names a make that differs from the registered catalog make; false when it cannot tell. */
 export function wmiMakeMismatch(vin: string, registeredMakeSlug: string | null | undefined): boolean {
   const maker = wmiCatalogMake(vin)
-  return !!maker && !!registeredMakeSlug && maker !== registeredMakeSlug
+  if (!maker || !registeredMakeSlug || maker === registeredMakeSlug) return false
+  return !MAKE_FAMILIES.some(f => f.includes(maker) && f.includes(registeredMakeSlug))
 }
+
+/** Makes of one group that are built under each other's WMI (sister brands, rebadges): never a mismatch between them. */
+const MAKE_FAMILIES: ReadonlyArray<readonly string[]> = [
+  ['toyota', 'lexus', 'scion', 'daihatsu', 'subaru'],
+  ['hyundai', 'kia', 'genesis'],
+  ['nissan', 'infiniti', 'datsun'],
+  ['honda', 'acura'],
+  ['great-wall', 'haval', 'wey', 'tank', 'ora'],
+  ['byd', 'denza', 'yangwang', 'fangchengbao'],
+  ['chery', 'exeed', 'omoda', 'jaecoo', 'jetour'],
+  ['volkswagen', 'audi', 'skoda', 'seat', 'cupra', 'porsche', 'bentley', 'lamborghini'],
+  ['bmw', 'mini', 'rolls-royce'],
+  ['mercedes-benz', 'smart', 'maybach'],
+  ['ford', 'lincoln', 'mercury', 'mazda'],
+  ['chevrolet', 'gmc', 'buick', 'cadillac', 'pontiac', 'oldsmobile', 'saturn', 'opel', 'daewoo'],
+  ['jaguar', 'land-rover'],
+  ['tesla'],
+  ['lada', 'vaz', 'izh', 'gaz', 'zaz', 'azlk', 'uaz', 'moskvich']
+]
 
 /** Listed WMIs, for tests. */
 export const WMI_CATALOG_MAKE_ENTRIES: ReadonlyArray<readonly [wmi: string, make: string]> =

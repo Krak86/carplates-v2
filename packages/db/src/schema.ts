@@ -2031,6 +2031,23 @@ export const statsTheft = registry.table(
 )
 export type StatsTheftInsert = typeof statsTheft.$inferInsert
 
+/** VIN consistency flags, one row per VIN that has at least one ('multi_plate' | 'wmi_brand' | 'year_char'). Rebuilt by scripts/src/vin-flags.ts; see migration 0116. */
+export const vinFlags = registry.table('vin_flags', {
+  vin: text('vin').primaryKey(),
+  flags: text('flags').array().notNull(),
+  asOf: date('as_of').notNull()
+})
+export type VinFlagsInsert = typeof vinFlags.$inferInsert
+
+/** Per flag: VINs flagged out of the cars the rule could be applied to (/stats totals). Rebuilt with vin_flags. */
+export const statsVinFlags = registry.table('stats_vin_flags', {
+  flag: text('flag').primaryKey(),
+  flagged: integer('flagged').notNull(),
+  checked: integer('checked').notNull(),
+  asOf: date('as_of').notNull()
+})
+export type StatsVinFlagsInsert = typeof statsVinFlags.$inferInsert
+
 /**
  * Per plate region: top passenger-car models, fuel classes and brand home countries ('model' | 'fuel' | 'origin'), plus the
  * region's whole fleet ('fleet', '' value). Backs the map modes of /stats. Rebuilt by scripts/src/region-facet-stats.ts; see migration 0080.
