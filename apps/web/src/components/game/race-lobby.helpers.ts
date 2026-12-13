@@ -202,7 +202,8 @@ function serverMessage(
           greenAt: msg.startAt - offset,
           slot: msg.slot,
           opponent: msg.opponent,
-          finishKm: msg.finishKm
+          finishKm: msg.finishKm,
+          resume: msg.resume
         }
       }
     case 'result':

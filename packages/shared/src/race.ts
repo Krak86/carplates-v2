@@ -40,6 +40,8 @@ export type RaceLimits = {
   idleGraceMs: number
   /** A dropped socket may resume with its token within this long. */
   resumeMs: number
+  /** The same, for a player who is in a race: a dropped connection mid-race gets longer to come back (the room stays, the other car keeps driving). */
+  raceResumeMs: number
   /** 🎲 name + avatar at most once per this long. */
   rerollMs: number
   /** Time to answer a challenge. */
@@ -78,6 +80,7 @@ export const DEFAULT_RACE_LIMITS: RaceLimits = {
   idleMs: 3 * 60_000,
   idleGraceMs: 30_000,
   resumeMs: 5000,
+  raceResumeMs: 30_000,
   rerollMs: 10_000,
   challengeTtlMs: 30_000,
   declineCooldownMs: 60_000,
@@ -240,7 +243,9 @@ export const serverMessageSchema = z.discriminatedUnion('t', [
     finishKm: z.number().min(0.01).max(10).optional(),
     /** 0 or 1: P1 / P2 frame. */
     slot: z.union([z.literal(0), z.literal(1)]),
-    opponent: racePlayerSchema
+    opponent: racePlayerSchema,
+    /** Only on a resent `start` (a resume): where the server last saw this player's car, so a reloaded client continues from there, not from the line. */
+    resume: z.object({ z: z.number(), x: z.number() }).optional()
   }),
   z.object({ t: z.literal('opp-state'), ...raceStateSchema.shape, at: z.number().int() }),
   z.object({ t: z.literal('opp-hit'), ...raceHitSchema.shape }),

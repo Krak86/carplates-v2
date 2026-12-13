@@ -3,8 +3,11 @@ import type { RefObject } from 'react'
 
 import type { Racer } from '@/lib/racer/engine'
 
+import { racerDisplayName } from '@/lib/racer/names'
+
 import { carLook } from './race-lobby.helpers'
 import type { RaceLobby } from './use-race-lobby-actions'
+import { useRacerLang } from './use-racer-lang'
 
 /**
  * Connects the running engine to the race server: a `start` message puts the engine into a match (the shared seed, the green
@@ -19,9 +22,12 @@ export function useRaceMatchActions(
   canvas: HTMLCanvasElement | null
 ): void {
   const { match, result } = lobby.state
+  const lang = useRacerLang()
   const lobbyRef = useRef(lobby)
+  const langRef = useRef(lang)
   useEffect(() => {
     lobbyRef.current = lobby
+    langRef.current = lang
   })
 
   const room = match?.room
@@ -32,7 +38,8 @@ export function useRaceMatchActions(
     const send = (msg: Parameters<RaceLobby['sendRace']>[0]): void => lobbyRef.current.sendRace(msg)
     racer.setMatch(current.seed, {
       slot: current.slot,
-      opponent: carLook(current.opponent.car),
+      opponent: { ...carLook(current.opponent.car), name: racerDisplayName(current.opponent.name, langRef.current) },
+      resume: current.resume,
       greenAt: current.greenAt,
       finishKm: current.finishKm,
       link: {

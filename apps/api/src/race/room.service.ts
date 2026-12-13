@@ -110,6 +110,7 @@ export class RoomService {
     const found = await this.roomOf(playerId)
     if (!found) return []
     const { room, other } = found
+    const mine = room.cars[playerId]!
     const opponent = await this.lobby.get(other)
     if (!opponent) return []
     return [
@@ -123,7 +124,8 @@ export class RoomService {
           now: Date.now(),
           finishKm: this.finishKm(),
           slot: room.players[0] === playerId ? 0 : 1,
-          opponent: publicPlayer(opponent)
+          opponent: publicPlayer(opponent),
+          ...(mine.at !== null && { resume: { z: mine.z, x: mine.x } })
         }
       }
     ]

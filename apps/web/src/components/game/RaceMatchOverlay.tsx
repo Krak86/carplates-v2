@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import RaceCarThumb from '@/components/game/RaceCarThumb'
 import RacePlayerBadge from '@/components/game/RacePlayerBadge'
 import RaceResultCard from '@/components/game/RaceResultCard'
+import RaceStandings from '@/components/game/RaceStandings'
 import { carLook, matchPhase, GO_MS } from '@/components/game/race-lobby.helpers'
 import type { RaceLobby } from '@/components/game/use-race-lobby-actions'
 import { useRacerLang } from '@/components/game/use-racer-lang'
@@ -44,14 +45,7 @@ export default function RaceMatchOverlay({ lobby, car, bumps, gap }: Props): Rea
   if (phase.kind === 'race')
     return (
       <>
-        {gap !== null && (
-          <div
-            role="status"
-            className="pointer-events-none absolute inset-x-0 top-14 text-center font-mono text-sm font-bold text-white [text-shadow:0_1px_3px_#000]"
-          >
-            {gap >= 0 ? t('raceVs.gap.ahead', { m: gap }) : t('raceVs.gap.behind', { m: -gap })}
-          </div>
-        )}
+        <RaceStandings you={you} car={car} opponent={match.opponent} gap={gap} />
         <button
           type="button"
           onClick={() => lobby.sendRace({ t: 'forfeit' })}

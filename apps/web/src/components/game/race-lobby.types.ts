@@ -24,6 +24,8 @@ export type RaceMatch = {
   opponent: RacePlayer
   /** The finish distance the server checks (km); undefined = `TEST_DRIVE_KM`. */
   finishKm?: number
+  /** A rejoin of a race in progress: where the server last saw our car. */
+  resume?: { z: number; x: number }
 }
 
 /** A short-lived message under the versus screen. */

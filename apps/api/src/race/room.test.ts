@@ -54,6 +54,14 @@ describe('RoomService resend', () => {
     expect(forA[0]!.msg).toMatchObject({ slot: 0, seed: r.room.seed, startAt: r.room.startAt })
   })
 
+  it('adds the last accepted position once the car has reported one, so a reloaded client continues from there', async () => {
+    const r = await startRace()
+    expect((await r.rooms.resend(r.a.id))[0]!.msg).not.toHaveProperty('resume')
+    atMs(r.room, 2000)
+    await r.rooms.state(r.a.id, { z: 5000, x: 0.25, speed: 1000 })
+    expect((await r.rooms.resend(r.a.id))[0]!.msg).toMatchObject({ resume: { z: 5000, x: 0.25 } })
+  })
+
   it('sends nothing to a player who is not racing, or once the race is over', async () => {
     const r = await startRace()
     const c = await joinPlayer(r.lobby)
@@ -216,10 +224,13 @@ describe('RoomService sweep', () => {
     expect(await r.rooms.count()).toBe(0)
   })
 
-  it('forfeits a player who dropped out of the lobby (resume window over)', async () => {
+  it('forfeits a player who dropped out of the lobby (race resume window over)', async () => {
     const r = await startRace()
     await r.lobby.disconnect(r.a.id)
-    vi.advanceTimersByTime(5001)
+    vi.advanceTimersByTime(r.limits.raceResumeMs - 1)
+    await r.lobby.sweep()
+    expect(await r.rooms.sweep()).toEqual([]) // still inside the window: the room waits
+    vi.advanceTimersByTime(2)
     await r.lobby.sweep()
     const out = await r.rooms.sweep()
     expect(sent(out, 'result', r.b.id)[0]!.msg).toMatchObject({ winner: r.b.id, reason: 'disconnect' })
@@ -228,7 +239,7 @@ describe('RoomService sweep', () => {
   it('a player who resumes in time keeps the race', async () => {
     const r = await startRace()
     await r.lobby.disconnect(r.a.id)
-    vi.advanceTimersByTime(4000)
+    vi.advanceTimersByTime(25_000) // well past the lobby's 5 s, inside the race's window
     expect((await r.lobby.resume(r.a.token)).ok).toBe(true)
     await r.lobby.sweep()
     expect(await r.rooms.sweep()).toEqual([])

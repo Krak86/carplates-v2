@@ -55,7 +55,10 @@ export type MatchOptions = {
   /** 0 or 1: the side of the starting grid. */
   slot: 0 | 1
   link: MatchLink
-  opponent: { body: CarBody; color: string }
+  /** `name` tags their car on the road, so it is not mistaken for traffic. */
+  opponent: { body: CarBody; color: string; name?: string }
+  /** Where the server last saw our car (a reloaded client rejoining a race in progress): continue from there instead of the line. */
+  resume?: { z: number; x: number }
   /** Green light, `Date.now()` ms on this device (the server's start time minus the clock offset). Before it the car is held at the line. */
   greenAt: number
   /** The finish distance in km (the server's); default `TEST_DRIVE_KM`. */
@@ -170,10 +173,13 @@ type Segment = {
   fog: number
   clip: number
 }
-type Car = { offset: number; z: number; sprite: Sprite; speed: number; percent: number }
+type Car = { offset: number; z: number; sprite: Sprite; speed: number; percent: number; isOpp?: true }
 /** A smoke puff in canvas pixels; `age` runs 0 → 1 over its life. */
 type Opponent = {
   car: Car
+  /** Body colour and nickname: the tag over the car and the mini-map marker. */
+  color: string
+  name: string
   sprites: Atlas['player']
   /** The last state received (z = distance driven this race), and when it was true on this device. */
   z: number
@@ -480,7 +486,9 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     const sprites = makePlayerSprites(look.body, look.color, '', null)
     const x = slot === 0 ? GRID_X : -GRID_X // the other side of the grid
     return {
-      car: { offset: x, z: 0, sprite: sprites.straight, speed: 0, percent: 0 },
+      car: { offset: x, z: 0, sprite: sprites.straight, speed: 0, percent: 0, isOpp: true },
+      color: look.color,
+      name: look.name ?? '',
       sprites,
       z: 0,
       x,
@@ -826,6 +834,34 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       )
   }
 
+  /** A pointer (in the car's colour) and the nickname over the other racer's car: the one real player among the traffic. */
+  function drawOpponentTag(sprite: Sprite, scale: number, x: number, y: number): void {
+    const h = sprite.h * scale * (width / 2) * (SPRITE_SCALE * ROAD_WIDTH)
+    const size = Math.max(7 * resolution, h * 0.35)
+    const top = y - h - size * 0.4
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(x, top)
+    ctx.lineTo(x - size * 0.6, top - size)
+    ctx.lineTo(x + size * 0.6, top - size)
+    ctx.closePath()
+    ctx.fillStyle = opp?.color ?? '#ffffff'
+    ctx.fill()
+    ctx.lineWidth = Math.max(1, size * 0.12)
+    ctx.strokeStyle = '#ffffff'
+    ctx.stroke()
+    if (opp?.name && size >= 9 * resolution) {
+      ctx.font = `bold ${Math.round(size * 0.85)}px sans-serif`
+      ctx.textAlign = 'center'
+      ctx.lineWidth = Math.max(2, size * 0.25)
+      ctx.strokeStyle = 'rgba(0,0,0,0.85)'
+      ctx.strokeText(opp.name, x, top - size * 1.2)
+      ctx.fillStyle = '#ffffff'
+      ctx.fillText(opp.name, x, top - size * 1.2)
+    }
+    ctx.restore()
+  }
+
   function drawPlayer(scale: number, destX: number, destY: number, steer: number): void {
     if (fpLevel > 0.6) return // first person: no car in front of the camera, see drawHood
     const bounce = 1.5 * Math.random() * (speed / MAX_SPEED) * resolution * (Math.random() < 0.5 ? -1 : 1)
@@ -920,6 +956,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
           scale * car.offset * ROAD_WIDTH * (width / 2)
         const sy = interpolate(segment.p1.screen.y, segment.p2.screen.y, car.percent)
         drawSprite(car.sprite, scale, sx, sy, -0.5, -1, segment.clip)
+        if (opp && car === opp.car) drawOpponentTag(car.sprite, scale, sx, sy)
       }
 
       for (const sprite of segment.sprites) {
@@ -1285,7 +1322,14 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       objects: i => mapObjects[i] ?? [],
       cars: i => seg(i).cars
     },
-    state: () => ({ s: (position + PLAYER_Z) / SEGMENT_LENGTH, playerX })
+    state: () => ({
+      s: (position + PLAYER_Z) / SEGMENT_LENGTH,
+      playerX,
+      opp:
+        matchSeed !== null && opp
+          ? { ds: (opp.shownZ - raceZ) / SEGMENT_LENGTH, x: opp.shownX, color: opp.color }
+          : null
+    })
   }
 
   applyCanvasSize()
@@ -1365,6 +1409,13 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
         // a fresh start at the line, on our side of the grid (also a rematch: the car is repaired, the odometer is zero)
         reset()
         playerX = match.slot === 0 ? -GRID_X : GRID_X
+        if (match.resume) {
+          // rejoining a race in progress: back where the server last saw the car, not at the line
+          raceZ = match.resume.z
+          position = increase(0, match.resume.z, trackLength)
+          playerX = match.resume.x
+          driven = Math.max(0, raceZ) / UNITS_PER_KM
+        }
         return
       }
       speed = Math.min(speed, topSpeed())

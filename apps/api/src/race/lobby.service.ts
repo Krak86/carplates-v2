@@ -123,11 +123,16 @@ export class LobbyService {
     return out
   }
 
+  /** How long a dropped socket may come back: longer in a race, so a tunnel or a network switch does not cost the win. */
+  private resumeWindow(record: PlayerRecord): number {
+    return record.roomId ? this.limits.raceResumeMs : this.limits.resumeMs
+  }
+
   /** A dropped socket comes back with its token within `resumeMs` and keeps its name, avatar and room. */
   async resume(token: string): Promise<ResumeResult> {
     const record = await this.store.findPlayerByToken(token)
     if (!record) return { ok: false, error: 'resume-failed' }
-    if (record.offlineSince !== null && Date.now() - record.offlineSince > this.limits.resumeMs)
+    if (record.offlineSince !== null && Date.now() - record.offlineSince > this.resumeWindow(record))
       return { ok: false, error: 'resume-failed' }
     record.offlineSince = null
     record.lastActiveAt = Date.now()
@@ -202,7 +207,7 @@ export class LobbyService {
     const removed: string[] = []
     for (const record of await this.store.listPlayers()) {
       if (record.offlineSince !== null) {
-        if (now - record.offlineSince > this.limits.resumeMs) removed.push(record.id)
+        if (now - record.offlineSince > this.resumeWindow(record)) removed.push(record.id)
         continue
       }
       if (record.status === 'racing') continue // a race has its own idle rule

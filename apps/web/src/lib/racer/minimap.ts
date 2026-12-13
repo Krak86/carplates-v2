@@ -9,7 +9,7 @@ import type { RoadColor } from './config'
 export type MapKind = 'oak' | 'pine' | 'poplar' | 'plant' | 'post' | 'sign'
 export type MapObject = { kind: MapKind; offset: number }
 /** Structurally the engine's `Car`: lateral `offset` (road edge = ±1), `percent` along its segment, heavy vehicles are longer. */
-export type MapCar = { offset: number; percent: number; sprite: { heavy?: boolean } }
+export type MapCar = { offset: number; percent: number; sprite: { heavy?: boolean }; isOpp?: true }
 
 /** A read-only view of the engine's road. The accessors read the engine's current arrays, so a rebuilt road is picked up. */
 export type MapTrack = {
@@ -26,6 +26,8 @@ export type MapState = {
   s: number
   /** Car lateral position, road edge = ±1. */
   playerX: number
+  /** The other racer in a match: segments ahead of (+) or behind (-) the player, lateral position (edge = ±1) and body colour. */
+  opp?: { ds: number; x: number; color: string } | null
 }
 
 export type MapView = { track: MapTrack; state: () => MapState }
@@ -167,6 +169,7 @@ export function drawMap(
     }
 
     for (const car of track.cars(j)) {
+      if (car.isOpp) continue // drawn below as a marker, not as traffic
       const px = (x[k] as number) + nx * car.offset * w + dx * car.percent
       const py = (y[k] as number) + ny * car.offset * w + dy * car.percent
       if (px < -near || px > near || py < -ahead || py > behind) continue
@@ -179,6 +182,8 @@ export function drawMap(
       ctx.restore()
     }
   }
+
+  if (state.opp) drawOpponent(ctx, state.opp, state.s, w, style)
 
   // the player: an arrow on the road, shifted sideways with the steering
   ctx.save()
@@ -193,6 +198,41 @@ export function drawMap(
   ctx.fill()
   ctx.lineWidth = 1.4
   ctx.strokeStyle = '#ffffff'
+  ctx.stroke()
+  ctx.restore()
+}
+
+/** The other racer: an arrow in their colour on the road. Past the edge of the radar it sticks to the edge, faded, so you still know which way they are. */
+function drawOpponent(
+  ctx: CanvasRenderingContext2D,
+  opp: NonNullable<MapState['opp']>,
+  s: number,
+  w: number,
+  style: MapStyle
+): void {
+  const { x, y, h } = layout
+  const raw = s - Math.floor(s) + BACK + opp.ds
+  const off = raw < 2 || raw > POINTS - 3
+  const f = Math.min(POINTS - 3, Math.max(2, raw))
+  const k = Math.floor(f)
+  const t = f - k
+  const px = (x[k] as number) + ((x[k + 1] as number) - (x[k] as number)) * t
+  const py = (y[k] as number) + ((y[k + 1] as number) - (y[k] as number)) * t
+  const heading = h[k] as number
+  ctx.save()
+  ctx.translate(px + Math.cos(heading) * opp.x * w, py + Math.sin(heading) * opp.x * w)
+  ctx.rotate(heading)
+  ctx.globalAlpha = off ? 0.55 : 1
+  ctx.beginPath()
+  ctx.moveTo(0, -9)
+  ctx.lineTo(6, 7)
+  ctx.lineTo(0, 3.5)
+  ctx.lineTo(-6, 7)
+  ctx.closePath()
+  ctx.fillStyle = opp.color || style.player
+  ctx.fill()
+  ctx.lineWidth = 2.2
+  ctx.strokeStyle = '#ff2d2d' // the red ring tells the other racer from the player's white-outlined arrow
   ctx.stroke()
   ctx.restore()
 }

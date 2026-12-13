@@ -389,7 +389,7 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
                 <div className="text-xs opacity-80">{t('race.hud.speed')}</div>
               </div>
               {hud.level && (
-                <div className="text-center">
+                <div className={`text-center ${fullscreen ? 'mt-12' : ''}`}>
                   <div className="text-3xl leading-none font-bold tabular-nums">
                     {hud.level.current}/{hud.level.max}
                   </div>
@@ -425,7 +425,10 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
 
           {!match && hud?.wrecked && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-4">
-              <div role="alertdialog" className="max-w-sm rounded-xl bg-white p-5 text-center text-black shadow-xl">
+              <div
+                role="alertdialog"
+                className="max-w-sm rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 text-center text-[var(--color-fg)] shadow-xl"
+              >
                 <div className="text-5xl" aria-hidden>
                   💥🚗🔥
                 </div>
@@ -445,7 +448,10 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
 
           {!match && hud?.finished && !hud.wrecked && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-4">
-              <div role="alertdialog" className="max-w-sm rounded-xl bg-white p-5 text-center text-black shadow-xl">
+              <div
+                role="alertdialog"
+                className="max-w-sm rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 text-center text-[var(--color-fg)] shadow-xl"
+              >
                 <div className="text-5xl" aria-hidden>
                   🏁🤝
                 </div>
