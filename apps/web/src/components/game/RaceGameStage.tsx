@@ -643,6 +643,14 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
               >
                 {t('race.restart')}
               </button>
+              <button
+                type="button"
+                onClick={handleMainScreen}
+                title={t('race.paused.menuHint')}
+                className="shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
+              >
+                <span aria-hidden>🏁</span> {t('race.paused.menu')}
+              </button>
             </>
           )}
         </div>

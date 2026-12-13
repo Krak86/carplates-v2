@@ -5,7 +5,7 @@ theft rate per model, VIN consistency flags, Ukrainian auction price by age. **N
 
 ## Status (2026-12-13)
 
-Steps 0-3 built and ticked. Step 2 (`7f50c51f`) is committed; step 3 (theft) is uncommitted at the time of writing. Open: the first full local `db:refresh-ownership-stats` (~24.7M real registry rows, read-only, only truncates `stats_ownership`, takes hours) and the 3-model SQL spot-check of step 2 (PLAN.md box). Next: step 4 (VIN flags).
+Steps 0-3 built and ticked. Step 2 (`7f50c51f`) is committed; step 3 (theft) is uncommitted at the time of writing. The first full local `db:refresh-ownership-stats` ran (3 325 rows, 6.5M VINs, hours) and the SQL spot-check of step 2 passed (Lada 2107 within 0.3%). Next: step 4 (VIN flags).
 
 ## Rules (every step)
 
