@@ -8,7 +8,7 @@ theft rate per model, VIN consistency flags, Ukrainian auction price by age. **N
 - **Key = catalog slug.** Raw (brand, model) goes through `registry.catalog_alias`. Wanted and auction rows go plate/VIN -> `registrations` brand/model -> alias first; parsed text only when there is no match.
 - **Minimum sample.** Each metric has a `*_MIN_*` constant in `packages/shared` (like `MOT_MIN_BAND_TESTS`); below it the UI says "not enough data", never a number.
 - **Wording.** "N of M registered cars ... in <source>, <date>". Never a verdict ("risky car", "fake VIN"). UI strings use "-", not an em dash.
-- **Rule logic once, in TS.** When SQL needs a TS rule (owner regexes, import codes) pass the exported pattern or list in as a parameter, as `imports-stats.ts` does with `IMPORT_OPER_CODES`.
+- **Rule logic once, in TS.** When a rule lives in TS (owner start, import codes) either pass the list in as a parameter or apply it in the script, as `imports-stats.ts` does with `IMPORT_OPER_CODES`.
 - Each rollup = its own migration (new table only, blue/green safe) + a script in `DERIVED_REFRESH_SCRIPTS` (`scripts/src/derived-refresh.ts`) + `STATS_CACHE`.
 - Do not mix in CarAPIS listing prices (no aggregation, see PLAN.md carVertical item 5).
 
@@ -36,9 +36,9 @@ The weekly job follows the "New ingest job" checklist (`jobs.ts`, `run-ingest.sh
 ## Steps
 
 - [x] **0.** This doc + a PLAN.md pointer.
-- [ ] **1. Shared:** export the owner regexes, `*_MIN_*` constants, WMI -> make map, VIN year-char decoder (+ tests); rebuild shared.
+- [ ] **1. Shared:** export `isOwnerStart(action)` from `owners.ts` (`countOwners` reuses it; no regex export, the script applies it in TS), new `dataInsights.ts` with `*_MIN_*` constants (ownership 200 tenures, theft fleet 2000 + 5 cases, ratio 2, auction 5 lots), `ownershipAgeBand`, VIN year-char decoder (`vinYearCandidates`, `vinYearMismatch`; codes `ABCDEFGHJKLMNPRSTVWXY123456789`, cycles 1980/2010, 17-char VIN only; hand-check test VINs, the 10th char is index 9), WMI maker -> catalog make map; tests; rebuild shared.
 - [ ] **2. Ownership:** migration 0114 `stats_ownership` + `ownership-stats.ts` -> `GET /api/stats/ownership` -> model-page block, `/stats` "Ownership" tab, result-card line.
-  - Vehicle set = `PlateService.vehicleActions` (VIN rows + VIN-less rows of the plates it wore, same brand/model). Tenure = gap between two owner starts; the open tenure is censored and left out.
+  - Vehicle set = `PlateService.vehicleActions` (VIN rows + VIN-less rows of the plates it wore, same brand/model). Stream owner-start rows (SQL prefilter on registrations ordered by VIN, d_reg), apply `isOwnerStart` in TS. Tenure = gap between two owner starts; the open tenure is censored and left out.
   - Per slug x age band at purchase (0-3, 4-7, 8-12, 13+): `tenures`, `median_days`, `p25`, `p75`, `flip_1y`, `avg_owners`.
 - [ ] **3. Theft:** migration 0115 `stats_theft` + `theft-stats.ts` (derived list + weekly job + `/data-status` row) -> `/api/wanted/stats` `byModel` / `byRegionModel` -> `/wanted` ranking, model-page line, summary chip.
   - Numerator `wanted_vehicles` per slug x `seized_at` year x region; denominator `catalog_model.n` / `stats_region_brand`. UI caveat: stolen cars are often de-registered, so the rate against the current fleet runs high.
