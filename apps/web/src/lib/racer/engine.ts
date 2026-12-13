@@ -25,6 +25,7 @@ import {
 import { preloadBackdrop } from './backdrop-assets'
 import { preloadRegionFlag, regionFlagImage } from './flag-assets'
 import type { MapKind, MapObject, MapView } from './minimap'
+import { createMusic } from './music'
 import { createSound } from './sound'
 import { createRng, type Rng } from './rng'
 import { preloadBrandLogo } from './vehicle-assets'
@@ -54,7 +55,10 @@ export type MatchOptions = {
   /** 0 or 1: the side of the starting grid. */
   slot: 0 | 1
   link: MatchLink
-  opponent: { body: CarBody; color: string }
+  /** `name` tags their car on the road, so it is not mistaken for traffic. */
+  opponent: { body: CarBody; color: string; name?: string }
+  /** Where the server last saw our car (a reloaded client rejoining a race in progress): continue from there instead of the line. */
+  resume?: { z: number; x: number }
   /** Green light, `Date.now()` ms on this device (the server's start time minus the clock offset). Before it the car is held at the line. */
   greenAt: number
   /** The finish distance in km (the server's); default `TEST_DRIVE_KM`. */
@@ -80,6 +84,10 @@ export type Racer = {
   endMatch: () => void
   /** Sound is off until the viewer turns it on. */
   setSound: (on: boolean) => void
+  /** Freezes the whole game (physics, drawing, engine / siren / horn / music) until switched off again; the held keys are released. */
+  setPaused: (on: boolean) => void
+  /** The looped background track; its own switch, independent of `setSound` (on or off as the viewer left it). */
+  setMusic: (on: boolean) => void
   /** Drives the same controls as the keyboard (the on-screen buttons); omitted flags keep their state. */
   setInput: (input: Partial<RacerInput>) => void
   /** Camera height + field of view in one value: -1 low/narrow, 0 default, 1 high/wide (eased; render only). */
@@ -167,10 +175,13 @@ type Segment = {
   fog: number
   clip: number
 }
-type Car = { offset: number; z: number; sprite: Sprite; speed: number; percent: number }
+type Car = { offset: number; z: number; sprite: Sprite; speed: number; percent: number; isOpp?: true }
 /** A smoke puff in canvas pixels; `age` runs 0 → 1 over its life. */
 type Opponent = {
   car: Car
+  /** Body colour and nickname: the tag over the car and the mini-map marker. */
+  color: string
+  name: string
   sprites: Atlas['player']
   /** The last state received (z = distance driven this race), and when it was true on this device. */
   z: number
@@ -292,6 +303,7 @@ function newPoint(y: number, z: number): Point {
 export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onHud: (hud: RacerHud) => void): Racer {
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
   const sound = createSound()
+  const music = createMusic()
 
   // Road, scenery and traffic draw from `rand`: Math.random normally, a seeded stream in a match (see setMatch), so both racers get the same road.
   // Smoke, bounce and sound always use Math.random.
@@ -371,6 +383,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
 
   let raf = 0
   let destroyed = false
+  let paused = false
 
   const seg = (i: number): Segment => segments[i] as Segment
   const findSegment = (z: number): Segment => seg(Math.floor(z / SEGMENT_LENGTH) % segments.length)
@@ -476,7 +489,9 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     const sprites = makePlayerSprites(look.body, look.color, '', null)
     const x = slot === 0 ? GRID_X : -GRID_X // the other side of the grid
     return {
-      car: { offset: x, z: 0, sprite: sprites.straight, speed: 0, percent: 0 },
+      car: { offset: x, z: 0, sprite: sprites.straight, speed: 0, percent: 0, isOpp: true },
+      color: look.color,
+      name: look.name ?? '',
       sprites,
       z: 0,
       x,
@@ -822,6 +837,34 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       )
   }
 
+  /** A pointer (in the car's colour) and the nickname over the other racer's car: the one real player among the traffic. */
+  function drawOpponentTag(sprite: Sprite, scale: number, x: number, y: number): void {
+    const h = sprite.h * scale * (width / 2) * (SPRITE_SCALE * ROAD_WIDTH)
+    const size = Math.max(7 * resolution, h * 0.35)
+    const top = y - h - size * 0.4
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(x, top)
+    ctx.lineTo(x - size * 0.6, top - size)
+    ctx.lineTo(x + size * 0.6, top - size)
+    ctx.closePath()
+    ctx.fillStyle = opp?.color ?? '#ffffff'
+    ctx.fill()
+    ctx.lineWidth = Math.max(1, size * 0.12)
+    ctx.strokeStyle = '#ffffff'
+    ctx.stroke()
+    if (opp?.name && size >= 9 * resolution) {
+      ctx.font = `bold ${Math.round(size * 0.85)}px sans-serif`
+      ctx.textAlign = 'center'
+      ctx.lineWidth = Math.max(2, size * 0.25)
+      ctx.strokeStyle = 'rgba(0,0,0,0.85)'
+      ctx.strokeText(opp.name, x, top - size * 1.2)
+      ctx.fillStyle = '#ffffff'
+      ctx.fillText(opp.name, x, top - size * 1.2)
+    }
+    ctx.restore()
+  }
+
   function drawPlayer(scale: number, destX: number, destY: number, steer: number): void {
     if (fpLevel > 0.6) return // first person: no car in front of the camera, see drawHood
     const bounce = 1.5 * Math.random() * (speed / MAX_SPEED) * resolution * (Math.random() < 0.5 ? -1 : 1)
@@ -916,6 +959,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
           scale * car.offset * ROAD_WIDTH * (width / 2)
         const sy = interpolate(segment.p1.screen.y, segment.p2.screen.y, car.percent)
         drawSprite(car.sprite, scale, sx, sy, -0.5, -1, segment.clip)
+        if (opp && car === opp.car) drawOpponentTag(car.sprite, scale, sx, sy)
       }
 
       for (const sprite of segment.sprites) {
@@ -1181,6 +1225,11 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
   }
 
   function frame(): void {
+    if (paused) {
+      last = performance.now() // no catch-up when the game resumes
+      if (!destroyed) raf = requestAnimationFrame(frame)
+      return
+    }
     // real elapsed time, fixed-step updates; a long gap (hidden tab) is capped so the car doesn't teleport
     const now = performance.now()
     const dt = Math.min(1, (now - last) / 1000)
@@ -1281,7 +1330,14 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       objects: i => mapObjects[i] ?? [],
       cars: i => seg(i).cars
     },
-    state: () => ({ s: (position + PLAYER_Z) / SEGMENT_LENGTH, playerX })
+    state: () => ({
+      s: (position + PLAYER_Z) / SEGMENT_LENGTH,
+      playerX,
+      opp:
+        matchSeed !== null && opp
+          ? { ds: (opp.shownZ - raceZ) / SEGMENT_LENGTH, x: opp.shownX, color: opp.color }
+          : null
+    })
   }
 
   applyCanvasSize()
@@ -1361,6 +1417,13 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
         // a fresh start at the line, on our side of the grid (also a rematch: the car is repaired, the odometer is zero)
         reset()
         playerX = match.slot === 0 ? -GRID_X : GRID_X
+        if (match.resume) {
+          // rejoining a race in progress: back where the server last saw the car, not at the line
+          raceZ = match.resume.z
+          position = increase(0, match.resume.z, trackLength)
+          playerX = match.resume.x
+          driven = Math.max(0, raceZ) / UNITS_PER_KM
+        }
         return
       }
       speed = Math.min(speed, topSpeed())
@@ -1397,6 +1460,14 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       emitHud(true)
     },
     setSound: sound.setEnabled,
+    setPaused(on): void {
+      if (on === paused) return
+      paused = on
+      if (on) handleBlur()
+      sound.setPaused(on)
+      music.setPaused(on)
+    },
+    setMusic: music.setEnabled,
     setSiren(on): void {
       sound.setSiren(on, SIRENS[cfg.body])
     },
@@ -1414,6 +1485,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     destroy(): void {
       destroyed = true
       sound.destroy()
+      music.destroy()
       cancelAnimationFrame(raf)
       window.removeEventListener('keydown', handleKey)
       window.removeEventListener('keyup', handleKey)

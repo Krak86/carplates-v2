@@ -15,6 +15,7 @@ export const ROUTE_TITLE_KEYS: Record<string, string> = {
   '/contact': 'contact.heading',
   '/history': 'nav.history',
   '/favorites': 'nav.favorites',
+  '/statistics': 'nav.statsHub',
   '/stats': 'nav.stats',
   '/cars': 'catalog.browseTitle',
   '/compare': 'compare.title',

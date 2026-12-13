@@ -6,6 +6,7 @@ import RaceLobbyNotice from '@/components/game/RaceLobbyNotice'
 import { formatRaceTime, raceOutcome } from '@/components/game/race-lobby.helpers'
 import type { RaceLobby } from '@/components/game/use-race-lobby-actions'
 import { useRacerLang } from '@/components/game/use-racer-lang'
+import { isBotId } from '@/lib/racer/bot'
 import { racerDisplayName } from '@/lib/racer/names'
 
 type Props = {
@@ -26,7 +27,7 @@ export default function RaceResultCard({ lobby, bumps }: Props): ReactNode {
   const name = racerDisplayName(opponent.name, lang)
   const outcome = raceOutcome(result, you?.id)
   const lost = result.reason === 'disconnect' && result.winner === null // our own connection
-  const here = state.players.some(p => p.id === opponent.id)
+  const here = isBotId(opponent.id) || state.players.some(p => p.id === opponent.id)
   const asked = state.incoming.find(c => c.from === opponent.id)
   const waiting = state.outgoing?.to === opponent.id ? state.outgoing : null
   const others = state.incoming.filter(c => c.from !== opponent.id)
@@ -54,14 +55,14 @@ export default function RaceResultCard({ lobby, bumps }: Props): ReactNode {
       <div
         role="alertdialog"
         aria-label={title}
-        className="w-full max-w-sm rounded-xl bg-white p-5 text-center text-black shadow-xl"
+        className="w-full max-w-sm rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 text-center text-[var(--color-fg)] shadow-xl"
       >
         <div aria-hidden className="text-5xl">
           {outcome === 'win' ? '🏆' : lost ? '🔌' : outcome === 'lose' ? '🏁' : '⏱️'}
         </div>
         <h3 className="mt-2 text-lg font-bold">{title}</h3>
         {why && <p className="mt-1 text-sm">{why}</p>}
-        <p className="mt-1 text-sm text-neutral-600">{t('raceVs.result.bumps', { n: bumps })}</p>
+        <p className="mt-1 text-sm text-[var(--color-muted)]">{t('raceVs.result.bumps', { n: bumps })}</p>
 
         {asked && (
           <div className="mt-3 text-left">
@@ -81,7 +82,7 @@ export default function RaceResultCard({ lobby, bumps }: Props): ReactNode {
               autoFocus
               disabled={!!waiting}
               onClick={() => lobby.challenge(opponent.id)}
-              className="cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2 font-semibold text-[var(--color-primary-fg)] disabled:cursor-wait disabled:opacity-60"
+              className="cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2 font-semibold text-[var(--color-primary-fg)] disabled:cursor-wait disabled:border disabled:border-[var(--color-border)] disabled:bg-[var(--color-surface)] disabled:text-[var(--color-muted)]"
             >
               {waiting ? t('raceVs.rematchWaiting', { name }) : t('raceVs.rematch')}
             </button>
@@ -90,7 +91,7 @@ export default function RaceResultCard({ lobby, bumps }: Props): ReactNode {
             <button
               type="button"
               onClick={() => lobby.cancel(waiting.id)}
-              className="cursor-pointer rounded-full border border-neutral-300 px-4 py-2 hover:border-[var(--color-primary)]"
+              className="cursor-pointer rounded-full border border-[var(--color-border)] px-4 py-2 hover:border-[var(--color-primary)]"
             >
               {t('raceVs.withdraw')}
             </button>
@@ -98,14 +99,16 @@ export default function RaceResultCard({ lobby, bumps }: Props): ReactNode {
           <button
             type="button"
             onClick={lobby.leaveMatch}
-            className="cursor-pointer rounded-full border border-neutral-300 px-4 py-2 hover:border-[var(--color-primary)]"
+            className="cursor-pointer rounded-full border border-[var(--color-border)] px-4 py-2 hover:border-[var(--color-primary)]"
           >
             {t('raceVs.backToLobby')}
           </button>
         </div>
-        {!lost && !here && <p className="mt-2 text-xs text-neutral-600">{t('raceVs.opponentLeft', { name })}</p>}
+        {!lost && !here && (
+          <p className="mt-2 text-xs text-[var(--color-muted)]">{t('raceVs.opponentLeft', { name })}</p>
+        )}
 
-        {others.length > 0 && <p className="mt-2 text-xs text-neutral-600">{t('raceVs.otherChallenges')}</p>}
+        {others.length > 0 && <p className="mt-2 text-xs text-[var(--color-muted)]">{t('raceVs.otherChallenges')}</p>}
         {state.notice && (
           <div className="mt-3 text-left">
             <RaceLobbyNotice notice={state.notice} onDismiss={lobby.dismissNotice} />

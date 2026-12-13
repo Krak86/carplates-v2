@@ -530,7 +530,7 @@ export {
   type Model360LookupRow,
   type Winner360LookupRow
 } from './model360Lookup.js'
-export { countOwners } from './owners.js'
+export { countOwners, isOwnerStart, type OwnerAction } from './owners.js'
 export { hasImportOperation, IMPORT_OPER_CODES, isImportOperation } from './import-history.js'
 export {
   vdbMatchSchema,
@@ -1457,3 +1457,19 @@ export {
   type ServerMessage
 } from './race.js'
 export { RACER_NAME_COUNT, racerDisplayName, racerNameText, type RacerNameLang } from './race-names.js'
+export {
+  AUCTION_MIN_LOTS,
+  OWNERSHIP_AGE_BANDS,
+  OWNERSHIP_MIN_TENURES,
+  THEFT_CHIP_RATIO,
+  THEFT_MIN_CASES,
+  THEFT_MIN_FLEET,
+  hasEnoughData,
+  ownershipAgeBand,
+  vinYearCandidates,
+  vinYearIsReliable,
+  vinYearMismatch,
+  wmiCatalogMake,
+  wmiMakeMismatch,
+  type OwnershipAgeBand
+} from './dataInsights.js'

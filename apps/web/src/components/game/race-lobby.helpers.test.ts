@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import {
   carLook,
+  connectionQuality,
   formatRaceTime,
   initialLobbyState,
   isFatalError,
   lobbyReducer,
   matchPhase,
+  medianRtt,
   raceOutcome,
   secondsLeft,
   serverClockOffset,
@@ -249,5 +251,25 @@ describe('serverClockOffset', () => {
 
   it('is zero when the server sent no clock', () => {
     expect(serverClockOffset(undefined, 9000, [400])).toBe(0)
+  })
+})
+
+describe('connectionQuality', () => {
+  it('rates the median round trip', () => {
+    expect(connectionQuality(null)).toBeNull()
+    expect(connectionQuality(40)).toBe('good')
+    expect(connectionQuality(100)).toBe('good')
+    expect(connectionQuality(180)).toBe('ok')
+    expect(connectionQuality(250)).toBe('ok')
+    expect(connectionQuality(251)).toBe('poor')
+  })
+
+  it('takes the median of the samples, not a spike', () => {
+    expect(medianRtt([])).toBeNull()
+    expect(medianRtt([900, 40, 60, 50, 45])).toBe(50)
+  })
+
+  it('stores the round trip in the lobby state', () => {
+    expect(lobbyReducer(initialLobbyState, { type: 'rtt', ms: 80 }).rttMs).toBe(80)
   })
 })

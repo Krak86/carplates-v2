@@ -42,7 +42,8 @@ function lobbyOf(state: LobbyState): RaceLobby {
     sendRace: vi.fn(),
     onRaceEvent: vi.fn(() => () => undefined),
     clockOffset: () => 0,
-    leaveMatch: vi.fn()
+    leaveMatch: vi.fn(),
+    practice: vi.fn()
   }
 }
 

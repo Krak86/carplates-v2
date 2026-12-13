@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-13',
-    version: 'v2.1853',
+    version: 'v2.1854',
     items: [
+      item(
+        'new',
+        'Центр статистики (/statistics): усі сторінки статистики та довідники на їхніх цифрах зі зручними посиланнями в одному місці. На головній під пошуком номера й VIN з’явився блок із переходом до статистики, а в «Про сервіс» - опис усіх статистичних можливостей',
+        'Центр статистики (/statistics): все страницы статистики и справочники на их цифрах с удобными ссылками в одном месте. На главной под поиском номера и VIN появился блок с переходом к статистике, а в «О сервисе» - описание всех статистических возможностей',
+        'Statistics hub (/statistics): every statistics page and the guides built on its numbers, with handy links, in one place. The home page now has a block under the plate and VIN search that leads to the statistics, and About describes all the statistics features'
+      ),
       item(
         'new',
         'Сторінка моделі в каталозі: угорі до чотирьох фото авто від нових випусків до старих. Поки фото вантажаться, видно заготовки, потім вони плавно з’являються; якщо фото немає, показується сіра картка з типом транспорту',

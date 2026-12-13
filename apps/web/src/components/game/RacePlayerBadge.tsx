@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { RacePlayer } from '@carplates/shared'
 
+import { isBotId } from '@/lib/racer/bot'
 import { avatarUrl } from '@/lib/racer/avatars'
 import { racerDisplayName } from '@/lib/racer/names'
 
@@ -13,12 +14,12 @@ type Props = {
   className?: string
 }
 
-/** A racer's portrait and nickname (in the viewer's language). */
+/** A racer's portrait and nickname (in the viewer's language), the whole name: it wraps instead of being cut on a narrow screen; a bot gets a 🤖. */
 export default function RacePlayerBadge({ player, large = false, className = '' }: Props): ReactNode {
   const lang = useRacerLang()
   const url = avatarUrl(player.avatar, large)
   return (
-    <span className={`flex min-w-0 items-center gap-2 ${className}`}>
+    <span className={`flex min-w-0 gap-2 ${large ? 'flex-col items-center text-center' : 'items-center'} ${className}`}>
       {url ? (
         <img
           src={url}
@@ -32,7 +33,10 @@ export default function RacePlayerBadge({ player, large = false, className = '' 
           🏎️
         </span>
       )}
-      <span className="min-w-0 truncate font-semibold">{racerDisplayName(player.name, lang)}</span>
+      <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">
+        {isBotId(player.id) && <span aria-hidden>🤖 </span>}
+        {racerDisplayName(player.name, lang)}
+      </span>
     </span>
   )
 }

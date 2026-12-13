@@ -33,3 +33,15 @@ describe('sitemap', () => {
     expect(new Set(all).size).toBe(all.length)
   })
 })
+
+describe('statistics hub', () => {
+  it('links only to routes that exist', async () => {
+    const { STATS_HUB_PATHS } = await import('@/routes/sitemap/stats-hub')
+    expect(STATS_HUB_PATHS.filter(path => !appRoutes.includes(path))).toEqual([])
+  })
+
+  it('is listed in the sitemap and titled', () => {
+    expect(listed.has('/statistics')).toBe(true)
+    expect(ROUTE_TITLE_KEYS['/statistics']).toBe('nav.statsHub')
+  })
+})

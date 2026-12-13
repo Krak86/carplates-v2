@@ -228,6 +228,23 @@ export const STATIC_PAGES: Record<string, Record<Lang, PageText>> = {
         'Put two cars side by side: power, size, weight, consumption, price, safety and reliability. Enter a plate, a VIN or a model - only data we actually hold is shown.'
     }
   },
+  '/statistics': {
+    ua: {
+      title: 'Центр статистики Cars UA',
+      description:
+        'Уся статистика в одному місці: реєстр авто України, паливо та CO₂, краш-тести, ДТП, авто в розшуку й аукціони.'
+    },
+    ru: {
+      title: 'Центр статистики Cars UA',
+      description:
+        'Вся статистика в одном месте: реестр авто Украины, топливо и CO₂, краш-тесты, ДТП, авто в розыске и аукционы.'
+    },
+    en: {
+      title: 'Cars UA statistics hub',
+      description:
+        'All statistics in one place: the Ukrainian vehicle registry, fuel and CO₂, crash tests, road crashes, wanted cars and auctions.'
+    }
+  },
   '/stats': {
     ua: {
       title: 'Статистика авто в Україні: марки, кольори, паливо | Cars UA',

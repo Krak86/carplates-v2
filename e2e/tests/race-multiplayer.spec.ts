@@ -170,7 +170,7 @@ test('a socket dropped for less than 5 s resumes the race', async ({ browser }) 
   }
 })
 
-test('a socket gone for more than 10 s loses the race (DNF)', async ({ browser }) => {
+test('a socket gone for more than 30 s loses the race (DNF)', async ({ browser }) => {
   const [a, b] = await bothInLobby(browser)
   try {
     await challengeAndAccept(a, b)
@@ -179,8 +179,23 @@ test('a socket gone for more than 10 s loses the race (DNF)', async ({ browser }
     )
     b.setBlocked(true) // every reconnect is refused
     b.cutSocket()
-    await expect(a.page.getByText('You won!')).toBeVisible({ timeout: 30_000 })
-    await expect(a.page.getByText(/lost the connection/)).toBeVisible()
+    // A nudges its car now and then: a parked car counts as idle after `raceIdleMs` (10 s in the e2e api), but holding the key down
+    // would let A finish the race alone first (a "finish" win, no reason text)
+    const nudge = async (): Promise<void> => {
+      await a.page.keyboard.down('ArrowUp')
+      await a.page.waitForTimeout(250)
+      await a.page.keyboard.up('ArrowUp')
+    }
+    await nudge()
+    const nudger = setInterval(() => void nudge().catch(() => {}), 10_000)
+    try {
+      // B is parked and cut off, so the e2e api (RACE_RACE_IDLE_SECONDS=10) forfeits it as idle ("stopped responding") before the 30 s
+      // resume window ends ("lost the connection"); which one fires first is timing. The 30 s disconnect path is in race.gateway.test.ts
+      await expect(a.page.getByText('You won!')).toBeVisible({ timeout: 50_000 })
+      await expect(a.page.getByText(/lost the connection|stopped responding/)).toBeVisible()
+    } finally {
+      clearInterval(nudger)
+    }
   } finally {
     await Promise.all([a.context.close(), b.context.close()])
   }

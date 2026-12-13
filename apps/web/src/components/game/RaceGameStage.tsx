@@ -47,23 +47,59 @@ type Props = {
 }
 
 const MOUSE_IDLE_MS = 2000
-const APP_KEYS = ['KeyF', 'KeyM', 'KeyV', 'KeyC', 'KeyR', 'KeyI', 'KeyN']
+const MUSIC_KEY = 'carplates.racer.music'
+
+/** The background music plays by default; only an explicit switch-off is remembered. */
+function readMusic(): boolean {
+  try {
+    return localStorage.getItem(MUSIC_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+const APP_KEYS = ['KeyP', 'KeyF', 'KeyM', 'KeyB', 'KeyV', 'KeyC', 'KeyR', 'KeyI', 'KeyN']
 
 /** The intro screen, then canvas + HUD + settings: everything of the game except the frame around it. */
 export default function RaceGameStage({ config, onChange, onPickBody, onPickPreset }: Props): ReactNode {
   const { t } = useTranslation()
   const [sound, setSound] = useState(false)
+  const [music, setMusic] = useState(readMusic)
   // the body whose siren is on: switching to another car silences it, and it stays off if the viewer comes back
   const [sirenBody, setSirenBody] = useState<CarBody | null>(null)
   const hasSiren = !!SIRENS[config.body]
   const siren = sirenBody === config.body
   const lobby = useRaceLobbyActions()
-  const { phase, hud, wasLoaded, handleStart, handleRestart, handleInput, handleCamera, getMap, setCanvas } =
-    useRaceGameActions(config, sound, siren, lobby)
+  // a paused drive is frozen (physics, drawing, every sound); a race against another player cannot be paused
+  const [paused, setPaused] = useState(false)
+  const {
+    phase,
+    hud,
+    wasLoaded,
+    handleStart,
+    handleRestart: restartDrive,
+    handleExit,
+    handleInput,
+    handleCamera,
+    getMap,
+    setCanvas
+  } = useRaceGameActions(config, sound, music, siren, paused, lobby)
   const [versus, setVersus] = useState(false)
   // a race against another player: the track is the shared seed, nothing of the solo settings applies, restarting is not allowed
   const match = lobby.state.match
   const [showMap, setShowMap] = useState(true)
+  const handleRestart = (): void => {
+    setPaused(false)
+    restartDrive()
+  }
+  /** Back to the intro, where a new single drive or multiplayer can be picked. */
+  const handleMainScreen = (): void => {
+    setPaused(false)
+    handleExit()
+  }
+  const handlePause = (e?: MouseEvent<HTMLButtonElement>): void => {
+    setPaused(true)
+    e?.currentTarget.blur()
+  }
   const [showHelp, setShowHelp] = useState(false)
   const isTouch = useMediaQuery('(pointer: coarse)')
   // steering by tilting the phone: opt-in each visit, never remembered
@@ -96,6 +132,21 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
 
   const handleToggleSound = (e: MouseEvent<HTMLButtonElement>): void => {
     setSound(on => !on)
+    e.currentTarget.blur() // keys must keep steering the car
+  }
+
+  const toggleMusic = (): void => {
+    const next = !music
+    setMusic(next)
+    try {
+      localStorage.setItem(MUSIC_KEY, next ? 'on' : 'off')
+    } catch {
+      // blocked storage: the choice just lasts until the page closes
+    }
+  }
+
+  const handleToggleMusic = (e: MouseEvent<HTMLButtonElement>): void => {
+    toggleMusic()
     e.currentTarget.blur() // keys must keep steering the car
   }
 
@@ -174,17 +225,20 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
     toggleFullscreen()
   }
 
-  // F full screen, M sound, V camera view, C auto / manual drive, R restart, N map, I the button legend (the engine ignores them all)
+  // F full screen, M sound, B music, V camera view, C auto / manual drive, R restart, N map, I the button legend (the engine ignores them all)
   useEffect(() => {
     const handleKey = (e: KeyboardEvent): void => {
       if (!APP_KEYS.includes(e.code) || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return
-      if (e.code === 'KeyF') toggleFullscreen()
+      if (e.code === 'KeyP') {
+        if (phase === 'playing' && !match) setPaused(on => !on)
+      } else if (e.code === 'KeyF') toggleFullscreen()
       else if (e.code === 'KeyV') cycleView()
       else if (e.code === 'KeyC') onChange({ auto: !config.auto })
       else if (e.code === 'KeyR') handleRestart()
       else if (e.code === 'KeyI') setShowHelp(on => !on)
       else if (e.code === 'KeyN') setShowMap(on => !on)
+      else if (e.code === 'KeyB') toggleMusic()
       else setSound(on => !on)
     }
     window.addEventListener('keydown', handleKey)
@@ -289,7 +343,7 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
         <div
           ref={setFrame}
           onMouseMove={handleMouseMove}
-          className={`relative overflow-hidden bg-black ${mouseIdle ? 'cursor-none' : ''} ${pseudoFullscreen ? 'fixed inset-0 z-50 h-dvh' : 'rounded-lg'} ${isTouch ? 'touch-none select-none' : ''}`}
+          className={`relative overflow-hidden bg-black ${mouseIdle && !paused ? 'cursor-none' : ''} ${pseudoFullscreen ? 'fixed inset-0 z-50 h-dvh' : 'rounded-lg'} ${isTouch ? 'touch-none select-none' : ''}`}
         >
           <canvas
             ref={setCanvas}
@@ -313,11 +367,13 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
           {fullscreen && (isTouch || pseudoFullscreen) && (
             <RaceFullscreenBar
               sound={{ on: sound, onToggle: () => setSound(on => !on) }}
+              music={{ on: music, onToggle: toggleMusic }}
               tilt={{ on: tilt, onToggle: () => void handleToggleTilt() }}
               auto={{ on: config.auto, onToggle: () => onChange({ auto: !config.auto }) }}
               map={{ on: showMap, onToggle: () => setShowMap(on => !on) }}
               onView={cycleView}
               help={{ on: showHelp, onToggle: () => setShowHelp(on => !on) }}
+              onPause={match ? undefined : handlePause}
               onRestart={handleRestart}
               onExit={toggleFullscreen}
             />
@@ -361,7 +417,7 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
                 <div className="text-xs opacity-80">{t('race.hud.speed')}</div>
               </div>
               {hud.level && (
-                <div className="text-center">
+                <div className={`text-center ${fullscreen ? 'mt-12' : ''}`}>
                   <div className="text-3xl leading-none font-bold tabular-nums">
                     {hud.level.current}/{hud.level.max}
                   </div>
@@ -385,6 +441,45 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
             </div>
           )}
 
+          {paused && !match && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-4">
+              <div
+                role="dialog"
+                aria-label={t('race.paused.title')}
+                className="flex max-w-sm flex-col gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 text-center text-[var(--color-fg)] shadow-xl"
+              >
+                <div className="text-5xl" aria-hidden>
+                  ⏸
+                </div>
+                <h3 className="text-lg font-bold">{t('race.paused.title')}</h3>
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => setPaused(false)}
+                  className="mt-2 cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2 font-semibold text-[var(--color-primary-fg)]"
+                >
+                  {t('race.paused.resume')}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRestart}
+                  title={t('race.restartHint')}
+                  className="cursor-pointer rounded-full border border-[var(--color-border)] px-5 py-2 hover:border-[var(--color-primary)]"
+                >
+                  {t('race.restart')}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleMainScreen}
+                  title={t('race.paused.menuHint')}
+                  className="cursor-pointer rounded-full border border-[var(--color-border)] px-5 py-2 hover:border-[var(--color-primary)]"
+                >
+                  {t('race.paused.menu')}
+                </button>
+              </div>
+            </div>
+          )}
+
           {match && (
             <RaceMatchOverlay
               key={match.room}
@@ -397,7 +492,10 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
 
           {!match && hud?.wrecked && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-4">
-              <div role="alertdialog" className="max-w-sm rounded-xl bg-white p-5 text-center text-black shadow-xl">
+              <div
+                role="alertdialog"
+                className="max-w-sm rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 text-center text-[var(--color-fg)] shadow-xl"
+              >
                 <div className="text-5xl" aria-hidden>
                   💥🚗🔥
                 </div>
@@ -417,7 +515,10 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
 
           {!match && hud?.finished && !hud.wrecked && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-4">
-              <div role="alertdialog" className="max-w-sm rounded-xl bg-white p-5 text-center text-black shadow-xl">
+              <div
+                role="alertdialog"
+                className="max-w-sm rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 text-center text-[var(--color-fg)] shadow-xl"
+              >
                 <div className="text-5xl" aria-hidden>
                   🏁🤝
                 </div>
@@ -459,6 +560,16 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
               {siren ? t('race.sirenOn') : t('race.sirenOff')}
             </button>
           )}
+          {!match && (
+            <button
+              type="button"
+              onClick={handlePause}
+              title="P"
+              className="shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
+            >
+              {t('race.pause')}
+            </button>
+          )}
           <RaceHornButton onHold={down => handleInput({ horn: down })} />
           <button
             type="button"
@@ -467,6 +578,14 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
             className="ml-auto shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
           >
             {sound ? t('race.soundOn') : t('race.soundOff')}
+          </button>
+          <button
+            type="button"
+            onClick={handleToggleMusic}
+            aria-pressed={music}
+            className="shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
+          >
+            {music ? t('race.musicOn') : t('race.musicOff')}
           </button>
           {document.fullscreenEnabled && !isTouch && (
             <button

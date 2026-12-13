@@ -5,11 +5,14 @@ type Toggle = { on: boolean; onToggle: () => void }
 
 type Props = {
   sound: Toggle
+  music: Toggle
   tilt: Toggle
   auto: Toggle
   map: Toggle
   onView: () => void
   help: Toggle
+  /** Pauses the game (omitted in a match, which cannot be paused). */
+  onPause?: () => void
   onRestart: () => void
   onExit: () => void
 }
@@ -34,14 +37,16 @@ function BarButton({ icon, label, pressed, onClick }: ButtonProps): ReactNode {
   )
 }
 
-/** The main switches of the immersive (full screen) mode in one row at the top: sound, tilt steering, auto drive, map, camera view, restart, exit. */
+/** The main switches of the immersive (full screen) mode in one row at the top: sound, music, tilt steering, auto drive, map, camera view, restart, exit. */
 export default function RaceFullscreenBar({
   sound,
+  music,
   tilt,
   auto,
   map,
   onView,
   help,
+  onPause,
   onRestart,
   onExit
 }: Props): ReactNode {
@@ -55,11 +60,13 @@ export default function RaceFullscreenBar({
         pressed={sound.on}
         onClick={sound.onToggle}
       />
+      <BarButton icon="🎵" label={t('race.bar.music')} pressed={music.on} onClick={music.onToggle} />
       <BarButton icon="📱" label={t('race.bar.tilt')} pressed={tilt.on} onClick={tilt.onToggle} />
       <BarButton icon="🏎" label={t('race.bar.auto')} pressed={auto.on} onClick={auto.onToggle} />
       <BarButton icon="🗺" label={t('race.bar.map')} pressed={map.on} onClick={map.onToggle} />
       <BarButton icon="👁" label={t('race.view')} onClick={onView} />
       <BarButton icon="?" label={t('race.help.title')} pressed={help.on} onClick={help.onToggle} />
+      {onPause && <BarButton icon="⏸" label={t('race.pause')} onClick={onPause} />}
       <BarButton icon="↺" label={t('race.restart')} onClick={onRestart} />
       <BarButton icon="✕" label={t('race.touch.exitFullscreen')} onClick={onExit} />
     </div>

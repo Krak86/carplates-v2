@@ -60,6 +60,7 @@ import {
 } from '@/lib/queries'
 import { capture } from '@/lib/telemetry'
 import { formatVehicleLabel } from '@/lib/vehicle-label'
+import StatsHubTeaser from '@/components/StatsHubTeaser'
 import HomeFuelSection from '@/routes/stats/HomeFuelSection'
 import HomeAuctionsSection from '@/routes/stats/HomeAuctionsSection'
 import HomeNewsSection from '@/routes/stats/HomeNewsSection'
@@ -537,6 +538,10 @@ export default function SearchRoute(): ReactNode {
 
         <Presence show={recognizeErrorKey === 'recognize.noPlate' && !!photo && photo.modelCars.length > 0}>
           {photo && <PhotoModelGuesses cars={photo.modelCars} secs={photo.modelSecs} />}
+        </Presence>
+
+        <Presence show={showHomeStats}>
+          <StatsHubTeaser />
         </Presence>
 
         <Presence show={showHomeStats && !stats.isError && (online || !!stats.data)}>

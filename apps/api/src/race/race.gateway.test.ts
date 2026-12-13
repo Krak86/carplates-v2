@@ -327,7 +327,7 @@ describe('RaceGateway lifecycle', () => {
     expect(a.last('start')?.opponent.id).toBe(idB)
     expect(a.last('start')?.seed).toBe(b.last('start')?.seed)
     a.close()
-    await flush(t.limits.resumeMs + SWEEP_EVERY_MS * 2)
+    await flush(t.limits.raceResumeMs + SWEEP_EVERY_MS * 2)
     expect(b.last('result')).toMatchObject({ winner: idB, reason: 'disconnect' })
     expect(await t.lobby.get(idA)).toBeNull()
     expect((await t.lobby.get(idB))!.status).toBe('free')

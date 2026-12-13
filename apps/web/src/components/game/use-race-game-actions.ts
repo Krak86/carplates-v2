@@ -25,7 +25,14 @@ type Engine = typeof import('@/lib/racer/engine')
  * only exists while playing; the racer is created when both the chunk and the canvas are there, applies setting
  * changes live, and is destroyed (RAF + key listeners) when the modal closes.
  */
-export function useRaceGameActions(config: RacerConfig, sound: boolean, siren: boolean, lobby: RaceLobby) {
+export function useRaceGameActions(
+  config: RacerConfig,
+  sound: boolean,
+  music: boolean,
+  siren: boolean,
+  paused: boolean,
+  lobby: RaceLobby
+) {
   // Once the chunk has been fetched on this device it is in the HTTP cache — the size warning would be noise.
   const [wasLoaded] = useState(readLoaded)
   const [phase, setPhase] = useState<Phase>('intro')
@@ -35,7 +42,9 @@ export function useRaceGameActions(config: RacerConfig, sound: boolean, siren: b
   const racerRef = useRef<Racer | null>(null)
   const configRef = useRef(config)
   const soundRef = useRef(sound)
+  const musicRef = useRef(music)
   const sirenRef = useRef(siren)
+  const pausedRef = useRef(paused)
 
   useEffect(() => {
     configRef.current = config
@@ -48,15 +57,27 @@ export function useRaceGameActions(config: RacerConfig, sound: boolean, siren: b
   }, [sound])
 
   useEffect(() => {
+    musicRef.current = music
+    racerRef.current?.setMusic(music)
+  }, [music])
+
+  useEffect(() => {
     sirenRef.current = siren
     racerRef.current?.setSiren(siren)
   }, [siren])
 
   useEffect(() => {
+    pausedRef.current = paused
+    racerRef.current?.setPaused(paused)
+  }, [paused])
+
+  useEffect(() => {
     if (!engine || !canvas) return
     const racer = engine.createRacer(canvas, configRef.current, setHud)
     racer.setSound(soundRef.current)
+    racer.setMusic(musicRef.current)
     racer.setSiren(sirenRef.current)
+    racer.setPaused(pausedRef.current)
     racerRef.current = racer
     return () => {
       racer.destroy()
@@ -89,6 +110,12 @@ export function useRaceGameActions(config: RacerConfig, sound: boolean, siren: b
     )
   }
 
+  /** Back to the intro (single or multiplayer): the canvas goes, which destroys the racer; the engine chunk stays loaded. */
+  const handleExit = (): void => {
+    setHud(null)
+    setPhase('intro')
+  }
+
   const handleRestart = (): void => racerRef.current?.restart()
 
   const handleInput = (input: Partial<RacerInput>): void => racerRef.current?.setInput(input)
@@ -97,5 +124,16 @@ export function useRaceGameActions(config: RacerConfig, sound: boolean, siren: b
 
   const getMap = (): MapView | null => racerRef.current?.getMap() ?? null
 
-  return { phase, hud, wasLoaded, handleStart, handleRestart, handleInput, handleCamera, getMap, setCanvas }
+  return {
+    phase,
+    hud,
+    wasLoaded,
+    handleStart,
+    handleRestart,
+    handleExit,
+    handleInput,
+    handleCamera,
+    getMap,
+    setCanvas
+  }
 }

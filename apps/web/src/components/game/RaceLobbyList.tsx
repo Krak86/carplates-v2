@@ -5,7 +5,7 @@ import type { RacePlayer } from '@carplates/shared'
 import RaceCarThumb from '@/components/game/RaceCarThumb'
 import RacePlayerBadge from '@/components/game/RacePlayerBadge'
 
-import { carLook } from './race-lobby.helpers'
+import { carLook, connectionQuality } from './race-lobby.helpers'
 import { useRacerLang } from './use-racer-lang'
 import { racerDisplayName } from '@/lib/racer/names'
 
@@ -21,6 +21,8 @@ type Props = {
   canChallenge: boolean
   onChallenge: (id: string) => void
   onCancel: () => void
+  /** Median round trip to the server (ms), null until measured. */
+  rttMs: number | null
 }
 
 /** The online players: portrait, nickname, car, status, and a Challenge button for the free ones. */
@@ -31,15 +33,24 @@ export default function RaceLobbyList({
   challengedId,
   canChallenge,
   onChallenge,
-  onCancel
+  onCancel,
+  rttMs
 }: Props): ReactNode {
   const { t } = useTranslation()
   const lang = useRacerLang()
+  const quality = connectionQuality(rttMs)
   return (
     <section aria-label={t('raceVs.online', { n: online, max })} className="flex min-h-0 flex-col gap-2">
       <h3 className="font-semibold" aria-live="polite">
         {t('raceVs.online', { n: online, max })}
       </h3>
+      {quality && (
+        <p
+          className={`text-xs ${quality === 'poor' ? 'text-[var(--color-danger,#c4161c)]' : 'text-[var(--color-muted)]'}`}
+        >
+          {t(`raceVs.net.${quality}`, { ms: rttMs })}
+        </p>
+      )}
       {players.length === 0 ? (
         <p className="rounded-lg border border-dashed border-[var(--color-border)] p-3 text-sm text-[var(--color-muted)]">
           {t('raceVs.empty')}
@@ -50,10 +61,13 @@ export default function RaceLobbyList({
             const { body, color } = carLook(player.car)
             const busy = player.status === 'racing'
             return (
-              <li key={player.id} className={`flex items-center gap-2 p-2 ${busy ? 'opacity-50' : ''}`}>
-                <RacePlayerBadge player={player} className="flex-1" />
+              <li
+                key={player.id}
+                className={`flex flex-wrap items-center gap-x-2 gap-y-1 p-2 ${busy ? 'opacity-50' : ''}`}
+              >
+                <RacePlayerBadge player={player} className="min-w-40 flex-1 lg:basis-full" />
                 <RaceCarThumb body={body} color={color} className="h-8 w-12 shrink-0" />
-                <span className="w-16 shrink-0 text-xs text-[var(--color-muted)]">
+                <span className="min-w-0 flex-1 text-xs text-[var(--color-muted)] lg:text-sm">
                   {t(`raceVs.status.${player.status}`)}
                 </span>
                 {challengedId === player.id ? (

@@ -1,5 +1,6 @@
 import type { RaceCar, RacePlayer, RaceResult } from '@carplates/shared'
 
+import { botLevelOf } from '@/lib/racer/bot'
 import { CAR_BODIES, type CarBody, type RacerConfig } from '@/lib/racer/config'
 
 import type { LobbyAction, LobbyState } from './race-lobby.types'
@@ -16,7 +17,8 @@ export const initialLobbyState: LobbyState = {
   match: null,
   result: null,
   closedBecause: null,
-  notice: null
+  notice: null,
+  rttMs: null
 }
 
 /** Errors that end the visit: the server also closes the socket, there is nothing to retry. */
@@ -31,6 +33,25 @@ export const isFatalError = (code: string, joined: boolean): boolean =>
 
 /** Round trips kept to estimate the latency to the server (the median: one spike or one lucky fast answer does not move it). */
 export const RTT_SAMPLES = 5
+
+/** The median of the round trips (ms), or null with no sample. */
+export function medianRtt(rtts: readonly number[]): number | null {
+  if (rtts.length === 0) return null
+  return [...rtts].sort((a, b) => a - b)[Math.floor(rtts.length / 2)]!
+}
+
+export type ConnectionQuality = 'good' | 'ok' | 'poor'
+
+/** Round trip (ms) up to which the connection is good / still fine for a race; above the second the race may stutter. */
+export const RTT_GOOD_MS = 100
+export const RTT_OK_MS = 250
+
+/** How the connection will feel in a race, from the median round trip (null = not measured yet). */
+export function connectionQuality(rttMs: number | null): ConnectionQuality | null {
+  if (rttMs === null) return null
+  if (rttMs <= RTT_GOOD_MS) return 'good'
+  return rttMs <= RTT_OK_MS ? 'ok' : 'poor'
+}
 
 /**
  * Server clock minus the device clock, for a server timestamp `serverNow` that reached us at device time `receivedAt`.
@@ -98,6 +119,8 @@ export function lobbyReducer(state: LobbyState, action: LobbyAction): LobbyState
       return { ...state, incoming: state.incoming.filter(c => c.id !== action.id) }
     case 'dismiss-notice':
       return { ...state, notice: null }
+    case 'rtt':
+      return state.rttMs === action.ms ? state : { ...state, rttMs: action.ms }
     case 'server':
       return serverMessage(state, action.msg, action.offset ?? 0)
   }
@@ -105,7 +128,8 @@ export function lobbyReducer(state: LobbyState, action: LobbyAction): LobbyState
 
 /** A race cut short by our own connection: no winner, "disconnect". */
 function connectionLostResult(state: LobbyState): LobbyState['result'] {
-  if (state.result || !state.match) return state.result
+  // a practice race runs in the browser: the socket does not matter to it
+  if (state.result || !state.match || botLevelOf(state.match.opponent.id)) return state.result
   return { winner: null, timeMs: null, reason: 'disconnect' }
 }
 
@@ -180,7 +204,8 @@ function serverMessage(
           greenAt: msg.startAt - offset,
           slot: msg.slot,
           opponent: msg.opponent,
-          finishKm: msg.finishKm
+          finishKm: msg.finishKm,
+          resume: msg.resume
         }
       }
     case 'result':

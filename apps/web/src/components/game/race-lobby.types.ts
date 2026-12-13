@@ -24,6 +24,8 @@ export type RaceMatch = {
   opponent: RacePlayer
   /** The finish distance the server checks (km); undefined = `TEST_DRIVE_KM`. */
   finishKm?: number
+  /** A rejoin of a race in progress: where the server last saw our car. */
+  resume?: { z: number; x: number }
 }
 
 /** A short-lived message under the versus screen. */
@@ -48,6 +50,8 @@ export type LobbyState = {
   /** Why the socket will not come back: the server kicked us, or refused the join. */
   closedBecause: KickReason | RaceErrorCode | 'hidden' | 'lost' | null
   notice: LobbyNotice | null
+  /** Median round trip to the server in ms (null until the first pong). */
+  rttMs: number | null
 }
 
 export type LobbyAction =
@@ -62,3 +66,4 @@ export type LobbyAction =
   | { type: 'idle-answered' }
   | { type: 'decline'; id: string }
   | { type: 'dismiss-notice' }
+  | { type: 'rtt'; ms: number }
