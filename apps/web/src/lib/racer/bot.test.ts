@@ -50,3 +50,20 @@ describe('bot', () => {
     expect(isBotId('abc')).toBe(false)
   })
 })
+
+describe('bot damage', () => {
+  it('counts a bump and loses speed when the player drives into it, and some mistakes count too', () => {
+    const bot = createBot('easy', 5, 3_600_000)
+    for (let i = 0; i < 1200; i++) bot.step(0.1)
+    const before = bot.step(0)
+    bot.bump()
+    const after = bot.step(0)
+    expect(after.bumps).toBe(before.bumps + 1)
+    expect(after.speed).toBeCloseTo(before.speed * 0.8)
+    expect(before.bumps).toBeGreaterThan(0) // two minutes of an easy bot clipped something
+  })
+
+  it('damage does not change how a seeded bot drives', () => {
+    expect(createBot('hard', 9, 3_600_000).step(60).z).toBeCloseTo(createBot('hard', 9, 3_600_000).step(60).z, 6)
+  })
+})

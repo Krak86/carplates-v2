@@ -227,6 +227,8 @@ describe('racer match: bumping the opponent', () => {
   it('a side contact from the opponent counts for us too, once per id', () => {
     startMatch(0)
     run(50)
+    racer.oppState({ z: 0, x: 0.2, speed: 0 }, Date.now()) // close, but not touching
+    run(400)
     racer.oppHit({ id: 5, side: -1, rear: false })
     racer.oppHit({ id: 5, side: -1, rear: false })
     run(100)
@@ -236,6 +238,25 @@ describe('racer match: bumping the opponent', () => {
     run(100)
     expect(hud.bumps).toBe(2)
     expect(link.hit).not.toHaveBeenCalled()
+  })
+
+  it('a contact the opponent reports while it is far away on our screen is ignored (no phantom bump)', () => {
+    startMatch(0)
+    run(50)
+    racer.oppState({ z: 40_000, x: 0.35, speed: 0 }, Date.now()) // 100+ m ahead
+    racer.oppHit({ id: 1, side: -1, rear: false })
+    run(100)
+    expect(hud.bumps).toBe(0)
+  })
+
+  it('shows the damage the opponent reports, and sends ours', () => {
+    startMatch(0)
+    run(50)
+    expect(hud.oppBumps).toBe(0)
+    racer.oppState({ z: 0, x: 0.35, speed: 0, bumps: 4 }, Date.now())
+    run(150)
+    expect(hud.oppBumps).toBe(4)
+    expect(link.state.mock.calls.at(-1)![0]).toMatchObject({ bumps: 0 })
   })
 
   it('an opponent behind us never costs us a bump on our own screen', () => {
@@ -261,8 +282,10 @@ describe('racer match: bumping the opponent', () => {
 describe('racer match: wreck and finish', () => {
   it('a wreck forfeits the race once', () => {
     startMatch(0)
+    racer.oppState({ z: 0, x: 0.1, speed: 0 }, Date.now())
+    run(400)
     for (let i = 1; i <= 25; i++) {
-      racer.oppHit({ id: i, side: 1, rear: false }) // 20 side contacts wreck the car
+      racer.oppHit({ id: i, side: i % 2 ? -1 : 1, rear: false }) // alternating sides: the shoves cancel out // 20 side contacts wreck the car
       run(800)
     }
     expect(hud.wrecked).toBe(true)

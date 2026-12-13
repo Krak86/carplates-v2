@@ -188,6 +188,8 @@ type Opponent = {
   z: number
   x: number
   speed: number
+  /** Their damage as they last reported it. */
+  bumps: number
   at: number
   /** Acceleration estimated from the last two states (units/s²): a car that floors it is not at constant speed between updates. */
   acc: number
@@ -222,6 +224,9 @@ const GRID_X = 0.35
  * two cars driving side by side at the same speed each think the other one was behind - and nobody bumped.
  */
 const SIDE_Z = 100
+/** An opponent hit counts on our side only when the opponent is this close on our own screen (world units, road widths): the latency margin. */
+const HIT_CLOSE_Z = 1500
+const HIT_CLOSE_X = 0.6
 /** A stale opponent state is extrapolated for at most this long (seconds). */
 const EXTRAPOLATE_MAX = 1
 /** Opponent smoothing: the shown car closes this share of its error per second. */
@@ -408,7 +413,8 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       best: bestLap == null ? null : formatTime(bestLap),
       record,
       level: cfg.auto ? { current: cruiseSteps().indexOf(cruise), max: cruiseSteps().length - 1 } : null,
-      gap: matchSeed !== null && opp ? Math.round((raceZ - opp.shownZ) / 360) : null // metres, positive = ahead of the opponent
+      gap: matchSeed !== null && opp ? Math.round((raceZ - opp.shownZ) / 360) : null, // metres, positive = ahead of the opponent
+      oppBumps: matchSeed !== null && opp ? opp.bumps : null
     })
   }
 
@@ -497,6 +503,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       z: 0,
       x,
       speed: 0,
+      bumps: 0,
       at: Date.now(),
       acc: 0,
       shownZ: 0,
@@ -569,7 +576,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     stateAcc += dt
     if (stateAcc >= STATE_INTERVAL - 1e-6 && !stateFinal) {
       stateAcc = Math.min(stateAcc - STATE_INTERVAL, STATE_INTERVAL) // 60 steps a second do not divide into 10 sends: keep the remainder
-      link.state({ z: raceZ, x: playerX, speed })
+      link.state({ z: raceZ, x: playerX, speed, bumps })
       stateFinal = finished || wrecked // one last update, then silence
     }
     if (wrecked && !forfeitSent) {
@@ -577,7 +584,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       link.forfeit(true)
     } else if (finished && !wrecked && !finishSent) {
       finishSent = true
-      link.state({ z: raceZ, x: playerX, speed })
+      link.state({ z: raceZ, x: playerX, speed, bumps })
       link.finish()
     }
   }
@@ -1440,11 +1447,14 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       opp.z = state.z
       opp.x = state.x
       opp.speed = state.speed
+      if (state.bumps !== undefined) opp.bumps = state.bumps
       opp.at = at
     },
     oppHit(hit): void {
       if (matchSeed === null || seenHits.has(hit.id)) return
       seenHits.add(hit.id)
+      // their screen saw a contact; ours must agree (latency, extrapolation) or a phantom bump lands on a clean drive
+      if (!opp || Math.abs(opp.shownZ - raceZ) > HIT_CLOSE_Z || Math.abs(opp.shownX - playerX) > HIT_CLOSE_X) return
       const away = hit.side === 0 ? (playerX > 0 ? 1 : -1) : -hit.side // shoved the opposite way to the sender
       if (!hit.rear) {
         registerBump(away) // side by side: both count

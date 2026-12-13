@@ -9,6 +9,7 @@ import {
 import { useEffect, useRef } from 'react'
 import type { Dispatch } from 'react'
 
+import { BUMP_WRECK } from '@/lib/racer/config'
 import { BOT_ID_PREFIX, botLevelOf, createBot, randomBotCar, type BotLevel } from '@/lib/racer/bot'
 import { randomSeed } from '@/lib/racer/rng'
 
@@ -44,9 +45,11 @@ export function useRaceBot(
 ): { start: (level: BotLevel) => void; handleRace: (msg: ClientMessage) => boolean } {
   const { match, result } = state
   const botLevel = match ? botLevelOf(match.opponent.id) : null
-  const live = useRef<{ room: string; settle: (winner: 'you' | 'bot', reason: 'finish' | 'forfeit' | 'wreck') => void } | null>(
-    null
-  )
+  const live = useRef<{
+    room: string
+    settle: (winner: 'you' | 'bot', reason: 'finish' | 'forfeit' | 'wreck') => void
+    bump: () => void
+  } | null>(null)
   const emitRef = useRef(emit)
   const room = match?.room
   const finished = !!result
@@ -79,10 +82,12 @@ export function useRaceBot(
       if (now <= match.greenAt) return
       const s = bot.step((now - last) / 1000)
       last = now
-      emitRef.current({ t: 'opp-state', z: s.z, x: s.x, speed: s.speed, at: now })
-      if (s.finished) settle('bot', 'finish')
+      emitRef.current({ t: 'opp-state', z: s.z, x: s.x, speed: s.speed, bumps: s.bumps, at: now })
+      if (s.bumps >= BUMP_WRECK)
+        settle('you', 'wreck') // the bot is a wreck: same rule as the player
+      else if (s.finished) settle('bot', 'finish')
     }, STEP_MS)
-    live.current = { room: match.room, settle }
+    live.current = { room: match.room, settle, bump: bot.bump }
     return () => clearInterval(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one timer per race: the room, the level and the end decide
   }, [room, botLevel, finished, dispatch])
@@ -106,6 +111,8 @@ export function useRaceBot(
       const race = live.current
       if (!race) return !!botLevel && !finished // a bot race between two ticks of the effect: drop, never to the socket
       if (msg.t === 'finish') race.settle('you', 'finish')
+      else if (msg.t === 'hit' && !msg.rear)
+        race.bump() // side by side counts for both; the car in front did nothing wrong
       else if (msg.t === 'forfeit') race.settle('bot', msg.wreck ? 'wreck' : 'forfeit')
       return true
     }

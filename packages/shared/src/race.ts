@@ -165,7 +165,13 @@ export type KickReason = (typeof KICK_REASONS)[number]
 // ── Client → server ────────────────────────────────────────────────────────────
 
 /** A state update, 10 times a second in a race: z = distance driven this race in world units (not the wrapped road position), x = lateral (road widths), speed signed (reverse is negative). */
-export const raceStateSchema = z.object({ z: finite, x: finite, speed: finite })
+export const raceStateSchema = z.object({
+  z: finite,
+  x: finite,
+  speed: finite,
+  /** The sender's damage so far (the opponent's HUD shows it); an older client leaves it out. */
+  bumps: z.number().int().min(0).max(999).optional()
+})
 export type RaceState = z.infer<typeof raceStateSchema>
 
 /**

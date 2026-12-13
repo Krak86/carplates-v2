@@ -21,10 +21,12 @@ type Props = {
   bumps: number
   /** Metres ahead of the opponent (negative = behind); null before the first update. */
   gap: number | null
+  /** The opponent's damage as it reported it; null before the first report. */
+  oppBumps: number | null
 }
 
 /** On top of the race canvas: the VS splash, the 3-2-1 and GO from the server's green light, and the results card at the end. */
-export default function RaceMatchOverlay({ lobby, car, bumps, gap }: Props): ReactNode {
+export default function RaceMatchOverlay({ lobby, car, bumps, gap, oppBumps }: Props): ReactNode {
   const { t } = useTranslation()
   const lang = useRacerLang()
   const { match, result, you } = lobby.state
@@ -45,7 +47,7 @@ export default function RaceMatchOverlay({ lobby, car, bumps, gap }: Props): Rea
   if (phase.kind === 'race')
     return (
       <>
-        <RaceStandings you={you} car={car} opponent={match.opponent} gap={gap} />
+        <RaceStandings you={you} car={car} opponent={match.opponent} gap={gap} bumps={bumps} oppBumps={oppBumps} />
         <button
           type="button"
           onClick={() => lobby.sendRace({ t: 'forfeit' })}

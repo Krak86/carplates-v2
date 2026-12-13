@@ -261,6 +261,8 @@ export type RacerHud = {
   level: { current: number; max: number } | null
   /** In a match: metres ahead of the opponent (negative = behind); null outside one. */
   gap?: number | null
+  /** In a match: the opponent's damage as it reported it (a bot's too); null outside one. */
+  oppBumps?: number | null
 }
 
 export type RoadColor = { road: string; grass: string; rumble: string; lane?: string }

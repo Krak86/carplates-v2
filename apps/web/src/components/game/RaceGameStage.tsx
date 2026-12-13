@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next'
 
 import RaceGameSettings from '@/components/game/RaceGameSettings'
 import RaceControlsHelp from '@/components/game/RaceControlsHelp'
+import RaceDuelMarkers from '@/components/game/RaceDuelMarkers'
 import RaceFullscreenBar from '@/components/game/RaceFullscreenBar'
 import RaceHornButton from '@/components/game/RaceHornButton'
 import RaceMatchOverlay from '@/components/game/RaceMatchOverlay'
 import RaceMiniMap from '@/components/game/RaceMiniMap'
 import RaceProgress from '@/components/game/RaceProgress'
 import RaceTouchControls from '@/components/game/RaceTouchControls'
-import { toRaceCar } from '@/components/game/race-lobby.helpers'
+import { carLook, toRaceCar } from '@/components/game/race-lobby.helpers'
 import { useRaceGameActions } from '@/components/game/use-race-game-actions'
 import { useRaceLobbyActions } from '@/components/game/use-race-lobby-actions'
 import { useRaceTilt } from '@/components/game/use-race-tilt'
@@ -268,6 +269,27 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `handleStart` only reads refs and sets state
   }, [matchRoom, phase])
 
+  // a race starts: engine and music on (a player can still switch them off); derived during render, not an effect
+  const [soundedRoom, setSoundedRoom] = useState<string | undefined>(undefined)
+  if (matchRoom !== soundedRoom) {
+    setSoundedRoom(matchRoom)
+    if (matchRoom) {
+      setSound(true)
+      setMusic(true)
+    }
+  }
+
+  // where the opponent is on the way to the finish (the gap is in metres, positive = we are ahead): two dots on the progress bars
+  const duel =
+    match && hud
+      ? {
+          opponentKm: Math.max(0, hud.km - (hud.gap ?? 0) / 1000),
+          youColor: config.color,
+          opponentColor: carLook(match.opponent.car).color,
+          total: match.finishKm ?? TEST_DRIVE_KM
+        }
+      : undefined
+
   const handleMultiplayer = (): void => {
     setVersus(true)
     lobby.join(toRaceCar(config))
@@ -405,8 +427,21 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
           )}
 
           {hud && (isTouch || fullscreen) && (
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-white/25">
-              <div className="h-full bg-[var(--color-primary)]" style={{ width: `${driveProgress(hud.km) * 100}%` }} />
+            <div
+              aria-hidden
+              className={`pointer-events-none absolute inset-x-0 top-0 bg-white/25 ${duel ? 'h-2' : 'h-1'}`}
+            >
+              <div
+                className="h-full bg-[var(--color-primary)]"
+                style={{ width: `${(duel ? Math.min(1, hud.km / duel.total) : driveProgress(hud.km)) * 100}%` }}
+              />
+              {duel && (
+                <RaceDuelMarkers
+                  you={{ km: hud.km, color: duel.youColor }}
+                  opponent={{ km: duel.opponentKm, color: duel.opponentColor }}
+                  total={duel.total}
+                />
+              )}
             </div>
           )}
 
@@ -487,6 +522,7 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
               car={{ body: config.body, color: config.color }}
               bumps={hud?.bumps ?? 0}
               gap={hud?.gap ?? null}
+              oppBumps={hud?.oppBumps ?? null}
             />
           )}
 
@@ -679,7 +715,7 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
             />
           )}
 
-          {hud && <RaceProgress km={hud.km} />}
+          {hud && <RaceProgress km={hud.km} duel={duel} />}
 
           {!match && <RaceGameSettings config={config} onChange={onChange} onPickBody={onPickBody} />}
         </div>
