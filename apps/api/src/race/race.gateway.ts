@@ -237,7 +237,7 @@ export class RaceGateway implements OnModuleInit, OnModuleDestroy {
       case 'decline':
         return this.fromResult(conn, await this.challenges.decline(msg.id, id))
       case 'state': {
-        const r = await this.rooms.state(id, { z: msg.z, x: msg.x, speed: msg.speed })
+        const r = await this.rooms.state(id, { z: msg.z, x: msg.x, speed: msg.speed, bumps: msg.bumps })
         return this.finishWith(conn, r.out, r.error)
       }
       case 'hit': {
@@ -249,7 +249,7 @@ export class RaceGateway implements OnModuleInit, OnModuleDestroy {
         return this.finishWith(conn, r.out, r.error)
       }
       case 'forfeit': {
-        const r = await this.rooms.forfeit(id)
+        const r = await this.rooms.forfeit(id, msg.wreck ? 'wreck' : 'forfeit')
         return this.finishWith(conn, r.out, r.error)
       }
     }

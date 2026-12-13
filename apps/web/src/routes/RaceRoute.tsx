@@ -6,6 +6,7 @@ import { useSearchParams } from 'react-router'
 import GamesNav from '@/components/game/GamesNav'
 import RaceCredits from '@/components/game/RaceCredits'
 import RaceGameChip from '@/components/game/RaceGameChip'
+import { INVITE_PARAM } from '@/components/game/RaceInviteButton'
 import RaceGameStage from '@/components/game/RaceGameStage'
 import Card from '@/components/ui/Card'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
@@ -122,6 +123,7 @@ export default function RaceRoute(): ReactNode {
             onChange={handleChange}
             onPickBody={handlePickBody}
             onPickPreset={applyPreset}
+            autoJoin={searchParams.get(INVITE_PARAM) === '1'}
           />
         ) : (
           <p className="py-6 text-center">{t('offline.needsConnection')}</p>

@@ -1,8 +1,19 @@
 import { Inject, Injectable } from '@nestjs/common'
-import type { WantedPlatesStats, WantedStatsResponse, WantedStatsRow, WantedStatsVehicle } from '@carplates/shared'
+import { catalogModel, statsTheft } from '@carplates/db'
+import { theftRankingSchema, theftResponseSchema } from '@carplates/shared'
+import type {
+  TheftQuery,
+  TheftResponse,
+  WantedPlatesStats,
+  WantedStatsResponse,
+  WantedStatsRow,
+  WantedStatsVehicle
+} from '@carplates/shared'
 import { sql } from 'drizzle-orm'
 
 import { DbService } from '../db/db.service.js'
+
+import { foldTheftModel, foldTheftRanking } from './wanted-theft.js'
 
 const TOP = 100
 const RECENT = 50
@@ -71,6 +82,30 @@ export class WantedStatsService {
 
   constructor(@Inject(DbService) private readonly dbService: DbService) {}
 
+  /** Theft rate per model from the `stats_theft` rollup; an unbuilt table gives an empty block. */
+  private async theftRanking(): Promise<WantedStatsResponse['theft']> {
+    const { db } = this.dbService
+    const [rows, models] = await Promise.all([
+      db.select().from(statsTheft),
+      db
+        .select({
+          make: catalogModel.makeSlug,
+          model: catalogModel.modelSlug,
+          makeName: catalogModel.makeName,
+          modelName: catalogModel.modelName
+        })
+        .from(catalogModel)
+    ])
+    const names = new Map(models.map(m => [`${m.make}/${m.model}`, { makeName: m.makeName, modelName: m.modelName }]))
+    return theftRankingSchema.parse(foldTheftRanking(rows, names))
+  }
+
+  /** One catalog model against the all-model average (model page, result card). */
+  async theft(query: TheftQuery): Promise<TheftResponse> {
+    const rows = await this.dbService.db.select().from(statsTheft)
+    return theftResponseSchema.parse(foldTheftModel(rows, query))
+  }
+
   async stats(): Promise<WantedStatsResponse> {
     const { db } = this.dbService
     const now = Date.now()
@@ -121,7 +156,8 @@ export class WantedStatsService {
       plateYears,
       plateRegion,
       plateUnit,
-      plateRecent
+      plateRecent,
+      theft
     ] = await Promise.all([
       db.execute<SummaryRow>(
         sql`SELECT (count(*) FILTER (WHERE resolved_at IS NULL))::int AS "wantedNow",
@@ -182,7 +218,8 @@ export class WantedStatsService {
         sql`SELECT plate, seized_at::text AS "seizedAt", region, organ_unit AS unit
             FROM registry.wanted_plates WHERE resolved_at IS NULL AND seized_at IS NOT NULL
             ORDER BY seized_at DESC, source_id LIMIT ${RECENT}`
-      )
+      ),
+      this.theftRanking()
     ])
 
     const s = summaryRows.rows[0]
@@ -226,6 +263,7 @@ export class WantedStatsService {
       recentStolen: recentStolen.rows.map(toVehicle),
       recentFound: recentFound.rows.map(toVehicle),
       plates,
+      theft,
       checkedAt: lastSeen
     }
     this.cache = { at: now, lastSeen, value }

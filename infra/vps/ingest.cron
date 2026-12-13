@@ -21,6 +21,8 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 30 6 7 * *   bash /opt/carsua/compose/run-ingest.sh brand-pronounce >> /opt/carsua/backups/ingest.log 2>&1
 # Debtors register -> reason of each SETAM lot (~800 MB download, streamed): Sundays, before the 03:30 backup. Upserts only.
 10 2 * * 0   bash /opt/carsua/compose/run-ingest.sh auction-proceedings >> /opt/carsua/backups/ingest.log 2>&1
+# Theft rate per model (wanted list vs registered fleet -> stats_theft): Sundays, after auction-proceedings (02:10) and before the 03:30 backup.
+50 2 * * 0   bash /opt/carsua/compose/run-ingest.sh theft-stats >> /opt/carsua/backups/ingest.log 2>&1
 
 # data.gov.ua plates: Tue + Fri, after the 03:30 backup. A no-op run is one CKAN call; the monthly load holds a lock on registrations.
 15 5 * * 2,5 bash /opt/carsua/compose/run-ingest.sh plates >> /opt/carsua/backups/ingest.log 2>&1

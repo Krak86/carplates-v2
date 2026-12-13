@@ -165,7 +165,13 @@ export type KickReason = (typeof KICK_REASONS)[number]
 // ── Client → server ────────────────────────────────────────────────────────────
 
 /** A state update, 10 times a second in a race: z = distance driven this race in world units (not the wrapped road position), x = lateral (road widths), speed signed (reverse is negative). */
-export const raceStateSchema = z.object({ z: finite, x: finite, speed: finite })
+export const raceStateSchema = z.object({
+  z: finite,
+  x: finite,
+  speed: finite,
+  /** The sender's damage so far (the opponent's HUD shows it); an older client leaves it out. */
+  bumps: z.number().int().min(0).max(999).optional()
+})
 export type RaceState = z.infer<typeof raceStateSchema>
 
 /**
@@ -197,8 +203,8 @@ export const clientMessageSchema = z.discriminatedUnion('t', [
   z.object({ t: z.literal('hit'), ...raceHitSchema.shape }),
   /** The sender reached the finish line; the server uses its own clock for the time. */
   z.object({ t: z.literal('finish') }),
-  /** Wreck or leaving a race. */
-  z.object({ t: z.literal('forfeit') })
+  /** Wreck (`wreck: true`, the car took too many bumps) or leaving a race. */
+  z.object({ t: z.literal('forfeit'), wreck: z.boolean().optional() })
 ])
 export type ClientMessage = z.infer<typeof clientMessageSchema>
 
@@ -210,7 +216,7 @@ export const raceResultSchema = z.object({
   /** Server time of the winner from the green light, ms. */
   timeMs: z.number().int().min(0).nullable(),
   /** Why it ended. */
-  reason: z.enum(['finish', 'forfeit', 'disconnect', 'idle', 'cap'])
+  reason: z.enum(['finish', 'forfeit', 'wreck', 'disconnect', 'idle', 'cap'])
 })
 export type RaceResult = z.infer<typeof raceResultSchema>
 

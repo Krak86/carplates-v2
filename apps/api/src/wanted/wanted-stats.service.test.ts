@@ -62,7 +62,9 @@ function setup() {
     return [{ lastSeen: LAST_SEEN }]
   }
   const execute = vi.fn().mockImplementation(async (query: unknown) => ({ rows: rowsFor(query) }))
-  const service = new WantedStatsService({ db: { execute } } as unknown as DbService)
+  const service = new WantedStatsService({
+    db: { execute, select: () => ({ from: async () => [] }) }
+  } as unknown as DbService)
   return { service, execute }
 }
 

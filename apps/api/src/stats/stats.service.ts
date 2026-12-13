@@ -17,7 +17,9 @@ import {
   statsByKind,
   statsModelGrouped,
   statsByOrigin,
+  catalogModel,
   statsByMonth,
+  statsOwnership,
   statsOrigin,
   statsRegionBrand,
   statsRegionFacet,
@@ -38,6 +40,7 @@ import {
   importsStatsResponseSchema,
   mergeBodyStats,
   monthlyStatsResponseSchema,
+  ownershipResponseSchema,
   originStatsResponseSchema,
   regionBrandStatsResponseSchema,
   regionFacetStatsResponseSchema,
@@ -58,6 +61,8 @@ import type {
   Histogram,
   ImportsStatsResponse,
   MonthlyStatsResponse,
+  OwnershipQuery,
+  OwnershipResponse,
   OriginStatsResponse,
   RegionBrandStatsResponse,
   RegionFacetStatsResponse,
@@ -76,6 +81,7 @@ import { DbService } from '../db/db.service.js'
 import { FuelStatsService } from '../fuel/fuel-stats.service.js'
 import { SafetyStatsService } from '../safety/safety-stats.service.js'
 import { foldMonthlyStats } from './stats-monthly.js'
+import { foldOwnership } from './stats-ownership.js'
 import { foldOriginStats } from './stats-origin.js'
 
 // Leaderboard depth — must match MAX_TOP_N in apps/web/src/routes/stats/helpers.ts.
@@ -213,6 +219,26 @@ export class StatsService {
   async monthly(): Promise<MonthlyStatsResponse> {
     const rows = await this.dbService.db.select().from(statsByMonth)
     return monthlyStatsResponseSchema.parse(foldMonthlyStats(rows))
+  }
+
+  /** Owner holding time (a rollup rebuilt by `db:refresh-ownership-stats`): all models, one catalog model, or the busiest models. */
+  async ownership(query: OwnershipQuery): Promise<OwnershipResponse> {
+    const { db } = this.dbService
+    const rows = await db.select().from(statsOwnership)
+    const slugs = query.make && query.model ? { make: query.make, model: query.model } : null
+    const names = new Map<string, { makeName: string; modelName: string }>()
+    if (!slugs) {
+      const models = await db
+        .select({
+          make: catalogModel.makeSlug,
+          model: catalogModel.modelSlug,
+          makeName: catalogModel.makeName,
+          modelName: catalogModel.modelName
+        })
+        .from(catalogModel)
+      for (const m of models) names.set(`${m.make}/${m.model}`, { makeName: m.makeName, modelName: m.modelName })
+    }
+    return ownershipResponseSchema.parse(foldOwnership(rows, slugs, names))
   }
 
   /** Passenger cars by brand home country and VIN assembly country (a rollup rebuilt by `db:refresh-origin-stats`). */

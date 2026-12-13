@@ -47,7 +47,7 @@ export default function RaceResultCard({ lobby, bumps }: Props): ReactNode {
         ? t('raceVs.result.time', { time: formatRaceTime(result.timeMs) })
         : null
       : outcome === 'lose'
-        ? t('raceVs.result.youDropped')
+        ? t(`raceVs.result.you.${result.reason}`, { defaultValue: t('raceVs.result.youDropped') })
         : t(`raceVs.result.reason.${result.reason}`, { name })
 
   return (

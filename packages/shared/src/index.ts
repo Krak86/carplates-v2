@@ -1473,3 +1473,34 @@ export {
   wmiMakeMismatch,
   type OwnershipAgeBand
 } from './dataInsights.js'
+export {
+  OWNERSHIP_ALL_BANDS,
+  ownershipBandSchema,
+  ownershipModelSchema,
+  ownershipQuerySchema,
+  ownershipResponseSchema,
+  type OwnershipBand,
+  type OwnershipModel,
+  type OwnershipQuery,
+  type OwnershipResponse
+} from './ownership.js'
+export {
+  theftCellSchema,
+  theftChipApplies,
+  theftHasEnoughData,
+  theftModelRowSchema,
+  theftPer10k,
+  theftQuerySchema,
+  theftRankingSchema,
+  theftRatio,
+  theftRegionModelRowSchema,
+  theftRegionRowSchema,
+  theftResponseSchema,
+  type TheftCell,
+  type TheftModelRow,
+  type TheftQuery,
+  type TheftRanking,
+  type TheftRegionModelRow,
+  type TheftRegionRow,
+  type TheftResponse
+} from './theft.js'

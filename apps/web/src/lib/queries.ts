@@ -106,6 +106,8 @@ import {
   getEvStats,
   getImportsStats,
   getMonthlyStats,
+  getOwnershipStats,
+  getTheft,
   getOriginStats,
   getRegionBrandStats,
   getBrandStats,
@@ -346,6 +348,16 @@ export function evStatsQuery() {
 
 export function importsStatsQuery() {
   return queryOptions({ queryKey: ['stats', 'imports'], queryFn: getImportsStats, staleTime: Infinity })
+}
+
+// Owner holding time: a rollup rebuilt with the registry (monthly), online-only like the other /stats panels.
+export function ownershipStatsQuery(make?: string, model?: string) {
+  return queryOptions({
+    queryKey: ['stats', 'ownership', make ?? '', model ?? ''],
+    queryFn: () => getOwnershipStats(make, model),
+    staleTime: Infinity,
+    retry: false
+  })
 }
 
 export function monthlyStatsQuery() {
@@ -1138,6 +1150,16 @@ export function marketDetailQuery(id: string) {
 // /wanted page aggregates — live data like wantedQuery (no offline group); the API caches 10 min.
 export function wantedStatsQuery() {
   return queryOptions({ queryKey: ['wanted', 'stats'], queryFn: getWantedStats, staleTime: 5 * 60_000 })
+}
+
+// Theft rate of one catalog model: a weekly rollup, live data like wantedStatsQuery (online-only, no offline group).
+export function theftQuery(make: string, model: string) {
+  return queryOptions({
+    queryKey: ['wanted', 'theft', make, model],
+    queryFn: () => getTheft(make, model),
+    staleTime: 60 * 60_000,
+    retry: false
+  })
 }
 
 export function contactConfigQuery() {

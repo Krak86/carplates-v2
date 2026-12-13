@@ -117,6 +117,8 @@ import {
   evStatsResponseSchema,
   importsStatsResponseSchema,
   monthlyStatsResponseSchema,
+  ownershipResponseSchema,
+  theftResponseSchema,
   originStatsResponseSchema,
   regionBrandStatsResponseSchema,
   regionFacetStatsResponseSchema,
@@ -272,6 +274,8 @@ import type {
   EvStatsResponse,
   ImportsStatsResponse,
   MonthlyStatsResponse,
+  OwnershipResponse,
+  TheftResponse,
   OriginStatsResponse,
   RegionBrandStatsResponse,
   RegionFacetStatsResponse,
@@ -512,6 +516,12 @@ export async function getImportsStats(): Promise<ImportsStatsResponse> {
 
 export async function getMonthlyStats(): Promise<MonthlyStatsResponse> {
   return monthlyStatsResponseSchema.parse(await getJson('/api/stats/monthly'))
+}
+
+/** Owner holding time: all models, plus one catalog model when both slugs are given (`/api/stats/ownership`). */
+export async function getOwnershipStats(make?: string, model?: string): Promise<OwnershipResponse> {
+  const query = make && model ? `?${new URLSearchParams({ make, model })}` : ''
+  return ownershipResponseSchema.parse(await getJson(`/api/stats/ownership${query}`))
 }
 
 /** How a make is said and written in ua / ru / en (`/api/brands/:slug/pronunciation`). A 404 means the make has none. */
@@ -1375,6 +1385,13 @@ export async function getMarketDetail(id: string): Promise<MarketDetail> {
 /** Aggregates for the /wanted page: totals, by year / region / brand / model / type / colour, recent lists. */
 export async function getWantedStats(): Promise<WantedStatsResponse> {
   return wantedStatsResponseSchema.parse(await getJson('/api/wanted/stats'))
+}
+
+/** Wanted-for-theft cases of one catalog model against its fleet and the all-model average (`/api/wanted/theft`). */
+export async function getTheft(make: string, model: string): Promise<TheftResponse> {
+  return theftResponseSchema.parse(
+    await getJson(`/api/wanted/theft?make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}`)
+  )
 }
 
 export async function getContactConfig(): Promise<ContactConfig> {

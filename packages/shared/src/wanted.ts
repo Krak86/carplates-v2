@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { theftRankingSchema } from './theft.js'
+
 /**
  * Whether a plate / VIN is in the National Police list of vehicles wanted for unlawful taking (open data, CC BY, data.gov.ua).
  * The feed holds only current records, so the ingest keeps every record it has seen: `status: 'removed'` = it left the feed
@@ -147,6 +149,8 @@ export const wantedStatsResponseSchema = z.object({
   recentFound: z.array(wantedStatsVehicleSchema),
   /** Garpun wanted-plates aggregates (the second list). */
   plates: wantedPlatesStatsSchema.nullable().optional(),
+  /** Theft rate per catalog model (cases against the registered fleet), gated by the minimum sample; see theft.ts. */
+  theft: theftRankingSchema.nullable().optional(),
   /** Newest `last_seen_at` of the feed: when the data was last refreshed. */
   checkedAt: z.string().nullable()
 })

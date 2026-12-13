@@ -87,9 +87,18 @@ export default function RaceVersusScreen({
 
   if (!you) {
     return (
-      <p role="status" className="py-10 text-center text-[var(--color-muted)]">
-        {t('raceVs.connecting')}
-      </p>
+      <div className="flex flex-col items-center gap-3 py-10">
+        <p role="status" className="text-center text-[var(--color-muted)]">
+          {t('raceVs.connecting')}
+        </p>
+        <button
+          type="button"
+          onClick={onBack}
+          className="cursor-pointer rounded-full border border-[var(--color-border)] px-4 py-1 hover:border-[var(--color-primary)]"
+        >
+          {t('raceVs.back')}
+        </button>
+      </div>
     )
   }
 

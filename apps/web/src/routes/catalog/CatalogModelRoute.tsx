@@ -12,6 +12,8 @@ import CatalogAdvancedSearchNote from '@/components/catalog/CatalogAdvancedSearc
 import CatalogAuctionLine from '@/components/catalog/CatalogAuctionLine'
 import CatalogBreadcrumb from '@/components/catalog/CatalogBreadcrumb'
 import LazySection from '@/components/LazySection'
+import OwnershipBlock from '@/components/ownership/OwnershipBlock'
+import TheftBlock from '@/components/theft/TheftBlock'
 import { CompareTrayBar, CompareTrayButton } from '@/components/compare/CompareTray'
 import CatalogSiblingChips from '@/components/catalog/CatalogSiblingChips'
 import CatalogPhotoStrip from '@/components/catalog/CatalogPhotoStrip'
@@ -146,6 +148,15 @@ export default function CatalogModelRoute(): ReactNode {
       </Card>
 
       <CatalogStatsSection model={model} />
+
+      {/* No placeholder box: a model without enough tenures shows no card. */}
+      <LazySection fallback={<></>}>
+        <OwnershipBlock make={model.make} model={model.model} />
+      </LazySection>
+
+      <LazySection fallback={<></>}>
+        <TheftBlock make={model.make} model={model.model} />
+      </LazySection>
 
       <Card>
         <ModelVariants key={`${model.make}/${model.model}`} model={model} />

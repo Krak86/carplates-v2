@@ -42,7 +42,7 @@ function lobbyOf(over: Partial<LobbyState>): RaceLobby {
 
 const car = { body: 'sedan' as const, color: '#c4161c' }
 const show = (lobby: RaceLobby, gap: number | null = null) =>
-  render(<RaceMatchOverlay lobby={lobby} car={car} bumps={3} gap={gap} />)
+  render(<RaceMatchOverlay lobby={lobby} car={car} bumps={3} gap={gap} oppBumps={2} />)
 const result = (r: Partial<RaceResult>): RaceResult => ({ winner: 'me', timeMs: 187_450, reason: 'finish', ...r })
 
 beforeEach(() => {
@@ -105,7 +105,12 @@ describe('RaceMatchOverlay results card', () => {
     expect(dialog().textContent).toMatch(/won|переміг|победил/i)
     unmount()
     show(lobbyOf({ result: result({ winner: 'rival', timeMs: null, reason: 'forfeit' }) }))
-    expect(dialog().textContent).toMatch(/dropped out|вибули|выбыли/)
+    expect(dialog().textContent).toMatch(/left the race|вийшли з гонки|вышли из гонки/)
+  })
+
+  it('a wreck says the car was wrecked, to the loser', () => {
+    show(lobbyOf({ result: result({ winner: 'rival', timeMs: null, reason: 'wreck' }) }))
+    expect(dialog().textContent).toMatch(/wrecked|розбито|разбита/)
   })
 
   it('an own lost connection has no winner and no rematch', () => {
