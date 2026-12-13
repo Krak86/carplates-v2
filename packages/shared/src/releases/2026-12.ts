@@ -4,6 +4,18 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-13',
+    version: 'v2.1852',
+    items: [
+      item(
+        'improved',
+        'Пошук за фото: кроки обробки тепер вирівняні по лівому краю, а під фото видно, за скільки секунд розпізнано номер чи форму авто (якщо результату немає, час не показується)',
+        'Поиск по фото: шаги обработки теперь выровнены по левому краю, а под фото видно, за сколько секунд распознан номер или форма авто (если результата нет, время не показывается)',
+        'Search by photo: the processing steps are now left-aligned, and under the photo you can see how many seconds the plate or car shape took to recognize (no time is shown when there is no result)'
+      )
+    ]
+  },
+  {
     date: '2026-12-12',
     version: 'v2.1848',
     items: [
