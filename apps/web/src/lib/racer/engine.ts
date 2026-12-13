@@ -17,6 +17,7 @@ import {
   type CameraView,
   type RacerConfig,
   type RacerHud,
+  type CarBody,
   type RoadColor,
   type Theme
 } from './config'
@@ -24,6 +25,7 @@ import { preloadBackdrop } from './backdrop-assets'
 import { preloadRegionFlag, regionFlagImage } from './flag-assets'
 import type { MapKind, MapObject, MapView } from './minimap'
 import { createSound } from './sound'
+import { createRng, type Rng } from './rng'
 import { preloadBrandLogo } from './vehicle-assets'
 import {
   BACKDROP_H,
@@ -43,6 +45,8 @@ export type Racer = {
   setConfig: (next: RacerConfig) => void
   /** Back to the start line, lap timer cleared, the car repaired (bumps and smoke gone). After a wreck or the finish it also zeroes the km counter. */
   restart: () => void
+  /** A seed starts a match: the road, scenery and traffic come from it and every vehicle gets the same top speed; null returns to a normal drive. Rebuilds the road. */
+  setMatch: (seed: number | null) => void
   /** Sound is off until the viewer turns it on. */
   setSound: (on: boolean) => void
   /** Drives the same controls as the keyboard (the on-screen buttons); omitted flags keep their state. */
@@ -144,14 +148,14 @@ const SMOKE = [
   { rate: 34, rgb: '25,25,25', alpha: 0.7 }
 ] as const
 const MAX_PUFFS = 120
+/** Match physics: every vehicle drives like this body, so the race is decided by driving, not by the car picked. */
+const MATCH_BODY: CarBody = 'sedan'
 
 const limit = (v: number, min: number, max: number): number => Math.max(min, Math.min(v, max))
 const interpolate = (a: number, b: number, p: number): number => a + (b - a) * p
 const easeIn = (a: number, b: number, p: number): number => a + (b - a) * Math.pow(p, 2)
 const easeInOut = (a: number, b: number, p: number): number => a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5)
 const percentRemaining = (n: number, total: number): number => (n % total) / total
-const randomInt = (min: number, max: number): number => Math.round(interpolate(min, max, Math.random()))
-const randomChoice = <T>(items: readonly T[]): T => items[randomInt(0, items.length - 1)] as T
 const exponentialFog = (distance: number, density: number): number =>
   1 / Math.pow(Math.E, distance * distance * density)
 
@@ -220,6 +224,13 @@ function newPoint(y: number, z: number): Point {
 export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onHud: (hud: RacerHud) => void): Racer {
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
   const sound = createSound()
+
+  // Road, scenery and traffic draw from `rand`: Math.random normally, a seeded stream in a match (see setMatch), so both racers get the same road.
+  // Smoke, bounce and sound always use Math.random.
+  let matchSeed: number | null = null
+  let rand: Rng = Math.random
+  const randomInt = (min: number, max: number): number => Math.round(interpolate(min, max, rand()))
+  const randomChoice = <T>(items: readonly T[]): T => items[randomInt(0, items.length - 1)] as T
 
   let cfg = initial
   let theme: Theme = THEMES[cfg.scenery]
@@ -617,7 +628,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
 
   function drawPlayer(scale: number, destX: number, destY: number, steer: number): void {
     if (fpLevel > 0.6) return // first person: no car in front of the camera, see drawHood
-    const bounce = 1.5 * Math.random() * (speed / MAX_SPEED) * resolution * randomChoice([-1, 1])
+    const bounce = 1.5 * Math.random() * (speed / MAX_SPEED) * resolution * (Math.random() < 0.5 ? -1 : 1)
     const sprite = steer < 0 ? atlas.player.left : steer > 0 ? atlas.player.right : atlas.player.straight
     const w = sprite.w * scale * (width / 2) * (SPRITE_SCALE * ROAD_WIDTH)
     const h = sprite.h * scale * (width / 2) * (SPRITE_SCALE * ROAD_WIDTH)
@@ -855,23 +866,23 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     addSprite(segments.length - 25, billboards[2] as Sprite, 1.2)
 
     for (let n = 10; n < 200; n += 4 + Math.floor(n / 100)) {
-      addSprite(n, poplar, 1.15 + Math.random() * 0.5)
-      addSprite(n, poplar, 1.7 + Math.random() * 2)
+      addSprite(n, poplar, 1.15 + rand() * 0.5)
+      addSprite(n, poplar, 1.7 + rand() * 2)
     }
 
     for (let n = 250; n < 1000; n += 5) {
       addSprite(n, post, 1.1)
-      addSprite(n + randomInt(0, 5), oak, -1 - Math.random() * 2)
-      addSprite(n + randomInt(0, 5), pine, -1 - Math.random() * 2)
+      addSprite(n + randomInt(0, 5), oak, -1 - rand() * 2)
+      addSprite(n + randomInt(0, 5), pine, -1 - rand() * 2)
     }
 
     for (let n = 200; n < segments.length; n += 3)
-      addSprite(n, randomChoice(plants), randomChoice([1, -1]) * (2 + Math.random() * 5))
+      addSprite(n, randomChoice(plants), randomChoice([1, -1]) * (2 + rand() * 5))
 
     for (let n = 1000; n < segments.length - 50; n += 100) {
       const side = randomChoice([1, -1])
       addSprite(n + randomInt(0, 50), randomChoice(billboards), -side)
-      for (let i = 0; i < 20; i++) addSprite(n + randomInt(0, 50), randomChoice(plants), side * (1.5 + Math.random()))
+      for (let i = 0; i < 20; i++) addSprite(n + randomInt(0, 50), randomChoice(plants), side * (1.5 + rand()))
     }
   }
 
@@ -892,10 +903,10 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     for (let n = 0; n < TRAFFIC_COUNT[cfg.traffic]; n++) {
       const sprite = randomChoice(atlas.cars)
       const car: Car = {
-        offset: Math.random() * randomChoice([-0.8, 0.8]),
-        z: Math.floor(Math.random() * segments.length) * SEGMENT_LENGTH,
+        offset: rand() * randomChoice([-0.8, 0.8]),
+        z: Math.floor(rand() * segments.length) * SEGMENT_LENGTH,
         sprite,
-        speed: MAX_SPEED / 4 + (Math.random() * MAX_SPEED) / (sprite.heavy ? 4 : 2),
+        speed: MAX_SPEED / 4 + (rand() * MAX_SPEED) / (sprite.heavy ? 4 : 2),
         percent: 0
       }
       findSegment(car.z).cars.push(car)
@@ -904,6 +915,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
   }
 
   function resetRoad(): void {
+    rand = matchSeed === null ? Math.random : createRng(matchSeed) // same seed, same road, sprites and traffic
     segments = []
 
     addStraight(LENGTH.SHORT)
@@ -947,9 +959,9 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     resolution = h / 480
   }
 
-  /** Speed ceiling of the chosen vehicle category (HUD km/h x 100), never above the engine's own MAX_SPEED. */
+  /** Speed ceiling of the chosen vehicle category (in a match every vehicle gets the same one) (HUD km/h x 100), never above the engine's own MAX_SPEED. */
   function topSpeed(): number {
-    return Math.min(MAX_SPEED, TOP_SPEED_KMH[cfg.body] * 100)
+    return Math.min(MAX_SPEED, TOP_SPEED_KMH[matchSeed === null ? cfg.body : MATCH_BODY] * 100)
   }
 
   /** The cruise steps this vehicle can take: the fixed ladder up to its top speed, which is the last step. */
@@ -1134,6 +1146,12 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       resetRoad()
     },
     restart,
+    setMatch(seed): void {
+      matchSeed = seed
+      speed = Math.min(speed, topSpeed())
+      cruise = Math.min(cruise, Math.round(topSpeed() / 100))
+      resetRoad()
+    },
     setSound: sound.setEnabled,
     setSiren(on): void {
       sound.setSiren(on, SIRENS[cfg.body])

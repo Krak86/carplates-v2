@@ -171,7 +171,7 @@ The Social section lists Bluesky, Mechanics Q&A (Stack Exchange "Motor Vehicle M
 
 Files: `apps/web/src/lib/racer/`, `components/game/`; docs/plan-done.md "Test-drive racer game". Follow-ups: PLAN.md "Test-drive racer game".
 
-Multiplayer: planned, not built, see `docs/race-multiplayer-plan.md`.
+Multiplayer: planned, see `docs/race-multiplayer-plan.md`. Step 1 done: `lib/racer/rng.ts` (mulberry32) and `Racer.setMatch(seed|null)`; with a seed, `resetRoad` reseeds so road, scenery and traffic are identical for every client, and `topSpeed()` uses `MATCH_BODY` (sedan) for every vehicle. Smoke, bounce and sound stay on `Math.random`.
 
 Desktop-only, online-only game in a modal, opened from the promo banner beside the result card. Engine ported from javascript-racer
 (MIT) — **never import its sprites/music (OutRun-derived / licensed to that project)**; cars are rear-view renders of CC0/CC-BY 3D
