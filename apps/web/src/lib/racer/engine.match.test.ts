@@ -1,0 +1,225 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { RacerConfig, RacerHud } from './config'
+import type { MatchLink, MatchOptions, Racer } from './engine'
+
+/** A 80 x 40 px "sprite" is 0.3 road widths wide (SPRITE_SCALE), the size of a car. */
+const sprite = () => ({ img: document.createElement('canvas'), w: 80, h: 40 })
+
+vi.mock('./sprites', () => ({
+  BACKDROP_W: 2048,
+  BACKDROP_H: 512,
+  makeBackdrop: () => ({ sky: {}, hills: {}, trees: {} }),
+  makePlayerSprites: () => ({ straight: sprite(), left: sprite(), right: sprite() }),
+  makeAtlas: () => ({
+    player: { straight: sprite(), left: sprite(), right: sprite() },
+    cars: [sprite()],
+    plants: [sprite()],
+    poplar: sprite(),
+    pine: sprite(),
+    oak: sprite(),
+    post: sprite(),
+    billboards: Array.from({ length: 6 }, sprite)
+  })
+}))
+vi.mock('./sound', () => ({
+  createSound: () => ({
+    setEnabled: () => undefined,
+    setHorn: () => undefined,
+    setSiren: () => undefined,
+    crash: () => undefined,
+    lap: () => undefined,
+    update: () => undefined,
+    destroy: () => undefined
+  })
+}))
+// a 30 m "race": the first straight, so the finish is reached before any curve or traffic (the real 10 km is the server's finishZ)
+vi.mock('./config', async importOriginal => ({
+  ...(await importOriginal<typeof import('./config')>()),
+  TEST_DRIVE_KM: 0.03
+}))
+vi.mock('./backdrop-assets', () => ({ preloadBackdrop: async () => undefined }))
+vi.mock('./flag-assets', () => ({ preloadRegionFlag: async () => undefined, regionFlagImage: () => null }))
+vi.mock('./vehicle-assets', () => ({ preloadBrandLogo: async () => undefined }))
+
+const { createRacer } = await import('./engine')
+
+const CONFIG: RacerConfig = {
+  color: '#c4161c',
+  body: 'sedan',
+  scenery: 'day',
+  backdrop: 'carpathians',
+  lanes: 3,
+  traffic: 'few',
+  quality: 'low',
+  plate: 'AA0000AA',
+  region: 'Київ',
+  brand: null,
+  auto: false,
+  view: 'behind'
+} as RacerConfig
+
+const ctx = new Proxy({}, { get: () => () => ({ addColorStop: () => undefined }), set: () => true })
+const canvas = { getContext: () => ctx, width: 0, height: 0 } as unknown as HTMLCanvasElement
+
+let racer: Racer
+let hud: RacerHud
+const link = { state: vi.fn(), hit: vi.fn(), finish: vi.fn(), forfeit: vi.fn() } satisfies MatchLink
+
+/** Starts a race with the green light `inMs` from now; the opponent is on the other side of the grid. */
+function startMatch(inMs: number, slot: 0 | 1 = 0): void {
+  const match: MatchOptions = { slot, link, opponent: { body: 'sedan', color: '#1d4e9e' }, greenAt: Date.now() + inMs }
+  racer.setMatch(4242, match)
+}
+
+const run = (ms: number): void => void vi.advanceTimersByTime(ms)
+
+beforeEach(() => {
+  vi.useFakeTimers({
+    toFake: ['Date', 'performance', 'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout']
+  })
+  vi.setSystemTime(new Date('2026-12-13T12:00:00Z'))
+  Object.values(link).forEach(fn => fn.mockClear())
+  racer = createRacer(canvas, CONFIG, h => (hud = h))
+})
+afterEach(() => {
+  racer.destroy()
+  vi.useRealTimers()
+})
+
+describe('racer match: the line, the state stream and the finish', () => {
+  it('holds the car at the line until the green light, then lets it go', () => {
+    startMatch(3000)
+    racer.setInput({ faster: true })
+    run(2500)
+    expect(hud.speed).toBe(0)
+    run(1500)
+    expect(hud.speed).toBeGreaterThan(0)
+  })
+
+  it('sends the state ten times a second with the distance driven this race', () => {
+    startMatch(0)
+    racer.setInput({ faster: true })
+    run(2000)
+    const calls = link.state.mock.calls.map(c => c[0] as { z: number; x: number; speed: number })
+    expect(calls.length).toBeGreaterThanOrEqual(18)
+    expect(calls.length).toBeLessThanOrEqual(22)
+    expect(calls.at(-1)!.z).toBeGreaterThan(calls[0]!.z)
+    expect(calls.at(-1)!.speed).toBeGreaterThan(0)
+    expect(Math.abs(calls[0]!.x)).toBeCloseTo(0.35, 1) // the grid: slot 0 starts left of the middle, x is in road widths
+  })
+
+  it('a rematch (setMatch again) starts from the line, repaired', () => {
+    startMatch(0)
+    racer.setInput({ faster: true })
+    run(3000)
+    expect(hud.speed).toBeGreaterThan(0)
+    racer.setInput({ faster: false })
+    startMatch(5000)
+    run(300)
+    expect(hud.speed).toBe(0)
+    expect(hud.bumps).toBe(0)
+    expect(link.state.mock.calls.at(-1)![0].z).toBe(0)
+  })
+
+  it('endMatch stops the car and the stream, and a race is not restarted with R', () => {
+    startMatch(0)
+    racer.setInput({ faster: true })
+    run(2000)
+    racer.endMatch()
+    const sent = link.state.mock.calls.length
+    run(3000)
+    expect(link.state.mock.calls.length).toBe(sent)
+    expect(link.finish).not.toHaveBeenCalled()
+    expect(hud.speed).toBe(0)
+    racer.restart()
+    expect(hud.finished).toBe(true) // still over
+  })
+})
+
+describe('racer match: bumping the opponent', () => {
+  /** The opponent stands still in our lane, 150 units into the segment 4000 units ahead (a segment is 200 units); we drive into it. */
+  function ramFromBehind(): void {
+    startMatch(0)
+    racer.oppState({ z: 4150, x: -0.35, speed: 0 }, Date.now()) // our side of the grid is x = -0.35
+    racer.setInput({ faster: true })
+    run(2500)
+  }
+
+  it('the car behind is at fault: it loses speed, counts a bump and reports a rear hit once', () => {
+    ramFromBehind()
+    const rear = link.hit.mock.calls.map(c => c[0]).filter(h => h.rear)
+    expect(rear.length).toBeGreaterThanOrEqual(1)
+    expect(rear[0]).toMatchObject({ id: 1, rear: true })
+    expect(new Set(link.hit.mock.calls.map(c => c[0].id)).size).toBe(link.hit.mock.calls.length) // unique ids
+    expect(hud.bumps).toBeGreaterThanOrEqual(1)
+  })
+
+  it('a car in front is not at fault: an opponent hit from behind wobbles it but adds no bump, and repeats are ignored', () => {
+    startMatch(0)
+    const before = hud.bumps
+    racer.oppHit({ id: 9, side: 1, rear: true })
+    racer.oppHit({ id: 9, side: 1, rear: true })
+    run(100)
+    expect(hud.bumps).toBe(before)
+    expect(link.hit).not.toHaveBeenCalled() // never echoed back
+  })
+
+  it('a side contact from the opponent counts for us too, once per id', () => {
+    startMatch(0)
+    run(50)
+    racer.oppHit({ id: 5, side: -1, rear: false })
+    racer.oppHit({ id: 5, side: -1, rear: false })
+    run(100)
+    expect(hud.bumps).toBe(1)
+    run(1000) // the cooldown is over: a new contact (new id) counts again
+    racer.oppHit({ id: 6, side: -1, rear: false })
+    run(100)
+    expect(hud.bumps).toBe(2)
+    expect(link.hit).not.toHaveBeenCalled()
+  })
+
+  it('an opponent behind us never costs us a bump on our own screen', () => {
+    startMatch(0)
+    racer.setInput({ faster: true })
+    run(2000)
+    // they are on our tail at the same lane, a little slower: it is their hit to report, not ours
+    const z = link.state.mock.calls.at(-1)![0].z as number
+    racer.oppState({ z: z - 300, x: -0.35, speed: 100 }, Date.now())
+    run(500)
+    expect(link.hit.mock.calls.filter(c => c[0].rear)).toHaveLength(0)
+  })
+
+  it('shows the gap to the opponent in metres', () => {
+    startMatch(0)
+    racer.oppState({ z: 36_000, x: 0.35, speed: 0 }, Date.now()) // 36 000 units = 100 m ahead
+    run(500)
+    expect(hud.gap).toBeLessThan(-90)
+    expect(hud.gap).toBeGreaterThan(-110)
+  })
+})
+
+describe('racer match: wreck and finish', () => {
+  it('a wreck forfeits the race once', () => {
+    startMatch(0)
+    for (let i = 1; i <= 25; i++) {
+      racer.oppHit({ id: i, side: 1, rear: false }) // 20 side contacts wreck the car
+      run(800)
+    }
+    expect(hud.wrecked).toBe(true)
+    expect(link.forfeit).toHaveBeenCalledTimes(1)
+    expect(link.finish).not.toHaveBeenCalled()
+  })
+
+  it('reports the finish once, with a last state before it', () => {
+    startMatch(0)
+    racer.setInput({ faster: true })
+    run(8000)
+    expect(hud.wrecked).toBe(false)
+    expect(hud.finished).toBe(true)
+    expect(link.finish).toHaveBeenCalledTimes(1)
+    expect(link.forfeit).not.toHaveBeenCalled()
+    const last = link.state.mock.calls.at(-1)![0] as { z: number }
+    expect(last.z).toBeGreaterThanOrEqual(0.03 * 360_000)
+  })
+})

@@ -208,9 +208,25 @@ Built as in section 2; what the code does is in `docs/features-reference.md` "Te
 - Challenge countdowns clamp `expiresAt - Date.now()` to 0…30 s (the server clock may differ); the server's `challenge-end` is what actually closes a card.
 - Still open: a Playwright e2e with two browsers, the CSP `connect-src wss:`, step 4 (including resending `start` after a resume).
 
-### Start here for step 4
+## Step 4 result (2026-12-13)
+
+Built as in sections 2 and 4; what the code does is in `docs/features-reference.md` "Test-drive racer" ("Multiplayer racing"). Differences and leftovers:
+
+- **Rematch needs no new messages**: after a result both players are `free`, so Rematch is a normal `challenge` and the other player accepts the usual card (shown on their results card).
+- `start` got an optional `now` (server time) so the countdown does not trust the device clock; the server resends `start` (`RoomService.resend`) after a `resume` during a race.
+- The finish is decided on the client by the signed distance `raceZ >= 10 km`, the same number the server checks (`finishZ`, with its 0.9 margin), so reversing cannot make a valid finish look short.
+- Rear / side rule: the gap along the road decides (more than 40 units behind = at fault and counted; within 40 = side by side, both counted; the car in front only wobbles). Local contact detection reuses the traffic collision code on the opponent's car.
+- The DNF on a long disconnect is the server's (5 s resume window + 2 s sweep, under the 10 s of the plan).
+- Still open: two-browser manual check and a Playwright e2e, CSP `connect-src wss:`, the load test, per-screen traffic drift.
+
+### Start here for step 4 (done)
 
 - Client entry points: `state.match` (the `start` message: `room`, `seed`, `startAt` on the server clock, `slot`, `opponent`) in `race-lobby.helpers.ts`; `RaceVersusScreen` stops at the P2 slot; `Racer.setMatch(seed)` already exists in `lib/racer/engine.ts`.
 - The hook ignores `opp-state`, `opp-hit` and `result` (reducer returns state unchanged, `result` only clears `match`); step 4 must expose them to the engine and send `state` (10 Hz), `hit`, `finish`, `forfeit`.
 - Server gap: `RoomService` needs a method that resends `start` after a `resume` during a race (the gateway's `hello` resume path then calls it).
 - Step 4 scope: VS splash + 3-2-1 from `startAt`, opponent car rendering + extrapolation, bumps, finish / results card, rematch.
+
+### Start here after step 4
+
+- Nothing in steps 1-4 is deployed or checked in two real browsers. Next, in order: (1) a manual two-browser run (the "Verification" list above, with one throttled network), fixing what it shows; (2) a Playwright e2e with two browser contexts (join, challenge, accept, race to a short finish, rematch); (3) deploy: CSP `connect-src wss:` in the Caddyfile, the 2b / 3 / 4 smoke boxes in `PLAN.md` "After deploy", the 300-socket load test, tune `RACE_*` limits from `GET /api/admin/race`; (4) optional: an admin tab for the race metrics, the same-seed-same-road engine test, and keeping traffic in step between the two screens if the manual run shows visible drift.
+- Entry points: engine match mode `apps/web/src/lib/racer/engine.ts` (`setMatch` options, `matchTick`, `touchOpponent`), `use-race-match-actions.ts`, `RaceMatchOverlay.tsx`, `RaceResultCard.tsx`, server `apps/api/src/race/room.service.ts`.

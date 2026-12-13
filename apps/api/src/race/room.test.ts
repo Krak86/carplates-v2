@@ -43,6 +43,25 @@ describe('RoomService create', () => {
   })
 })
 
+describe('RoomService resend', () => {
+  it('sends each racer the same start again, with their own slot and the other player', async () => {
+    const r = await startRace()
+    const [forA, forB] = [await r.rooms.resend(r.a.id), await r.rooms.resend(r.b.id)]
+    const [origA, origB] = [sent(r.createOut, 'start', r.a.id)[0]!, sent(r.createOut, 'start', r.b.id)[0]!]
+    expect(forA).toEqual([origA])
+    expect(forB).toEqual([origB])
+    expect(forA[0]!.msg).toMatchObject({ slot: 0, seed: r.room.seed, startAt: r.room.startAt })
+  })
+
+  it('sends nothing to a player who is not racing, or once the race is over', async () => {
+    const r = await startRace()
+    const c = await joinPlayer(r.lobby)
+    expect(await r.rooms.resend(c.id)).toEqual([])
+    await r.rooms.forfeit(r.a.id)
+    expect(await r.rooms.resend(r.b.id)).toEqual([])
+  })
+})
+
 describe('RoomService state', () => {
   it('relays a plausible update to the opponent only', async () => {
     const r = await startRace()

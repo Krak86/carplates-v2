@@ -30,7 +30,8 @@ type Props = {
 
 /**
  * The versus screen: your car and name on the left, the opponent slot on the right (empty until a challenge is accepted),
- * the car tiles and paint row below, and the online players next to them. Racing itself is step 4.
+ * the car tiles and paint row below, and the online players next to them. After a match is made it stays up (with both cars)
+ * while the engine loads; the race itself is `RaceGameStage` + `RaceMatchOverlay`.
  */
 export default function RaceVersusScreen({
   lobby,
@@ -190,7 +191,7 @@ export default function RaceVersusScreen({
         >
           {t('raceVs.back')}
         </button>
-        {match && <p className="text-sm text-[var(--color-muted)]">{t('raceVs.raceSoon')}</p>}
+        {match && <p className="text-sm text-[var(--color-muted)]">{t('raceVs.loadingTrack')}</p>}
       </div>
     </div>
   )

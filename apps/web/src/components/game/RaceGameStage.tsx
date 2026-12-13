@@ -6,6 +6,7 @@ import RaceGameSettings from '@/components/game/RaceGameSettings'
 import RaceControlsHelp from '@/components/game/RaceControlsHelp'
 import RaceFullscreenBar from '@/components/game/RaceFullscreenBar'
 import RaceHornButton from '@/components/game/RaceHornButton'
+import RaceMatchOverlay from '@/components/game/RaceMatchOverlay'
 import RaceMiniMap from '@/components/game/RaceMiniMap'
 import RaceProgress from '@/components/game/RaceProgress'
 import RaceTouchControls from '@/components/game/RaceTouchControls'
@@ -56,10 +57,12 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
   const [sirenBody, setSirenBody] = useState<CarBody | null>(null)
   const hasSiren = !!SIRENS[config.body]
   const siren = sirenBody === config.body
-  const { phase, hud, wasLoaded, handleStart, handleRestart, handleInput, handleCamera, getMap, setCanvas } =
-    useRaceGameActions(config, sound, siren)
   const lobby = useRaceLobbyActions()
+  const { phase, hud, wasLoaded, handleStart, handleRestart, handleInput, handleCamera, getMap, setCanvas } =
+    useRaceGameActions(config, sound, siren, lobby)
   const [versus, setVersus] = useState(false)
+  // a race against another player: the track is the shared seed, nothing of the solo settings applies, restarting is not allowed
+  const match = lobby.state.match
   const [showMap, setShowMap] = useState(true)
   const [showHelp, setShowHelp] = useState(false)
   const isTouch = useMediaQuery('(pointer: coarse)')
@@ -204,6 +207,13 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
     return () => clearTimeout(timer)
   }, [phase, mouseIdle, mouseTick])
 
+  // a matched race needs the engine: load it now (the versus screen stays up, showing both cars, until it is there)
+  const matchRoom = match?.room
+  useEffect(() => {
+    if (matchRoom && phase === 'intro') handleStart()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `handleStart` only reads refs and sets state
+  }, [matchRoom, phase])
+
   const handleMultiplayer = (): void => {
     setVersus(true)
     lobby.join(toRaceCar(config))
@@ -217,7 +227,8 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
   const handlePickCar = (body: CarBody, preset: CarPreset): void =>
     onPickPreset ? onPickPreset(body, preset) : onChange({ body, color: preset.color })
 
-  if (phase !== 'playing' && versus) {
+  // the versus screen, unless a race is on and the engine is ready for it
+  if (versus && !(match && phase === 'playing')) {
     return (
       <Suspense fallback={<p className="py-10 text-center text-[var(--color-muted)]">{t('race.loading')}</p>}>
         <RaceVersusScreen
@@ -374,7 +385,17 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
             </div>
           )}
 
-          {hud?.wrecked && (
+          {match && (
+            <RaceMatchOverlay
+              key={match.room}
+              lobby={lobby}
+              car={{ body: config.body, color: config.color }}
+              bumps={hud?.bumps ?? 0}
+              gap={hud?.gap ?? null}
+            />
+          )}
+
+          {!match && hud?.wrecked && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-4">
               <div role="alertdialog" className="max-w-sm rounded-xl bg-white p-5 text-center text-black shadow-xl">
                 <div className="text-5xl" aria-hidden>
@@ -394,7 +415,7 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
             </div>
           )}
 
-          {hud?.finished && !hud.wrecked && (
+          {!match && hud?.finished && !hud.wrecked && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-4">
               <div role="alertdialog" className="max-w-sm rounded-xl bg-white p-5 text-center text-black shadow-xl">
                 <div className="text-5xl" aria-hidden>
@@ -485,33 +506,39 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
           >
             {t('race.map')}
           </button>
-          <button
-            type="button"
-            onClick={handleShare}
-            title={t('race.shareHint')}
-            className="shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
-          >
-            <span aria-hidden>{copied ? '✅' : '🔗'}</span> {copied ? t('share.copied') : t('race.share')}
-          </button>
-          <button
-            type="button"
-            onClick={handleRestart}
-            title={t('race.restartHint')}
-            className="shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
-          >
-            {t('race.restart')}
-          </button>
+          {!match && (
+            <>
+              <button
+                type="button"
+                onClick={handleShare}
+                title={t('race.shareHint')}
+                className="shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
+              >
+                <span aria-hidden>{copied ? '✅' : '🔗'}</span> {copied ? t('share.copied') : t('race.share')}
+              </button>
+              <button
+                type="button"
+                onClick={handleRestart}
+                title={t('race.restartHint')}
+                className="shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
+              >
+                {t('race.restart')}
+              </button>
+            </>
+          )}
         </div>
         {isTouch && <p className="mt-1 text-xs text-[var(--color-muted)]">{t('race.immersiveHint')}</p>}
       </div>
 
       {isTouch ? (
-        <details className="rounded-lg border border-[var(--color-border)] p-3">
-          <summary className="cursor-pointer font-semibold">{t('race.touch.settings')}</summary>
-          <div className="mt-3">
-            <RaceGameSettings config={config} onChange={onChange} onPickBody={onPickBody} />
-          </div>
-        </details>
+        !match && (
+          <details className="rounded-lg border border-[var(--color-border)] p-3">
+            <summary className="cursor-pointer font-semibold">{t('race.touch.settings')}</summary>
+            <div className="mt-3">
+              <RaceGameSettings config={config} onChange={onChange} onPickBody={onPickBody} />
+            </div>
+          </details>
+        )
       ) : (
         <div className="flex min-w-0 flex-col gap-4">
           {showMap && !fullscreen && (
@@ -527,7 +554,7 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
 
           {hud && <RaceProgress km={hud.km} />}
 
-          <RaceGameSettings config={config} onChange={onChange} onPickBody={onPickBody} />
+          {!match && <RaceGameSettings config={config} onChange={onChange} onPickBody={onPickBody} />}
         </div>
       )}
     </div>

@@ -333,6 +333,41 @@ describe('RaceGateway lifecycle', () => {
     expect((await t.lobby.get(idB))!.status).toBe('free')
   })
 
+  it('resends start to a player who resumes during a race', async () => {
+    const t = setup()
+    const a = await t.join()
+    const b = await t.join('10.0.0.2')
+    const idB = b.last('welcome')!.you.id
+    const { token } = a.last('welcome')!
+    a.say({ t: 'challenge', to: idB })
+    await flush()
+    b.say({ t: 'accept', id: b.last('challenge')!.id })
+    await flush()
+    const first = a.last('start')!
+    a.close()
+    await flush(1000)
+    const again = await t.connect()
+    again.say({ t: 'hello', car: null, resume: token })
+    await flush()
+    const { now: sentAt, ...same } = first
+    const { now: resentAt, ...again1 } = again.last('start')!
+    expect(again1).toEqual(same)
+    expect(resentAt!).toBeGreaterThan(sentAt!) // a fresh server time, for the client's clock offset
+    expect(b.last('result')).toBeUndefined() // the race goes on
+  })
+
+  it('does not send start to a player who resumes outside a race', async () => {
+    const t = setup()
+    const a = await t.join()
+    const { token } = a.last('welcome')!
+    a.close()
+    await flush()
+    const again = await t.connect()
+    again.say({ t: 'hello', car: null, resume: token })
+    await flush()
+    expect(again.last('start')).toBeUndefined()
+  })
+
   it('ends a challenge when the challenger is removed', async () => {
     const t = setup()
     const a = await t.join()

@@ -286,7 +286,9 @@ export class RaceGateway implements OnModuleInit, OnModuleDestroy {
     }
     conn.id = id
     this.byPlayer.set(id, conn)
-    await this.dispatch(result.out)
+    // A resume during a race: `welcome` + `lobby` do not carry the race, so send `start` again.
+    const out = msg.resume ? [...result.out, ...(await this.rooms.resend(id))] : result.out
+    await this.dispatch(out)
   }
 
   /** More than `RACE_MESSAGES_PER_SECOND_MAX` frames in a second: the player is removed for good and the socket closed. */

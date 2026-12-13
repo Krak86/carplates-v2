@@ -110,6 +110,64 @@ describe('useRaceLobbyActions', () => {
     ])
   })
 
+  it('hands the opponent state and bumps to the engine listener without a render, and sends the race messages', () => {
+    const { view, ws } = setup()
+    act(() => ws.receive(welcome()))
+    const events: unknown[] = []
+    let renders = 0
+    const off = view.result.current.onRaceEvent(e => events.push(e))
+    const before = view.result.current.state
+    act(() => {
+      ws.receive({ t: 'opp-state', z: 100, x: 0.2, speed: 5000, at: 1 })
+      ws.receive({ t: 'opp-hit', id: 3, side: -1, rear: true })
+      renders++
+    })
+    expect(events).toEqual([
+      { t: 'opp-state', z: 100, x: 0.2, speed: 5000, at: 1 },
+      { t: 'opp-hit', id: 3, side: -1, rear: true }
+    ])
+    expect(view.result.current.state).toBe(before) // the reducer was never involved
+    expect(renders).toBe(1)
+    off()
+    act(() => ws.receive({ t: 'opp-state', z: 200, x: 0, speed: 1, at: 2 }))
+    expect(events).toHaveLength(2)
+
+    act(() => {
+      view.result.current.sendRace({ t: 'state', z: 5, x: 0, speed: 1 })
+      view.result.current.sendRace({ t: 'hit', id: 1, side: 1, rear: false })
+      view.result.current.sendRace({ t: 'finish' })
+      view.result.current.sendRace({ t: 'forfeit' })
+    })
+    expect(ws.sent.slice(-4)).toEqual([
+      { t: 'state', z: 5, x: 0, speed: 1 },
+      { t: 'hit', id: 1, side: 1, rear: false },
+      { t: 'finish' },
+      { t: 'forfeit' }
+    ])
+  })
+
+  it('measures the server clock from start and puts the green light on this device clock', () => {
+    vi.setSystemTime(new Date('2026-12-13T12:00:00Z'))
+    const { view, ws } = setup()
+    act(() => ws.receive(welcome()))
+    const serverNow = Date.now() + 4000 // the device clock is 4 s behind the server
+    act(() =>
+      ws.receive({
+        t: 'start',
+        room: 'r',
+        seed: 1,
+        startAt: serverNow + 6000,
+        now: serverNow,
+        slot: 0,
+        opponent: player('a')
+      })
+    )
+    expect(view.result.current.clockOffset()).toBe(4000)
+    expect(view.result.current.state.match?.greenAt).toBe(Date.now() + 6000)
+    act(() => view.result.current.leaveMatch())
+    expect(view.result.current.state.match).toBeNull()
+  })
+
   it('answers "Still here?" with here and clears the card', () => {
     const { view, ws } = setup()
     act(() => ws.receive(welcome()))

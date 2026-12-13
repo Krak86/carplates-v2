@@ -38,7 +38,11 @@ function lobbyOf(state: LobbyState): RaceLobby {
     accept: vi.fn(),
     decline: vi.fn(),
     here: vi.fn(),
-    dismissNotice: vi.fn()
+    dismissNotice: vi.fn(),
+    sendRace: vi.fn(),
+    onRaceEvent: vi.fn(() => () => undefined),
+    clockOffset: () => 0,
+    leaveMatch: vi.fn()
   }
 }
 
@@ -116,7 +120,7 @@ describe('RaceVersusScreen', () => {
   })
 
   it('a matched race shows the opponent in the P2 slot', () => {
-    renderScreen({ ...online, match: { room: 'r', seed: 1, startAt: 1, slot: 0, opponent: a } })
+    renderScreen({ ...online, match: { room: 'r', seed: 1, startAt: 1, greenAt: 1, slot: 0, opponent: a } })
     expect(screen.getAllByText('P2').length).toBeGreaterThan(0)
   })
 

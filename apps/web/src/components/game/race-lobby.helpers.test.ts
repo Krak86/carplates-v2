@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import {
   carLook,
+  formatRaceTime,
   initialLobbyState,
   isFatalError,
   lobbyReducer,
+  matchPhase,
+  raceOutcome,
   secondsLeft,
   sortedPlayers
 } from './race-lobby.helpers'
@@ -77,19 +80,81 @@ describe('lobbyReducer', () => {
     expect(withdrawn.notice).toBeNull()
   })
 
-  it('start matches the players and clears the challenges; result goes back to the lobby', () => {
-    const busy: LobbyState = { ...online, incoming: [{ id: 'c1', from: 'a', expiresAt: 1 }], outgoing: null }
-    const started = lobbyReducer(busy, {
+  const start = (room = 'r1', offset = 0) =>
+    ({
       type: 'server',
-      msg: { t: 'start', room: 'r1', seed: 7, startAt: 100, slot: 1, opponent: player('a') }
-    })
+      offset,
+      msg: { t: 'start', room, seed: 7, startAt: 10_000, slot: 1, opponent: player('a') }
+    }) as const
+
+  it('start matches the players, clears the challenges and puts the green light on this device clock', () => {
+    const busy: LobbyState = { ...online, incoming: [{ id: 'c1', from: 'a', expiresAt: 1 }], outgoing: null }
+    const started = lobbyReducer(busy, start('r1', 2500)) // the server is 2.5 s ahead of this device
     expect(started.incoming).toEqual([])
-    expect(started.match).toMatchObject({ room: 'r1', seed: 7, slot: 1 })
+    expect(started.match).toMatchObject({ room: 'r1', seed: 7, slot: 1, startAt: 10_000, greenAt: 7500 })
+    expect(started.result).toBeNull()
+  })
+
+  it('the result keeps the race on screen (the results card) until the player goes back to the lobby', () => {
+    const started = lobbyReducer(online, start())
     const over = lobbyReducer(started, {
       type: 'server',
-      msg: { t: 'result', winner: 'a', timeMs: 1, reason: 'finish' }
+      msg: { t: 'result', winner: 'a', timeMs: 1234, reason: 'finish' }
     })
-    expect(over.match).toBeNull()
+    expect(over.match).not.toBeNull()
+    expect(over.result).toEqual({ winner: 'a', timeMs: 1234, reason: 'finish' })
+    const back = lobbyReducer(over, { type: 'leave-match' })
+    expect(back.match).toBeNull()
+    expect(back.result).toBeNull()
+  })
+
+  it('a rematch (a new start) replaces the match and the result; a resent start of the same race keeps the result', () => {
+    const over = lobbyReducer(lobbyReducer(online, start('r1')), {
+      type: 'server',
+      msg: { t: 'result', winner: 'me', timeMs: 5, reason: 'finish' }
+    })
+    expect(lobbyReducer(over, start('r1')).result).not.toBeNull()
+    const again = lobbyReducer(over, start('r2'))
+    expect(again.match?.room).toBe('r2')
+    expect(again.result).toBeNull()
+  })
+
+  it('opp-state and opp-hit change nothing (the hook feeds the engine directly)', () => {
+    const racing = lobbyReducer(online, start())
+    expect(lobbyReducer(racing, { type: 'server', msg: { t: 'opp-state', z: 1, x: 0, speed: 1, at: 1 } })).toBe(racing)
+    expect(lobbyReducer(racing, { type: 'server', msg: { t: 'opp-hit', id: 1, side: 0, rear: true } })).toBe(racing)
+  })
+
+  it('race noise (not-in-room, a refused state) is not shown while racing, a refused rematch is shown after the result', () => {
+    const racing = lobbyReducer(online, start())
+    expect(lobbyReducer(racing, { type: 'server', msg: { t: 'error', code: 'rate-limited' } })).toBe(racing)
+    expect(lobbyReducer(racing, { type: 'server', msg: { t: 'error', code: 'not-in-room' } })).toBe(racing)
+    const over = lobbyReducer(racing, {
+      type: 'server',
+      msg: { t: 'result', winner: null, timeMs: null, reason: 'cap' }
+    })
+    expect(lobbyReducer(over, { type: 'server', msg: { t: 'error', code: 'busy' } }).notice).toEqual({
+      kind: 'error',
+      code: 'busy'
+    })
+    expect(lobbyReducer(over, { type: 'server', msg: { t: 'error', code: 'not-in-room' } })).toBe(over)
+  })
+
+  it('losing the connection mid-race ends it for us; a new identity after a failed resume has no race', () => {
+    const racing = lobbyReducer(online, start())
+    const lost = lobbyReducer(racing, { type: 'closed', because: 'lost' })
+    expect(lost.result).toEqual({ winner: null, timeMs: null, reason: 'disconnect' })
+    expect(lobbyReducer(online, { type: 'closed', because: 'lost' }).result).toBeNull() // no race, no result
+    const joined = lobbyReducer(racing, {
+      type: 'server',
+      msg: { t: 'welcome', you: player('someone-else'), token: 'token-99999', max: 200 }
+    })
+    expect(joined.match).toBeNull()
+    const resumed = lobbyReducer(racing, {
+      type: 'server',
+      msg: { t: 'welcome', you: me, token: 'token-12345', max: 200 }
+    })
+    expect(resumed.match).not.toBeNull()
   })
 
   it('idle sets the deadline and answering clears it', () => {
@@ -127,6 +192,32 @@ describe('lobbyReducer', () => {
   it('declining removes the card at once', () => {
     const asked: LobbyState = { ...online, incoming: [{ id: 'c1', from: 'a', expiresAt: 1 }] }
     expect(lobbyReducer(asked, { type: 'decline', id: 'c1' }).incoming).toEqual([])
+  })
+})
+
+describe('match helpers', () => {
+  it('matchPhase: VS splash, 3-2-1, GO, then the race', () => {
+    const green = 100_000
+    expect(matchPhase(green, green - 5000)).toEqual({ kind: 'splash' })
+    expect(matchPhase(green, green - 3000)).toEqual({ kind: 'count', n: 3 })
+    expect(matchPhase(green, green - 2001)).toEqual({ kind: 'count', n: 3 })
+    expect(matchPhase(green, green - 1500)).toEqual({ kind: 'count', n: 2 })
+    expect(matchPhase(green, green - 1)).toEqual({ kind: 'count', n: 1 })
+    expect(matchPhase(green, green)).toEqual({ kind: 'go' })
+    expect(matchPhase(green, green + 799)).toEqual({ kind: 'go' })
+    expect(matchPhase(green, green + 800)).toEqual({ kind: 'race' })
+  })
+
+  it('formatRaceTime: m:ss.t, plain seconds under a minute', () => {
+    expect(formatRaceTime(42_190)).toBe('42.1')
+    expect(formatRaceTime(187_450)).toBe('3:07.4')
+    expect(formatRaceTime(60_000)).toBe('1:00.0')
+  })
+
+  it('raceOutcome reads the winner from the viewer side', () => {
+    expect(raceOutcome({ winner: 'me', timeMs: 1, reason: 'finish' }, 'me')).toBe('win')
+    expect(raceOutcome({ winner: 'a', timeMs: 1, reason: 'finish' }, 'me')).toBe('lose')
+    expect(raceOutcome({ winner: null, timeMs: null, reason: 'cap' }, 'me')).toBe('none')
   })
 })
 

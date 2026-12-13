@@ -65,14 +65,56 @@ export class RoomService {
     out.push(
       {
         to: a,
-        msg: { t: 'start', room: room.id, seed: room.seed, startAt: room.startAt, slot: 0, opponent: publicPlayer(pb) }
+        msg: {
+          t: 'start',
+          room: room.id,
+          seed: room.seed,
+          startAt: room.startAt,
+          now,
+          slot: 0,
+          opponent: publicPlayer(pb)
+        }
       },
       {
         to: b,
-        msg: { t: 'start', room: room.id, seed: room.seed, startAt: room.startAt, slot: 1, opponent: publicPlayer(pa) }
+        msg: {
+          t: 'start',
+          room: room.id,
+          seed: room.seed,
+          startAt: room.startAt,
+          now,
+          slot: 1,
+          opponent: publicPlayer(pa)
+        }
       }
     )
     return { ok: true, room, out }
+  }
+
+  /**
+   * A player who resumed with their token during a race gets the `start` message again (same seed and green-light time), so the
+   * client can rebuild the race. Nothing when they are not in a room. The opponent's last state follows from their next update.
+   */
+  async resend(playerId: string): Promise<Outbound[]> {
+    const found = await this.roomOf(playerId)
+    if (!found) return []
+    const { room, other } = found
+    const opponent = await this.lobby.get(other)
+    if (!opponent) return []
+    return [
+      {
+        to: playerId,
+        msg: {
+          t: 'start',
+          room: room.id,
+          seed: room.seed,
+          startAt: room.startAt,
+          now: Date.now(),
+          slot: room.players[0] === playerId ? 0 : 1,
+          opponent: publicPlayer(opponent)
+        }
+      }
+    ]
   }
 
   private newTrack(): CarTrack {

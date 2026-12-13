@@ -1,4 +1,10 @@
-import { RACE_PING_SECONDS, serverMessageSchema, type ClientMessage, type RaceCar } from '@carplates/shared'
+import {
+  RACE_PING_SECONDS,
+  serverMessageSchema,
+  type ClientMessage,
+  type RaceCar,
+  type ServerMessage
+} from '@carplates/shared'
 import { useCallback, useEffect, useReducer, useRef } from 'react'
 
 import { raceSocketUrl } from '@/lib/api'
@@ -14,6 +20,11 @@ export const HIDDEN_LEAVE_MS = 60_000
 /** Close codes after which the server will not take us back: policy (rate / abuse / ip), try again later (lobby full), removed. */
 const FINAL_CLOSE_CODES: readonly number[] = [1000, 1008, 1013]
 
+/** What the opponent's car does: handed to the engine as it arrives, never through React state (ten a second). */
+export type RaceEvent = Extract<ServerMessage, { t: 'opp-state' | 'opp-hit' }>
+/** What the engine sends during a race. */
+export type RaceSend = Extract<ClientMessage, { t: 'state' | 'hit' | 'finish' | 'forfeit' }>
+
 export type RaceLobby = {
   state: LobbyState
   /** Connect and join with a random name; `car` is shown to the others. */
@@ -27,6 +38,14 @@ export type RaceLobby = {
   decline: (id: string) => void
   /** The answer to "Still here?". */
   here: () => void
+  /** A race message from the engine (`state`, `hit`, `finish`, `forfeit`); dropped while the socket is not open. */
+  sendRace: (msg: RaceSend) => void
+  /** The opponent's `opp-state` / `opp-hit`; returns the unsubscribe. */
+  onRaceEvent: (listener: (event: RaceEvent) => void) => () => void
+  /** Server clock minus this device's clock in ms, from the last `start` (0 until then). */
+  clockOffset: () => number
+  /** "Back to lobby" after a race. */
+  leaveMatch: () => void
   dismissNotice: () => void
 }
 
@@ -46,6 +65,8 @@ export function useRaceLobbyActions(): RaceLobby {
   const pingTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
   const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const hiddenTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const listeners = useRef(new Set<(event: RaceEvent) => void>())
+  const offset = useRef(0)
 
   const send = (msg: ClientMessage): void => {
     const ws = socket.current
@@ -79,7 +100,12 @@ export function useRaceLobbyActions(): RaceLobby {
         send({ t: 'hello', car: car.current })
       }
       if (msg.t === 'kick' || (msg.t === 'error' && isFatalError(msg.code, !!token.current))) wanted.current = false
-      dispatch({ type: 'server', msg })
+      if (msg.t === 'opp-state' || msg.t === 'opp-hit') {
+        for (const listener of listeners.current) listener(msg)
+        return
+      }
+      if (msg.t === 'start') offset.current = msg.now === undefined ? 0 : msg.now - Date.now()
+      dispatch({ type: 'server', msg, offset: msg.t === 'start' ? offset.current : 0 })
     }
     ws.onclose = event => {
       if (socket.current !== ws) return // an older socket we replaced or left
@@ -168,6 +194,14 @@ export function useRaceLobbyActions(): RaceLobby {
       send({ t: 'here' })
       dispatch({ type: 'idle-answered' })
     },
-    dismissNotice: () => dispatch({ type: 'dismiss-notice' })
+    dismissNotice: () => dispatch({ type: 'dismiss-notice' }),
+    sendRace: send,
+    onRaceEvent: listener => {
+      const set = listeners.current
+      set.add(listener)
+      return () => void set.delete(listener)
+    },
+    clockOffset: () => offset.current,
+    leaveMatch: () => dispatch({ type: 'leave-match' })
   }
 }

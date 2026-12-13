@@ -231,6 +231,8 @@ export const serverMessageSchema = z.discriminatedUnion('t', [
     room: idSchema,
     seed: z.number().int().min(0).max(4294967295),
     startAt: z.number().int(),
+    /** Server time (epoch ms) when this message was sent: the client's clock offset, so the countdown does not trust the device clock. Optional for an older server. */
+    now: z.number().int().optional(),
     /** 0 or 1: P1 / P2 frame. */
     slot: z.union([z.literal(0), z.literal(1)]),
     opponent: racePlayerSchema

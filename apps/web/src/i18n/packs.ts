@@ -139,7 +139,9 @@ export const PACKS = {
       'src/components/game/RaceLobbyList.tsx',
       'src/components/game/RaceChallengeCard.tsx',
       'src/components/game/RaceLobbyNotice.tsx',
-      'src/components/game/RaceIdleCard.tsx'
+      'src/components/game/RaceIdleCard.tsx',
+      'src/components/game/RaceMatchOverlay.tsx',
+      'src/components/game/RaceResultCard.tsx'
     ]
   },
   vin: {
