@@ -18,12 +18,17 @@ type Props = {
 
 const TILES = CAR_BODIES.flatMap(body => CAR_PRESETS[body].map(preset => ({ body, preset })))
 
+/** Examples of one body in the same paint look identical, so a car marks only the first of them. */
+const firstMatch = (a: { body: CarBody; color: string }): number => TILES.findIndex(x => same(a, x.body, x.preset))
+
 const same = (a: { body: CarBody; color: string }, body: CarBody, preset: CarPreset): boolean =>
   a.body === body && a.color.toLowerCase() === preset.color.toLowerCase()
 
 /** The car tiles (every body of the game in its example paints), the paint row and the dice. */
 export default function RaceCarGrid({ car, opponent, onPick, onPaint, onRandom }: Props): ReactNode {
   const { t } = useTranslation()
+  const mineIndex = firstMatch(car)
+  const theirsIndex = opponent ? firstMatch(opponent) : -1
   return (
     <section aria-label={t('raceVs.pickCar')} className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -38,9 +43,9 @@ export default function RaceCarGrid({ car, opponent, onPick, onPaint, onRandom }
       </div>
 
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-        {TILES.map(({ body, preset }) => {
-          const mine = same(car, body, preset)
-          const theirs = !!opponent && same(opponent, body, preset)
+        {TILES.map(({ body, preset }, index) => {
+          const mine = index === mineIndex
+          const theirs = index === theirsIndex
           return (
             <li key={`${body}-${preset.label}`} className="relative">
               <button

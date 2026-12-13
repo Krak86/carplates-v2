@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { RacePlayer } from '@carplates/shared'
 
 import RaceCarThumb from '@/components/game/RaceCarThumb'
+import RaceInviteButton from '@/components/game/RaceInviteButton'
 import RacePlayerBadge from '@/components/game/RacePlayerBadge'
 
 import { carLook, connectionQuality } from './race-lobby.helpers'
@@ -51,6 +52,7 @@ export default function RaceLobbyList({
           {t(`raceVs.net.${quality}`, { ms: rttMs })}
         </p>
       )}
+      <RaceInviteButton />
       {players.length === 0 ? (
         <p className="rounded-lg border border-dashed border-[var(--color-border)] p-3 text-sm text-[var(--color-muted)]">
           {t('raceVs.empty')}
