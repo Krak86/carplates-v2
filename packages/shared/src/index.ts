@@ -1431,6 +1431,7 @@ export {
   RACE_MESSAGES_PER_SECOND_MAX,
   RACE_PING_SECONDS,
   RACE_STATE_HZ,
+  RACE_UNITS_PER_KM,
   RACE_STATUSES,
   raceCarSchema,
   raceHitSchema,

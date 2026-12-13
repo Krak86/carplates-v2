@@ -1,6 +1,13 @@
 import { randomBytes } from 'node:crypto'
 import { Inject, Injectable } from '@nestjs/common'
-import { RACE_MAX_SPEED, RACE_MAX_X, type RaceHit, type RaceResult, type RaceState } from '@carplates/shared'
+import {
+  RACE_MAX_SPEED,
+  RACE_MAX_X,
+  RACE_UNITS_PER_KM,
+  type RaceHit,
+  type RaceResult,
+  type RaceState
+} from '@carplates/shared'
 import { LobbyService } from './lobby.service.js'
 import type { RaceStore } from './race.store.js'
 import {
@@ -71,6 +78,7 @@ export class RoomService {
           seed: room.seed,
           startAt: room.startAt,
           now,
+          finishKm: this.finishKm(),
           slot: 0,
           opponent: publicPlayer(pb)
         }
@@ -83,6 +91,7 @@ export class RoomService {
           seed: room.seed,
           startAt: room.startAt,
           now,
+          finishKm: this.finishKm(),
           slot: 1,
           opponent: publicPlayer(pa)
         }
@@ -110,11 +119,16 @@ export class RoomService {
           seed: room.seed,
           startAt: room.startAt,
           now: Date.now(),
+          finishKm: this.finishKm(),
           slot: room.players[0] === playerId ? 0 : 1,
           opponent: publicPlayer(opponent)
         }
       }
     ]
+  }
+
+  private finishKm(): number {
+    return this.limits.finishZ / RACE_UNITS_PER_KM
   }
 
   private newTrack(): CarTrack {

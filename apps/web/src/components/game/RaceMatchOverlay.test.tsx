@@ -71,6 +71,14 @@ describe('RaceMatchOverlay before the green light', () => {
     expect(screen.queryByText(/GO|СТАРТ/)).toBeNull()
   })
 
+  it('leaves GO for the race even when the last tick lands just before GO ends (ticks not aligned with the green light)', () => {
+    vi.setSystemTime(new Date('2026-12-13T12:00:00.037Z')) // the 100 ms ticks run at .137, .237 ... .737: the last one is before GO ends
+    show(lobbyOf({}))
+    act(() => void vi.advanceTimersByTime(7500))
+    expect(screen.queryByText(/GO|СТАРТ/)).toBeNull()
+    expect(screen.getByRole('button', { name: /Leave the race|Вийти з гонки|Выйти из гонки/ })).toBeTruthy()
+  })
+
   it('during the race shows the gap and a way out; the way out forfeits', () => {
     vi.setSystemTime(GREEN + 5000)
     const lobby = lobbyOf({})

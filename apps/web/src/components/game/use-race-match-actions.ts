@@ -34,6 +34,7 @@ export function useRaceMatchActions(
       slot: current.slot,
       opponent: carLook(current.opponent.car),
       greenAt: current.greenAt,
+      finishKm: current.finishKm,
       link: {
         state: s => send({ t: 'state', z: s.z, x: s.x, speed: s.speed }),
         hit: h => send({ t: 'hit', id: h.id, side: h.side, rear: h.rear }),

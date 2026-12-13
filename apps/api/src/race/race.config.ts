@@ -1,4 +1,4 @@
-import { DEFAULT_RACE_LIMITS, type RaceLimits } from '@carplates/shared'
+import { DEFAULT_RACE_LIMITS, RACE_UNITS_PER_KM, type RaceLimits } from '@carplates/shared'
 
 import type { Env } from '../env.js'
 
@@ -20,6 +20,7 @@ export const raceLimitsFromEnv = (env: Env): RaceLimits => {
     challengeTtlMs: ms(env.RACE_CHALLENGE_SECONDS, d.challengeTtlMs),
     declineCooldownMs: ms(env.RACE_DECLINE_COOLDOWN_SECONDS, d.declineCooldownMs),
     incomingMax: env.RACE_INCOMING_MAX ?? d.incomingMax,
+    finishZ: env.RACE_FINISH_KM === undefined ? d.finishZ : Math.round(env.RACE_FINISH_KM * RACE_UNITS_PER_KM),
     rerollMs: ms(env.RACE_REROLL_SECONDS, d.rerollMs)
   }
 }

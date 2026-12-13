@@ -219,6 +219,16 @@ Built as in sections 2 and 4; what the code does is in `docs/features-reference.
 - The DNF on a long disconnect is the server's (5 s resume window + 2 s sweep, under the 10 s of the plan).
 - Still open: two-browser manual check and a Playwright e2e, CSP `connect-src wss:`, the load test, per-screen traffic drift.
 
+## Step 5 result: two-browser check (2026-12-13)
+
+- **e2e** `e2e/tests/race-multiplayer.spec.ts` runs two real Chromium contexts against the production build (see features-reference "Multiplayer racing"). Passes 8 of 8 with `--repeat-each=2 --workers=1`. Not parallel on purpose: 3 sockets per IP.
+- **Shorter finish for tests:** `RACE_FINISH_KM` (env, default 10) -> `limits.finishZ` -> `start.finishKm` -> engine. Production is unchanged (10 km); `e2e/scripts/start-server.ts` sets 0.1.
+- **Bug found and fixed:** the overlay stayed on "GO!" forever when its last 100 ms tick landed before the GO window ended (no Leave button, no gap). Unit test added (unaligned ticks).
+- **Not run in real browsers:** ramming (from behind, from the side) and the idle kick: unit tests only. A throttled network was simulated with a cut / refused socket, not with bandwidth limits.
+- **CSP:** `wss://carsua.app` added to `csp_site_connect_src`. The e2e injects the real header and passes with no CSP violation.
+- **Load test (not done; run after deploy of 2b, against a local api first):** a small `ws` script (node, `scripts/`) that (1) opens 300 sockets with `hello`, sends a `ping` every 25 s; (2) pairs 100 of them into 50 races (challenge + accept), sends `state` at 10 Hz (z grows ~ speed * dt, x within the road) and a `finish` at the end; run with `THROTTLE_DISABLED=true` and `RACE_PER_IP_MAX=500`. Watch: api RSS < 400 MB, event-loop lag < 20 ms, `/api/plate` latency unchanged, `GET /api/admin/race` (online, activeRaces, msgPerSec). Record the numbers here and tune `RACE_*`.
+- **Left:** deploy, the load test, the admin tab for `GET /api/admin/race`, a same-seed-same-road engine test, traffic drift between the two screens (not seen: the e2e does not compare screens).
+
 ### Start here for step 4 (done)
 
 - Client entry points: `state.match` (the `start` message: `room`, `seed`, `startAt` on the server clock, `slot`, `opponent`) in `race-lobby.helpers.ts`; `RaceVersusScreen` stops at the P2 slot; `Racer.setMatch(seed)` already exists in `lib/racer/engine.ts`.

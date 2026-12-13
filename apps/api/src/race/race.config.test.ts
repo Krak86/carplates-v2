@@ -12,6 +12,10 @@ describe('raceLimitsFromEnv', () => {
     expect(raceLimitsFromEnv(env({}))).toEqual(DEFAULT_RACE_LIMITS)
   })
 
+  it('RACE_FINISH_KM sets the finish distance in world units', () => {
+    expect(raceLimitsFromEnv(env({ RACE_FINISH_KM: 0.1 })).finishZ).toBe(36_000)
+  })
+
   it('takes counts as they are and seconds as milliseconds', () => {
     const limits = raceLimitsFromEnv(
       env({

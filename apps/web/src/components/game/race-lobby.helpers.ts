@@ -164,7 +164,8 @@ function serverMessage(
           startAt: msg.startAt,
           greenAt: msg.startAt - offset,
           slot: msg.slot,
-          opponent: msg.opponent
+          opponent: msg.opponent,
+          finishKm: msg.finishKm
         }
       }
     case 'result':

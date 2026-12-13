@@ -22,6 +22,7 @@ Object.assign(process.env, {
   THROTTLE_DISABLED: 'true',
   // NHTSA is a live third party: point it at a closed local port so its blocks fail fast (502, section hides) instead of flaking on the network.
   NHTSA_BASE_URL: 'http://127.0.0.1:1',
+  RACE_FINISH_KM: '0.1', // the racer e2e finishes a race in seconds, not after 10 km
   NHTSA_SAFETY_RATINGS_BASE_URL: 'http://127.0.0.1:1'
 })
 

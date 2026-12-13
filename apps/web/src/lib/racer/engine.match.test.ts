@@ -67,8 +67,14 @@ let hud: RacerHud
 const link = { state: vi.fn(), hit: vi.fn(), finish: vi.fn(), forfeit: vi.fn() } satisfies MatchLink
 
 /** Starts a race with the green light `inMs` from now; the opponent is on the other side of the grid. */
-function startMatch(inMs: number, slot: 0 | 1 = 0): void {
-  const match: MatchOptions = { slot, link, opponent: { body: 'sedan', color: '#1d4e9e' }, greenAt: Date.now() + inMs }
+function startMatch(inMs: number, slot: 0 | 1 = 0, finishKm?: number): void {
+  const match: MatchOptions = {
+    slot,
+    link,
+    opponent: { body: 'sedan', color: '#1d4e9e' },
+    greenAt: Date.now() + inMs,
+    finishKm
+  }
   racer.setMatch(4242, match)
 }
 
@@ -221,5 +227,15 @@ describe('racer match: wreck and finish', () => {
     expect(link.forfeit).not.toHaveBeenCalled()
     const last = link.state.mock.calls.at(-1)![0] as { z: number }
     expect(last.z).toBeGreaterThanOrEqual(0.03 * 360_000)
+  })
+
+  it('finishes at the distance the server set (finishKm), not at TEST_DRIVE_KM', () => {
+    startMatch(0, 0, 0.01)
+    racer.setInput({ faster: true })
+    run(4000)
+    expect(hud.finished).toBe(true)
+    const last = link.state.mock.calls.at(-1)![0] as { z: number }
+    expect(last.z).toBeGreaterThanOrEqual(0.01 * 360_000)
+    expect(last.z).toBeLessThan(0.03 * 360_000)
   })
 })

@@ -25,6 +25,7 @@ describe('RoomService create', () => {
   it('gives both players the seed, the start time and the other player', async () => {
     const r = await startRace()
     expect(sent(r.createOut, 'start')).toHaveLength(2)
+    expect(sent(r.createOut, 'start')[0]!.msg).toMatchObject({ finishKm: 10 }) // the client ends the drive where the server checks
     expect(r.room.startAt).toBe(Date.now() + 6000)
     expect((await r.lobby.get(r.a.id))!.roomId).toBe(r.room.id)
     expect(await r.rooms.count()).toBe(1)

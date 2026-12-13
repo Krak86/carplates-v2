@@ -57,6 +57,8 @@ export type MatchOptions = {
   opponent: { body: CarBody; color: string }
   /** Green light, `Date.now()` ms on this device (the server's start time minus the clock offset). Before it the car is held at the line. */
   greenAt: number
+  /** The finish distance in km (the server's); default `TEST_DRIVE_KM`. */
+  finishKm?: number
 }
 
 export type Racer = {
@@ -350,6 +352,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
   let link: MatchLink | null = null
   let opp: Opponent | null = null
   let raceZ = 0 // distance driven this race in world units (signed: reversing takes it back), what the server calls z
+  let finishKm = TEST_DRIVE_KM // the distance that ends the drive: the server's in a match
   let greenAt = 0 // Date.now() ms; the car is held until then
   let stateAcc = 0
   let hitSeq = 0
@@ -665,7 +668,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     // the HUD shows speed / 100 as km/h; backing up does not count (in a match the distance is the one the server checks)
     if (matchSeed === null) driven += ((Math.max(0, speed) / 100) * dt) / 3600
     else driven = Math.max(0, raceZ) / UNITS_PER_KM
-    if (driven >= TEST_DRIVE_KM && !finished) {
+    if (driven >= finishKm && !finished) {
       finished = true
       emitHud(true)
     }
@@ -1330,6 +1333,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       link = match?.link ?? null
       opp = match ? makeOpponent(match.opponent, match.slot) : null
       greenAt = match?.greenAt ?? 0
+      finishKm = match?.finishKm ?? TEST_DRIVE_KM
       seenHits = new Set()
       hitSeq = 0
       stateAcc = 0

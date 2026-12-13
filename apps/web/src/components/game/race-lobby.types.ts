@@ -22,6 +22,8 @@ export type RaceMatch = {
   greenAt: number
   slot: 0 | 1
   opponent: RacePlayer
+  /** The finish distance the server checks (km); undefined = `TEST_DRIVE_KM`. */
+  finishKm?: number
 }
 
 /** A short-lived message under the versus screen. */

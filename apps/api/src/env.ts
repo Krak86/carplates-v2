@@ -178,6 +178,8 @@ const envSchema = z.object({
   RACE_CHALLENGE_SECONDS: z.coerce.number().int().min(5).max(300).optional(),
   RACE_DECLINE_COOLDOWN_SECONDS: z.coerce.number().int().min(0).max(3600).optional(),
   RACE_INCOMING_MAX: z.coerce.number().int().min(1).max(50).optional(),
+  /** The race finish in km (default 10): only the e2e / a test server shortens it. */
+  RACE_FINISH_KM: z.coerce.number().min(0.01).max(10).optional(),
   RACE_REROLL_SECONDS: z.coerce.number().int().min(0).max(600).optional(),
 
   /** Base URL of the internal Loki (`http://loki:3100`) behind the admin Logs tab. Unset = the tab shows "logs are not configured". Loki

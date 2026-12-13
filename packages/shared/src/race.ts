@@ -67,6 +67,9 @@ export type RaceLimits = {
   finishZ: number
 }
 
+/** World units per km driven: the engine's `raceZ` and the server's `finishZ` share it. */
+export const RACE_UNITS_PER_KM = 360_000
+
 export const DEFAULT_RACE_LIMITS: RaceLimits = {
   lobbyMax: 200,
   roomsMax: 50,
@@ -87,7 +90,7 @@ export const DEFAULT_RACE_LIMITS: RaceLimits = {
   hitCloseX: 1,
   strikesMax: 5,
   stateSlackMs: 500,
-  finishZ: 3_600_000
+  finishZ: 10 * RACE_UNITS_PER_KM
 }
 
 /** `GET /api/admin/race` and the one-minute log line: so the limits can be tuned from real numbers. */
@@ -233,6 +236,8 @@ export const serverMessageSchema = z.discriminatedUnion('t', [
     startAt: z.number().int(),
     /** Server time (epoch ms) when this message was sent: the client's clock offset, so the countdown does not trust the device clock. Optional for an older server. */
     now: z.number().int().optional(),
+    /** The finish distance in km (the server's `finishZ`); absent = TEST_DRIVE_KM. Only a test server shortens it (`RACE_FINISH_KM`). */
+    finishKm: z.number().min(0.01).max(10).optional(),
     /** 0 or 1: P1 / P2 frame. */
     slot: z.union([z.literal(0), z.literal(1)]),
     opponent: racePlayerSchema

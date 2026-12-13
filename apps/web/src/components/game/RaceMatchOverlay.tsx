@@ -39,7 +39,8 @@ export default function RaceMatchOverlay({ lobby, car, bumps, gap }: Props): Rea
 
   if (result) return <RaceResultCard lobby={lobby} bumps={bumps} />
 
-  const phase = matchPhase(match.greenAt, now)
+  // once `over` the clock has stopped, and its last tick may still be inside the GO window: the flag decides, not the stale `now`
+  const phase = over ? ({ kind: 'race' } as const) : matchPhase(match.greenAt, now)
   if (phase.kind === 'race')
     return (
       <>
