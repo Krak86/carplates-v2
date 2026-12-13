@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { countOwners } from './owners.js'
+import { countOwners, isOwnerStart } from './owners.js'
 
 const a = (operCode: number | null, operName: string | null) => ({ operCode, operName })
 
@@ -58,5 +58,21 @@ describe('countOwners', () => {
 
   it('falls back to the code when the name is missing', () => {
     expect(countOwners([a(300, null), a(100, null)])).toBe(2)
+  })
+})
+
+describe('isOwnerStart', () => {
+  it('matches what countOwners counts', () => {
+    expect(isOwnerStart(a(100, 'ПЕРВИННА РЕЄСТРАЦIЯ'))).toBe(true)
+    expect(isOwnerStart(a(300, 'ПЕРЕРЕЄСТРАЦIЯ У ЗВ`ЯЗКУ ЗІ ЗМІНОЮ ВЛАСНИКА'))).toBe(true)
+    expect(isOwnerStart(a(390, 'ПЕРЕРЕЄСТРАЦIЯ У ЗВ`ЯЗКУ ЗI ЗМIНОЮ КОЛЬОРУ ТЗ'))).toBe(false)
+    expect(isOwnerStart(a(310, 'ПЕРЕРЕЄСТРАЦІЯ У ЗВ`ЯЗКУ ЗІ ЗМІНОЮ ПРІЗВИЩА ВЛАСНИКА'))).toBe(false)
+    expect(isOwnerStart(a(2, 'НАЛЕЖНИЙ КОРИСТУВАЧ. РЕЄСТРАЦІЯ'))).toBe(false)
+  })
+
+  it('falls back to the code when the name is missing', () => {
+    expect(isOwnerStart(a(300, null))).toBe(true)
+    expect(isOwnerStart(a(100, null))).toBe(true)
+    expect(isOwnerStart(a(200, null))).toBe(false)
   })
 })
