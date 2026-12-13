@@ -177,13 +177,24 @@ test('a socket gone for more than 30 s loses the race (DNF)', async ({ browser }
     await Promise.all(
       [a, b].map(p => expect(p.page.getByRole('button', { name: 'Leave the race' })).toBeVisible({ timeout: 30_000 }))
     )
-    // A keeps driving: a parked car counts as idle after `raceIdleMs` (45 s), which on a slow runner can beat the 30 s resume window
-    await drive(a)
     b.setBlocked(true) // every reconnect is refused
     b.cutSocket()
-    // in a race a dropped socket may resume for `raceResumeMs` (30 s) + a sweep tick (2 s), so wait longer than that
-    await expect(a.page.getByText('You won!')).toBeVisible({ timeout: 50_000 })
-    await expect(a.page.getByText(/lost the connection/)).toBeVisible()
+    // A nudges its car now and then: a parked car counts as idle after `raceIdleMs` (45 s), which on a slow runner can beat the
+    // 30 s resume window, but holding the key down would let A finish the race alone first (a "finish" win, no disconnect text)
+    const nudge = async (): Promise<void> => {
+      await a.page.keyboard.down('ArrowUp')
+      await a.page.waitForTimeout(250)
+      await a.page.keyboard.up('ArrowUp')
+    }
+    await nudge()
+    const nudger = setInterval(() => void nudge().catch(() => {}), 10_000)
+    try {
+      // in a race a dropped socket may resume for `raceResumeMs` (30 s) + a sweep tick (2 s), so wait longer than that
+      await expect(a.page.getByText('You won!')).toBeVisible({ timeout: 50_000 })
+      await expect(a.page.getByText(/lost the connection/)).toBeVisible()
+    } finally {
+      clearInterval(nudger)
+    }
   } finally {
     await Promise.all([a.context.close(), b.context.close()])
   }
