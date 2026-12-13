@@ -70,7 +70,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
       - if: steps.e2e.outputs.run == 'true'
-        run: pnpm --filter @carplates/e2e exec playwright install --with-deps chromium
+        run: bash infra/ci/install-playwright.sh
       - if: steps.e2e.outputs.run == 'true'
         run: pnpm e2e
         env:
