@@ -7,6 +7,8 @@ import type { SirenTone } from './config'
  */
 export type Sound = {
   setEnabled: (on: boolean) => void
+  /** A paused game is silent, siren and horn included; resuming brings back whatever was on. */
+  setPaused: (on: boolean) => void
   /** Called every game step: engine pitch follows speed, a rumble plays while off the tarmac. */
   update: (speedPercent: number, offRoad: boolean) => void
   /** The siren wails until switched off; it ignores the sound toggle (the viewer asked for it explicitly). */
@@ -38,6 +40,7 @@ function noiseBuffer(ac: AudioContext): AudioBuffer {
 export function createSound(): Sound {
   let ac: AudioContext | null = null
   let enabled = false
+  let paused = false
   let lastCrash = 0
   let engineGain: GainNode
   let engineFilter: BiquadFilterNode
@@ -87,13 +90,13 @@ export function createSound(): Sound {
 
   function ensure(): AudioContext {
     ac ??= build()
-    void ac.resume()
+    if (!paused) void ac.resume()
     return ac
   }
 
   /** The context only sleeps when nothing is meant to be audible. */
   function suspendIfIdle(): void {
-    if (ac && !enabled && !siren && !horn) void ac.suspend()
+    if (ac && (paused || (!enabled && !siren && !horn))) void ac.suspend()
   }
 
   function beep(freq: number, at: number, length: number): void {
@@ -167,6 +170,12 @@ export function createSound(): Sound {
   }
 
   return {
+    setPaused(on) {
+      paused = on
+      if (!ac) return
+      if (on) void ac.suspend()
+      else if (enabled || siren || horn) void ac.resume()
+    },
     setEnabled(on) {
       enabled = on
       if (on) {

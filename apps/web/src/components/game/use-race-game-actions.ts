@@ -30,6 +30,7 @@ export function useRaceGameActions(
   sound: boolean,
   music: boolean,
   siren: boolean,
+  paused: boolean,
   lobby: RaceLobby
 ) {
   // Once the chunk has been fetched on this device it is in the HTTP cache — the size warning would be noise.
@@ -43,6 +44,7 @@ export function useRaceGameActions(
   const soundRef = useRef(sound)
   const musicRef = useRef(music)
   const sirenRef = useRef(siren)
+  const pausedRef = useRef(paused)
 
   useEffect(() => {
     configRef.current = config
@@ -65,11 +67,17 @@ export function useRaceGameActions(
   }, [siren])
 
   useEffect(() => {
+    pausedRef.current = paused
+    racerRef.current?.setPaused(paused)
+  }, [paused])
+
+  useEffect(() => {
     if (!engine || !canvas) return
     const racer = engine.createRacer(canvas, configRef.current, setHud)
     racer.setSound(soundRef.current)
     racer.setMusic(musicRef.current)
     racer.setSiren(sirenRef.current)
+    racer.setPaused(pausedRef.current)
     racerRef.current = racer
     return () => {
       racer.destroy()
@@ -102,6 +110,12 @@ export function useRaceGameActions(
     )
   }
 
+  /** Back to the intro (single or multiplayer): the canvas goes, which destroys the racer; the engine chunk stays loaded. */
+  const handleExit = (): void => {
+    setHud(null)
+    setPhase('intro')
+  }
+
   const handleRestart = (): void => racerRef.current?.restart()
 
   const handleInput = (input: Partial<RacerInput>): void => racerRef.current?.setInput(input)
@@ -110,5 +124,16 @@ export function useRaceGameActions(
 
   const getMap = (): MapView | null => racerRef.current?.getMap() ?? null
 
-  return { phase, hud, wasLoaded, handleStart, handleRestart, handleInput, handleCamera, getMap, setCanvas }
+  return {
+    phase,
+    hud,
+    wasLoaded,
+    handleStart,
+    handleRestart,
+    handleExit,
+    handleInput,
+    handleCamera,
+    getMap,
+    setCanvas
+  }
 }

@@ -8,6 +8,8 @@ import musicUrl from './audio/race-music.mp3'
  */
 export type Music = {
   setEnabled: (on: boolean) => void
+  /** Holds the track where it is (the context is suspended) and carries on from there. */
+  setPaused: (on: boolean) => void
   destroy: () => void
 }
 
@@ -24,6 +26,7 @@ export function createMusic(): Music {
   let buffer: AudioBuffer | null = null
   let loading = false
   let enabled = false
+  let paused = false
   let nextStart = 0
   let pumpTimer: ReturnType<typeof setInterval> | undefined
   let stopTimer: ReturnType<typeof setTimeout> | undefined
@@ -75,7 +78,7 @@ export function createMusic(): Music {
 
   /** The autoplay policy keeps a context suspended until a gesture; the first key or tap after switching on wakes it. */
   function wake(): void {
-    if (enabled && ac?.state === 'suspended' && !document.hidden) void ac.resume()
+    if (enabled && !paused && ac?.state === 'suspended' && !document.hidden) void ac.resume()
   }
 
   /** A hidden tab is silent: the game itself pauses there. */
@@ -95,6 +98,12 @@ export function createMusic(): Music {
   }
 
   return {
+    setPaused(on) {
+      paused = on
+      if (!ac || !enabled) return
+      if (on) void ac.suspend()
+      else if (!document.hidden) void ac.resume()
+    },
     setEnabled(on) {
       if (on === enabled) return
       enabled = on
@@ -112,7 +121,7 @@ export function createMusic(): Music {
         out.gain.cancelScheduledValues(ac.currentTime)
         out.gain.setValueAtTime(LEVEL, ac.currentTime)
         nextStart = 0
-        void ac.resume()
+        if (!paused) void ac.resume()
         pumpTimer = setInterval(pump, PUMP_MS)
         if (buffer) pump()
         else void load(ac)

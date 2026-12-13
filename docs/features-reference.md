@@ -169,6 +169,8 @@ The Social section lists Bluesky, Mechanics Q&A (Stack Exchange "Motor Vehicle M
 
 ## Test-drive racer
 
+Pause (2026-12-13, single drive only, never in a match): `Racer.setPaused` freezes `frame()` (no update, no render, no catch-up on resume), releases held keys and suspends both AudioContexts (`sound.ts` / `music.ts` guard their `resume()` calls with `paused`). `RaceGameStage` shows a pause card (Resume / Restart / Main race screen) from the Pause button, the fullscreen bar or the P key; "Main race screen" calls `handleExit` (phase back to `intro`, which destroys the racer; the engine chunk stays loaded) so Single drive or Multiplayer can be picked again.
+
 Practice vs a bot (2026-12-13): `lib/racer/bot.ts` (pure driver model, 3 levels easy/medium/hard, seeded) + `components/game/use-race-bot.ts`: a local `start` puts a normal match in the lobby state (opponent id `bot-<level>`), a 100 ms timer feeds the engine `opp-state`, `finish`/`forfeit` from the engine are caught in `sendRace` and the result is decided in the browser (nothing goes to the server; rematch = same bot). `RaceBotPanel` sits above the player list on the versus screen. Player names are never truncated (wrap).
 
 Files: `apps/web/src/lib/racer/`, `components/game/`; docs/plan-done.md "Test-drive racer game". Follow-ups: PLAN.md "Test-drive racer game".

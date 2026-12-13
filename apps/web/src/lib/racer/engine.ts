@@ -84,6 +84,8 @@ export type Racer = {
   endMatch: () => void
   /** Sound is off until the viewer turns it on. */
   setSound: (on: boolean) => void
+  /** Freezes the whole game (physics, drawing, engine / siren / horn / music) until switched off again; the held keys are released. */
+  setPaused: (on: boolean) => void
   /** The looped background track; its own switch, independent of `setSound` (on or off as the viewer left it). */
   setMusic: (on: boolean) => void
   /** Drives the same controls as the keyboard (the on-screen buttons); omitted flags keep their state. */
@@ -381,6 +383,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
 
   let raf = 0
   let destroyed = false
+  let paused = false
 
   const seg = (i: number): Segment => segments[i] as Segment
   const findSegment = (z: number): Segment => seg(Math.floor(z / SEGMENT_LENGTH) % segments.length)
@@ -1222,6 +1225,11 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
   }
 
   function frame(): void {
+    if (paused) {
+      last = performance.now() // no catch-up when the game resumes
+      if (!destroyed) raf = requestAnimationFrame(frame)
+      return
+    }
     // real elapsed time, fixed-step updates; a long gap (hidden tab) is capped so the car doesn't teleport
     const now = performance.now()
     const dt = Math.min(1, (now - last) / 1000)
@@ -1452,6 +1460,13 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       emitHud(true)
     },
     setSound: sound.setEnabled,
+    setPaused(on): void {
+      if (on === paused) return
+      paused = on
+      if (on) handleBlur()
+      sound.setPaused(on)
+      music.setPaused(on)
+    },
     setMusic: music.setEnabled,
     setSiren(on): void {
       sound.setSiren(on, SIRENS[cfg.body])

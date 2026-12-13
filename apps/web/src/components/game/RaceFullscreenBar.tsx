@@ -11,6 +11,8 @@ type Props = {
   map: Toggle
   onView: () => void
   help: Toggle
+  /** Pauses the game (omitted in a match, which cannot be paused). */
+  onPause?: () => void
   onRestart: () => void
   onExit: () => void
 }
@@ -44,6 +46,7 @@ export default function RaceFullscreenBar({
   map,
   onView,
   help,
+  onPause,
   onRestart,
   onExit
 }: Props): ReactNode {
@@ -63,6 +66,7 @@ export default function RaceFullscreenBar({
       <BarButton icon="🗺" label={t('race.bar.map')} pressed={map.on} onClick={map.onToggle} />
       <BarButton icon="👁" label={t('race.view')} onClick={onView} />
       <BarButton icon="?" label={t('race.help.title')} pressed={help.on} onClick={help.onToggle} />
+      {onPause && <BarButton icon="⏸" label={t('race.pause')} onClick={onPause} />}
       <BarButton icon="↺" label={t('race.restart')} onClick={onRestart} />
       <BarButton icon="✕" label={t('race.touch.exitFullscreen')} onClick={onExit} />
     </div>
