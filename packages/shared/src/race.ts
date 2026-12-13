@@ -197,8 +197,8 @@ export const clientMessageSchema = z.discriminatedUnion('t', [
   z.object({ t: z.literal('hit'), ...raceHitSchema.shape }),
   /** The sender reached the finish line; the server uses its own clock for the time. */
   z.object({ t: z.literal('finish') }),
-  /** Wreck or leaving a race. */
-  z.object({ t: z.literal('forfeit') })
+  /** Wreck (`wreck: true`, the car took too many bumps) or leaving a race. */
+  z.object({ t: z.literal('forfeit'), wreck: z.boolean().optional() })
 ])
 export type ClientMessage = z.infer<typeof clientMessageSchema>
 
@@ -210,7 +210,7 @@ export const raceResultSchema = z.object({
   /** Server time of the winner from the green light, ms. */
   timeMs: z.number().int().min(0).nullable(),
   /** Why it ended. */
-  reason: z.enum(['finish', 'forfeit', 'disconnect', 'idle', 'cap'])
+  reason: z.enum(['finish', 'forfeit', 'wreck', 'disconnect', 'idle', 'cap'])
 })
 export type RaceResult = z.infer<typeof raceResultSchema>
 

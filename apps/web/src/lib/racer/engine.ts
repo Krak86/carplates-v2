@@ -48,7 +48,8 @@ export type MatchLink = {
   state: (state: RaceState) => void
   hit: (hit: RaceHit) => void
   finish: () => void
-  forfeit: () => void
+  /** `wreck`: the car took too many bumps (otherwise the player left). */
+  forfeit: (wreck?: boolean) => void
 }
 
 export type MatchOptions = {
@@ -573,7 +574,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     }
     if (wrecked && !forfeitSent) {
       forfeitSent = true
-      link.forfeit()
+      link.forfeit(true)
     } else if (finished && !wrecked && !finishSent) {
       finishSent = true
       link.state({ z: raceZ, x: playerX, speed })

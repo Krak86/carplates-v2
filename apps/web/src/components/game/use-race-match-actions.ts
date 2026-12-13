@@ -46,7 +46,7 @@ export function useRaceMatchActions(
         state: s => send({ t: 'state', z: s.z, x: s.x, speed: s.speed }),
         hit: h => send({ t: 'hit', id: h.id, side: h.side, rear: h.rear }),
         finish: () => send({ t: 'finish' }),
-        forfeit: () => send({ t: 'forfeit' })
+        forfeit: wreck => send(wreck ? { t: 'forfeit', wreck: true } : { t: 'forfeit' })
       }
     })
     return lobbyRef.current.onRaceEvent(event => {

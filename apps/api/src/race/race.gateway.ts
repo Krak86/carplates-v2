@@ -249,7 +249,7 @@ export class RaceGateway implements OnModuleInit, OnModuleDestroy {
         return this.finishWith(conn, r.out, r.error)
       }
       case 'forfeit': {
-        const r = await this.rooms.forfeit(id)
+        const r = await this.rooms.forfeit(id, msg.wreck ? 'wreck' : 'forfeit')
         return this.finishWith(conn, r.out, r.error)
       }
     }

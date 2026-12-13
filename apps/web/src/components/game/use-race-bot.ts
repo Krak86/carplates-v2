@@ -44,7 +44,7 @@ export function useRaceBot(
 ): { start: (level: BotLevel) => void; handleRace: (msg: ClientMessage) => boolean } {
   const { match, result } = state
   const botLevel = match ? botLevelOf(match.opponent.id) : null
-  const live = useRef<{ room: string; settle: (winner: 'you' | 'bot', reason: 'finish' | 'forfeit') => void } | null>(
+  const live = useRef<{ room: string; settle: (winner: 'you' | 'bot', reason: 'finish' | 'forfeit' | 'wreck') => void } | null>(
     null
   )
   const emitRef = useRef(emit)
@@ -60,7 +60,7 @@ export function useRaceBot(
     const bot = createBot(botLevel, match.seed, match.finishKm ? match.finishKm * 360_000 : DEFAULT_RACE_LIMITS.finishZ)
     // the result stops the timer (the effect re-runs); `settled` only guards the gap until it does
     let settled = false
-    const settle = (winner: 'you' | 'bot', reason: 'finish' | 'forfeit'): void => {
+    const settle = (winner: 'you' | 'bot', reason: 'finish' | 'forfeit' | 'wreck'): void => {
       if (settled) return
       settled = true
       dispatch({
@@ -106,7 +106,7 @@ export function useRaceBot(
       const race = live.current
       if (!race) return !!botLevel && !finished // a bot race between two ticks of the effect: drop, never to the socket
       if (msg.t === 'finish') race.settle('you', 'finish')
-      else if (msg.t === 'forfeit') race.settle('bot', 'forfeit')
+      else if (msg.t === 'forfeit') race.settle('bot', msg.wreck ? 'wreck' : 'forfeit')
       return true
     }
   }
