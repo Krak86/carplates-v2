@@ -584,8 +584,8 @@ Built: a desktop-only promo banner beside the result card (xl+; a 🎮 circle on
 
 Online lobby with random names and avatars, challenge + accept, a versus car-select screen, and a race on a shared road where cars bump each other. Own WebSocket gateway on the VPS (Nest + Redis), limits in `env.ts`. Plan: [docs/race-multiplayer-plan.md](docs/race-multiplayer-plan.md).
 
-- [ ] Owner: generate 48 avatars in Fooocus and put the raw PNGs in `apps/web/src/lib/racer/assets/avatars/` (any file names)
-- [ ] Convert the avatars (`scripts/racer-render/avatars.mjs` with `sharp`, WebP 96 / 192 px)
+- [x] Owner: generated avatars in Fooocus (67 portraits in `C:\Fooocus\...\outputs\2026-12-03`, raws kept outside the repo)
+- [x] Convert the avatars (`scripts/racer-render/avatars.mjs` with `sharp`, WebP 96 / 192 px): 48 picked, top-biased crop, 572 KB total (2026-12-13). Still to do in step 2: `AVATAR_COUNT = 48` in `race.ts`, precache like the flags, About credit line "avatars generated with Fooocus"
 - [ ] Step 1: seeded random generator + equal physics (`lib/racer/rng.ts`)
 - [ ] Step 2: server lobby, challenges, rooms, limits, resume (`apps/api/src/race/`, `packages/shared/src/race.ts`)
 - [ ] Step 3: versus screen + online player list
