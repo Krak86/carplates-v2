@@ -65,9 +65,9 @@ export default function RaceLobbyList({
                 key={player.id}
                 className={`flex flex-wrap items-center gap-x-2 gap-y-1 p-2 ${busy ? 'opacity-50' : ''}`}
               >
-                <RacePlayerBadge player={player} className="min-w-40 flex-1" />
+                <RacePlayerBadge player={player} className="min-w-40 flex-1 lg:basis-full" />
                 <RaceCarThumb body={body} color={color} className="h-8 w-12 shrink-0" />
-                <span className="shrink-0 text-xs text-[var(--color-muted)]">
+                <span className="min-w-0 flex-1 text-xs text-[var(--color-muted)] lg:text-sm">
                   {t(`raceVs.status.${player.status}`)}
                 </span>
                 {challengedId === player.id ? (

@@ -138,17 +138,42 @@ export default function RaceVersusScreen({
                 {t('raceVs.matched', { name: racerDisplayName(match.opponent.name, lang) })}
               </p>
             </>
+          ) : waitingFor ? (
+            <>
+              <span className="rounded bg-red-600 px-2 text-xs font-bold text-white">{t('raceVs.p2')}</span>
+              <RaceCarThumb
+                body={carLook(waitingFor.car).body}
+                color={carLook(waitingFor.car).color}
+                className="h-24 w-full max-w-48 opacity-70 sm:h-32"
+              />
+              <RacePlayerBadge player={waitingFor} large className="max-w-full opacity-70" />
+              <p role="status" className="animate-pulse text-center text-sm text-[var(--color-muted)]">
+                {t('raceVs.waiting', { name: racerDisplayName(waitingFor.name, lang) })}
+              </p>
+            </>
           ) : (
-            <div className="flex h-full min-h-40 w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-[var(--color-border)] p-2 text-center text-[var(--color-muted)]">
-              <span aria-hidden className="text-4xl">
-                ❔
+            <>
+              <span aria-hidden className="invisible rounded px-2 text-xs font-bold">
+                {t('raceVs.p2')}
               </span>
-              <span>
-                {waitingFor
-                  ? t('raceVs.waiting', { name: racerDisplayName(waitingFor.name, lang) })
-                  : t('raceVs.chooseOpponent')}
+              <RaceCarThumb
+                body={mine.body}
+                color={mine.color}
+                className="h-24 w-full max-w-48 opacity-25 brightness-0 sm:h-32 dark:invert"
+              />
+              <span className="flex min-w-0 flex-col items-center gap-2 text-center">
+                <span
+                  aria-hidden
+                  className="flex size-24 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[var(--color-border)] text-4xl text-[var(--color-muted)]"
+                >
+                  ?
+                </span>
+                <span className="font-semibold text-[var(--color-muted)]">{t('raceVs.chooseOpponent')}</span>
               </span>
-            </div>
+              <span aria-hidden className="invisible rounded-full border px-3 py-0.5 text-sm">
+                {t('raceVs.newName')}
+              </span>
+            </>
           )}
         </div>
       </div>
@@ -171,7 +196,7 @@ export default function RaceVersusScreen({
 
       {state.notice && <RaceLobbyNotice notice={state.notice} onDismiss={lobby.dismissNotice} />}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <RaceCarGrid car={mine} opponent={theirs} onPick={onPick} onPaint={onPaint} onRandom={onRandomCar} />
         <div className="flex min-w-0 flex-col gap-4">
           <RaceBotPanel onPractice={lobby.practice} disabled={!!outgoing || !!match} lonely={players.length === 0} />
