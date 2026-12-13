@@ -5,8 +5,20 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-13',
-    version: 'v2.1852',
+    version: 'v2.1853',
     items: [
+      item(
+        'new',
+        'Сторінка моделі в каталозі: угорі до чотирьох фото авто від нових випусків до старих. Поки фото вантажаться, видно заготовки, потім вони плавно з’являються; якщо фото немає, показується сіра картка з типом транспорту',
+        'Страница модели в каталоге: вверху до четырёх фото авто от новых выпусков к старым. Пока фото грузятся, видны заготовки, затем они плавно появляются; если фото нет, показывается серая карточка с типом транспорта',
+        'Catalog model page: up to four photos of the car on top, from the newest model years to the oldest. Placeholders show while they load and the photos fade in; with no photo you get a grey card with the vehicle type'
+      ),
+      item(
+        'improved',
+        'Сторінка марки в каталозі: логотип марки в заголовку став набагато більшим',
+        'Страница марки в каталоге: логотип марки в заголовке стал намного больше',
+        'Catalog make page: the brand logo in the heading is now much bigger'
+      ),
       item(
         'improved',
         'Пошук за фото: кроки обробки тепер вирівняні по лівому краю, а під фото видно, за скільки секунд розпізнано номер чи форму авто (якщо результату немає, час не показується)',

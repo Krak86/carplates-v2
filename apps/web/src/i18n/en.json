@@ -4768,6 +4768,7 @@
   "catalog.generationStats": "Cars of {{name}} in Ukraine",
   "catalog.generationShare": "{{count}} cars, {{share}}% of the model",
   "catalog.pickGeneration": "Generation",
+  "catalog.photos": "Photos of the model, newest to oldest",
   "catalog.modelsHeading": "Models",
   "catalog.filterModelLabel": "Find a model",
   "catalog.noModelMatch": "No model matches",
