@@ -6,6 +6,7 @@ import RaceLobbyNotice from '@/components/game/RaceLobbyNotice'
 import { formatRaceTime, raceOutcome } from '@/components/game/race-lobby.helpers'
 import type { RaceLobby } from '@/components/game/use-race-lobby-actions'
 import { useRacerLang } from '@/components/game/use-racer-lang'
+import { isBotId } from '@/lib/racer/bot'
 import { racerDisplayName } from '@/lib/racer/names'
 
 type Props = {
@@ -26,7 +27,7 @@ export default function RaceResultCard({ lobby, bumps }: Props): ReactNode {
   const name = racerDisplayName(opponent.name, lang)
   const outcome = raceOutcome(result, you?.id)
   const lost = result.reason === 'disconnect' && result.winner === null // our own connection
-  const here = state.players.some(p => p.id === opponent.id)
+  const here = isBotId(opponent.id) || state.players.some(p => p.id === opponent.id)
   const asked = state.incoming.find(c => c.from === opponent.id)
   const waiting = state.outgoing?.to === opponent.id ? state.outgoing : null
   const others = state.incoming.filter(c => c.from !== opponent.id)

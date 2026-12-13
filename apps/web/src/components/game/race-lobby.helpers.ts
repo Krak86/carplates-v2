@@ -1,5 +1,6 @@
 import type { RaceCar, RacePlayer, RaceResult } from '@carplates/shared'
 
+import { botLevelOf } from '@/lib/racer/bot'
 import { CAR_BODIES, type CarBody, type RacerConfig } from '@/lib/racer/config'
 
 import type { LobbyAction, LobbyState } from './race-lobby.types'
@@ -127,7 +128,8 @@ export function lobbyReducer(state: LobbyState, action: LobbyAction): LobbyState
 
 /** A race cut short by our own connection: no winner, "disconnect". */
 function connectionLostResult(state: LobbyState): LobbyState['result'] {
-  if (state.result || !state.match) return state.result
+  // a practice race runs in the browser: the socket does not matter to it
+  if (state.result || !state.match || botLevelOf(state.match.opponent.id)) return state.result
   return { winner: null, timeMs: null, reason: 'disconnect' }
 }
 

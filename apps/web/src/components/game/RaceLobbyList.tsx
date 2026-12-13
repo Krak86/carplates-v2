@@ -61,10 +61,13 @@ export default function RaceLobbyList({
             const { body, color } = carLook(player.car)
             const busy = player.status === 'racing'
             return (
-              <li key={player.id} className={`flex items-center gap-2 p-2 ${busy ? 'opacity-50' : ''}`}>
-                <RacePlayerBadge player={player} className="flex-1" />
+              <li
+                key={player.id}
+                className={`flex flex-wrap items-center gap-x-2 gap-y-1 p-2 ${busy ? 'opacity-50' : ''}`}
+              >
+                <RacePlayerBadge player={player} className="min-w-40 flex-1" />
                 <RaceCarThumb body={body} color={color} className="h-8 w-12 shrink-0" />
-                <span className="w-16 shrink-0 text-xs text-[var(--color-muted)]">
+                <span className="shrink-0 text-xs text-[var(--color-muted)]">
                   {t(`raceVs.status.${player.status}`)}
                 </span>
                 {challengedId === player.id ? (

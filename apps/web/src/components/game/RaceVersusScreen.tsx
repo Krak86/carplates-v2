@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import RaceCarGrid from '@/components/game/RaceCarGrid'
+import RaceBotPanel from '@/components/game/RaceBotPanel'
 import RaceCarThumb from '@/components/game/RaceCarThumb'
 import RaceChallengeCard from '@/components/game/RaceChallengeCard'
 import RaceIdleCard from '@/components/game/RaceIdleCard'
@@ -172,16 +173,19 @@ export default function RaceVersusScreen({
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <RaceCarGrid car={mine} opponent={theirs} onPick={onPick} onPaint={onPaint} onRandom={onRandomCar} />
-        <RaceLobbyList
-          players={players}
-          online={count}
-          max={state.max}
-          challengedId={outgoing?.to ?? null}
-          canChallenge={!outgoing && !match}
-          onChallenge={lobby.challenge}
-          onCancel={() => outgoing && lobby.cancel(outgoing.id)}
-          rttMs={state.rttMs}
-        />
+        <div className="flex min-w-0 flex-col gap-4">
+          <RaceBotPanel onPractice={lobby.practice} disabled={!!outgoing || !!match} lonely={players.length === 0} />
+          <RaceLobbyList
+            players={players}
+            online={count}
+            max={state.max}
+            challengedId={outgoing?.to ?? null}
+            canChallenge={!outgoing && !match}
+            onChallenge={lobby.challenge}
+            onCancel={() => outgoing && lobby.cancel(outgoing.id)}
+            rttMs={state.rttMs}
+          />
+        </div>
       </div>
 
       <div className="flex items-center justify-between gap-2">

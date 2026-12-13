@@ -18,6 +18,9 @@ import {
   serverClockOffset
 } from './race-lobby.helpers'
 import type { LobbyState } from './race-lobby.types'
+import { useRaceBot } from './use-race-bot'
+import type { BotLevel } from '@/lib/racer/bot'
+import { botLevelOf } from '@/lib/racer/bot'
 
 /** Waits before the 1st, 2nd … reconnect after a dropped socket; after the last one the visit ends ("connection lost"). */
 export const RECONNECT_DELAYS_MS = [300, 1000, 2000, 4000, 8000]
@@ -51,6 +54,8 @@ export type RaceLobby = {
   onRaceEvent: (listener: (event: RaceEvent) => void) => () => void
   /** Server clock minus this device's clock in ms, from the last `start` (0 until then). */
   clockOffset: () => number
+  /** A practice race against a bot of this level (in the browser, nothing goes to the server). */
+  practice: (level: BotLevel) => void
   /** "Back to lobby" after a race. */
   leaveMatch: () => void
   dismissNotice: () => void
@@ -76,6 +81,9 @@ export function useRaceLobbyActions(): RaceLobby {
   const offset = useRef(0)
   const pingSentAt = useRef(0)
   const rtts = useRef<number[]>([])
+  const bot = useRaceBot(state, dispatch, event => {
+    for (const listener of listeners.current) listener(event)
+  })
 
   const send = (msg: ClientMessage): void => {
     const ws = socket.current
@@ -209,7 +217,13 @@ export function useRaceLobbyActions(): RaceLobby {
       car.current = next
       send({ t: 'car', car: next })
     },
-    challenge: to => send({ t: 'challenge', to }),
+    challenge: to => {
+      // the rematch button of a practice race: the same bot again
+      const level = botLevelOf(to)
+      if (level) bot.start(level)
+      else send({ t: 'challenge', to })
+    },
+    practice: bot.start,
     cancel: id => send({ t: 'cancel', id }),
     accept: id => send({ t: 'accept', id }),
     decline: id => {
@@ -221,7 +235,9 @@ export function useRaceLobbyActions(): RaceLobby {
       dispatch({ type: 'idle-answered' })
     },
     dismissNotice: () => dispatch({ type: 'dismiss-notice' }),
-    sendRace: send,
+    sendRace: msg => {
+      if (!bot.handleRace(msg)) send(msg)
+    },
     onRaceEvent: listener => {
       const set = listeners.current
       set.add(listener)

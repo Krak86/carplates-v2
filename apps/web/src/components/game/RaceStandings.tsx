@@ -47,7 +47,7 @@ export default function RaceStandings({ you, car, opponent, gap }: Props): React
           >
             <span className="w-6 shrink-0 font-mono font-bold tabular-nums">{t(`raceVs.place.${i + 1}`)}</span>
             <RaceCarThumb body={row.look.body} color={row.look.color} className="h-5 w-8 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">{row.name}</span>
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{row.name}</span>
             {row.you && (
               <span className="shrink-0 rounded bg-white px-1 text-[10px] font-bold text-black uppercase">
                 {t('raceVs.you')}

@@ -137,6 +137,7 @@ export const PACKS = {
       'src/components/game/RaceVersusScreen.tsx',
       'src/components/game/RaceCarGrid.tsx',
       'src/components/game/RaceLobbyList.tsx',
+      'src/components/game/RaceBotPanel.tsx',
       'src/components/game/RaceChallengeCard.tsx',
       'src/components/game/RaceLobbyNotice.tsx',
       'src/components/game/RaceIdleCard.tsx',
