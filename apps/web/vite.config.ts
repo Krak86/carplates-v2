@@ -278,7 +278,7 @@ export default defineConfig({
           {
             // Also the racer's car sprites (~80) and region backdrops (~60): only the ones actually used get cached.
             urlPattern: ({ url, sameOrigin }): boolean =>
-              sameOrigin && url.pathname.startsWith('/assets/') && /\.(webp|avif|jpe?g)$/.test(url.pathname),
+              sameOrigin && url.pathname.startsWith('/assets/') && /\.(webp|avif|jpe?g|mp3)$/.test(url.pathname),
             handler: 'CacheFirst',
             options: {
               cacheName: 'carplates-rt-backgrounds',

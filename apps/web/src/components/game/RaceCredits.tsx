@@ -21,6 +21,17 @@ export default function RaceCredits(): ReactNode {
       </p>
 
       <p className="mt-1 text-xs text-[var(--color-muted)]">
+        {t('race.musicCredit')} "Pixel Song #8" · freesound_community ·{' '}
+        <ExternalLink
+          href="https://pixabay.com/sound-effects/"
+          rel="noopener noreferrer nofollow"
+          className="underline"
+        >
+          Pixabay
+        </ExternalLink>
+      </p>
+
+      <p className="mt-1 text-xs text-[var(--color-muted)]">
         <a href="https://pdr.infotech.gov.ua/" target="_blank" rel="noopener noreferrer nofollow" className="underline">
           {t('race.pdr')} ↗
         </a>

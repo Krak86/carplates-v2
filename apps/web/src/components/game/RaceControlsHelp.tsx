@@ -13,6 +13,7 @@ export default function RaceControlsHelp({ siren }: Props): ReactNode {
   const { t } = useTranslation()
   const rows: Row[] = [
     { icon: '🔊', label: t('race.bar.sound'), key: 'M' },
+    { icon: '🎵', label: t('race.bar.music'), key: 'B' },
     { icon: '📱', label: t('race.bar.tilt') },
     { icon: '🏎', label: t('race.help.drive'), key: 'C' },
     { icon: '🗺', label: t('race.bar.map'), key: 'N' },

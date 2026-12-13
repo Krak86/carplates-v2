@@ -22,6 +22,7 @@ vi.mock('./sprites', () => ({
     billboards: Array.from({ length: 6 }, sprite)
   })
 }))
+vi.mock('./music', () => ({ createMusic: () => ({ setEnabled: () => undefined, destroy: () => undefined }) }))
 vi.mock('./sound', () => ({
   createSound: () => ({
     setEnabled: () => undefined,

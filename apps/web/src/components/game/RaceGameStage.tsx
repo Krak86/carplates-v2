@@ -47,19 +47,30 @@ type Props = {
 }
 
 const MOUSE_IDLE_MS = 2000
-const APP_KEYS = ['KeyF', 'KeyM', 'KeyV', 'KeyC', 'KeyR', 'KeyI', 'KeyN']
+const MUSIC_KEY = 'carplates.racer.music'
+
+/** The background music plays by default; only an explicit switch-off is remembered. */
+function readMusic(): boolean {
+  try {
+    return localStorage.getItem(MUSIC_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+const APP_KEYS = ['KeyF', 'KeyM', 'KeyB', 'KeyV', 'KeyC', 'KeyR', 'KeyI', 'KeyN']
 
 /** The intro screen, then canvas + HUD + settings: everything of the game except the frame around it. */
 export default function RaceGameStage({ config, onChange, onPickBody, onPickPreset }: Props): ReactNode {
   const { t } = useTranslation()
   const [sound, setSound] = useState(false)
+  const [music, setMusic] = useState(readMusic)
   // the body whose siren is on: switching to another car silences it, and it stays off if the viewer comes back
   const [sirenBody, setSirenBody] = useState<CarBody | null>(null)
   const hasSiren = !!SIRENS[config.body]
   const siren = sirenBody === config.body
   const lobby = useRaceLobbyActions()
   const { phase, hud, wasLoaded, handleStart, handleRestart, handleInput, handleCamera, getMap, setCanvas } =
-    useRaceGameActions(config, sound, siren, lobby)
+    useRaceGameActions(config, sound, music, siren, lobby)
   const [versus, setVersus] = useState(false)
   // a race against another player: the track is the shared seed, nothing of the solo settings applies, restarting is not allowed
   const match = lobby.state.match
@@ -96,6 +107,21 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
 
   const handleToggleSound = (e: MouseEvent<HTMLButtonElement>): void => {
     setSound(on => !on)
+    e.currentTarget.blur() // keys must keep steering the car
+  }
+
+  const toggleMusic = (): void => {
+    const next = !music
+    setMusic(next)
+    try {
+      localStorage.setItem(MUSIC_KEY, next ? 'on' : 'off')
+    } catch {
+      // blocked storage: the choice just lasts until the page closes
+    }
+  }
+
+  const handleToggleMusic = (e: MouseEvent<HTMLButtonElement>): void => {
+    toggleMusic()
     e.currentTarget.blur() // keys must keep steering the car
   }
 
@@ -174,7 +200,7 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
     toggleFullscreen()
   }
 
-  // F full screen, M sound, V camera view, C auto / manual drive, R restart, N map, I the button legend (the engine ignores them all)
+  // F full screen, M sound, B music, V camera view, C auto / manual drive, R restart, N map, I the button legend (the engine ignores them all)
   useEffect(() => {
     const handleKey = (e: KeyboardEvent): void => {
       if (!APP_KEYS.includes(e.code) || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
@@ -185,6 +211,7 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
       else if (e.code === 'KeyR') handleRestart()
       else if (e.code === 'KeyI') setShowHelp(on => !on)
       else if (e.code === 'KeyN') setShowMap(on => !on)
+      else if (e.code === 'KeyB') toggleMusic()
       else setSound(on => !on)
     }
     window.addEventListener('keydown', handleKey)
@@ -313,6 +340,7 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
           {fullscreen && (isTouch || pseudoFullscreen) && (
             <RaceFullscreenBar
               sound={{ on: sound, onToggle: () => setSound(on => !on) }}
+              music={{ on: music, onToggle: toggleMusic }}
               tilt={{ on: tilt, onToggle: () => void handleToggleTilt() }}
               auto={{ on: config.auto, onToggle: () => onChange({ auto: !config.auto }) }}
               map={{ on: showMap, onToggle: () => setShowMap(on => !on) }}
@@ -467,6 +495,14 @@ export default function RaceGameStage({ config, onChange, onPickBody, onPickPres
             className="ml-auto shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
           >
             {sound ? t('race.soundOn') : t('race.soundOff')}
+          </button>
+          <button
+            type="button"
+            onClick={handleToggleMusic}
+            aria-pressed={music}
+            className="shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
+          >
+            {music ? t('race.musicOn') : t('race.musicOff')}
           </button>
           {document.fullscreenEnabled && !isTouch && (
             <button

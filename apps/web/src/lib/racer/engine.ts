@@ -25,6 +25,7 @@ import {
 import { preloadBackdrop } from './backdrop-assets'
 import { preloadRegionFlag, regionFlagImage } from './flag-assets'
 import type { MapKind, MapObject, MapView } from './minimap'
+import { createMusic } from './music'
 import { createSound } from './sound'
 import { createRng, type Rng } from './rng'
 import { preloadBrandLogo } from './vehicle-assets'
@@ -80,6 +81,8 @@ export type Racer = {
   endMatch: () => void
   /** Sound is off until the viewer turns it on. */
   setSound: (on: boolean) => void
+  /** The looped background track; its own switch, independent of `setSound` (on or off as the viewer left it). */
+  setMusic: (on: boolean) => void
   /** Drives the same controls as the keyboard (the on-screen buttons); omitted flags keep their state. */
   setInput: (input: Partial<RacerInput>) => void
   /** Camera height + field of view in one value: -1 low/narrow, 0 default, 1 high/wide (eased; render only). */
@@ -292,6 +295,7 @@ function newPoint(y: number, z: number): Point {
 export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onHud: (hud: RacerHud) => void): Racer {
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
   const sound = createSound()
+  const music = createMusic()
 
   // Road, scenery and traffic draw from `rand`: Math.random normally, a seeded stream in a match (see setMatch), so both racers get the same road.
   // Smoke, bounce and sound always use Math.random.
@@ -1397,6 +1401,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       emitHud(true)
     },
     setSound: sound.setEnabled,
+    setMusic: music.setEnabled,
     setSiren(on): void {
       sound.setSiren(on, SIRENS[cfg.body])
     },
@@ -1414,6 +1419,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     destroy(): void {
       destroyed = true
       sound.destroy()
+      music.destroy()
       cancelAnimationFrame(raf)
       window.removeEventListener('keydown', handleKey)
       window.removeEventListener('keyup', handleKey)

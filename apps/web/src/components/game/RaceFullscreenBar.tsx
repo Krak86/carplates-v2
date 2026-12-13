@@ -5,6 +5,7 @@ type Toggle = { on: boolean; onToggle: () => void }
 
 type Props = {
   sound: Toggle
+  music: Toggle
   tilt: Toggle
   auto: Toggle
   map: Toggle
@@ -34,9 +35,10 @@ function BarButton({ icon, label, pressed, onClick }: ButtonProps): ReactNode {
   )
 }
 
-/** The main switches of the immersive (full screen) mode in one row at the top: sound, tilt steering, auto drive, map, camera view, restart, exit. */
+/** The main switches of the immersive (full screen) mode in one row at the top: sound, music, tilt steering, auto drive, map, camera view, restart, exit. */
 export default function RaceFullscreenBar({
   sound,
+  music,
   tilt,
   auto,
   map,
@@ -55,6 +57,7 @@ export default function RaceFullscreenBar({
         pressed={sound.on}
         onClick={sound.onToggle}
       />
+      <BarButton icon="🎵" label={t('race.bar.music')} pressed={music.on} onClick={music.onToggle} />
       <BarButton icon="📱" label={t('race.bar.tilt')} pressed={tilt.on} onClick={tilt.onToggle} />
       <BarButton icon="🏎" label={t('race.bar.auto')} pressed={auto.on} onClick={auto.onToggle} />
       <BarButton icon="🗺" label={t('race.bar.map')} pressed={map.on} onClick={map.onToggle} />
