@@ -4,6 +4,7 @@
  * original v4 ("final"); sprites, backdrop and music are NOT taken from it (those are OutRun-derived / licensed to that
  * project only) — scenery is drawn in ./sprites.ts, cars come from ./vehicle-assets.ts (Kenney renders).
  */
+import type { RaceHit, RaceState } from '@carplates/shared'
 import {
   BUMP_WRECK,
   TEST_DRIVE_KM,
@@ -17,6 +18,7 @@ import {
   type CameraView,
   type RacerConfig,
   type RacerHud,
+  type CarBody,
   type RoadColor,
   type Theme
 } from './config'
@@ -24,6 +26,7 @@ import { preloadBackdrop } from './backdrop-assets'
 import { preloadRegionFlag, regionFlagImage } from './flag-assets'
 import type { MapKind, MapObject, MapView } from './minimap'
 import { createSound } from './sound'
+import { createRng, type Rng } from './rng'
 import { preloadBrandLogo } from './vehicle-assets'
 import {
   BACKDROP_H,
@@ -38,11 +41,43 @@ import {
 
 export { preloadBackdrop, preloadBrandLogo, preloadRegionFlag }
 
+/** What the engine sends to the race server in a match (the hook turns each into a wire message). */
+export type MatchLink = {
+  /** About ten times a second: z = distance driven this race (world units), x, signed speed. */
+  state: (state: RaceState) => void
+  hit: (hit: RaceHit) => void
+  finish: () => void
+  forfeit: () => void
+}
+
+export type MatchOptions = {
+  /** 0 or 1: the side of the starting grid. */
+  slot: 0 | 1
+  link: MatchLink
+  opponent: { body: CarBody; color: string }
+  /** Green light, `Date.now()` ms on this device (the server's start time minus the clock offset). Before it the car is held at the line. */
+  greenAt: number
+  /** The finish distance in km (the server's); default `TEST_DRIVE_KM`. */
+  finishKm?: number
+}
+
 export type Racer = {
   /** Applies new settings live (car, scenery, lanes, traffic, resolution) without resetting the lap. */
   setConfig: (next: RacerConfig) => void
   /** Back to the start line, lap timer cleared, the car repaired (bumps and smoke gone). After a wreck or the finish it also zeroes the km counter. */
   restart: () => void
+  /**
+   * A seed starts a match: the road, scenery and traffic come from it and every vehicle gets the same top speed; null returns to a normal drive. Rebuilds the road.
+   * With `match` it is a race against another player: the car is held at the line until the green light, state / bumps / the finish go to `match.link`,
+   * and the opponent's car is drawn from what `oppState` / `oppHit` feed in. A new call (a rematch) starts over.
+   */
+  setMatch: (seed: number | null, match?: MatchOptions) => void
+  /** The opponent's latest state; `at` is when it was true, `Date.now()` ms on this device (the engine extrapolates from it). */
+  oppState: (state: RaceState, at: number) => void
+  /** The opponent hit us (or we hit each other): the front car wobbles, a side contact counts for both; one id counts once. */
+  oppHit: (hit: RaceHit) => void
+  /** The race is decided: the car coasts to a halt and nothing more is sent. */
+  endMatch: () => void
   /** Sound is off until the viewer turns it on. */
   setSound: (on: boolean) => void
   /** Drives the same controls as the keyboard (the on-screen buttons); omitted flags keep their state. */
@@ -134,6 +169,23 @@ type Segment = {
 }
 type Car = { offset: number; z: number; sprite: Sprite; speed: number; percent: number }
 /** A smoke puff in canvas pixels; `age` runs 0 → 1 over its life. */
+type Opponent = {
+  car: Car
+  sprites: Atlas['player']
+  /** The last state received (z = distance driven this race), and when it was true on this device. */
+  z: number
+  x: number
+  speed: number
+  at: number
+  /** Acceleration estimated from the last two states (units/s²): a car that floors it is not at constant speed between updates. */
+  acc: number
+  /** What is drawn: follows the received state, dead-reckoned between updates. */
+  shownZ: number
+  shownX: number
+  /** The segment whose `cars` holds `car` now. */
+  segment: Segment | null
+}
+
 type Puff = { x: number; y: number; vx: number; vy: number; r: number; age: number; life: number }
 
 /** Per smoke level (1-3): puffs per second, puff colour (rgb) and peak opacity. A wreck keeps the last level. */
@@ -144,14 +196,34 @@ const SMOKE = [
   { rate: 34, rgb: '25,25,25', alpha: 0.7 }
 ] as const
 const MAX_PUFFS = 120
+/** Match physics: every vehicle drives like this body, so the race is decided by driving, not by the car picked. */
+const MATCH_BODY: CarBody = 'sedan'
+/** World units per km (the HUD shows speed / 100 as km/h): the finish distance in a match. */
+const UNITS_PER_KM = 360_000
+/** The match state goes to the server this often (RACE_STATE_HZ in the shared race.ts). */
+const STATE_INTERVAL = 1 / 10
+/** Side of the starting grid: the two cars start this far left / right of the middle. */
+const GRID_X = 0.35
+/**
+ * Two cars closer than this along the road touch side by side (both count); further apart, the one behind is at fault.
+ * Half a road segment: each screen sees the other car a little off (10 Hz updates + latency), so a band of one car length let
+ * two cars driving side by side at the same speed each think the other one was behind - and nobody bumped.
+ */
+const SIDE_Z = 100
+/** A stale opponent state is extrapolated for at most this long (seconds). */
+const EXTRAPOLATE_MAX = 1
+/** Opponent smoothing: the shown car closes this share of its error per second. */
+const OPP_FOLLOW = 8
+/** The shown opponent jumps (no smoothing) when this far from where the updates say (world units). */
+const OPP_SNAP = 30_000
+/** The shortest gap between two opponent states from which an acceleration is estimated (seconds). */
+const OPP_ACC_MIN_DT = 0.05
 
 const limit = (v: number, min: number, max: number): number => Math.max(min, Math.min(v, max))
 const interpolate = (a: number, b: number, p: number): number => a + (b - a) * p
 const easeIn = (a: number, b: number, p: number): number => a + (b - a) * Math.pow(p, 2)
 const easeInOut = (a: number, b: number, p: number): number => a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5)
 const percentRemaining = (n: number, total: number): number => (n % total) / total
-const randomInt = (min: number, max: number): number => Math.round(interpolate(min, max, Math.random()))
-const randomChoice = <T>(items: readonly T[]): T => items[randomInt(0, items.length - 1)] as T
 const exponentialFog = (distance: number, density: number): number =>
   1 / Math.pow(Math.E, distance * distance * density)
 
@@ -221,6 +293,13 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
   const sound = createSound()
 
+  // Road, scenery and traffic draw from `rand`: Math.random normally, a seeded stream in a match (see setMatch), so both racers get the same road.
+  // Smoke, bounce and sound always use Math.random.
+  let matchSeed: number | null = null
+  let rand: Rng = Math.random
+  const randomInt = (min: number, max: number): number => Math.round(interpolate(min, max, rand()))
+  const randomChoice = <T>(items: readonly T[]): T => items[randomInt(0, items.length - 1)] as T
+
   let cfg = initial
   let theme: Theme = THEMES[cfg.scenery]
   let atlas: Atlas = makeAtlas(
@@ -277,6 +356,19 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
   let cruise = DEFAULT_CRUISE_KMH // auto mode: the chosen cruise speed, km/h
   let braking = false // brake lights on
 
+  // Match (race against another player), see setMatch
+  let link: MatchLink | null = null
+  let opp: Opponent | null = null
+  let raceZ = 0 // distance driven this race in world units (signed: reversing takes it back), what the server calls z
+  let finishKm = TEST_DRIVE_KM // the distance that ends the drive: the server's in a match
+  let greenAt = 0 // Date.now() ms; the car is held until then
+  let stateAcc = 0
+  let hitSeq = 0
+  let seenHits = new Set<number>()
+  let stateFinal = false
+  let finishSent = false
+  let forfeitSent = false
+
   let raf = 0
   let destroyed = false
 
@@ -301,7 +393,8 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       last: lastLapTime == null ? null : formatTime(lastLapTime),
       best: bestLap == null ? null : formatTime(bestLap),
       record,
-      level: cfg.auto ? { current: cruiseSteps().indexOf(cruise), max: cruiseSteps().length - 1 } : null
+      level: cfg.auto ? { current: cruiseSteps().indexOf(cruise), max: cruiseSteps().length - 1 } : null,
+      gap: matchSeed !== null && opp ? Math.round((raceZ - opp.shownZ) / 360) : null // metres, positive = ahead of the opponent
     })
   }
 
@@ -354,9 +447,11 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
   }
 
   /** Counts a hit once per contact: staying pressed against the obstacle keeps the cooldown running. */
-  function registerBump(side: number): void {
-    if (wrecked || finished) return
+  function registerBump(side: number): boolean {
+    if (wrecked || finished) return false
+    let counted = false
     if (bumpCooldown <= 0) {
+      counted = true
       bumps++
       if (bumps >= BUMP_WRECK) wrecked = true
       bumpAge = 0
@@ -368,6 +463,107 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       speed -= speed * BUMP_DRAG * lastDt // still inside the obstacle: plough on, slower
     }
     bumpCooldown = BUMP_COOLDOWN
+    return counted
+  }
+
+  //=========================================================================
+  // MATCH: the opponent's car and the messages to the server
+  //=========================================================================
+
+  const matchHeld = (): boolean => matchSeed !== null && Date.now() < greenAt
+
+  function makeOpponent(look: MatchOptions['opponent'], slot: 0 | 1): Opponent {
+    const sprites = makePlayerSprites(look.body, look.color, '', null)
+    const x = slot === 0 ? GRID_X : -GRID_X // the other side of the grid
+    return {
+      car: { offset: x, z: 0, sprite: sprites.straight, speed: 0, percent: 0 },
+      sprites,
+      z: 0,
+      x,
+      speed: 0,
+      at: Date.now(),
+      acc: 0,
+      shownZ: 0,
+      shownX: x,
+      segment: null
+    }
+  }
+
+  /** Puts the opponent's car on the road segment it is on (or takes it off when it is too far to be seen or touched). */
+  function placeOpponent(): void {
+    const o = opp
+    if (!o) return
+    if (o.segment) {
+      const i = o.segment.cars.indexOf(o.car)
+      if (i >= 0) o.segment.cars.splice(i, 1)
+      o.segment = null
+    }
+    // beyond the draw distance nothing is seen, and a car a whole lap away must not show up on our stretch of the loop
+    if (segments.length === 0 || Math.abs(o.shownZ - raceZ) >= DRAW_DISTANCE * SEGMENT_LENGTH) return
+    o.car.z = increase(o.shownZ, PLAYER_Z, trackLength)
+    o.car.offset = o.shownX
+    o.car.speed = o.speed
+    o.car.percent = percentRemaining(o.car.z, SEGMENT_LENGTH)
+    o.segment = findSegment(o.car.z)
+    o.segment.cars.push(o.car)
+  }
+
+  /** Where the opponent is `age` seconds after its last state, at constant acceleration (never reversing, never above MAX_SPEED). */
+  function extrapolate(o: Opponent, age: number): { z: number; speed: number } {
+    // the time until it would stop or reach the top speed: the acceleration holds no longer than that
+    let until = age
+    if (o.acc < 0) until = o.speed / -o.acc
+    else if (o.acc > 0) until = (MAX_SPEED - o.speed) / o.acc
+    const t = Math.max(0, Math.min(age, until))
+    const speed = o.speed + o.acc * t
+    return { z: o.z + o.speed * t + 0.5 * o.acc * t * t + speed * (age - t), speed }
+  }
+
+  /** Between two updates the car keeps going at its last speed (dead reckoning) and closes the gap to the extrapolated state smoothly. */
+  function updateOpponent(dt: number): void {
+    const o = opp
+    if (!o) return
+    const age = Math.min(EXTRAPOLATE_MAX, Math.max(0, (Date.now() - o.at) / 1000))
+    const { z: target, speed: now } = extrapolate(o, age)
+    o.shownZ += now * dt
+    const error = target - o.shownZ
+    o.shownZ = Math.abs(error) > OPP_SNAP ? target : o.shownZ + error * Math.min(1, dt * OPP_FOLLOW)
+    const before = o.shownX
+    o.shownX += (o.x - o.shownX) * Math.min(1, dt * 10)
+    const steer = o.shownX - before
+    o.car.sprite = steer < -0.002 ? o.sprites.left : steer > 0.002 ? o.sprites.right : o.sprites.straight
+    placeOpponent()
+  }
+
+  /** We touched the opponent's car: the one behind is at fault (loses speed, counts), side by side counts for both. */
+  function touchOpponent(o: Opponent, playerW: number): void {
+    const carW = o.car.sprite.w * SPRITE_SCALE
+    if (!overlap(playerX, playerW, o.car.offset, carW, 0.8)) return
+    const gap = o.shownZ - raceZ // positive: they are ahead of us
+    const rear = gap > SIDE_Z
+    if (gap < -SIDE_Z || (rear && speed <= o.speed)) return // they are behind us: their own game counts it
+    const side = playerX < o.car.offset ? -1 : 1
+    if (registerBump(side)) link?.hit({ id: ++hitSeq, side, rear })
+  }
+
+  /** Called every step in a match: moves the opponent, sends our state ten times a second, and the finish or the wreck once. */
+  function matchTick(dt: number): void {
+    if (matchSeed === null || !link) return
+    updateOpponent(dt)
+    stateAcc += dt
+    if (stateAcc >= STATE_INTERVAL - 1e-6 && !stateFinal) {
+      stateAcc = Math.min(stateAcc - STATE_INTERVAL, STATE_INTERVAL) // 60 steps a second do not divide into 10 sends: keep the remainder
+      link.state({ z: raceZ, x: playerX, speed })
+      stateFinal = finished || wrecked // one last update, then silence
+    }
+    if (wrecked && !forfeitSent) {
+      forfeitSent = true
+      link.forfeit()
+    } else if (finished && !wrecked && !finishSent) {
+      finishSent = true
+      link.state({ z: raceZ, x: playerX, speed })
+      link.finish()
+    }
   }
 
   /** Spawns puffs at the car by the current smoke level and ages the existing ones. */
@@ -422,9 +618,11 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
 
     updateCars(dt, playerSegment, playerW)
 
+    const held = matchHeld()
     position = increase(position, dt * speed, trackLength)
+    if (matchSeed !== null) raceZ += dt * speed
 
-    if (!wrecked && !finished) {
+    if (!wrecked && !finished && !held) {
       if (keyLeft) playerX -= dx
       else if (keyRight) playerX += dx
     }
@@ -432,7 +630,10 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     playerX -= dx * speedPercent * playerSegment.curve * CENTRIFUGAL
 
     const accel = ACCEL * (0.5 + 0.5 * (topSpeed() / MAX_SPEED)) * dt
-    if (wrecked || finished) {
+    if (held) {
+      speed = 0 // waiting for the green light
+      braking = false
+    } else if (wrecked || finished) {
       // the car coasts to a halt and stays there; the wheel and pedals no longer answer
       speed = approachZero(speed, -BREAKING * 0.5 * dt)
       braking = false
@@ -464,7 +665,10 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       }
     }
 
+    // not through the segment's car list: a car 80 units ahead can stand in the next segment and would never be checked
+    if (opp?.segment) touchOpponent(opp, playerW)
     for (const car of playerSegment.cars) {
+      if (opp && car === opp.car) continue
       const carW = car.sprite.w * SPRITE_SCALE
       if (speed > car.speed && overlap(playerX, playerW, car.offset, carW, 0.8)) {
         registerBump(playerX < car.offset ? -1 : 1)
@@ -480,8 +684,10 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
 
     playerX = limit(playerX, -3, 3)
     speed = limit(speed, -REVERSE_MAX, topSpeed())
-    driven += ((Math.max(0, speed) / 100) * dt) / 3600 // the HUD shows speed / 100 as km/h; backing up does not count
-    if (driven >= TEST_DRIVE_KM && !finished) {
+    // the HUD shows speed / 100 as km/h; backing up does not count (in a match the distance is the one the server checks)
+    if (matchSeed === null) driven += ((Math.max(0, speed) / 100) * dt) / 3600
+    else driven = Math.max(0, raceZ) / UNITS_PER_KM
+    if (driven >= finishKm && !finished) {
       finished = true
       emitHud(true)
     }
@@ -507,6 +713,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       }
     }
 
+    matchTick(dt)
     sound.update(Math.abs(speed) / MAX_SPEED, playerX < -1 || playerX > 1)
     emitHud()
   }
@@ -617,7 +824,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
 
   function drawPlayer(scale: number, destX: number, destY: number, steer: number): void {
     if (fpLevel > 0.6) return // first person: no car in front of the camera, see drawHood
-    const bounce = 1.5 * Math.random() * (speed / MAX_SPEED) * resolution * randomChoice([-1, 1])
+    const bounce = 1.5 * Math.random() * (speed / MAX_SPEED) * resolution * (Math.random() < 0.5 ? -1 : 1)
     const sprite = steer < 0 ? atlas.player.left : steer > 0 ? atlas.player.right : atlas.player.straight
     const w = sprite.w * scale * (width / 2) * (SPRITE_SCALE * ROAD_WIDTH)
     const h = sprite.h * scale * (width / 2) * (SPRITE_SCALE * ROAD_WIDTH)
@@ -855,23 +1062,23 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     addSprite(segments.length - 25, billboards[2] as Sprite, 1.2)
 
     for (let n = 10; n < 200; n += 4 + Math.floor(n / 100)) {
-      addSprite(n, poplar, 1.15 + Math.random() * 0.5)
-      addSprite(n, poplar, 1.7 + Math.random() * 2)
+      addSprite(n, poplar, 1.15 + rand() * 0.5)
+      addSprite(n, poplar, 1.7 + rand() * 2)
     }
 
     for (let n = 250; n < 1000; n += 5) {
       addSprite(n, post, 1.1)
-      addSprite(n + randomInt(0, 5), oak, -1 - Math.random() * 2)
-      addSprite(n + randomInt(0, 5), pine, -1 - Math.random() * 2)
+      addSprite(n + randomInt(0, 5), oak, -1 - rand() * 2)
+      addSprite(n + randomInt(0, 5), pine, -1 - rand() * 2)
     }
 
     for (let n = 200; n < segments.length; n += 3)
-      addSprite(n, randomChoice(plants), randomChoice([1, -1]) * (2 + Math.random() * 5))
+      addSprite(n, randomChoice(plants), randomChoice([1, -1]) * (2 + rand() * 5))
 
     for (let n = 1000; n < segments.length - 50; n += 100) {
       const side = randomChoice([1, -1])
       addSprite(n + randomInt(0, 50), randomChoice(billboards), -side)
-      for (let i = 0; i < 20; i++) addSprite(n + randomInt(0, 50), randomChoice(plants), side * (1.5 + Math.random()))
+      for (let i = 0; i < 20; i++) addSprite(n + randomInt(0, 50), randomChoice(plants), side * (1.5 + rand()))
     }
   }
 
@@ -892,10 +1099,10 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     for (let n = 0; n < TRAFFIC_COUNT[cfg.traffic]; n++) {
       const sprite = randomChoice(atlas.cars)
       const car: Car = {
-        offset: Math.random() * randomChoice([-0.8, 0.8]),
-        z: Math.floor(Math.random() * segments.length) * SEGMENT_LENGTH,
+        offset: rand() * randomChoice([-0.8, 0.8]),
+        z: Math.floor(rand() * segments.length) * SEGMENT_LENGTH,
         sprite,
-        speed: MAX_SPEED / 4 + (Math.random() * MAX_SPEED) / (sprite.heavy ? 4 : 2),
+        speed: MAX_SPEED / 4 + (rand() * MAX_SPEED) / (sprite.heavy ? 4 : 2),
         percent: 0
       }
       findSegment(car.z).cars.push(car)
@@ -904,6 +1111,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
   }
 
   function resetRoad(): void {
+    rand = matchSeed === null ? Math.random : createRng(matchSeed) // same seed, same road, sprites and traffic
     segments = []
 
     addStraight(LENGTH.SHORT)
@@ -934,6 +1142,8 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     seg(findSegment(PLAYER_Z).index + 2).color = START
     seg(findSegment(PLAYER_Z).index + 3).color = START
     for (let n = 0; n < RUMBLE_LENGTH; n++) seg(segments.length - 1 - n).color = FINISH
+    if (opp) opp.segment = null // the old segments are gone
+    placeOpponent()
   }
 
   //=========================================================================
@@ -947,9 +1157,9 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     resolution = h / 480
   }
 
-  /** Speed ceiling of the chosen vehicle category (HUD km/h x 100), never above the engine's own MAX_SPEED. */
+  /** Speed ceiling of the chosen vehicle category (in a match every vehicle gets the same one) (HUD km/h x 100), never above the engine's own MAX_SPEED. */
   function topSpeed(): number {
-    return Math.min(MAX_SPEED, TOP_SPEED_KMH[cfg.body] * 100)
+    return Math.min(MAX_SPEED, TOP_SPEED_KMH[matchSeed === null ? cfg.body : MATCH_BODY] * 100)
   }
 
   /** The cruise steps this vehicle can take: the fixed ladder up to its top speed, which is the last step. */
@@ -1032,7 +1242,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     handleHorn(false)
   }
 
-  function restart(): void {
+  function reset(): void {
     if (wrecked || finished) {
       // a wreck or a finished drive means a brand-new test drive: the odometer starts from zero too
       wrecked = false
@@ -1046,6 +1256,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     puffs = []
     puffDebt = 0
     position = 0
+    raceZ = 0
     speed = 0
     cruise = DEFAULT_CRUISE_KMH
     braking = false
@@ -1074,7 +1285,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
   }
 
   applyCanvasSize()
-  restart()
+  reset()
   window.addEventListener('keydown', handleKey)
   window.addEventListener('keyup', handleKey)
   window.addEventListener('blur', handleBlur)
@@ -1133,7 +1344,58 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       // same geometry, new colours/sprites/traffic: the lap carries on from where the car is
       resetRoad()
     },
-    restart,
+    restart(): void {
+      if (matchSeed === null) reset() // a race cannot be started over
+    },
+    setMatch(seed, match): void {
+      matchSeed = seed
+      link = match?.link ?? null
+      opp = match ? makeOpponent(match.opponent, match.slot) : null
+      greenAt = match?.greenAt ?? 0
+      finishKm = match?.finishKm ?? TEST_DRIVE_KM
+      seenHits = new Set()
+      hitSeq = 0
+      stateAcc = 0
+      stateFinal = finishSent = forfeitSent = false
+      if (seed !== null && match) {
+        // a fresh start at the line, on our side of the grid (also a rematch: the car is repaired, the odometer is zero)
+        reset()
+        playerX = match.slot === 0 ? -GRID_X : GRID_X
+        return
+      }
+      speed = Math.min(speed, topSpeed())
+      cruise = Math.min(cruise, Math.round(topSpeed() / 100))
+      raceZ = 0
+      resetRoad()
+    },
+    oppState(state, at): void {
+      if (!opp) return
+      const dtState = (at - opp.at) / 1000
+      // two states closer than 50 ms (or out of order) say nothing reliable about the acceleration: keep the last estimate
+      if (dtState >= OPP_ACC_MIN_DT) opp.acc = limit((state.speed - opp.speed) / dtState, -MAX_SPEED, ACCEL)
+      opp.z = state.z
+      opp.x = state.x
+      opp.speed = state.speed
+      opp.at = at
+    },
+    oppHit(hit): void {
+      if (matchSeed === null || seenHits.has(hit.id)) return
+      seenHits.add(hit.id)
+      const away = hit.side === 0 ? (playerX > 0 ? 1 : -1) : -hit.side // shoved the opposite way to the sender
+      if (!hit.rear) {
+        registerBump(away) // side by side: both count
+      } else if (!wrecked && !finished) {
+        // the car in front only wobbles and gets a push: no bump on its counter, it did nothing wrong
+        bumpAge = 0
+        bumpSide = away
+        sound.crash()
+      }
+    },
+    endMatch(): void {
+      if (matchSeed === null || finished) return
+      finished = finishSent = forfeitSent = stateFinal = true
+      emitHud(true)
+    },
     setSound: sound.setEnabled,
     setSiren(on): void {
       sound.setSiren(on, SIRENS[cfg.body])

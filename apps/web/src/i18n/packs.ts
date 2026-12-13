@@ -130,6 +130,20 @@ export const PACKS = {
     // `chat.ask.`: the "Ask the assistant" link and its questions, used by the not-found card and the semantic fallback.
     keep: ['chat.launcher', 'chat.loading', 'chat.ask.']
   },
+  raceVs: {
+    prefixes: ['raceVs'],
+    // The racer multiplayer versus screen loads with the first click on Multiplayer (RaceGameStage).
+    owners: [
+      'src/components/game/RaceVersusScreen.tsx',
+      'src/components/game/RaceCarGrid.tsx',
+      'src/components/game/RaceLobbyList.tsx',
+      'src/components/game/RaceChallengeCard.tsx',
+      'src/components/game/RaceLobbyNotice.tsx',
+      'src/components/game/RaceIdleCard.tsx',
+      'src/components/game/RaceMatchOverlay.tsx',
+      'src/components/game/RaceResultCard.tsx'
+    ]
+  },
   vin: {
     prefixes: ['vin'],
     // The plate card, the VIN card and everything in them. `rdw` stays core (RdwSpecs.helpers is eager and builds

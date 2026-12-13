@@ -1,6 +1,6 @@
 # Racer multiplayer (lobby, challenge, versus race)
 
-Status: **planned 2026-12-03, nothing built.** Backlog boxes: PLAN.md "Racer multiplayer". Base game: `docs/features-reference.md` "Test-drive racer".
+Status: **planned 2026-12-03; avatars, step 1 and step 2a built (2026-12-13), no gateway or UI yet.** Backlog boxes: PLAN.md "Racer multiplayer". Base game: `docs/features-reference.md` "Test-drive racer".
 
 ## Decisions (2026-12-03)
 
@@ -188,3 +188,70 @@ So the starting values are conservative, and every limit lives in `env.ts` so it
   - leave a player idle and check that they are disconnected;
   - fill the lobby and check the "Lobby full" message;
   - run a blue/green deploy during a race and check that it resumes.
+
+## Step 2b result (2026-12-13)
+
+Built as planned; what the code does is in `docs/features-reference.md` "Test-drive racer" ("Multiplayer server"). Differences and leftovers:
+
+- `RaceStore` got `tryLock` and there is a `RaceBus` (Redis pub/sub): the services run on both blue and green over the same Redis but a socket lives on one, so the gateway publishes what may be for the other instance, and one instance at a time runs the 2 s sweep. The lobby list still sends every player to everyone (fine at 200).
+- `state` messages skip `lobby.touch` (they only flow while racing, which the lobby sweep skips).
+- `RaceLimits` has `connectsPerMinute`; the gateway counts new connections with the shared throttler store, and the 3-per-IP cap per instance.
+- Open for step 4: a `resume` during a race returns `welcome` + `lobby` but not `start`; resend it. Open after deploy: CSP `connect-src wss:`, the load test, an admin tab for the metrics.
+
+## Step 3 result (2026-12-13)
+
+Built as in section 2; what the code does is in `docs/features-reference.md` "Test-drive racer" ("Multiplayer client"). Differences and leftovers:
+
+- The car tiles are the `CAR_PRESETS` examples (13 bodies, about 34 tiles) drawn from the road sprites; the colour row has 8 paints. The versus screen needs the engine chunk for the renders (fetched on demand), so a visitor who only opens the lobby already downloads it.
+- A matched race stops at the P2 slot with a note: the VS splash, the 3-2-1 countdown and the race are step 4. The `start` message is kept in `state.match`.
+- `rate-limited` is both the connect throttle and a too early 🎲; the client treats it as fatal only before `welcome`.
+- Challenge countdowns clamp `expiresAt - Date.now()` to 0…30 s (the server clock may differ); the server's `challenge-end` is what actually closes a card.
+- Still open: a Playwright e2e with two browsers, the CSP `connect-src wss:`, step 4 (including resending `start` after a resume).
+
+## Step 4 result (2026-12-13)
+
+Built as in sections 2 and 4; what the code does is in `docs/features-reference.md` "Test-drive racer" ("Multiplayer racing"). Differences and leftovers:
+
+- **Rematch needs no new messages**: after a result both players are `free`, so Rematch is a normal `challenge` and the other player accepts the usual card (shown on their results card).
+- `start` got an optional `now` (server time) so the countdown does not trust the device clock; the server resends `start` (`RoomService.resend`) after a `resume` during a race.
+- The finish is decided on the client by the signed distance `raceZ >= 10 km`, the same number the server checks (`finishZ`, with its 0.9 margin), so reversing cannot make a valid finish look short.
+- Rear / side rule: the gap along the road decides (more than 40 units behind = at fault and counted; within 40 = side by side, both counted; the car in front only wobbles). Local contact detection reuses the traffic collision code on the opponent's car.
+- The DNF on a long disconnect is the server's (5 s resume window + 2 s sweep, under the 10 s of the plan).
+- Still open: two-browser manual check and a Playwright e2e, CSP `connect-src wss:`, the load test, per-screen traffic drift.
+
+## Step 5 result: two-browser check (2026-12-13)
+
+- **e2e** `e2e/tests/race-multiplayer.spec.ts` runs two real Chromium contexts against the production build (see features-reference "Multiplayer racing"). Passes 8 of 8 with `--repeat-each=2 --workers=1`. Not parallel on purpose: 3 sockets per IP.
+- **Shorter finish for tests:** `RACE_FINISH_KM` (env, default 10) -> `limits.finishZ` -> `start.finishKm` -> engine. Production is unchanged (10 km); `e2e/scripts/start-server.ts` sets 0.1.
+- **Bug found and fixed:** the overlay stayed on "GO!" forever when its last 100 ms tick landed before the GO window ended (no Leave button, no gap). Unit test added (unaligned ticks).
+- **Not run in real browsers:** ramming (from behind, from the side) and the idle kick: unit tests only. A throttled network was simulated with a cut / refused socket, not with bandwidth limits.
+- **CSP:** `wss://carsua.app` added to `csp_site_connect_src`. The e2e injects the real header and passes with no CSP violation.
+- **Load test (not done; run after deploy of 2b, against a local api first):** a small `ws` script (node, `scripts/`) that (1) opens 300 sockets with `hello`, sends a `ping` every 25 s; (2) pairs 100 of them into 50 races (challenge + accept), sends `state` at 10 Hz (z grows ~ speed * dt, x within the road) and a `finish` at the end; run with `THROTTLE_DISABLED=true` and `RACE_PER_IP_MAX=500`. Watch: api RSS < 400 MB, event-loop lag < 20 ms, `/api/plate` latency unchanged, `GET /api/admin/race` (online, activeRaces, msgPerSec). Record the numbers here and tune `RACE_*`.
+- **Left:** deploy, the load test, the admin tab for `GET /api/admin/race`, a same-seed-same-road engine test, traffic drift between the two screens (not seen: the e2e does not compare screens).
+
+## Step 5b result: ramming, idle, load test (2026-12-13)
+
+- **Ramming in two real browsers** (e2e, 8 of 8 pass with --workers=1; never run two runs at once, they share port 3217): the contact cases assert one clean result, not exact bump counts (timing between scripted browsers is not exact, the first version was flaky). Hand-tuned runs showed a side contact bumping both cars and the rear-end bumping the car behind. Found and fixed: `SIDE_Z` 40 -> 100 (two cars side by side at equal speed each saw the other "behind", nobody bumped; engine test added).
+- **Idle kick:** a parked car kept sending `state`, so `raceIdleMs` never fired (only the 10 min cap). Fixed server-side: `CarTrack.movedAt` (speed > 50 u/s), the sweep forfeits a car that has not moved for `raceIdleMs`. Unit test + e2e (`RACE_RACE_IDLE_SECONDS=10`).
+- **Slow link:** the chromium CDP throttle does not touch WebSockets, so the e2e delays frames in the `routeWebSocket` proxy (`setLag`). Found: the green light was late by the one-way latency (the `start.now` offset ignored it). Fixed: offset += half the median ping round trip. **Contact under lag (found and fixed 2026-12-13):** both players flooring it, an opponent state 250 ms old is dead-reckoned at constant speed, but the car is accelerating (`ACCEL` 2400 u/s²): the error is about 150 units, outside the `SIDE_Z` band, so "they are behind us" on the screen that receives the lagged state. Second cause: `touchOpponent` was called only for cars in the player's road segment, so a car 80 units ahead in the next segment (40 % of positions) was never checked, and at equal speed that stays so. Fix in `engine.ts`: `extrapolate()` uses an acceleration estimated from the last two states (`OPP_ACC_MIN_DT` 50 ms, clamped, not past standstill or `MAX_SPEED`), and the check runs for `opp.segment` directly. Tests in `engine.match.test.ts` (a twin that drives like us with states 250 ms old; a sweep of gaps -90..90). **Known limit:** the server stamps `opp-state.at` on arrival, so the uplink delay of the lagged player is not removed and the other screen shows that car late by the uplink time; the lagged player's own screen sees the other car right and reports the contact (`hit` reaches the other side via `opp-hit`). Not asserted in the e2e (the timing between scripted browsers is not stable enough).
+- **Load test** `scripts/src/race-load-test.ts` (`pnpm --filter @carplates/scripts race:load-test --url ws://127.0.0.1:3318 --sockets 300 --races 50 --seconds 60 --pid <api pid>`). Local api via `e2e/scripts/start-server.ts` with `PORT`/`E2E_PORT=3318 RACE_LOBBY_MAX=400 TRUST_PROXY=true RACE_FINISH_KM=0.5 RACE_RACE_IDLE_SECONDS=45` (each socket sends its own `X-Forwarded-For`, so the 3 per IP cap holds). Result, same machine for client and api: 300/300 sockets opened, none dropped; 50/50 races started and finished; about 530 client messages/s (31.7k in 60 s) and 167k received; ping round trip p50 10 ms / p95 20 ms / max 23 ms; `/healthz` 14.6 ms before, 17.4 ms p50 / 18.2 max during; api RSS peak 244 MB (dev DB, whole app); 100 harmless `not-in-room` (the loser sends one more `state` after the room closed). **Limits unchanged:** the defaults (200 / 50 rooms) have plenty of headroom; the production check is the same run against a staging VPS plus `GET /api/admin/race` (pass an admin `--cookie`).
+
+### Start here for step 4 (done)
+
+- Client entry points: `state.match` (the `start` message: `room`, `seed`, `startAt` on the server clock, `slot`, `opponent`) in `race-lobby.helpers.ts`; `RaceVersusScreen` stops at the P2 slot; `Racer.setMatch(seed)` already exists in `lib/racer/engine.ts`.
+- The hook ignores `opp-state`, `opp-hit` and `result` (reducer returns state unchanged, `result` only clears `match`); step 4 must expose them to the engine and send `state` (10 Hz), `hit`, `finish`, `forfeit`.
+- Server gap: `RoomService` needs a method that resends `start` after a `resume` during a race (the gateway's `hello` resume path then calls it).
+- Step 4 scope: VS splash + 3-2-1 from `startAt`, opponent car rendering + extrapolation, bumps, finish / results card, rematch.
+
+### Start here after step 5b (2026-12-13, latest)
+
+- Done: steps 1-5, e2e 8 of 8 (`cd e2e && pnpm exec playwright test race-multiplayer --project=chromium --workers=1` after `pnpm build`; never two runs at once, port 3217), load test run locally (see "Step 5b result"). Nothing is deployed or committed by the agent.
+- Next: (1) done, see "Contact under lag" above; (2) ask the owner before deploying (Caddy reload for `connect-src wss://carsua.app`, "After deploy" boxes in PLAN.md, staging load test with an admin `--cookie`); (3) optional: same-seed-same-road engine test, admin tab for `GET /api/admin/race`, traffic drift between the two screens.
+- Load test: start `e2e/scripts/start-server.ts` with `E2E_PORT=3318 PORT=3318 RACE_LOBBY_MAX=400 TRUST_PROXY=true RACE_FINISH_KM=0.5 RACE_RACE_IDLE_SECONDS=45`, then `pnpm --filter @carplates/scripts race:load-test --url ws://127.0.0.1:3318 --sockets 300 --races 50 --seconds 60 --pid <api pid>`.
+
+### Start here after step 5 (2026-12-13, older)
+
+- Done: steps 1-4, the Playwright e2e with two contexts (see "Step 5 result"), the CSP `wss://carsua.app`. Nothing is deployed.
+- Next, in order: (1) drive ramming (from behind, from the side) and the idle kick in two real browsers (dev servers, one throttled with bandwidth limits) and fix what shows, with tests; optionally add them to the e2e; (2) the 300-socket load test script in `scripts/` (procedure in "Step 5 result"), record numbers, tune `RACE_*`; (3) ask the owner before deploying: Caddy reload, the "After deploy" boxes in PLAN.md; (4) optional: a same-seed-same-road engine test, an admin tab for `GET /api/admin/race`, traffic drift between the two screens.
+- Run the e2e: `pnpm build` then `cd e2e && pnpm exec playwright test race-multiplayer --project=chromium --workers=1` (one worker: 3 sockets per IP).
+- Entry points: engine match mode `apps/web/src/lib/racer/engine.ts` (`setMatch` options, `matchTick`, `touchOpponent`), `use-race-match-actions.ts`, `RaceMatchOverlay.tsx`, `RaceResultCard.tsx`, server `apps/api/src/race/room.service.ts`.

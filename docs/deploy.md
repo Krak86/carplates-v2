@@ -75,7 +75,7 @@ changes -> ci (once) -> build api | ingest | alpr | web (parallel) -> deploy api
   ran and a `⊘` (skipped) one. `build-<x> / build` and `deploy-<x> / deploy` are the real ones; `deploy-<x> / build` and `build-<x> / deploy` are always skipped.
 - **Permissions gotcha.** A caller job must grant every permission any nested job asks for, even a job its `if:` skips (`packages: write` for the `build` jobs), or the whole run
   fails at startup with "nested job ... is requesting 'packages: write', but is only allowed 'packages: none'". That is why the `deploy-*` callers in `deploy.yml` also carry it.
-- **Environment approvals.** `environment: production` on each deploy job means a required reviewer is asked once per job (up to four in a full run).
+- **Environment approvals: off (2026-12-13).** The `production` environment has no required reviewers (solo admin; one prompt per deploy job, up to four per run, was too much). The PR checks gate `main` and the branch limit stays. To re-enable: Settings → Environments → production → Required reviewers.
 - **Quality and Security** (`quality.yml`, `security.yml`) run on the same push in parallel and do **not** gate the deploy; the PR checks (required status checks in the `main` ruleset) are the gate.
   `ci.yml` has no `push` trigger: it runs on PRs and again inside `deploy.yml` on the merged result.
 
@@ -149,7 +149,7 @@ bucket → access key, secret, endpoint `https://<account-id>.r2.cloudflarestora
 → secret `HC_PING_BACKUP`; add email/Telegram under _Integrations_. `backup.sh` pings `/start`, success and `/fail`. One check per future cron job.
 It only notices _missing_ pings; for "site is down" add **UptimeRobot** (free, 5 min) on `https://carsua.app/healthz`.
 
-**GitHub** (public repo) — Settings → Environments → New `production` → deployment branches: `main` only (optionally required reviewers) → add the
+**GitHub** (public repo) — Settings → Environments → New `production` → deployment branches: `main` only (required reviewers are off since 2026-12-13, see "Environment approvals") → add the
 secrets/variables below. After the first image push, set the `carsua-api`, `carsua-alpr` and `carsua-ingest` packages to **Public** (Package settings; `carsua-ingest`
 confirmed public 2026-11-16) so the VPS pulls without a login. Images are public, so keep secrets out of every layer (env files are written to the VPS at deploy time, never baked in). Settings → Actions → "Require approval for all outside collaborators" (public repo; fork PRs never get secrets anyway).
 
@@ -186,7 +186,7 @@ one var set? `grep -c '^AUTH_SECRET=.' /opt/carsua/env/api.env`; what the contai
 | Web build, **repository variables** (Settings → Secrets and variables → Actions → Variables → Repository variables, not the Environment): `VITE_API_BASE` (leave empty), `VITE_DISQUS_SHORT_NAME`, `VITE_ENABLE_TELEMETRY`, `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`, `VITE_SENTRY_DSN`, `VITE_GOOGLE_MAPS_EMBED_KEY`                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 **Environment vs repository scope (the `VITE_*` gotcha, 2026-12-04).** An Environment's secrets/variables reach only jobs that declare `environment: production`, and those jobs
-wait for the required reviewer. The `deploy-*` jobs declare it; the `build-*` jobs deliberately do not (builds run unattended, only deploys are gated), so a variable read by
+are the only ones that see them (they used to wait for a required reviewer, now off). The `deploy-*` jobs declare it; the `build-*` jobs deliberately do not, so a variable read by
 a build job must be a **repository** variable. The web build is the only build job that reads any (`VITE_*`, public once bundled anyway); the api/ingest/alpr builds use only
 the built-in `GITHUB_TOKEN`. Symptom of getting it wrong: the build succeeds but the values are empty (Vite inlines `''`, dead-code-removes the branch), e.g. `/discuss` shows
 "Comments aren't available right now", no PostHog/Sentry. This happened after `ca50c88c` split build from deploy (2026-11-28) with the `VITE_*` still Environment-scoped. Check the
@@ -196,6 +196,8 @@ live bundle: `curl -s https://carsua.app/assets/DiscussRoute-<hash>.js | grep -c
 `VITE_*` values are bundled into public JS — restrict `VITE_GOOGLE_MAPS_EMBED_KEY` to the `carsua.app` referrer in Google Cloud. Also set
 `https://carsua.app` as an authorised origin for the Google client, and Telegram `/setdomain carsua.app`. `NODE_ENV`, `TRUST_PROXY`,
 `WEB_DIST_DIR`, `ALPR_LOCAL_URL` are fixed in the compose file; `GIT_SHA` is set per deploy. `AI_MODEL_CACHE_DIR` (`/app/models`, the embedder weights baked into the api image) is a Dockerfile `ENV`: no secret, nothing to set.
+
+**Racer multiplayer** needs no new env or secret: it reuses `REDIS_URL` (lobby, rooms, pub/sub, `race:*` keys; without it the lobby lives in one process's memory) and the `/api/race/ws` WebSocket passes Caddy (`reverse_proxy`) and Cloudflare unchanged. The optional `RACE_*` limits (`apps/api/src/env.ts`, list in `docs/features-reference.md` "Test-drive racer") are deliberately not in `deploy-api.yml`; add one there only to change a limit. Caddy's `lb_policy first` sends every socket to the live colour, so two colours hold sockets only for the few seconds of a switch.
 
 `LOKI_URL` (`http://loki:3100`) is fixed in `deploy-api.yml` (a `printf` into `api.env`, like `REDIS_URL`; no secret or variable). Loki and Vector are started by `deploy-api.sh` (`up -d loki vector`) from `vector.yaml` / `loki.yaml`, rsynced next to the compose file. `backup.sh logs` runs from `/etc/cron.d/carsua-backup` at 03:50 (bootstrap.sh; re-run it, or add the line by hand, on an existing VPS). Logs archive setup: bucket `carsua-logs` on Backblaze B2 (private, SSE-B2, 90-day lifecycle rule), an application key limited to that bucket with only `writeFiles` + `listBuckets`, then `/opt/carsua/env/logs-archive.env` (`RCLONE_CONFIG_B2_TYPE=b2`, `RCLONE_CONFIG_B2_ACCOUNT`, `RCLONE_CONFIG_B2_KEY`, `LOGS_BUCKET=carsua-logs`, optional `HC_PING_LOGS`). Details: `docs/features-reference.md` "Admin logs".
 

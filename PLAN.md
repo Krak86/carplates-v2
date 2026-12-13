@@ -584,13 +584,24 @@ Built: a desktop-only promo banner beside the result card (xl+; a 🎮 circle on
 
 Online lobby with random names and avatars, challenge + accept, a versus car-select screen, and a race on a shared road where cars bump each other. Own WebSocket gateway on the VPS (Nest + Redis), limits in `env.ts`. Plan: [docs/race-multiplayer-plan.md](docs/race-multiplayer-plan.md).
 
-- [ ] Owner: generate 48 avatars in Fooocus and put the raw PNGs in `apps/web/src/lib/racer/assets/avatars/` (any file names)
-- [ ] Convert the avatars (`scripts/racer-render/avatars.mjs` with `sharp`, WebP 96 / 192 px)
-- [ ] Step 1: seeded random generator + equal physics (`lib/racer/rng.ts`)
-- [ ] Step 2: server lobby, challenges, rooms, limits, resume (`apps/api/src/race/`, `packages/shared/src/race.ts`)
-- [ ] Step 3: versus screen + online player list
-- [ ] Step 4: racing with the opponent (extrapolation, bumps, finish, rematch)
-- [ ] After deploy: CSP `connect-src` for `wss:`, a load test of 300 sockets, then tune the limits from the admin metrics
+- [x] Owner: generated avatars in Fooocus (67 portraits in `C:\Fooocus\...\outputs\2026-12-03`, raws kept outside the repo)
+- [x] Convert the avatars (`scripts/racer-render/avatars.mjs` with `sharp`, WebP 96 / 192 px): 48 picked, top-biased crop, 572 KB total (2026-12-13). Still to do in step 2: `AVATAR_COUNT = 48` in `race.ts`, precache like the flags, About credit line "avatars generated with Fooocus"
+- [x] Step 1: seeded random generator + equal physics (`lib/racer/rng.ts`, `Racer.setMatch(seed)`; 2026-12-13). Engine-level tests with a canvas stub now exist (`lib/racer/engine.match.test.ts`; a same-seed-same-road comparison is still not among them)
+- [x] Step 2a (2026-12-13): shared + pure logic, with unit tests: `packages/shared/src/race.ts` (message Zod schemas, limits, `AVATAR_COUNT = 48`), `names.ts` (~200 nicknames, ua/ru/en), lobby / room / challenge services on an injectable store (limits, idle kick, challenge expiry + cooldown, name + least-used avatar assignment, resume token)
+- [x] Step 2b (2026-12-13): Nest gateway `apps/api/src/race/` (`@nestjs/websockets` + `@nestjs/platform-ws` 11.2.12, `WsAdapter` in `main.ts`, path `/api/race/ws`, ping 25 s, 30 msg/s cap, per-IP cap 3 + 10 new/min via the throttler), `RedisRaceStore` + `RedisRaceBus` (pub/sub for blue/green, sweep lock), `RACE_*` limits in `env.ts`, metrics (`GET /api/admin/race` + a log line a minute), avatars precache glob + About credit; tests: gateway (fake socket + timers), wiring (real `ws`), Redis int test + a CI `redis` service. No admin metrics tab yet
+- [x] Step 3 (2026-12-13): versus screen + online player list, web only: Multiplayer button, `use-race-lobby-actions.ts` (socket, resume, ping, back-off, kick / error codes), `RaceVersusScreen` / `RaceCarGrid` / `RaceLobbyList` / `RaceChallengeCard` (+ idle card, notice), `raceVs` i18n pack (ua / ru / en), avatars with `?no-inline`; tests with a fake WebSocket. **Not deployed**; a matched race only shows the opponent (racing is step 4)
+- [ ] After deploy of 3 (needs 2b live + CSP `connect-src wss:`): two browsers join, challenge, accept / decline / expire, lobby-full message, avatars load from the precache offline-first (`assets/avatar-*.webp` in the service worker)
+- [x] Step 4 (2026-12-13): racing with the opponent, **not deployed**: engine match mode (`Racer.setMatch(seed, {slot, link, opponent, greenAt})`, `oppState`, `oppHit`, `endMatch`; held at the line, state 10 Hz, extrapolated opponent car, bump rules, finish / wreck forfeit), `use-race-match-actions.ts`, `RaceMatchOverlay` (VS splash 3 s, 3-2-1, GO, gap in metres, leave) + `RaceResultCard` (winner, time, bumps, Rematch through the normal challenge, Back to lobby), `start.now` for the clock offset, tests (reducer, hook, overlay, engine with a canvas stub). Not yet checked: two real browsers on a throttled network (plan "Verification" manual list)
+- [x] Two-browser check in Playwright (2026-12-13): `e2e/tests/race-multiplayer.spec.ts` (join, challenge, accept, race, rematch, leave, drop < 5 s resumes, gone > 10 s = DNF) with `RACE_FINISH_KM` / `start.finishKm`; found + fixed the stuck "GO!" overlay. Ram and idle kick: unit tests only
+- [x] CSP `connect-src` has `wss://carsua.app` (Caddyfile; ships with the next Caddy reload)
+- [ ] After deploy of 4: two browsers race (same road, ram from behind and from the side, finish, rematch, leave mid-race, drop the network < 5 s and > 10 s, blue/green deploy during a race)
+- [ ] After deploy of 2b (safe to ship alone: no UI uses it, no new env/secret): smoke the socket through Cloudflare (`wscat -c wss://carsua.app/api/race/ws`, send `{"t":"hello","car":null}` -> `welcome` + `lobby`; 4th tab from one IP -> `ip-limit`), check `GET /api/admin/race` and the `race online=…` log line in Loki, check `redis-cli keys 'race:*'` is empty after the socket closes + 5 s
+- [ ] After deploy: reload Caddy (`docker exec` / the usual Caddy reload; the new `connect-src wss://carsua.app`), re-run `race:load-test` against staging (Step 5b result), set `TRUST_PROXY` correctly in prod, then tune the limits from `GET /api/admin/race` / the log line (an admin tab for it is optional)
+- [x] Ramming (side, rear-end) and the idle kick driven in two real browsers (2026-12-13): fixed `SIDE_Z` 40 -> 100, a parked player now forfeits after `raceIdleMs` (it used to be only the 10 min cap), the green light compensates half the ping round trip; e2e cases added
+- [x] 300-socket load test `scripts/src/race-load-test.ts` run locally (300 sockets, 50 races, RSS 244 MB, ping p95 20 ms; docs/race-multiplayer-plan.md "Step 5b result"); limits unchanged
+- [x] With 250 ms of lag a side contact was missed on both screens (2026-12-13): the opponent was dead-reckoned at constant speed (150 units behind when both floor it) and `touchOpponent` only ran when the car stood in our road segment. Fixed in `engine.ts` (constant-acceleration extrapolation, segment-independent check), engine tests added; known limit: the uplink delay of the opponent is not removed (the server stamps `at` on arrival), so the lagged player's own screen is the one that reports the contact
+- [ ] Optional: same-seed-same-road engine test, admin tab for `GET /api/admin/race`, traffic drift check between the two screens
+- [x] Step 4 resends `start` after a `resume` during a race (`RoomService.resend`, called from the gateway `hello`; 2026-12-13)
 
 ### Wikimedia hero-image cache in Postgres + pre-warm — ✅ built and fully pre-warmed (2026-10-06); small tail left
 
@@ -813,6 +824,10 @@ So showing their data/images (hotlinked or re-hosted) needs written permission. 
   allows). ~1.5-3k pages, ~30-60 min cold.
 - **If only a link/credit is allowed:** store just `source_url` per model, no facts/images.
 - **If no / no reply:** drop it; alternative = Wikidata/Wikipedia infobox dimensions (CC) like the Wikimedia hero photos.
+
+### Data insights: holding time, theft rate, VIN flags, auction prices — **planned 2026-12-13, step 0 done**
+
+Plan and steps: `docs/data-insights-plan.md` (no new route; model pages, `/stats`, `/wanted`, `/auctions`, result card).
 
 ### Ideas from the carVertical report — **researched 2026-11-09 from screenshots, nothing started**
 
@@ -1183,7 +1198,7 @@ Security wiki (per-layer status, 33 numbered steps (20 done, rest open) with alt
 - [x] 2FA verified 2026-11-26 on GitHub, Cloudflare (security key + TOTP + email; R2 is covered by the same account), Squarespace (via Google login, which has 2-Step Verification), Contabo (TOTP), Google Cloud (same Google account), Sentry, PostHog, Resend. Backup codes are kept in Google Drive and OneDrive. Squarespace "Account recovery" stays off (it needs a phone number and Ukrainian numbers are not supported); recovery is Google account recovery.
 - [x] 2FA leftovers, done 2026-11-26: GitHub preferred method is the authenticator app and SMS is removed; Telegram (the personal account owns the bots, so BotFather is covered) has Two-Step Verification on and a passkey.
 - [x] GitHub: branch protection on `main` (ruleset `production-rule`, 8 required checks), done 2026-11-26.
-- [x] GitHub: required reviewer on the `production` environment (saved 2026-11-26; confirm on the next deploy that it waits for review).
+- [x] GitHub: required reviewer on the `production` environment (saved 2026-11-26); **removed 2026-12-13** (solo admin, approval per deploy job was too much).
 - [x] GitHub: secret scanning, push protection, dependency graph, Dependabot alerts and security updates, done 2026-11-26.
 - [x] GitHub: Dependabot malware alerts and private vulnerability reporting on (2026-11-26).
 - ✅ Security images (`trivy image`, api/alpr/ingest) green after the first manual run found fixable HIGH CVEs (2026-11-29), see `docs/plan-done.md`.
@@ -1656,7 +1671,7 @@ Before: a push could start api, web and ingest deploys in parallel (3 CI runs); 
 - [ ] Failure drill: dispatch with `image_tag` = a valid-looking SHA not in GHCR -> `deploy-api` fails, `deploy-web` shows skipped, the old api keeps serving.
 - [ ] A docs-only commit starts nothing; a `packages/shared` commit builds api + ingest + web and skips alpr; the next push after a failed run redeploys what failed (diff against the last successful push run).
 - [ ] Chain atomicity (proposals in `docs/deploy.md` "Whole-chain atomicity", 2026-11-29; today a failure after `deploy-api` leaves the api new and later components old): (1) a final `if: failure()` rollback job that restores the previous api colour, web release and ingest / alpr tags (each `deploy-*.sh` records what it replaces); (2) optional: split each deploy into prepare (side by side, health-checked) and a short commit step that flips traffic. Database migrations stay expand/contract either way.
-- [ ] Optional: the `production` environment asks for approval per deploy job (up to four per full run); remove required reviewers there if that is too much, the PR checks already gate `main`.
+- [x] Optional: removed required reviewers from the `production` environment (2026-12-13); deploys run unattended, the PR checks gate `main`, the `main`-only branch limit stays.
 
 ## CI log cleanup - lint warnings + noisy test output (found in Deploy Web #111 logs, 2026-11-13)
 

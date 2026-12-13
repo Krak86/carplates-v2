@@ -259,6 +259,8 @@ export type RacerHud = {
   record: boolean
   /** Auto mode: the chosen cruise level (1-based) and how many there are; `null` in manual mode. */
   level: { current: number; max: number } | null
+  /** In a match: metres ahead of the opponent (negative = behind); null outside one. */
+  gap?: number | null
 }
 
 export type RoadColor = { road: string; grass: string; rumble: string; lane?: string }

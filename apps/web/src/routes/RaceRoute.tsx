@@ -117,7 +117,12 @@ export default function RaceRoute(): ReactNode {
       <Card className="space-y-3">
         <p className="text-sm text-[var(--color-muted)]">{t('race.page.intro')}</p>
         {online ? (
-          <RaceGameStage config={config} onChange={handleChange} onPickBody={handlePickBody} />
+          <RaceGameStage
+            config={config}
+            onChange={handleChange}
+            onPickBody={handlePickBody}
+            onPickPreset={applyPreset}
+          />
         ) : (
           <p className="py-6 text-center">{t('offline.needsConnection')}</p>
         )}

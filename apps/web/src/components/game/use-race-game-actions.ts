@@ -4,6 +4,9 @@ import type { RacerConfig, RacerHud } from '@/lib/racer/config'
 import type { Racer, RacerInput } from '@/lib/racer/engine'
 import type { MapView } from '@/lib/racer/minimap'
 
+import type { RaceLobby } from './use-race-lobby-actions'
+import { useRaceMatchActions } from './use-race-match-actions'
+
 const LOADED_KEY = 'carplates.racer.loaded'
 
 function readLoaded(): boolean {
@@ -22,7 +25,7 @@ type Engine = typeof import('@/lib/racer/engine')
  * only exists while playing; the racer is created when both the chunk and the canvas are there, applies setting
  * changes live, and is destroyed (RAF + key listeners) when the modal closes.
  */
-export function useRaceGameActions(config: RacerConfig, sound: boolean, siren: boolean) {
+export function useRaceGameActions(config: RacerConfig, sound: boolean, siren: boolean, lobby: RaceLobby) {
   // Once the chunk has been fetched on this device it is in the HTTP cache — the size warning would be noise.
   const [wasLoaded] = useState(readLoaded)
   const [phase, setPhase] = useState<Phase>('intro')
@@ -60,6 +63,9 @@ export function useRaceGameActions(config: RacerConfig, sound: boolean, siren: b
       racerRef.current = null
     }
   }, [engine, canvas])
+
+  // a race against another player: after the effect above, so the racer of this render exists
+  useRaceMatchActions(lobby, racerRef, engine, canvas)
 
   const handleStart = (): void => {
     setPhase('loading')

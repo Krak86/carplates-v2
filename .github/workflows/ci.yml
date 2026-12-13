@@ -39,6 +39,11 @@ jobs:
   integration:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # Redis for the race store integration test (redis-race.store.int.test.ts); same image as infra/docker-compose.yml.
+    services:
+      redis:
+        image: redis:8.12.0-alpine
+        ports: ['6379:6379']
     env:
       TEST_DATABASE_URL: postgres://carplates:carplates@localhost:5432/carplates_test
     steps:

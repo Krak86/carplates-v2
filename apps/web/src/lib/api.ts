@@ -1455,3 +1455,10 @@ export async function getLossesHistory(category: LossCategory): Promise<LossesHi
 export async function getAdminAiUsage(days: number): Promise<AdminAiUsageResponse> {
   return adminAiUsageResponseSchema.parse(await sendJson('GET', `${ADMIN_AI_USAGE_PATH}?days=${days}`))
 }
+
+/** The race WebSocket (`/api/race/ws`): the API's own origin, `wss:` on https. */
+export function raceSocketUrl(): string {
+  const url = new URL('/api/race/ws', BASE || window.location.href)
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
+  return url.toString()
+}

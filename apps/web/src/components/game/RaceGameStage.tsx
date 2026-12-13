@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -6,13 +6,17 @@ import RaceGameSettings from '@/components/game/RaceGameSettings'
 import RaceControlsHelp from '@/components/game/RaceControlsHelp'
 import RaceFullscreenBar from '@/components/game/RaceFullscreenBar'
 import RaceHornButton from '@/components/game/RaceHornButton'
+import RaceMatchOverlay from '@/components/game/RaceMatchOverlay'
 import RaceMiniMap from '@/components/game/RaceMiniMap'
 import RaceProgress from '@/components/game/RaceProgress'
 import RaceTouchControls from '@/components/game/RaceTouchControls'
+import { toRaceCar } from '@/components/game/race-lobby.helpers'
 import { useRaceGameActions } from '@/components/game/use-race-game-actions'
+import { useRaceLobbyActions } from '@/components/game/use-race-lobby-actions'
 import { useRaceTilt } from '@/components/game/use-race-tilt'
 import { useCopyFeedback } from '@/components/use-copy-feedback'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { lazyWithPacks } from '@/i18n/lazy-with-packs'
 import { requestTiltPermission } from '@/lib/device-orientation'
 import {
   BUMP_LESSONS,
@@ -27,28 +31,38 @@ import {
   type CarBody,
   type RacerConfig
 } from '@/lib/racer/config'
+import { randomCar, type CarPreset } from '@/lib/racer/presets'
 import { buildRaceShareUrl } from '@/lib/share-section'
+
+// the versus screen and its `raceVs` dictionary pack load with the first click on Multiplayer
+const RaceVersusScreen = lazyWithPacks(() => import('@/components/game/RaceVersusScreen'), 'raceVs')
 
 type Props = {
   config: RacerConfig
   onChange: (patch: Partial<RacerConfig>) => void
   /** When set, picking a car type calls this instead of only switching the sprite (the plate-less route dresses it up). */
   onPickBody?: (body: CarBody) => void
+  /** A versus-screen car tile: the plate-less route applies the whole example (paint, brand, label); without it only body and paint change. */
+  onPickPreset?: (body: CarBody, preset: CarPreset) => void
 }
 
 const MOUSE_IDLE_MS = 2000
 const APP_KEYS = ['KeyF', 'KeyM', 'KeyV', 'KeyC', 'KeyR', 'KeyI', 'KeyN']
 
 /** The intro screen, then canvas + HUD + settings: everything of the game except the frame around it. */
-export default function RaceGameStage({ config, onChange, onPickBody }: Props): ReactNode {
+export default function RaceGameStage({ config, onChange, onPickBody, onPickPreset }: Props): ReactNode {
   const { t } = useTranslation()
   const [sound, setSound] = useState(false)
   // the body whose siren is on: switching to another car silences it, and it stays off if the viewer comes back
   const [sirenBody, setSirenBody] = useState<CarBody | null>(null)
   const hasSiren = !!SIRENS[config.body]
   const siren = sirenBody === config.body
+  const lobby = useRaceLobbyActions()
   const { phase, hud, wasLoaded, handleStart, handleRestart, handleInput, handleCamera, getMap, setCanvas } =
-    useRaceGameActions(config, sound, siren)
+    useRaceGameActions(config, sound, siren, lobby)
+  const [versus, setVersus] = useState(false)
+  // a race against another player: the track is the shared seed, nothing of the solo settings applies, restarting is not allowed
+  const match = lobby.state.match
   const [showMap, setShowMap] = useState(true)
   const [showHelp, setShowHelp] = useState(false)
   const isTouch = useMediaQuery('(pointer: coarse)')
@@ -193,6 +207,46 @@ export default function RaceGameStage({ config, onChange, onPickBody }: Props): 
     return () => clearTimeout(timer)
   }, [phase, mouseIdle, mouseTick])
 
+  // a matched race needs the engine: load it now (the versus screen stays up, showing both cars, until it is there)
+  const matchRoom = match?.room
+  useEffect(() => {
+    if (matchRoom && phase === 'intro') handleStart()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `handleStart` only reads refs and sets state
+  }, [matchRoom, phase])
+
+  const handleMultiplayer = (): void => {
+    setVersus(true)
+    lobby.join(toRaceCar(config))
+  }
+
+  const handleLeaveVersus = (): void => {
+    lobby.leave()
+    setVersus(false)
+  }
+
+  const handlePickCar = (body: CarBody, preset: CarPreset): void =>
+    onPickPreset ? onPickPreset(body, preset) : onChange({ body, color: preset.color })
+
+  // the versus screen, unless a race is on and the engine is ready for it
+  if (versus && !(match && phase === 'playing')) {
+    return (
+      <Suspense fallback={<p className="py-10 text-center text-[var(--color-muted)]">{t('race.loading')}</p>}>
+        <RaceVersusScreen
+          lobby={lobby}
+          config={config}
+          onPick={handlePickCar}
+          onPaint={color => onChange({ color })}
+          onRandomCar={() => {
+            const { body, preset } = randomCar()
+            handlePickCar(body, preset)
+          }}
+          onBack={handleLeaveVersus}
+          onRetry={handleMultiplayer}
+        />
+      </Suspense>
+    )
+  }
+
   if (phase !== 'playing') {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-3 py-6 text-center">
@@ -202,18 +256,29 @@ export default function RaceGameStage({ config, onChange, onPickBody }: Props): 
         <p>{wasLoaded ? t('race.introReady') : t('race.intro', { size: RACER_SIZE_KB })}</p>
         <p className="text-sm text-[var(--color-muted)]">{t(isTouch ? 'race.introNoteTouch' : 'race.introNote')}</p>
         {phase === 'error' && <p className="text-sm text-red-500">{t('race.error')}</p>}
-        <button
-          type="button"
-          onClick={handleStart}
-          disabled={phase === 'loading'}
-          className="cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2 font-semibold text-[var(--color-primary-fg)] disabled:cursor-wait disabled:opacity-60"
-        >
-          {phase === 'loading'
-            ? t('race.loading')
-            : wasLoaded
-              ? t('race.startReady')
-              : t('race.start', { size: RACER_SIZE_KB })}
-        </button>
+        <div className="flex flex-wrap justify-center gap-2">
+          <button
+            type="button"
+            onClick={handleStart}
+            disabled={phase === 'loading'}
+            className="cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2 font-semibold text-[var(--color-primary-fg)] disabled:cursor-wait disabled:opacity-60"
+          >
+            {phase === 'loading'
+              ? t('race.loading')
+              : wasLoaded
+                ? t('race.startReady')
+                : t('race.start', { size: RACER_SIZE_KB })}
+          </button>
+          <button
+            type="button"
+            onClick={handleMultiplayer}
+            disabled={phase === 'loading'}
+            title={t('race.multiplayerHint')}
+            className="cursor-pointer rounded-full border-2 border-[var(--color-primary)] px-5 py-2 font-semibold disabled:cursor-wait disabled:opacity-60"
+          >
+            <span aria-hidden>🏁</span> {t('race.multiplayer')}
+          </button>
+        </div>
       </div>
     )
   }
@@ -320,7 +385,17 @@ export default function RaceGameStage({ config, onChange, onPickBody }: Props): 
             </div>
           )}
 
-          {hud?.wrecked && (
+          {match && (
+            <RaceMatchOverlay
+              key={match.room}
+              lobby={lobby}
+              car={{ body: config.body, color: config.color }}
+              bumps={hud?.bumps ?? 0}
+              gap={hud?.gap ?? null}
+            />
+          )}
+
+          {!match && hud?.wrecked && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-4">
               <div role="alertdialog" className="max-w-sm rounded-xl bg-white p-5 text-center text-black shadow-xl">
                 <div className="text-5xl" aria-hidden>
@@ -340,7 +415,7 @@ export default function RaceGameStage({ config, onChange, onPickBody }: Props): 
             </div>
           )}
 
-          {hud?.finished && !hud.wrecked && (
+          {!match && hud?.finished && !hud.wrecked && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-4">
               <div role="alertdialog" className="max-w-sm rounded-xl bg-white p-5 text-center text-black shadow-xl">
                 <div className="text-5xl" aria-hidden>
@@ -431,33 +506,39 @@ export default function RaceGameStage({ config, onChange, onPickBody }: Props): 
           >
             {t('race.map')}
           </button>
-          <button
-            type="button"
-            onClick={handleShare}
-            title={t('race.shareHint')}
-            className="shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
-          >
-            <span aria-hidden>{copied ? '✅' : '🔗'}</span> {copied ? t('share.copied') : t('race.share')}
-          </button>
-          <button
-            type="button"
-            onClick={handleRestart}
-            title={t('race.restartHint')}
-            className="shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
-          >
-            {t('race.restart')}
-          </button>
+          {!match && (
+            <>
+              <button
+                type="button"
+                onClick={handleShare}
+                title={t('race.shareHint')}
+                className="shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
+              >
+                <span aria-hidden>{copied ? '✅' : '🔗'}</span> {copied ? t('share.copied') : t('race.share')}
+              </button>
+              <button
+                type="button"
+                onClick={handleRestart}
+                title={t('race.restartHint')}
+                className="shrink-0 cursor-pointer rounded-full border border-[var(--color-border)] px-3 py-0.5 hover:border-[var(--color-primary)]"
+              >
+                {t('race.restart')}
+              </button>
+            </>
+          )}
         </div>
         {isTouch && <p className="mt-1 text-xs text-[var(--color-muted)]">{t('race.immersiveHint')}</p>}
       </div>
 
       {isTouch ? (
-        <details className="rounded-lg border border-[var(--color-border)] p-3">
-          <summary className="cursor-pointer font-semibold">{t('race.touch.settings')}</summary>
-          <div className="mt-3">
-            <RaceGameSettings config={config} onChange={onChange} onPickBody={onPickBody} />
-          </div>
-        </details>
+        !match && (
+          <details className="rounded-lg border border-[var(--color-border)] p-3">
+            <summary className="cursor-pointer font-semibold">{t('race.touch.settings')}</summary>
+            <div className="mt-3">
+              <RaceGameSettings config={config} onChange={onChange} onPickBody={onPickBody} />
+            </div>
+          </details>
+        )
       ) : (
         <div className="flex min-w-0 flex-col gap-4">
           {showMap && !fullscreen && (
@@ -473,7 +554,7 @@ export default function RaceGameStage({ config, onChange, onPickBody }: Props): 
 
           {hud && <RaceProgress km={hud.km} />}
 
-          <RaceGameSettings config={config} onChange={onChange} onPickBody={onPickBody} />
+          {!match && <RaceGameSettings config={config} onChange={onChange} onPickBody={onPickBody} />}
         </div>
       )}
     </div>
