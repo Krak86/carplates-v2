@@ -236,7 +236,9 @@ Built as in sections 2 and 4; what the code does is in `docs/features-reference.
 - Server gap: `RoomService` needs a method that resends `start` after a `resume` during a race (the gateway's `hello` resume path then calls it).
 - Step 4 scope: VS splash + 3-2-1 from `startAt`, opponent car rendering + extrapolation, bumps, finish / results card, rematch.
 
-### Start here after step 4
+### Start here after step 5 (2026-12-13)
 
-- Nothing in steps 1-4 is deployed or checked in two real browsers. Next, in order: (1) a manual two-browser run (the "Verification" list above, with one throttled network), fixing what it shows; (2) a Playwright e2e with two browser contexts (join, challenge, accept, race to a short finish, rematch); (3) deploy: CSP `connect-src wss:` in the Caddyfile, the 2b / 3 / 4 smoke boxes in `PLAN.md` "After deploy", the 300-socket load test, tune `RACE_*` limits from `GET /api/admin/race`; (4) optional: an admin tab for the race metrics, the same-seed-same-road engine test, and keeping traffic in step between the two screens if the manual run shows visible drift.
+- Done: steps 1-4, the Playwright e2e with two contexts (see "Step 5 result"), the CSP `wss://carsua.app`. Nothing is deployed.
+- Next, in order: (1) drive ramming (from behind, from the side) and the idle kick in two real browsers (dev servers, one throttled with bandwidth limits) and fix what shows, with tests; optionally add them to the e2e; (2) the 300-socket load test script in `scripts/` (procedure in "Step 5 result"), record numbers, tune `RACE_*`; (3) ask the owner before deploying: Caddy reload, the "After deploy" boxes in PLAN.md; (4) optional: a same-seed-same-road engine test, an admin tab for `GET /api/admin/race`, traffic drift between the two screens.
+- Run the e2e: `pnpm build` then `cd e2e && pnpm exec playwright test race-multiplayer --project=chromium --workers=1` (one worker: 3 sockets per IP).
 - Entry points: engine match mode `apps/web/src/lib/racer/engine.ts` (`setMatch` options, `matchTick`, `touchOpponent`), `use-race-match-actions.ts`, `RaceMatchOverlay.tsx`, `RaceResultCard.tsx`, server `apps/api/src/race/room.service.ts`.
