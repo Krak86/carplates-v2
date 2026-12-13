@@ -170,7 +170,7 @@ test('a socket dropped for less than 5 s resumes the race', async ({ browser }) 
   }
 })
 
-test('a socket gone for more than 10 s loses the race (DNF)', async ({ browser }) => {
+test('a socket gone for more than 30 s loses the race (DNF)', async ({ browser }) => {
   const [a, b] = await bothInLobby(browser)
   try {
     await challengeAndAccept(a, b)
@@ -179,7 +179,8 @@ test('a socket gone for more than 10 s loses the race (DNF)', async ({ browser }
     )
     b.setBlocked(true) // every reconnect is refused
     b.cutSocket()
-    await expect(a.page.getByText('You won!')).toBeVisible({ timeout: 30_000 })
+    // in a race a dropped socket may resume for `raceResumeMs` (30 s) + a sweep tick (2 s), so wait longer than that
+    await expect(a.page.getByText('You won!')).toBeVisible({ timeout: 50_000 })
     await expect(a.page.getByText(/lost the connection/)).toBeVisible()
   } finally {
     await Promise.all([a.context.close(), b.context.close()])
