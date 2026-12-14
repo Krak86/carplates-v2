@@ -832,15 +832,18 @@ So showing their data/images (hotlinked or re-hosted) needs written permission. 
 Plan and steps: `docs/data-insights-plan.md` (no new route; model pages, `/stats`, `/wanted`, `/auctions`, result card).
 
 - [x] After the first full local `db:refresh-ownership-stats`: spot-check 3 models of `stats_ownership` against raw SQL (step 2). ✅ 2026-12-13: 3 325 rows as of 2026-08-30; Lada 2107 raw SQL 11 042 tenures / median 446 d / 4 946 flips vs stored 11 014 / 448 / 4 927.
-- [ ] After deploy: run `run-ingest.sh theft-stats` once on the VPS (or `db:refresh-derived`), check `/wanted` ranking and one model page (step 3).
+- [ ] After deploy (deployed 2026-12-14, migrations 0114-0116 applied; the three rollups were EMPTY on prod right after: `asOf: null`): first load of `stats_ownership`, `stats_theft`, `vin_flags` on the VPS. `run-ingest.sh theft-stats` only does theft; ownership and VIN flags have no job, so run the three scripts in turn, see `docs/deploy.md` "Data insights first load" (started 17:45 UTC, cold disk, expect 1.5-3 h; plan B there). Then check `/wanted` ranking and one model page (step 3).
 - [x] Step 4 (VIN flags) verified locally 2026-12-14: spot-checked 3 VINs per flag against raw SQL, tests added.
 - [x] Decide the `multi_plate` key (model 3 104 / make 897 / catalog make 26 VINs, see `docs/data-insights-plan.md` step 4 notes), edit `vin-flags.ts`, re-run `pnpm db:refresh-vin-flags`.
 - [x] Step 5 (auction prices) built 2026-12-14: `GET /api/auctions/prices`, `/auctions` panel, model-page block (no migration).
 - [x] Step 5 browser check of the `/auctions` panel (2026-12-14, dark, ua: 6 637 lots, median 62 566 UAH, top-20 models link to the catalog).
 - [x] Step 5 leftovers (2026-12-14): model page browser-checked (light + dark, ua/ru/en), calibration note against C4 in `docs/data-insights-plan.md` (lots 20-40 % under the EU estimate at 8-12 y).
 - [x] Step 6 wiring in the repo (2026-12-14): public doc, MCP tools `ownership_stats` / `theft_stats` / `auction_prices`, purge list, deploy.md rule text.
-- [ ] After deploy: add `"/api/wanted/theft"` and `"/api/auctions/prices"` to the live Cloudflare "Cache API rollups" rule (Edit expression), verify MISS then HIT with `?make=toyota&model=camry`; re-publish the MCP Registry entry (tool list changed).
-- [ ] After deploy: migration 0116 applied, `db:refresh-vin-flags` (or `db:refresh-derived`) on the VPS, check the chip on a flagged VIN and the origin tab totals (step 4).
+- [x] After deploy (2026-12-14): `"/api/wanted/theft"` and `"/api/auctions/prices"` added to the live Cloudflare "Cache API rollups" rule; `/api/auctions/prices?make=toyota&model=camry` MISS then HIT (Age 2, 4). MCP Registry re-published as `app.carsua/carsua` 1.1.0 (10 tools, description 99 chars: the registry caps it at 100).
+- [ ] After the first load finishes: purge the edge copies of the EMPTY answers (`/api/wanted/theft?make=toyota&model=camry`, `/api/stats/ownership`, `/api/stats/vin-flags`; the `/api/stats/` prefix rule cached `asOf: null` for up to 6 h), then verify MISS then HIT on `/api/wanted/theft?make=toyota&model=camry`.
+- [ ] After deploy: migration 0116 applied (done), `vin_flags` filled by the first load above, check the chip on a flagged VIN (local examples: `1C6SRFFT2KN620221` / KA0701HB multi_plate, `JF1000DB7P1003474` wmi_brand, `1A8GYB1536Y107253` year_char) and the `/stats` Origin tab totals (step 4).
+- [ ] After the first load: spot-check 3 models of `stats_ownership` and `stats_theft` on the VPS against raw SQL; browser checks: `/wanted` ranking, `/stats` Ownership + Origin tabs, `/auctions` panel, `/cars/toyota/camry`.
+- [ ] Idea (not built): the site chat (`apps/api/src/chat/chat-tools.ts`, 6 tools) has no tool for ownership, theft or auction prices, only MCP has them; so "how many cars were stolen in Kyiv last year" gets "no data" in the chat (and the theft rollup is per model, not per city or year anyway). Add `theft_stats` / `ownership_stats` / `auction_prices` to the chat, and reword the `/mcp` example question.
 
 ### Ideas from the carVertical report — **researched 2026-11-09 from screenshots, nothing started**
 

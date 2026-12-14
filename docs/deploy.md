@@ -421,6 +421,27 @@ Not backed up (by design): `carsua-shares` photos and `.orig` blur files (tempor
 so keep one copy of each (R2 and Cloudflare tokens, `AUTH_SECRET`, `POSTGRES_PASSWORD`, SSH keys, API keys) in a password manager, else Case "Total loss" cannot
 re-create the env files. After each ingest verify `rclone lsf R2:carsua-backups/full` and `…/archive` are non-empty.
 
+## Data insights first load (2026-12-14)
+
+Migrations 0114-0116 ship with the normal `deploy-api`; they only create the tables, so right after the deploy `/api/stats/ownership`, `/api/stats/vin-flags` and `/api/wanted/theft` answer with `asOf: null` / empty lists (`/api/auctions/prices` needs no rollup). `run-ingest.sh theft-stats` only rebuilds `stats_theft`: ownership and VIN flags have no ingest job (a `plates` run rebuilds all three through `DERIVED_REFRESH_SCRIPTS`, the Sunday `theft-stats` cron only theft). First load, as `deploy` (it is the same `docker compose run` that `run-ingest.sh` does; as root it works too, these scripts only write to Postgres), one script at a time because each reads the whole registry:
+
+```bash
+cd /opt/carsua/compose && export COMPOSE_FILE=docker-compose.prod.yml
+nohup sh -c 'for s in ownership-stats theft-stats vin-flags; do echo "== $s $(date -u +%T)"; docker compose run --rm --no-deps -T --user "$(id -u):$(id -g)" ingest tsx src/$s.ts || { echo "FAILED $s"; exit 1; }; done; echo ALL-DONE' > /tmp/derived.log 2>&1 &
+tail -f /tmp/derived.log        # == <script> lines, then ALL-DONE or FAILED <script>
+```
+
+`run-ingest.sh` has no execute bit: start it with `bash /opt/carsua/compose/run-ingest.sh <job>`. Timing on the cold VPS disk (24.7M rows, IO waits): the first `ownership-stats` pages 50 000 VINs per query and printed nothing per page; `ix_reg_vin` reads grew 156k/min then 287k/min as the cache warmed, so expect 1.5-3 h for all three (locally minutes). The query is parameterized, so `pg_stat_activity` does not show the position; sample `pg_stat_user_indexes.idx_tup_read` of `ix_reg_vin` twice for a rate. Each script rewrites only its own table in one transaction, so a stopped or failed run leaves the old (empty) table and nothing half-written.
+
+**After ALL-DONE:** (1) `curl -s https://carsua.app/api/stats/ownership | head -c 300` has an `asOf`; (2) purge the cached empty answers in Cloudflare (custom purge: `/api/wanted/theft?make=toyota&model=camry`, `/api/stats/ownership`, `/api/stats/vin-flags`; the `/api/stats/` prefix rule keeps an empty answer up to 6 h, `/api/wanted/theft` 5 min); (3) verify MISS then HIT on `/api/wanted/theft?make=toyota&model=camry` (`/api/auctions/prices` was verified 2026-12-14); (4) spot-check 3 models per rollup against raw SQL; (5) browser: flagged VIN chip, `/wanted`, `/stats` Ownership + Origin, `/auctions`, `/cars/toyota/camry`.
+
+**Plan B if it fails or is too slow** (nothing user-facing breaks meanwhile: the API answers empty and the new panels show their empty state; migrations are additive, so rolling the code back is not needed):
+
+1. **`FAILED <script>`:** read the lines above it. Scripts are independent and idempotent, rerun just that one (`docker compose run … ingest tsx src/<script>.ts`). `catalog_alias` must exist (`catalog-build.ts` ran with the last registry ingest); if ownership or theft came out empty, run `tsx src/catalog-build.ts` first.
+2. **Killed (OOM) or Postgres IO starved the site:** `docker stop <container>` is safe (read-only until the final transaction); `dmesg | grep -i oom`; lower `PAGE_VINS` in `scripts/src/ownership-stats.ts` and redeploy `deploy-ingest`; run it in the quiet hours (after the 04:xx cron jobs).
+3. **Still too slow:** copy the small tables from the local DB (same registry, 24 721 694 vs 24 721 695 rows): local `pg_dump --data-only -t registry.stats_ownership -t registry.vin_flags -t registry.stats_vin_flags` (`docker exec carplates-v2-postgres-1 sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" …'`), `scp` the dump, then on the VPS in ONE transaction `TRUNCATE` those three tables and load the dump. Do not copy `stats_theft` (it depends on the wanted-list snapshot; that script is short, run it natively). The "as of" date then reflects the local run.
+4. **Give up for now:** leave the tables empty; the next `plates` ingest rebuilds all three through `refreshDerived`. Record it here and in PLAN.md.
+
 ## Load testing
 
 `pnpm load-test` (`scripts/src/load-test.ts`) ramps concurrent cold `GET /api/plate/:plate` lookups in steps (5, 20, 50, 100 users, 60 s each) and stops at the first stage over p95 1 s or 1% 5xx.
