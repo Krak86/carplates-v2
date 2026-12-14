@@ -1471,6 +1471,7 @@ export {
   vinYearMismatch,
   wmiCatalogMake,
   wmiMakeMismatch,
+  WMI_CATALOG_MAKE_ENTRIES,
   type OwnershipAgeBand
 } from './dataInsights.js'
 export {
@@ -1504,3 +1505,14 @@ export {
   type TheftRegionRow,
   type TheftResponse
 } from './theft.js'
+export {
+  VIN_FLAGS,
+  vinFlagSchema,
+  vinFlagsFieldSchema,
+  vinFlagsStatsResponseSchema,
+  vinFlagTotalSchema,
+  type VinFlag,
+  type VinFlagsField,
+  type VinFlagsStatsResponse,
+  type VinFlagTotal
+} from './vinFlags.js'

@@ -13,7 +13,7 @@ import {
   resolveVehicleKind,
   VEHICLE_COLOR_HEX
 } from '@carplates/shared'
-import type { Currency, PlateLookupResponse } from '@carplates/shared'
+import type { Currency, PlateLookupResponse, VinFlagsField } from '@carplates/shared'
 
 import BrandLogo from '@/components/BrandLogo'
 import BrandPronounceChip from '@/components/BrandPronounceChip'
@@ -62,6 +62,7 @@ import SizeClassChip from '@/components/size/SizeClassChip'
 import VdbChips from '@/components/VdbChips'
 import FieldRow from '@/components/FieldRow'
 import OwnershipLine from '@/components/ownership/OwnershipLine'
+import VinFlagsChip from '@/components/vin-flags/VinFlagsChip'
 import PlateSegments from '@/components/PlateSegments'
 import UaPlateBadge from '@/components/UaPlateBadge'
 import SectionHeader from '@/components/SectionHeader'
@@ -137,7 +138,7 @@ const SafetyRatings = lazyWithPacks(() => import('@/components/SafetyRatings'), 
 const VehicleSizeSection = lazy(() => import('@/components/size/VehicleSizeSection'))
 
 type Props = {
-  data: PlateLookupResponse
+  data: PlateLookupResponse & VinFlagsField
 }
 
 export default function ResultCard({ data }: Props): ReactNode {
@@ -433,6 +434,7 @@ export default function ResultCard({ data }: Props): ReactNode {
                   onOpenSection={() => setRatingsOpenSignal(n => n + 1)}
                 />
                 <TheftChip brand={c.brand} model={c.model} />
+                <VinFlagsChip flags={data.vinFlags} />
                 <RegionAlarmChip region={data.region} />
                 <RegionCrashChip region={data.region} />
                 <VdbChips brand={c.brand} model={c.model} kind={c.kind} />

@@ -1,7 +1,7 @@
 import { BadGatewayException, BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common'
 import { registrations } from '@carplates/db'
 import { isVin } from '@carplates/shared'
-import type { VinDecodeResponse, VinRegistry } from '@carplates/shared'
+import type { VinDecodeResponse, VinFlagsField, VinRegistry } from '@carplates/shared'
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 
@@ -10,6 +10,7 @@ import { DbService } from '../db/db.service.js'
 import { loadEnv } from '../env.js'
 import { MissedService } from '../missed/missed.service.js'
 import { toRegistrationDto } from '../plate/plate.dto.js'
+import { lookupVinFlags } from '../plate/vin-flags.js'
 
 const nhtsaDecodeSchema = z.object({
   Results: z.array(z.object({ Variable: z.string().nullish(), Value: z.string().nullish() })).optional()
@@ -29,7 +30,12 @@ export class VinService {
     @Inject(MissedService) private readonly missed: MissedService
   ) {}
 
-  async decode(rawVin: string): Promise<VinDecodeResponse> {
+  async decode(rawVin: string): Promise<VinDecodeResponse & VinFlagsField> {
+    const response = await this.decodeCore(rawVin)
+    return { ...response, vinFlags: await lookupVinFlags(this.dbService, response.vin) }
+  }
+
+  private async decodeCore(rawVin: string): Promise<VinDecodeResponse> {
     const vin = rawVin.trim().toUpperCase()
     if (!isVin(vin)) {
       throw new BadRequestException(`"${rawVin}" is not a valid 17-character VIN`)

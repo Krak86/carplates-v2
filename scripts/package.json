@@ -150,6 +150,7 @@
     "refresh-ev-stats": "tsx src/ev-stats.ts",
     "refresh-ownership-stats": "tsx src/ownership-stats.ts",
     "refresh-theft-stats": "tsx src/theft-stats.ts",
+    "refresh-vin-flags": "tsx src/vin-flags.ts",
     "refresh-region-brand-stats": "tsx src/region-brand-stats.ts",
     "refresh-region-facet-stats": "tsx src/region-facet-stats.ts",
     "refresh-imports-stats": "tsx src/imports-stats.ts",

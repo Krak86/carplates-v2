@@ -98,6 +98,10 @@ describe('WMI maker', () => {
   it('flags only a known maker that differs from the registered make', () => {
     expect(wmiMakeMismatch('WBA12345', 'audi')).toBe(true)
     expect(wmiMakeMismatch('WBA12345', 'bmw')).toBe(false)
+    // sister brands built under one WMI are not a mismatch
+    expect(wmiMakeMismatch('JTD12345', 'lexus')).toBe(false)
+    expect(wmiMakeMismatch('5XY12345', 'hyundai')).toBe(false)
+    expect(wmiMakeMismatch('WBA12345', 'mini')).toBe(false)
     expect(wmiMakeMismatch('VF1ABC', 'bmw')).toBe(false)
     expect(wmiMakeMismatch('WBA12345', null)).toBe(false)
   })

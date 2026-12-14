@@ -5,7 +5,7 @@ const SCRIPTS_DIR = join(import.meta.dirname, '..')
 
 /**
  * Rollups computed from `current_registration` or `stats_by_model`, in no required order (none reads another derived one, except
- * `ownership-stats.ts` and `theft-stats.ts`, which read `catalog_alias` and so stay after `catalog-build.ts`):
+ * `ownership-stats.ts`, `theft-stats.ts` and `vin-flags.ts`, which read `catalog_alias` and so stay after `catalog-build.ts`):
  * the /fuel, /safety and /stats "Markets" pages. They go stale on every registry ingest, so ingests rebuild them.
  * A new rollup of this kind belongs in this list.
  */
@@ -23,7 +23,8 @@ export const DERIVED_REFRESH_SCRIPTS = [
   'src/region-facet-stats.ts',
   'src/catalog-build.ts',
   'src/ownership-stats.ts',
-  'src/theft-stats.ts'
+  'src/theft-stats.ts',
+  'src/vin-flags.ts'
 ] as const
 
 /** Runs each derived-stats script in turn (own process each — they are CLIs); throws on the first failure. */

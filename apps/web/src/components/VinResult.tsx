@@ -9,7 +9,7 @@ import {
   resolveVehicleKind,
   VEHICLE_COLOR_HEX
 } from '@carplates/shared'
-import type { VinDecodeResponse } from '@carplates/shared'
+import type { VinDecodeResponse, VinFlagsField } from '@carplates/shared'
 
 import BrandLogo from '@/components/BrandLogo'
 import BrandPronounceChip from '@/components/BrandPronounceChip'
@@ -33,6 +33,7 @@ import VinTypicalData from '@/components/vin/VinTypicalData'
 import LazySection from '@/components/LazySection'
 import FunDocsChip from '@/components/FunDocsChip'
 import OriginChip from '@/components/OriginChip'
+import VinFlagsChip from '@/components/vin-flags/VinFlagsChip'
 import UaAuctionChip from '@/components/ua-auctions/UaAuctionChip'
 import SteeringChip from '@/components/SteeringChip'
 import { useCardMotion } from '@/hooks/useCardMotion'
@@ -48,7 +49,7 @@ const WantedCheck = lazy(() => import('@/components/WantedCheck'))
 const UaAuctionCheck = lazy(() => import('@/components/UaAuctionCheck'))
 
 type Props = {
-  data: VinDecodeResponse
+  data: VinDecodeResponse & VinFlagsField
   /** Plate the visitor searched when this VIN was reached through another source (the registry has no row for it). */
   searchedPlate?: string | null
 }
@@ -137,6 +138,7 @@ export default function VinResult({ data, searchedPlate = null }: Props): ReactN
           />
           <SteeringChip steering={fields.get('Steering Location')} />
           <CatalogModelChip brand={vehicle.brand} model={vehicle.model} />
+          <VinFlagsChip flags={data.vinFlags} />
           <UaAuctionChip plate={sourcePlate} vin={data.vin} onOpen={() => setUaAuctionOpenSignal(n => n + 1)} />
           <FunDocsChip vin={data.vin} />
           <CompareChip

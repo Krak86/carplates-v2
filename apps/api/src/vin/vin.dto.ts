@@ -1,4 +1,4 @@
 import { createZodDto } from 'nestjs-zod'
-import { vinDecodeResponseSchema } from '@carplates/shared'
+import { vinDecodeResponseSchema, vinFlagsFieldSchema } from '@carplates/shared'
 
-export class VinDecodeDto extends createZodDto(vinDecodeResponseSchema) {}
+export class VinDecodeDto extends createZodDto(vinDecodeResponseSchema.extend(vinFlagsFieldSchema.shape)) {}

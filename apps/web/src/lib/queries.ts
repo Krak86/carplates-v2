@@ -107,6 +107,7 @@ import {
   getImportsStats,
   getMonthlyStats,
   getOwnershipStats,
+  getVinFlagTotals,
   getTheft,
   getOriginStats,
   getRegionBrandStats,
@@ -355,6 +356,16 @@ export function ownershipStatsQuery(make?: string, model?: string) {
   return queryOptions({
     queryKey: ['stats', 'ownership', make ?? '', model ?? ''],
     queryFn: () => getOwnershipStats(make, model),
+    staleTime: Infinity,
+    retry: false
+  })
+}
+
+// VIN consistency flag totals: a rollup rebuilt with the registry, online-only like the other /stats panels.
+export function vinFlagTotalsQuery() {
+  return queryOptions({
+    queryKey: ['stats', 'vin-flags'],
+    queryFn: getVinFlagTotals,
     staleTime: Infinity,
     retry: false
   })
