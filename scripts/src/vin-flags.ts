@@ -71,7 +71,7 @@ async function main(): Promise<void> {
         SELECT plate, vin, make_year, brand, model
         FROM registry.current_registration
         WHERE plate > ${last} AND vin IS NOT NULL AND length(vin) = 17
-          AND (left(vin, 3) IN (${wmis}) OR vin ~ '^[1-5]')
+          AND (left(vin, 3) IN (${wmis}) OR vin ~ '^[1-5][A-Za-z]')
         ORDER BY plate
         LIMIT ${PAGE}
       `)

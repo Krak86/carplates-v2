@@ -46,10 +46,10 @@ export function vinYearCandidates(vin: string): [number, number] | null {
 }
 
 /**
- * Whether the 10th character is a model year at all: mandatory for North American WMIs (first character 1-5);
- * elsewhere it is often a plant or serial character, so the year check does not apply there.
+ * Whether the 10th character is a model year at all: mandatory for North American WMIs (first character 1-5, second a letter: a digit there is a
+ * plain numeric chassis number, not a NA VIN); elsewhere it is often a plant or serial character, so the year check does not apply there.
  */
-export const vinYearIsReliable = (vin: string): boolean => /^[1-5]/.test(vin.trim())
+export const vinYearIsReliable = (vin: string): boolean => /^[1-5][A-Z]/i.test(vin.trim())
 
 /**
  * True when the VIN's year character is off `makeYear` by more than `tolerance` years (a model year is often one

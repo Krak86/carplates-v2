@@ -79,6 +79,7 @@ describe('vinYearMismatch', () => {
     expect(vinYearMismatch('5YJSA1E26HF000337', null)).toBe(false)
     expect(vinYearMismatch('WVWZZZ1JZ3W386752', 2015)).toBe(false)
     expect(vinYearMismatch('5YJSA1E26', 2015)).toBe(false)
+    expect(vinYearMismatch('13020600430337377', 1987)).toBe(false)
   })
 })
 
