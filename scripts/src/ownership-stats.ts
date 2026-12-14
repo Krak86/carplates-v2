@@ -69,18 +69,22 @@ async function main(): Promise<void> {
       const { rows } = await db.execute<OpRow>(sql`
         WITH page AS (
           SELECT vin FROM registry.registrations WHERE vin > ${last} GROUP BY vin ORDER BY vin LIMIT ${PAGE_VINS}
+        ),
+        -- The ANY(ARRAY(...)) below makes the planner reach the vin-less rows through the plate index. Without it a joined
+        -- vin IS NULL scan hashes ~half of the registry per page (minutes per page on a cold disk, 2026-12-14 first VPS load).
+        w AS MATERIALIZED (
+          SELECT DISTINCT r.vin, r.plate, r.brand, r.model
+          FROM page JOIN registry.registrations r ON r.vin = page.vin
+          WHERE r.plate IS NOT NULL AND r.brand IS NOT NULL AND r.model IS NOT NULL
         )
         SELECT r.vin AS vid, r.d_reg::text, r.oper_code, r.oper_name, r.make_year, r.brand, r.model, true AS own
         FROM page JOIN registry.registrations r ON r.vin = page.vin
         UNION ALL
         SELECT w.vin AS vid, r.d_reg::text, r.oper_code, r.oper_name, r.make_year, r.brand, r.model, false AS own
-        FROM (
-          SELECT DISTINCT r.vin, r.plate, r.brand, r.model
-          FROM page JOIN registry.registrations r ON r.vin = page.vin
-          WHERE r.plate IS NOT NULL AND r.brand IS NOT NULL AND r.model IS NOT NULL
-        ) w
+        FROM w
         JOIN registry.registrations r
-          ON r.plate = w.plate AND r.vin IS NULL AND r.brand = w.brand AND r.model = w.model
+          ON r.plate = ANY (ARRAY(SELECT DISTINCT plate FROM w))
+          AND r.plate = w.plate AND r.vin IS NULL AND r.brand = w.brand AND r.model = w.model
       `)
       if (rows.length === 0) break
 
