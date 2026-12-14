@@ -6,8 +6,16 @@ import { VinService } from './vin.service.js'
 const VIN = 'KNDPMCAC7H7153233'
 const registry = { vin: VIN, current: {}, history: [] }
 
+/** `db.select().from().where().limit()` resolving to no rows (the VIN flags lookup finds nothing). */
+const emptyDb = () => {
+  const chain: Record<string, unknown> = {}
+  for (const m of ['select', 'from', 'where']) chain[m] = () => chain
+  chain.limit = () => Promise.resolve([])
+  return chain
+}
+
 const make = (found: boolean) => {
-  const service = new VinService({ db: {} } as never, { recordVin: vi.fn() } as never)
+  const service = new VinService({ db: emptyDb() } as never, { recordVin: vi.fn() } as never)
   vi.spyOn(service as never as { lookupRegistry: () => unknown }, 'lookupRegistry').mockResolvedValue(
     found ? registry : undefined
   )
