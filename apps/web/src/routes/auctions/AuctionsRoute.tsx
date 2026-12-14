@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { AUCTIONS_DATASET_URL, PROZORRO_SALE_URL, SETAM_URL } from '@carplates/shared'
 import type { Currency } from '@carplates/shared'
 
+import AuctionPricesPanel from '@/components/auction-prices/AuctionPricesPanel'
 import PageSources from '@/components/PageSources'
 import ReadGuideLink from '@/components/ReadGuideLink'
 import RelatedPages from '@/components/RelatedPages'
@@ -189,6 +190,8 @@ export default function AuctionsRoute(): ReactNode {
           </div>
 
           <p className="mb-8 text-xs text-[var(--color-muted)]">{t('uaAuctions.monthNote')}</p>
+
+          <AuctionPricesPanel />
 
           <ReadGuideLink guide={AUCTIONS_GUIDE_PATH} href={`${AUCTIONS_GUIDE_PATH}#take`} className="mt-0 mb-4" />
 

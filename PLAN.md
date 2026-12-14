@@ -827,7 +827,7 @@ So showing their data/images (hotlinked or re-hosted) needs written permission. 
 - **If only a link/credit is allowed:** store just `source_url` per model, no facts/images.
 - **If no / no reply:** drop it; alternative = Wikidata/Wikipedia infobox dimensions (CC) like the Wikimedia hero photos.
 
-### Data insights: holding time, theft rate, VIN flags, auction prices — **planned 2026-12-13, steps 0-4 done, next step 5 (2026-12-14)**
+### Data insights: holding time, theft rate, VIN flags, auction prices — **planned 2026-12-13, steps 0-5 built, next step 6 (2026-12-14)**
 
 Plan and steps: `docs/data-insights-plan.md` (no new route; model pages, `/stats`, `/wanted`, `/auctions`, result card).
 
@@ -835,6 +835,9 @@ Plan and steps: `docs/data-insights-plan.md` (no new route; model pages, `/stats
 - [ ] After deploy: run `run-ingest.sh theft-stats` once on the VPS (or `db:refresh-derived`), check `/wanted` ranking and one model page (step 3).
 - [x] Step 4 (VIN flags) verified locally 2026-12-14: spot-checked 3 VINs per flag against raw SQL, tests added.
 - [x] Decide the `multi_plate` key (model 3 104 / make 897 / catalog make 26 VINs, see `docs/data-insights-plan.md` step 4 notes), edit `vin-flags.ts`, re-run `pnpm db:refresh-vin-flags`.
+- [x] Step 5 (auction prices) built 2026-12-14: `GET /api/auctions/prices`, `/auctions` panel, model-page block (no migration).
+- [x] Step 5 browser check of the `/auctions` panel (2026-12-14, dark, ua: 6 637 lots, median 62 566 UAH, top-20 models link to the catalog).
+- [ ] Step 5 leftovers: browser check of a model page (`/cars/toyota/camry`, block under the theft block), calibration note against the C4 estimate in `DATASETS_PLAN.md`.
 - [ ] After deploy: migration 0116 applied, `db:refresh-vin-flags` (or `db:refresh-derived`) on the VPS, check the chip on a flagged VIN and the origin tab totals (step 4).
 
 ### Ideas from the carVertical report — **researched 2026-11-09 from screenshots, nothing started**

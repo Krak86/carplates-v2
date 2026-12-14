@@ -1475,6 +1475,17 @@ export {
   type OwnershipAgeBand
 } from './dataInsights.js'
 export {
+  AUCTION_PRICE_ALL_BANDS,
+  auctionPriceBandSchema,
+  auctionPriceModelSchema,
+  auctionPricesQuerySchema,
+  auctionPricesResponseSchema,
+  type AuctionPriceBand,
+  type AuctionPriceModel,
+  type AuctionPricesQuery,
+  type AuctionPricesResponse
+} from './auctionPrices.js'
+export {
   OWNERSHIP_ALL_BANDS,
   ownershipBandSchema,
   ownershipModelSchema,

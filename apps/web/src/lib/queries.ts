@@ -106,6 +106,7 @@ import {
   getEvStats,
   getImportsStats,
   getMonthlyStats,
+  getAuctionPrices,
   getOwnershipStats,
   getVinFlagTotals,
   getTheft,
@@ -352,6 +353,16 @@ export function importsStatsQuery() {
 }
 
 // Owner holding time: a rollup rebuilt with the registry (monthly), online-only like the other /stats panels.
+// Forced-sale prices by age: live data like the auction stats (online-only, no offline group).
+export function auctionPricesQuery(make?: string, model?: string, source?: string) {
+  return queryOptions({
+    queryKey: ['auctions', 'prices', make ?? '', model ?? '', source ?? ''],
+    queryFn: () => getAuctionPrices(make, model, source),
+    staleTime: 60 * 60_000,
+    retry: false
+  })
+}
+
 export function ownershipStatsQuery(make?: string, model?: string) {
   return queryOptions({
     queryKey: ['stats', 'ownership', make ?? '', model ?? ''],
