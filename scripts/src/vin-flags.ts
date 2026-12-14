@@ -4,7 +4,8 @@
  *
  *   pnpm db:refresh-vin-flags
  *
- * Rules (facts, never a verdict): `multi_plate` = one VIN on two or more plates of different catalog models (SQL grouping);
+ * Rules (facts, never a verdict): `multi_plate` = one VIN on two or more plates whose catalog make differs (SQL grouping, aliased rows only, so spelling variants
+ * of one brand do not count);
  * `wmi_brand` and `year_char` = the shared helpers of `@carplates/shared` (`wmiMakeMismatch`, `vinYearMismatch`), applied here in
  * TS to the candidate rows only (listed WMIs, North American VINs). Models go through `catalog_alias`, so run after
  * `catalog-build.ts` (`db:refresh-derived` does). Read-only on the registry; both stats tables are rewritten in one transaction.
@@ -39,16 +40,16 @@ async function main(): Promise<void> {
     const asOf = new Date().toISOString().slice(0, 10)
     const acc = new VinFlagAccumulator()
 
-    // multi_plate: one VIN on two or more plates whose catalog model differs (raw brand/model when there is no alias).
+    // multi_plate: one VIN on two or more plates whose catalog make differs (inner join: rows without a catalog alias are ignored).
     const multi = await db.execute<{ vin: string }>(sql`
       SELECT vin FROM (
-        SELECT cr.vin, cr.plate, coalesce(a.make_slug || '/' || a.model_slug, cr.brand || '/' || cr.model) AS k
+        SELECT cr.vin, cr.plate, a.make_slug
         FROM registry.current_registration cr
-        LEFT JOIN registry.catalog_alias a ON a.brand = cr.brand AND a.model = cr.model
+        JOIN registry.catalog_alias a ON a.brand = cr.brand AND a.model = cr.model
         WHERE cr.plate IS NOT NULL AND cr.vin ~ '^[A-HJ-NPR-Z0-9]{17}$' AND cr.vin !~ '^0{5}'
       ) t
       GROUP BY vin
-      HAVING count(DISTINCT plate) >= 2 AND count(DISTINCT k) >= 2
+      HAVING count(DISTINCT plate) >= 2 AND count(DISTINCT make_slug) >= 2
     `)
     const withVin = await db.execute<{ n: string }>(
       sql`SELECT count(*)::text AS n FROM registry.current_registration WHERE vin ~ '^[A-HJ-NPR-Z0-9]{17}$' AND vin !~ '^0{5}'`
@@ -71,7 +72,7 @@ async function main(): Promise<void> {
         SELECT plate, vin, make_year, brand, model
         FROM registry.current_registration
         WHERE plate > ${last} AND vin IS NOT NULL AND length(vin) = 17
-          AND (left(vin, 3) IN (${wmis}) OR vin ~ '^[1-5]')
+          AND (left(vin, 3) IN (${wmis}) OR vin ~ '^[1-5][A-Za-z]')
         ORDER BY plate
         LIMIT ${PAGE}
       `)

@@ -11,6 +11,7 @@ import BrandPronounceChip from '@/components/BrandPronounceChip'
 import CatalogAdvancedSearchNote from '@/components/catalog/CatalogAdvancedSearchNote'
 import CatalogAuctionLine from '@/components/catalog/CatalogAuctionLine'
 import CatalogBreadcrumb from '@/components/catalog/CatalogBreadcrumb'
+import AuctionPricesBlock from '@/components/auction-prices/AuctionPricesBlock'
 import LazySection from '@/components/LazySection'
 import OwnershipBlock from '@/components/ownership/OwnershipBlock'
 import TheftBlock from '@/components/theft/TheftBlock'
@@ -156,6 +157,10 @@ export default function CatalogModelRoute(): ReactNode {
 
       <LazySection fallback={<></>}>
         <TheftBlock make={model.make} model={model.model} />
+      </LazySection>
+
+      <LazySection fallback={<></>}>
+        <AuctionPricesBlock make={model.make} model={model.model} />
       </LazySection>
 
       <Card>

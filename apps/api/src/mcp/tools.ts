@@ -22,6 +22,9 @@ export const TOOL_NAMES = [
   'registry_stats',
   'wanted_stats',
   'auction_stats',
+  'ownership_stats',
+  'theft_stats',
+  'auction_prices',
   'catalog_makes',
   'catalog_model'
 ] as const
@@ -88,6 +91,28 @@ export const auctionStatsShape = {
   source: z.enum(AUCTION_SOURCES).optional().describe('setam or prozorro. Omit for both.')
 }
 
+export const ownershipStatsShape = {
+  make: catalogSlugSchema
+    .optional()
+    .describe('Catalog make slug, for example "toyota". Give it together with model, or omit both.'),
+  model: catalogSlugSchema
+    .optional()
+    .describe('Catalog model slug, for example "camry". Omit both for the all-models rollup and the busiest models.')
+}
+
+export const theftStatsShape = {
+  make: catalogSlugSchema.describe('Catalog make slug, for example "toyota".'),
+  model: catalogSlugSchema.describe('Catalog model slug, for example "camry".')
+}
+
+export const auctionPricesShape = {
+  make: catalogSlugSchema.optional().describe('Catalog make slug. Give it together with model, or omit both.'),
+  model: catalogSlugSchema
+    .optional()
+    .describe('Catalog model slug. Omit both for all cars and the models with most sold lots.'),
+  source: z.enum(AUCTION_SOURCES).optional().describe('setam or prozorro. Omit for both.')
+}
+
 export const catalogModelShape = {
   make: catalogSlugSchema.describe('Catalog make slug, for example "volkswagen".'),
   model: catalogSlugSchema
@@ -125,6 +150,24 @@ export const TOOL_DESCRIPTIONS: Record<ToolName, { title: string; description: s
     description:
       'Aggregates of Ukrainian state auctions of seized vehicles (SETAM, Prozorro.Sale): lots, sold share, median prices, ' +
       'by month, region, make and model year. No individual lots.'
+  },
+  ownership_stats: {
+    title: 'Owner holding time statistics',
+    description:
+      'How long Ukrainian owners keep a car before it changes hands, from the gaps between owner registrations: median, quartiles, ' +
+      'share resold within a year and average owners, by age of the car at purchase, for all cars or one catalog model. Aggregates only.'
+  },
+  theft_stats: {
+    title: 'Theft rate of a car model',
+    description:
+      'Cases on the National Police wanted list resolving to one catalog model against its registered fleet, with the all-model average ' +
+      'and the regions with most cases. Counts only, no individual vehicles. Small samples are marked by the counts, not hidden.'
+  },
+  auction_prices: {
+    title: 'Forced-sale prices by car age',
+    description:
+      'What sold lots of the Ukrainian forced sales (SETAM, Prozorro.Sale) fetched in UAH (median, p25, p75) by age of the car at the sale, ' +
+      'for all cars, one catalog model, or the models with the most sold lots. Condition unknown, usually below market. No individual lots.'
   },
   catalog_makes: {
     title: 'Car makes on the Ukrainian roads',

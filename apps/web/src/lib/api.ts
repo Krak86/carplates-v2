@@ -119,6 +119,7 @@ import {
   evStatsResponseSchema,
   importsStatsResponseSchema,
   monthlyStatsResponseSchema,
+  auctionPricesResponseSchema,
   ownershipResponseSchema,
   theftResponseSchema,
   originStatsResponseSchema,
@@ -276,6 +277,7 @@ import type {
   EvStatsResponse,
   ImportsStatsResponse,
   MonthlyStatsResponse,
+  AuctionPricesResponse,
   OwnershipResponse,
   TheftResponse,
   VinFlagsField,
@@ -540,6 +542,18 @@ export async function getMonthlyStats(): Promise<MonthlyStatsResponse> {
 export async function getOwnershipStats(make?: string, model?: string): Promise<OwnershipResponse> {
   const query = make && model ? `?${new URLSearchParams({ make, model })}` : ''
   return ownershipResponseSchema.parse(await getJson(`/api/stats/ownership${query}`))
+}
+
+/** What sold lots of both sources fetched in UAH by age: every car, or one catalog model when both slugs are given (`/api/auctions/prices`). */
+export async function getAuctionPrices(make?: string, model?: string, source?: string): Promise<AuctionPricesResponse> {
+  const params = new URLSearchParams()
+  if (make && model) {
+    params.set('make', make)
+    params.set('model', model)
+  }
+  if (source) params.set('source', source)
+  const query = params.size > 0 ? `?${params}` : ''
+  return auctionPricesResponseSchema.parse(await getJson(`/api/auctions/prices${query}`))
 }
 
 /** How a make is said and written in ua / ru / en (`/api/brands/:slug/pronunciation`). A 404 means the make has none. */

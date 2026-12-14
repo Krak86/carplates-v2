@@ -1,8 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { jobRuns } from '@carplates/db'
+import { catalogModel, jobRuns } from '@carplates/db'
 import { AUCTION_PAGE_SIZE } from '@carplates/shared'
 import type {
   AuctionListParams,
+  AuctionPricesQuery,
+  AuctionPricesResponse,
   AuctionListResponse,
   AuctionSort,
   AuctionSource,
@@ -15,6 +17,8 @@ import type { SQL } from 'drizzle-orm'
 import { DbService } from '../db/db.service.js'
 
 import { AUCTION_JOBS } from './auctions.service.js'
+import { foldAuctionPrices, soldLotsSql } from './auction-prices.js'
+import type { SoldLot } from './auction-prices.js'
 import { groupFilter, sourceFilter, unionLots, unionRowToLot } from './auctions-union.js'
 import type { UnionRow } from './auctions-union.js'
 
@@ -83,6 +87,7 @@ const lotsWhere = (source: AuctionSource | undefined): SQL =>
 @Injectable()
 export class AuctionsStatsService {
   private cache = new Map<string, { at: number; value: AuctionStatsResponse }>()
+  private soldCache = new Map<string, { at: number; lots: SoldLot[] }>()
 
   constructor(@Inject(DbService) private readonly dbService: DbService) {}
 
@@ -216,5 +221,40 @@ export class AuctionsStatsService {
       pageSize: AUCTION_PAGE_SIZE,
       lots: rows.rows.map(unionRowToLot)
     }
+  }
+
+  /** Sold lots with their catalog model resolved, cached 10 minutes per source (the resolve joins the registry, about 3 s cold). */
+  private async soldLots(source: AuctionSource | undefined): Promise<SoldLot[]> {
+    const key = source ?? 'all'
+    const hit = this.soldCache.get(key)
+    if (hit && Date.now() - hit.at < CACHE_MS) return hit.lots
+    const { rows } = await this.dbService.db.execute<SoldLot>(soldLotsSql(unionLots, source))
+    const lots = rows.map(r => ({
+      ...r,
+      year: Number(r.year),
+      sold_year: Number(r.sold_year),
+      sale_price: Number(r.sale_price)
+    }))
+    this.soldCache.set(key, { at: Date.now(), lots })
+    return lots
+  }
+
+  /** What sold lots fetched in UAH by age of the car: every car, one catalog model, or the models with the most lots. */
+  async prices(query: AuctionPricesQuery): Promise<AuctionPricesResponse> {
+    const lots = await this.soldLots(query.source)
+    const slugs = query.make && query.model ? { make: query.make, model: query.model } : null
+    const names = new Map<string, { makeName: string; modelName: string }>()
+    if (!slugs) {
+      const models = await this.dbService.db
+        .select({
+          make: catalogModel.makeSlug,
+          model: catalogModel.modelSlug,
+          makeName: catalogModel.makeName,
+          modelName: catalogModel.modelName
+        })
+        .from(catalogModel)
+      for (const m of models) names.set(`${m.make}/${m.model}`, { makeName: m.makeName, modelName: m.modelName })
+    }
+    return foldAuctionPrices(lots, slugs, query.source ?? null, names)
   }
 }

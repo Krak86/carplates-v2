@@ -1,11 +1,17 @@
 import { Controller, Get, Header, Inject, Query } from '@nestjs/common'
 import { ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger'
 import { Throttle } from '@nestjs/throttler'
-import { AUCTION_SOURCES, auctionListQuerySchema, isVin, normalizePlate } from '@carplates/shared'
-import type { AuctionListParams } from '@carplates/shared'
+import {
+  AUCTION_SOURCES,
+  auctionListQuerySchema,
+  auctionPricesQuerySchema,
+  isVin,
+  normalizePlate
+} from '@carplates/shared'
+import type { AuctionListParams, AuctionPricesQuery, AuctionPricesResponse } from '@carplates/shared'
 import { z } from 'zod'
 
-import { ROLLUP_CACHE } from '../common/cache.js'
+import { ROLLUP_CACHE, STATS_CACHE } from '../common/cache.js'
 import { PLATE_LOOKUP_THROTTLE } from '../common/throttle.js'
 import { zodParam } from '../common/zod-param.pipe.js'
 
@@ -41,6 +47,17 @@ export class AuctionsController {
   @ApiOkResponse({ type: AuctionStatsResponseDto })
   stats(@Query(zodParam(statsQuerySchema)) query: z.infer<typeof statsQuerySchema>): Promise<AuctionStatsResponseDto> {
     return this.statsService.stats(query.source)
+  }
+
+  /** What sold lots of both sources fetched, in UAH by age of the car (all cars, one catalog model, or the busiest models). */
+  @Get('prices')
+  @Header('Cache-Control', STATS_CACHE)
+  @ApiOkResponse({
+    description:
+      'Sale prices of forced sales (SETAM, Prozorro.Sale) { asOf, source, overall, model, top }: per age band of the car at the sale lots, median, p25, p75 in UAH. Optional make + model (catalog slugs) select one model; top lists the models with the most sold lots when none is given; optional source. Gate on at least 5 lots. Forced sales, condition unknown, usually below market.'
+  })
+  prices(@Query(zodParam(auctionPricesQuerySchema)) query: AuctionPricesQuery): Promise<AuctionPricesResponse> {
+    return this.statsService.prices(query)
   }
 
   /** One page of the public lot list (filters, sort), for the `/auctions` page. */

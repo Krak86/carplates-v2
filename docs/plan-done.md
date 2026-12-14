@@ -5311,3 +5311,11 @@ Built in S1-S8 (plan: [photo-model-guess-plan.md](photo-model-guess-plan.md); co
 - S8 manual check (2026-12-12, dev, real Chrome): a plate-less Ford Focus photo streams the steps (prepare, upload, server, detect, document, cars) and ends with the card "Ford Focus" linking to `/cars/ford/focus` (a Wikimedia photo, i.e. a training photo, so this is not an accuracy test); a second Focus photo gave no card (below the floor, nothing shown). A Ukrainian plate photo (AI1920JA) streams the steps with a registry step and makes no `/model` call. Phone width (no overflow), light theme and ua / ru strings checked. Not checked: a VIN photo (none at hand; the hook never calls the guess in VIN mode, covered by tests), the Challenger photo (not on this machine), proxy buffering on prod.
 - Docs: features-reference section, About credit (`siglip2` source, Wikimedia note), release entry v2.1848.
 - Prod check + polish (2026-12-13, after deploy of PR #357): steps update step by step on prod (no Cloudflare / nginx buffering seen); a Mustang (Shelby GT350) photo got "Ford Mustang" (right). Only a handful of photos tried, so no hit rate yet; the S3 gate stays FAILED and keep / remove is still the owner's call. Overlay left-aligned; "Plate / Car shape recognized in N s" lines added (shown only with a result). Release entry v2.1852.
+
+## Data insights: holding time, theft rate, VIN flags, auction prices ✅ DONE (2026-12-13 .. 2026-12-14)
+
+Plan and per-step notes: `docs/data-insights-plan.md`; conventions: `features-reference.md` "Data insights".
+
+- Steps 0-5: shared `dataInsights.ts` (gates, age bands, VIN year / WMI decoders); rollups `stats_ownership`, `stats_theft`, `vin_flags` (migrations 0114-0116); `GET /api/stats/ownership`, `/api/wanted/theft`, `/api/stats/vin-flags`, `/api/auctions/prices`; model-page blocks, `/stats` Ownership tab, `/wanted` ranking, `/auctions` panel, "Attention" chip, owner / theft lines on the result card.
+- Step 6 (2026-12-14): public doc prefixes, MCP tools `ownership_stats` / `theft_stats` / `auction_prices`, Cloudflare rule text + purge list, offline-cache decision (online-only), no `sections` ids. Calibration of auction prices against C4 recorded in the plan.
+- Step 7: docs, About feature `insights`, release entry v2.1901. Deploy and VPS spot-checks: PLAN.md "After deploy".
