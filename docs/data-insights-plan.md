@@ -5,7 +5,7 @@ theft rate per model, VIN consistency flags, Ukrainian auction price by age. **N
 
 ## Status (2026-12-13)
 
-Steps 0-5 built and checked (step 4 verified 2026-12-14; step 5 built and calibrated 2026-12-14). Step 6 done in the repo 2026-12-14 (live Cloudflare rule edit open). `multi_plate` is keyed on the catalog make of aliased rows only (decided 2026-12-14, 26 VINs). Step 7 docs done. Next: deploy (docs/deploy.md; ask first), then the PLAN.md "After deploy" boxes.
+Steps 0-5 built and checked (step 4 verified 2026-12-14; step 5 built and calibrated 2026-12-14). Step 6 done in the repo 2026-12-14 (live Cloudflare rule edit open). `multi_plate` is keyed on the catalog make of aliased rows only (decided 2026-12-14, 26 VINs). Step 7 docs done. **Deployed 2026-12-14** (migrations 0114-0116, MCP shows 10 tools, `/api/auctions/prices` live and edge-cached MISS then HIT, Cloudflare rule edited, MCP Registry 1.1.0). The ownership / theft / VIN-flag rollups were empty on prod after the deploy: the first load was stopped after 3 h (old `ownership-stats` query scanned half the registry per page, see `docs/deploy.md` "Data insights first load"); the query is fixed in the repo (local full run 6m32s), equivalence verified 2026-12-14 (same row sets from old and new SQL; the md5 gap was tie ordering in the fold, now a total order, local md5 `30137cb4…`, stable over two runs). Next: push so `deploy-ingest` runs (check `crontab -l` on the VPS first, the deploy reinstalls it), rerun on the VPS (plan B there). Next: purge the cached empty answers, spot-checks, browser checks, then the PLAN.md "After deploy" boxes. Not built: chat tools for the three new insights (only MCP has them).
 
 ## Rules (every step)
 

@@ -5319,3 +5319,11 @@ Plan and per-step notes: `docs/data-insights-plan.md`; conventions: `features-re
 - Steps 0-5: shared `dataInsights.ts` (gates, age bands, VIN year / WMI decoders); rollups `stats_ownership`, `stats_theft`, `vin_flags` (migrations 0114-0116); `GET /api/stats/ownership`, `/api/wanted/theft`, `/api/stats/vin-flags`, `/api/auctions/prices`; model-page blocks, `/stats` Ownership tab, `/wanted` ranking, `/auctions` panel, "Attention" chip, owner / theft lines on the result card.
 - Step 6 (2026-12-14): public doc prefixes, MCP tools `ownership_stats` / `theft_stats` / `auction_prices`, Cloudflare rule text + purge list, offline-cache decision (online-only), no `sections` ids. Calibration of auction prices against C4 recorded in the plan.
 - Step 7: docs, About feature `insights`, release entry v2.1901. Deploy and VPS spot-checks: PLAN.md "After deploy".
+
+## ALPR model files: one pinned, hash-verified fetch (2026-12-14)
+
+Problem: models loaded three ways (committed YuNet / YOLOX, the vision towers via `fetch_car_models.py`, fast-alpr's detector + OCR via `warmup.py` into `~/.cache` with no hash check) and the Dockerfile had two RUN steps for it.
+
+- `car_models.lock.json` gained an `alpr` entry (URL, `$HOME`-relative path, sha256, package pin) for the detector, OCR model and OCR config. `fetch_car_models.py` fetches towers + these files in one step, fails on a mismatch, checks the installed packages still use the lock's URLs / cache paths, and ends with a smoke load of the service's ALPR. `--text` (`pnpm alpr:labels`) skips the fast-alpr part. `warmup.py` deleted.
+- New `alpr_weights.py` (`make_alpr()`), used by `app.py` and the fetch script. Read from the installed packages (fast-alpr 0.4.0, open-image-models 0.6.0, fast-plate-ocr 1.1.0): the **OCR** accepts `ocr_model_path` / `ocr_config_path`, so it loads from the pinned files; the **detector** does not (a local file needs `backend` + `class_labels`, which `LicensePlateDetector` never forwards), so it loads by name from the cache and is only verified.
+- Checks (local): a fresh download matched the hashes of the image then in prod; a flipped digit in the lock failed the build (`sha256 mismatch ...`); `pnpm alpr:test` 42 tests OK; offline load as uid 10001, read-only root, `HOME=/opt/alpr-home`. Deploy checks: PLAN.md "After deploy".

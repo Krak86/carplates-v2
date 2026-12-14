@@ -34,6 +34,7 @@ STEPS = 150
 
 
 def crop_of(rgb: np.ndarray, box: tuple[float, float, float, float]) -> np.ndarray:
+    """Vehicle crop with the same CROP_PAD context as runtime (model_guess.guess_models), so training matches inference."""
     height, width = rgb.shape[:2]
     x1, y1, x2, y2 = box
     pad_x, pad_y = mg.CROP_PAD * (x2 - x1), mg.CROP_PAD * (y2 - y1)
@@ -43,10 +44,15 @@ def crop_of(rgb: np.ndarray, box: tuple[float, float, float, float]) -> np.ndarr
 
 
 def load_rgb(path: Path) -> np.ndarray:
+    """Image file -> RGB uint8 array."""
     return np.asarray(Image.open(path).convert("RGB"))
 
 
 def embed_all() -> None:
+    """Crop every labelled vehicle (eval photos, then Wikimedia ones), embed with each tower, save eval/gallery.npz.
+
+    `covered` marks eval crops big enough for the runtime to guess at all (see model_guess.pick_vehicles).
+    """
     rows: list[dict] = []
     crops: list[np.ndarray] = []
     for t in json.loads((EVAL / "model-truth.json").read_text(encoding="utf-8")):
@@ -65,6 +71,7 @@ def embed_all() -> None:
                 continue
             rgb = load_rgb(path)
             h, w = rgb.shape[:2]
+            # Wikimedia photos carry no box: take the largest detected car / truck / bus as the subject.
             vehicles = [v for v in detect_vehicles(np.ascontiguousarray(rgb[:, :, ::-1])) if v.cls in mg.GUESS_KINDS]
             if not vehicles:
                 continue
@@ -86,11 +93,13 @@ def embed_all() -> None:
 
 
 def load_gallery(name: str) -> dict:
+    """The saved gallery: labels / groups / source / covered flags plus the embeddings of one tower under `emb`."""
     g = np.load(GALLERY)
     return {k: g[k] for k in ("keys", "groups", "src", "covered")} | {"emb": g[f"emb_{name}"]}
 
 
 def text_mean(name: str) -> tuple[list[str], np.ndarray, np.ndarray]:
+    """Label keys, all prompt embeddings, and the L2-normalised mean prompt embedding per label (the probe's base T)."""
     labels, text = mg._labels_and_text(name)
     mean = text.mean(axis=1)
     return [l["key"] for l in labels], text, mean / np.linalg.norm(mean, axis=1, keepdims=True)
@@ -119,6 +128,7 @@ def fit(x: np.ndarray, y: np.ndarray, base: np.ndarray, lam: float, scale: float
 
 
 def logits_of(x: np.ndarray, base: np.ndarray, classes: np.ndarray | None, d: np.ndarray | None, scale: float = mg.SOFTMAX_SCALE) -> np.ndarray:
+    """Logits of every label: zero-shot cosine, plus the learned delta where there is one (same maths as model_guess.probe_logits)."""
     out = scale * x @ base.T
     if classes is not None and d is not None:
         out[:, classes] += scale * x @ d.T
@@ -141,6 +151,7 @@ def grouped_folds(groups: np.ndarray, folds: int) -> list[np.ndarray]:
 
 
 def score_rows(logits: np.ndarray, truth: np.ndarray, keys: list[str]) -> dict:
+    """Top-1 make, top-1 model and top-3 model accuracy (fractions); a label key is "make/model"."""
     top = np.argsort(-logits, axis=1)[:, :3]
     keys_arr = np.array(keys)
     make = lambda k: str(k).split("/")[0]
@@ -152,6 +163,7 @@ def score_rows(logits: np.ndarray, truth: np.ndarray, keys: list[str]) -> dict:
 
 
 def pick_lambda(x: np.ndarray, y: np.ndarray, groups: np.ndarray, base: np.ndarray, truth_rows: np.ndarray) -> float:
+    """The L2 strength (from LAMBDAS) with the most top-1 hits on a 3-fold grouped split; only `truth_rows` samples are scored."""
     ids = grouped_folds(groups, 3)
     best, best_score = LAMBDAS[0], -1.0
     for lam in LAMBDAS:
@@ -170,6 +182,11 @@ def pick_lambda(x: np.ndarray, y: np.ndarray, groups: np.ndarray, base: np.ndarr
 
 
 def evaluate() -> None:
+    """Cross-validate zero-shot (max / mean prompt), probe and kNN per tower and print the numbers.
+
+    Folds hold out whole plates (the same car is never in train and test). Wikimedia crops are always training data.
+    Then the probe's softmax temperature is calibrated on the out-of-fold logits, with precision per score threshold.
+    """
     summary = {}
     for name in TOWERS:
         g = load_gallery(name)
@@ -232,6 +249,10 @@ def evaluate() -> None:
 
 
 def train(name: str) -> None:
+    """Fit the probe on the whole gallery and write models/car_probe_<name>.npz.
+
+    Optional argv: lambda (default 3.0) and temperature (default 1.0, take it from `eval`). Deltas are stored as float16.
+    """
     g = load_gallery(name)
     keys, _, base = text_mean(name)
     index = {k: i for i, k in enumerate(keys)}

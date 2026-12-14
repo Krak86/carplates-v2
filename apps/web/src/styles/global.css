@@ -478,6 +478,27 @@ body:has(dialog[open]) {
   }
 }
 
+/* PWA update download: an indeterminate bar sliding along the top edge (Workbox precache reports no progress). */
+@keyframes update-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@utility animate-update-bar {
+  animation: update-bar 1.2s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    transform: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+}
+
 /* /fun-cards drunk mode: a slow idle sway under the pointer tilt (the tilt sits on the inner node, so the two never fight over transform); the scale keeps the swung card inside its column at ~1280px. */
 @keyframes fun-card-sway {
   0%,

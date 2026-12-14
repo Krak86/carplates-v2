@@ -2888,6 +2888,7 @@
   "offline.clearDialog.confirm": "Очистить изображения",
   "offline.clearDialog.cancel": "Оставить",
   "maintenance.banner": "Сервер обновляется - результаты появятся через несколько секунд.",
+  "pwa.updating": "Загружаем обновление...",
   "pwa.updateAvailable": "Доступна новая версия.",
   "pwa.update": "Обновить",
   "pwa.later": "Позже",

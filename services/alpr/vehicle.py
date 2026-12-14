@@ -58,12 +58,15 @@ _session_lock = threading.Lock()
 
 
 class Vehicle(NamedTuple):
+    """One detected vehicle: pixel box, class name (car / motorcycle / bus / truck) and detection score."""
+
     box: tuple[float, float, float, float]  # x1, y1, x2, y2 in frame pixels
     cls: str
     score: float
 
 
 def _get_session() -> Any:
+    """The shared YOLOX ONNX session, created on first use (thread-safe, so the model loads once)."""
     global _session
     with _session_lock:
         if _session is None:
@@ -80,6 +83,7 @@ def _get_session() -> Any:
 
 
 def _grid() -> tuple[np.ndarray, np.ndarray]:
+    """Cell coordinates and stride of every prediction across the three feature maps, to turn raw offsets into pixels."""
     grids, strides = [], []
     for stride in STRIDES:
         cells = INPUT_SIZE // stride
@@ -94,6 +98,7 @@ _GRID, _STRIDE = _grid()
 
 
 def _letterbox(frame: np.ndarray) -> tuple[np.ndarray, float]:
+    """Fit the frame into the model's square input (aspect kept, grey padding); returns it with the scale used."""
     height, width = frame.shape[:2]
     ratio = min(INPUT_SIZE / height, INPUT_SIZE / width)
     resized = cv2.resize(frame, (max(1, int(width * ratio)), max(1, int(height * ratio))), interpolation=cv2.INTER_LINEAR)
@@ -105,9 +110,11 @@ def _letterbox(frame: np.ndarray) -> tuple[np.ndarray, float]:
 def decode(raw: np.ndarray, ratio: float, frame_size: tuple[int, int]) -> list[Vehicle]:
     """Raw YOLOX output (N, 85) -> vehicles in frame pixels, NMS applied. Pure numpy/cv2, testable without the model."""
     out = raw.astype(np.float32).copy()
+    # Box centre = (cell + offset) * stride; size = exp(raw) * stride (YOLOX head encoding).
     out[:, :2] = (out[:, :2] + _GRID) * _STRIDE
     out[:, 2:4] = np.exp(out[:, 2:4]) * _STRIDE
     class_ids = list(COCO_VEHICLES)
+    # Score = objectness x class probability, only over the vehicle classes we care about.
     scores = out[:, 4:5] * out[:, [5 + c for c in class_ids]]
     best = scores.argmax(axis=1)
     best_score = scores[np.arange(len(best)), best]
@@ -116,10 +123,12 @@ def decode(raw: np.ndarray, ratio: float, frame_size: tuple[int, int]) -> list[V
         return []
     out, best, best_score = out[keep], best[keep], best_score[keep]
     height, width = frame_size
+    # Centre/size -> corners, undo the letterbox scale, clamp to the frame.
     x1 = np.clip((out[:, 0] - out[:, 2] / 2) / ratio, 0, width)
     y1 = np.clip((out[:, 1] - out[:, 3] / 2) / ratio, 0, height)
     x2 = np.clip((out[:, 0] + out[:, 2] / 2) / ratio, 0, width)
     y2 = np.clip((out[:, 1] + out[:, 3] / 2) / ratio, 0, height)
+    # NMS wants (x, y, w, h); it drops overlapping duplicates of the same vehicle.
     boxes = [[float(a), float(b), float(c - a), float(d - b)] for a, b, c, d in zip(x1, y1, x2, y2)]
     picked = cv2.dnn.NMSBoxes(boxes, best_score.astype(float).tolist(), SCORE_THRESHOLD, NMS_THRESHOLD)
     return [
@@ -184,9 +193,11 @@ def body_rgb(
     if x2 - x1 < 4 or y2 - y1 < 4:
         return None
     band = frame[y1:y2, x1:x2]
+    # Work in CIELAB (OpenCV 8-bit: L 0-255, a/b offset by 128) so lightness and colourfulness can be filtered apart.
     lab = cv2.cvtColor(band, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
     lightness = lab[:, 0] * 100.0 / 255.0
     chroma = np.hypot(lab[:, 1] - 128.0, lab[:, 2] - 128.0)
+    # Drop shadow and glare first; then also drop dark-grey bumper plastic if enough paint pixels remain.
     usable = (lightness >= MIN_LIGHTNESS) & ~((lightness >= GLARE_LIGHTNESS) & (chroma <= GLARE_MAX_CHROMA))
     paint = usable & ~((lightness < DARK_LIGHTNESS) & (chroma <= DARK_MAX_CHROMA))
     if paint.sum() >= MIN_PIXELS:
@@ -199,6 +210,7 @@ def body_rgb(
     if np.hypot(cast_a, cast_b) > MAX_USABLE_CAST:
         return None
     if cast_a or cast_b:
+        # Subtract the lighting cast measured on the plate's white from the paint colour, then back to RGB.
         lab = cv2.cvtColor(np.array([[[b, g, r]]], dtype=np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32)
         lab[0, 0, 1] = np.clip(lab[0, 0, 1] - CAST_STRENGTH * cast_a, 0, 255)
         lab[0, 0, 2] = np.clip(lab[0, 0, 2] - CAST_STRENGTH * cast_b, 0, 255)

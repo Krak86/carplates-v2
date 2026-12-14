@@ -89,7 +89,7 @@ VPS docker: go2rtc (internal only) --RTSP over tunnel--> hub:554
 **services/alpr** (reuse the existing ONNX runtime, FastAPI app, `anonymize.py`)
 
 - `app.py`: new `POST /parking`, input = JPEG + spot polygons. It runs a **vehicle detector** (COCO car/truck/bus/motorcycle). Use an **Apache-2.0 model (YOLOX-nano/tiny or RF-DETR-nano ONNX)**, not Ultralytics (AGPL). A spot counts as **taken** when a vehicle box's bottom-centre falls inside the polygon, or box/polygon overlap > ~30% of the polygon. It returns `{spots:[{id, free, score}]}` + an annotated JPEG (green = free, red = taken). Faces are blurred via `anonymize.py`.
-- Add the model download to `Dockerfile`/`warmup.py`. Add a unit test next to `test_anonymize.py` (polygon/box occupancy logic).
+- Add the model to `car_models.lock.json` (sha256) and `fetch_car_models.py`, which the `Dockerfile` already runs. Add a unit test next to `test_anonymize.py` (polygon/box occupancy logic).
 
 **packages/shared**: new `src/cameras.ts` (own contract file, not `schemas.ts`): Zod `CameraSchema`, `ParkingSpotSchema` (id, label, polygon `[x,y][]` normalized 0-1), `ParkingCheckResultSchema`. Then rebuild shared.
 

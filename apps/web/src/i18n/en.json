@@ -2406,6 +2406,7 @@
   "offline.clearDialog.confirm": "Clear images",
   "offline.clearDialog.cancel": "Keep them",
   "maintenance.banner": "The server is updating - results will appear in a few seconds.",
+  "pwa.updating": "Downloading an update...",
   "pwa.updateAvailable": "A new version is available.",
   "pwa.update": "Update",
   "pwa.later": "Later",

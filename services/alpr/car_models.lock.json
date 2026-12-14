@@ -1,5 +1,28 @@
 {
-  "_comment": "Pinned Hugging Face files for the photo model guess. sha256 = the file's LFS hash (git files: sha of the bytes). Vision towers are downloaded at image build; text towers + tokenizers only by `pnpm alpr:labels` (dev machine, never in the runtime image).",
+  "_comment": "Pinned model files, all fetched and sha256-checked by fetch_car_models.py (the image build fails on a mismatch). `models`: Hugging Face files for the photo model guess (sha256 = the file's LFS hash); vision towers are downloaded at image build, text towers + tokenizers only by `pnpm alpr:labels` (dev machine, never in the runtime image). `alpr`: the fast-alpr plate detector + OCR weights (GitHub release assets, which are mutable, hence the hash); `path` is relative to $HOME, `url` must equal what the pinned package would download itself.",
+  "alpr": {
+    "detector": {
+      "model": "yolo-v9-t-384-license-plate-end2end",
+      "package": "open-image-models==0.6.0",
+      "url": "https://github.com/ankandrew/open-image-models/releases/download/assets/yolo-v9-t-384-license-plates-end2end.onnx",
+      "path": ".cache/open-image-models/yolo-v9-t-384-license-plate-end2end/yolo-v9-t-384-license-plates-end2end.onnx",
+      "sha256": "888397b96d761c89db40bc9c305838e8652660f5e282c2cadebbe8d2951a77a8"
+    },
+    "ocr": {
+      "model": "cct-xs-v2-global-model",
+      "package": "fast-plate-ocr==1.1.0",
+      "onnx": {
+        "url": "https://github.com/ankandrew/cnn-ocr-lp/releases/download/arg-plates/cct_xs_v2_global.onnx",
+        "path": ".cache/fast-plate-ocr/cct-xs-v2-global-model/cct_xs_v2_global.onnx",
+        "sha256": "8031afb5fdc6b4d80462c9d542f1284ebd2cfddf5dbacd62609848d7e2855f44"
+      },
+      "config": {
+        "url": "https://github.com/ankandrew/cnn-ocr-lp/releases/download/arg-plates/cct_xs_v2_global_plate_config.yaml",
+        "path": ".cache/fast-plate-ocr/cct-xs-v2-global-model/cct_xs_v2_global_plate_config.yaml",
+        "sha256": "0335c74a305173bb6f393efed0fde03cadeaa0b649ed8e19f431016d8232d0a6"
+      }
+    }
+  },
   "models": {
     "siglip2": {
       "repo": "onnx-community/siglip2-base-patch16-224-ONNX",

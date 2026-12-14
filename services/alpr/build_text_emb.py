@@ -22,6 +22,7 @@ SPECS = {
 
 
 def embed(name: str, labels: list[dict]) -> np.ndarray:
+    """Text embeddings of every label's prompts for one tower, shape (labels, prompts, dim), L2-normalised, float16."""
     langs, length, lower, out_name, pad_token = SPECS[name]
     tok = Tokenizer.from_file(str(MODELS / "text" / f"{name}_tokenizer.json"))
     tok.enable_padding(length=length, pad_token=pad_token, pad_id=tok.token_to_id(pad_token))
@@ -42,6 +43,7 @@ def embed(name: str, labels: list[dict]) -> np.ndarray:
 
 
 def main() -> None:
+    """Rebuild `car_text_emb_<name>.npy` for every tower from car_labels.json."""
     labels = json.loads((MODELS / "car_labels.json").read_text())["labels"]
     for name in SPECS:
         emb = embed(name, labels)

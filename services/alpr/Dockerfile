@@ -19,20 +19,18 @@ RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
 # models/: YuNet face detector (MIT, ~230 KB) and YOLOX-nano vehicle detector (Apache-2.0, 3.6 MB) are committed rather
 # than downloaded, so the build needs no network beyond pip and the weights are pinned to the exact files the eval ran against.
-COPY app.py anonymize.py vehicle.py model_guess.py warmup.py fetch_car_models.py car_models.lock.json ./
+COPY app.py alpr_weights.py anonymize.py vehicle.py model_guess.py fetch_car_models.py car_models.lock.json ./
 COPY models ./models
 
-# Photo model guess: the two int8 vision towers (SigLIP 2 base, CLIP B/32; ~95 + ~89 MB) are not committed: downloaded here, pinned by
-# revision + sha256 in car_models.lock.json (the build fails on a mismatch). The text towers are never in this image (`pnpm alpr:labels`).
-RUN python fetch_car_models.py
-
-# Bakes the ONNX model weights into this image layer at build time, so the
-# container has no runtime network dependency once built.
-# HOME is the models' cache root (~/.cache): it must be the same path at build and run time and readable by the
+# Every downloaded model, one step: the two int8 vision towers for the photo model guess (SigLIP 2 base, CLIP B/32; ~95 + ~89 MB, into
+# models/) and fast-alpr's plate detector + OCR (~11 MB, into the ~/.cache of the two packages). All are pinned by URL/revision + sha256 in
+# car_models.lock.json and the build fails on a mismatch; the step ends with a load of the service's own ALPR, so the container has no
+# runtime network dependency once built. The text towers are never in this image (`pnpm alpr:labels`).
+# HOME is the packages' cache root (~/.cache): it must be the same path at build and run time and readable by the
 # unprivileged user. Building as root under /root and running with HOME=/tmp (a tmpfs) made the service re-download
 # the weights at startup, fail on the internal alpr_net ("Temporary failure in name resolution") and restart-loop.
 ENV HOME=/opt/alpr-home
-RUN mkdir -p "$HOME" && python warmup.py && chmod -R a+rX "$HOME"
+RUN mkdir -p "$HOME" && python fetch_car_models.py && chmod -R a+rX "$HOME"
 
 # Untrusted images are parsed here: run unprivileged (compose also sets read_only + cap_drop). The model weights
 # baked in above stay readable (HOME, read-only); /tmp is the only writable place (compose mounts a tmpfs on it).

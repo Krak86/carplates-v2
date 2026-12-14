@@ -5,9 +5,28 @@ import { usePwaActions } from '@/components/use-pwa-actions'
 
 export default function PwaUpdatePrompt(): ReactNode {
   const { t } = useTranslation()
-  const { needRefresh, offlineReady, handleUpdate, handleUpdateAndView, handleDismiss } = usePwaActions()
+  const { needRefresh, offlineReady, updating, handleUpdate, handleUpdateAndView, handleDismiss } = usePwaActions()
 
-  if (!needRefresh && !offlineReady) return null
+  if (!needRefresh && !offlineReady && !updating) return null
+
+  // Low-key cue while the new version downloads: nothing for the user to act on, so no card, just a top bar and a chip.
+  if (updating && !needRefresh && !offlineReady) {
+    return (
+      <>
+        <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden">
+          <div className="h-full animate-update-bar w-2/5 bg-[var(--color-primary)]" />
+        </div>
+
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)]/95 px-3 py-1 text-xs text-[var(--color-muted)] shadow-md backdrop-blur-md"
+        >
+          {t('pwa.updating')}
+        </div>
+      </>
+    )
+  }
 
   return (
     <div

@@ -28,7 +28,7 @@ JPEG_QUALITY = 90
 
 
 class UndecodableImage(Exception):
-    pass
+    """The upload is not an image Pillow can open; the endpoint turns this into a 400."""
 
 
 def decode(raw: bytes) -> np.ndarray:
@@ -56,6 +56,7 @@ def detect_faces(frame: np.ndarray) -> list[tuple[int, int, int, int]]:
 
 
 def _obscure(region: np.ndarray) -> np.ndarray:
+    """Pixelate a region down to ~MIN_BLOCKS blocks on its short side, then Gaussian-blur the blocks (not reversible)."""
     height, width = region.shape[:2]
     blocks = max(2, MIN_BLOCKS)
     scale = min(1.0, blocks / min(height, width))
@@ -63,7 +64,7 @@ def _obscure(region: np.ndarray) -> np.ndarray:
         region, (max(1, round(width * scale)), max(1, round(height * scale))), interpolation=cv2.INTER_AREA
     )
     pixelated = cv2.resize(tiny, (width, height), interpolation=cv2.INTER_NEAREST)
-    kernel = max(3, (min(height, width) // 4) | 1)
+    kernel = max(3, (min(height, width) // 4) | 1)  # `| 1` keeps the Gaussian kernel size odd
     return cv2.GaussianBlur(pixelated, (kernel, kernel), 0)
 
 

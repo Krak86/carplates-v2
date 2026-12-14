@@ -34,6 +34,19 @@ type OpRow = {
   own: boolean
 }
 
+const cmp = <T extends string | number | boolean | null>(a: T, b: T): number =>
+  a === b ? 0 : a === null ? -1 : b === null ? 1 : a < b ? -1 : 1
+
+/** Total order over a vehicle's rows, so the fold below never depends on the order the planner returned them in. */
+const compareOps = (a: OpRow, b: OpRow): number =>
+  cmp(a.d_reg, b.d_reg) ||
+  cmp(b.own, a.own) ||
+  cmp(a.oper_code, b.oper_code) ||
+  cmp(a.make_year, b.make_year) ||
+  cmp(a.brand, b.brand) ||
+  cmp(a.model, b.model) ||
+  cmp(a.oper_name, b.oper_name)
+
 const log = (...m: unknown[]): void => {
   console.log(...m)
 }
@@ -69,18 +82,22 @@ async function main(): Promise<void> {
       const { rows } = await db.execute<OpRow>(sql`
         WITH page AS (
           SELECT vin FROM registry.registrations WHERE vin > ${last} GROUP BY vin ORDER BY vin LIMIT ${PAGE_VINS}
+        ),
+        -- The ANY(ARRAY(...)) below makes the planner reach the vin-less rows through the plate index. Without it a joined
+        -- vin IS NULL scan hashes ~half of the registry per page (minutes per page on a cold disk, 2026-12-14 first VPS load).
+        w AS MATERIALIZED (
+          SELECT DISTINCT r.vin, r.plate, r.brand, r.model
+          FROM page JOIN registry.registrations r ON r.vin = page.vin
+          WHERE r.plate IS NOT NULL AND r.brand IS NOT NULL AND r.model IS NOT NULL
         )
         SELECT r.vin AS vid, r.d_reg::text, r.oper_code, r.oper_name, r.make_year, r.brand, r.model, true AS own
         FROM page JOIN registry.registrations r ON r.vin = page.vin
         UNION ALL
         SELECT w.vin AS vid, r.d_reg::text, r.oper_code, r.oper_name, r.make_year, r.brand, r.model, false AS own
-        FROM (
-          SELECT DISTINCT r.vin, r.plate, r.brand, r.model
-          FROM page JOIN registry.registrations r ON r.vin = page.vin
-          WHERE r.plate IS NOT NULL AND r.brand IS NOT NULL AND r.model IS NOT NULL
-        ) w
+        FROM w
         JOIN registry.registrations r
-          ON r.plate = w.plate AND r.vin IS NULL AND r.brand = w.brand AND r.model = w.model
+          ON r.plate = ANY (ARRAY(SELECT DISTINCT plate FROM w))
+          AND r.plate = w.plate AND r.vin IS NULL AND r.brand = w.brand AND r.model = w.model
       `)
       if (rows.length === 0) break
 
@@ -93,6 +110,8 @@ async function main(): Promise<void> {
       for (const [vin, list] of byVin) {
         if (vin > last) last = vin
         vehicles++
+        // Row order out of SQL depends on the plan; same-day ties (different brand/model or make_year) must not change the result.
+        list.sort(compareOps)
         // Newest own row with a brand and model decides the catalog slug.
         const newest = list
           .filter(r => r.own && r.brand && r.model && r.d_reg)
