@@ -23,6 +23,7 @@ OCR_CONFIG_PATH = Path.home() / OCR["config"]["path"]
 
 
 def make_alpr() -> ALPR:
+    """A fast-alpr pipeline using the pinned detector (by name, cached file) and the pinned local OCR files."""
     return ALPR(
         detector_model=DETECTOR_MODEL,
         ocr_model=None,

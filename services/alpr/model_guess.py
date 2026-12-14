@@ -67,11 +67,15 @@ _probes: dict[str, "Probe | None"] = {}
 
 
 class Guess(NamedTuple):
+    """One candidate: the catalog model key (e.g. "toyota/camry") and its softmax probability."""
+
     key: str
     score: float
 
 
 class Probe(NamedTuple):
+    """Trained linear head of one tower: zero-shot base + learned deltas for the classes that had photos."""
+
     base: np.ndarray  # (labels, dim) L2-normalised mean text embedding
     classes: np.ndarray  # label rows that have a delta
     delta: np.ndarray  # (classes, dim)
@@ -98,6 +102,7 @@ def _probe(name: str) -> "Probe | None":
 
 
 def _session(name: str) -> Any:
+    """The ONNX vision session of a tower, created on first use and cached."""
     with _lock:
         if name not in _sessions:
             import onnxruntime as ort
@@ -114,6 +119,7 @@ def _session(name: str) -> Any:
 
 
 def _labels_and_text(name: str) -> tuple[list[dict[str, Any]], np.ndarray]:
+    """The catalog labels and the tower's text embeddings (labels, prompts, dim), both loaded once and cached."""
     global _labels
     with _lock:
         if _labels is None:
@@ -187,6 +193,7 @@ def pick_vehicles(vehicles: list[Vehicle], frame_size: tuple[int, int]) -> list[
 
 
 def _guess_crop(crop: np.ndarray, name: str) -> tuple[list[Guess], str]:
+    """Guesses for one crop and the tower that produced them; "auto" runs every tower and keeps the most confident top-1."""
     towers = AUTO_TOWERS if name == "auto" else (name,)
     best: tuple[list[Guess], str] | None = None
     for tower in towers:

@@ -91,10 +91,12 @@ GOOD_ENOUGH = 0.97  # a full-length read at least this confident stops the searc
 
 
 def _compact(text: str) -> str:
+    """Upper-case and drop everything but A-Z / 0-9 (spaces, dashes, flag-strip punctuation)."""
     return re.sub(r"[^A-Z0-9]", "", text.upper())
 
 
 def _sharpened(crop: np.ndarray) -> np.ndarray:
+    """Crop upscaled SHARPEN_SCALE x (bicubic) and run through an unsharp-style kernel, for small / soft plates."""
     big = cv2.resize(crop, None, fx=SHARPEN_SCALE, fy=SHARPEN_SCALE, interpolation=cv2.INTER_CUBIC)
     return cv2.filter2D(big, -1, SHARPEN_KERNEL)
 
@@ -112,6 +114,11 @@ MIN_SHAPE_FIT = 6  # slots (of 8) that must already fit a shape, else the read i
 
 
 def _plate_ocr(crop: np.ndarray) -> tuple[str, float] | None:
+    """Run the plate OCR on one crop and return (text, weakest-slot confidence), or None for a blank read.
+
+    Works on the raw per-slot probabilities instead of fast-alpr's finished text, so a read of the usual
+    8-char length can be snapped to a known UA plate shape (letters only from PLATE_LETTERS).
+    """
     model = alpr.ocr.ocr_model
     cfg = model.config
     # Same preprocessing as fast-alpr's DefaultOCR.predict, but keeping the per-slot probabilities.
@@ -131,6 +138,7 @@ def _plate_ocr(crop: np.ndarray) -> tuple[str, float] | None:
         digits = [i for i, c in enumerate(alphabet) if c.isdigit()]
 
         def fit(shape: str) -> int:
+            # How many slots of the raw read already match the shape's letter / digit pattern.
             return sum((c.isalpha() if kind == "L" else c.isdigit()) for c, kind in zip(text, shape))
 
         shape = max(PLATE_SHAPES, key=fit)  # a tie keeps the earlier (more common) shape
@@ -189,6 +197,7 @@ MAX_ALTERNATIVES = 2
 
 
 def _alternatives(best: str, best_score: float, reads: list[tuple[str, float]]) -> list[tuple[str, float]]:
+    """Other plausible readings of the plate: full-length, one character off `best`, best score per text, top MAX_ALTERNATIVES."""
     confident = best_score >= ALT_CONFIDENT_SCORE
     top: dict[str, float] = {}
     for text, score in reads:
@@ -213,6 +222,7 @@ STACKED_ROW_LENGTH = 4
 
 
 def _read_stacked(tile: np.ndarray, box: Any) -> tuple[str, float] | None:
+    """Read a two-row (4 + 4) plate row by row, top then bottom. None if the box is not near-square or a row is not 4 chars."""
     height, width = tile.shape[:2]
     bw, bh = box.x2 - box.x1, box.y2 - box.y1
     if bh <= 0 or bw / bh >= STACKED_MAX_ASPECT:
@@ -251,6 +261,7 @@ MOPED_PLATE = re.compile(r"^[A-Z]{2}\d{4}[A-Z]{2}$")
 
 
 def _rotated(crop: np.ndarray, angle: int) -> np.ndarray:
+    """Rotate the crop by `angle` degrees onto a white square canvas (10% larger than the long side so no corner is cut)."""
     height, width = crop.shape[:2]
     side = int(max(height, width) * 1.1)
     matrix = cv2.getRotationMatrix2D((width / 2, height / 2), angle, 1.0)
@@ -260,6 +271,7 @@ def _rotated(crop: np.ndarray, angle: int) -> np.ndarray:
 
 
 def _read_rows(tile: np.ndarray, box: Any) -> tuple[str, float] | None:
+    """Read a three-row moped plate with the general text OCR, trying several rotations. None unless it matches MOPED_PLATE."""
     height, width = tile.shape[:2]
     bw, bh = box.x2 - box.x1, box.y2 - box.y1
     if bh <= 0 or bw / bh >= ROWS_MAX_ASPECT:
@@ -295,6 +307,7 @@ EDGE_MARGIN = 3  # px
 
 
 def _touches_inner_edge(box: Any, tile: tuple[int, int, int, int], width: int, height: int) -> bool:
+    """True if the box (tile coords) touches a tile side that is not also the frame's border, i.e. it may be cut by the seam."""
     x0, y0, x1, y1 = tile
     return (
         (x0 > 0 and box.x1 <= EDGE_MARGIN)
@@ -305,6 +318,7 @@ def _touches_inner_edge(box: Any, tile: tuple[int, int, int, int], width: int, h
 
 
 def _axis_starts(length: int, tile: int) -> list[int]:
+    """Start offsets of the tiles along one axis: evenly spread, overlapping by about TILE_OVERLAP, last one flush with the end."""
     if length <= tile:
         return [0]
     step = max(1, int(tile * (1 - TILE_OVERLAP)))
@@ -313,6 +327,7 @@ def _axis_starts(length: int, tile: int) -> list[int]:
 
 
 def _tiles(width: int, height: int) -> list[tuple[int, int, int, int]]:
+    """Regions (x0, y0, x1, y1) to detect in: the full frame first, then an overlapping grid of tiles for big frames."""
     tiles = [(0, 0, width, height)]
     if max(width, height) < MIN_TILED_SIDE:
         return tiles
@@ -327,6 +342,7 @@ def _tiles(width: int, height: int) -> list[tuple[int, int, int, int]]:
 
 
 def _overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> float:
+    """Intersection area / area of the smaller box (not IoU), so a small box inside a big one counts as a full overlap."""
     iw = min(a[2], b[2]) - max(a[0], b[0])
     ih = min(a[3], b[3]) - max(a[1], b[1])
     if iw <= 0 or ih <= 0:
@@ -336,6 +352,7 @@ def _overlap(a: tuple[float, float, float, float], b: tuple[float, float, float,
 
 
 def _predict_tiled(frame: np.ndarray) -> list[dict[str, Any]]:
+    """Plates in a frame; a small frame that reads nothing is retried once, upscaled."""
     results = _predict_frame(frame)
     longest = max(frame.shape[:2])
     if results or longest >= MIN_TILED_SIDE:
@@ -363,6 +380,12 @@ def _vehicles(frame: np.ndarray) -> list[Any]:
 
 
 def _predict_frame(frame: np.ndarray) -> list[dict[str, Any]]:
+    """Detect and read every plate in one frame (full frame + tiles).
+
+    Steps: detect per tile -> read each box (stacked, else single-row) -> drop duplicates seen by several tiles
+    -> per plate, let the moped row reader override a weak read -> attach the vehicle and the alternatives.
+    Returns the response `results`: one primary per plate, each followed by its alternatives (same box).
+    """
     height, width = frame.shape[:2]
     # (box in full-frame coords, detection confidence, plate, score, every read tried for it)
     found: list[tuple[tuple[float, float, float, float], float, str, float, list[tuple[str, float]]]] = []
@@ -426,10 +449,12 @@ def _predict_frame(frame: np.ndarray) -> list[dict[str, Any]]:
 
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
+    """Liveness probe for the container healthcheck (no auth, no inference)."""
     return {"status": "ok"}
 
 
 def _require_key(x_alpr_key: str = Header(default="")) -> None:
+    """Dependency: 401 unless the `X-ALPR-Key` header equals API_KEY (constant-time compare)."""
     if API_KEY and not hmac.compare_digest(x_alpr_key, API_KEY):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
@@ -439,6 +464,7 @@ MAX_UPLOAD_BYTES = 6 * 1024 * 1024
 
 
 def _read_capped(image: UploadFile) -> bytes:
+    """Upload bytes, 413 if over MAX_UPLOAD_BYTES (reads one byte past the cap, never the whole oversized body)."""
     raw = image.file.read(MAX_UPLOAD_BYTES + 1)
     if len(raw) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Image too large")
@@ -449,6 +475,7 @@ def _read_capped(image: UploadFile) -> bytes:
 # threadpool and a slow photo no longer queues every other upload behind it on the event loop.
 @app.post("/recognize", dependencies=[Depends(_require_key)])
 def recognize(image: UploadFile = File(...)) -> dict[str, list[dict[str, Any]]]:
+    """POST /recognize: photo in, `{results: [{plate, score, box, vehicle?}]}` out (see _predict_frame)."""
     raw = _read_capped(image)
     if not raw:
         raise HTTPException(status_code=400, detail="Uploaded image is empty")
@@ -473,6 +500,7 @@ def recognize(image: UploadFile = File(...)) -> dict[str, list[dict[str, Any]]]:
 
 
 def _decode_frame(raw: bytes) -> np.ndarray:
+    """Upload bytes -> upright BGR frame (EXIF rotation applied); 400 if it is not a decodable image."""
     try:
         pil_image = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
     except Exception as exc:
@@ -485,6 +513,7 @@ def _decode_frame(raw: bytes) -> np.ndarray:
 # (the `model` query parameter overrides it, for the eval only: the API never sends it).
 @app.post("/recognize/model", dependencies=[Depends(_require_key)])
 def recognize_model(image: UploadFile = File(...), model: str | None = None) -> dict[str, list[dict[str, Any]]]:
+    """POST /recognize/model: make/model guesses per large vehicle in the photo (see model_guess.guess_models)."""
     raw = _read_capped(image)
     if not raw:
         raise HTTPException(status_code=400, detail="Uploaded image is empty")
@@ -507,6 +536,7 @@ def recognize_model(image: UploadFile = File(...), model: str | None = None) -> 
 # count lets the API log/guard; recall is not 100%, the web dialog shows the blurred preview before confirming.
 @app.post("/anonymize", dependencies=[Depends(_require_key)])
 def anonymize_photo(image: UploadFile = File(...)) -> Response:
+    """POST /anonymize: the photo as a JPEG with faces blurred; the count goes back in the `X-Faces-Blurred` header."""
     raw = _read_capped(image)
     if not raw:
         raise HTTPException(status_code=400, detail="Uploaded image is empty")
@@ -526,11 +556,13 @@ _VIN_LIKE = re.compile(r"[A-Z0-9]{15,}")
 
 
 def _vin_ish(text: str) -> bool:
+    """Loose test for a VIN fragment: at least 12 alphanumerics with at least 4 digits (a partial line is still worth keeping)."""
     compact = re.sub(r"[^A-Z0-9]", "", text.upper())
     return len(compact) >= 12 and sum(c.isdigit() for c in compact) >= 4
 
 
 def _has_vin_like(lines: list[dict[str, Any]]) -> bool:
+    """True if some line is one unbroken run of 15+ alphanumerics with 4+ digits (close enough to a 17-char VIN to stop retrying)."""
     for line in lines:
         compact = re.sub(r"[^A-Z0-9]", "", str(line["text"]).upper())
         if _VIN_LIKE.fullmatch(compact) and sum(c.isdigit() for c in compact) >= 4:
@@ -549,6 +581,7 @@ def _squeeze(frame: np.ndarray, fx: float, enhance: bool) -> np.ndarray:
 
 
 def _ocr_lines(frame: np.ndarray, **kwargs: Any) -> list[dict[str, Any]]:
+    """Text OCR of a frame as `[{text, score, box}]`, box in 0-1 fractions of the frame. `kwargs` go to RapidOCR."""
     # A VIN that touches the photo's edge (a tight crop) loses its first/last character when the detector's
     # box is grown past the image, so OCR a padded copy and map the boxes back onto the original frame.
     height, width = frame.shape[:2]
@@ -569,6 +602,10 @@ def _ocr_lines(frame: np.ndarray, **kwargs: Any) -> list[dict[str, Any]]:
 
 @app.post("/recognize/vin", dependencies=[Depends(_require_key)])
 def recognize_vin(image: UploadFile = File(...)) -> dict[str, list[dict[str, Any]]]:
+    """POST /recognize/vin: every text line in the photo as `{lines: [{text, score, box}]}`; the API extracts the VIN.
+
+    One plain pass; when nothing VIN-shaped comes out, retries on squeezed (and contrast-enhanced) copies.
+    """
     raw = _read_capped(image)
     if not raw:
         raise HTTPException(status_code=400, detail="Uploaded image is empty")

@@ -20,6 +20,7 @@ CHUNK = 1 << 20
 
 
 def sha256_of(path: Path) -> str:
+    """Hex sha256 of a file, read in CHUNK-sized blocks so big models never sit in memory whole."""
     h = hashlib.sha256()
     with path.open("rb") as f:
         while block := f.read(CHUNK):
@@ -28,6 +29,10 @@ def sha256_of(path: Path) -> str:
 
 
 def download(url: str, sha256: str, dest: Path) -> None:
+    """Fetch `url` to `dest` unless it is already there with the right hash; exits on a mismatch.
+
+    Writes to a `.part` file and renames only after the hash checks out, so a failed run never leaves a bad model in place.
+    """
     if dest.exists() and sha256_of(dest) == sha256:
         print(f"ok      {dest.name}")
         return
@@ -45,10 +50,12 @@ def download(url: str, sha256: str, dest: Path) -> None:
 
 
 def fetch(repo: str, revision: str, entry: dict, dest: Path) -> None:
+    """Download one lock-file entry from a Hugging Face repo at its pinned revision."""
     download(f"https://huggingface.co/{repo}/resolve/{revision}/{entry['file']}", entry["sha256"], dest)
 
 
 def fetch_towers(with_text: bool) -> None:
+    """Fetch every vision tower from the lock file; with `with_text` also the text tower and tokenizer (dev only)."""
     lock = json.loads((HERE / "car_models.lock.json").read_text())["models"]
     for name, m in lock.items():
         fetch(m["repo"], m["revision"], m["vision"], MODELS / f"{name}_vision_int8.onnx")
@@ -93,6 +100,7 @@ def fetch_alpr() -> None:
 
 
 def main() -> None:
+    """Entry point: towers always; the fast-alpr weights only for the image build (no `--text`)."""
     with_text = "--text" in sys.argv
     fetch_towers(with_text)
     if not with_text:
