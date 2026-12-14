@@ -22,13 +22,13 @@ from typing import Any
 
 import cv2
 import numpy as np
-from fast_alpr import ALPR
 from fast_plate_ocr.core.process import preprocess_image
 from fast_plate_ocr.inference.plate_recognizer import _load_image_from_source
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Response, UploadFile
 from PIL import Image, ImageOps
 from rapidocr_onnxruntime import RapidOCR
 
+from alpr_weights import make_alpr
 from anonymize import UndecodableImage, anonymize
 from model_guess import DEFAULT_MODEL, SPECS as MODEL_SPECS, guess_models
 from vehicle import describe_vehicle, detect_vehicles
@@ -46,10 +46,8 @@ if not API_KEY and os.environ.get("ALPR_ALLOW_NO_KEY") != "1":
 # No /docs, /redoc or /openapi.json: they would publish the endpoint list to anyone who can reach the port.
 app = FastAPI(title="carplates-alpr", docs_url=None, redoc_url=None, openapi_url=None)
 
-alpr = ALPR(
-    detector_model="yolo-v9-t-384-license-plate-end2end",
-    ocr_model="cct-xs-v2-global-model",
-)
+# Plate detector + OCR from the files pinned (sha256) in car_models.lock.json, fetched at image build (alpr_weights.py).
+alpr = make_alpr()
 
 # General text OCR (PP-OCR models bundled in the wheel, ONNX CPU) for VIN labels / windshield
 # stickers — fast-alpr's plate OCR can't emit a 17-char line. VIN extraction and validation
