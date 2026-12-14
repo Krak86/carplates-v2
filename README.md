@@ -286,6 +286,7 @@ Unset = the card says "not connected" and the API makes no calls. Answers are ca
 `pnpm alpr:build && pnpm alpr:up` runs `services/alpr` (FastAPI + `fast-alpr` ONNX, CPU-only; plate reading, VIN OCR via RapidOCR,
 face blur `/anonymize` with a committed YuNet model) on `:8088`. Set `ALPR_LOCAL_URL=http://localhost:8088` in `apps/api/.env`
 (the dev compose file runs without a key; to test auth set the same `ALPR_API_KEY` in its `environment:` and in `apps/api/.env`). Without it the local recognize route answers 503.
+The image build downloads the non-committed model weights (photo-guess towers, plate detector, plate OCR) and checks each against a sha256 in `services/alpr/car_models.lock.json`; a mismatch fails the build, and the running container needs no network. A `fast-alpr` pip bump may need that lock re-pinned (see [docs/features-reference.md](docs/features-reference.md), "Model files, one pinned fetch").
 
 ### Production setup from scratch
 
