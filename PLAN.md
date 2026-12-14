@@ -834,7 +834,7 @@ Plan and steps: `docs/data-insights-plan.md` (no new route; model pages, `/stats
 - [x] After the first full local `db:refresh-ownership-stats`: spot-check 3 models of `stats_ownership` against raw SQL (step 2). ✅ 2026-12-13: 3 325 rows as of 2026-08-30; Lada 2107 raw SQL 11 042 tenures / median 446 d / 4 946 flips vs stored 11 014 / 448 / 4 927.
 - [ ] After deploy: run `run-ingest.sh theft-stats` once on the VPS (or `db:refresh-derived`), check `/wanted` ranking and one model page (step 3).
 - [x] Step 4 (VIN flags) verified locally 2026-12-14: spot-checked 3 VINs per flag against raw SQL, tests added.
-- [ ] Decide the `multi_plate` key (model 3 104 / make 897 / catalog make 26 VINs, see `docs/data-insights-plan.md` step 4 notes), edit `vin-flags.ts`, re-run `pnpm db:refresh-vin-flags`.
+- [x] Decide the `multi_plate` key (model 3 104 / make 897 / catalog make 26 VINs, see `docs/data-insights-plan.md` step 4 notes), edit `vin-flags.ts`, re-run `pnpm db:refresh-vin-flags`.
 - [ ] After deploy: migration 0116 applied, `db:refresh-vin-flags` (or `db:refresh-derived`) on the VPS, check the chip on a flagged VIN and the origin tab totals (step 4).
 
 ### Ideas from the carVertical report — **researched 2026-11-09 from screenshots, nothing started**

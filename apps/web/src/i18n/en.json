@@ -5949,7 +5949,7 @@
   "raceVs.error.resume-failed": "Your session was lost, you are back in the lobby under a new name.",
   "vinFlags.chip": "Attention: VIN data",
   "vinFlags.chipTitle": "Facts from the registry about this VIN, not a verdict. A typo, a rebadge or a re-registration can cause any of them.",
-  "vinFlags.multi_plate": "The same VIN is on more than one plate with a different model in the registry.",
+  "vinFlags.multi_plate": "The same VIN is on more than one plate with a different make in the registry.",
   "vinFlags.wmi_brand": "The maker code in the VIN points to a different make than the registered one.",
   "vinFlags.year_char": "The model-year character of the VIN is more than a year off the registered year of manufacture.",
   "vinFlags.stats.title": "VIN consistency",
