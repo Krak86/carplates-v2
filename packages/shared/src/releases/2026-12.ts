@@ -4,6 +4,30 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-14',
+    version: 'v2.1901',
+    items: [
+      item(
+        'new',
+        'Аналітика з даних реєстру: на сторінці моделі в каталозі - скільки власник тримає авто, чи фігурує модель у розшуку (випадків на 10 000 авто) і за скільки йшли лоти примусових торгів за віком авто; те саме на /stats (вкладка «Володіння»), /wanted (рейтинг) і /auctions. Малі вибірки числа не показують',
+        'Аналитика из данных реестра: на странице модели в каталоге - как долго владелец держит авто, фигурирует ли модель в розыске (случаев на 10 000 авто) и за сколько уходили лоты принудительных торгов по возрасту авто; то же на /stats (вкладка «Владение»), /wanted (рейтинг) и /auctions. При малой выборке числа нет',
+        'Data insights from the registry: on a catalog model page - how long an owner keeps the car, whether the model shows up on the wanted list (cases per 10 000 cars) and what forced-sale lots fetched by age of the car; the same on /stats (Ownership tab), /wanted (ranking) and /auctions. Small samples show no number'
+      ),
+      item(
+        'new',
+        'Чип «Увага» на картці, коли VIN розходиться з власними реєстраціями (марка в префіксі VIN, символ року, кілька марок під одним VIN); підсумки на /stats, вкладка «Походження». Це привід перевірити, а не вердикт',
+        'Чип «Внимание» на карточке, когда VIN расходится с собственными регистрациями (марка в префиксе VIN, символ года, несколько марок под одним VIN); итоги на /stats, вкладка «Происхождение». Это повод проверить, а не вердикт',
+        'An Attention chip on the card when a VIN disagrees with its own registrations (make in the VIN prefix, year character, several makes under one VIN); totals on /stats, Origin tab. A reason to check, not a verdict'
+      ),
+      item(
+        'improved',
+        'Для ШІ-агентів (MCP) три нові інструменти: строк володіння, рівень викрадень моделі та ціни примусових торгів. Лише агрегати',
+        'Для ИИ-агентов (MCP) три новых инструмента: срок владения, уровень угонов модели и цены принудительных торгов. Только агрегаты',
+        'AI agents (MCP) get three new tools: owner holding time, theft rate of a model and forced-sale prices. Aggregates only'
+      )
+    ]
+  },
+  {
     date: '2026-12-13',
     version: 'v2.1854',
     items: [

@@ -8,7 +8,9 @@ import type { OpenAPIObject } from '@nestjs/swagger'
 export const PUBLIC_API_PATH_PREFIXES = [
   '/api/stats',
   '/api/wanted/stats',
+  '/api/wanted/theft',
   '/api/auctions/stats',
+  '/api/auctions/prices',
   '/api/auctions/lots',
   '/api/catalog'
 ] as const

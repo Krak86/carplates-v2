@@ -1081,6 +1081,17 @@ Plan and per-step notes: `docs/TESTING_PLAN.md`. Commands: `docs/commands-refere
 - **Run summaries (GitHub run page):** the `build-image` action (image + digest), `e2e-summary.mjs` (`integration` job: `e2e: true/false`, results), `deploy-api.yml` "Blue/green switch" (smoke lines + live colour), `zap-scan.mjs`, `infra/ci/verify-release.sh` and `security-images.yml`. `deploy.yml` has no overall "what shipped" summary.
 - **Not built (optional):** Vitest Browser Mode, visual snapshots, synthetic prod monitoring (runner-side checks are blocked by Cloudflare).
 
+## Data insights (holding time, theft rate, VIN flags, auction prices, 2026-12-14)
+
+Plan, rules and as-built notes per step: `docs/data-insights-plan.md`. No new route; everything sits in existing pages.
+
+- **Rules:** key = catalog slug (raw brand/model through `registry.catalog_alias`; wanted and auction rows go plate/VIN -> `registrations` -> alias first). Each metric has a `*_MIN_*` gate in `packages/shared/src/dataInsights.ts` (ownership 200 tenures, theft fleet 2000 + 5 cases, auction 5 lots): below it the UI shows "not enough data" or no block, never a number. Wording "N of M ... in <source>, <date>", never a verdict.
+- **Rollups:** `stats_ownership` (0114), `stats_theft` (0115), `vin_flags` (0116); scripts in `DERIVED_REFRESH_SCRIPTS` (one at a time, they read the registry); `theft-stats` also runs as the weekly job (Sun 02:50) because wanted changes daily. Auction prices have no table: live query on the small lot tables, resolved lots cached 10 min.
+- **API:** `GET /api/stats/ownership[?make=&model=]`, `GET /api/stats/vin-flags` (`STATS_CACHE`), `GET /api/wanted/theft?make=&model=` (`ROLLUP_CACHE`), `GET /api/auctions/prices[?make=&model=&source=]` (`STATS_CACHE`), `/api/wanted/stats` gets `theft`. Contracts: `ownership.ts`, `theft.ts`, `auctionPrices.ts` (own files, `schemas.ts` untouched). All four are online-only (not in `offline-cache.ts`) and public (`/api/stats`, `/api/wanted/theft`, `/api/auctions/prices` in `PUBLIC_API_PATH_PREFIXES`); VIN-flag per-VIN lookup rides on the plate / VIN response, not a route.
+- **MCP:** `ownership_stats`, `theft_stats`, `auction_prices` (aggregates only). VIN flags have no tool.
+- **Web:** `components/ownership/`, `components/theft/`, `components/auction-prices/` (blocks in a `LazySection` on `/cars/:make/:model`, no `sections` id: a thin model renders nothing, so a shared anchor could hit nothing), `OwnershipStatsPanel` (`/stats?tab=ownership`), `WantedTheftRanking`, the auction panel on `/auctions`, `VinFlagsChip` ("Attention"), `OwnershipLine` and `TheftChip` (>= 2x average) on the result card. Keys `ownership.*`, `theft.*`, `auctionPrices.*`, `vinFlags.*`.
+- **Caveats:** stolen cars are often de-registered so the theft rate runs high; auction lots are forced sales (condition unknown, usually 20-40 % under the EU estimate at 8-12 years, see the calibration note in the plan); `multi_plate` is keyed on the catalog make of aliased rows only.
+
 ## Cache layers
 
 One map of every cache between the browser and Postgres (read it before adding a cache or changing a TTL). Details live in the linked sections.

@@ -60,6 +60,13 @@ const wantedStats = vi.fn(() =>
   })
 )
 const auctionStats = vi.fn((_source?: string) => Promise.resolve({ summary: { lots: 2 } }))
+const ownershipFn = vi.fn((_q: unknown) => Promise.resolve({ asOf: '2026-08-30', overall: [], model: [], top: [] }))
+const theftFn = vi.fn((_q: unknown) =>
+  Promise.resolve({ asOf: '2026-12-14', overall: { cases: 9, wanted: 3, fleet: 100 }, model: null, regions: [] })
+)
+const pricesFn = vi.fn((_q: unknown) =>
+  Promise.resolve({ asOf: '2026-12-01', source: null, overall: [], model: null, top: [] })
+)
 const catalogGet = vi.fn((make: string, model: string) =>
   Promise.resolve(make === 'volkswagen' && model === 'golf' ? { make, model, n: 9 } : null)
 )
@@ -70,9 +77,9 @@ const catalogMakes = vi.fn(() => Promise.resolve([{ make: 'skoda', makeName: 'Sk
 const service = new McpService(
   { search } as unknown as SemanticSearchService,
   { similar } as unknown as SimilarModelsService,
-  { get: statsGet } as unknown as StatsService,
-  { stats: wantedStats } as unknown as WantedStatsService,
-  { stats: auctionStats } as unknown as AuctionsStatsService,
+  { get: statsGet, ownership: ownershipFn } as unknown as StatsService,
+  { stats: wantedStats, theft: theftFn } as unknown as WantedStatsService,
+  { stats: auctionStats, prices: pricesFn } as unknown as AuctionsStatsService,
   { get: catalogGet, make: catalogMake, makes: catalogMakes } as unknown as CatalogService
 )
 
@@ -152,6 +159,33 @@ describe('McpService', () => {
     expect(auctionStats).toHaveBeenCalledWith('setam')
     expect(data.url).toMatch(/\/auctions$/)
     expect(data.data.summary.lots).toBe(2)
+  })
+
+  it('ownership_stats links the model page or the stats tab and rejects a lone slug', async () => {
+    const model = JSON.parse((await callTool('ownership_stats', { make: 'toyota', model: 'camry' })).content[0].text)
+    expect(ownershipFn).toHaveBeenCalledWith({ make: 'toyota', model: 'camry' })
+    expect(model.url).toMatch(/\/cars\/toyota\/camry$/)
+    const all = JSON.parse((await callTool('ownership_stats', {})).content[0].text)
+    expect(all.url).toMatch(/\/stats\?tab=ownership$/)
+    ownershipFn.mockClear()
+    const lone = await callTool('ownership_stats', { make: 'toyota' })
+    expect(lone.isError).toBe(true)
+    expect(ownershipFn).not.toHaveBeenCalled()
+  })
+
+  it('theft_stats returns counts for one model and no plate or VIN', async () => {
+    const text = (await callTool('theft_stats', { make: 'toyota', model: 'camry' })).content[0].text
+    expect(theftFn).toHaveBeenCalledWith({ make: 'toyota', model: 'camry' })
+    const data = JSON.parse(text)
+    expect(data.url).toMatch(/\/cars\/toyota\/camry$/)
+    expect(data.data.overall.cases).toBe(9)
+    expect(text).not.toMatch(/plate|vin/i)
+  })
+
+  it('auction_prices passes the source and links the auctions page', async () => {
+    const data = JSON.parse((await callTool('auction_prices', { source: 'setam' })).content[0].text)
+    expect(pricesFn).toHaveBeenCalledWith({ source: 'setam' })
+    expect(data.url).toMatch(/\/auctions$/)
   })
 
   it('catalog_makes links every make', async () => {

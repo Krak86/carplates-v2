@@ -11,6 +11,9 @@ export const MCP_TOOLS = [
   'registry_stats',
   'wanted_stats',
   'auction_stats',
+  'ownership_stats',
+  'theft_stats',
+  'auction_prices',
   'catalog_makes',
   'catalog_model'
 ] as const

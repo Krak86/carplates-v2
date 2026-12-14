@@ -1,7 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
-import { catalogPath, similarModelsQuerySchema, semanticSearchQuerySchema } from '@carplates/shared'
+import {
+  auctionPricesQuerySchema,
+  catalogPath,
+  ownershipQuerySchema,
+  similarModelsQuerySchema,
+  semanticSearchQuerySchema,
+  theftQuerySchema
+} from '@carplates/shared'
 
 import { AuctionsStatsService } from '../auctions/auctions-stats.service.js'
 import { CatalogService } from '../catalog/catalog.service.js'
@@ -22,8 +29,11 @@ import {
   withModelUrls
 } from './helpers.js'
 import {
+  auctionPricesShape,
   auctionStatsShape,
   catalogModelShape,
+  ownershipStatsShape,
+  theftStatsShape,
   DEFAULT_REGISTRY_STATS_TOPIC,
   REGISTRY_STATS_PAGES,
   registryStatsShape,
@@ -93,6 +103,43 @@ export class McpService {
       { ...TOOL_DESCRIPTIONS.auction_stats, inputSchema: auctionStatsShape, annotations: readOnly },
       async ({ source }) =>
         jsonResult({ url: absoluteUrl(siteUrl, '/auctions'), data: await this.auctions.stats(source) })
+    )
+
+    server.registerTool(
+      'ownership_stats',
+      { ...TOOL_DESCRIPTIONS.ownership_stats, inputSchema: ownershipStatsShape, annotations: readOnly },
+      async args => {
+        const query = ownershipQuerySchema.safeParse(args)
+        if (!query.success) return errorResult(query.error.issues.map(i => i.message).join('; '))
+        const { make, model } = query.data
+        const url = make && model ? catalogPath(make, model) : '/stats?tab=ownership'
+        return jsonResult({ url: absoluteUrl(siteUrl, url), data: await this.stats.ownership(query.data) })
+      }
+    )
+
+    server.registerTool(
+      'theft_stats',
+      { ...TOOL_DESCRIPTIONS.theft_stats, inputSchema: theftStatsShape, annotations: readOnly },
+      async args => {
+        const query = theftQuerySchema.safeParse(args)
+        if (!query.success) return errorResult(query.error.issues.map(i => i.message).join('; '))
+        return jsonResult({
+          url: absoluteUrl(siteUrl, catalogPath(query.data.make, query.data.model)),
+          data: await this.wanted.theft(query.data)
+        })
+      }
+    )
+
+    server.registerTool(
+      'auction_prices',
+      { ...TOOL_DESCRIPTIONS.auction_prices, inputSchema: auctionPricesShape, annotations: readOnly },
+      async args => {
+        const query = auctionPricesQuerySchema.safeParse(args)
+        if (!query.success) return errorResult(query.error.issues.map(i => i.message).join('; '))
+        const { make, model } = query.data
+        const url = make && model ? catalogPath(make, model) : '/auctions'
+        return jsonResult({ url: absoluteUrl(siteUrl, url), data: await this.auctions.prices(query.data) })
+      }
     )
 
     server.registerTool(

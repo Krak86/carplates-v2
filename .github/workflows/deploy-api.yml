@@ -173,7 +173,7 @@ jobs:
           files: >-
             /robots.txt /sitemap.xml /sitemap-pages.xml /sitemap-cars.xml /api/stats /api/stats/top /api/stats/distribution
             /api/stats/size-models /api/stats/ev /api/stats/imports /api/stats/origin /api/stats/region-brands /api/stats/brands
-            /api/stats/region-facets
+            /api/stats/region-facets /api/stats/ownership /api/stats/vin-flags /api/auctions/prices
           warn-on-failure: robots.txt/sitemap/stats cache purge failed; purge manually
 
       - name: Purge Cloudflare cache for the link-preview cards and catalog pages
