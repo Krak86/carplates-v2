@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "app.carsua/carsua",
   "title": "carsua.app",
-  "description": "Ukrainian vehicle registry stats, wanted and auction data, car catalog and semantic search.",
-  "version": "1.0.0",
+  "description": "Ukrainian vehicle registry, wanted, auction, ownership, theft and price stats, car catalog, search.",
+  "version": "1.1.0",
   "websiteUrl": "https://carsua.app",
   "remotes": [{ "type": "streamable-http", "url": "https://carsua.app/api/mcp" }]
 }
