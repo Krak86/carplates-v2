@@ -2089,3 +2089,11 @@ Redacted VPS container logs (plates / VINs / emails / IPs partly masked) searcha
   - [ ] A signed-in non-admin gets 403 on `/api/admin/logs` (covered by the controller test, not yet tried on prod)
   - [x] `/admin?tab=logs` on prod: lines load, a line expands to JSON, Copy works, search highlighting (2026-11-27). Not yet looked at: the live toggle, reload keeping the URL filters
   - [ ] After a week: check real log volume (Loki disk, B2 size) against the 0.2-1 GB / 90 days estimate in `docs/logs-plan.md`
+
+## Registry-learned VIN decoder `vin_patterns` (built 2026-12-15, deployed and filled on prod)
+
+Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived`), `vinPattern` in `GET /api/vin/:vin`, `VinPatternCard` + `pattern` fallback source. Details: `docs/features-reference.md` "Registry-learned decoder", `docs/deploy.md` (migration 0119 note).
+
+- [x] After deploy (2026-12-15, VPS): ran `tsx src/vin-patterns.ts` once in the ingest image, it wrote 38547 VIN patterns covering 6640692 registered cars
+- [x] After deploy (2026-12-15, prod): `carsua.app/Y8YBCRD20K0000059` (NHTSA has no record) shows the registry pattern block (make/model, body, typical years 2021-2026, "179 cars" note) and the `≈ реєстр` source
+- [ ] Look at: a trailer prefix gives make "ПГ" and model "BCRD" (registry junk: the model is the VDS code) and typical years 2021-2026 next to a registry year of 2019; decide whether to hide pattern models that look like a raw VDS code
