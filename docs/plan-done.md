@@ -5318,7 +5318,7 @@ Plan and per-step notes: `docs/data-insights-plan.md`; conventions: `features-re
 
 - Steps 0-5: shared `dataInsights.ts` (gates, age bands, VIN year / WMI decoders); rollups `stats_ownership`, `stats_theft`, `vin_flags` (migrations 0114-0116); `GET /api/stats/ownership`, `/api/wanted/theft`, `/api/stats/vin-flags`, `/api/auctions/prices`; model-page blocks, `/stats` Ownership tab, `/wanted` ranking, `/auctions` panel, "Attention" chip, owner / theft lines on the result card.
 - Step 6 (2026-12-14): public doc prefixes, MCP tools `ownership_stats` / `theft_stats` / `auction_prices`, Cloudflare rule text + purge list, offline-cache decision (online-only), no `sections` ids. Calibration of auction prices against C4 recorded in the plan.
-- Step 7: docs, About feature `insights`, release entry v2.1901. Deploy and VPS spot-checks: PLAN.md "After deploy".
+- Step 7: docs, About feature `insights`, release entry v2.1910. Deploy and VPS spot-checks: PLAN.md "After deploy".
 
 ## ALPR model files: one pinned, hash-verified fetch (2026-12-14)
 

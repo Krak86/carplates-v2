@@ -5,7 +5,7 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-14',
-    version: 'v2.1901',
+    version: 'v2.1910',
     items: [
       item(
         'new',
