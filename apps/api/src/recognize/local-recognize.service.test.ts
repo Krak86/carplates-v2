@@ -139,6 +139,20 @@ describe('LocalRecognizeService', () => {
     await expect(service.recognize(image)).rejects.toBeInstanceOf(BadGatewayException)
   })
 
+  it('throws BadGatewayException when the container answers with a payload of the wrong shape', async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({ results: [{ plate: 'BH01791C', score: 'high' }] }))
+    const service = new LocalRecognizeService(passThroughRank)
+    await expect(service.recognize(image)).rejects.toBeInstanceOf(BadGatewayException)
+  })
+
+  it('treats a malformed document OCR payload as no plate found', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(jsonResponse({ results: [] }))
+      .mockResolvedValueOnce(jsonResponse({ lines: [{ text: 'BC4447AT' }] }))
+    const service = new LocalRecognizeService(passThroughRank)
+    await expect(service.recognize(image)).rejects.toBeInstanceOf(NotFoundException)
+  })
+
   it('throws BadGatewayException when the fetch itself rejects (container not running)', async () => {
     vi.mocked(fetch).mockRejectedValue(new Error('connect ECONNREFUSED 10.0.0.5:8088'))
     const service = new LocalRecognizeService(passThroughRank)

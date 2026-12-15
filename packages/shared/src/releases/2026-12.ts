@@ -4,8 +4,26 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-15',
+    version: 'v2.1914',
+    items: [
+      item(
+        'improved',
+        'Ціни проданих лотів на сторінці авто та моделі: поки вони вантажаться, видно заготовку, потім блок плавно з’являється',
+        'Цены проданных лотов на странице авто и модели: пока они грузятся, видна заготовка, затем блок плавно появляется',
+        'Sold-lot prices on the car and model pages: a placeholder shows while they load, then the block fades in'
+      ),
+      item(
+        'improved',
+        'У листі з одноразовим кодом тепер написано «Ваш код підтвердження», тож поштові застосунки пропонують скопіювати код одним дотиком',
+        'В письме с одноразовым кодом теперь написано «Ваш код подтверждения», поэтому почтовые приложения предлагают скопировать код одним касанием',
+        'The one-time code email now says "Your verification code", so mail apps offer to copy the code with one tap'
+      )
+    ]
+  },
+  {
     date: '2026-12-14',
-    version: 'v2.1901',
+    version: 'v2.1910',
     items: [
       item(
         'new',
@@ -21,6 +39,12 @@ export const DAYS: readonly ReleaseDay[] = [
       ),
       item(
         'improved',
+        'Застосунок: поки завантажується нова версія, у кутку з’являється ненав’язлива позначка',
+        'Приложение: пока загружается новая версия, в углу появляется ненавязчивая отметка',
+        'App: a low-key cue shows in the corner while a new version downloads'
+      ),
+      item(
+        'improved',
         'Для ШІ-агентів (MCP) три нові інструменти: строк володіння, рівень викрадень моделі та ціни примусових торгів. Лише агрегати',
         'Для ИИ-агентов (MCP) три новых инструмента: срок владения, уровень угонов модели и цены принудительных торгов. Только агрегаты',
         'AI agents (MCP) get three new tools: owner holding time, theft rate of a model and forced-sale prices. Aggregates only'
@@ -31,6 +55,12 @@ export const DAYS: readonly ReleaseDay[] = [
     date: '2026-12-13',
     version: 'v2.1854',
     items: [
+      item(
+        'new',
+        'Онлайн-перегони: лобі з гравцями онлайн, виклик гравця або запрошення друга за посиланням, тренувальні заїзди проти бота, таблиця позицій, пошкодження й прогрес обох гравців, повернення в середині заїзду та 8-бітна музика з окремим перемикачем',
+        'Онлайн-гонки: лобби с игроками онлайн, вызов игрока или приглашение друга по ссылке, тренировочные заезды против бота, таблица позиций, повреждения и прогресс обоих игроков, возвращение в середине заезда и 8-битная музыка с отдельным переключателем',
+        'Online races: a lobby with the players online, challenge a player or invite a friend by link, practice races against a bot, standings, damage and progress of both players, rejoin in the middle of a race and 8-bit music with its own switch'
+      ),
       item(
         'new',
         'Центр статистики (/statistics): усі сторінки статистики та довідники на їхніх цифрах зі зручними посиланнями в одному місці. На головній під пошуком номера й VIN з’явився блок із переходом до статистики, а в «Про сервіс» - опис усіх статистичних можливостей',

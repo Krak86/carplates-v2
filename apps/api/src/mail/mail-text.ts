@@ -33,17 +33,17 @@ export type MailChrome = { footer: string; codeLabel: string; linkFallback: stri
 export const CHROME_TEXT: Record<Lang, MailChrome> = {
   ua: {
     footer: 'carsua.app - пошук авто за номером і VIN. Це автоматичний лист, відповідати на нього не потрібно.',
-    codeLabel: 'Ваш код',
+    codeLabel: 'Ваш код підтвердження:',
     linkFallback: 'Якщо кнопка не працює, скопіюйте це посилання в браузер:'
   },
   ru: {
     footer: 'carsua.app - поиск авто по номеру и VIN. Это автоматическое письмо, отвечать на него не нужно.',
-    codeLabel: 'Ваш код',
+    codeLabel: 'Ваш код подтверждения:',
     linkFallback: 'Если кнопка не работает, скопируйте эту ссылку в браузер:'
   },
   en: {
     footer: 'carsua.app - vehicle lookup by plate and VIN. This is an automated message; no reply is needed.',
-    codeLabel: 'Your code',
+    codeLabel: 'Your verification code:',
     linkFallback: 'If the button does not work, copy this link into your browser:'
   }
 }

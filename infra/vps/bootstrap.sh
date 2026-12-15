@@ -11,7 +11,7 @@ set -euo pipefail
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
-apt-get install -y --no-install-recommends ca-certificates curl gnupg ufw ipset fail2ban unattended-upgrades rsync rclone auditd logrotate age
+apt-get install -y --no-install-recommends ca-certificates curl gnupg ufw ipset fail2ban unattended-upgrades rsync rclone auditd logrotate age btop
 
 # --- Docker Engine + compose plugin (official repo) ---
 if ! command -v docker >/dev/null; then
@@ -76,7 +76,18 @@ ufw --force enable
 # Never add `ports:` to postgres/alpr. The boot unit, daily refresh cron and the flag are NOT created here (no script on the host yet):
 # after the first deploy, as root, run ONCE `bash /opt/carsua/compose/cf-firewall.sh enable` (docs/deploy.md), then check a direct hit times out.
 
+# Ubuntu defaults ban for 10 min after 5 tries; attackers rotate IPs, so ban longer and escalate repeat offenders (log noise only: password login is off).
+install -d /etc/fail2ban/jail.d
+cat > /etc/fail2ban/jail.d/carsua.conf <<'EOF'
+[DEFAULT]
+bantime = 1h
+bantime.increment = true
+bantime.maxtime = 1w
+findtime = 1h
+maxretry = 3
+EOF
 systemctl enable --now fail2ban
+systemctl reload fail2ban || true
 dpkg-reconfigure -f noninteractive unattended-upgrades
 # Kernel patches need a reboot (Dirty Pipe class): reboot at 04:00 when an upgrade asks for it (containers come back via restart policy).
 cat > /etc/apt/apt.conf.d/52carsua-unattended <<'EOF'

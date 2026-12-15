@@ -15,7 +15,13 @@ import { photoVehiclesOf } from './photo-vehicles.js'
 import { mapPlateReaderResults } from './recognize.mapper.js'
 import { RegistryRankService } from './registry-rank.service.js'
 import { ACCEPTED_MIME, UNSUPPORTED_IMAGE_MESSAGE } from './read-upload.js'
-import type { PlateReaderResponse, PlateReaderResult, UploadedImage, VinReaderResponse } from './recognize.types.js'
+import {
+  plateReaderResponseSchema,
+  vinReaderResponseSchema,
+  type PlateReaderResponse,
+  type PlateReaderResult,
+  type UploadedImage
+} from './recognize.types.js'
 
 // Tiled multi-crop inference on the VPS can take well over 10 s; stays under the 60 s requestTimeout in main.ts.
 const UPSTREAM_TIMEOUT_MS = 40_000
@@ -58,7 +64,7 @@ export class LocalRecognizeService {
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
       })
       if (!res.ok) throw new Error(`status ${res.status}`)
-      payload = (await res.json()) as PlateReaderResponse
+      payload = plateReaderResponseSchema.parse(await res.json())
     } catch (err) {
       if (err instanceof HttpException) throw err // don't let this swallow the mapping above
       this.logger.warn(`Local ALPR request failed: ${(err as Error).message}`)
@@ -100,7 +106,7 @@ export class LocalRecognizeService {
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
       })
       if (!res.ok) return []
-      const { lines = [] } = (await res.json()) as VinReaderResponse
+      const { lines = [] } = vinReaderResponseSchema.parse(await res.json())
       return lines.flatMap(({ text, score, box }) =>
         text
           .split(/\s+/)
