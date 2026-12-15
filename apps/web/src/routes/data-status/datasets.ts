@@ -68,6 +68,7 @@ export const DATASETS: readonly Dataset[] = [
   },
   {
     id: 'theftStats',
+    addedOn: '2026-12-13',
     name: 'Theft rate per model (wanted list against the registered fleet)',
     to: '/wanted',
     cadence: 'weekly',
@@ -159,6 +160,7 @@ export const DATASETS: readonly Dataset[] = [
   },
   {
     id: 'fuelRealWorld',
+    addedOn: '2026-12-15',
     name: 'EU Commission OBFCM: real-world fuel consumption',
     to: '/fuel',
     cadence: 'yearly',
@@ -166,6 +168,7 @@ export const DATASETS: readonly Dataset[] = [
   },
   {
     id: 'traficom',
+    addedOn: '2026-12-15',
     name: 'Traficom: Finnish vehicle register (mileage, longevity)',
     to: '/stats',
     cadence: 'quarterly',
