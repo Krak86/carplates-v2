@@ -1,6 +1,6 @@
 # Open data round 3 - OBFCM (real-world fuel) + Traficom (Finland registry)
 
-> **Resume here: next step = R3 (API; R0, R1 and R2 done 2026-12-15, findings below). Ask the owner before starting R3.** Rules are the round-2 rules from `docs/DATASETS_PLAN.md`: own table, ingest script + `--from-csv` seed,
+> **Resume here: next step = R4 (result card; R0-R3 done 2026-12-15, findings below). Ask the owner before starting R4.** Rules are the round-2 rules from `docs/DATASETS_PLAN.md`: own table, ingest script + `--from-csv` seed,
 > removable card block, About credit, i18n packs, a miss hides the block. The owner approves each stage before it starts.
 > Researched 2026-12-13. R0 facts are in "R0 findings"; older "_verify_" marks below are resolved there.
 
@@ -158,6 +158,16 @@
 - **Not done (R3+):** API contract (`fuelReal.ts` or a fuel contract extension, `.nullable().optional()`), `fuel.service.ts` extension, offline cache, UI, About credit ("European Commission, Joint Research Centre (JRC), OBFCM real-world data from M1 vehicles, 2025,
   doi:10.2905/JRC.HYDCCWG", CC BY 4.0), `/data-status` row and `SCHEDULE.md` cadence (irregular, check yearly), i18n. The roll-up in `selectFuelRealWorld` is an n-weighted mean of the group medians (an approximation, say so in the UI).
 
+## R3 results (2026-12-15)
+
+- **Contracts (own files, not `schemas.ts`, every field `.nullable().optional()`):** `packages/shared/src/fuelReal.ts` (`fuelRealWorldSchema`, `fuelEconomyWithRealResponseSchema` = the old fuel response + `realWorld`) and `fi.ts` (`fiStatsResponseSchema`: `match` with `byYear`, `mileage`, `colours`, `bodyTypes`, `gearboxes`, `specs`). `fiMatch.ts` gained `wantedFiFuels`, `selectFiRows` (registry fuel -> Traficom fuel class, then `pickRdwYear`) and `isFiKmReliable` (`FI_KM_MIN_AGE` 4).
+- **`GET /api/fuel`** now also returns `realWorld` (`selectFuelRealWorld`: own-year scope within 3 years, else the model roll-up; PHEV: no gap, `rwKwh100P50` + `edsPctP50`; pure electric or a miss = `null`). Same endpoint and query, one extra `fuel_real_world` read per call (all years of the make).
+- **`GET /api/fi-stats?brand&model&year[&fuel][&kind]`** (new `apps/api/src/fi-stats/`, `LOOKUP_CACHE`, not in `PUBLIC_API_PATH_PREFIXES`/MCP yet: R6): matches with `matchFiModel` (well-sampled spelling first), picks the Traficom fuel class from the registry fuel (else the best-sampled one), the year via `pickRdwYear`. Returns `mileage` (km at last inspection p25/p50/p75 of the picked year; null under 30 readings or when the year is under 4 years old), `byYear` (every first-use year: still-registered cars `n`, km percentiles, `kmReliable`), colour / body / gearbox shares (codes, hidden under 10 cars), `specs` medians (the spec fallback; partial measures hidden under 10 cars). `kind` other than a passenger car = miss. "Still on the road" is the count of cars per first-use year; there is no production baseline, so the UI must show counts or a relative curve, never a survival rate.
+- **Web (no UI):** `getFuelEconomy` now parses `fuelEconomyWithRealResponseSchema` (the old schema would strip `realWorld`); `getFiStats` + `fiStatsQuery` (`['fi-stats', brand, model, year, fuel, kind]`); `OFFLINE_LIMITS['fi-stats']` 400 (the `fuel` group already covers the OBFCM block).
+- **Tests:** `fiMatch.test.ts` (+9), `fuelReal.test.ts` (3: legacy cached payload, PHEV block, FI miss), `fi-stats.int.test.ts` (7 on the `carplates_test` DB: petrol / diesel / PHEV / 2005 / too-recent year, misses, 400s, and the fuel endpoint's OBFCM block), `offline-cache.test.ts` (+1). API unit suite 934 passed.
+- **Read-only check on the real DB** (24,721,694 registrations, `registry.current_registration` cars): Corolla 2015 petrol (real l/100 km p50 6.74, +14 % vs label, model scope 2022-2023; Finland: 737 cars, 120k km median at last inspection, 56 first-use years), Octavia 2012 diesel (5.61 l/100, +22 %; 1,217 cars, 300k km), BMW 330e xDrive 2022 PHEV (year scope, 6.57 l/100 + 7.2 kWh/100, electric share 25.6 %, no gap; 611 cars, 69k km), Golf 2005 diesel (model scope; 395 cars, 382k km, spec fallback filled). All four also have colour/body/gearbox shares.
+- **Not done (R4+):** UI, i18n, About credits, `/data-status` rows, SCHEDULE cadence, MCP / public API doc. Gearbox codes still have no official labels (see R1).
+
 ## Where each source is used (every block optional, hidden on a miss)
 
 | Place                                         | OBFCM (real-world fuel)                                                                                     | Traficom (Finland)                                                            |
@@ -186,6 +196,7 @@
 - **R1 must-dos from R0:** latin1 + `;`, skip rows with a wrong column count, scope M1/M1G, make = text before the first comma, strip a leading make token from `kaupallinenNimi`, odometer bound 0 < km <= 1,000,000, first-use year from `kayttoonottopvm`, PHEV = `sahkohybridinluokka` 01.
 - **R2 start notes (from R1, done):** the pattern to copy is `scripts/src/traficom.ts` + `traficom-parse.ts` (pure parse/aggregate module with unit tests, CLI with `--dry-run` / `--match-rate` / `--from-csv` / `--export-csv`, one `CSV_COLUMNS` list for both CSV directions, `ON CONFLICT DO UPDATE`), migration `0117` (next number: 0118), thresholds in a shared `*Match.ts`. OBFCM needs a real CSV parser (3,609 lines with commas in text) and an explicit `EEA_Mh` -> brand map (see "OBFCM" findings). Rebuild `@carplates/shared` and `@carplates/db` after edits (`pnpm --filter ... build`). Run `pnpm db:migrate` only after the count check below.
 - **R3 start notes (from R2):** tables are filled locally (`fi_vehicle_stats` 21,373 rows, `fuel_real_world` 3,569 rows); the VPS gets them via `ingest:ratings:csv` after deploy (add the boxes under "After deploy" in PLAN.md). Use `selectFuelRealWorld(makeRows, modelKey, {year, fuel, capacity})` (shared) for OBFCM and `pickRdwYear` + `matchFiModel` for Traficom. Fetch rows by `makeKey(brand)` like `apps/api/src/fuel/fuel.service.ts`. Contracts go in their own files (`fuelReal.ts`, `fi.ts`) with `.nullable().optional()` fields; PHEV rows have no gap, show electric share instead; scope `model` must say "registered 2021-2023"; the roll-up is an n-weighted mean (say so). Read `docs/checklists.md` (new endpoint) first.
+- **R4 start notes (from R3):** use `fuelQuery` data `.realWorld` (already on the offline `fuel` group) and `fiStatsQuery`; the colour/body/gearbox values are Traficom codes (R1 list), translate in the web; scope `model` must say "registered 2021-2023", the roll-up is an n-weighted mean; PHEV shows kWh/100 km and the electric share, never a gap.
 - Before any `TRUNCATE` / seed on a real-data DB run `SELECT count(*) FROM registry.registrations` (CLAUDE.md rule). New tables are additive, so R1/R2 need no truncation.
 
 ## Steps (each is one session-sized stage)
@@ -199,7 +210,7 @@
       `rdwMatch.ts` keys + aliases; measure the match rate on the UA registry (read-only SQL) and record it here.
 - [x] **R2 OBFCM ingest, done 2026-12-15.** See "R2 results". Original brief: Table per R0; ingest script like `scripts/src/fuel-economy-eea.ts`; matching via `packages/shared/src/fuelMatch.ts`; measure coverage (today's
       EEA+EPA coverage is 66 % of registered passenger cars).
-- [ ] **R3 API.** Fields in their own contract files (`fi.ts`, fuel contract extension) as `.nullable().optional()` (offline-safe); extend `apps/api/src/fuel/fuel.service.ts`;
+- [x] **R3 API, done 2026-12-15.** See "R3 results". Original brief: Fields in their own contract files (`fi.ts`, fuel contract extension) as `.nullable().optional()` (offline-safe); extend `apps/api/src/fuel/fuel.service.ts`;
       new `apps/api/src/fi-stats/` module (`@Inject` on every constructor dependency, Zod inputs, no logic in controllers); offline-cache entry.
 - [ ] **R4 Result card.** Fuel row + cost calculator, Mileage block, Specs fallback; i18n keys in the owning packs; About credits.
 - [ ] **R5 Catalog, compare, rankings, `/fuel`, `/stats`.**

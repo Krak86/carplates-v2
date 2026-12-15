@@ -18,6 +18,7 @@ import { FeaturesModule } from './features/features.module.js'
 import { SettingsModule } from './settings/settings.module.js'
 import { SharesModule, SharesStorageModule } from './shares/shares.module.js'
 import { SyncModule } from './sync/sync.module.js'
+import { FiStatsModule } from './fi-stats/fi-stats.module.js'
 import { FuelModule } from './fuel/fuel.module.js'
 import { FxModule } from './fx/fx.module.js'
 import { ChatModule } from './chat/chat.module.js'
@@ -117,6 +118,7 @@ import { WikispecsModule } from './wikispecs/wikispecs.module.js'
     RiaModule,
     GenerationsModule,
     WikispecsModule,
+    FiStatsModule,
     FuelModule,
     FxModule,
     EvModule,

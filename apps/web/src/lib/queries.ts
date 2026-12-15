@@ -82,6 +82,7 @@ import {
   getWikiSpecs,
   getNhtsaComplaints,
   getNhtsaRecalls,
+  getFiStats,
   getRdwRecalls,
   getOrigin,
   getVdb,
@@ -574,6 +575,15 @@ export function rdwQuery(brand: string, model: string, year: number, kind?: stri
   return queryOptions({
     queryKey: ['rdw', brand, model, year, kind ?? null],
     queryFn: () => getRdw(brand, model, year, kind),
+    staleTime: Infinity
+  })
+}
+
+// Finnish register (Traficom) aggregates for a model (pnpm ingest:traficom) — persisted reference data, cached offline in the fi-stats group.
+export function fiStatsQuery(brand: string, model: string, year: number, fuel?: string | null, kind?: string | null) {
+  return queryOptions({
+    queryKey: ['fi-stats', brand, model, year, fuel ?? null, kind ?? null],
+    queryFn: () => getFiStats(brand, model, year, fuel, kind),
     staleTime: Infinity
   })
 }

@@ -3,7 +3,7 @@ import type {
   CaRecallsResponse,
   CncapRatingsResponse,
   EuroNcapRatingsResponse,
-  FuelEconomyResponse,
+  FuelEconomyWithRealResponse,
   IihsRatingsResponse,
   JncapRatingsResponse,
   KncapRatingsResponse,
@@ -53,7 +53,7 @@ export type RecallInputs = {
 }
 
 export type Co2Inputs = {
-  fuel: Fetched<FuelEconomyResponse>
+  fuel: Fetched<FuelEconomyWithRealResponse>
   /** The Dutch register's CO2 (same query the Specs block uses): fills in where EPA / EEA have nothing. */
   rdw: Fetched<RdwResponse>
 }

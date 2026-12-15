@@ -687,10 +687,31 @@ export {
   FI_MIN_DISPLAY_N,
   FI_MIN_KM_N,
   FI_MAX_KM,
+  FI_KM_MIN_AGE,
+  isFiKmReliable,
   isSmallFiSample,
   matchFiModel,
-  type FiReferenceRow
+  selectFiRows,
+  wantedFiFuels,
+  type FiReferenceRow,
+  type FiYearRow
 } from './fiMatch.js'
+export {
+  fiMatchSchema,
+  fiSpecsSchema,
+  fiStatsResponseSchema,
+  fiYearSchema,
+  type FiMatch,
+  type FiSpecs,
+  type FiStatsResponse,
+  type FiYear
+} from './fi.js'
+export {
+  fuelEconomyWithRealResponseSchema,
+  fuelRealWorldSchema,
+  type FuelEconomyWithRealResponse,
+  type FuelRealWorld
+} from './fuelReal.js'
 export { makeKey, modelKey, brandCandidateKey } from './vehicleKey.js'
 export {
   MIN_PREFIX_KEY_LENGTH,
