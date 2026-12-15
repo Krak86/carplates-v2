@@ -20,6 +20,27 @@ describe('buildFallback', () => {
     expect(f.year).toEqual({ value: 2017, source: 'registry' })
   })
 
+  it('uses another VIN-keyed source after the registry and before the VIN tables', () => {
+    const vin = 'WVWZZZ1KZAW000001'
+    const lot = { brand: 'Volkswagen', model: 'Golf', year: 2010, source: 'auction' } as const
+    const f = buildFallback(vin, empty, undefined, lot)
+    expect(f.make).toEqual({ value: 'Volkswagen', source: 'auction' })
+    expect(f.model).toEqual({ value: 'Golf', source: 'auction' })
+    expect(f.year).toEqual({ value: 2010, source: 'auction' })
+    expect(fallbackSources(f)).toEqual(['auction', 'wmi'])
+
+    const withRegistry = buildFallback(vin, empty, { brand: 'VOLKSWAGEN', model: 'PASSAT' }, lot)
+    expect(withRegistry.make?.source).toBe('registry')
+    expect(withRegistry.model).toEqual({ value: 'PASSAT', source: 'registry' })
+    expect(withRegistry.year?.source).toBe('auction')
+  })
+
+  it('never overrides a decoded NHTSA value with another source', () => {
+    const decoded = toFieldMap([{ variable: 'Make', value: 'KIA' }])
+    const f = buildFallback('KNAPC81ABHK000001', decoded, undefined, { brand: 'Hyundai', source: 'wanted' })
+    expect(f.make).toBeUndefined()
+  })
+
   it('reads the model family of an EU Kia from the 4th character', () => {
     const f = buildFallback('U5YHN512BDL007162', empty, undefined)
     expect(f.make).toEqual({ value: 'Kia', source: 'vds' })

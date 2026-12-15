@@ -321,8 +321,8 @@ export function countryLabel(code: string, lang: string, t: (key: string) => str
 
 // ---- Fallback for gaps in the NHTSA decode ------------------------------------------------------
 
-export const FALLBACK_SOURCES = ['registry', 'wmi', 'vds', 'yearCode'] as const
-/** Where a value NHTSA didn't provide came from: our registry record, the VIN's 3-char prefix, its 4th character (model family) or its 10th. */
+export const FALLBACK_SOURCES = ['registry', 'wanted', 'auction', 'wmi', 'vds', 'yearCode'] as const
+/** Where a value NHTSA didn't provide came from: our registry record, the police wanted list, a UA auction lot, the VIN's 3-char prefix, its 4th character (model family) or its 10th. */
 export type FallbackSource = (typeof FALLBACK_SOURCES)[number]
 
 export type Derived<T> = { value: T; source: FallbackSource }
@@ -336,6 +336,14 @@ export type VinFallback = {
 }
 
 type RegistryHint = { brand?: string | null; model?: string | null; makeYear?: number | null }
+
+/** Make / model / year another of our VIN-keyed sources (wanted list, auction lots) holds for this VIN; fills what the registry lacks. */
+export type OtherSourceHint = {
+  brand?: string | null
+  model?: string | null
+  year?: number | null
+  source: 'wanted' | 'auction'
+}
 
 export type VehiclePart = { key: 'make' | 'model' | 'year'; text: string; source: FallbackSource | undefined }
 
@@ -354,24 +362,32 @@ export function vehicleParts(fields: FieldMap, fallback: VinFallback): VehiclePa
 }
 
 /**
- * Fills only what NHTSA left empty. Priority: NHTSA > our registry record for this VIN > VIN-prefix table > year code.
+ * Fills only what NHTSA left empty. Priority: NHTSA > our registry record for this VIN > other VIN-keyed sources (wanted list, auction lots) > VIN-prefix table > year code.
  * Nothing here overwrites a decoded value, and each value carries its source so the UI can label it.
  */
-export function buildFallback(vin: string, fields: FieldMap, registry: RegistryHint | undefined): VinFallback {
+export function buildFallback(
+  vin: string,
+  fields: FieldMap,
+  registry: RegistryHint | undefined,
+  other?: OtherSourceHint
+): VinFallback {
   const out: VinFallback = {}
   const wmi = lookupWmi(vin)
   const vds = lookupVdsModel(vin)
 
   if (!fields.get('Make')) {
     if (registry?.brand) out.make = { value: registry.brand, source: 'registry' }
+    else if (other?.brand) out.make = { value: other.brand, source: other.source }
     // The 4th-character table carries a clean make; some WMI makes carry the plant ("Kia (Slovakia)") and match nothing.
     else if (vds) out.make = { value: vds.make, source: 'vds' }
     else if (wmi?.make) out.make = { value: wmi.make, source: 'wmi' }
   }
   if (!fields.get('Model')) {
     // The 4th-character model only stands in when the make is the one it belongs to.
-    const makeMatches = !registry?.brand || registry.brand.toUpperCase() === vds?.make.toUpperCase()
+    const knownBrand = registry?.brand ?? other?.brand
+    const makeMatches = !knownBrand || knownBrand.toUpperCase() === vds?.make.toUpperCase()
     if (registry?.model) out.model = { value: registry.model, source: 'registry' }
+    else if (other?.model) out.model = { value: other.model, source: other.source }
     else if (vds && makeMatches && !fields.get('Make')) out.model = { value: vds.model, source: 'vds' }
   }
   if (!fields.get('Plant Country') && wmi) out.country = { value: wmi.country, source: 'wmi' }
@@ -380,6 +396,7 @@ export function buildFallback(vin: string, fields: FieldMap, registry: RegistryH
     const yearChar = splitVin(vin)?.find(s => s.id === 'year')?.text
     const coded = yearChar ? resolveYear(yearChar, registry?.makeYear?.toString()) : null
     if (registry?.makeYear) out.year = { value: registry.makeYear, source: 'registry' }
+    else if (other?.year) out.year = { value: other.year, source: other.source }
     else if (coded) out.year = { value: coded, source: 'yearCode' }
   }
   return out

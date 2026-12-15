@@ -7,7 +7,8 @@ import RdwSpecs from '@/components/RdwSpecs'
 import UsBasePriceSection from '@/components/UsBasePriceSection'
 import { usBasePriceUsd } from '@/components/us-value.helpers'
 import LazySection from '@/components/LazySection'
-import { buildFallback, toFieldMap, typicalLookup } from '@/components/vin/helpers'
+import { toFieldMap, typicalLookup } from '@/components/vin/helpers'
+import { useVinFallback } from '@/components/vin/use-vin-fallback'
 import VinTypicalEuBaseline from '@/components/vin/VinTypicalEuBaseline'
 
 const VehicleSizeSection = lazy(() => import('@/components/size/VehicleSizeSection'))
@@ -24,7 +25,7 @@ type Props = {
  */
 export default function VinTypicalData({ data }: Props): ReactNode {
   const fields = toFieldMap(data.results)
-  const fallback = buildFallback(data.vin, fields, data.registry?.actions[0])
+  const fallback = useVinFallback(data, fields)
   const lookup = typicalLookup(fields, fallback)
   if (!lookup) return null
 

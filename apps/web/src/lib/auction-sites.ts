@@ -13,6 +13,8 @@ export const AUCTION_SITE_IDS = [
   'carvx',
   'checkcar',
   'chinavehiclehistory',
+  'historiapojazdu',
+  'dataovozidlech',
   'carvertical',
   'autodna',
   'carfax',
@@ -26,10 +28,11 @@ type AuctionSite = {
   /**
    * `main` = an archive that answers "was this VIN sold at auction"; `extra` = last-resort resources without a VIN archive;
    * `asia` = paid history reports for Japan / Korea / China cars, offered only when the VIN prefix matches `vinPrefix`;
+   * `euReg` = an official national register lookup (Poland, Czechia), offered only when the VIN prefix matches `vinPrefix`;
    * `history` = paid crash / damage / mileage history reports (insurance claims, service records) for any VIN.
    */
-  tier: 'main' | 'extra' | 'asia' | 'history'
-  /** `asia` tier: the VIN's country prefix (WMI start) this report covers. */
+  tier: 'main' | 'extra' | 'asia' | 'euReg' | 'history'
+  /** `asia` / `euReg` tier: the VIN's country prefix (WMI start) this report covers. */
   vinPrefix?: RegExp
   /** Site root in the visitor's language — where a manual site is opened (the VIN is pasted into its search box). */
   home: (lang: string) => string
@@ -78,6 +81,15 @@ export const AUCTION_SITES: readonly AuctionSite[] = [
     vinPrefix: /^L/,
     home: () => 'https://www.chinavehiclehistory.com/'
   },
+  // Official EU registers have no VIN-in-URL search (form only): they open through the copy-and-paste modal.
+  {
+    id: 'historiapojazdu',
+    region: 'eu',
+    tier: 'euReg',
+    vinPrefix: /^SU/,
+    home: () => 'https://historiapojazdu.gov.pl/'
+  },
+  { id: 'dataovozidlech', region: 'eu', tier: 'euReg', vinPrefix: /^TM/, home: () => 'https://dataovozidlech.cz/' },
   // Paid global reports: the free step is only a VIN decode, the crash records sit behind the purchase. Form only.
   { id: 'carvertical', region: 'eu', tier: 'history', home: () => 'https://www.carvertical.com/' },
   { id: 'autodna', region: 'eu', tier: 'history', home: () => 'https://www.autodna.com/' },
@@ -89,6 +101,12 @@ export const AUCTION_SITES: readonly AuctionSite[] = [
 export function asiaSitesForVin(vin: string): readonly AuctionSite[] {
   const upper = vin.toUpperCase()
   return AUCTION_SITES.filter(site => site.tier === 'asia' && !!site.vinPrefix?.test(upper))
+}
+
+/** Official EU register lookups that cover this VIN's country (Poland `SU`, Czechia `TM`); empty for any other VIN. */
+export function euRegisterSitesForVin(vin: string): readonly AuctionSite[] {
+  const upper = vin.toUpperCase()
+  return AUCTION_SITES.filter(site => site.tier === 'euReg' && !!site.vinPrefix?.test(upper))
 }
 
 /** Sites of one tier, in display order. */

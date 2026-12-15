@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { usBasePriceUsd, usValue } from '@/components/us-value.helpers'
-import { buildFallback, toFieldMap, typicalLookup } from '@/components/vin/helpers'
+import { toFieldMap, typicalLookup } from '@/components/vin/helpers'
+import { useVinFallback } from '@/components/vin/use-vin-fallback'
 import { fxQuery, rdwQuery, vinQuery } from '@/lib/queries'
 import { customsPrefillHref } from '@/routes/customs/helpers'
 import { CUSTOMS_PATH } from '@/routes/read/links'
@@ -14,8 +15,8 @@ import { CUSTOMS_PATH } from '@/routes/read/links'
 export function useVinCustomsHref(vin: string): string {
   const { data } = useQuery(vinQuery(vin))
   const fields = data ? toFieldMap(data.results) : null
-  const lookup =
-    data && fields ? typicalLookup(fields, buildFallback(data.vin, fields, data.registry?.actions[0])) : null
+  const fallback = useVinFallback(data, fields ?? toFieldMap([]))
+  const lookup = fields ? typicalLookup(fields, fallback) : null
   const { brand, model, year, kind, fuel, capacity } = lookup ?? {}
   const rdw = useQuery({
     ...rdwQuery(brand ?? '', model ?? '', year ?? 0, kind),

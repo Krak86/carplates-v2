@@ -14,8 +14,8 @@ import VinSegments from '@/components/vin/VinSegments'
 import VinSection from '@/components/vin/VinSection'
 import VinSmartphoneLinks from '@/components/vin/VinSmartphoneLinks'
 import VinStatusBanner from '@/components/vin/VinStatusBanner'
+import { useVinFallback } from '@/components/vin/use-vin-fallback'
 import {
-  buildFallback,
   buildSchematicModel,
   groupFields,
   hasAssists,
@@ -36,7 +36,7 @@ export default function VinOverview({ data }: Props): ReactNode {
   const fields = toFieldMap(data.results)
   const shape = vehicleShape(fields)
   const showCar = shape === 'car' && hasCarSchematicData(buildSchematicModel(fields))
-  const fallback = buildFallback(data.vin, fields, data.registry?.actions[0])
+  const fallback = useVinFallback(data, fields)
 
   return (
     <div>

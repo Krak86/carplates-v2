@@ -13,6 +13,7 @@ import {
   AUCTION_REGION_ICON,
   AUCTION_SITES,
   asiaSitesForVin,
+  euRegisterSitesForVin,
   auctionOpenUrl,
   auctionSitesByTier
 } from '@/lib/auction-sites'
@@ -51,6 +52,7 @@ export default function AuctionCheck({ vin, imported = false, openSignal = 0 }: 
   const title = t('auctions.title')
   const modalSite = AUCTION_SITES.find(site => site.id === modalId)
   const asiaSites = asiaSitesForVin(vin)
+  const euRegSites = euRegisterSitesForVin(vin)
   const customsPath = useVinCustomsHref(vin)
 
   useEffect(() => {
@@ -141,6 +143,14 @@ export default function AuctionCheck({ vin, imported = false, openSignal = 0 }: 
           <div className="mb-1 text-sm font-semibold">{t('auctions.asiaTitle')}</div>
           <p className="mb-1 text-sm text-[var(--color-muted)]">{t('auctions.asiaIntro')}</p>
           <ul className="space-y-1">{asiaSites.map(site => renderSite(site, true))}</ul>
+        </div>
+      )}
+
+      {euRegSites.length > 0 && (
+        <div className="mt-3">
+          <div className="mb-1 text-sm font-semibold">{t('auctions.euRegTitle')}</div>
+          <p className="mb-1 text-sm text-[var(--color-muted)]">{t('auctions.euRegIntro')}</p>
+          <ul className="space-y-1">{euRegSites.map(site => renderSite(site, true))}</ul>
         </div>
       )}
 
