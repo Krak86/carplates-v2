@@ -1,6 +1,6 @@
 # Open data round 3 - OBFCM (real-world fuel) + Traficom (Finland registry)
 
-> **Resume here: next step = R2 (OBFCM ingest; R0 and R1 done 2026-12-15, findings below). Ask the owner before starting R2.** Rules are the round-2 rules from `docs/DATASETS_PLAN.md`: own table, ingest script + `--from-csv` seed,
+> **Resume here: next step = R3 (API; R0, R1 and R2 done 2026-12-15, findings below). Ask the owner before starting R3.** Rules are the round-2 rules from `docs/DATASETS_PLAN.md`: own table, ingest script + `--from-csv` seed,
 > removable card block, About credit, i18n packs, a miss hides the block. The owner approves each stage before it starts.
 > Researched 2026-12-13. R0 facts are in "R0 findings"; older "_verify_" marks below are resolved there.
 
@@ -121,6 +121,43 @@
 - **Tests:** `scripts/src/traficom-parse.test.ts` (24: bounds, make/model cleaning, first-use year, fuel codes, aggregation cuts and percentiles), `packages/shared/src/fiMatch.test.ts` (5). DB: new table only, `registry.registrations` (24,721,694 rows) untouched.
 - **Not done (R3+):** API contract (`fi.ts`), offline cache, UI, About credit ("Traficom, open vehicle data", CC BY 4.0), `/data-status` row and `SCHEDULE.md` cadence (quarterly), i18n.
 
+## R2 results (2026-12-15)
+
+- **Files:** migration `0118_fuel_real_world.sql` (new table `registry.fuel_real_world`, no FKs, PK `make_key, model_key, model_year, fuel_category, powertrain`); schema `fuelRealWorld` (`packages/db`);
+  `packages/shared/src/fuelRealMatch.ts` (`FUEL_REAL_MIN_N` 10, `FUEL_REAL_SMALL_N` 30, gap window -30..+150, `isPlausibleFuelRealGap`, `selectFuelRealWorld` = the `fuelMatch.ts` model rule
+  (`matchModelRows`, now generic over `{ modelKey }`) + `MAX_YEAR_GAP` 3 + capacity tolerance); `scripts/src/obfcm-parse.ts` (pure: header index, bounds, `MH_MAP`, `resolveMake`, `cleanModelName`, `ObfcmAggregator`)
+  - `obfcm.ts` (CLI); seed `scripts/seed-data/fuel-real-world.csv.gz` (about 96 KB, 3,569 rows), added to `ingest:ratings:csv`. Commands: `pnpm ingest:obfcm [--input f] [--dry-run] [--match-rate]`,
+    `ingest:obfcm:csv`, `export:obfcm:csv`. A full pass over the 2.2 GB file takes about 3 minutes (csv-parse stream, node heap raised to 6 GB in the script).
+- **Run on the real file:** 7,732,320 rows, **0 with a wrong column count** (the 3,609 in R0 came from a naive split; csv-parse with `relax_quotes` reads them), **7,708,415 vehicles kept** (23,884 have no usable model name,
+  15 are trucks of unmapped manufacturers) -> **3,569 groups of >= 10 vehicles** (7.70 M vehicles in them, 596 groups are "small sample" below 30). Groups by powertrain/fuel: ice petrol 1,270, ice diesel 852,
+  hev petrol 624, phev petrol 500, hev diesel 304, phev diesel 19. Only 1,220 vehicles carried a gap outside -30..+150 %.
+- **Decisions:**
+  - Make map = `MH_MAP` in `obfcm-parse.ts`: 57 `EEA_Mh` spellings -> default brand; `rules` (regex on the start of `EEA_Cn`, first hit wins) split the shared entities: Renault (Dacia Duster/Sandero/Jogger, Mitsubishi ASX,
+    Alpine), BMW AG (Mini), Mercedes (Smart), Toyota (Lexus), Seat (Cupra), Volvo (Polestar), JLR (Jaguar), Fiat Group / Stellantis Europe (Jeep, Lancia, Abarth), and Stellantis Auto / PSA / Peugeot / Citroen / Opel
+    (Peugeot, Citroen, Opel, DS by model name). `EEA_Mp` (pool) is ignored. A manufacturer not in the map is skipped and listed in the log. Spot checks (Puma, Golf, Octavia, Corolla) look right.
+  - Model text = `cleanModelName`: first segment before " / ", "/", ","; repeated make word, Spanish "NUEVO", engine/trim tails and powertrain words ("E-TECH PLUG-IN HYBRID") stripped; Mercedes/BMW/Audi trim codes are kept
+    as the EEA rows already in `fuel_economy` have them, so the prefix rule of `matchModelRows` rolls trims up (registry "GLC 300" finds "GLC 300 DE 4MATIC"). DS models drop "DS" (registry: "7 CROSSBACK").
+  - **Gap rule changed from the plan's wording:** a gap outside -30..+150 % is left out of the gap percentiles **only for that vehicle** (its fuel figures stay, they have their own bounds). **PHEV rows store no gap at all**
+    (`gap_pct_*` null): their official WLTP value assumes a utility factor, +200 % is normal, and a trimmed window would bias the percentile (a first run that dropped such vehicles removed 10.6 % of all rows, nearly all PHEV).
+    The PHEV card shows real l/100 km, kWh/100 km and the electric share (`eds_pct_p50`, PHEV only) next to the official l/100 km instead. `rw_kwh100_p50` and `eds_pct_p50` exist for PHEV only.
+  - `fuel_category` = the combustion fuel (petrol, diesel, other), `powertrain` ice (M) / hev (H) / phev (P); electric-only cars are not in OBFCM. A percentile needs >= 10 readings of its own measure, `n` counts all vehicles of the group.
+  - Table kept to the R0 columns minus `countries` (optional, left out to keep the seed small).
+- **Coverage on the UA registry** (`pnpm ingest:obfcm --match-rate`, read-only; `registry.current_registration`, passenger cars, 157,213 brand/model/year/fuel groups = 13,371,190 cars, `selectFuelRealWorld`, so ±3-year window then model roll-up;
+  a pure electric car never matches):
+
+  | Cars                | matched                | own-year scope (first registered 2018-2026 window) | model roll-up (all years of the model) |
+  | ------------------- | ---------------------- | -------------------------------------------------- | -------------------------------------- |
+  | all passenger cars  | 6,557,738 = **49.0 %** | 795,211                                            | 5,762,527                              |
+  | make_year 2019-2024 | 562,973 = **56.2 %**   | 561,871                                            | 1,102                                  |
+
+  R0's upper bound was about 47 % / 55 % with ambiguous makes counted as candidates; the real figure is a little higher because the prefix model rule and the 3-year window are more generous than that estimate. For comparison
+  today's EEA + EPA label coverage is 66 %. Own-year scope means a row of the model exists within 3 years of the car's year (so 2018-2026 cars); everything older gets the model-level roll-up and must say "registered 2021-2023".
+
+- **Tests:** `scripts/src/obfcm-parse.test.ts` (31: header, make map and splits, name cleaning, fuel/powertrain codes, bounds, gap rules, aggregation cuts and percentiles), `packages/shared/src/fuelRealMatch.test.ts` (13).
+  DB: new table only, `registry.registrations` (24,721,694 rows, counted before `db:migrate`) untouched.
+- **Not done (R3+):** API contract (`fuelReal.ts` or a fuel contract extension, `.nullable().optional()`), `fuel.service.ts` extension, offline cache, UI, About credit ("European Commission, Joint Research Centre (JRC), OBFCM real-world data from M1 vehicles, 2025,
+  doi:10.2905/JRC.HYDCCWG", CC BY 4.0), `/data-status` row and `SCHEDULE.md` cadence (irregular, check yearly), i18n. The roll-up in `selectFuelRealWorld` is an n-weighted mean of the group medians (an approximation, say so in the UI).
+
 ## Where each source is used (every block optional, hidden on a miss)
 
 | Place                                         | OBFCM (real-world fuel)                                                                                     | Traficom (Finland)                                                            |
@@ -147,7 +184,8 @@
 - The JRC site blocks automated fetch; if the browser route also fails, use the EEA DiscoData route or fall back to the manufacturer-level gap (see Research facts).
 - **Files already downloaded (R0):** `scripts/.data/traficom/raw/tieliikenteen_avoindata_30_09_2026.csv` + `luokitukset.xlsx`; `scripts/.data/obfcm/data.csv` + `desc.xlsx` (git-ignored, re-download links in "R0 findings"). The R0 profiling scripts were throwaway (not kept); stream with `readline` + `latin1` (Traficom) / a real CSV parser (OBFCM).
 - **R1 must-dos from R0:** latin1 + `;`, skip rows with a wrong column count, scope M1/M1G, make = text before the first comma, strip a leading make token from `kaupallinenNimi`, odometer bound 0 < km <= 1,000,000, first-use year from `kayttoonottopvm`, PHEV = `sahkohybridinluokka` 01.
-- **R2 start notes (from R1):** the pattern to copy is `scripts/src/traficom.ts` + `traficom-parse.ts` (pure parse/aggregate module with unit tests, CLI with `--dry-run` / `--match-rate` / `--from-csv` / `--export-csv`, one `CSV_COLUMNS` list for both CSV directions, `ON CONFLICT DO UPDATE`), migration `0117` (next number: 0118), thresholds in a shared `*Match.ts`. OBFCM needs a real CSV parser (3,609 lines with commas in text) and an explicit `EEA_Mh` -> brand map (see "OBFCM" findings). Rebuild `@carplates/shared` and `@carplates/db` after edits (`pnpm --filter ... build`). Run `pnpm db:migrate` only after the count check below.
+- **R2 start notes (from R1, done):** the pattern to copy is `scripts/src/traficom.ts` + `traficom-parse.ts` (pure parse/aggregate module with unit tests, CLI with `--dry-run` / `--match-rate` / `--from-csv` / `--export-csv`, one `CSV_COLUMNS` list for both CSV directions, `ON CONFLICT DO UPDATE`), migration `0117` (next number: 0118), thresholds in a shared `*Match.ts`. OBFCM needs a real CSV parser (3,609 lines with commas in text) and an explicit `EEA_Mh` -> brand map (see "OBFCM" findings). Rebuild `@carplates/shared` and `@carplates/db` after edits (`pnpm --filter ... build`). Run `pnpm db:migrate` only after the count check below.
+- **R3 start notes (from R2):** tables are filled locally (`fi_vehicle_stats` 21,373 rows, `fuel_real_world` 3,569 rows); the VPS gets them via `ingest:ratings:csv` after deploy (add the boxes under "After deploy" in PLAN.md). Use `selectFuelRealWorld(makeRows, modelKey, {year, fuel, capacity})` (shared) for OBFCM and `pickRdwYear` + `matchFiModel` for Traficom. Fetch rows by `makeKey(brand)` like `apps/api/src/fuel/fuel.service.ts`. Contracts go in their own files (`fuelReal.ts`, `fi.ts`) with `.nullable().optional()` fields; PHEV rows have no gap, show electric share instead; scope `model` must say "registered 2021-2023"; the roll-up is an n-weighted mean (say so). Read `docs/checklists.md` (new endpoint) first.
 - Before any `TRUNCATE` / seed on a real-data DB run `SELECT count(*) FROM registry.registrations` (CLAUDE.md rule). New tables are additive, so R1/R2 need no truncation.
 
 ## Steps (each is one session-sized stage)
@@ -159,7 +197,7 @@
 - [x] **R1 Traficom ingest, done 2026-12-15.** See "R1 results" below. Original brief: Migration `NNNN_fi_vehicle_stats.sql` (aggregate per make/model/year/fuel: n, km p25/p50/p75, median kW/cc/mass/size/CO2, colour/body/gearbox
       shares as jsonb); `scripts/src/traficom.ts` (stream the CSV, header-driven, bounds, `--from-csv`, `--export-csv`, `--dry-run`); matching through the `vdbMatch.ts` /
       `rdwMatch.ts` keys + aliases; measure the match rate on the UA registry (read-only SQL) and record it here.
-- [ ] **R2 OBFCM ingest.** Table per R0; ingest script like `scripts/src/fuel-economy-eea.ts`; matching via `packages/shared/src/fuelMatch.ts`; measure coverage (today's
+- [x] **R2 OBFCM ingest, done 2026-12-15.** See "R2 results". Original brief: Table per R0; ingest script like `scripts/src/fuel-economy-eea.ts`; matching via `packages/shared/src/fuelMatch.ts`; measure coverage (today's
       EEA+EPA coverage is 66 % of registered passenger cars).
 - [ ] **R3 API.** Fields in their own contract files (`fi.ts`, fuel contract extension) as `.nullable().optional()` (offline-safe); extend `apps/api/src/fuel/fuel.service.ts`;
       new `apps/api/src/fi-stats/` module (`@Inject` on every constructor dependency, Zod inputs, no logic in controllers); offline-cache entry.

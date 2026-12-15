@@ -743,6 +743,24 @@ export {
   type FuelReferenceRow
 } from './fuelMatch.js'
 export {
+  FUEL_REAL_MIN_N,
+  FUEL_REAL_SMALL_N,
+  FUEL_REAL_GAP_MIN_PCT,
+  FUEL_REAL_GAP_MAX_PCT,
+  FUEL_REAL_FIRST_YEAR,
+  FUEL_REAL_LAST_YEAR,
+  FUEL_REAL_POWERTRAINS,
+  FUEL_REAL_CATEGORIES,
+  isSmallFuelRealSample,
+  isPlausibleFuelRealGap,
+  selectFuelRealWorld,
+  type FuelRealPowertrain,
+  type FuelRealCategory,
+  type FuelRealRow,
+  type FuelRealEstimate,
+  type FuelRealCriteria
+} from './fuelRealMatch.js'
+export {
   CO2_SCORE_MAX_G_KM,
   CO2_BANDS,
   KM_PER_MILE,
