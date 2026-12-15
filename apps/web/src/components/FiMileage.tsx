@@ -7,6 +7,8 @@ import ColumnChart from '@/components/charts/ColumnChart'
 import type { ChartColumn } from '@/components/charts/ColumnChart'
 import { ageOf, countYears, labelStep, mileageYears, roundKm } from '@/components/FiMileage.helpers'
 import InfoPopover from '@/components/InfoPopover'
+import { typicalKmSpec } from '@/components/stat-card/helpers'
+import StatCardButton from '@/components/stat-card/StatCardButton'
 import SectionHeader from '@/components/SectionHeader'
 import { cn } from '@/lib/cn'
 import { fiStatsQuery } from '@/lib/queries'
@@ -163,6 +165,7 @@ export default function FiMileage({ brand, model, year, fuel, kind, defaultOpen 
               <p className="mt-2 text-sm text-[var(--color-muted)]">{t('fi.noKm')}</p>
             )}
             <p className="mt-1 text-xs text-[var(--color-muted)]">{t('fi.notCurrent')}</p>
+            <StatCardButton spec={typicalKmSpec(match, locale, t)} />
           </div>
 
           {kmColumns.length >= 2 && (

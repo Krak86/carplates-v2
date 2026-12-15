@@ -5,8 +5,13 @@ import { useTranslation } from 'react-i18next'
 import FuelCostCalculator from '@/components/FuelCostCalculator'
 import InfoPopover from '@/components/InfoPopover'
 import { formatGap, isPhev, yearRange } from '@/components/RealWorldFuel.helpers'
+import { realVsLabelSpec } from '@/components/stat-card/helpers'
+import StatCardButton from '@/components/stat-card/StatCardButton'
 
-type Props = { realWorld: FuelRealWorld }
+type Props = {
+  realWorld: FuelRealWorld
+  /** The car ("Skoda Octavia"): the "Save as image" card needs it, without it there is no card. */ name?: string
+}
 
 const fmt = (v: number, locale: string, digits = 1): string =>
   v.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits })
@@ -15,7 +20,7 @@ const fmt = (v: number, locale: string, digits = 1): string =>
  * Real-world consumption from the EU OBFCM data (cars registered 2021-2023): the measured l/100 km (kWh/100 km for a PHEV)
  * next to the official figure, plus the yearly cost calculator. A model-level roll-up says so and says it is a weighted mean.
  */
-export default function RealWorldFuel({ realWorld: rw }: Props): ReactNode {
+export default function RealWorldFuel({ realWorld: rw, name }: Props): ReactNode {
   const { t, i18n } = useTranslation()
   const locale = i18n.language === 'ua' ? 'uk' : i18n.language
   const phev = isPhev(rw)
@@ -77,6 +82,7 @@ export default function RealWorldFuel({ realWorld: rw }: Props): ReactNode {
         {rw.scope === 'model' && <p>{t('fuelReal.weighted')}</p>}
       </div>
 
+      <StatCardButton spec={name ? realVsLabelSpec(rw, name, locale, t) : null} />
       <FuelCostCalculator realWorld={rw} />
     </div>
   )

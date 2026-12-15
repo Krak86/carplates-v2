@@ -1,4 +1,5 @@
 import { recallTextHash } from '@carplates/db'
+import type { FuelRealYearRow } from '@carplates/shared'
 import { describe, expect, it } from 'vitest'
 import { chunkHash, docToChunks } from './ai-corpus.js'
 import {
@@ -15,6 +16,7 @@ import {
   type MotBandInput,
   type MotNames,
   rdwBodies,
+  realWorldFacts,
   recallDocs,
   type RecallTarget
 } from './ai-sources.js'
@@ -302,5 +304,64 @@ describe('motTrimFamily', () => {
 
   it('is empty when nothing starts with the name', () => {
     expect(motTrimFamily(keys, 'kia', 'Stinger')).toEqual([])
+  })
+})
+
+describe('real-world and Finnish facts', () => {
+  const year = (over: Partial<FuelRealYearRow>): FuelRealYearRow => ({
+    year: 2022,
+    fuelCategory: 'petrol',
+    powertrain: 'ice',
+    n: 100,
+    small: false,
+    rwL100P50: 7.84,
+    rwKwh100P50: null,
+    officialL100P50: 6.6,
+    gapPctP50: 18.4,
+    edsPctP50: null,
+    ...over
+  })
+
+  it('writes rounded real l/100 km with the gap, per language', () => {
+    expect(realWorldFacts([year({})], undefined, 'en')).toEqual([
+      'Real-world fuel use in Europe (OBFCM): petrol 7.8 l/100 km (18% above the official figure).'
+    ])
+    expect(realWorldFacts([year({})], undefined, 'ua')[0]).toContain('бензин 7,8 l/100 km (18% вище від заявленої)')
+  })
+
+  it('weights by cars, skips small samples and gives a PHEV only its electric share', () => {
+    const rows = [
+      year({ n: 300, rwL100P50: 8, gapPctP50: 10 }),
+      year({ n: 100, rwL100P50: 6, gapPctP50: 30 }),
+      year({ n: 5, small: true, rwL100P50: 20, gapPctP50: 200 }),
+      year({ powertrain: 'phev', rwL100P50: 3, gapPctP50: null, edsPctP50: 29.4, n: 50 })
+    ]
+    const [line] = realWorldFacts(rows, undefined, 'en')
+    expect(line).toContain('petrol 7.5 l/100 km (15% above')
+    expect(line).toContain('plug-in hybrid: drives on electricity about 29%')
+    expect(line).not.toContain('200')
+  })
+
+  it('adds the Finnish old-age share and is empty with nothing known', () => {
+    expect(realWorldFacts([], { mature: 1000, old: 250, share: 0.25 }, 'en')).toEqual([
+      "Finland: 25% of this model's cars first used 5-24 years ago are still on the road at 15 or more years old (longevity)."
+    ])
+    expect(realWorldFacts([], undefined, 'ru')).toEqual([])
+  })
+
+  it('puts the lines into the model and make docs, and nothing when there are no facts', () => {
+    const models = [{ makeSlug: 'skoda', modelSlug: 'octavia', makeName: 'Skoda', modelName: 'Octavia', rank: 1 }]
+    const makes = [{ makeSlug: 'skoda', makeName: 'Skoda' }]
+    const facts = {
+      fuel: new Map([['skoda/octavia', [year({})]]]),
+      finland: new Map(),
+      brandGap: new Map([['skoda', -4.2]])
+    }
+    const docs = catalogDocs(makes, models, [], [], facts)
+    const body = (id: string): string => docs.find(d => d.docId === id && d.lang === 'en')!.body
+    expect(body('catalog/skoda/octavia')).toContain('petrol 7.8 l/100 km')
+    expect(body('catalog/skoda')).toContain('on average 4% below the official figure (EU data)')
+    const plain = catalogDocs(makes, models, [])
+    expect(plain.find(d => d.docId === 'catalog/skoda/octavia' && d.lang === 'en')!.body).not.toContain('OBFCM')
   })
 })

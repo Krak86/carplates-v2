@@ -132,7 +132,7 @@ export default function FuelEconomy({ brand, model, year, fuel, capacity, kind, 
                 carYear={year}
               />
             )}
-            {realWorld && <RealWorldFuel realWorld={realWorld} />}
+            {realWorld && <RealWorldFuel realWorld={realWorld} name={[brand, model].filter(Boolean).join(' ')} />}
             <ReadGuideLink guide={FUEL_PATH} />
           </div>
         </div>

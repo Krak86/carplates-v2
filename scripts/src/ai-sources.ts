@@ -20,6 +20,8 @@ import {
   brandPronunciation,
   catalogMake,
   catalogModel,
+  fiVehicleStats,
+  fuelRealWorld,
   rdwRecallModels,
   rdwRecalls,
   rdwRecallTexts,
@@ -28,7 +30,17 @@ import {
   type MotCounts
 } from '@carplates/db'
 import {
+  buildFuelRealOverview,
+  fiOldShare,
+  fuelRealYearRows,
   joinCaText,
+  makeKey,
+  matchFiModel,
+  matchModelRows,
+  vdbRelatedMakeKeys,
+  type FiLongevity,
+  type FiReferenceRow,
+  type FuelRealYearRow,
   MOT_BAND_EDGES_KM,
   MOT_GROUP_CODES,
   MOT_MIN_BAND_TESTS,
@@ -149,6 +161,132 @@ export function aliasSpellings(canonical: string, aliases: CatalogAliasInput[]):
   return out.toSorted((a, b) => a.length - b.length || a.localeCompare(b)).slice(0, MAX_ALIASES)
 }
 
+// ------------------------------------------------ real-world fuel and Finnish facts
+
+/** What the docs say about a model beyond its names: OBFCM per-year rows and the Finnish old-age share. */
+export type CatalogFacts = {
+  /** `<make>/<model>` catalog path -> per-year OBFCM rows of that model. */
+  fuel: ReadonlyMap<string, readonly FuelRealYearRow[]>
+  /** `<make>/<model>` -> Finnish old-age share. */
+  finland: ReadonlyMap<string, FiLongevity>
+  /** make slug -> brand-level real vs label gap (percent), from `buildFuelRealOverview`. */
+  brandGap: ReadonlyMap<string, number>
+}
+
+const FACT_TEXT = {
+  ua: {
+    petrol: 'бензин',
+    diesel: 'дизель',
+    other: 'інше паливо',
+    real: 'Реальна витрата пального в Європі (OBFCM)',
+    above: 'вище',
+    below: 'нижче',
+    label: 'від заявленої',
+    phev: 'плагін-гібрид: у реальному використанні їздить на електриці близько',
+    brand: 'Реальна витрата пального моделей марки в середньому',
+    brandTail: 'від заявленої (дані ЄС)',
+    fi: (pct: string) =>
+      `Фінляндія: ${pct} авто цієї моделі віком 5-24 роки досі на дорозі у віці 15+ років (довговічність).`
+  },
+  ru: {
+    petrol: 'бензин',
+    diesel: 'дизель',
+    other: 'другое топливо',
+    real: 'Реальный расход топлива в Европе (OBFCM)',
+    above: 'выше',
+    below: 'ниже',
+    label: 'заявленного',
+    phev: 'плагин-гибрид: в реальной эксплуатации ездит на электричестве около',
+    brand: 'Реальный расход топлива моделей марки в среднем',
+    brandTail: 'заявленного (данные ЕС)',
+    fi: (pct: string) =>
+      `Финляндия: ${pct} авто этой модели возрастом 5-24 года до сих пор на дороге в возрасте 15+ лет (долговечность).`
+  },
+  en: {
+    petrol: 'petrol',
+    diesel: 'diesel',
+    other: 'other fuel',
+    real: 'Real-world fuel use in Europe (OBFCM)',
+    above: 'above',
+    below: 'below',
+    label: 'the official figure',
+    phev: 'plug-in hybrid: drives on electricity about',
+    brand: "Real-world fuel use of the make's models is on average",
+    brandTail: 'the official figure (EU data)',
+    fi: (pct: string) =>
+      `Finland: ${pct} of this model's cars first used 5-24 years ago are still on the road at 15 or more years old (longevity).`
+  }
+} as const satisfies Record<AiLang, unknown>
+
+/** `Map.groupBy` (the scripts lib target predates it). */
+function groupBy<T, K>(items: readonly T[], key: (item: T) => K): Map<K, T[]> {
+  const out = new Map<K, T[]>()
+  for (const item of items) {
+    const list = out.get(key(item))
+    if (list) list.push(item)
+    else out.set(key(item), [item])
+  }
+  return out
+}
+
+const decimal = (v: number, lang: AiLang): string => (lang === 'en' ? String(v) : String(v).replace('.', ','))
+const wholePct = (v: number, lang: AiLang): string => `${decimal(Math.round(Math.abs(v)), lang)}%`
+
+/** n-weighted mean over the rows that have the value. */
+const weighted = (
+  rows: readonly FuelRealYearRow[],
+  pick: (r: FuelRealYearRow) => number | null | undefined
+): number | null => {
+  let sum = 0
+  let weight = 0
+  for (const r of rows) {
+    const v = pick(r)
+    if (v == null) continue
+    sum += v * r.n
+    weight += r.n
+  }
+  return weight === 0 ? null : sum / weight
+}
+
+/**
+ * Lines for a model doc: real l/100 km per fuel and its gap to the label (rounded, so a re-ingest rarely changes the text),
+ * the PHEV electric share, and the Finnish old-age share. Samples under 30 cars are left out; [] when nothing is known.
+ */
+export function realWorldFacts(
+  rows: readonly FuelRealYearRow[],
+  finland: FiLongevity | undefined,
+  lang: AiLang
+): string[] {
+  const t = FACT_TEXT[lang]
+  const parts: string[] = []
+  const solid = rows.filter(r => !r.small)
+  for (const fuel of ['petrol', 'diesel', 'other'] as const) {
+    const group = solid.filter(r => r.fuelCategory === fuel && r.powertrain !== 'phev' && r.rwL100P50 != null)
+    const real = weighted(group, r => r.rwL100P50)
+    if (real == null) continue
+    const gap = weighted(group, r => r.gapPctP50)
+    const gapText =
+      gap == null || Math.round(gap) === 0 ? '' : ` (${wholePct(gap, lang)} ${gap > 0 ? t.above : t.below} ${t.label})`
+    parts.push(`${t[fuel]} ${decimal(Math.round(real * 10) / 10, lang)} l/100 km${gapText}`)
+  }
+  const share = weighted(
+    solid.filter(r => r.powertrain === 'phev'),
+    r => r.edsPctP50
+  )
+  if (share != null) parts.push(`${t.phev} ${wholePct(share, lang)}`)
+  const out: string[] = []
+  if (parts.length > 0) out.push(`${t.real}: ${parts.join('; ')}.`)
+  if (finland) out.push(t.fi(wholePct(finland.share * 100, lang)))
+  return out
+}
+
+/** The make doc's real-world line (brand roll-up), or ''. */
+export function brandFuelFact(gap: number | undefined, lang: AiLang): string {
+  if (gap == null || Math.round(gap) === 0) return ''
+  const t = FACT_TEXT[lang]
+  return `${t.brand} ${wholePct(gap, lang)} ${gap > 0 ? t.above : t.below} ${t.brandTail}.`
+}
+
 const cyrillicLine = (label: string, names: string[]): string =>
   names.length > 0 ? `${label}: ${names.join(', ')}.` : ''
 
@@ -156,7 +294,8 @@ function modelDoc(
   m: CatalogModelInput,
   lang: AiLang,
   spellings: string[],
-  cyrillic: CatalogCyrillicInput | undefined
+  cyrillic: CatalogCyrillicInput | undefined,
+  facts: string[] = []
 ): CorpusDoc {
   const t = CATALOG_TEXT[lang]
   const name = `${m.makeName} ${m.modelName}`
@@ -164,7 +303,8 @@ function modelDoc(
   const body = [
     t.model(name),
     spellings.length > 0 ? `${t.aliases}: ${spellings.join(', ')}.` : '',
-    cyrillicLine(t.cyrillic, cyr)
+    cyrillicLine(t.cyrillic, cyr),
+    ...facts
   ].filter(Boolean)
   return {
     source: 'catalog',
@@ -180,14 +320,16 @@ function makeDoc(
   make: CatalogMakeInput,
   own: CatalogModelInput[],
   lang: AiLang,
-  cyrillic: CatalogCyrillicInput | undefined
+  cyrillic: CatalogCyrillicInput | undefined,
+  fact = ''
 ): CorpusDoc {
   const t = CATALOG_TEXT[lang]
   const list = own.slice(0, MAX_MODELS_LISTED).map(m => m.modelName)
   const body = [
     t.make(make.makeName),
     cyrillicLine(t.cyrillic, cyrillicMakeNames(cyrillic, lang)),
-    `${t.models}: ${list.join(', ')}.`
+    `${t.models}: ${list.join(', ')}.`,
+    fact
   ].filter(Boolean)
   return {
     source: 'catalog',
@@ -203,13 +345,15 @@ function makeDoc(
  * One doc per model and language (`catalog/<make>/<model>` -> `/cars/<make>/<model>`) and one per make
  * (`catalog/<make>` -> `/cars/<make>`). Only models in `models` (those with a page) are described. No counts or years in the
  * text: it changes with every registry refresh and would re-embed the whole catalog. The ua / ru docs also carry the Cyrillic
- * make name ("Фольксваген Golf"), which the Latin catalog names do not contain.
+ * make name ("Фольксваген Golf"), which the Latin catalog names do not contain. `facts` (OBFCM real-world fuel, Finnish
+ * old-age share) add rounded lines per model and one per make (`realWorldFacts`); they move only on a yearly / quarterly ingest.
  */
 export function catalogDocs(
   makes: CatalogMakeInput[],
   models: CatalogModelInput[],
   aliases: CatalogAliasInput[],
-  cyrillic: CatalogCyrillicInput[] = []
+  cyrillic: CatalogCyrillicInput[] = [],
+  facts?: CatalogFacts
 ): CorpusDoc[] {
   const cyrillicOf = new Map(cyrillic.map(c => [c.makeSlug, c]))
   const aliasesOf = new Map<string, CatalogAliasInput[]>()
@@ -223,7 +367,17 @@ export function catalogDocs(
       `${m.makeName} ${m.modelName}`,
       aliasesOf.get(`${m.makeSlug}/${m.modelSlug}`) ?? []
     )
-    for (const lang of AI_LANGS) docs.push(modelDoc(m, lang, spellings, cyrillicOf.get(m.makeSlug)))
+    const path = `${m.makeSlug}/${m.modelSlug}`
+    for (const lang of AI_LANGS)
+      docs.push(
+        modelDoc(
+          m,
+          lang,
+          spellings,
+          cyrillicOf.get(m.makeSlug),
+          realWorldFacts(facts?.fuel.get(path) ?? [], facts?.finland.get(path), lang)
+        )
+      )
   }
   const byMake = new Map<string, CatalogModelInput[]>()
   for (const m of [...models].sort((a, b) => a.rank - b.rank))
@@ -231,7 +385,10 @@ export function catalogDocs(
   for (const make of makes) {
     const own = byMake.get(make.makeSlug)
     if (!own?.length) continue
-    for (const lang of AI_LANGS) docs.push(makeDoc(make, own, lang, cyrillicOf.get(make.makeSlug)))
+    for (const lang of AI_LANGS)
+      docs.push(
+        makeDoc(make, own, lang, cyrillicOf.get(make.makeSlug), brandFuelFact(facts?.brandGap.get(make.makeSlug), lang))
+      )
   }
   return docs
 }
@@ -330,6 +487,60 @@ export function recallDocs(
 
 // ---------------------------------------------------------------- loaders
 
+/** Real-world fuel and Finnish facts of the catalog models (read-only; a model with no match simply has none). */
+export async function loadCatalogFacts(db: Db, models: readonly CatalogModelInput[]): Promise<CatalogFacts> {
+  const [fuelRows, fiRows] = await Promise.all([
+    db.select().from(fuelRealWorld),
+    db
+      .select({
+        makeKey: fiVehicleStats.makeKey,
+        modelKey: fiVehicleStats.modelKey,
+        make: fiVehicleStats.make,
+        model: fiVehicleStats.model,
+        firstUseYear: fiVehicleStats.firstUseYear,
+        n: fiVehicleStats.n,
+        sourceDate: fiVehicleStats.sourceDate
+      })
+      .from(fiVehicleStats)
+      .where(eq(fiVehicleStats.kind, 'car'))
+  ])
+  const fuelByMake = groupBy(fuelRows, r => r.makeKey)
+  const fiByMake = groupBy(fiRows, r => r.makeKey)
+  const sourceYear = Number(fiRows.reduce((max, r) => (r.sourceDate > max ? r.sourceDate : max), '1970').slice(0, 4))
+  const keyOfMake = (m: CatalogModelInput): string => makeKey(m.makeName) ?? m.makeSlug.replaceAll('-', '')
+
+  const fuel = new Map<string, readonly FuelRealYearRow[]>()
+  const finland = new Map<string, FiLongevity>()
+  for (const m of models) {
+    const path = `${m.makeSlug}/${m.modelSlug}`
+    const mk = keyOfMake(m)
+    const matched = matchModelRows(fuelByMake.get(mk) ?? [], m.modelSlug)
+    if (matched.length > 0) fuel.set(path, fuelRealYearRows(matched))
+
+    const related = vdbRelatedMakeKeys(mk, m.modelName).flatMap(k => fiByMake.get(k) ?? [])
+    const distinct = [...groupBy(related, r => `${r.makeKey}|${r.modelKey}`).values()].map(
+      g => ({ ...g[0]!, kind: 'car', aliases: [] as string[] }) satisfies FiReferenceRow
+    )
+    const found = matchFiModel(distinct, mk, m.modelName)
+    if (!found) continue
+    const own = related.filter(r => r.makeKey === found.row.makeKey && r.modelKey === found.row.modelKey)
+    const byYear = [...groupBy(own, r => r.firstUseYear)].map(([year, g]) => ({
+      year,
+      n: g.reduce((sum, r) => sum + r.n, 0)
+    }))
+    const share = fiOldShare(byYear, sourceYear)
+    if (share) finland.set(path, share)
+  }
+
+  const slugOfMake = new Map(models.map(m => [keyOfMake(m), m.makeSlug]))
+  const brandGap = new Map<string, number>()
+  for (const b of buildFuelRealOverview(fuelRows).brands) {
+    const slug = slugOfMake.get(makeKey(b.make) ?? '')
+    if (slug && b.gapPctP50 != null) brandGap.set(slug, b.gapPctP50)
+  }
+  return { fuel, finland, brandGap }
+}
+
 export async function loadCatalogDocs(db: Db): Promise<CorpusDoc[]> {
   const [makes, models, aliases, cyrillic] = await Promise.all([
     db.select({ makeSlug: catalogMake.makeSlug, makeName: catalogMake.makeName }).from(catalogMake),
@@ -359,7 +570,7 @@ export async function loadCatalogDocs(db: Db): Promise<CorpusDoc[]> {
       .from(brandPronunciation)
       .groupBy(brandPronunciation.brandSlug)
   ])
-  return catalogDocs(makes, models, aliases, cyrillic)
+  return catalogDocs(makes, models, aliases, cyrillic, await loadCatalogFacts(db, models))
 }
 
 /** Recall id -> the catalog models it covers (one entry per model: Canadian rows repeat per model year). */
