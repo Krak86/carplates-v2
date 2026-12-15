@@ -5383,6 +5383,10 @@ Online lobby with random names and Fooocus avatars, challenge / accept, versus c
 - **R4 follow-up:** gearbox chip colon ("тип 1: 56 %", via `fi.gearboxType`). `DEFAULT_PRICES` updated 2026-12-15 to Ukraine averages (petrol 78, diesel 91, LPG 58, kWh 15; minfin.com.ua, hand-refreshed, no scraper because the data is A-95 licensed).
 - Browser (dev): Corolla catalog (per-year table, Finnish mileage chart), compare Corolla vs Octavia 2022, /fuel and /stats desktop dark + mobile light (no horizontal overflow), plate СЕ8752ЕК with no console errors. v2.1920.
 
+## Open data round 3, prod rollout (2026-12-15)
+
+Deployed to the VPS (the VPS has no pnpm, so `pnpm ingest:ratings:csv` / `pnpm ai:index` do not work there). New manual jobs `traficom-seed` and `obfcm-seed` (`scripts/src/jobs.ts`; the two seed CSVs are allowed into the image by `.dockerignore`) loaded 21,373 + 3,569 rows; `ai-index` re-embedded 1,119 chunks. Cloudflare: "Cache API rollups" gained `/api/fuel/real-world/overview` and `/api/fi-stats/overview`, "Cache model lookups" gained `/api/fuel/real-world` and `/api/fi-stats` (exact paths, not a `/api/fuel/` prefix: `/api/fuel` stays private). Verified MISS then HIT. Block titles now carry the source country (Specs (Netherlands), Real-world consumption (EU), Common faults (UK), like Typical mileage (Finland)); `DEFAULT_PRICES` refreshed. A per-model URL requested before the seed load kept its empty answer for up to 24 h (`s-maxage=86400`): purge those by URL after a first load. Chat check: Corolla and Yaris hybrid answered from OBFCM.
+
 ## Open data round 3, R6 extras: data-status, public API, MCP, chat, knowledge chunks, stat cards (2026-12-15)
 
 - **R6 (first part):** `/data-status` rows `fuelRealWorld` (yearly) and `traficom` (quarterly); `docs/SCHEDULE.md` rows (manual, seed re-export after review); `PUBLIC_API_PATH_PREFIXES` gained `/api/fuel/real-world` and `/api/fi-stats` (`/api/fuel` itself stays private); MCP `catalog_model` returns `realWorldFuel` (per-year OBFCM rows, left out on a miss; the tool list is unchanged, so no Registry republish); AI chat tool `real_world_fuel` (`chat.tool.real_world_fuel`).
