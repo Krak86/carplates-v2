@@ -142,6 +142,7 @@ export {
   statsTheft,
   statsVinFlags,
   vinFlags,
+  vinPatterns,
   catalogAlias,
   catalogModel,
   catalogMake,

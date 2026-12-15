@@ -24,7 +24,8 @@ export const DERIVED_REFRESH_SCRIPTS = [
   'src/catalog-build.ts',
   'src/ownership-stats.ts',
   'src/theft-stats.ts',
-  'src/vin-flags.ts'
+  'src/vin-flags.ts',
+  'src/vin-patterns.ts'
 ] as const
 
 /** Runs each derived-stats script in turn (own process each — they are CLIs); throws on the first failure. */

@@ -1,7 +1,7 @@
 import { BadGatewayException, BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common'
 import { registrations } from '@carplates/db'
 import { isVin } from '@carplates/shared'
-import type { VinDecodeResponse, VinFlagsField, VinRegistry } from '@carplates/shared'
+import type { VinDecodeResponse, VinFlagsField, VinPatternField, VinRegistry } from '@carplates/shared'
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 
@@ -9,6 +9,7 @@ import { DEFAULT_JSON_MAX_BYTES, fetchJson } from '../common/fetch-json.js'
 import { DbService } from '../db/db.service.js'
 import { loadEnv } from '../env.js'
 import { MissedService } from '../missed/missed.service.js'
+import { lookupVinPattern } from './vin-pattern.js'
 import { toRegistrationDto } from '../plate/plate.dto.js'
 import { lookupVinFlags } from '../plate/vin-flags.js'
 
@@ -30,9 +31,21 @@ export class VinService {
     @Inject(MissedService) private readonly missed: MissedService
   ) {}
 
-  async decode(rawVin: string): Promise<VinDecodeResponse & VinFlagsField> {
-    const response = await this.decodeCore(rawVin)
-    return { ...response, vinFlags: await lookupVinFlags(this.dbService, response.vin) }
+  async decode(rawVin: string): Promise<VinDecodeResponse & VinFlagsField & VinPatternField> {
+    const vin = rawVin.trim().toUpperCase()
+    const pattern = isVin(vin) ? lookupVinPattern(this.dbService, vin) : Promise.resolve(null)
+    let response: VinDecodeResponse
+    try {
+      response = await this.decodeCore(rawVin)
+    } catch (err) {
+      // NHTSA has nothing (404) or is down (502) and the registry does not know the VIN, but the registry knows its prefix:
+      // answer with that instead of an error, so an EU / Asian import still gets its learned make, model and engine.
+      const learned = err instanceof NotFoundException || err instanceof BadGatewayException ? await pattern : null
+      if (!learned) throw err
+      return { vin, results: [], vinFlags: await lookupVinFlags(this.dbService, vin), vinPattern: learned }
+    }
+    const [vinFlags, vinPattern] = await Promise.all([lookupVinFlags(this.dbService, response.vin), pattern])
+    return { ...response, vinFlags, vinPattern }
   }
 
   private async decodeCore(rawVin: string): Promise<VinDecodeResponse> {

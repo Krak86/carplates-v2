@@ -1600,6 +1600,7 @@ export {
   type TheftRegionRow,
   type TheftResponse
 } from './theft.js'
+export { vinPatternFieldSchema, vinPatternSchema, type VinPattern, type VinPatternField } from './vinPattern.js'
 export {
   VIN_FLAGS,
   vinFlagSchema,

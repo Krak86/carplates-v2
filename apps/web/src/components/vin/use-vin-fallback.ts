@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import type { VinDecodeResponse } from '@carplates/shared'
+import type { VinDecodeResponse, VinPatternField } from '@carplates/shared'
 
 import { buildFallback } from '@/components/vin/helpers'
 import type { FieldMap, OtherSourceHint, VinFallback } from '@/components/vin/helpers'
@@ -12,7 +12,7 @@ const firstOf = <T>(values: (T | null | undefined)[]): T | null => values.find(v
  * import), the National Police wanted list and the UA auction lots (merged Prozorro-first by the API) may. The queries are
  * only enabled while a make / model / year is still missing, and share their keys with the wanted / auction sections.
  */
-export function useVinFallback(data: VinDecodeResponse | undefined, fields: FieldMap): VinFallback {
+export function useVinFallback(data: (VinDecodeResponse & VinPatternField) | undefined, fields: FieldMap): VinFallback {
   const registry = data?.registry?.actions[0]
   const missing =
     !!data &&
@@ -31,12 +31,21 @@ export function useVinFallback(data: VinDecodeResponse | undefined, fields: Fiel
     model: vehicle?.model ?? firstOf(lots.map(l => l.model)),
     year: vehicle?.year ?? firstOf(lots.map(l => l.year))
   }
-  // Auction lots name the year, the police feed does not; one source labels the whole hint, the auction wins when it has a make.
-  const police = { brand: firstOf(records.map(r => r.brand)), model: firstOf(records.map(r => r.model)), year: null }
-  const other: OtherSourceHint | undefined = auction.brand
-    ? { ...auction, source: 'auction' }
-    : police.brand
-      ? { ...police, source: 'wanted' }
-      : undefined
-  return buildFallback(vin, fields, registry, other)
+  // Best first: auction lots (they name the year), the police feed (no year), then the registry's cars with the same VIN
+  // prefix (make and model only: their year range is too wide to name a year, the card shows it). `buildFallback` takes each field from the first hint that has it.
+  const pattern = data?.vinPattern
+  const others: OtherSourceHint[] = [
+    { ...auction, source: 'auction' },
+    { brand: firstOf(records.map(r => r.brand)), model: firstOf(records.map(r => r.model)), source: 'wanted' },
+    ...(pattern
+      ? [
+          {
+            brand: pattern.brand,
+            model: pattern.model,
+            source: 'pattern' as const
+          }
+        ]
+      : [])
+  ]
+  return buildFallback(vin, fields, registry, others)
 }

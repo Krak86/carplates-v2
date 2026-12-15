@@ -9,7 +9,7 @@ import {
   resolveVehicleKind,
   VEHICLE_COLOR_HEX
 } from '@carplates/shared'
-import type { VinDecodeResponse, VinFlagsField } from '@carplates/shared'
+import type { VinDecodeResponse, VinFlagsField, VinPatternField } from '@carplates/shared'
 
 import BrandLogo from '@/components/BrandLogo'
 import BrandPronounceChip from '@/components/BrandPronounceChip'
@@ -50,7 +50,7 @@ const WantedCheck = lazy(() => import('@/components/WantedCheck'))
 const UaAuctionCheck = lazy(() => import('@/components/UaAuctionCheck'))
 
 type Props = {
-  data: VinDecodeResponse & VinFlagsField
+  data: VinDecodeResponse & VinFlagsField & VinPatternField
   /** Plate the visitor searched when this VIN was reached through another source (the registry has no row for it). */
   searchedPlate?: string | null
 }

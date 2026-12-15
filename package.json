@@ -195,6 +195,7 @@
     "db:refresh-ev-stats": "pnpm --filter @carplates/scripts refresh-ev-stats",
     "db:refresh-theft-stats": "pnpm --filter @carplates/scripts refresh-theft-stats",
     "db:refresh-vin-flags": "pnpm --filter @carplates/scripts refresh-vin-flags",
+    "db:refresh-vin-patterns": "pnpm --filter @carplates/scripts refresh-vin-patterns",
     "db:refresh-ownership-stats": "pnpm --filter @carplates/scripts refresh-ownership-stats",
     "db:refresh-region-brand-stats": "pnpm --filter @carplates/scripts refresh-region-brand-stats",
     "db:refresh-region-facet-stats": "pnpm --filter @carplates/scripts refresh-region-facet-stats",
