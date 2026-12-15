@@ -14,6 +14,7 @@ export const OFFLINE_LIMITS = {
   fuel: 400,
   vdb: 400,
   rdw: 400,
+  'fi-stats': 400,
   origin: 400,
   'brand-pronunciation': 200,
   wiki: 200,

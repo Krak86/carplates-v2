@@ -72,7 +72,7 @@ function summarize(source: string, rows: readonly FuelReferenceRow[]): FuelEcono
  * WITH the registry's model key. Failing that, the registry's key may be the longer one ("LAND CRUISER 200" vs
  * "landcruiser") — then the longest reference key that is a prefix of it. Input rows must already be one make.
  */
-export function matchModelRows<T extends FuelReferenceRow>(makeRows: readonly T[], mdl: string): T[] {
+export function matchModelRows<T extends { modelKey: string }>(makeRows: readonly T[], mdl: string): T[] {
   const forward = makeRows.filter(r => r.modelKey.startsWith(mdl))
   if (forward.length > 0) return forward
   const reverse = makeRows.filter(r => r.modelKey.length >= 2 && mdl.startsWith(r.modelKey))

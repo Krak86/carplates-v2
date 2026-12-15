@@ -55,7 +55,11 @@ import {
   dataStatusResponseSchema,
   dataVersionResponseSchema,
   euroNcapRatingsResponseSchema,
-  fuelEconomyResponseSchema,
+  fiOverviewSchema,
+  fiStatsResponseSchema,
+  fuelRealOverviewSchema,
+  fuelRealYearsResponseSchema,
+  fuelEconomyWithRealResponseSchema,
   fxResponseSchema,
   caRecallsResponseSchema,
   auctionResponseSchema,
@@ -211,7 +215,11 @@ import type {
   CardBundleResponse,
   CncapRatingsResponse,
   EuroNcapRatingsResponse,
-  FuelEconomyResponse,
+  FiOverview,
+  FiStatsResponse,
+  FuelRealOverview,
+  FuelRealYearsResponse,
+  FuelEconomyWithRealResponse,
   FxResponse,
   CaRecallsResponse,
   AuctionResponse,
@@ -717,6 +725,35 @@ export async function getRdw(brand: string, model: string, year: number, kind?: 
   return rdwResponseSchema.parse(await getJson(`/api/rdw?${params.toString()}`))
 }
 
+/** Fleet-level Finnish roll-ups (age, fuel mix by first-use year, longest-living ranking); online-only. */
+export async function getFiOverview(): Promise<FiOverview> {
+  return fiOverviewSchema.parse(await getJson('/api/fi-stats/overview'))
+}
+
+/** OBFCM real-world fuel of one model by registration year (catalog table); online-only. */
+export async function getFuelRealYears(make: string, model: string): Promise<FuelRealYearsResponse> {
+  const params = new URLSearchParams({ make, model })
+  return fuelRealYearsResponseSchema.parse(await getJson(`/api/fuel/real-world?${params.toString()}`))
+}
+
+/** OBFCM roll-ups (gap by fuel and brand, thirsty / frugal boards, PHEV electric share); online-only. */
+export async function getFuelRealOverview(): Promise<FuelRealOverview> {
+  return fuelRealOverviewSchema.parse(await getJson('/api/fuel/real-world/overview'))
+}
+
+export async function getFiStats(
+  brand: string,
+  model: string,
+  year: number,
+  fuel?: string | null,
+  kind?: string | null
+): Promise<FiStatsResponse> {
+  const params = new URLSearchParams({ brand, model, year: String(year) })
+  if (fuel) params.set('fuel', fuel)
+  if (kind) params.set('kind', kind)
+  return fiStatsResponseSchema.parse(await getJson(`/api/fi-stats?${params.toString()}`))
+}
+
 export async function getRdwRecalls(brand: string, model: string): Promise<RdwRecallsResponse> {
   const params = new URLSearchParams({ brand, model })
   return rdwRecallsResponseSchema.parse(await getJson(`/api/rdw/recalls?${params.toString()}`))
@@ -792,11 +829,11 @@ export async function getFuelEconomy({
   year,
   fuel,
   capacity
-}: FuelEconomyParams): Promise<FuelEconomyResponse> {
+}: FuelEconomyParams): Promise<FuelEconomyWithRealResponse> {
   const params = new URLSearchParams({ make, model, year: String(year) })
   if (fuel) params.set('fuel', fuel)
   if (capacity) params.set('capacity', String(capacity))
-  return fuelEconomyResponseSchema.parse(await getJson(`/api/fuel?${params.toString()}`))
+  return fuelEconomyWithRealResponseSchema.parse(await getJson(`/api/fuel?${params.toString()}`))
 }
 
 /** Free-text search over the vector index; online-only. 503 = the embedding model is missing or busy, 400 = bad `q`. */

@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common'
 import { describe, expect, it, vi } from 'vitest'
 
+import type { RealWorldStatsService } from '../fuel/real-world-stats.service.js'
 import type { AuctionsStatsService } from '../auctions/auctions-stats.service.js'
 import type { PlateService } from '../plate/plate.service.js'
 import type { StatsService } from '../stats/stats.service.js'
@@ -33,13 +34,19 @@ const registration = {
 }
 
 function make(
-  over: { plates?: Partial<PlateService>; stats?: Partial<StatsService>; auctions?: Partial<AuctionsStatsService> } = {}
+  over: {
+    plates?: Partial<PlateService>
+    stats?: Partial<StatsService>
+    auctions?: Partial<AuctionsStatsService>
+    realWorld?: Partial<RealWorldStatsService>
+  } = {}
 ) {
   const plates = { lookup: vi.fn(), history: vi.fn(), ...over.plates } as unknown as PlateService
   const stats = { top: vi.fn(), field: vi.fn(), regionBrands: vi.fn(), ...over.stats } as unknown as StatsService
   const auctions = { stats: vi.fn(), ...over.auctions } as unknown as AuctionsStatsService
-  const tools = new ChatTools(plates, {} as VinService, stats, auctions)
-  return { tools, plates, stats, auctions }
+  const realWorld = { years: vi.fn(), ...over.realWorld } as unknown as RealWorldStatsService
+  const tools = new ChatTools(plates, {} as VinService, stats, auctions, realWorld)
+  return { tools, plates, stats, auctions, realWorld }
 }
 
 describe('ChatTools', () => {
@@ -138,6 +145,39 @@ describe('ChatTools', () => {
     const vague = await tools.run('compare_cars', { a: { make: 'Kia', model: 'Ceed' }, b: null })
     expect(vague.source?.url).toBe('/compare')
     expect(vague.data).toMatchObject({ carsPreloaded: 0 })
+  })
+
+  it('real_world_fuel returns the per-year OBFCM rows with a catalog link, and not_found on a miss', async () => {
+    const { tools } = make({
+      realWorld: {
+        years: vi.fn(async (mk: string, md: string) => ({
+          make: mk,
+          model: md,
+          rows:
+            md === 'corolla'
+              ? [
+                  {
+                    year: 2022,
+                    fuelCategory: 'petrol',
+                    powertrain: 'ice',
+                    n: 900,
+                    small: false,
+                    rwL100P50: 6.7,
+                    rwKwh100P50: null,
+                    officialL100P50: 5.9,
+                    gapPctP50: 14,
+                    edsPctP50: null
+                  }
+                ]
+              : []
+        }))
+      } as unknown as Partial<RealWorldStatsService>
+    })
+    const hit = await tools.run('real_world_fuel', { make: 'Toyota', model: 'corolla' })
+    expect(hit.data).toMatchObject({ rows: [{ year: 2022, realL100: 6.7, gapPercent: 14 }] })
+    expect(hit.source?.url).toBe('/cars/toyota/corolla')
+    expect((await tools.run('real_world_fuel', { make: 'Toyota', model: 'nope' })).data).toEqual({ error: 'not_found' })
+    expect((await tools.run('real_world_fuel', {})).data).toEqual({ error: 'invalid_arguments' })
   })
 
   it('auction_top sorts by lots, caps to 10 and carries the data date', async () => {

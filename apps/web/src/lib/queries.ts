@@ -82,6 +82,10 @@ import {
   getWikiSpecs,
   getNhtsaComplaints,
   getNhtsaRecalls,
+  getFiOverview,
+  getFiStats,
+  getFuelRealOverview,
+  getFuelRealYears,
   getRdwRecalls,
   getOrigin,
   getVdb,
@@ -574,6 +578,34 @@ export function rdwQuery(brand: string, model: string, year: number, kind?: stri
   return queryOptions({
     queryKey: ['rdw', brand, model, year, kind ?? null],
     queryFn: () => getRdw(brand, model, year, kind),
+    staleTime: Infinity
+  })
+}
+
+// Finnish register (Traficom) aggregates for a model (pnpm ingest:traficom) — persisted reference data, cached offline in the fi-stats group.
+export function fiStatsQuery(brand: string, model: string, year: number, fuel?: string | null, kind?: string | null) {
+  return queryOptions({
+    queryKey: ['fi-stats', brand, model, year, fuel ?? null, kind ?? null],
+    queryFn: () => getFiStats(brand, model, year, fuel, kind),
+    staleTime: Infinity
+  })
+}
+
+// Finnish fleet roll-ups for /stats and the longest-living ranking, and OBFCM roll-ups for /fuel and the rankings: online-only
+// (heads outside OFFLINE_LIMITS), stable until the next re-ingest.
+export function fiOverviewQuery() {
+  return queryOptions({ queryKey: ['fi-overview'], queryFn: getFiOverview, staleTime: Infinity })
+}
+
+export function fuelRealOverviewQuery() {
+  return queryOptions({ queryKey: ['fuel-real-overview'], queryFn: getFuelRealOverview, staleTime: Infinity })
+}
+
+// OBFCM real-world fuel of one model by registration year (catalog block): online-only like the catalog itself.
+export function fuelRealYearsQuery(make: string, model: string) {
+  return queryOptions({
+    queryKey: ['fuel-real-years', make, model],
+    queryFn: () => getFuelRealYears(make, model),
     staleTime: Infinity
   })
 }

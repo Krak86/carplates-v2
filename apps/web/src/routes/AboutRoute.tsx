@@ -38,6 +38,13 @@ const SOURCES: readonly Source[] = [
     tile: 'bg-red-700'
   },
   { key: 'rdw', label: 'RDW', url: 'https://opendata.rdw.nl', icon: '/icons/sources/rdw.webp' },
+  { key: 'traficom', label: 'Traficom', url: 'https://tieto.traficom.fi/en/open-data', tile: 'bg-blue-700' },
+  {
+    key: 'obfcm',
+    label: 'EC JRC OBFCM',
+    url: 'https://doi.org/10.2905/JRC.HYDCCWG',
+    tile: 'bg-blue-700'
+  },
   {
     key: 'ev',
     label: 'Open EV Data',

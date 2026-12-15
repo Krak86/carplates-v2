@@ -36,6 +36,8 @@ export type Dataset = {
   job?: string
   /** Days between syncs when that differs from the cadence: the plates job polls twice a week for a source that publishes monthly. */
   checkEveryDays?: number
+  /** ISO date the source was added to the site: it lists under "New sources" for this and the previous calendar week. */
+  addedOn?: string
   /** ISO date of the last manual refresh (the seed CSV's last export). For a job it is the day the schedule went live and only covers the time before its first recorded run. */
   refreshedOn?: string
   /** The newest record date is a month, not a day (the source publishes whole months): shown as "November 2026". */

@@ -9,6 +9,7 @@ import { dataStatusQuery } from '@/lib/queries'
 import DatasetGroup from '@/routes/data-status/DatasetGroup'
 import { DATASETS } from '@/routes/data-status/datasets'
 import { countByStatus, datasetStatus, groupByCadence, registryStatus } from '@/routes/data-status/helpers'
+import NewSources from '@/routes/data-status/NewSources'
 import RunHistory from '@/routes/data-status/RunHistory'
 import StatusChip from '@/routes/data-status/StatusChip'
 import { STATUSES } from '@/routes/data-status/types'
@@ -77,6 +78,8 @@ export default function DataStatusRoute(): ReactNode {
               ))}
             </ul>
           </Card>
+
+          <NewSources />
 
           <RunHistory jobs={jobs} />
 

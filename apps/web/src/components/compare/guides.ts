@@ -27,6 +27,7 @@ const GROUP_GUIDES: Readonly<Record<CompareGroup, readonly GuidePath[]>> = {
   safety: [SAFETY_PATH],
   reliability: [RECALLS_PATH],
   ukraine: [FLEET_PATH],
+  finland: [],
   exact: [VIN_PATH]
 }
 

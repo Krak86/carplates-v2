@@ -16,6 +16,7 @@ import {
   caRecallsQuery,
   cncapRatingsQuery,
   euroNcapRatingsQuery,
+  fiStatsQuery,
   fuelEconomyQuery,
   fxQuery,
   generationQuery,
@@ -120,7 +121,8 @@ export function useCopyAllInfoActions(params: CopyAllInfoParams): UseCopyAllInfo
       lemmy,
       stockNews,
       wanted,
-      auctionLots
+      auctionLots,
+      fiStats
     ] = await Promise.all([
       plate ? safe(queryClient.ensureQueryData(plateHistoryQuery(plate))) : Promise.resolve(null),
       params.vinDecodeResults == null && vin ? safe(queryClient.ensureQueryData(vinQuery(vin))) : Promise.resolve(null),
@@ -203,6 +205,14 @@ export function useCopyAllInfoActions(params: CopyAllInfoParams): UseCopyAllInfo
         : Promise.resolve(null),
       plate || vin
         ? safe(queryClient.ensureQueryData({ ...auctionLotsQuery(plate, vin), ...FAIL_FAST_OFFLINE }))
+        : Promise.resolve(null),
+      hasRatingsQuery
+        ? safe(
+            queryClient.ensureQueryData({
+              ...fiStatsQuery(make, model, year, params.current?.fuel, params.current?.kind),
+              ...FAIL_FAST_OFFLINE
+            })
+          )
         : Promise.resolve(null)
     ])
 
@@ -262,6 +272,7 @@ export function useCopyAllInfoActions(params: CopyAllInfoParams): UseCopyAllInfo
       origin,
       wanted,
       auctionLots,
+      fiStats,
       lang: i18n.language
     }
   }

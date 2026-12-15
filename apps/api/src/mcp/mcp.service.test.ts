@@ -5,6 +5,7 @@ import type { SemanticSearchService } from '../semantic-search/semantic-search.s
 import type { SimilarModelsService } from '../semantic-search/similar-models.service.js'
 import type { AuctionsStatsService } from '../auctions/auctions-stats.service.js'
 import type { CatalogService } from '../catalog/catalog.service.js'
+import type { RealWorldStatsService } from '../fuel/real-world-stats.service.js'
 import type { StatsService } from '../stats/stats.service.js'
 import type { WantedStatsService } from '../wanted/wanted-stats.service.js'
 import { jsonResult, MAX_RESULT_CHARS } from './helpers.js'
@@ -74,13 +75,17 @@ const catalogMake = vi.fn((make: string) =>
   Promise.resolve(make === 'skoda' ? { make, models: [{ model: 'octavia', modelName: 'Octavia', n: 4 }] } : null)
 )
 const catalogMakes = vi.fn(() => Promise.resolve([{ make: 'skoda', makeName: 'Skoda', n: 4 }]))
+const realWorldYears = vi.fn((_make: string, _model: string) =>
+  Promise.resolve({ make: 'volkswagen', model: 'golf', rows: [{ year: 2022 }] })
+)
 const service = new McpService(
   { search } as unknown as SemanticSearchService,
   { similar } as unknown as SimilarModelsService,
   { get: statsGet, ownership: ownershipFn } as unknown as StatsService,
   { stats: wantedStats, theft: theftFn } as unknown as WantedStatsService,
   { stats: auctionStats, prices: pricesFn } as unknown as AuctionsStatsService,
-  { get: catalogGet, make: catalogMake, makes: catalogMakes } as unknown as CatalogService
+  { get: catalogGet, make: catalogMake, makes: catalogMakes } as unknown as CatalogService,
+  { years: realWorldYears } as unknown as RealWorldStatsService
 )
 
 async function rpc(method: string, params?: unknown): Promise<{ status: number; json: Record<string, any> | null }> {
@@ -196,6 +201,10 @@ describe('McpService', () => {
   it('catalog_model returns a model, a make with model links, or an error for an unknown page', async () => {
     const model = JSON.parse((await callTool('catalog_model', { make: 'volkswagen', model: 'golf' })).content[0].text)
     expect(model.url).toMatch(/\/cars\/volkswagen\/golf$/)
+    expect(model.realWorldFuel).toEqual([{ year: 2022 }])
+    realWorldYears.mockRejectedValueOnce(new Error('db down'))
+    const noFuel = JSON.parse((await callTool('catalog_model', { make: 'volkswagen', model: 'golf' })).content[0].text)
+    expect(noFuel.realWorldFuel).toBeUndefined()
     const make = JSON.parse((await callTool('catalog_model', { make: 'skoda' })).content[0].text)
     expect(make.models[0].url).toMatch(/\/cars\/skoda\/octavia$/)
     const missing = await callTool('catalog_model', { make: 'nope' })

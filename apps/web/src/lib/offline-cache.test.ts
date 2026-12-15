@@ -38,6 +38,7 @@ const keys = (c: PersistedClient): unknown[] => c.clientState.queries.map(q => q
 describe('offlineGroup', () => {
   it('maps persisted query families and ignores the rest', () => {
     expect(offlineGroup(['plate', 'AA1234BB'])).toBe('plate')
+    expect(offlineGroup(['fi-stats', 'TOYOTA', 'COROLLA', 2015, null, null])).toBe('fi-stats')
     expect(offlineGroup(['safety', 'euroncap', 'KIA', 'RIO', 2020])).toBe('safety')
     expect(offlineGroup(['search', 'brands', 'ki'])).toBeNull()
     expect(offlineGroup(['photos', 'KIA', 'RIO', 2020])).toBeNull()

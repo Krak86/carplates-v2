@@ -682,6 +682,72 @@ export {
   pickRdwYear,
   type RdwReferenceRow
 } from './rdwMatch.js'
+export {
+  FI_MIN_N,
+  FI_MIN_DISPLAY_N,
+  FI_MIN_KM_N,
+  FI_MAX_KM,
+  FI_KM_MIN_AGE,
+  isFiKmReliable,
+  isSmallFiSample,
+  matchFiModel,
+  selectFiRows,
+  wantedFiFuels,
+  type FiReferenceRow,
+  type FiYearRow
+} from './fiMatch.js'
+export {
+  fiAgeBucketSchema,
+  fiFleetYearSchema,
+  fiLongevityRowSchema,
+  fiMatchSchema,
+  fiOverviewSchema,
+  fiSpecsSchema,
+  fiStatsResponseSchema,
+  fiYearSchema,
+  type FiFleetYear,
+  type FiLongevityRow,
+  type FiMatch,
+  type FiOverview,
+  type FiSpecs,
+  type FiStatsResponse,
+  type FiYear
+} from './fi.js'
+export {
+  fuelEconomyWithRealResponseSchema,
+  fuelRealModelRowSchema,
+  fuelRealOverviewSchema,
+  fuelRealWorldSchema,
+  fuelRealYearRowSchema,
+  fuelRealYearsResponseSchema,
+  type FuelEconomyWithRealResponse,
+  type FuelRealModelRow,
+  type FuelRealOverview,
+  type FuelRealWorld,
+  type FuelRealYearRow,
+  type FuelRealYearsResponse
+} from './fuelReal.js'
+export {
+  FI_LONGEVITY_BOARD,
+  FI_LONGEVITY_MAX_AGE,
+  FI_LONGEVITY_MIN_N,
+  FI_LONGEVITY_MIN_YEARS,
+  FI_LONGEVITY_YEAR_MIN_N,
+  FI_LONGEVITY_RANK_MIN_N,
+  FI_MATURE_AGE,
+  FI_OLD_AGE,
+  buildFiOverview,
+  fiOldShare,
+  type FiLongevity,
+  type FiRow
+} from './fiOverview.js'
+export {
+  FUEL_REAL_BOARD_MIN_N,
+  FUEL_REAL_BRAND_MIN_N,
+  buildFuelRealOverview,
+  fuelRealYearRows,
+  type FuelRealStatsRow
+} from './fuelRealOverview.js'
 export { makeKey, modelKey, brandCandidateKey } from './vehicleKey.js'
 export {
   MIN_PREFIX_KEY_LENGTH,
@@ -733,6 +799,24 @@ export {
   type FuelCriteria,
   type FuelReferenceRow
 } from './fuelMatch.js'
+export {
+  FUEL_REAL_MIN_N,
+  FUEL_REAL_SMALL_N,
+  FUEL_REAL_GAP_MIN_PCT,
+  FUEL_REAL_GAP_MAX_PCT,
+  FUEL_REAL_FIRST_YEAR,
+  FUEL_REAL_LAST_YEAR,
+  FUEL_REAL_POWERTRAINS,
+  FUEL_REAL_CATEGORIES,
+  isSmallFuelRealSample,
+  isPlausibleFuelRealGap,
+  selectFuelRealWorld,
+  type FuelRealPowertrain,
+  type FuelRealCategory,
+  type FuelRealRow,
+  type FuelRealEstimate,
+  type FuelRealCriteria
+} from './fuelRealMatch.js'
 export {
   CO2_SCORE_MAX_G_KM,
   CO2_BANDS,

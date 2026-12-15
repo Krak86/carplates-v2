@@ -1,4 +1,4 @@
-import { CURATED_YEAR_FROM, RDW_MIN_DISPLAY_N } from '@carplates/shared'
+import { CURATED_YEAR_FROM, FI_LONGEVITY_MIN_N, RDW_MIN_DISPLAY_N, fiOldShare } from '@carplates/shared'
 
 import { ukrPrice } from '@/components/EstimatedValue.helpers'
 import { appliesToFuel, SPEC_ROWS, type SpecRowDef } from '@/components/RdwSpecs.helpers'
@@ -154,6 +154,75 @@ function specRows(side: Side, group: CompareGroup): CompareRow[] {
       ...(thin ? { smallSample: true } : {})
     })
   })
+}
+
+/** Real-world consumption (EU OBFCM): litres and the gap to the label for a combustion car; kWh and the electric share for a plug-in hybrid (no litre ranking against a car that also runs on a battery). */
+function realWorldRows(side: Side): CompareRow[] {
+  const rw = (x: CompareLoaded): CompareLoaded['realWorld'] => x.realWorld ?? null
+  const ice = (x: CompareLoaded): boolean => !!rw(x) && rw(x)?.powertrain !== 'phev'
+  const phev = (x: CompareLoaded): boolean => rw(x)?.powertrain === 'phev'
+  const small = side.some(x => !!rw(x)?.small)
+  const real = (id: string, pick: (x: CompareLoaded) => number | null, extra: Partial<CompareRow>): CompareRow =>
+    row({
+      id,
+      group: 'economy',
+      labelKey: `compare.row.${id}`,
+      values: both(side, pick),
+      valueKind: 'number',
+      source: 'obfcm',
+      aboutKey: 'compare.about.realWorld',
+      ...(small ? { smallSample: true } : {}),
+      ...extra
+    })
+  return [
+    real('realL100', x => (ice(x) ? (rw(x)?.rwL100P50 ?? null) : null), {
+      unitKey: 'co2.unitL100',
+      direction: 'lower',
+      decimals: 1
+    }),
+    real('realGap', x => (ice(x) && rw(x)?.gapPctP50 != null ? Math.round(rw(x)?.gapPctP50 ?? 0) : null), {
+      valueKind: 'percent',
+      direction: 'lower'
+    }),
+    real('realKwh100', x => (phev(x) ? (rw(x)?.rwKwh100P50 ?? null) : null), {
+      unitKey: 'co2.unitKwh100',
+      decimals: 1
+    }),
+    real('realEds', x => (phev(x) && rw(x)?.edsPctP50 != null ? Math.round(rw(x)?.edsPctP50 ?? 0) : null), {
+      valueKind: 'percent'
+    })
+  ]
+}
+
+/** What the Finnish register says about the model: typical odometer at the last inspection, cars of this year still registered, the old-age share. All neutral: they follow how the model sold and how Finns drive. */
+function finlandRows(side: Side): CompareRow[] {
+  const fi = (x: CompareLoaded): CompareLoaded['fi'] => x.fi ?? null
+  const small = side.some(x => !!fi(x)?.small)
+  const line = (id: string, pick: (x: CompareLoaded) => number | null, extra: Partial<CompareRow> = {}): CompareRow =>
+    row({
+      id,
+      group: 'finland',
+      labelKey: `compare.row.${id}`,
+      values: both(side, pick),
+      valueKind: 'number',
+      source: 'traficom',
+      aboutKey: `compare.about.${id}`,
+      ...extra
+    })
+  const km = (x: CompareLoaded): number | null => {
+    const v = fi(x)?.mileage?.p50
+    return v == null ? null : Math.round(v / 1000) * 1000
+  }
+  const oldShare = (x: CompareLoaded): number | null => {
+    const m = fi(x)
+    const s = m?.byYear ? fiOldShare(m.byYear, m.sourceYear, FI_LONGEVITY_MIN_N) : null
+    return s ? Math.round(s.share * 100) : null
+  }
+  return [
+    line('fiKm', km, { unitKey: 'fi.unitKm', ...(small ? { smallSample: true } : {}) }),
+    line('fiCars', x => fi(x)?.n ?? null, small ? { smallSample: true } : {}),
+    line('fiOldShare', oldShare, { valueKind: 'percent' })
+  ]
 }
 
 function engineRows(side: Side, t: Translate): CompareRow[] {
@@ -394,10 +463,12 @@ export function buildCompareRows(a: CompareLoaded, b: CompareLoaded, t: Translat
     ...engineRows(side, t),
     ...sizeRows(side),
     ...specRows(side, 'economy'),
+    ...realWorldRows(side),
     ...priceRows(side, nowYear),
     ...safetyRows(side),
     ...reliabilityRows(side),
     ...ukraineRows(side),
+    ...finlandRows(side),
     ...exactRows(side)
   ]
 }

@@ -5,8 +5,44 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-15',
-    version: 'v2.1914',
+    version: 'v2.1924',
     items: [
+      item(
+        'new',
+        'Кнопка «Зберегти як зображення» у блоках реальної витрати та типового пробігу: картка «реально проти паспорта» і «типовий пробіг за рік» для поширення',
+        'Кнопка «Сохранить как изображение» в блоках реального расхода и типичного пробега: карточка «реально против паспорта» и «типичный пробег за год» для публикации',
+        'A "Save as image" button in the real-world fuel and typical mileage blocks: a shareable "real vs label" and "typical km per year" card'
+      ),
+      item(
+        'new',
+        'Чат-асистент і семантичний пошук знають реальну витрату пального моделей та довговічність за даними Фінляндії; MCP-інструмент catalog_model віддає реальну витрату за роками, а в чаті з’явився інструмент «Реальна витрата пального»',
+        'Чат-ассистент и семантический поиск знают реальный расход топлива моделей и долговечность по данным Финляндии; MCP-инструмент catalog_model отдаёт реальный расход по годам, а в чате появился инструмент «Реальный расход топлива»',
+        'The chat assistant and semantic search now know the real-world fuel use of models and their longevity from Finnish data; the catalog_model MCP tool returns real consumption by year, and the chat has a "Real-world fuel consumption" tool'
+      ),
+      item(
+        'new',
+        'Реальна витрата та пробіг на сторінках моделей, у порівнянні, на /fuel і /stats: таблиця реальної витрати за роками реєстрації, пробіг за віком і «ще на дорозі» у Фінляндії, рейтинги найспрагненіших і найдовговічніших моделей, різниця між реальною та паспортною витратою за пальним і марками, частка їзди на електриці у гібридів із підзарядкою, парк Фінляндії поруч з Україною',
+        'Реальный расход и пробег на страницах моделей, в сравнении, на /fuel и /stats: таблица реального расхода по годам регистрации, пробег по возрасту и «ещё на дороге» в Финляндии, рейтинги самых прожорливых и самых долговечных моделей, разница между реальным и паспортным расходом по топливу и маркам, доля езды на электричестве у гибридов с подзарядкой, парк Финляндии рядом с Украиной',
+        'Real-world consumption and mileage on model pages, in compare, on /fuel and /stats: a table of real consumption by registration year, mileage by age and "still on the road" in Finland, rankings of the thirstiest and longest-living models, the gap between real and official consumption by fuel and brand, the electric share of plug-in hybrids, and the Finnish fleet next to Ukraine'
+      ),
+      item(
+        'new',
+        'Реальна витрата пального на сторінці авто (дані ЄС, OBFCM): скільки моделі витрачають у реальній їзді та на скільки це більше за офіційну цифру, а для гібридів із підзарядкою - кВт·год і частка їзди на електриці. Поруч - калькулятор річних витрат: впишіть пробіг і ціну пального, вони зберігаються лише у вашому браузері',
+        'Реальный расход топлива на странице авто (данные ЕС, OBFCM): сколько модели расходуют в реальной езде и насколько это больше официальной цифры, а для гибридов с подзарядкой - кВт·ч и доля езды на электричестве. Рядом - калькулятор годовых затрат: впишите пробег и цену топлива, они хранятся только в вашем браузере',
+        'Real-world fuel consumption on the car page (EU OBFCM data): what the model really uses and how far that is above the official figure, and for plug-in hybrids the kWh and the share of driving on electricity. A yearly cost calculator sits next to it: enter your distance and fuel price, they stay in your browser only'
+      ),
+      item(
+        'new',
+        'Блок «Типовий пробіг (Фінляндія)»: який пробіг мали авто цієї моделі та віку на останньому техогляді у Фінляндії, графік пробігу за віком, скільки авто моделі ще на дорозі за роками, а також кольори й кузови. Це не поточний пробіг вашого авто. Дані Traficom (CC BY 4.0)',
+        'Блок «Типичный пробег (Финляндия)»: какой пробег имели авто этой модели и возраста на последнем техосмотре в Финляндии, график пробега по возрасту, сколько авто модели ещё на дороге по годам, а также цвета и кузова. Это не текущий пробег вашего авто. Данные Traficom (CC BY 4.0)',
+        'A "Typical mileage (Finland)" block: the odometer reading cars of this model and age had at their last inspection in Finland, a mileage-by-age chart, how many cars of the model are still on the road per year, plus colours and body types. It is not your car\'s current mileage. Data from Traficom (CC BY 4.0)'
+      ),
+      item(
+        'improved',
+        'Підказка біля оцінки викидів тепер каже, наскільки реальна витрата схожих авто відрізняється від офіційної; характеристики моделі, якої немає в реєстрі Нідерландів, добираються з реєстру Фінляндії',
+        'Подсказка у оценки выбросов теперь говорит, насколько реальный расход похожих авто отличается от официального; характеристики модели, которой нет в реестре Нидерландов, добираются из реестра Финляндии',
+        'The emissions score hint now says how far the real-world consumption of similar cars is from the official figure, and specs of a model missing from the Dutch register are filled from the Finnish one'
+      ),
       item(
         'improved',
         'Ціни проданих лотів на сторінці авто та моделі: поки вони вантажаться, видно заготовку, потім блок плавно з’являється',

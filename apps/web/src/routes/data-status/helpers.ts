@@ -59,3 +59,22 @@ export function countByStatus(statuses: readonly Status[]): Partial<Record<Statu
   for (const status of statuses) counts[status] = (counts[status] ?? 0) + 1
   return counts
 }
+
+/** Monday 00:00 UTC of the week containing `date`. */
+function weekStart(date: Date): number {
+  const day = (date.getUTCDay() + 6) % 7
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - day)
+}
+
+/** Sources added this calendar week (Monday start, UTC) and the one before, each newest first. */
+export function newSources(
+  datasets: readonly Dataset[],
+  now: Date = new Date()
+): { thisWeek: Dataset[]; lastWeek: Dataset[] } {
+  const start = weekStart(now)
+  const week = 7 * DAY_MS
+  const added = (d: Dataset): number => (d.addedOn ? new Date(`${d.addedOn}T00:00:00Z`).getTime() : Number.NaN)
+  const inRange = (from: number, to: number): Dataset[] =>
+    datasets.filter(d => added(d) >= from && added(d) < to).sort((a, b) => added(b) - added(a))
+  return { thisWeek: inRange(start, start + week), lastWeek: inRange(start - week, start) }
+}

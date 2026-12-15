@@ -36,7 +36,8 @@ import ShareButton from '@/components/ShareButton'
 import SpecGroupJump from '@/components/SpecGroupJump'
 import VinToggleSection from '@/components/vin/VinToggleSection'
 import { cn } from '@/lib/cn'
-import { rdwQuery } from '@/lib/queries'
+import { fiStatsQuery, rdwQuery } from '@/lib/queries'
+import { fiMatchToRdwSpecs } from '@/components/FiMileage.helpers'
 import { scrollElementIntoView } from '@/lib/share-section'
 import ReadGuideLink from '@/components/ReadGuideLink'
 import { EXTREMES_PATH } from '@/routes/read/links'
@@ -139,18 +140,30 @@ export default function RdwSpecs({
     ...rdwQuery(brand ?? '', model ?? '', year ?? 0, kind),
     enabled: !!(brand && model && year)
   })
-  const match = data?.match
+  const rdwMatch = data?.match
+
+  // Where the Dutch register has no match, Traficom (Finland, EU-spec as well) can still fill the block.
+  const rdwMissed = !!data && !rdwMatch
+  const fi = useQuery({
+    ...fiStatsQuery(brand ?? '', model ?? '', year ?? 0, fuel, kind),
+    enabled: !!(brand && model && year) && rdwMissed
+  })
+  const fiMatch = rdwMissed ? fi.data?.match : null
+  const fiSpecs = fiMatch ? fiMatchToRdwSpecs(fiMatch) : null
+  const isFi = !rdwMatch && !!fiMatch && !!fiSpecs
+  const match = rdwMatch ?? (isFi ? { ...fiMatch, specs: fiSpecs } : null)
+  const hasMatch = !!match
 
   useEffect(() => {
-    if (isShared && match && sectionRef.current) scrollElementIntoView(sectionRef.current)
-  }, [isShared, match])
+    if (isShared && hasMatch && sectionRef.current) scrollElementIntoView(sectionRef.current)
+  }, [isShared, hasMatch])
 
   // A link elsewhere on the card: scroll to the asked group once the block has rendered.
   useEffect(() => {
-    if (openSignal === 0 || !match || !sectionRef.current) return
+    if (openSignal === 0 || !hasMatch || !sectionRef.current) return
     const group = openGroup && sectionRef.current.querySelector<HTMLElement>(`[data-spec-group="${openGroup}"]`)
     scrollElementIntoView(group || sectionRef.current)
-  }, [openSignal, openGroup, match])
+  }, [openSignal, openGroup, hasMatch])
 
   if (!match) return null
 
@@ -159,20 +172,33 @@ export default function RdwSpecs({
   const locale = i18n.language === 'ua' ? 'uk' : i18n.language
   const count = approxCount(specs.n, locale)
   const name = `${match.makeName} ${match.modelName}`
-  const info = [
-    t('rdw.info.lead', { name }),
-    t('rdw.info.sample', { n: count, year: specs.year }),
-    isSmall && t('rdw.info.small', { n: specs.n }),
-    t('rdw.info.approx'),
-    !match.exactYear && t('rdw.info.nearYear', { year: specs.year }),
-    match.how === 'prefix' && t('rdw.info.loose'),
-    match.crossMake && t('rdw.info.crossMake', { name }),
-    t('rdw.info.spread'),
-    t('rdw.info.co2'),
-    SPEC_ROWS.some(def => def.key === 'price' && def.pick(specs)) && t('rdw.info.price'),
-    t('rdw.info.fuelMix'),
-    t('rdw.info.credit')
-  ]
+  const info = (
+    isFi
+      ? [
+          t('rdw.info.leadFi', { name }),
+          t('rdw.info.sampleFi', { n: count, year: specs.year }),
+          isSmall && t('rdw.info.small', { n: specs.n }),
+          t('rdw.info.approx'),
+          !match.exactYear && t('rdw.info.nearYear', { year: specs.year }),
+          match.how === 'prefix' && t('rdw.info.loose'),
+          match.crossMake && t('rdw.info.crossMake', { name }),
+          t('rdw.info.creditFi')
+        ]
+      : [
+          t('rdw.info.lead', { name }),
+          t('rdw.info.sample', { n: count, year: specs.year }),
+          isSmall && t('rdw.info.small', { n: specs.n }),
+          t('rdw.info.approx'),
+          !match.exactYear && t('rdw.info.nearYear', { year: specs.year }),
+          match.how === 'prefix' && t('rdw.info.loose'),
+          match.crossMake && t('rdw.info.crossMake', { name }),
+          t('rdw.info.spread'),
+          t('rdw.info.co2'),
+          SPEC_ROWS.some(def => def.key === 'price' && def.pick(specs)) && t('rdw.info.price'),
+          t('rdw.info.fuelMix'),
+          t('rdw.info.credit')
+        ]
+  )
     .filter(Boolean)
     .join('\n')
 
@@ -216,7 +242,7 @@ export default function RdwSpecs({
         }
         info={
           <InfoPopover label={t('vin.info.about', { field: t('rdw.title') })} title={t('rdw.title')}>
-            <InfoText text={info} highlight={[name, 'RDW']} />
+            <InfoText text={info} highlight={[name, isFi ? 'Traficom' : 'RDW']} />
           </InfoPopover>
         }
         actions={<ShareButton section="specs" label={t('share.button', { section: t('rdw.title') })} />}
@@ -237,10 +263,10 @@ export default function RdwSpecs({
         <div className="overflow-hidden">
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span
-              title={t('rdw.marketHint')}
+              title={t(isFi ? 'rdw.marketHintFi' : 'rdw.marketHint')}
               className="inline-block rounded-full border border-[var(--color-border)] px-2 py-0.5 text-xs text-[var(--color-muted)]"
             >
-              {t('rdw.market')}
+              {t(isFi ? 'rdw.marketFi' : 'rdw.market')}
             </span>
             <span className="text-xs text-[var(--color-muted)]">
               {t('rdw.sampleBadge', { n: count, year: specs.year })}
@@ -248,7 +274,7 @@ export default function RdwSpecs({
           </div>
 
           <p className="mt-2 text-xs text-[var(--color-muted)]">
-            {t('rdw.footnote', { name, n: count, year: specs.year })}{' '}
+            {t(isFi ? 'rdw.footnoteFi' : 'rdw.footnote', { name, n: count, year: specs.year })}{' '}
             {brand && model && year && (
               <Link
                 viewTransition

@@ -111,6 +111,8 @@ export const SOURCE = {
   iihs: { label: 'IIHS', url: 'https://www.iihs.org' },
   fuel: { label: 'EPA fueleconomy.gov / EEA', url: 'https://www.fueleconomy.gov' },
   rdw: { label: 'RDW open data', url: 'https://opendata.rdw.nl' },
+  obfcm: { label: 'EU JRC OBFCM', url: 'https://doi.org/10.2905/JRC.HYDCCWG' },
+  traficom: { label: 'Traficom open data', url: 'https://tieto.traficom.fi/en/open-data' },
   canada: {
     label: 'Transport Canada',
     url: 'https://wwwapps.tc.gc.ca/Saf-Sec-Sur/7/VRDB-BDRV/search-recherche/menu.aspx'
@@ -170,6 +172,8 @@ export function buildSourcesSection(input: ExportInput & ExportNewsInput, t: Tra
   add(SOURCE.kncap, input.kncap)
   add(SOURCE.iihs, input.iihs)
   add(SOURCE.fuel, input.fuel)
+  add(SOURCE.obfcm, input.fuel?.realWorld)
+  add(SOURCE.traficom, input.fiStats?.match)
   add(SOURCE.rdw, input.rdw || input.rdwRecalls)
   add(SOURCE.canada, input.caRecalls)
   add(SOURCE.mot, input.mot)

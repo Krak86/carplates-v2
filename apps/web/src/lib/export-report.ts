@@ -4,7 +4,7 @@ import type {
   CaRecallsResponse,
   CncapRatingsResponse,
   EuroNcapRatingsResponse,
-  FuelEconomyResponse,
+  FuelEconomyWithRealResponse,
   FxResponse,
   IihsRatingsResponse,
   JncapRatingsResponse,
@@ -41,6 +41,8 @@ import type { ExportAuctionsInput } from '@/lib/export-auctions'
 import { buildOriginSection, buildWantedSection, WANTED_TONE, wantedVerdict } from '@/lib/export-verify'
 import type { ExportVerifyInput } from '@/lib/export-verify'
 import type { ExportNewsInput } from '@/lib/export-news'
+import { buildFiMileageSections, buildRealWorldSection } from '@/lib/export-open-data'
+import type { ExportOpenDataInput } from '@/lib/export-open-data'
 import { buildMotSections, buildRecallSections } from '@/lib/export-recalls-mot'
 import { orderedEditions } from '@/components/PressReviews.helpers'
 import { decileBand, isRareElsewhere } from '@/components/VdbChips.helpers'
@@ -171,6 +173,7 @@ export type ExportReport = {
 export type ExportVehicleInfo = { brand: string | null; model: string | null; year: number | null; body: string | null }
 
 export type ExportInput = ExportNewsInput &
+  Partial<Pick<ExportOpenDataInput, 'fiStats'>> &
   ExportAuctionsInput &
   ExportVerifyInput & {
     vehicle: ExportVehicleInfo
@@ -184,7 +187,7 @@ export type ExportInput = ExportNewsInput &
     vinHistoryActions: Registration[] | null
     wiki: WikiInfo | null
     /** Fuel/CO2 estimate for similar vehicles — the same data the ResultCard's "Emissions" section shows. */
-    fuel: FuelEconomyResponse | null
+    fuel: FuelEconomyWithRealResponse | null
     euroncap: EuroNcapRatingsResponse | null
     nhtsa: SafetyRatingsResponse | null
     jncap: JncapRatingsResponse | null
@@ -926,6 +929,7 @@ export function buildExportReport(input: ExportInput, t: Translate): ExportRepor
     buildVehicleSection(input, t),
     buildRankingsSection(input, t),
     buildEmissionsSection(input, t),
+    buildRealWorldSection(input, t, input.lang),
     buildVinDecodeSection(input, t),
     buildHistorySection('historyPlate', t('result.historyTitle'), input.plateHistoryActions, t, input.lang),
     buildHistorySection('historyVin', t('result.historyTitleVin'), input.vinHistoryActions, t, input.lang),
@@ -946,6 +950,7 @@ export function buildExportReport(input: ExportInput, t: Translate): ExportRepor
     ...buildPriceSections(input, t),
     ...buildRecallSections(input, t),
     ...buildMotSections(input.mot, t, input.lang),
+    ...buildFiMileageSections(input, t, input.lang),
     buildReviewsSection(input, t),
     buildWikiSection(input, t),
     ...buildNewsSections(input, t, input.lang),

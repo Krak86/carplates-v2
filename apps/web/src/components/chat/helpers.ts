@@ -156,7 +156,14 @@ export function reduceChat(state: ChatState, action: ChatAction): ChatState {
 }
 
 /** Server tool names with a translated label (`chat.tool.<name>`); anything else gets the generic one. */
-const KNOWN_TOOLS = new Set(['lookup_plate', 'plate_history', 'decode_vin', 'stats_top', 'auction_top'])
+const KNOWN_TOOLS = new Set([
+  'lookup_plate',
+  'plate_history',
+  'decode_vin',
+  'stats_top',
+  'auction_top',
+  'real_world_fuel'
+])
 export const toolLabelKey = (name: string): string => (KNOWN_TOOLS.has(name) ? `chat.tool.${name}` : 'chat.tool.other')
 
 /** The assistant's "team": one persona answers a whole conversation (picked by `chatPersonaIndex`, names are `chat.persona.<id>`). `avatar` = a picture path once one is supplied, null = initial on a colour. */

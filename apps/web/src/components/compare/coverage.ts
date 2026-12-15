@@ -9,7 +9,9 @@ export function coverageOf(x: CompareLoaded): Record<CompareSource, boolean> {
     wiki: !!x.wiki,
     safety: !!x.euroNcap || x.nhtsaStars !== null,
     mot: x.motFailRate !== null,
-    recalls: x.rdwRecalls !== null || x.nhtsaRecalls !== null || x.nhtsaComplaints !== null
+    recalls: x.rdwRecalls !== null || x.nhtsaRecalls !== null || x.nhtsaComplaints !== null,
+    obfcm: !!x.realWorld,
+    traficom: !!x.fi
   }
   return Object.fromEntries(COMPARE_SOURCES.map(s => [s, matched[s]])) as Record<CompareSource, boolean>
 }

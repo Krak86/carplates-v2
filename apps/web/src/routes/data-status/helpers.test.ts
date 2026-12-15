@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { JobStatus } from '@carplates/shared'
 
 import { DATASETS } from './datasets'
-import { countByStatus, datasetStatus, groupByCadence, lastSync, registryStatus } from './helpers'
+import { countByStatus, datasetStatus, groupByCadence, lastSync, newSources, registryStatus } from './helpers'
 import type { Dataset } from './types'
 
 const now = new Date('2026-11-01T12:00:00Z')
@@ -15,6 +15,16 @@ const job = (over: Partial<JobStatus>): JobStatus => ({
 })
 const daily: Dataset = { id: 'news', name: 'News', cadence: 'daily', job: 'news' }
 const manual: Dataset = { id: 'x', name: 'X', cadence: 'halfYearly', refreshedOn: '2026-10-13' }
+
+describe('newSources', () => {
+  const at = (id: string, addedOn?: string): Dataset => ({ id, name: id, cadence: 'daily', addedOn })
+  it('splits this and the previous Monday-start week, ignoring older and undated ones', () => {
+    const sets = [at('a', '2026-12-14'), at('b', '2026-12-13'), at('c', '2026-12-07'), at('d', '2026-12-06'), at('e')]
+    const r = newSources(sets, new Date('2026-12-15T10:00:00Z'))
+    expect(r.thisWeek.map(x => x.id)).toEqual(['a'])
+    expect(r.lastWeek.map(x => x.id)).toEqual(['b', 'c'])
+  })
+})
 
 describe('lastSync', () => {
   it('takes the job run when it is newer than the manual date, and the manual date for a job that never ran', () => {

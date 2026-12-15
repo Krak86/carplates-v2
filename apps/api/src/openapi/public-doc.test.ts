@@ -21,6 +21,9 @@ const doc = {
     '/api/wanted/stats': op(),
     '/api/wanted/theft': op(),
     '/api/wanted': op(),
+    '/api/fuel': op('Secret'),
+    '/api/fuel/real-world/overview': op(),
+    '/api/fi-stats': op(),
     '/api/auctions/prices': op(),
     '/api/statsfoo': op('Secret'),
     '/api/admin/usage': op('Secret'),
@@ -47,6 +50,8 @@ describe('publicOpenApiDoc', () => {
       '/api/stats/field/{dimension}',
       '/api/wanted/stats',
       '/api/wanted/theft',
+      '/api/fuel/real-world/overview',
+      '/api/fi-stats',
       '/api/auctions/prices'
     ])
   })
@@ -63,6 +68,6 @@ describe('publicOpenApiDoc', () => {
 
   it('does not mutate the input', () => {
     publicOpenApiDoc(doc)
-    expect(Object.keys(doc.paths)).toHaveLength(11)
+    expect(Object.keys(doc.paths)).toHaveLength(14)
   })
 })

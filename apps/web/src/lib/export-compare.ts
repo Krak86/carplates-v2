@@ -13,7 +13,9 @@ const SOURCE_LINKS: Readonly<Record<CompareSource, readonly { label: string; url
   wiki: [SOURCE.wiki],
   safety: [SOURCE.euroncap, SOURCE.nhtsa],
   mot: [SOURCE.mot],
-  recalls: [SOURCE.rdw, SOURCE.nhtsa]
+  recalls: [SOURCE.rdw, SOURCE.nhtsa],
+  obfcm: [SOURCE.obfcm],
+  traficom: [SOURCE.traficom]
 }
 
 export type CompareReportInput = {

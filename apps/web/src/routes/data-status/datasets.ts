@@ -68,6 +68,7 @@ export const DATASETS: readonly Dataset[] = [
   },
   {
     id: 'theftStats',
+    addedOn: '2026-12-13',
     name: 'Theft rate per model (wanted list against the registered fleet)',
     to: '/wanted',
     cadence: 'weekly',
@@ -156,6 +157,22 @@ export const DATASETS: readonly Dataset[] = [
     to: '/fuel',
     cadence: 'halfYearly',
     refreshedOn: '2026-10-02'
+  },
+  {
+    id: 'fuelRealWorld',
+    addedOn: '2026-12-15',
+    name: 'EU Commission OBFCM: real-world fuel consumption',
+    to: '/fuel',
+    cadence: 'yearly',
+    refreshedOn: '2026-12-15'
+  },
+  {
+    id: 'traficom',
+    addedOn: '2026-12-15',
+    name: 'Traficom: Finnish vehicle register (mileage, longevity)',
+    to: '/stats',
+    cadence: 'quarterly',
+    refreshedOn: '2026-12-15'
   },
   { id: 'reviews', name: 'Reviews: Top Gear, infocar, press', cadence: 'halfYearly', refreshedOn: '2026-10-03' },
   { id: 'videos', name: 'Videos: infocar, YouTube', cadence: 'halfYearly', refreshedOn: '2026-10-11' },

@@ -941,6 +941,98 @@ export const rdwSpecs = registry.table(
 export type RdwSpecsRow = typeof rdwSpecs.$inferSelect
 export type RdwSpecsInsert = typeof rdwSpecs.$inferInsert
 
+/** A categorical Traficom measure as [code, car count] pairs, largest first. */
+export type FiTally = [string, number][]
+
+/**
+ * Traficom (Finnish vehicle register, CC BY 4.0) aggregated per make/model/first-use year/fuel: counts, odometer percentiles
+ * (km at the last inspection) and median specs. Loaded by `scripts/src/traficom.ts`, see migrations/0117_fi_vehicle_stats.sql.
+ * Removable block.
+ */
+export const fiVehicleStats = registry.table(
+  'fi_vehicle_stats',
+  {
+    kind: text('kind').notNull(),
+    make: text('make').notNull(),
+    model: text('model').notNull(),
+    makeKey: text('make_key').notNull(),
+    modelKey: text('model_key').notNull(),
+    firstUseYear: smallint('first_use_year').notNull(),
+    fuel: text('fuel').notNull(),
+    n: integer('n').notNull(),
+    kmN: integer('km_n').notNull(),
+    kmP25: integer('km_p25'),
+    kmP50: integer('km_p50'),
+    kmP75: integer('km_p75'),
+    powerKwMedian: real('power_kw_median'),
+    powerKwN: integer('power_kw_n'),
+    displacementCcMedian: real('displacement_cc_median'),
+    displacementCcN: integer('displacement_cc_n'),
+    massKgMedian: real('mass_kg_median'),
+    seatsMedian: real('seats_median'),
+    lengthCmMedian: real('length_cm_median'),
+    lengthCmN: integer('length_cm_n'),
+    widthCmMedian: real('width_cm_median'),
+    widthCmN: integer('width_cm_n'),
+    heightCmMedian: real('height_cm_median'),
+    heightCmN: integer('height_cm_n'),
+    co2GKmMedian: real('co2_g_km_median'),
+    co2N: integer('co2_n'),
+    colours: jsonb('colours').$type<FiTally>(),
+    coloursN: integer('colours_n'),
+    bodyTypes: jsonb('body_types').$type<FiTally>(),
+    bodyTypesN: integer('body_types_n'),
+    gearboxes: jsonb('gearboxes').$type<FiTally>(),
+    gearboxesN: integer('gearboxes_n'),
+    sourceDate: date('source_date').notNull(),
+    scrapedAt: timestamp('scraped_at', { withTimezone: true }).notNull().defaultNow()
+  },
+  t => [
+    primaryKey({ columns: [t.kind, t.makeKey, t.modelKey, t.firstUseYear, t.fuel] }),
+    index('ix_fi_vehicle_stats_make_model').on(t.makeKey, t.modelKey)
+  ]
+)
+export type FiVehicleStatsRow = typeof fiVehicleStats.$inferSelect
+export type FiVehicleStatsInsert = typeof fiVehicleStats.$inferInsert
+
+/**
+ * Real-world fuel consumption (EU OBFCM, JRC, CC BY 4.0) of cars first registered 2021-2023, aggregated per make/model/registration
+ * year/fuel/powertrain. Loaded by `scripts/src/obfcm.ts`, see migrations/0118_fuel_real_world.sql. Removable block.
+ */
+export const fuelRealWorld = registry.table(
+  'fuel_real_world',
+  {
+    make: text('make').notNull(),
+    model: text('model').notNull(),
+    makeKey: text('make_key').notNull(),
+    modelKey: text('model_key').notNull(),
+    modelYear: smallint('model_year').notNull(),
+    fuelCategory: text('fuel_category').notNull(),
+    powertrain: text('powertrain').notNull(),
+    n: integer('n').notNull(),
+    rwL100P25: real('rw_l100_p25'),
+    rwL100P50: real('rw_l100_p50'),
+    rwL100P75: real('rw_l100_p75'),
+    rwKwh100P50: real('rw_kwh100_p50'),
+    rwCo2P50: real('rw_co2_p50'),
+    officialL100P50: real('official_l100_p50'),
+    officialCo2P50: real('official_co2_p50'),
+    gapPctP25: real('gap_pct_p25'),
+    gapPctP50: real('gap_pct_p50'),
+    gapPctP75: real('gap_pct_p75'),
+    edsPctP50: real('eds_pct_p50'),
+    ccMedian: real('cc_median'),
+    kwMedian: real('kw_median'),
+    scrapedAt: timestamp('scraped_at', { withTimezone: true }).notNull().defaultNow()
+  },
+  t => [
+    primaryKey({ columns: [t.makeKey, t.modelKey, t.modelYear, t.fuelCategory, t.powertrain] }),
+    index('ix_fuel_real_world_make_model').on(t.makeKey, t.modelKey)
+  ]
+)
+export type FuelRealWorldRow = typeof fuelRealWorld.$inferSelect
+export type FuelRealWorldInsert = typeof fuelRealWorld.$inferInsert
+
 /** One RDW recall campaign (open data, CC0); the covered models are in `rdwRecallModels`. */
 export const rdwRecalls = registry.table('rdw_recalls', {
   referenceCode: text('reference_code').primaryKey(),
