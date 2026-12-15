@@ -7,7 +7,8 @@ export const FUEL_COST_KEY = 'carplates.fuelCost'
 
 /** Editable starting points (the site has no fuel price feed): the visitor overwrites them with their own prices. */
 export const DEFAULT_KM_PER_YEAR = 15000
-export const DEFAULT_PRICES = { petrol: 60, diesel: 58, other: 40, kwh: 8 } as const
+/** Ukraine averages, December 2026 (minfin.com.ua: A-95 78.14, diesel 90.79, LPG 58.22; kWh = home 4.3 / public 22-25 blend). Refresh by hand about twice a year. */
+export const DEFAULT_PRICES = { petrol: 78, diesel: 91, other: 58, kwh: 15 } as const
 
 const num = z.number().nonnegative().nullable()
 

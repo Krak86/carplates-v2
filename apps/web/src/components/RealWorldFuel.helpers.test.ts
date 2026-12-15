@@ -37,9 +37,10 @@ describe('fuel cost', () => {
 
   it('adds the electricity part for a PHEV and needs its price', () => {
     const phev = { ...base, powertrain: 'phev', rwL100P50: 4, rwKwh100P50: 10 }
-    expect(totalYearlyCost(phev, DEFAULT_COST_INPUTS)).toBe(36000 + 12000)
-    expect(totalYearlyCost(phev, { ...DEFAULT_COST_INPUTS, kwh: null })).toBeNull()
-    expect(totalYearlyCost(base, { ...DEFAULT_COST_INPUTS, kwh: null })).toBe(63000)
+    const inputs = { ...DEFAULT_COST_INPUTS, petrol: 60, kwh: 8 }
+    expect(totalYearlyCost(phev, inputs)).toBe(36000 + 12000)
+    expect(totalYearlyCost(phev, { ...inputs, kwh: null })).toBeNull()
+    expect(totalYearlyCost(base, { ...inputs, kwh: null })).toBe(63000)
   })
 
   it('maps the fuel category to a price field', () => {
