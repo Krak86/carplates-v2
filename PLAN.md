@@ -791,7 +791,7 @@ for prefix matches, the full 108-pair plate-region table (stage A), motorcycle/t
 stays blocked (they want to see the public app first). **Gate before deploy (Phase 4):** every external dataset
 needs its licence/permission recorded and attribution on About (VehiclesDB done).
 
-- [ ] **Open data round 3 (OBFCM real-world fuel + Traficom Finland)** — steps in `docs/REAL_WORLD_DATA_PLAN.md`. R0 (verify files) ✅ 2026-12-15 (both sources confirmed, CC BY 4.0; OBFCM table = new `registry.fuel_real_world`). Next: R1 Traficom ingest (owner approves each stage).
+- [ ] **Open data round 3 (OBFCM real-world fuel + Traficom Finland)** — steps in `docs/REAL_WORLD_DATA_PLAN.md`. R0 (verify files) ✅ 2026-12-15 (both sources confirmed, CC BY 4.0; OBFCM table = new `registry.fuel_real_world`). R1 (Traficom ingest) ✅ 2026-12-15: `registry.fi_vehicle_stats` (migration 0117, 21,373 groups, seed `fi-vehicle-stats.csv.gz`), UA match rate 77.9 % at n>=10. Next: R2 OBFCM ingest (owner approves each stage).
 
 ### Open-data round 2 — recalls, complaints, specs, MOT faults, EV data — **licences verified 2026-10-07; RDW specs built 2026-10-08, rest not started**
 

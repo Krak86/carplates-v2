@@ -5349,3 +5349,9 @@ Online lobby with random names and Fooocus avatars, challenge / accept, versus c
 - Compared the article's stack (Ubuntu, SSH keys, UFW, Fail2Ban, swap, Nginx, Let's Encrypt, Cloudflare, GitHub Actions, SCA/SAST/DAST, btop, GoAccess) with ours: everything is already covered or exceeded; GoAccess, Bandit (CodeQL + Opengrep already scan Python) and Supervisor/Gunicorn are not needed.
 - ALPR container JSON is Zod-parsed in the api (`recognize.types.ts`, `local-recognize.service.ts`, `vin-recognize.service.ts`; `fetchJson` is not usable for the internal http `ALPR_LOCAL_URL`). `cloud-recognize.service.ts` still casts.
 - Host: live SSH check (root and password login off, fail2ban sshd jail active), fail2ban `jail.d/carsua.conf` (1 h ban, up to 1 w, 3 tries) and `btop` applied on the VPS and added to `bootstrap.sh`; `host-audit.sh` snapshots both monthly and flags a weaker setting.
+
+## Open data round 3, R1 Traficom ingest (2026-12-15)
+
+- New `registry.fi_vehicle_stats` (migration 0117): Finnish passenger cars (M1/M1G) aggregated per make/model/first-use year/fuel (n, odometer p25/p50/p75 as km at the last inspection, median kW/cc/mass/size/seats/CO2, colour/body/gearbox shares as jsonb codes). No FKs.
+- `scripts/src/traficom.ts` + `traficom-parse.ts`: stream the 956 MB latin1 ";" file in about 30 s, skip rows with a wrong column count, bounds (odometer 0 < km <= 1,000,000), make = text before the first comma, leading make token stripped from the trade name, PHEV = `sahkohybridinluokka` 01; `--dry-run`, `--match-rate`, `--from-csv`, `--export-csv`. Seed `seed-data/fi-vehicle-stats.csv.gz` (21,373 rows).
+- `packages/shared/src/fiMatch.ts`: thresholds (display n >= 10, percentiles n >= 30) and `matchFiModel`. UA registry match rate 77.9 % of passenger cars at n >= 10 (79.0 % at n >= 3). Details and decisions: `docs/REAL_WORLD_DATA_PLAN.md` "R1 results". No API/UI yet (R3+).

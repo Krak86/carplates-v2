@@ -1,6 +1,6 @@
 # Open data round 3 - OBFCM (real-world fuel) + Traficom (Finland registry)
 
-> **Resume here: next step = R1 (R0 done 2026-12-15, findings below).** Rules are the round-2 rules from `docs/DATASETS_PLAN.md`: own table, ingest script + `--from-csv` seed,
+> **Resume here: next step = R2 (OBFCM ingest; R0 and R1 done 2026-12-15, findings below). Ask the owner before starting R2.** Rules are the round-2 rules from `docs/DATASETS_PLAN.md`: own table, ingest script + `--from-csv` seed,
 > removable card block, About credit, i18n packs, a miss hides the block. The owner approves each stage before it starts.
 > Researched 2026-12-13. R0 facts are in "R0 findings"; older "_verify_" marks below are resolved there.
 
@@ -91,6 +91,36 @@
 - **Where used / table update:** nothing is missing for OBFCM (the PHEV electric share is in the data). One note added below: the OBFCM block and the PHEV share only exist for cars first registered 2021-2023 or via
   their model-level roll-up.
 
+## R1 results (2026-12-15)
+
+- **Files:** migration `0117_fi_vehicle_stats.sql` (new table `registry.fi_vehicle_stats`, no FKs, PK `kind, make_key, model_key, first_use_year, fuel`); schema `fiVehicleStats` (`packages/db`);
+  `packages/shared/src/fiMatch.ts` (`FI_MIN_N` 3, `FI_MIN_DISPLAY_N` 10, `FI_MIN_KM_N` 30, `FI_MAX_KM`, `matchFiModel` = the VehiclesDB matcher over `car` rows, `isSmallFiSample`);
+  `scripts/src/traficom-parse.ts` (pure: header index, bounds, make/model cleaning, fuel, `FiAggregator`) + `traficom.ts` (CLI); seed `scripts/seed-data/fi-vehicle-stats.csv.gz` (1.05 MB, 21,373 rows),
+  added to `ingest:ratings:csv`. Commands: `pnpm ingest:traficom [--input f] [--dry-run] [--match-rate]`, `ingest:traficom:csv`, `export:traficom:csv`. A full pass over the 956 MB file takes about 30 s.
+  For R3 reuse `pickRdwYear` (generic over `{year, n}`) with the `first_use_year` rows.
+- **Run on the real file (material date 2026-09-30):** 5,260,993 rows, 29 skipped (wrong column count), 2,752,150 M1/M1G, **2,687,234 kept** (about 65k have no trade name or year) -> **21,373 groups of >= 3 cars**,
+  3,777 distinct make/model pairs. Fuel split of groups (cars): petrol 1.43 M, diesel 0.58 M, hev 0.22 M, electric 0.21 M, phev 0.19 M, gas 16k, other/hydrogen < 100.
+- **Decisions:** table grain is the R0 one (make, model, first-use year, fuel). Fuel classes: `petrol` (01, 40 flex-fuel), `diesel` (02), `electric` (04), `phev` (hybrid flag + class 01),
+  `hev` (hybrid flag with class 02 or none, plus code 39), `gas` (13, 38), `hydrogen` (05, hybrid class 03/04), `other`. Lengths are stored in cm (the file has mm), CO2 = WLTP else NEDC.
+  Year = year of `kayttoonottopvm`, first registration only when that is missing. Make prefix is stripped from the trade name for every spelling in the comma list; "DS 3" keeps its "DS".
+  Groups < 3 cars are not stored. Odometer percentiles are stored only from 30 readings (`km_n` is always stored, so a group of 20 still tells how many had a reading). Unknown/other `ajoneuvoluokka` skipped.
+- **Codes are stored, not labels.** Colour: 0 black, 1 brown/beige, 2 red, 3 orange, 4 yellow, 5 green, 6 blue, 7 violet, 8 grey, 9 white, X multi, Y silver, Z turquoise. Body: AA sedan, AB hatchback,
+  AC estate, AD coupe, AE convertible, AF MPV, AG goods estate (Traficom's list). **Gearbox codes have no labels in Traficom's own list** (1-9, X, Y; the sheet is empty): by the data 1 = manual
+  and 2 = automatic are likely, **3 = CVT/e-CVT** (the 2022 Corolla hybrid is 99.98 % "3"), but this is an inference: verify before R4 shows a word for it, or show the share without a name.
+- **Match rate on the UA registry** (`pnpm ingest:traficom --match-rate`, read-only; `registry.current_registration`, passenger cars, 12,039 brand/model groups with >= 3 cars = 13,366,132 cars, `matchFiModel`):
+
+  | Traficom model needs (all years and fuels) | UA cars matched         |
+  | ------------------------------------------ | ----------------------- |
+  | >= 3 cars                                  | 10,557,067 = **79.0 %** |
+  | >= 10 cars (display threshold)             | 10,411,825 = **77.9 %** |
+  | >= 30 cars                                 | 10,142,428 = **75.9 %** |
+
+  R0 measured 88.6 % for "any Traficom model" and 77.1 % at n >= 10, before the make-prefix strip: the n >= 10 figure rose by 0.8 points, the lower 79.0 % is only the stricter n >= 3 per year/fuel group cut (R0's number had no cut).
+  RDW specs match 84.4 % for comparison. Same misses as R0 (VAZ, ZAZ, Daewoo, Chery, US-market models).
+
+- **Tests:** `scripts/src/traficom-parse.test.ts` (24: bounds, make/model cleaning, first-use year, fuel codes, aggregation cuts and percentiles), `packages/shared/src/fiMatch.test.ts` (5). DB: new table only, `registry.registrations` (24,721,694 rows) untouched.
+- **Not done (R3+):** API contract (`fi.ts`), offline cache, UI, About credit ("Traficom, open vehicle data", CC BY 4.0), `/data-status` row and `SCHEDULE.md` cadence (quarterly), i18n.
+
 ## Where each source is used (every block optional, hidden on a miss)
 
 | Place                                         | OBFCM (real-world fuel)                                                                                     | Traficom (Finland)                                                            |
@@ -117,6 +147,7 @@
 - The JRC site blocks automated fetch; if the browser route also fails, use the EEA DiscoData route or fall back to the manufacturer-level gap (see Research facts).
 - **Files already downloaded (R0):** `scripts/.data/traficom/raw/tieliikenteen_avoindata_30_09_2026.csv` + `luokitukset.xlsx`; `scripts/.data/obfcm/data.csv` + `desc.xlsx` (git-ignored, re-download links in "R0 findings"). The R0 profiling scripts were throwaway (not kept); stream with `readline` + `latin1` (Traficom) / a real CSV parser (OBFCM).
 - **R1 must-dos from R0:** latin1 + `;`, skip rows with a wrong column count, scope M1/M1G, make = text before the first comma, strip a leading make token from `kaupallinenNimi`, odometer bound 0 < km <= 1,000,000, first-use year from `kayttoonottopvm`, PHEV = `sahkohybridinluokka` 01.
+- **R2 start notes (from R1):** the pattern to copy is `scripts/src/traficom.ts` + `traficom-parse.ts` (pure parse/aggregate module with unit tests, CLI with `--dry-run` / `--match-rate` / `--from-csv` / `--export-csv`, one `CSV_COLUMNS` list for both CSV directions, `ON CONFLICT DO UPDATE`), migration `0117` (next number: 0118), thresholds in a shared `*Match.ts`. OBFCM needs a real CSV parser (3,609 lines with commas in text) and an explicit `EEA_Mh` -> brand map (see "OBFCM" findings). Rebuild `@carplates/shared` and `@carplates/db` after edits (`pnpm --filter ... build`). Run `pnpm db:migrate` only after the count check below.
 - Before any `TRUNCATE` / seed on a real-data DB run `SELECT count(*) FROM registry.registrations` (CLAUDE.md rule). New tables are additive, so R1/R2 need no truncation.
 
 ## Steps (each is one session-sized stage)
@@ -125,7 +156,7 @@
       Original brief: Download the Traficom zip + xlsx; read the CSV header, encoding, separator; confirm the odometer field and its fill rate. Open the JRC page in a
       browser, get the file and licence; check EEA DiscoData for OBFCM columns. Record findings in this file and decide the OBFCM table shape (new `registry.fuel_real_world`
       vs extra columns next to `registry.fuel_economy`).
-- [ ] **R1 Traficom ingest.** Migration `NNNN_fi_vehicle_stats.sql` (aggregate per make/model/year/fuel: n, km p25/p50/p75, median kW/cc/mass/size/CO2, colour/body/gearbox
+- [x] **R1 Traficom ingest, done 2026-12-15.** See "R1 results" below. Original brief: Migration `NNNN_fi_vehicle_stats.sql` (aggregate per make/model/year/fuel: n, km p25/p50/p75, median kW/cc/mass/size/CO2, colour/body/gearbox
       shares as jsonb); `scripts/src/traficom.ts` (stream the CSV, header-driven, bounds, `--from-csv`, `--export-csv`, `--dry-run`); matching through the `vdbMatch.ts` /
       `rdwMatch.ts` keys + aliases; measure the match rate on the UA registry (read-only SQL) and record it here.
 - [ ] **R2 OBFCM ingest.** Table per R0; ingest script like `scripts/src/fuel-economy-eea.ts`; matching via `packages/shared/src/fuelMatch.ts`; measure coverage (today's

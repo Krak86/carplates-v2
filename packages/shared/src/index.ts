@@ -682,6 +682,15 @@ export {
   pickRdwYear,
   type RdwReferenceRow
 } from './rdwMatch.js'
+export {
+  FI_MIN_N,
+  FI_MIN_DISPLAY_N,
+  FI_MIN_KM_N,
+  FI_MAX_KM,
+  isSmallFiSample,
+  matchFiModel,
+  type FiReferenceRow
+} from './fiMatch.js'
 export { makeKey, modelKey, brandCandidateKey } from './vehicleKey.js'
 export {
   MIN_PREFIX_KEY_LENGTH,
