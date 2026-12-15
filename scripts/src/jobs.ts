@@ -34,6 +34,11 @@ export const JOBS = {
   // Manual only (no cron entry): first load of the road-safety tables from the seed CSVs baked into the image (the only seed-data the
   // image carries, .dockerignore); insert-only, safe to repeat. Then the two jobs above keep them current.
   'dtp-seed': { command: 'tsx src/dtp-csv.ts', timeoutMin: 5 },
+  // Manual only (no cron entry): first load of the open-data round 3 tables from the seed CSVs baked into the image (docs/REAL_WORLD_DATA_PLAN.md):
+  // Traficom Finland fleet aggregates (registry.fi_vehicle_stats, ~1 MB gz) and EU OBFCM real-world fuel (registry.fuel_real_world, ~100 KB gz).
+  // Upserts (ON CONFLICT DO UPDATE), safe to repeat; the VPS has no pnpm, so this is the VPS twin of ingest:traficom:csv / ingest:obfcm:csv.
+  'traficom-seed': { command: 'tsx src/traficom.ts --from-csv seed-data/fi-vehicle-stats.csv.gz', timeoutMin: 10 },
+  'obfcm-seed': { command: 'tsx src/obfcm.ts --from-csv seed-data/fuel-real-world.csv.gz', timeoutMin: 10 },
   // Manual only (no cron entry), safe after every deploy: loads the 3dtuning / oem-links / alarm-history seed CSVs (baked into the image) into
   // the tables that are still EMPTY; a table with rows is skipped.
   'seed-if-empty': { command: 'tsx src/seed-if-empty.ts', timeoutMin: 5 },
