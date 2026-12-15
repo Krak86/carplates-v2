@@ -24,10 +24,6 @@ pnpm here forwards a literal `--`: run `pnpm ingest:mot --dir …`, not `pnpm in
   Upstream HTTP JSON in `apps/api` goes through `common/fetch-json.ts` `fetchJson` (timeout, byte cap, Zod), never a bare `fetch` + `as`.
 - **Third-party `<iframe>`: always `sandbox={EMBED_SANDBOX}` + `referrerPolicy`** (`lib/iframe-sandbox.ts`); `target="_blank"` links need `rel` (lint-enforced, use `ExternalLink`).
 - `!!value` for a positive check; props type is `Props`; `type` over `interface`.
-- Components (`apps/web`): default export, one per file; complex ones → sub-components + a hook; React 19 ref-as-prop.
-- State: Zustand (`useUiStore`, ~3 fields, always a selector) = shared UI state; TanStack Query = all server state, `queryOptions()`
-  co-locating key + fn; `useState` = local only.
-- Tailwind v4 CSS-first: tokens in `@theme` (`apps/web/src/styles/global.css`), dark = `[data-theme='dark']`.
 - **SQL foreign keys in new migrations: table-level, named** — `CONSTRAINT fk_<table>_<col> FOREIGN KEY (col) REFERENCES schema.parent (id)
 ON DELETE …` after the columns, not inline `col … REFERENCES`. Never edit applied migrations to convert old inline FKs.
 

@@ -5327,3 +5327,19 @@ Problem: models loaded three ways (committed YuNet / YOLOX, the vision towers vi
 - `car_models.lock.json` gained an `alpr` entry (URL, `$HOME`-relative path, sha256, package pin) for the detector, OCR model and OCR config. `fetch_car_models.py` fetches towers + these files in one step, fails on a mismatch, checks the installed packages still use the lock's URLs / cache paths, and ends with a smoke load of the service's ALPR. `--text` (`pnpm alpr:labels`) skips the fast-alpr part. `warmup.py` deleted.
 - New `alpr_weights.py` (`make_alpr()`), used by `app.py` and the fetch script. Read from the installed packages (fast-alpr 0.4.0, open-image-models 0.6.0, fast-plate-ocr 1.1.0): the **OCR** accepts `ocr_model_path` / `ocr_config_path`, so it loads from the pinned files; the **detector** does not (a local file needs `backend` + `class_labels`, which `LicensePlateDetector` never forwards), so it loads by name from the cache and is only verified.
 - Checks (local): a fresh download matched the hashes of the image then in prod; a flipped digit in the lock failed the build (`sha256 mismatch ...`); `pnpm alpr:test` 42 tests OK; offline load as uid 10001, read-only root, `HOME=/opt/alpr-home`. Deploy checks: PLAN.md "After deploy".
+
+## Racer multiplayer ✅ DONE (2026-12-13, deployed)
+
+Online lobby with random names and Fooocus avatars, challenge / accept, versus car-select screen and a race on a shared seeded road. Plan and per-step results: `docs/race-multiplayer-plan.md`; checklist: PLAN.md "Racer multiplayer".
+
+- Step 1: seeded RNG and equal physics (`lib/racer/rng.ts`, `Racer.setMatch(seed)`). Steps 2a / 2b: shared Zod messages, nicknames, lobby / room / challenge services on an injectable store; Nest WebSocket gateway `apps/api/src/race/` (`/api/race/ws`, ping 25 s, 30 msg/s cap, per-IP cap), Redis store + bus for blue/green, `RACE_*` limits in `env.ts`, metrics.
+- Steps 3 / 4: versus screen, online player list, racing with the opponent (extrapolated car, bump rules, standings, damage and progress of both players, rejoin within 30 s, end reasons, invite link). Practice races against a bot (3 levels), 8-bit looping music with its own switch, connection-quality hint, pause in the single drive.
+- Checks: two-browser Playwright spec (`e2e/tests/race-multiplayer.spec.ts`), 300-socket load test (RSS 244 MB, ping p95 20 ms), lag contact fix (constant-acceleration extrapolation), `ws` bumped to 8.23.1. Open: a small `race:load-test` against prod (PLAN.md).
+
+## Small UI and mail polish (2026-12-14 .. 2026-12-15)
+
+- PWA: a low-key cue while a new version downloads (`use-pwa-actions.ts`).
+- Auctions: `AuctionPricesPanelSkeleton` + a smooth fade for the sold-lot price panel (`global.css`).
+- Mail: the OTP label reads "Your verification code:" (en/ua/ru, `mail-text.ts`) so mail clients offer a copy-code action.
+- Racer: a traffic car counts as a bump only when in contact along the road.
+- Open data round 3 (OBFCM + Traficom): R0 done 2026-12-15, both sources verified (CC BY 4.0), findings in `docs/REAL_WORLD_DATA_PLAN.md`; next R1 (owner approves each stage).
