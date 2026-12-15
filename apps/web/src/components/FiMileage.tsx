@@ -17,6 +17,8 @@ type Props = {
   year: number | null
   fuel?: string | null
   kind?: string | null
+  /** Start expanded (the catalog page, where the block is the point of the section). */
+  defaultOpen?: boolean
 }
 
 type Share = { key: string; share: number }
@@ -57,9 +59,9 @@ function ShareRow({
  * had at their LAST INSPECTION in Finland (never a current mileage), a mileage-by-age chart and how many cars of each first-use
  * year are still registered (counts, never a survival rate). Renders nothing on a miss.
  */
-export default function FiMileage({ brand, model, year, fuel, kind }: Props): ReactNode {
+export default function FiMileage({ brand, model, year, fuel, kind, defaultOpen = false }: Props): ReactNode {
   const { t, i18n } = useTranslation()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   const locale = i18n.language === 'ua' ? 'uk' : i18n.language
   const { data } = useQuery({
     ...fiStatsQuery(brand ?? '', model ?? '', year ?? 0, fuel, kind),

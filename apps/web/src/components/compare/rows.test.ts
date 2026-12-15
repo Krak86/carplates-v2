@@ -1,4 +1,4 @@
-import type { RdwMatchInfo } from '@carplates/shared'
+import type { FiMatch, FuelRealWorld, RdwMatchInfo } from '@carplates/shared'
 import { describe, expect, it } from 'vitest'
 
 import { coverageOf } from './coverage'
@@ -82,6 +82,62 @@ describe('buildCompareRows', () => {
     expect(rowOf(rows, 'mass')).toMatchObject({ values: [1500, 1400], direction: 'lower', group: 'size' })
     expect(rowOf(rows, 'co2')).toMatchObject({ values: [120, 150], direction: 'lower', group: 'economy' })
     expect(rowOf(rows, 'towBraked')).toMatchObject({ direction: 'higher' })
+  })
+
+  it('compares real-world litres of combustion cars; a plug-in hybrid gets kWh and the electric share instead', () => {
+    const real = (over: Partial<FuelRealWorld>): FuelRealWorld =>
+      ({
+        scope: 'year',
+        yearFrom: 2021,
+        yearTo: 2023,
+        fuelCategory: 'petrol',
+        powertrain: 'ice',
+        n: 500,
+        small: false,
+        rwL100P50: 7.4,
+        gapPctP50: 18.4,
+        ...over
+      }) as FuelRealWorld
+    const ice = loaded({ realWorld: real({}) })
+    const phev = loaded({
+      realWorld: real({ powertrain: 'phev', rwL100P50: 3.1, rwKwh100P50: 18.2, edsPctP50: 41.4, gapPctP50: null })
+    })
+    const rows = buildCompareRows(ice, phev, t, NOW)
+
+    expect(rowOf(rows, 'realL100')).toMatchObject({
+      values: [7.4, null],
+      direction: 'lower',
+      group: 'economy',
+      source: 'obfcm'
+    })
+    expect(rowOf(rows, 'realGap').values).toEqual([18, null])
+    expect(rowOf(rows, 'realKwh100').values).toEqual([null, 18.2])
+    expect(rowOf(rows, 'realEds')).toMatchObject({ values: [null, 41], direction: 'neutral' })
+  })
+
+  it('builds the Finnish rows: typical km rounded to 1,000, cars of the year, old-age share; all neutral', () => {
+    const fi = (over: Partial<FiMatch>): FiMatch =>
+      ({
+        year: 2012,
+        n: 1200,
+        small: false,
+        sourceYear: 2026,
+        mileage: { kmN: 900, p25: 150_000, p50: 183_400, p75: 220_000 },
+        byYear: Array.from({ length: 20 }, (_, i) => ({ year: 2021 - i, n: 100, kmN: 0 })),
+        ...over
+      }) as FiMatch
+    const a = loaded({ fi: fi({}) })
+    const b = loaded({ fi: fi({ mileage: null, byYear: [{ year: 2020, n: 5000, kmN: 0 }] }) })
+    const rows = buildCompareRows(a, b, t, NOW)
+
+    expect(rowOf(rows, 'fiKm')).toMatchObject({
+      values: [183_000, null],
+      direction: 'neutral',
+      group: 'finland',
+      source: 'traficom'
+    })
+    expect(rowOf(rows, 'fiCars').values).toEqual([1200, 1200])
+    expect(rowOf(rows, 'fiOldShare').values).toEqual([50, null])
   })
 
   it('shows a one-sided gap as null on the side without data', () => {
@@ -289,7 +345,9 @@ describe('coverageOf', () => {
       wiki: false,
       safety: false,
       mot: false,
-      recalls: true
+      recalls: true,
+      obfcm: false,
+      traficom: false
     })
   })
 

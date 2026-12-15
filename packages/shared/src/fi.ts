@@ -77,3 +77,52 @@ export const fiStatsResponseSchema = z.object({
   match: fiMatchSchema.nullable().optional()
 })
 export type FiStatsResponse = z.infer<typeof fiStatsResponseSchema>
+
+/** One age bucket of the Finnish fleet (the same buckets as the /stats Ukraine age chart: new, 1-5, 6-10, 11-20, 21+). */
+export const fiAgeBucketSchema = z.object({
+  key: z.enum(['new', 'y1to5', 'y6to10', 'y11to20', 'y21plus']),
+  n: z.number().int()
+})
+
+/** Cars first used in one year, split by Traficom fuel class. */
+export const fiFleetYearSchema = z.object({
+  year: z.number().int(),
+  n: z.number().int(),
+  petrol: z.number().int(),
+  diesel: z.number().int(),
+  hev: z.number().int(),
+  phev: z.number().int(),
+  electric: z.number().int(),
+  other: z.number().int()
+})
+export type FiFleetYear = z.infer<typeof fiFleetYearSchema>
+
+/**
+ * A model of the "longest-living" ranking. `old / mature` = cars aged 15-24 as a share of cars aged 5-24 that are still
+ * registered. A counts-based ratio of what is on the road today, never a survival rate (there is no production baseline).
+ */
+export const fiLongevityRowSchema = z.object({
+  make: z.string(),
+  model: z.string(),
+  mature: z.number().int(),
+  old: z.number().int(),
+  share: z.number()
+})
+export type FiLongevityRow = z.infer<typeof fiLongevityRowSchema>
+
+/** `/api/fi-stats/overview`: fleet-level context from the Finnish register (groups of at least 3 cars). */
+export const fiOverviewSchema = z.object({
+  sourceYear: z.number().int(),
+  sourceDate: z.string(),
+  /** Passenger cars in the aggregated groups. */
+  cars: z.number().int(),
+  /** The newest first-use years, oldest first. */
+  byYear: z.array(fiFleetYearSchema),
+  ageBuckets: z.array(fiAgeBucketSchema),
+  /** Fuel classes of the whole fleet. */
+  fuels: z.array(z.object({ fuel: z.string(), n: z.number().int() })),
+  longest: z.array(fiLongevityRowSchema),
+  /** Models behind the ranking (those that pass its gates). */
+  rankedModels: z.number().int()
+})
+export type FiOverview = z.infer<typeof fiOverviewSchema>

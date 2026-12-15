@@ -149,6 +149,31 @@ describe('fi-stats and fuel real-world over Postgres', () => {
     expect((await fiGet('brand=ZZITEST&model=Alpha&year=abc')).statusCode).toBe(400)
   })
 
+  it('serves the per-year OBFCM rows of a model, a PHEV without a gap, and an empty list on a miss', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/fuel/real-world?make=ZZITEST&model=Alpha' })
+    expect(res.statusCode).toBe(200)
+    const { rows } = res.json()
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toMatchObject({ year: 2022, powertrain: 'ice', n: 500, gapPctP50: 20, small: false })
+    expect(rows[1]).toMatchObject({ powertrain: 'phev', edsPctP50: 40, gapPctP50: null })
+    const miss = await app.inject({ method: 'GET', url: '/api/fuel/real-world?make=ZZITEST&model=Beta' })
+    expect(miss.json().rows).toEqual([])
+    expect((await app.inject({ method: 'GET', url: '/api/fuel/real-world?make=ZZITEST' })).statusCode).toBe(400)
+  })
+
+  it('serves the OBFCM and Finnish roll-ups', async () => {
+    const real = await app.inject({ method: 'GET', url: '/api/fuel/real-world/overview' })
+    expect(real.statusCode).toBe(200)
+    expect(real.headers['cache-control']).toContain('max-age')
+    expect(real.json().groups.length).toBeGreaterThan(0)
+    const finland = await app.inject({ method: 'GET', url: '/api/fi-stats/overview' })
+    expect(finland.statusCode).toBe(200)
+    const body = finland.json()
+    expect(body.sourceYear).toBeGreaterThan(2000)
+    expect(body.cars).toBeGreaterThanOrEqual(3760)
+    expect(body.ageBuckets).toHaveLength(5)
+  })
+
   it('the fuel endpoint carries the OBFCM block: own-year ICE with a gap, PHEV with the electric share, a miss hidden', async () => {
     const get = (qs: string) => app.inject({ method: 'GET', url: `/api/fuel?${qs}` })
     const ice = (await get('make=ZZITEST&model=Alpha&year=2022&fuel=%D0%91%D0%95%D0%9D%D0%97%D0%98%D0%9D')).json()

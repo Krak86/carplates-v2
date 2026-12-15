@@ -9,6 +9,8 @@ import {
   generationGrowthQuery,
   catalogModelQuery,
   euroNcapRatingsQuery,
+  fiStatsQuery,
+  fuelEconomyQuery,
   motQuery,
   nhtsaComplaintsQuery,
   nhtsaRecallsQuery,
@@ -48,7 +50,9 @@ const EMPTY: CompareLoaded = {
   motFailRate: null,
   mot: null,
   generations: null,
-  catalog: null
+  catalog: null,
+  realWorld: null,
+  fi: null
 }
 
 /**
@@ -82,6 +86,13 @@ export function useCompareCar(ref: CompareRef | null): CompareCarState {
   const nhtsaComplaints = useQuery({ ...nhtsaComplaintsQuery(brand ?? '', model ?? '', year ?? 0), ...on })
   const mot = useQuery({ ...motQuery(brand ?? '', model ?? '', year ?? 0, kind, motFuelHint(fuel)), ...on })
 
+  // Real-world fuel (OBFCM, on the fuel endpoint) and the Finnish register: two model-level reads, hidden on a miss.
+  const fuelReal = useQuery({
+    ...fuelEconomyQuery({ make: brand ?? '', model: model ?? '', year: year ?? 0, fuel, capacity: car?.capacity }),
+    ...on
+  })
+  const fi = useQuery({ ...fiStatsQuery(brand ?? '', model ?? '', year ?? 0, fuel, kind), ...on })
+
   const growth = useQuery({ ...generationGrowthQuery(brand ?? '', model ?? ''), ...on })
 
   // A model ref already holds its catalog page; a plate or VIN asks which page its brand and model belong to.
@@ -111,7 +122,9 @@ export function useCompareCar(ref: CompareRef | null): CompareCarState {
         motFailRate: mot.data?.match ? overallFailRate(mot.data.match.bands) : null,
         mot: mot.data?.match ? { edgesKm: mot.data.match.edgesKm, bands: mot.data.match.bands } : null,
         generations: growth.data?.match?.generations ?? null,
-        catalog
+        catalog,
+        realWorld: fuelReal.data?.realWorld ?? null,
+        fi: fi.data?.match ?? null
       }
 
   const base = !ref || done(baseQuery)
@@ -119,10 +132,11 @@ export function useCompareCar(ref: CompareRef | null): CompareCarState {
     overview: done(wiki) && done(rdw) && done(growth),
     engine: done(wiki) && done(rdw),
     size: done(wiki) && done(rdw),
-    economy: done(rdw),
+    economy: done(rdw) && done(fuelReal),
     price: done(rdw),
     safety: done(euroNcap) && done(nhtsa),
     reliability: done(rdwRecalls) && done(nhtsaRecalls) && done(nhtsaComplaints) && done(mot),
+    finland: done(fi),
     ukraine: done(lookup) && done(pageModel) && (!modelRef || done(picked)),
     exact: true
   }

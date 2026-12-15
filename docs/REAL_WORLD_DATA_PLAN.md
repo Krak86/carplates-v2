@@ -175,6 +175,13 @@
 - **Edit later (also in PLAN.md):** gearbox chip colon ("тип 1: 56 %"); confirm or replace the placeholder `DEFAULT_PRICES`; see the spec fallback live; verify gearbox codes; R5 reuses these components; R6 owns `/data-status` rows, SCHEDULE cadence (Traficom quarterly, OBFCM yearly), MCP / public API for `/api/fi-stats` (then the Cloudflare cache rule), AI chat knowledge.
 - **Not done:** the Finnish spec fallback was not seen live in the browser (unit-tested only); `/data-status` rows, SCHEDULE cadence, MCP / public API (R6).
 
+## R5 results (2026-12-15)
+
+- **Files:** API `apps/api/src/fuel/real-world-stats.service.ts` (+ routes in `fuel.controller.ts`), `FiStatsService.overview`; shared `fuelRealOverview.ts`, `fiOverview.ts`; web `components/catalog/RealWorldYears.tsx`, `routes/stats/{RealWorldBoardsPanel,LongevityPanel,FinlandFleetPanel}`, `routes/fuel/{RealWorldFuelPanel,FiFuelMixPanel}`, compare `rows.ts` (`realWorldRows`, `finlandRows`), `use-compare-car.ts`. Details: plan-done "R5".
+- **Decisions:** longevity = old-age share with a "sold all along" gate (see plan-done); boards need 300 vehicles per model (2,000 per brand); the all-PHEV electric share is an n-weighted mean of medians; PHEV never gets a gap or a litre ranking; Finnish fuel mix groups hev + phev as "hybrid" against Ukraine.
+- **Real DB spot check:** 827 ranked models, petrol thirstiest AMG G 63 18.4 l/100, most frugal Toyota Yaris hybrid 4.4; gap +18 % petrol, +17 % diesel; PHEV electric share 29 %; Finland 2,650,524 cars, electric 2026 first use 51 %.
+- **Not done:** `/data-status` rows, SCHEDULE cadence, MCP / public API and Cloudflare rule for `/api/fi-stats` and `/api/fuel/real-world*`, fun cards, AI chat knowledge (R6).
+
 ## Where each source is used (every block optional, hidden on a miss)
 
 | Place                                         | OBFCM (real-world fuel)                                                                                     | Traficom (Finland)                                                            |
@@ -205,6 +212,7 @@
 - **R3 start notes (from R2):** tables are filled locally (`fi_vehicle_stats` 21,373 rows, `fuel_real_world` 3,569 rows); the VPS gets them via `ingest:ratings:csv` after deploy (add the boxes under "After deploy" in PLAN.md). Use `selectFuelRealWorld(makeRows, modelKey, {year, fuel, capacity})` (shared) for OBFCM and `pickRdwYear` + `matchFiModel` for Traficom. Fetch rows by `makeKey(brand)` like `apps/api/src/fuel/fuel.service.ts`. Contracts go in their own files (`fuelReal.ts`, `fi.ts`) with `.nullable().optional()` fields; PHEV rows have no gap, show electric share instead; scope `model` must say "registered 2021-2023"; the roll-up is an n-weighted mean (say so). Read `docs/checklists.md` (new endpoint) first.
 - **R4 start notes (from R3):** use `fuelQuery` data `.realWorld` (already on the offline `fuel` group) and `fiStatsQuery`; the colour/body/gearbox values are Traficom codes (R1 list), translate in the web; scope `model` must say "registered 2021-2023", the roll-up is an n-weighted mean; PHEV shows kWh/100 km and the electric share, never a gap.
 - **R5 start notes (from R4):** reuse `FiMileage.helpers.ts` (`mileageYears`, `countYears`, `ageOf`) and `ColumnChart` for the catalog mileage / still-on-the-road charts, `fi.colour.*` / `fi.body.*` keys for shares, `RealWorldFuel.helpers.ts` (`formatGap`, `yearRange`) for gaps; the catalog needs the packs of its route (these keys are core).
+- **R6 start notes (from R5):** new endpoints to expose: `/api/fi-stats` (+ `/overview`), `/api/fuel/real-world` (+ `/overview`): decide `PUBLIC_API_PATH_PREFIXES`, MCP tool fields (`catalog_model`), Cloudflare cache rules; pure builders `buildFuelRealOverview` / `buildFiOverview` / `fiOldShare` are reusable for AI chat facts and fun cards; `/data-status` rows (`datasets.ts`, `data-status.service.ts`) and SCHEDULE.md (Traficom quarterly, OBFCM yearly); confirm `DEFAULT_PRICES`; "Resume here": R6.
 - Before any `TRUNCATE` / seed on a real-data DB run `SELECT count(*) FROM registry.registrations` (CLAUDE.md rule). New tables are additive, so R1/R2 need no truncation.
 
 ## Steps (each is one session-sized stage)
@@ -221,7 +229,7 @@
 - [x] **R3 API, done 2026-12-15.** See "R3 results". Original brief: Fields in their own contract files (`fi.ts`, fuel contract extension) as `.nullable().optional()` (offline-safe); extend `apps/api/src/fuel/fuel.service.ts`;
       new `apps/api/src/fi-stats/` module (`@Inject` on every constructor dependency, Zod inputs, no logic in controllers); offline-cache entry.
 - [x] **R4 Result card, done 2026-12-15.** See "R4 results". Original brief: Fuel row + cost calculator, Mileage block, Specs fallback; i18n keys in the owning packs; About credits.
-- [ ] **R5 Catalog, compare, rankings, `/fuel`, `/stats`.**
+- [x] **R5 Catalog, compare, rankings, `/fuel`, `/stats`, done 2026-12-15.** See "R5 results".
 - [ ] **R6 Extras.** AI chat / semantic search knowledge, MCP tool fields, fun cards, `/data-status` rows, refresh cadence in `docs/SCHEDULE.md` (Traficom quarterly, OBFCM
       yearly), docs per `docs/checklists.md`.
 

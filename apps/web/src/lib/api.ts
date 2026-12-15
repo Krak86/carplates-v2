@@ -55,7 +55,10 @@ import {
   dataStatusResponseSchema,
   dataVersionResponseSchema,
   euroNcapRatingsResponseSchema,
+  fiOverviewSchema,
   fiStatsResponseSchema,
+  fuelRealOverviewSchema,
+  fuelRealYearsResponseSchema,
   fuelEconomyWithRealResponseSchema,
   fxResponseSchema,
   caRecallsResponseSchema,
@@ -212,7 +215,10 @@ import type {
   CardBundleResponse,
   CncapRatingsResponse,
   EuroNcapRatingsResponse,
+  FiOverview,
   FiStatsResponse,
+  FuelRealOverview,
+  FuelRealYearsResponse,
   FuelEconomyWithRealResponse,
   FxResponse,
   CaRecallsResponse,
@@ -717,6 +723,22 @@ export async function getRdw(brand: string, model: string, year: number, kind?: 
   const params = new URLSearchParams({ brand, model, year: String(year) })
   if (kind) params.set('kind', kind)
   return rdwResponseSchema.parse(await getJson(`/api/rdw?${params.toString()}`))
+}
+
+/** Fleet-level Finnish roll-ups (age, fuel mix by first-use year, longest-living ranking); online-only. */
+export async function getFiOverview(): Promise<FiOverview> {
+  return fiOverviewSchema.parse(await getJson('/api/fi-stats/overview'))
+}
+
+/** OBFCM real-world fuel of one model by registration year (catalog table); online-only. */
+export async function getFuelRealYears(make: string, model: string): Promise<FuelRealYearsResponse> {
+  const params = new URLSearchParams({ make, model })
+  return fuelRealYearsResponseSchema.parse(await getJson(`/api/fuel/real-world?${params.toString()}`))
+}
+
+/** OBFCM roll-ups (gap by fuel and brand, thirsty / frugal boards, PHEV electric share); online-only. */
+export async function getFuelRealOverview(): Promise<FuelRealOverview> {
+  return fuelRealOverviewSchema.parse(await getJson('/api/fuel/real-world/overview'))
 }
 
 export async function getFiStats(

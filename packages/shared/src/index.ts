@@ -697,21 +697,57 @@ export {
   type FiYearRow
 } from './fiMatch.js'
 export {
+  fiAgeBucketSchema,
+  fiFleetYearSchema,
+  fiLongevityRowSchema,
   fiMatchSchema,
+  fiOverviewSchema,
   fiSpecsSchema,
   fiStatsResponseSchema,
   fiYearSchema,
+  type FiFleetYear,
+  type FiLongevityRow,
   type FiMatch,
+  type FiOverview,
   type FiSpecs,
   type FiStatsResponse,
   type FiYear
 } from './fi.js'
 export {
   fuelEconomyWithRealResponseSchema,
+  fuelRealModelRowSchema,
+  fuelRealOverviewSchema,
   fuelRealWorldSchema,
+  fuelRealYearRowSchema,
+  fuelRealYearsResponseSchema,
   type FuelEconomyWithRealResponse,
-  type FuelRealWorld
+  type FuelRealModelRow,
+  type FuelRealOverview,
+  type FuelRealWorld,
+  type FuelRealYearRow,
+  type FuelRealYearsResponse
 } from './fuelReal.js'
+export {
+  FI_LONGEVITY_BOARD,
+  FI_LONGEVITY_MAX_AGE,
+  FI_LONGEVITY_MIN_N,
+  FI_LONGEVITY_MIN_YEARS,
+  FI_LONGEVITY_YEAR_MIN_N,
+  FI_LONGEVITY_RANK_MIN_N,
+  FI_MATURE_AGE,
+  FI_OLD_AGE,
+  buildFiOverview,
+  fiOldShare,
+  type FiLongevity,
+  type FiRow
+} from './fiOverview.js'
+export {
+  FUEL_REAL_BOARD_MIN_N,
+  FUEL_REAL_BRAND_MIN_N,
+  buildFuelRealOverview,
+  fuelRealYearRows,
+  type FuelRealStatsRow
+} from './fuelRealOverview.js'
 export { makeKey, modelKey, brandCandidateKey } from './vehicleKey.js'
 export {
   MIN_PREFIX_KEY_LENGTH,

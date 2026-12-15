@@ -1,6 +1,8 @@
 import type { FuelRealWorld } from '@carplates/shared'
 import { z } from 'zod'
 
+import type { Translate } from '@/lib/translate'
+
 export const FUEL_COST_KEY = 'carplates.fuelCost'
 
 /** Editable starting points (the site has no fuel price feed): the visitor overwrites them with their own prices. */
@@ -70,3 +72,14 @@ export function formatGap(pct: number): string {
 
 /** "2021-2023", or the single year. */
 export const yearRange = (from: number, to: number): string => (from === to ? String(from) : `${from}-${to}`)
+
+/** "Petrol", "Petrol, hybrid", "Diesel, plug-in hybrid": the name of one OBFCM group (fuel category + powertrain). */
+export function groupLabel(t: Translate, fuelCategory: string, powertrain: string): string {
+  const fuel = t(`fuelReal.fuel.${fuelCategory === 'petrol' || fuelCategory === 'diesel' ? fuelCategory : 'other'}`)
+  if (powertrain !== 'hev' && powertrain !== 'phev') return fuel
+  return t('fuelReal.group', { fuel, pt: t(`fuelReal.pt.${powertrain}`) })
+}
+
+/** A one-decimal figure in the visitor's locale. */
+export const decimal = (v: number, locale: string, digits = 1): string =>
+  v.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits })

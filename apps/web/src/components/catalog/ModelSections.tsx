@@ -21,6 +21,8 @@ const EstimatedValueSection = lazyWithPacks(() => import('@/components/Estimated
 const RdwSpecs = lazyWithPacks(() => import('@/components/RdwSpecs'), 'vin')
 const RdwRecalls = lazyWithPacks(() => import('@/components/RdwRecalls'), 'vin')
 const MotFaults = lazyWithPacks(() => import('@/components/MotFaults'), 'vin')
+const RealWorldYears = lazy(() => import('@/components/catalog/RealWorldYears'))
+const FiMileage = lazy(() => import('@/components/FiMileage'))
 const OpenEv = lazy(() => import('@/components/OpenEv'))
 const WikiSpecs = lazyWithPacks(() => import('@/components/WikiSpecs'), 'vin')
 const SafetyRatings = lazyWithPacks(() => import('@/components/SafetyRatings'), 'safety')
@@ -82,6 +84,12 @@ export default function ModelSections({ brand, model, year, kind, fuel, capacity
       </LazySection>
       <LazySection sections={['emissions']}>
         <FuelEconomy brand={brand} model={model} year={year} fuel={fuel} capacity={capacity} kind={kind} />
+      </LazySection>
+      <LazySection>
+        <RealWorldYears brand={brand} model={model} />
+      </LazySection>
+      <LazySection>
+        <FiMileage brand={brand} model={model} year={year} fuel={fuel} kind={kind} defaultOpen />
       </LazySection>
       <LazySection sections={['ratings']}>
         <SafetyRatings brand={brand} model={model} year={year} body={body} />

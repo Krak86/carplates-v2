@@ -2,6 +2,8 @@ import type {
   CatalogModel,
   CompareRef,
   EuroNcapRating,
+  FiMatch,
+  FuelRealWorld,
   GenerationGrowthItem,
   MotBand,
   RdwMatchInfo,
@@ -62,12 +64,13 @@ export const COMPARE_GROUPS = [
   'safety',
   'reliability',
   'ukraine',
+  'finland',
   'exact'
 ] as const
 export type CompareGroup = (typeof COMPARE_GROUPS)[number]
 
 /** Where a figure comes from; also what the coverage strip lists. */
-export const COMPARE_SOURCES = ['registry', 'rdw', 'wiki', 'safety', 'mot', 'recalls'] as const
+export const COMPARE_SOURCES = ['registry', 'rdw', 'wiki', 'safety', 'mot', 'recalls', 'obfcm', 'traficom'] as const
 export type CompareSource = (typeof COMPARE_SOURCES)[number]
 
 export type CompareValue = number | string | boolean | null
@@ -115,4 +118,8 @@ export type CompareLoaded = {
   /** Every generation of the model with its production years (for the Gantt). */
   generations: GenerationGrowthItem[] | null
   catalog: CatalogModel | null
+  /** EU OBFCM real-world fuel block of the car ( `realWorld`); undefined / null = not asked or no match. */
+  realWorld?: FuelRealWorld | null
+  /** Finnish register (Traficom) match of the car's model, fuel and year; undefined / null = not asked or no match. */
+  fi?: FiMatch | null
 }

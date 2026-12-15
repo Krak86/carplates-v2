@@ -3,6 +3,7 @@ import { fiVehicleStats } from '@carplates/db'
 import type { FiTally, FiVehicleStatsRow } from '@carplates/db'
 import {
   FI_MIN_DISPLAY_N,
+  buildFiOverview,
   isFiKmReliable,
   isSmallFiSample,
   makeKey,
@@ -11,7 +12,7 @@ import {
   vdbRelatedMakeKeys,
   vdbVehicleClass
 } from '@carplates/shared'
-import type { FiMatch, FiReferenceRow, FiSpecs, FiStatsResponse } from '@carplates/shared'
+import type { FiMatch, FiOverview, FiReferenceRow, FiSpecs, FiStatsResponse } from '@carplates/shared'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 
 import { DbService } from '../db/db.service.js'
@@ -41,9 +42,46 @@ const toSpecs = (r: FiVehicleStatsRow): FiSpecs | null => {
   return Object.values(specs).some(v => v != null) ? specs : null
 }
 
+/** The overview reads ~21k small rows and changes only with a Traficom re-ingest: keep it in process for an hour. */
+const OVERVIEW_TTL_MS = 60 * 60 * 1000
+
 @Injectable()
 export class FiStatsService {
+  private overviewCache: { at: number; value: Promise<FiOverview> } | null = null
+
   constructor(@Inject(DbService) private readonly dbService: DbService) {}
+
+  /** Fleet-level roll-ups (age, fuel mix by first-use year, longest-living ranking); empty (cars 0) before the first ingest. */
+  overview(): Promise<FiOverview> {
+    const now = Date.now()
+    if (this.overviewCache && now - this.overviewCache.at < OVERVIEW_TTL_MS) return this.overviewCache.value
+    const value = this.readOverview()
+    this.overviewCache = { at: now, value }
+    // A failed read must not stay cached for an hour.
+    value.catch(() => {
+      if (this.overviewCache?.value === value) this.overviewCache = null
+    })
+    return value
+  }
+
+  private async readOverview(): Promise<FiOverview> {
+    const rows = await this.dbService.db
+      .select({
+        makeKey: fiVehicleStats.makeKey,
+        modelKey: fiVehicleStats.modelKey,
+        make: fiVehicleStats.make,
+        model: fiVehicleStats.model,
+        firstUseYear: fiVehicleStats.firstUseYear,
+        fuel: fiVehicleStats.fuel,
+        n: fiVehicleStats.n,
+        sourceDate: fiVehicleStats.sourceDate
+      })
+      .from(fiVehicleStats)
+      .where(eq(fiVehicleStats.kind, 'car'))
+    if (rows.length === 0) return buildFiOverview([], '1970-01-01')
+    const sourceDate = rows.reduce((max, r) => (r.sourceDate > max ? r.sourceDate : max), rows[0]!.sourceDate)
+    return buildFiOverview(rows, sourceDate)
+  }
 
   /** Persisted aggregates (pnpm ingest:traficom); matching lives in `@carplates/shared` (`matchFiModel`, `selectFiRows`). */
   async lookup(

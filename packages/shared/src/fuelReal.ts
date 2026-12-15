@@ -45,3 +45,69 @@ export const fuelEconomyWithRealResponseSchema = fuelEconomyResponseSchema.exten
   realWorld: fuelRealWorldSchema.nullable().optional()
 })
 export type FuelEconomyWithRealResponse = z.infer<typeof fuelEconomyWithRealResponseSchema>
+
+/** One make/model/registration-year/fuel/powertrain group of `registry.fuel_real_world` (no roll-up): the catalog's per-year table. */
+export const fuelRealYearRowSchema = z.object({
+  year: z.number().int(),
+  fuelCategory: z.string(),
+  powertrain: z.string(),
+  n: z.number().int(),
+  small: z.boolean(),
+  rwL100P50: num,
+  rwKwh100P50: num,
+  officialL100P50: num,
+  gapPctP50: num,
+  edsPctP50: num
+})
+export type FuelRealYearRow = z.infer<typeof fuelRealYearRowSchema>
+
+/** `/api/fuel/real-world`: every registration year of the matched model (empty rows = a miss, the block is hidden). */
+export const fuelRealYearsResponseSchema = z.object({
+  make: z.string(),
+  model: z.string(),
+  rows: z.array(fuelRealYearRowSchema)
+})
+export type FuelRealYearsResponse = z.infer<typeof fuelRealYearsResponseSchema>
+
+/** A model (all registration years pooled, n-weighted mean of the group medians) in a real-world board. */
+export const fuelRealModelRowSchema = z.object({
+  make: z.string(),
+  model: z.string(),
+  fuelCategory: z.string(),
+  powertrain: z.string(),
+  n: z.number().int(),
+  rwL100P50: num,
+  rwKwh100P50: num,
+  officialL100P50: num,
+  gapPctP50: num,
+  edsPctP50: num
+})
+export type FuelRealModelRow = z.infer<typeof fuelRealModelRowSchema>
+
+const gapGroupSchema = z.object({
+  n: z.number().int(),
+  rwL100P50: num,
+  officialL100P50: num,
+  gapPctP50: num
+})
+
+/** `/api/fuel/real-world/overview`: OBFCM roll-ups for the /fuel panel and the rankings. Gaps are n-weighted means of medians. */
+export const fuelRealOverviewSchema = z.object({
+  yearFrom: z.number().int(),
+  yearTo: z.number().int(),
+  vehicles: z.number().int(),
+  /** Per combustion fuel and powertrain (ice / hev / phev). A phev has no gap. */
+  groups: z.array(gapGroupSchema.extend({ fuelCategory: z.string(), powertrain: z.string() })),
+  /** Combustion cars (ice + hev) by brand, biggest gap first; brands under the floor are left out. */
+  brands: z.array(gapGroupSchema.extend({ make: z.string() })),
+  /** Thirstiest / most frugal models in real use per fuel (ice + hev only; PHEV and models under the floor excluded). */
+  boards: z.object({
+    petrol: z.object({ thirsty: z.array(fuelRealModelRowSchema), frugal: z.array(fuelRealModelRowSchema) }),
+    diesel: z.object({ thirsty: z.array(fuelRealModelRowSchema), frugal: z.array(fuelRealModelRowSchema) })
+  }),
+  /** Plug-in hybrid models with the most vehicles, and the all-PHEV electric share. */
+  phev: z.object({ electricShare: num, models: z.array(fuelRealModelRowSchema) }),
+  /** Models behind the boards. */
+  rankedModels: z.number().int()
+})
+export type FuelRealOverview = z.infer<typeof fuelRealOverviewSchema>

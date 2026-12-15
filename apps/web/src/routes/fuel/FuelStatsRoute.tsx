@@ -1,4 +1,5 @@
 import DataFreshness from '@/components/DataFreshness'
+import { lazy } from 'react'
 import type { ReactNode } from 'react'
 import { FUEL_CLASSES } from '@carplates/shared'
 import type { FuelStatsRow } from '@carplates/shared'
@@ -7,10 +8,12 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
 import { CO2_BAND_COLOR, CO2_BAND_TEXT_COLOR } from '@/components/CO2Badge.helpers'
+import LazySection from '@/components/LazySection'
 import PageSources from '@/components/PageSources'
 import RelatedPages from '@/components/RelatedPages'
 import SectionInfo from '@/components/SectionInfo'
 import Card from '@/components/ui/Card'
+import Skeleton from '@/components/ui/Skeleton'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { cn } from '@/lib/cn'
 import { toIntlLocale } from '@/lib/intl'
@@ -20,6 +23,11 @@ import FuelBarList from '@/routes/fuel/FuelBarList'
 import FuelModelsPanel from '@/routes/fuel/FuelModelsPanel'
 import PowertrainPanel from '@/routes/fuel/PowertrainPanel'
 import { bandForCo2, plausibleYear } from '@/routes/fuel/helpers'
+
+// Below the fold and optional (hidden on a miss): their queries start when they scroll near.
+const FiFuelMixPanel = lazy(() => import('@/routes/fuel/FiFuelMixPanel'))
+const RealWorldFuelPanel = lazy(() => import('@/routes/fuel/RealWorldFuelPanel'))
+const PANEL_FALLBACK = <Skeleton className="mb-6 h-48 w-full rounded-xl" />
 
 const FUEL_TABS = ['year', 'brand', 'fuelClass'] as const
 type FuelTab = (typeof FUEL_TABS)[number]
@@ -129,6 +137,14 @@ export default function FuelStatsRoute(): ReactNode {
           </div>
 
           <PowertrainPanel />
+
+          <LazySection fallback={PANEL_FALLBACK}>
+            <FiFuelMixPanel />
+          </LazySection>
+
+          <LazySection fallback={PANEL_FALLBACK}>
+            <RealWorldFuelPanel />
+          </LazySection>
 
           <div className="mb-3 flex items-center gap-2">
             <div className="inline-flex gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-1">

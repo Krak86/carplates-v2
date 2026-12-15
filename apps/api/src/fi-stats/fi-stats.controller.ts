@@ -1,11 +1,11 @@
-import { Controller, Get, Inject, Query, UseInterceptors } from '@nestjs/common'
+import { Controller, Get, Header, Inject, Query, UseInterceptors } from '@nestjs/common'
 import { ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger'
 import { z } from 'zod'
 
-import { LOOKUP_CACHE, lookupCacheInterceptor } from '../common/cache.js'
+import { LOOKUP_CACHE, ROLLUP_CACHE, lookupCacheInterceptor } from '../common/cache.js'
 import { zodParam } from '../common/zod-param.pipe.js'
 
-import { FiStatsResponseDto } from './fi-stats.dto.js'
+import { FiOverviewDto, FiStatsResponseDto } from './fi-stats.dto.js'
 import { FiStatsService } from './fi-stats.service.js'
 
 const querySchema = z.object({
@@ -22,6 +22,14 @@ const querySchema = z.object({
 @Controller('api/fi-stats')
 export class FiStatsController {
   constructor(@Inject(FiStatsService) private readonly fiStatsService: FiStatsService) {}
+
+  /** Fleet roll-ups (age buckets, fuel mix by first-use year, longest-living ranking) for /stats and /fuel; empty (cars 0) before the first ingest. */
+  @Get('overview')
+  @Header('Cache-Control', ROLLUP_CACHE)
+  @ApiOkResponse({ type: FiOverviewDto })
+  overview(): Promise<FiOverviewDto> {
+    return this.fiStatsService.overview()
+  }
 
   /** Finnish register aggregates (Traficom, CC BY 4.0) for the model: mileage by age, still on the road, shares, spec fallback. */
   @Get()

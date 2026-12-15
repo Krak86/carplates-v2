@@ -4,11 +4,13 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 
+import LazySection from '@/components/LazySection'
 import LoadErrorBoundary from '@/components/LoadErrorBoundary'
 import PageSources from '@/components/PageSources'
 import RelatedPages from '@/components/RelatedPages'
 import SectionInfo from '@/components/SectionInfo'
 import Card from '@/components/ui/Card'
+import Skeleton from '@/components/ui/Skeleton'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { cn } from '@/lib/cn'
 import { toIntlLocale } from '@/lib/intl'
@@ -52,6 +54,11 @@ import {
 import type { StatsDimension, StatsMetric, StatsTab, StatsView } from '@/routes/stats/types'
 
 const StatsMap = lazy(() => import('@/routes/stats/StatsMap'))
+// Below the fold and optional (hidden on a miss): their queries start when they scroll near.
+const FinlandFleetPanel = lazy(() => import('@/routes/stats/FinlandFleetPanel'))
+const LongevityPanel = lazy(() => import('@/routes/stats/LongevityPanel'))
+const RealWorldBoardsPanel = lazy(() => import('@/routes/stats/RealWorldBoardsPanel'))
+const PANEL_FALLBACK = <Skeleton className="mb-6 h-48 w-full rounded-xl" />
 
 function parseDimension(value: string | null): StatsDimension {
   return (STATS_DIMENSIONS as readonly string[]).includes(value ?? '')
@@ -266,6 +273,10 @@ export default function StatsRoute(): ReactNode {
                 <MonthlyTrendPanel />
 
                 <AgeStatsPanel />
+
+                <LazySection fallback={PANEL_FALLBACK}>
+                  <FinlandFleetPanel />
+                </LazySection>
               </>
             )}
 
@@ -274,6 +285,14 @@ export default function StatsRoute(): ReactNode {
                 <WeightModelsPanel />
 
                 <SpecModelsPanel />
+
+                <LazySection fallback={PANEL_FALLBACK}>
+                  <RealWorldBoardsPanel />
+                </LazySection>
+
+                <LazySection fallback={PANEL_FALLBACK}>
+                  <LongevityPanel />
+                </LazySection>
               </>
             )}
 
