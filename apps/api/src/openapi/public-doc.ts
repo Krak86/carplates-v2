@@ -12,7 +12,9 @@ export const PUBLIC_API_PATH_PREFIXES = [
   '/api/auctions/stats',
   '/api/auctions/prices',
   '/api/auctions/lots',
-  '/api/catalog'
+  '/api/catalog',
+  '/api/fuel/real-world',
+  '/api/fi-stats'
 ] as const
 
 const isPublicPath = (path: string): boolean =>

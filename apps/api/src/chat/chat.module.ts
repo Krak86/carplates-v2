@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 
 import { AuctionsModule } from '../auctions/auctions.module.js'
+import { FuelModule } from '../fuel/fuel.module.js'
 import { loadEnv, aiChatProvider } from '../env.js'
 import { PlateModule } from '../plate/plate.module.js'
 import { SemanticSearchModule } from '../semantic-search/semantic-search.module.js'
@@ -23,7 +24,7 @@ import { createGeminiPort } from './gemini-client.js'
 import { GeminiChatProvider } from './gemini.provider.js'
 
 @Module({
-  imports: [PlateModule, VinModule, StatsModule, AuctionsModule, SemanticSearchModule],
+  imports: [PlateModule, VinModule, StatsModule, AuctionsModule, FuelModule, SemanticSearchModule],
   controllers: [ChatController, ChatQualityController, ChatUsageController],
   providers: [
     ChatService,

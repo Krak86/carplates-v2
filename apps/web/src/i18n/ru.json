@@ -6208,6 +6208,7 @@
   "chat.tool.decode_vin": "Расшифровка VIN",
   "chat.tool.stats_top": "Статистика регистраций",
   "chat.tool.auction_top": "Статистика аукционов",
+  "chat.tool.real_world_fuel": "Реальный расход топлива",
   "chat.tool.other": "Поиск данных",
   "chat.error.rate": "Слишком много вопросов. Подождите около 30 секунд и попробуйте снова.",
   "chat.error.unavailable": "Ассистент сейчас недоступен. Попробуйте ещё раз чуть позже.",

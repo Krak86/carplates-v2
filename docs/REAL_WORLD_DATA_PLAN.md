@@ -182,6 +182,17 @@
 - **Real DB spot check:** 827 ranked models, petrol thirstiest AMG G 63 18.4 l/100, most frugal Toyota Yaris hybrid 4.4; gap +18 % petrol, +17 % diesel; PHEV electric share 29 %; Finland 2,650,524 cars, electric 2026 first use 51 %.
 - **Not done:** `/data-status` rows, SCHEDULE cadence, MCP / public API and Cloudflare rule for `/api/fi-stats` and `/api/fuel/real-world*`, fun cards, AI chat knowledge (R6).
 
+## R6 results (2026-12-15)
+
+- **Done:** `/data-status` rows `fuelRealWorld` (yearly) and `traficom` (quarterly) with counts from `fuel_real_world` / `fi_vehicle_stats` (`datasets.ts`, `data-status.service.ts`); `docs/SCHEDULE.md` rows (both manual, seed re-export after review); `PUBLIC_API_PATH_PREFIXES` gained `/api/fuel/real-world` (years + overview) and `/api/fi-stats` (lookup + overview), `public-doc.test.ts` extended (`/api/fuel` itself stays private); MCP `catalog_model` adds `realWorldFuel` (per-year OBFCM rows, left out on a miss or a failed read; the tool list is unchanged, so no Registry republish); AI chat tool `real_world_fuel` (`chat-tools.ts`, label `chat.tool.real_world_fuel` in ua/ru/en); `FuelModule` now exports `RealWorldStatsService`.
+- **Not done:** fun-card style "real vs label" / "typical km" cards; real-world and Finnish facts in the semantic-search / chat retrieval chunks (`ai-sources.ts`, needs `pnpm ai:index`); Cloudflare Cache Rule for the new public paths (dashboard, owner); release note, About text and the `/mcp` page wording for the new field; the Finnish per-model lookup is not an MCP field (needs a year).
+
+## R6b start notes (what is left of R6)
+
+- Read first: "R6 results" above, `docs/features-reference.md` "Semantic search" and "AI chat API", `docs/ai-chat-plan.md`, `docs/checklists.md` ("Docs after a feature", "Edge cache").
+- Left: (1) real-world + Finnish facts in the model knowledge chunks (`scripts/src/ai-sources.ts` catalog docs, from `buildFuelRealOverview` / `fuelRealYearRows` / `fiOldShare`; run `pnpm ai:index`, then `pnpm ai:golden`); (2) fun cards "real vs label" and "typical km": ask the owner first what form they take (the existing `/fun-cards` are novelty documents); (3) release note in the newest `shared/src/releases/<yyyy-mm>.ts` with the app version, About text, `/mcp` page wording for `realWorldFuel` and the `real_world_fuel` chat tool; (4) owner-only: Cloudflare Cache Rule for `/api/fi-stats*` and `/api/fuel/real-world*`; confirm `DEFAULT_PRICES`.
+- Write-up goes to `docs/plan-done.md` ("R6"), then tick the PLAN.md box.
+
 ## Where each source is used (every block optional, hidden on a miss)
 
 | Place                                         | OBFCM (real-world fuel)                                                                                     | Traficom (Finland)                                                            |
@@ -230,8 +241,8 @@
       new `apps/api/src/fi-stats/` module (`@Inject` on every constructor dependency, Zod inputs, no logic in controllers); offline-cache entry.
 - [x] **R4 Result card, done 2026-12-15.** See "R4 results". Original brief: Fuel row + cost calculator, Mileage block, Specs fallback; i18n keys in the owning packs; About credits.
 - [x] **R5 Catalog, compare, rankings, `/fuel`, `/stats`, done 2026-12-15.** See "R5 results".
-- [ ] **R6 Extras.** AI chat / semantic search knowledge, MCP tool fields, fun cards, `/data-status` rows, refresh cadence in `docs/SCHEDULE.md` (Traficom quarterly, OBFCM
-      yearly), docs per `docs/checklists.md`.
+- [~] **R6 Extras, partly done 2026-12-15 (see "R6 results").** AI chat / semantic search knowledge, MCP tool fields, fun cards, `/data-status` rows, refresh cadence in `docs/SCHEDULE.md` (Traficom quarterly, OBFCM
+  yearly), docs per `docs/checklists.md`.
 
 ## Verification (per stage)
 

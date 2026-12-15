@@ -12,6 +12,7 @@ import {
 
 import { AuctionsStatsService } from '../auctions/auctions-stats.service.js'
 import { CatalogService } from '../catalog/catalog.service.js'
+import { RealWorldStatsService } from '../fuel/real-world-stats.service.js'
 import { StatsService } from '../stats/stats.service.js'
 import { WantedStatsService } from '../wanted/wanted-stats.service.js'
 import { loadEnv } from '../env.js'
@@ -51,7 +52,8 @@ export class McpService {
     @Inject(StatsService) private readonly stats: StatsService,
     @Inject(WantedStatsService) private readonly wanted: WantedStatsService,
     @Inject(AuctionsStatsService) private readonly auctions: AuctionsStatsService,
-    @Inject(CatalogService) private readonly catalog: CatalogService
+    @Inject(CatalogService) private readonly catalog: CatalogService,
+    @Inject(RealWorldStatsService) private readonly realWorld: RealWorldStatsService
   ) {}
 
   /** The tool list. Built per request: the transport is stateless, so there is no session to keep a server for. */
@@ -158,9 +160,14 @@ export class McpService {
           return found ? jsonResult(withModelUrls(found, siteUrl)) : errorResult(`No catalog page for make "${make}"`)
         }
         const found = await this.catalog.get(make, model)
-        return found
-          ? jsonResult({ ...found, url: absoluteUrl(siteUrl, catalogPath(make, model)) })
-          : errorResult(`No catalog page for "${make}/${model}"`)
+        if (!found) return errorResult(`No catalog page for "${make}/${model}"`)
+        // EU OBFCM real-world fuel per registration year; a failed read just leaves it out.
+        const realWorldFuel = await this.realWorld.years(make, model).catch(() => null)
+        return jsonResult({
+          ...found,
+          ...(realWorldFuel?.rows.length ? { realWorldFuel: realWorldFuel.rows } : {}),
+          url: absoluteUrl(siteUrl, catalogPath(make, model))
+        })
       }
     )
     return server

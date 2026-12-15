@@ -9,6 +9,6 @@ import { RealWorldStatsService } from './real-world-stats.service.js'
 @Module({
   controllers: [FuelController],
   providers: [FuelService, FuelStatsService, PowertrainStatsService, RealWorldStatsService],
-  exports: [FuelStatsService]
+  exports: [FuelStatsService, RealWorldStatsService]
 })
 export class FuelModule {}

@@ -5692,6 +5692,7 @@
   "chat.tool.decode_vin": "Decoding the VIN",
   "chat.tool.stats_top": "Registration statistics",
   "chat.tool.auction_top": "Auction statistics",
+  "chat.tool.real_world_fuel": "Real-world fuel consumption",
   "chat.tool.other": "Looking up data",
   "chat.error.rate": "Too many questions. Wait about 30 seconds and try again.",
   "chat.error.unavailable": "The assistant is unavailable right now. Please try again in a moment.",

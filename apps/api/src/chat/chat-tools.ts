@@ -4,6 +4,7 @@ import { formatCompareRef, isUaPlate, isVin, normalizePlate, slugify } from '@ca
 import type { ChatSource, CompareRef, PlateHistoryResponse, Registration, StatsFieldDimension } from '@carplates/shared'
 
 import { AuctionsStatsService } from '../auctions/auctions-stats.service.js'
+import { RealWorldStatsService } from '../fuel/real-world-stats.service.js'
 import { PlateService } from '../plate/plate.service.js'
 import { StatsService } from '../stats/stats.service.js'
 import { VinService } from '../vin/vin.service.js'
@@ -29,6 +30,7 @@ const statsArgs = z.object({
   region: z.string().min(1).max(60).optional()
 })
 const auctionArgs = z.object({ dimension: z.enum(AUCTION_TOP_DIMENSIONS) })
+const realFuelArgs = z.object({ make: z.string().min(1).max(40), model: z.string().min(1).max(60) })
 const compareSlot = z
   .object({
     plate: z.string().max(20).optional(),
@@ -102,6 +104,19 @@ export const CHAT_TOOL_DECLARATIONS: ChatToolDeclaration[] = [
       type: 'object',
       properties: { dimension: { type: 'string', enum: [...AUCTION_TOP_DIMENSIONS] } },
       required: ['dimension']
+    }
+  },
+  {
+    name: 'real_world_fuel',
+    description:
+      'Real-world fuel consumption of a car model from EU on-board meters (OBFCM, 2021-2023 cars), per registration year: real l/100 km (kWh/100 km), the official figure, the gap in percent and the number of cars. Plug-in hybrids carry the electric share instead of a gap. Give the make and model in Latin letters, e.g. Toyota, Corolla.',
+    parametersJsonSchema: {
+      type: 'object',
+      properties: {
+        make: { type: 'string', description: 'e.g. Toyota' },
+        model: { type: 'string', description: 'e.g. Corolla' }
+      },
+      required: ['make', 'model']
     }
   },
   {
@@ -198,7 +213,8 @@ export class ChatTools {
     @Inject(PlateService) private readonly plates: PlateService,
     @Inject(VinService) private readonly vins: VinService,
     @Inject(StatsService) private readonly stats: StatsService,
-    @Inject(AuctionsStatsService) private readonly auctions: AuctionsStatsService
+    @Inject(AuctionsStatsService) private readonly auctions: AuctionsStatsService,
+    @Inject(RealWorldStatsService) private readonly realWorld: RealWorldStatsService
   ) {}
 
   readonly declarations = CHAT_TOOL_DECLARATIONS
@@ -220,6 +236,8 @@ export class ChatTools {
         return this.statsTop(args)
       case 'auction_top':
         return this.auctionTop(args)
+      case 'real_world_fuel':
+        return this.realWorldFuel(args)
       case 'compare_cars':
         return this.compareCars(args)
       default:
@@ -283,6 +301,28 @@ export class ChatTools {
         source: { title: r.vin, url: `/${r.vin}` }
       })
     )
+  }
+
+  private async realWorldFuel(args: unknown): Promise<ChatToolResult> {
+    const parsed = realFuelArgs.safeParse(args)
+    if (!parsed.success) return { data: { error: 'invalid_arguments' } }
+    const { make, model } = parsed.data
+    const found = await this.realWorld.years(make, model)
+    if (found.rows.length === 0) return { data: notFound }
+    const rows = found.rows.slice(0, 12).map(r => ({
+      year: r.year,
+      fuel: r.fuelCategory,
+      cars: r.n,
+      realL100: r.rwL100P50,
+      realKwh100: r.rwKwh100P50,
+      officialL100: r.officialL100P50,
+      gapPercent: r.gapPctP50,
+      electricSharePercent: r.edsPctP50
+    }))
+    return {
+      data: { make: found.make, model: found.model, source: 'EU Commission OBFCM', rows },
+      source: { title: `${found.make} ${found.model}`, url: `/cars/${slugify(found.make)}/${slugify(found.model)}` }
+    }
   }
 
   private async statsTop(args: unknown): Promise<ChatToolResult> {

@@ -42,6 +42,8 @@ const COUNT_TABLES: Readonly<Record<string, readonly string[]>> = {
   vehiclesdb: ['vdb_models'],
   rdwSpecs: ['rdw_specs'],
   fuel: ['fuel_economy'],
+  fuelRealWorld: ['fuel_real_world'],
+  traficom: ['fi_vehicle_stats'],
   reviews: ['topgear_reviews', 'press_reviews'],
   videos: ['car_videos', 'youtube_videos', 'site_videos'],
   wikiImages: ['wiki_image'],

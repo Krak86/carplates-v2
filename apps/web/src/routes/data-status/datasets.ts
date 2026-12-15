@@ -157,6 +157,20 @@ export const DATASETS: readonly Dataset[] = [
     cadence: 'halfYearly',
     refreshedOn: '2026-10-02'
   },
+  {
+    id: 'fuelRealWorld',
+    name: 'EU Commission OBFCM: real-world fuel consumption',
+    to: '/fuel',
+    cadence: 'yearly',
+    refreshedOn: '2026-12-15'
+  },
+  {
+    id: 'traficom',
+    name: 'Traficom: Finnish vehicle register (mileage, longevity)',
+    to: '/stats',
+    cadence: 'quarterly',
+    refreshedOn: '2026-12-15'
+  },
   { id: 'reviews', name: 'Reviews: Top Gear, infocar, press', cadence: 'halfYearly', refreshedOn: '2026-10-03' },
   { id: 'videos', name: 'Videos: infocar, YouTube', cadence: 'halfYearly', refreshedOn: '2026-10-11' },
   { id: 'wikiImages', name: 'Wikipedia: model photos', to: '/cars', cadence: 'halfYearly', refreshedOn: '2026-10-13' },

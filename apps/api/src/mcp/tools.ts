@@ -177,7 +177,7 @@ export const TOOL_DESCRIPTIONS: Record<ToolName, { title: string; description: s
   catalog_model: {
     title: 'Car make or model rollup',
     description:
-      'Registry rollup of one catalog model (cars on the road, model years, fuel, body, colours, regions), or, without a model, ' +
+      'Registry rollup of one catalog model (cars on the road, model years, fuel, body, colours, regions, plus EU real-world fuel use per registration year when known), or, without a model, ' +
       'the make with all its models. Slugs as on carsua.app.'
   }
 }
