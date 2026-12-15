@@ -478,6 +478,25 @@ body:has(dialog[open]) {
   }
 }
 
+/* A skeleton overlay laid over the content that just replaced it: fades out (opacity only, compositor-run), then stays invisible. */
+@keyframes skeleton-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@utility animate-skeleton-out {
+  animation: skeleton-out 250ms ease-out forwards;
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
 /* PWA update download: an indeterminate bar sliding along the top edge (Workbox precache reports no progress). */
 @keyframes update-bar {
   from {
