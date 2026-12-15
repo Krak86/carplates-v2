@@ -190,7 +190,7 @@
 ## R6b results (2026-12-15)
 
 - **Done:** model knowledge chunks (`ai-sources.ts` `realWorldFacts` / `brandFuelFact` / `loadCatalogFacts`; `ai:index` embedded 1,119 chunks on dev, `ai:golden` 34/34); fun cards became **shareable stat cards** (owner decision): `components/stat-card/`, "Save as image" on the real-world fuel block (real vs label) and the Finnish mileage block (typical km per year); release note v2.1924, About and `/mcp` wording. Details: plan-done "R6 extras".
-- **Owner-only:** Cloudflare Cache Rule for `/api/fi-stats*` and `/api/fuel/real-world*`; `DEFAULT_PRICES` confirmed 2026-12-15; `pnpm ai:index` on prod after deploy.
+- **Owner-only:** Cloudflare Cache Rule for `/api/fi-stats*` and `/api/fuel/real-world*`; `DEFAULT_PRICES` confirmed 2026-12-15; `pnpm ai:index` on prod after deploy (done 2026-12-15 via `run-ingest.sh ai-index`; Cloudflare rules done and verified).
 
 ## R6b start notes (what is left of R6, kept for history)
 
