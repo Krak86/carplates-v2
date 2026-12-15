@@ -11,7 +11,7 @@ import { extractVins, type VinRecognizeResponse } from '@carplates/shared'
 
 import { alprLocalEnabled, loadEnv } from '../env.js'
 import { ACCEPTED_MIME, UNSUPPORTED_IMAGE_MESSAGE } from './read-upload.js'
-import type { UploadedImage, VinReaderResponse } from './recognize.types.js'
+import { vinReaderResponseSchema, type UploadedImage, type VinReaderResponse } from './recognize.types.js'
 
 const UPSTREAM_TIMEOUT_MS = 40_000
 const MAX_CANDIDATES = 5
@@ -47,7 +47,7 @@ export class VinRecognizeService {
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
       })
       if (!res.ok) throw new Error(`status ${res.status}`)
-      payload = (await res.json()) as VinReaderResponse
+      payload = vinReaderResponseSchema.parse(await res.json())
     } catch (err) {
       if (err instanceof HttpException) throw err
       this.logger.warn(`Local VIN OCR request failed: ${(err as Error).message}`)

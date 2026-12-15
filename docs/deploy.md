@@ -129,6 +129,7 @@ Disk is 193 GB. On 2026-11-21 it was 82% full: **131.7 GB of Docker images** (25
 - **New or rebuilt VPS:** nothing to set up by hand, the pruning ships with the deploy scripts. Do not use `docker image prune -a` / `docker system prune -a` as a disk fix, and keep the `reference=ghcr.io/*/carsua-*` filter in `prune_images` in step with the registry owner / image names. Disk sizing: DB + about 10 GB of images + about 3.3 GB `/opt/carsua` + room for a `full` dump.
 - **One-off cleanup on the VPS** (the same logic by hand): `docker image ls --filter 'reference=ghcr.io/*/carsua-*' --format '{{.Repository}}:{{.Tag}}' | awk -F: '++n[$1] > 3' | xargs -r docker rmi`.
 - **Check the disk:** `df -h /`, `docker system df`, `du -xh --max-depth=2 /opt/carsua | sort -rh | head`. The admin Server tab shows the same used figure (reload the page; the history chart adds one point per minute).
+  **Live view: `btop`** (installed by `bootstrap.sh`, on the live host since 2026-12-15; run it as `deploy` over SSH): CPU per core, memory, disks, network and processes; `f` filters (`postgres`, `node`), `e` tree view, `q` quits. Per-container figures: `docker stats`.
 - **Postgres:** no scheduled `VACUUM`; autovacuum is enough. Dead tuples are about 7% of `registry.registrations` (1.8M of ~25M, under the 20% autovacuum threshold). Do not run `VACUUM FULL` or `REINDEX` without a reason: it locks the table for a long time and needs free space of about the table size. Check `n_dead_tup` in `pg_stat_user_tables` after a monthly ingest.
 
 ## Where to get what
@@ -213,7 +214,7 @@ variables: `BACKUP_BUCKET` … `VPS_USER`); `VITE_API_BASE` is optional and not 
 ## First-time setup (in this order)
 
 1. **Bootstrap** — `scp infra/vps/bootstrap.sh root@<ip>:` then `ssh root@<ip> 'DEPLOY_PUBKEY="…" CI_PUBKEY="…" bash bootstrap.sh'`. Creates `deploy`,
-   locks SSH (key-only, no root), ufw (22 and 443 tcp only), fail2ban, Docker, 4 GB swap, `/opt/carsua`, nightly backup cron. **Open a second terminal
+   locks SSH (key-only, no root), ufw (22 and 443 tcp only), fail2ban (1 h ban, escalating, 3 tries), btop, Docker, 4 GB swap, `/opt/carsua`, nightly backup cron. **Open a second terminal
    and `ssh deploy@<ip>` before closing the root session.**
 2. **Cloudflare + GitHub** — as above (DNS can propagate while you continue).
 3. **Images + files** — run `deploy-api` with **`sync_only` ticked** first: it builds the api image, copies compose/Caddyfile, writes

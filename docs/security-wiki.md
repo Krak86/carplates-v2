@@ -126,7 +126,7 @@ Open: IPv6 lockdown not tested from outside, SSH tunnel decision (H11) → step 
 | --- | -------------------------------------------------------------- | ------------------------------ | ----------------------------------------------- |
 | D16 | SSH: keys only, no root, `AllowUsers deploy`, `MaxAuthTries 3` | `infra/vps/bootstrap.sh:36-45` | CVE-2024-6387 regreSSHion                       |
 | D17 | unattended-upgrades                                            | `bootstrap.sh:59`              | CVE-2024-3094 xz backdoor was fixed by upgrades |
-| D18 | fail2ban (stock config)                                        | `bootstrap.sh:58`              | SSH brute force                                 |
+| D18 | fail2ban (`jail.d/carsua.conf`: 1 h ban, up to 1 w, 3 tries)   | `bootstrap.sh`                 | SSH brute force                                 |
 | D19 | `deploy` user has no sudo                                      | `bootstrap.sh:26`              | CVE-2021-3156 class (sudo privilege escalation) |
 
 Open: CI key restrictions, reboot policy, auditd, logrotate → step 19. Lynis baseline → step 25. Note: `deploy` is in the docker group, which is effectively root (CWE-250).
@@ -479,7 +479,7 @@ done: 1-9, 11, 13-18, 21-23, 30, 33. Remaining, in order:
 
 ### Step 25 - Host audit cron [~] · S · 🤖👤 · layer 5, 6
 
-- **What:** `infra/vps/host-audit.sh` runs `lynis audit system --quick --cronjob` and `docker-bench-security` monthly, saves reports under `/opt/carsua/audit/`, diffs the Hardening Index against the last run, pings healthchecks.io. Owner records the first baseline and the waiver list.
+- **What:** `infra/vps/host-audit.sh` runs `lynis audit system --quick --cronjob` and `docker-bench-security` monthly, saves reports under `/opt/carsua/audit/`, diffs the Hardening Index against the last run, pings healthchecks.io. Since 2026-12-15 each run also snapshots `sshd -T` and `fail2ban-client status sshd` (`ssh-fail2ban.txt`, one `SSH:` line in the summary); password login or root login on, or a missing sshd jail, counts as a regression. Owner records the first baseline and the waiver list.
 - **Why:** drift detection against CIS.
 - **Alternatives:** OpenSCAP + CIS profile (formal; heavy).
 - **Verify:** first run produces a report; second run shows a diff line.

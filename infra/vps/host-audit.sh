@@ -73,9 +73,18 @@ case "$cmd" in
     [ -n "$NEW_IDX" ] || { echo "no hardening_index in the lynis report" >&2; false; }
     echo "$STAMP,$NEW_IDX,$(warns "$OUT"),$(sugg "$OUT"),$(bench_warn "$OUT")" >> "$HISTORY"
 
+    # SSH + fail2ban snapshot: key-only login, no root, and an active sshd jail. A weaker value is a regression.
+    SSHD="$(sshd -T 2>/dev/null | grep -E '^(passwordauthentication|permitrootlogin|pubkeyauthentication) ' | sort || true)"
+    F2B="$(fail2ban-client status sshd 2>&1 || true)"
+    printf '%s\n%s\n' "$SSHD" "$F2B" > "$OUT/ssh-fail2ban.txt"
+
     # REGRESSION=1 when the index dropped or a finding appeared that the previous run did not have (">" lines of the diffs).
     REGRESSION=0
+    grep -qx 'passwordauthentication no' <<< "$SSHD" || REGRESSION=1
+    grep -qx 'permitrootlogin no' <<< "$SSHD" || REGRESSION=1
+    grep -q 'Currently banned' <<< "$F2B" || REGRESSION=1
     {
+      echo "SSH: $(tr '\n' ',' <<< "$SSHD" | sed 's/,$//'); fail2ban sshd: $(grep -E 'Currently banned|Total banned' <<< "$F2B" | sed 's/.*:[[:space:]]*//' | paste -sd/ -) (currently/total banned)"
       echo "Hardening Index: $NEW_IDX  (lynis warnings $(warns "$OUT"), suggestions $(sugg "$OUT"), docker-bench WARN $(bench_warn "$OUT"))"
       if [ -n "$PREV" ] && [ -r "$PREV/lynis-report.dat" ]; then
         OLD_IDX="$(idx "$PREV")"

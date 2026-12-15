@@ -5343,3 +5343,9 @@ Online lobby with random names and Fooocus avatars, challenge / accept, versus c
 - Mail: the OTP label reads "Your verification code:" (en/ua/ru, `mail-text.ts`) so mail clients offer a copy-code action.
 - Racer: a traffic car counts as a bump only when in contact along the road.
 - Open data round 3 (OBFCM + Traficom): R0 done 2026-12-15, both sources verified (CC BY 4.0), findings in `docs/REAL_WORLD_DATA_PLAN.md`; next R1 (owner approves each stage).
+
+## freeCodeCamp deploy article vs our stack, ALPR Zod, host tooling (2026-12-15)
+
+- Compared the article's stack (Ubuntu, SSH keys, UFW, Fail2Ban, swap, Nginx, Let's Encrypt, Cloudflare, GitHub Actions, SCA/SAST/DAST, btop, GoAccess) with ours: everything is already covered or exceeded; GoAccess, Bandit (CodeQL + Opengrep already scan Python) and Supervisor/Gunicorn are not needed.
+- ALPR container JSON is Zod-parsed in the api (`recognize.types.ts`, `local-recognize.service.ts`, `vin-recognize.service.ts`; `fetchJson` is not usable for the internal http `ALPR_LOCAL_URL`). `cloud-recognize.service.ts` still casts.
+- Host: live SSH check (root and password login off, fail2ban sshd jail active), fail2ban `jail.d/carsua.conf` (1 h ban, up to 1 w, 3 tries) and `btop` applied on the VPS and added to `bootstrap.sh`; `host-audit.sh` snapshots both monthly and flags a weaker setting.
