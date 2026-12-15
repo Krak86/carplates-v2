@@ -127,6 +127,7 @@ const VehiclePhotos = lazy(() => import('@/components/VehiclePhotos'))
 const VideoReviews = lazy(() => import('@/components/VideoReviews'))
 const ReviewLinks = lazy(() => import('@/components/ReviewLinks'))
 const FuelEconomy = lazy(() => import('@/components/FuelEconomy'))
+const FiMileage = lazy(() => import('@/components/FiMileage'))
 const EstimatedValueSection = lazy(() => import('@/components/EstimatedValueSection'))
 const UsBasePriceFromVin = lazy(() => import('@/components/UsBasePriceFromVin'))
 const RdwSpecs = lazy(() => import('@/components/RdwSpecs'))
@@ -931,6 +932,9 @@ export default function ResultCard({ data }: Props): ReactNode {
               kind={c.kind}
               openSignal={emissionsOpenSignal}
             />
+          </LazySection>
+          <LazySection>
+            <FiMileage brand={c.brand} model={c.model} year={c.makeYear} fuel={c.fuel} kind={c.kind} />
           </LazySection>
           <LazySection sections={['ratings']} forceMount={ratingsOpenSignal > 0}>
             <SafetyRatings

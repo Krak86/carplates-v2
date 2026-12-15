@@ -5,8 +5,26 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-15',
-    version: 'v2.1914',
+    version: 'v2.1919',
     items: [
+      item(
+        'new',
+        'Реальна витрата пального на сторінці авто (дані ЄС, OBFCM): скільки моделі витрачають у реальній їзді та на скільки це більше за офіційну цифру, а для гібридів із підзарядкою - кВт·год і частка їзди на електриці. Поруч - калькулятор річних витрат: впишіть пробіг і ціну пального, вони зберігаються лише у вашому браузері',
+        'Реальный расход топлива на странице авто (данные ЕС, OBFCM): сколько модели расходуют в реальной езде и насколько это больше официальной цифры, а для гибридов с подзарядкой - кВт·ч и доля езды на электричестве. Рядом - калькулятор годовых затрат: впишите пробег и цену топлива, они хранятся только в вашем браузере',
+        'Real-world fuel consumption on the car page (EU OBFCM data): what the model really uses and how far that is above the official figure, and for plug-in hybrids the kWh and the share of driving on electricity. A yearly cost calculator sits next to it: enter your distance and fuel price, they stay in your browser only'
+      ),
+      item(
+        'new',
+        'Блок «Типовий пробіг (Фінляндія)»: який пробіг мали авто цієї моделі та віку на останньому техогляді у Фінляндії, графік пробігу за віком, скільки авто моделі ще на дорозі за роками, а також кольори й кузови. Це не поточний пробіг вашого авто. Дані Traficom (CC BY 4.0)',
+        'Блок «Типичный пробег (Финляндия)»: какой пробег имели авто этой модели и возраста на последнем техосмотре в Финляндии, график пробега по возрасту, сколько авто модели ещё на дороге по годам, а также цвета и кузова. Это не текущий пробег вашего авто. Данные Traficom (CC BY 4.0)',
+        'A "Typical mileage (Finland)" block: the odometer reading cars of this model and age had at their last inspection in Finland, a mileage-by-age chart, how many cars of the model are still on the road per year, plus colours and body types. It is not your car\'s current mileage. Data from Traficom (CC BY 4.0)'
+      ),
+      item(
+        'improved',
+        'Підказка біля оцінки викидів тепер каже, наскільки реальна витрата схожих авто відрізняється від офіційної; характеристики моделі, якої немає в реєстрі Нідерландів, добираються з реєстру Фінляндії',
+        'Подсказка у оценки выбросов теперь говорит, насколько реальный расход похожих авто отличается от официального; характеристики модели, которой нет в реестре Нидерландов, добираются из реестра Финляндии',
+        'The emissions score hint now says how far the real-world consumption of similar cars is from the official figure, and specs of a model missing from the Dutch register are filled from the Finnish one'
+      ),
       item(
         'improved',
         'Ціни проданих лотів на сторінці авто та моделі: поки вони вантажаться, видно заготовку, потім блок плавно з’являється',

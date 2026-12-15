@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
 import CO2Badge from '@/components/CO2Badge'
+import RealWorldFuel from '@/components/RealWorldFuel'
 import SectionSkeleton from '@/components/ui/SectionSkeleton'
 import { similarVehiclesHref } from '@/components/CO2Badge.helpers'
 import SectionInfo from '@/components/SectionInfo'
@@ -68,6 +69,7 @@ export default function FuelEconomy({ brand, model, year, fuel, capacity, kind, 
 
   if (!hasQuery) return null
   const estimate = result.data?.estimate
+  const realWorld = result.data?.realWorld ?? null
 
   return (
     <div ref={sectionRef} className="mt-3 border-t border-[var(--color-border)] pt-3">
@@ -96,7 +98,7 @@ export default function FuelEconomy({ brand, model, year, fuel, capacity, kind, 
 
             {result.isPending && open && <SectionSkeleton rows={2} />}
             {noEstimate && rdw.isPending && <SectionSkeleton rows={2} />}
-            {noEstimate && !rdw.isPending && !rdwCo2 && (
+            {noEstimate && !rdw.isPending && !rdwCo2 && !realWorld && (
               <p className="text-sm text-[var(--color-muted)]">{t('co2.noData')}</p>
             )}
             {noEstimate && rdwMatch && rdwCo2 && (
@@ -104,6 +106,7 @@ export default function FuelEconomy({ brand, model, year, fuel, capacity, kind, 
                 co2GKmMin={rdwCo2.min}
                 co2GKmMax={rdwCo2.max}
                 scoreGKm={rdwCo2.median}
+                realGapPct={realWorld?.gapPctP50 ?? null}
                 l100kmMin={null}
                 l100kmMax={null}
                 cycle="WLTP / NEDC"
@@ -121,6 +124,7 @@ export default function FuelEconomy({ brand, model, year, fuel, capacity, kind, 
                 l100kmMin={estimate.l100kmMin}
                 l100kmMax={estimate.l100kmMax}
                 evKwh100km={estimate.evKwh100km}
+                realGapPct={realWorld?.gapPctP50 ?? null}
                 cycle={estimate.cycle}
                 similarHref={similarVehiclesHref(brand ?? '', model ?? '', year ?? 0, MAX_YEAR_GAP)}
                 matches={estimate.matches}
@@ -128,6 +132,7 @@ export default function FuelEconomy({ brand, model, year, fuel, capacity, kind, 
                 carYear={year}
               />
             )}
+            {realWorld && <RealWorldFuel realWorld={realWorld} />}
             <ReadGuideLink guide={FUEL_PATH} />
           </div>
         </div>

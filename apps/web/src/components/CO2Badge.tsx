@@ -35,6 +35,8 @@ type Props = {
   source?: 'rdw'
   /** The g/km the score is computed from, when the range midpoint would misrepresent it (e.g. a skewed median). */
   scoreGKm?: number
+  /** Real-world vs official consumption of the same model (OBFCM), per cent; null for a PHEV or without data. */
+  realGapPct?: number | null
 }
 
 /** Cloud-with-CO₂ glyph, filled with the band colour. */
@@ -70,7 +72,8 @@ export default function CO2Badge({
   modelYear,
   carYear,
   source,
-  scoreGKm
+  scoreGKm,
+  realGapPct
 }: Props): ReactNode {
   const { t, i18n } = useTranslation()
   const score = co2Score(scoreGKm ?? (co2GKmMin + co2GKmMax) / 2) ?? 0
@@ -139,6 +142,13 @@ export default function CO2Badge({
             <p className="text-[var(--color-muted)]">{t('co2.infoWltp')}</p>
             <p className="text-[var(--color-muted)]">{t('co2.infoSources')}</p>
             <p className="text-[var(--color-muted)]">{t('co2.infoEstimate')}</p>
+            {realGapPct != null && (
+              <p className="text-[var(--color-muted)]">
+                {t(realGapPct >= 0 ? 'co2.infoRealGapUp' : 'co2.infoRealGapDown', {
+                  pct: Math.abs(Math.round(realGapPct))
+                })}
+              </p>
+            )}
             {matches != null && !isRdw && (
               <p className="text-[var(--color-muted)]">{t('co2.infoSample', { n: matches })}</p>
             )}
