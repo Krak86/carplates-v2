@@ -102,6 +102,7 @@ import {
   plateHistoryResponseSchema,
   plateLookupResponseSchema,
   vinFlagsFieldSchema,
+  vinPatternFieldSchema,
   vinFlagsStatsResponseSchema,
   photoModelsResponseSchema,
   plateRecognizeResponseSchema,
@@ -289,6 +290,7 @@ import type {
   OwnershipResponse,
   TheftResponse,
   VinFlagsField,
+  VinPatternField,
   VinFlagsStatsResponse,
   OriginStatsResponse,
   RegionBrandStatsResponse,
@@ -493,11 +495,12 @@ export async function plateHistory(plate: string): Promise<PlateHistoryResponse>
   return plateHistoryResponseSchema.parse(await getJson(`/api/plate/${encodeURIComponent(plate)}/history`))
 }
 
-export async function decodeVin(vin: string): Promise<VinDecodeResponse & VinFlagsField> {
+export async function decodeVin(vin: string): Promise<VinDecodeResponse & VinFlagsField & VinPatternField> {
   const body = await getJson(`/api/vin/${encodeURIComponent(vin)}`)
   return {
     ...vinDecodeResponseSchema.parse(body),
-    vinFlags: vinFlagsFieldSchema.safeParse(body).data?.vinFlags ?? null
+    vinFlags: vinFlagsFieldSchema.safeParse(body).data?.vinFlags ?? null,
+    vinPattern: vinPatternFieldSchema.safeParse(body).data?.vinPattern ?? null
   }
 }
 

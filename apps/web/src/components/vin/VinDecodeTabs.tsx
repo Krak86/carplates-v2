@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { VinDecodeResponse } from '@carplates/shared'
+import type { VinDecodeResponse, VinPatternField } from '@carplates/shared'
 
 import VinDecodeFields from '@/components/VinDecodeFields'
 import VinBarcode from '@/components/vin/VinBarcode'
@@ -11,7 +11,7 @@ import ReadGuideLink from '@/components/ReadGuideLink'
 import { VIN_PATH } from '@/routes/read/links'
 
 type Props = {
-  data: VinDecodeResponse
+  data: VinDecodeResponse & VinPatternField
   /** Show the VIN barcode + text + copy button as the first row (the plate card; the VIN page has it in its header). */
   withBarcode?: boolean
   /** Extra blocks rendered at the end of the Overview tab only (derived/enriched data — Raw stays exact). */

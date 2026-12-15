@@ -4,6 +4,7 @@ import {
   AUCTION_SITES,
   AUCTION_SITE_IDS,
   asiaSitesForVin,
+  euRegisterSitesForVin,
   auctionOpenUrl,
   hasImportOperation
 } from '@/lib/auction-sites'
@@ -38,6 +39,14 @@ describe('auction sites', () => {
     expect(ids('LFV2A21J970123456')).toEqual(['chinavehiclehistory'])
     expect(ids('kna1234567890abcd')).toEqual(['checkcar'])
     expect(ids('KF12345678901234')).toEqual([])
+    expect(ids(VIN)).toEqual([])
+  })
+
+  it('offers official EU register lookups by VIN country prefix only', () => {
+    const ids = (vin: string) => euRegisterSitesForVin(vin).map(s => s.id)
+    expect(ids('SUPZZZ1KZAW000001')).toEqual(['historiapojazdu'])
+    expect(ids('tmbzzz1kzaw000001')).toEqual(['dataovozidlech'])
+    expect(ids('WVWZZZ1KZAW000001')).toEqual([])
     expect(ids(VIN)).toEqual([])
   })
 

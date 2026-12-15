@@ -2131,6 +2131,25 @@ export const vinFlags = registry.table('vin_flags', {
 })
 export type VinFlagsInsert = typeof vinFlags.$inferInsert
 
+/** A decoder learned from the registry: the most common registered car per VIN prefix (first 8 characters). Rebuilt by scripts/src/vin-patterns.ts; see migration 0119. */
+export const vinPatterns = registry.table('vin_patterns', {
+  pattern: text('pattern').primaryKey(),
+  n: integer('n').notNull(),
+  brand: text('brand').notNull(),
+  model: text('model').notNull(),
+  modelShare: real('model_share').notNull(),
+  fuel: text('fuel'),
+  capacity: integer('capacity'),
+  powerKw: integer('power_kw'),
+  body: text('body'),
+  kind: text('kind'),
+  yearMin: smallint('year_min'),
+  yearMax: smallint('year_max'),
+  specShare: real('spec_share').notNull(),
+  asOf: date('as_of').notNull()
+})
+export type VinPatternsInsert = typeof vinPatterns.$inferInsert
+
 /** Per flag: VINs flagged out of the cars the rule could be applied to (/stats totals). Rebuilt with vin_flags. */
 export const statsVinFlags = registry.table('stats_vin_flags', {
   flag: text('flag').primaryKey(),

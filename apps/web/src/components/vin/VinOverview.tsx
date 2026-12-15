@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { VinDecodeResponse } from '@carplates/shared'
+import type { VinDecodeResponse, VinPatternField } from '@carplates/shared'
 
 import VinAssists from '@/components/vin/VinAssists'
 import VinCarSchematic from '@/components/vin/VinCarSchematic'
@@ -13,9 +13,10 @@ import VinOriginCard from '@/components/vin/VinOriginCard'
 import VinSegments from '@/components/vin/VinSegments'
 import VinSection from '@/components/vin/VinSection'
 import VinSmartphoneLinks from '@/components/vin/VinSmartphoneLinks'
+import VinPatternCard from '@/components/vin/VinPatternCard'
 import VinStatusBanner from '@/components/vin/VinStatusBanner'
+import { useVinFallback } from '@/components/vin/use-vin-fallback'
 import {
-  buildFallback,
   buildSchematicModel,
   groupFields,
   hasAssists,
@@ -27,7 +28,7 @@ import {
 } from '@/components/vin/helpers'
 
 type Props = {
-  data: VinDecodeResponse
+  data: VinDecodeResponse & VinPatternField
 }
 
 /** The default VIN view: anatomy, headline, car schematic, engine, origin, assists, then the grouped fields. */
@@ -36,7 +37,7 @@ export default function VinOverview({ data }: Props): ReactNode {
   const fields = toFieldMap(data.results)
   const shape = vehicleShape(fields)
   const showCar = shape === 'car' && hasCarSchematicData(buildSchematicModel(fields))
-  const fallback = buildFallback(data.vin, fields, data.registry?.actions[0])
+  const fallback = useVinFallback(data, fields)
 
   return (
     <div>
@@ -54,6 +55,12 @@ export default function VinOverview({ data }: Props): ReactNode {
       {shape === 'motorcycle' && (
         <VinSection icon="🏍️" title={t('vin.moto.title')}>
           <VinMotorcycleSchematic fields={fields} />
+        </VinSection>
+      )}
+
+      {data.vinPattern && !hasEngineData(fields) && (
+        <VinSection icon="🧬" title={t('vin.pattern.title')}>
+          <VinPatternCard pattern={data.vinPattern} prefix={data.vin.slice(0, 8)} />
         </VinSection>
       )}
 

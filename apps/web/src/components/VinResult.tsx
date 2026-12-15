@@ -9,7 +9,7 @@ import {
   resolveVehicleKind,
   VEHICLE_COLOR_HEX
 } from '@carplates/shared'
-import type { VinDecodeResponse, VinFlagsField } from '@carplates/shared'
+import type { VinDecodeResponse, VinFlagsField, VinPatternField } from '@carplates/shared'
 
 import BrandLogo from '@/components/BrandLogo'
 import BrandPronounceChip from '@/components/BrandPronounceChip'
@@ -39,7 +39,8 @@ import SteeringChip from '@/components/SteeringChip'
 import { useCardMotion } from '@/hooks/useCardMotion'
 import { ukraineFromActions } from '@/components/OriginSection.helpers'
 import VinVehicleSummary from '@/components/vin/VinVehicleSummary'
-import { buildFallback, countryIso, toFieldMap } from '@/components/vin/helpers'
+import { countryIso, toFieldMap } from '@/components/vin/helpers'
+import { useVinFallback } from '@/components/vin/use-vin-fallback'
 import { hasImportOperation } from '@/lib/auction-sites'
 import { useUiStore } from '@/store/ui-store'
 
@@ -49,7 +50,7 @@ const WantedCheck = lazy(() => import('@/components/WantedCheck'))
 const UaAuctionCheck = lazy(() => import('@/components/UaAuctionCheck'))
 
 type Props = {
-  data: VinDecodeResponse & VinFlagsField
+  data: VinDecodeResponse & VinFlagsField & VinPatternField
   /** Plate the visitor searched when this VIN was reached through another source (the registry has no row for it). */
   searchedPlate?: string | null
 }
@@ -59,6 +60,7 @@ export default function VinResult({ data, searchedPlate = null }: Props): ReactN
   const registry = data.registry
   const vehicle = extractVehicleInfo(data)
   const fields = toFieldMap(data.results)
+  const fallback = useVinFallback(data, fields)
   const vehicleColor = resolveVehicleColor(registry?.actions[0]?.color) ?? fallbackVehicleColor(data.vin)
   const plate = registry?.plate ?? null
   const region = plate ? (regionName(plate) ?? null) : null
@@ -93,7 +95,7 @@ export default function VinResult({ data, searchedPlate = null }: Props): ReactN
       {/* On the VIN page only; behind a plate the "other sources" block above already names the vehicle. */}
       {!searchedPlate && (
         <div className="mb-3">
-          <VinVehicleSummary fields={fields} fallback={buildFallback(data.vin, fields, registry?.actions[0])} />
+          <VinVehicleSummary fields={fields} fallback={fallback} />
         </div>
       )}
       <Card
