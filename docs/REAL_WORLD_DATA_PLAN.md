@@ -171,7 +171,7 @@
 ## R4 results (2026-12-15)
 
 - **Files (web):** `RealWorldFuel.tsx` / `.helpers.ts`, `FuelCostCalculator.tsx`, `use-fuel-cost-actions.ts`, `FiMileage.tsx` / `.helpers.ts`; edits in `FuelEconomy.tsx` (renders the block, hides "no data" when only OBFCM exists), `CO2Badge.tsx` (`realGapPct`), `RdwSpecs.tsx` (Traficom fallback), `ResultCard.tsx` (`FiMileage` in its own `LazySection`, no share id), `AboutRoute.tsx` (sources traficom, obfcm). Keys in core: `fuelReal.*`, `fi.*`, `rdw.*Fi`, `co2.infoRealGap*`.
-- **Decisions:** cost-calculator default prices (petrol 60, diesel 58, other 40 UAH/l, 8 UAH/kWh, 15,000 km) are placeholders to edit, kept in localStorage `carplates.fuelCost`. Gearbox codes shown as "type N" plus a note (still unverified). The mileage chart lists only `kmReliable` years; the count chart is plain counts with a "not a survival rate" note.
+- **Decisions:** cost-calculator default prices (petrol 78, diesel 91, other 58 UAH/l, 15 UAH/kWh as of Dec 2026, was 60/58/40/8; 15,000 km) are dated averages to refresh by hand, no price feed (minfin data is licensed from A-95), kept in localStorage `carplates.fuelCost`. Gearbox codes shown as "type N" plus a note (still unverified). The mileage chart lists only `kmReliable` years; the count chart is plain counts with a "not a survival rate" note.
 - **Edit later (also in PLAN.md):** gearbox chip colon ("тип 1: 56 %"); confirm or replace the placeholder `DEFAULT_PRICES`; see the spec fallback live; verify gearbox codes; R5 reuses these components; R6 owns `/data-status` rows, SCHEDULE cadence (Traficom quarterly, OBFCM yearly), MCP / public API for `/api/fi-stats` (then the Cloudflare cache rule), AI chat knowledge.
 - **Not done:** the Finnish spec fallback was not seen live in the browser (unit-tested only); `/data-status` rows, SCHEDULE cadence, MCP / public API (R6).
 
@@ -190,7 +190,7 @@
 ## R6b results (2026-12-15)
 
 - **Done:** model knowledge chunks (`ai-sources.ts` `realWorldFacts` / `brandFuelFact` / `loadCatalogFacts`; `ai:index` embedded 1,119 chunks on dev, `ai:golden` 34/34); fun cards became **shareable stat cards** (owner decision): `components/stat-card/`, "Save as image" on the real-world fuel block (real vs label) and the Finnish mileage block (typical km per year); release note v2.1924, About and `/mcp` wording. Details: plan-done "R6 extras".
-- **Owner-only:** Cloudflare Cache Rule for `/api/fi-stats*` and `/api/fuel/real-world*`; confirm `DEFAULT_PRICES`; `pnpm ai:index` on prod after deploy.
+- **Owner-only:** Cloudflare Cache Rule for `/api/fi-stats*` and `/api/fuel/real-world*`; `DEFAULT_PRICES` confirmed 2026-12-15; `pnpm ai:index` on prod after deploy.
 
 ## R6b start notes (what is left of R6, kept for history)
 
