@@ -172,6 +172,8 @@ export function buildSourcesSection(input: ExportInput & ExportNewsInput, t: Tra
   add(SOURCE.kncap, input.kncap)
   add(SOURCE.iihs, input.iihs)
   add(SOURCE.fuel, input.fuel)
+  add(SOURCE.obfcm, input.fuel?.realWorld)
+  add(SOURCE.traficom, input.fiStats?.match)
   add(SOURCE.rdw, input.rdw || input.rdwRecalls)
   add(SOURCE.canada, input.caRecalls)
   add(SOURCE.mot, input.mot)

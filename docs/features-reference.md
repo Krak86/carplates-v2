@@ -149,6 +149,7 @@ The Social section lists Bluesky, Mechanics Q&A (Stack Exchange "Motor Vehicle M
 
 ## Export, wiki text and brand logos
 
+- **Export open data (2026-12-15):** `lib/export-open-data.ts` adds the OBFCM "Real-world consumption" kv section (from `fuel.realWorld`, plus the yearly cost at the visitor's saved calculator prices) and the Traficom "Typical mileage (Finland)" kv section + a per-first-use-year table (`fiStatsQuery` in `gather()`, `ExportInput.fiStats`); `buildSourcesSection` lists `SOURCE.obfcm` / `SOURCE.traficom` when they contributed. Reuses the on-screen `fuelReal.*` / `fi.*` keys (no new i18n). Not exported: the catalog/compare/rankings/`/fuel` panels (not per-vehicle).
 - **Export auctions (2026-11-08):** every export format has a "Ukrainian auctions" section (SETAM / Prozorro.Sale lots) fed by the "copy all info" gather step; `export.status` / `export.auctionsSource` keys.
 - **RealOEM chip (2026-11-07):** `PartsCatalogChip`, BMW only, link-out; URLs built in `packages/shared` (`realoemUrl`, `realoemBrandUrl`, `realoemLink`), hidden offline.
 
