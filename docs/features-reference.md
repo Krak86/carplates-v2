@@ -626,12 +626,13 @@ Files: `apps/web/src/components/RiaCheckLink.tsx` (used by `NotFoundInfo` and th
 - Every digest carries `List-Unsubscribe` + one-click POST (`/api/digest/unsubscribe/one-click?t=`) and a footer link to `/unsubscribe#t=`. Token = `unsubscribe-token.ts`.
 - **Layout (2026-12-01):** all mails (digest, sign-in codes, notices) share one 640 px card, fluid `width:100%` plus a `<style>` media query under 620 px (tighter padding, full-width button; Outlook ignores it and keeps the fluid layout). Header is a text + CSS wordmark (flag badge + "Cars UA"), deliberately not an image, so image blocking cannot break it. A `new` release item may carry `image` (file in `apps/web/public/mail/`, ~1152 px wide, served at `/mail/<file>`): shown above its bullet. Images must be absolute https URLs, never data URIs (Gmail strips them). The template engine is already React Email; no MJML/other needed.
 
-## Competitor comparison (`/alternatives`, 2026-11-09)
+## Competitor comparison (`/alternatives`, 2026-11-09, rows added 2026-12-16)
 
 - One table, `routes/alternatives/helpers.ts` `ROWS`: a cell per column of `SERVICES` (`types.ts`), same order; adding a service means a `SERVICES` entry, a `SERVICE_URL` and `SERVICE_PRICE_ICON` entry, `alt.service.<key>` + `alt.scope.<key>` in ua/ru/en, and one cell in every row (the `FeatureRow` tuple fails the type check otherwise).
 - "Only here" and "What we lack" are derived from `ROWS` (`OUR_EDGE`, `OUR_GAPS`); do not hand-write them. Our column is index 0.
 - **Cells are a dated snapshot** (the page says 2026-11-09). ➖ is shown as "not found on their site", never "they do not have it"; use ❔ when the page could not be read (CARFAX). Re-check a service's own page or a real lookup before changing a cell; no logos or brand marks, text names only, and the note says we are not affiliated.
 - Page width is `max-w-[96rem]` (8 columns, horizontal scroll under 70rem); this is an intentional exception to `max-w-6xl`.
+- **2026-12-16:** rows `recalls`, `statistics`, `freeText`, `aiChat`, `mcp`, `publicApi` added for later features; rival cells are ❔ (not re-checked) except baza-gai (API, from its own scope text) and Opendatabot (paid API). The page note still says 2026-11-09. Not rows: race game, fun cards, 3D hero (not comparable). Re-check the rivals' pages, then update the cells and the date.
 - Do not add a row for personal data (owner name or address): the registry has none and we do not want to.
 
 ## Result summary strip (2026-11-09)
