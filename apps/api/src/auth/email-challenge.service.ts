@@ -3,7 +3,7 @@ import { emailChallenges } from '@carplates/db'
 import type { EmailChallengeRow } from '@carplates/db'
 import { EMAIL_CHALLENGE_TTL_MINUTES, EMAIL_RESEND_SECONDS } from '@carplates/shared'
 import type { EmailStartResponse, UiLang } from '@carplates/shared'
-import { and, count, eq, gt, isNull, lt, sql } from 'drizzle-orm'
+import { and, count, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm'
 
 import { DbService } from '../db/db.service.js'
 import { authSecret, loadEnv } from '../env.js'
@@ -55,34 +55,70 @@ export class EmailChallengeService {
 
   async start(input: CreateChallengeInput): Promise<EmailStartResponse> {
     const { db } = this.dbService
-    await this.assertSendAllowed(input.email)
-
-    // A fresh challenge supersedes any still-open one for the same address and purpose.
-    await db
-      .update(emailChallenges)
-      .set({ consumedAt: new Date() })
-      .where(
-        and(
-          eq(emailChallenges.email, input.email),
-          eq(emailChallenges.purpose, input.purpose),
-          isNull(emailChallenges.consumedAt)
-        )
-      )
-
     const id = crypto.randomUUID()
     const code = generateCode()
     const linkToken = generateLinkToken()
     const expiresAt = new Date(Date.now() + EMAIL_CHALLENGE_TTL_MINUTES * 60_000)
-    await db.insert(emailChallenges).values({
-      id,
-      email: input.email,
-      purpose: input.purpose,
-      userId: input.userId,
-      codeHash: hashCode(this.secret, id, code),
-      linkHash: hashLinkToken(linkToken),
-      lang: input.lang,
-      expiresAt
+
+    // One transaction per (address, purpose), serialized by an advisory lock: a double-click or a client retry sees the
+    // challenge the first request just made, and the send caps are counted after the previous request committed.
+    const existing = await db.transaction(async tx => {
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtext(${`email-challenge:${input.purpose}:${input.email}`}))`
+      )
+
+      // Still inside the resend cooldown: the mail for this challenge is already on its way, so answer with it instead of
+      // superseding it (which would leave the user holding two mails of which only the newer code works).
+      const [recent] = await tx
+        .select()
+        .from(emailChallenges)
+        .where(
+          and(
+            eq(emailChallenges.email, input.email),
+            eq(emailChallenges.purpose, input.purpose),
+            input.userId ? eq(emailChallenges.userId, input.userId) : isNull(emailChallenges.userId),
+            isNull(emailChallenges.consumedAt),
+            gt(emailChallenges.expiresAt, sql`now()`),
+            gt(emailChallenges.createdAt, new Date(Date.now() - EMAIL_RESEND_SECONDS * 1000))
+          )
+        )
+        .orderBy(desc(emailChallenges.createdAt))
+        .limit(1)
+      if (recent) return recent
+
+      await this.assertSendAllowed(input.email)
+
+      // A fresh challenge supersedes any still-open one for the same address and purpose.
+      await tx
+        .update(emailChallenges)
+        .set({ consumedAt: new Date() })
+        .where(
+          and(
+            eq(emailChallenges.email, input.email),
+            eq(emailChallenges.purpose, input.purpose),
+            isNull(emailChallenges.consumedAt)
+          )
+        )
+      await tx.insert(emailChallenges).values({
+        id,
+        email: input.email,
+        purpose: input.purpose,
+        userId: input.userId,
+        codeHash: hashCode(this.secret, id, code),
+        linkHash: hashLinkToken(linkToken),
+        lang: input.lang,
+        expiresAt
+      })
+      return null
     })
+    if (existing) {
+      const cooldownEnd = existing.createdAt.getTime() + EMAIL_RESEND_SECONDS * 1000
+      return {
+        challengeId: existing.id,
+        expiresAt: existing.expiresAt.toISOString(),
+        resendAfterSeconds: Math.max(1, Math.ceil((cooldownEnd - Date.now()) / 1000))
+      }
+    }
     // Opportunistic cleanup instead of a cron job, like sessions.
     await db.delete(emailChallenges).where(lt(emailChallenges.expiresAt, sql`now() - interval '1 day'`))
 
