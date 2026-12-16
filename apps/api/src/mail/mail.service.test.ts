@@ -43,20 +43,22 @@ describe('MailService queue routing', () => {
   })
 
   it('sends the key to Resend as Idempotency-Key', async () => {
+    let restoreEnv = (): void => undefined
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
     try {
       const service = new MailService(fakeQueue(async () => false))
       // loadEnv() is cached per process, so switch this instance to the Resend transport directly.
-      Object.assign((service as unknown as { env: object }).env, {
-        MAIL_TRANSPORT: 'resend',
-        RESEND_API_KEY: 're_test'
-      })
+      const env = (service as unknown as { env: Record<string, unknown> }).env
+      const before = { MAIL_TRANSPORT: env.MAIL_TRANSPORT, RESEND_API_KEY: env.RESEND_API_KEY }
+      restoreEnv = () => Object.assign(env, before)
+      Object.assign(env, { MAIL_TRANSPORT: 'resend', RESEND_API_KEY: 're_test' })
       await service.send(mail, 'code', 'code-42')
       const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1]
       expect((init.headers as Record<string, string>)['Idempotency-Key']).toBe('code-42')
     } finally {
       vi.unstubAllGlobals()
+      restoreEnv()
     }
   })
 
