@@ -235,7 +235,9 @@ export const authSecret = (env: Env): string => env.AUTH_SECRET ?? 'dev-only-aut
 export const turnstileEnabled = (env: Env): boolean => Boolean(env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY)
 
 export const throttleDisabled = (env: Env): boolean => env.THROTTLE_DISABLED && env.NODE_ENV !== 'production'
-export const telemetryEnabled = (env: Env): boolean => env.ENABLE_TELEMETRY && Boolean(env.SENTRY_DSN)
+/** Sentry runs in production only: `pnpm dev` and test servers never report, even with the flag and a DSN in the local env. */
+export const telemetryEnabled = (env: Env): boolean =>
+  env.NODE_ENV === 'production' && env.ENABLE_TELEMETRY && Boolean(env.SENTRY_DSN)
 export const swaggerEnabled = (env: Env): boolean => env.ENABLE_SWAGGER || env.NODE_ENV !== 'production'
 export const plateRecognizerCloudEnabled = (env: Env): boolean =>
   env.PLATE_RECOGNIZER_CLOUD_ENABLED && Boolean(env.PLATE_RECOGNIZER_CLOUD_TOKEN)
