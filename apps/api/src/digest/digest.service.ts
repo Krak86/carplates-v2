@@ -149,15 +149,20 @@ export class DigestService implements OnModuleInit, OnModuleDestroy {
       releasesUrl: `${site}/releases`,
       unsubscribeUrl: `${site}/unsubscribe#t=${token}`
     })
-    await this.mail.send({
-      to: user.email,
-      ...rendered,
-      from: this.env.MAIL_FROM_NEWS ?? this.env.MAIL_FROM,
-      headers: {
-        'List-Unsubscribe': `<${site}/api/digest/unsubscribe/one-click?t=${token}>`,
-        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
-      }
-    })
+    await this.mail.send(
+      {
+        to: user.email,
+        ...rendered,
+        from: this.env.MAIL_FROM_NEWS ?? this.env.MAIL_FROM,
+        headers: {
+          'List-Unsubscribe': `<${site}/api/digest/unsubscribe/one-click?t=${token}>`,
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+        }
+      },
+      undefined,
+      // Stable per (month, user): a retry after a timed-out send that the provider did accept is deduped (Resend, 24 h).
+      `digest-${digest.period.period}-${user.id}`
+    )
   }
 
   /** Admin "send me a test": last month's digest (or a sample when empty) to the admin's own address, never logged as sent. */

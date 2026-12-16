@@ -5398,3 +5398,11 @@ Deployed to the VPS (the VPS has no pnpm, so `pnpm ingest:ratings:csv` / `pnpm a
 ## CI Docker Hub pulls (2026-12-16)
 
 - CI failed on Docker Hub 401/429: `DOCKERHUB_*` secrets existed only in the `production` environment, so CI jobs logged in with empty credentials. Fixed by repository secrets plus: `start-postgres.sh` builds from the ECR public mirror (fallback Docker Hub with retries), `start-redis.sh` and the new `vector-test.sh` use `pull_image` (`infra/ci/retry.sh`: mirror, Docker Hub, anonymous after `docker logout`). See `docs/deploy.md` (infra/ci).
+- Deploy #77 `build-alpr` failed on a Docker Hub 429 pulling `moby/buildkit` in `setup-buildx` (anonymous, before any login). Re-run passed; `build-image` now logs in to Docker Hub first (optional inputs from `deploy-{api,ingest,alpr}.yml`).
+
+## Mail and code idempotency (2026-12-16)
+
+- **Audit:** code verification (`verifyCode`/`verifyLink`) and the digest claim (`app.digest_sends`) were already idempotent. The gaps were provider-side retries, the Redis fallback and repeated code starts.
+- **Mail:** `MailService.send` always has a key (given, or `<kind>-<uuid>`). It is the BullMQ job id (as before), is reused by the direct fallback, and is sent to Resend as `Idempotency-Key` (24 h dedupe), so a worker retry after a lost response or a fallback after an enqueue that landed delivers once. `MailHandler` now receives the job's key. The digest passes `digest-<period>-<userId>`. SMTP has no equivalent header. Notices and contact mails keep a random per-call key on purpose (a repeat "new sign-in" notice is legitimate).
+- **Code starts:** `EmailChallengeService.start` runs in one transaction per (purpose, address) under `pg_advisory_xact_lock`; a repeat start inside `EMAIL_RESEND_SECONDS` returns the open challenge (original expiry, remaining cooldown) instead of superseding it and mailing again. The send caps are counted after the previous request committed.
+- **Tests:** `mail.service.test.ts` (shared key, `Idempotency-Key` header), `auth/email-challenge.int.test.ts` (Postgres: repeat start, 4 parallel starts, start after the cooldown). Conventions in `docs/features-reference.md` (digest section).

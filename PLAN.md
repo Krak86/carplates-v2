@@ -2015,6 +2015,7 @@ trigger above · NestJS 12 bump when `nestjs-zod` supports it · TypeScript 7 wh
 ✅ 2026-11-21: hero photos page with arrows/dots/swipe, thumbnail strip no longer scrolls (fixed height, skeleton in step), "Save as image" moved into the chips list. Write-up `docs/plan-done.md` "Hero photo carousel without a scrolling strip".
 
 ✅ 2026-11-24: phone-collapsed region tables (`MobileCollapse`), unofficial pdr-testy.com.ua tests link, "On this page" TOC (`PageToc`), About page refresh. Write-up `docs/plan-done.md` "Phone-collapsed tables, unofficial PDR tests, "On this page" TOC, About refresh".
+✅ 2026-12-16: mail and code idempotency (Resend `Idempotency-Key` from the job key, stable digest keys, code `start` deduped inside the resend cooldown under an advisory lock). Write-up `docs/plan-done.md` "Mail and code idempotency".
 
 ## VPS disk: old Docker images pruned on every deploy (2026-11-21, awaiting deploy)
 

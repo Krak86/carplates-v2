@@ -64,7 +64,7 @@ Zero-shot knows these cars only as well as its web data does: Lada and Lanos fai
 - Preprocessing (from the HF preprocessor configs): SigLIP 2 = resize to 224x224 (no crop, bilinear), rescale 1/255, mean/std 0.5. CLIP = resize shortest edge 224 (bicubic), centre crop 224, mean [0.481,0.458,0.408], std [0.269,0.261,0.276]. Normalise the image embedding before the cosine.
 - SigLIP's learned logit scale / bias are not in the ONNX: calibrate scores yourself (softmax temperature on the eval).
 - VPS ALPR container baseline: 503 MiB / 1.5 GiB; local dev container idles at 185 MiB. Measure RSS with the model loaded and record it.
-- The eval needs the Docker image rebuilt (`pnpm alpr:build`); `pnpm alpr:test` runs the unit tests; new test files must be added to the `alpr:test` script (mounts + module list in package.json).
+- The eval needs the Docker image rebuilt (`pnpm alpr:build`); `pnpm alpr:test` runs the unit tests; new test files go in `services/alpr/tests/` (discovered automatically).
 
 ### S2 - zero-shot guesser + eval
 

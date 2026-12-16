@@ -23,6 +23,7 @@ Below-the-fold sections are `LazySection`s; a new shareable one must list its id
 - New env var ⇒ `env.ts` + `deploy-api.yml` + `docs/deploy.md`.
 - New VPS deploy step ⇒ a script in `infra/vps/` that sources `/opt/carsua/compose/lib.sh` (`set_env`, `wait_healthy`); rsync `lib.sh` first and add the script to the workflow `paths`. Shared CI bits: `.github/actions/` (`ssh-setup`, `build-image`, `cf-purge`, `setup-node-pnpm` = pnpm + Node + install, the only place those action pins live), `infra/ci/lib.sh` (`emit`, `push_env`).
 - Workflow step ⇒ inline `run:` only for ~15 lines of plain glue; longer, branching or reused logic goes to `infra/ci/<name>.sh` (`bash infra/ci/<name>.sh`, inputs via `env:`, `#!/usr/bin/env bash` + `set -euo pipefail`), which `ci.yml` shellchecks. Never put `${{ }}` inside the script.
+- New Docker image pulled in CI ⇒ never a bare `docker pull` or `services:` (Docker Hub 429s shared runner IPs): use `pull_image <ref> [mirror-ref]` from `infra/ci/retry.sh` (mirror `public.ecr.aws/docker/library/<name>` for official images), and pass `DOCKERHUB_*` into any new `build-image` caller (`dockerhub-username` / `dockerhub-token`). The secrets are repository-level, not environment-level. Details: `docs/deploy.md` (infra/ci).
 - New ingest job ⇒ `scripts/src/jobs.ts` + `run-ingest.sh` + `infra/vps/ingest.cron` + a `/data-status` row (`datasets.ts`, `data-status.service.ts`).
 
 ## New public route

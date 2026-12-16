@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 import { Inject, Injectable, Logger } from '@nestjs/common'
 import type { OnModuleInit } from '@nestjs/common'
 import { createTransport } from 'nodemailer'
@@ -39,24 +41,27 @@ export class MailService implements OnModuleInit {
   constructor(@Inject(MailQueueService) private readonly queue: MailQueueService) {}
 
   onModuleInit(): void {
-    this.queue.startWorker(mail => this.transmit(mail))
+    this.queue.startWorker((mail, key) => this.transmit(mail, key))
   }
 
   /**
    * With `kind` the mail goes through the BullMQ queue when it is on (retries with backoff, failed set), and **falls back to
    * a direct send when Redis is unreachable** so nothing (auth codes) is lost; without `kind` (digest, which has its own
-   * claim/retry) it is always sent directly. `idempotencyKey` makes a repeated enqueue a no-op.
+   * claim/retry) it is always sent directly. `idempotencyKey` makes a repeated enqueue a no-op **and** goes to the provider
+   * (Resend `Idempotency-Key`, 24 h), so a queue retry after a lost response, or the direct fallback after an enqueue that
+   * actually landed, cannot deliver the mail twice. Without one a random key is used (still covers retries of that call).
    */
   async send(mail: OutgoingMail, kind?: MailKind, idempotencyKey?: string): Promise<void> {
-    if (kind && (await this.queue.enqueue(mail, kind, idempotencyKey))) return
-    await this.transmit(mail)
+    const key = idempotencyKey ?? `${kind ?? 'mail'}-${randomUUID()}`
+    if (kind && (await this.queue.enqueue(mail, kind, key))) return
+    await this.transmit(mail, key)
   }
 
   /** The actual provider call; also the queue worker's handler. */
-  private async transmit(mail: OutgoingMail): Promise<void> {
+  private async transmit(mail: OutgoingMail, idempotencyKey: string): Promise<void> {
     switch (this.env.MAIL_TRANSPORT) {
       case 'resend':
-        return this.sendResend(mail)
+        return this.sendResend(mail, idempotencyKey)
       case 'smtp':
         return this.sendSmtp(mail)
       default:
@@ -70,10 +75,14 @@ export class MailService implements OnModuleInit {
     await this.send({ to, ...(await renderNoticeMail(props)) }, 'notice')
   }
 
-  private async sendResend(mail: OutgoingMail): Promise<void> {
+  private async sendResend(mail: OutgoingMail, idempotencyKey: string): Promise<void> {
     const res = await fetch(RESEND_URL, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${this.env.RESEND_API_KEY ?? ''}`, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${this.env.RESEND_API_KEY ?? ''}`,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': idempotencyKey
+      },
       body: JSON.stringify({
         from: mail.from ?? this.env.MAIL_FROM,
         to: [mail.to],
