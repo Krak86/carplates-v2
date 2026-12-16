@@ -20,7 +20,7 @@ Only 2 leads and one Commons search were spot-checked; real coverage comes from 
 - **Sound, origin language only:** language comes from `brand_origin_period` (country -> language). Tier 1 = Commons `.ogg` (store author + license, CC BY-SA / CC0, credit in the popup and About). Tier 2 = pre-generated TTS for the rest (Piper, MIT, offline, files in our assets; ja/ko likely only via Commons). Tier 3 (optional, not planned) = browser `speechSynthesis`.
 - **UI:** `BrandPronounce` icon button next to `BrandLogo` in the catalog heads (`CatalogMakeRoute`, `CatalogModelRoute`, `CatalogIndexRoute` rows are out of scope). Popup = existing `InfoPopover`. Rows/audio that do not exist are hidden; no data = no icon. Result-card brand line is a later follow-up.
 - **On demand, three layers:** (1) popup body is a lazy chunk; (2) `GET /api/brands/:slug/pronunciation` via `queryOptions`, `enabled` only while the popup is open; (3) audio fetched only on ▶ (`new Audio(url)`, `preload="none"`), not precached by the PWA, runtime-cached after first play. A `hasPronunciation` flag rides on the catalog make payload (`.nullable().optional()`, contract file) so the icon is hidden when nothing exists.
-- **Offline:** not offline-capable, no `offline-cache.ts` entry. New `/api/*` endpoint: follow the edge-cache checklist in `docs/checklists.md`.
+- **Offline:** not offline-capable, no `offline-cache.ts` entry. New `/api/*` endpoint: follow the edge-cache checklist in the matching `.claude/skills/` checklist.
 - **Licence:** transcriptions are short facts but credit the source (Wikipedia, CC BY-SA); audio stores author + licence per file.
 
 ## Steps (about 8.5 working days)

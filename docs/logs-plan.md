@@ -67,7 +67,7 @@ New `packages/shared/src/log-redact.ts` (single source of truth for TS; VRL mirr
 - Source-side redaction: a `RedactingLogger extends ConsoleLogger` in `apps/api/src/common/redacting-logger.ts` that runs `redactLogText` on messages/context/stack before printing; used in `main.ts` instead of the bare `ConsoleLogger`.
 - New feature `apps/api/src/logs/`: `logs.module.ts`, `logs-admin.controller.ts` (`@Controller('api/admin/logs')`, `@UseGuards(AdminGuard)`, explicit `@Inject`), `logs.service.ts` (builds LogQL, calls Loki `query_range` with timeout, maps + re-redacts defensively, Zod-parses Loki's response), `helpers.ts` (LogQL builder + string escaping), `types.ts`, tests for the builder (injection attempts: quotes, backticks, `|`, `}`) and the controller (non-admin → 403).
 - `GET /api/admin/logs?container=&level=&q=&from=&to=&limit=&direction=` → `{ lines: [{ ts, container, level, message }], truncated }`. `GET /api/admin/logs/containers` → known container names (Loki label values) for the filter.
-- Follow `docs/checklists.md` "new /api/* endpoint".
+- Follow the matching `.claude/skills/` checklist "new /api/* endpoint".
 
 ### Shared
 

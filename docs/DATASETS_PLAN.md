@@ -212,7 +212,7 @@ Everything above is committed work, not a plan. Pointers for a fresh session:
   `scripts/.data/vehiclesdb/`, gitignored).
 - **Patterns copied:** the fuel pipeline (`fuel-economy.ts`/`-parse.ts`/`fuel-stats.ts`, `fuelMatch.ts`), `FuelEconomy.tsx` and
   `apps/api/src/fuel/` for API/UI shape, `TopStatBadges.tsx` for the chip row.
-- **Rules to respect (CLAUDE.md / CLAUDE_RULES.md):** `@Inject(Token)` on every api constructor dependency; Zod for CSV rows and
+- **Rules to respect (CLAUDE.md / `.claude/rules/`):** `@Inject(Token)` on every api constructor dependency; Zod for CSV rows and
   responses; new shared contracts go in a NEW file (`schemas.ts` hash busts offline caches); a new `/api/*` query that should
   work offline goes in `lib/offline-cache.ts` (`vdb` is there, `vdb-stats` deliberately is not); i18n ua/ru/en; never
   `db:seed`/TRUNCATE the real-data DB. `Intl.DisplayNames` needs UPPER-case region codes (the catalog stores lower-case).

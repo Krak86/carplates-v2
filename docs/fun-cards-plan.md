@@ -69,7 +69,7 @@ Photo: IndexedDB `carplates.fun-cards` (add to `lib/clear-device-data.ts`). Text
 
 - [x] 1. Pure bits in `routes/fun-cards/helpers.ts` + `types.ts`: `DOC_KINDS`, `CATEGORIES`, URL params schema, `translitUa` + reverse, random generators, `categoryForVehicle`, `prefillFromLookup`; tests
 - [x] 2. `render.ts`: card frame, watermark (3 styles, always on), `renderLicence` / `renderRegistration` / `renderPolicy`; tests that the watermark is drawn for every kind and style
-- [x] 3. Route `/fun-cards` hub + `?doc=` tabs, editor form (checkboxes, selectors, 🎲, Cyr / Lat pairs), live preview; register per `docs/checklists.md` "new route"; `funCards` lazy i18n pack (ua/ru/en)
+- [x] 3. Route `/fun-cards` hub + `?doc=` tabs, editor form (checkboxes, selectors, 🎲, Cyr / Lat pairs), live preview; register per the matching `.claude/skills/` checklist "new route"; `funCards` lazy i18n pack (ua/ru/en)
 - [x] 4. `PhotoPicker`: upload, test avatars, crop, auto-crop, levels / brightness / contrast / grayscale, rights note, IndexedDB, `clear-device-data.ts`
 - [x] 5. Drunk mode: `useCardMotion(maxTiltDeg)`, sway, glare (verified in browser; glare hidden under reduced motion via `motion-reduce:hidden`)
 - [x] 6. Export: PNG, PDF, "scan" PNG; watermark tested on every path, doc kind and style (verified in a browser)

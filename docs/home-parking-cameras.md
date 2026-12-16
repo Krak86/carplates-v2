@@ -95,7 +95,7 @@ VPS docker: go2rtc (internal only) --RTSP over tunnel--> hub:554
 
 **packages/db**: migration `NNNN_parking_spots.sql`: `app.parking_spots (id, camera_id text, label text, polygon jsonb, sort int, updated_at)`. Camera list stays in env (2 fixed cameras).
 
-**apps/api** `src/cameras/` (explicit `@Inject`, Zod inputs, no logic in the controller, all routes `AdminGuard` + `@Throttle`, `no-store`, edge cache bypass per `docs/checklists.md`):
+**apps/api** `src/cameras/` (explicit `@Inject`, Zod inputs, no logic in the controller, all routes `AdminGuard` + `@Throttle`, `no-store`, edge cache bypass per the matching `.claude/skills/` checklist):
 
 - `GET /api/admin/cameras`: cameras + spots
 - `POST /api/admin/cameras/:id/check`: go2rtc `/api/frame.jpeg?src=...` (25 s timeout = wake), then alpr `/parking`, then return the result + image (base64 or a short-lived in-memory blob). **Nothing is stored on disk.**

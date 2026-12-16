@@ -113,7 +113,7 @@ carsua follows the **Context7 model** (anonymous, per-IP limits, optional free k
    `VinService`.
 5. Discovery: endpoint in `.well-known/ard.json` + `ai-catalog.json` (keep identical), a line in `llms.txt`, a "For AI assistants" note on
    `/about` (ua / ru / en packs, no em dash), submit to the MCP Registry as a remote server.
-6. Docs: `docs/checklists.md` "new endpoint", `features-reference.md` section, `commands-reference.md` (local test).
+6. Docs: the matching `.claude/skills/` checklist "new endpoint", `features-reference.md` section, `commands-reference.md` (local test).
 
 ## MCP Registry submission (after the first prod deploy)
 

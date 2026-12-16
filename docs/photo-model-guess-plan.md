@@ -146,7 +146,7 @@ Held out by plate, SigLIP 2: probe make top-1 39.6 % / model top-3 43.8 %, kNN 5
 - Bookkeeping:
   - `docs/features-reference.md` section "Photo search: car model guess": model, licence, sha256, gate numbers, limits.
   - About credits (model + Wikimedia).
-  - `docs/plan-done.md`, release entry + app version (`docs/checklists.md`).
+  - `docs/plan-done.md`, release entry + app version (the matching `.claude/skills/` checklist).
   - PLAN.md "After deploy": set `PHOTO_MODEL_GUESS=1`, redeploy ALPR + api + web.
 
 ## Critical files

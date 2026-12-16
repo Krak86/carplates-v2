@@ -149,7 +149,7 @@ export default tseslint.config(
       'react-hooks/purity': 'warn',
       'react-hooks/static-components': 'warn',
       'react-hooks/incompatible-library': 'warn',
-      // off to avoid churn on legacy patterns — enforced by hand per CLAUDE_RULES.md
+      // off to avoid churn on legacy patterns — enforced by hand per .claude/rules/*.md
       'react-hooks/set-state-in-effect': 'off',
       'react-hooks/refs': 'off',
       'store-rules/no-bare-usestore': 'error',

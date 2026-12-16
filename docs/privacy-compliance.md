@@ -136,7 +136,7 @@ Files: `apps/web/src/routes/LegalRoute.tsx` (section ids, line 10), `en.json` / 
       (or as decided in Step 2b)
 - [x] (table written with all known cookies, incl. Google and Telegram; **google.com check done 2026-11-13:** the earlier `www.google.com` entry came from a private window that had already visited google.com. In a clean incognito window, straight to carsua.app, nothing clicked, the cookie tree holds only `cf_clearance` on carsua.app and no google.com entry. The Google cookies (`NID`, `__Secure-STRP`, `SEARCH_SAMESITE`, `g_state`) and `stel_ssid` appear only after the sign-in popup opens. Table text was already correct, nothing to gate) Cookie table: also list what a DevTools check on carsua.app showed (2026-11-13): `cf_clearance` (Cloudflare challenge, security), `g_state` (Google sign-in), and third-party cookies from Google (`NID`, `__Secure-STRP`, `SEARCH_SAMESITE`) and Telegram (`stel_ssid` on oauth.telegram.org / t.me). **Checked 2026-11-13** in a fresh private window: signed out, carsua.app holds only `cf_clearance` and empty local storage (no `ph_*`, no Google / Telegram cookies); the Google and Telegram cookies appear only after the sign-in dialog is opened, which loads **both** widgets (so list both even if the visitor uses one). **Still to check:** a `https://www.google.com` entry already shows in the signed-out cookie tree; open it and see which cookies it holds, and find what loads it on a plain page load (nothing in `apps/web/src` does so by default; if it is an embed, gate it)
 - [x] Fix `about.p2` ("and their owners") and `privacy.device.p`; update the `account.delete.*` dialog and `legal.updated`
-- [ ] Follow `docs/checklists.md` ("Docs after a feature", "App version")
+- [ ] Follow the matching `.claude/skills/` checklist ("Docs after a feature", "App version")
 
 ### Step 4b. Follow-ups from the Step 4 review (added 2026-11-13)
 
@@ -150,7 +150,7 @@ Files: `apps/web/src/routes/LegalRoute.tsx` (section ids, line 10), `en.json` / 
       (Disqus), `NearbyServices` + `LiveBackground` + `SharedLayoutPrompt` (Google Maps / YouTube), Sketchfab and carshow360 modals;
       ua/ru/en, no em dash; tests: note shown before the click
 - [x] (done 2026-11-13, see Step 4: clean-window check, no google.com cookies on a plain page load, no change needed) The `google.com` cookie-tree check
-- [ ] Docs after a feature (`docs/checklists.md`): plan-done, PLAN, features-reference, About; version in `releases.ts` (currently v2.1215 for the uncommitted YouTube note change; a new uncommitted change uses `git rev-list --count stage` + 1)
+- [ ] Docs after a feature (the matching `.claude/skills/` checklist): plan-done, PLAN, features-reference, About; version in `releases.ts` (currently v2.1215 for the uncommitted YouTube note change; a new uncommitted change uses `git rev-list --count stage` + 1)
 
 ### Step 5. Account-deletion test (needs the user: throwaway account + VPS DB access)
 

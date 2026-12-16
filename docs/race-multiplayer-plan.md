@@ -171,7 +171,7 @@ So the starting values are conservative, and every limit lives in `env.ts` so it
 - shared: `packages/shared/src/race.ts` (message schemas, limits).
 - api: `src/race/` (gateway, lobby + room services on Redis, idle timers; every injected dependency needs `@Inject(Token)`), `env.ts` (limits), `main.ts` (WS adapter).
 - scripts: `scripts/racer-render/avatars.mjs`.
-- infra/docs: CSP `connect-src`; `docs/features-reference.md` "Test-drive racer"; PLAN.md; `docs/checklists.md` new endpoint/route.
+- infra/docs: CSP `connect-src`; `docs/features-reference.md` "Test-drive racer"; PLAN.md; the matching `.claude/skills/` checklist new endpoint/route.
 
 ## Verification
 

@@ -3,7 +3,7 @@
 This repo's full guidance is shared with Claude Code — read these first:
 
 - [CLAUDE.md](../CLAUDE.md) — what the project is, commands, layout, stack, conventions
-- [CLAUDE_RULES.md](../CLAUDE_RULES.md) — code standards and performance rules
+- [.claude/rules/](../.claude/rules/) — per-area code standards (api, web, db, shared, scripts, alpr, ci); [.claude/skills/](../.claude/skills/) — task checklists
 - [PLAN.md](../PLAN.md) — roadmap and the reasoning behind past decisions
 
 Essentials:

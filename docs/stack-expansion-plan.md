@@ -139,7 +139,7 @@ Why this order: phases 1-2 need no outside account and teach the GraphQL server 
 2. Re-run the npm version check, then add pnpm **catalog** entries for the shared versions: `react`, `react-dom`, `zod`, `graphql`, `@apollo/client`, `vite`.
 3. `pnpm-workspace.yaml`: add `'!apps/cms'`. Root `dev` → filter web+api+shared, plus `dev:ng`, `dev:vue`, `dev:cms`, `dev:landing`, `dev:console`.
 4. Root ESLint: ignore the `apps/admin-ng`, `admin-vue`, `landing`, `console` and `cms` folders. Each app lints itself.
-5. API: `ServiceTokenGuard` (header `x-service-token`, env `CONSOLE_SERVICE_TOKEN` in `env.ts`) + `GET /api/admin/check?email=` (is the email `role='admin'`?) with a unit test. Follow the `docs/checklists.md` new-endpoint item.
+5. API: `ServiceTokenGuard` (header `x-service-token`, env `CONSOLE_SERVICE_TOKEN` in `env.ts`) + `GET /api/admin/check?email=` (is the email `role='admin'`?) with a unit test. Follow the the matching `.claude/skills/` checklist new-endpoint item.
 6. CI skeleton: `.github/workflows/apps.yml` (section 5) + an extra paths list in `deploy.yml` for the new VPS pieces.
 
 ### Phase 1 - GraphQL in `apps/api`
@@ -275,7 +275,7 @@ The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/a
 
   Each job runs `./.github/actions/setup-node-pnpm` with `filter: '@carplates/<app>...'` (installs only that app + its deps), then lint/test/build. The existing `ci.yml` keeps its scope (web/api/packages): the root `vitest` projects and ESLint don't include the new apps, so editing one line of Vue never runs the React/API suite, and vice versa.
 
-- **Deploys**: `deploy.yml` (push to main) gets `apps/admin-ng/**`, `apps/admin-vue/**`, `apps/cms/**` in `paths` and new components `admins` and `cms` in its "auto = what changed" logic, with new reusable `deploy-admins.yml` / `deploy-cms.yml`. Shell goes in `infra/ci/*.sh` (CLAUDE_RULES). Landing and console are deployed by Cloudflare Pages (build watch paths) and Vercel (ignored build step), never by our workflow.
+- **Deploys**: `deploy.yml` (push to main) gets `apps/admin-ng/**`, `apps/admin-vue/**`, `apps/cms/**` in `paths` and new components `admins` and `cms` in its "auto = what changed" logic, with new reusable `deploy-admins.yml` / `deploy-cms.yml`. Shell goes in `infra/ci/*.sh` (.claude/rules). Landing and console are deployed by Cloudflare Pages (build watch paths) and Vercel (ignored build step), never by our workflow.
 - Optional later: Turborepo remote cache. `pnpm --filter ...[origin/main]` already gives "only changed + dependents".
 
 ## 7. Verification (per phase, before starting the next)

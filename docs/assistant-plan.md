@@ -146,7 +146,7 @@ carsua.app SPA ──lazy import()──► same <carsua-assistant> element (no 
   throttles apply to embed users too.
 - **Why framing is safe:** the embed page has no state-changing actions and no auth UI, so there is no clickjacking surface.
 - **Edge cache:** `embed/assistant.html` and `embed.js` get short `Cache-Control` (e.g. 1 h browser, 1 day edge) plus a Cloudflare
-  Cache Rule entry (`docs/checklists.md` "Edge cache"). The hashed chunks already get the immutable cache.
+  Cache Rule entry (the matching `.claude/skills/` checklist "Edge cache"). The hashed chunks already get the immutable cache.
 - **Usage tracking:** count embeds per host from the `Referer` of `/embed/assistant` requests in the existing logs (no new
   tracking script in the widget).
 
@@ -154,7 +154,7 @@ carsua.app SPA ──lazy import()──► same <carsua-assistant> element (no 
 
 - `/assistant` (or `/embed`) is a docs page for site owners. It shows a live preview, a view/lang/theme picker, and copy-paste
   snippets: script loader, plain iframe, zero-JS form. Also a short "what data is shown and attribution" note.
-- Follow the `docs/checklists.md` "New public route" item: `ROUTE_TITLE_KEYS`, a `STATIC_PAGES` entry in
+- Follow the the matching `.claude/skills/` checklist "New public route" item: `ROUTE_TITLE_KEYS`, a `STATIC_PAGES` entry in
   `apps/api/src/spa/spa-text.ts`, `max-w-6xl`, and a line in `apps/web/public/llms.txt`.
 
 ### i18n
@@ -162,7 +162,7 @@ carsua.app SPA ──lazy import()──► same <carsua-assistant> element (no 
 - Add `assistant.*` keys (intents, chips, answer templates, errors, launcher label) to `ua.json`/`ru.json`/`en.json`.
 - User-visible strings use "-", not "—".
 
-### Docs and release (per `docs/checklists.md`)
+### Docs and release (per the matching `.claude/skills/` checklist)
 
 - `docs/features-reference.md`: a new "## Assistant and embed widget (2026-11-xx)" section covering:
   - the intent catalog rule: a new feature means a new intent, or at least an `about.feature.*` key
