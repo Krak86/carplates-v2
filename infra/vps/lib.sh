@@ -43,9 +43,11 @@ set_env() { { grep -v "^$1=" .env || true; echo "$1=$2"; } > .env.tmp && mv .env
 # Scoped to ghcr.io/*/carsua-*: postgres and caddy are never touched. `docker image ls` lists newest first. Never fails a deploy.
 prune_images() {
   docker image prune -f >/dev/null </dev/null || true
+  # xargs runs the real docker binary, not the wrapper above, so close fd 9 on xargs itself (children inherit it)
+  # shellcheck disable=SC2033
   docker image ls --filter 'reference=ghcr.io/*/carsua-*' --format '{{.Repository}}:{{.Tag}}' </dev/null \
     | awk -F: -v keep="${1:-3}" '++n[$1] > keep' \
-    | xargs -r docker rmi >/dev/null 2>&1 || true
+    | xargs -r docker rmi 9>&- >/dev/null 2>&1 || true
 }
 
 # pull_image SERVICE: docker compose pull with up to 3 attempts. containerd occasionally fails a layer commit ("lease does not exist",
