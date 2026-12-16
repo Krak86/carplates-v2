@@ -39,7 +39,7 @@ x-api: &api
 
 services:
   caddy:
-    image: caddy:2.11.9@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b # exact pin (PLAN.md "Version pins"); bump on purpose, never `caddy:2`
+    image: caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7 # exact pin (PLAN.md "Version pins"); bump on purpose, never `caddy:2`
     restart: unless-stopped
     # Only 443/tcp is published (origin lockdown H4): Cloudflare reaches the origin over TCP, browsers speak h3 to Cloudflare.
     ports: ['443:443']
