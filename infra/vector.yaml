@@ -5,7 +5,7 @@
 # The `redact` transform mirrors packages/shared/src/log-redact.ts (the TypeScript source of truth). Both run the same fixture,
 # packages/shared/src/__fixtures__/log-lines.txt: the `tests:` block at the bottom is GENERATED from it by infra/gen-vector-tests.mjs
 # (`node infra/gen-vector-tests.mjs`; `--check` fails when it is stale) and runs with
-#   docker run --rm -v ./infra:/etc/vector timberio/vector:0.62.0-alpine test /etc/vector/vector.yaml
+#   docker run --rm -v ./infra:/etc/vector timberio/vector:0.63.0-alpine test /etc/vector/vector.yaml
 # Rust regexes have no lookbehind / lookahead, so the JS lookarounds are emulated with a captured lead char and a captured trail
 # char (a non-empty trail = the lookahead failed = leave the text alone). \x22 is `"`, \x27 is `'`; [0-9] instead of \d.
 data_dir: /var/lib/vector

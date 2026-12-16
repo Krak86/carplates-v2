@@ -27,7 +27,7 @@ jobs:
       - name: Vector redaction (VRL must match the shared fixture, docs/logs-plan.md)
         run: |
           node infra/gen-vector-tests.mjs --check
-          docker run --rm -v "$PWD/infra:/etc/vector:ro" timberio/vector:0.62.0-alpine test /etc/vector/vector.yaml
+          docker run --rm -v "$PWD/infra:/etc/vector:ro" timberio/vector:0.63.0-alpine test /etc/vector/vector.yaml
       - run: pnpm audit --audit-level=high
       # CI and VPS scripts live in their own files (not inline run: blocks) so they can be linted; shellcheck ships on the runner image.
       - name: shellcheck (infra/ci, infra/vps)
@@ -42,7 +42,7 @@ jobs:
     # Redis for the race store integration test (redis-race.store.int.test.ts); same image as infra/docker-compose.yml.
     services:
       redis:
-        image: redis:8.12.0-alpine
+        image: redis:8.12.2-alpine
         ports: ['6379:6379']
     env:
       TEST_DATABASE_URL: postgres://carplates:carplates@localhost:5432/carplates_test

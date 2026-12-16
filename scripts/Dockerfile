@@ -1,6 +1,6 @@
 # Ingest image (scheduled jobs). Build context = repo root:  docker build -f scripts/Dockerfile .
 # Runs one-shot `tsx src/run-job.ts <job>` commands started by host cron (infra/vps/run-ingest.sh); no long-running process.
-FROM node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+FROM node:24-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 # Debian security fixes the pinned base does not have yet (libpam, libzstd). Drop once the base digest carries them.
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* \
