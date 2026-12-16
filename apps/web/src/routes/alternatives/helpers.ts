@@ -36,6 +36,8 @@ export const CELL_ICON: Record<Cell, string> = { yes: '✅', paid: '💳', parti
  * Snapshot from the services' public pages and press reviews (2026-11-09); re-check before editing a cell.
  * Order of cells: ours, АвтоНомера (ua.carplates.app), baza-gai.com.ua, Opendatabot, AUTO.RIA, RST, carVertical, CARFAX.
  * CARFAX blocks automated reads, so only what is well known about it is marked; the rest stays "unknown".
+ * Rows `recalls`, `statistics`, `freeText`, `aiChat`, `mcp`, `publicApi` were added 2026-12-16 for features shipped after the snapshot;
+ * their rival cells were not re-checked (❔ unless the service's own scope text states it), so re-check before turning one into ➖.
  * i18n: `alt.row.<key>`.
  */
 export const ROWS: readonly FeatureRow[] = [
@@ -56,13 +58,19 @@ export const ROWS: readonly FeatureRow[] = [
   { key: 'plateGallery', cells: [N, N, Y, N, N, N, N, N] },
   { key: 'summary', cells: [Y, U, U, U, U, N, P, U] },
   { key: 'crash', cells: [Y, N, N, N, N, N, P, U] },
+  { key: 'recalls', cells: [Y, U, U, U, U, N, U, U] },
   { key: 'fuel', cells: [Y, N, N, N, N, N, H, U] },
   { key: 'specs', cells: [Y, Y, Y, H, H, N, P, U] },
   { key: 'performance', cells: [Y, N, Y, N, N, N, N, U] },
+  { key: 'statistics', cells: [Y, U, U, U, U, N, U, U] },
   { key: 'value', cells: [Y, N, N, N, Y, N, P, U] },
   { key: 'listings', cells: [Y, N, N, N, Y, Y, N, U] },
   { key: 'marketplace', cells: [N, N, N, N, Y, Y, N, U] },
   { key: 'recognition', cells: [Y, U, N, N, U, N, N, U] },
+  { key: 'freeText', cells: [Y, U, U, U, U, N, U, U] },
+  { key: 'aiChat', cells: [Y, U, U, U, U, N, U, U] },
+  { key: 'mcp', cells: [Y, U, U, U, U, N, U, U] },
+  { key: 'publicApi', cells: [Y, U, Y, P, U, N, U, U] },
   { key: 'catalog', cells: [Y, N, Y, N, H, H, N, U] },
   { key: 'customs', cells: [Y, N, Y, N, U, N, N, U] },
   { key: 'offline', cells: [Y, N, N, N, N, N, N, U] },
