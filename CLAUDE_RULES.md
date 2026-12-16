@@ -14,7 +14,7 @@ pnpm here forwards a literal `--`: run `pnpm ingest:mot --dir …`, not `pnpm in
 - **`apps/api` runs on `tsx watch` (esbuild): no `design:paramtypes`**, Nest silently injects `undefined`. Every constructor-injected
   dependency (controllers and services) needs an explicit `@Inject(Token)`:
   `constructor(@Inject(FooService) private readonly foo: FooService) {}`. `consistent-type-imports` is off in `apps/api` for this.
-- **Rate limiting: use `AppThrottlerGuard` (`common/app-throttler.guard.ts`), never `ThrottlerGuard`.** Nest 12 is ESM-only; under `tsx` a CJS add-on gets a second `@nestjs/core`, so its `Reflector` paramtype is the wrong class. After any Nest bump, boot `pnpm dev` (tsx), not only the built app.
+- **Rate limiting: use `AppThrottlerGuard` (`common/app-throttler.guard.ts`), never `ThrottlerGuard`.** Nest 12 is ESM-only; under `tsx` a CJS add-on gets a second `@nestjs/core`, so its `Reflector` paramtype is the wrong class, and its `ThrottlerException` is not our `HttpException` (a 500, not 429: the guard overrides `throwThrottlingException`). After any Nest bump, boot `pnpm dev` (tsx), not only the built app, and flood a throttled route (e.g. POST `/api/csp-report` x65) to see a 429.
 - Statics → `feature/helpers.ts` + `feature/types.ts`; side effects / data fetching → a `use-[feature]-actions.ts` hook.
 - **A literal union + its runtime list: derive one**, `as const` array + `type X = (typeof XS)[number]`. **`DEFAULT_*` stay explicit,
   never `LIST[0]`** (order is presentation, the default is semantics).
