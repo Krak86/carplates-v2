@@ -7,7 +7,15 @@ set -euo pipefail
 source "$(dirname "$0")/retry.sh"
 
 IMAGE=carsua-postgres:ci
-retry docker build --tag "$IMAGE" infra/postgres
+# Docker Hub 429s shared runner IPs (and a bad DOCKERHUB_TOKEN makes it worse: "too many failed login attempts"). Build FROM the
+# AWS public mirror of the same official image first (same digest), and fall back to Docker Hub only if the mirror fails.
+MIRROR="${DOCKER_MIRROR:-public.ecr.aws/docker}"
+DOCKERFILE="$(mktemp)"
+sed "s#^FROM #FROM $MIRROR/library/#" infra/postgres/Dockerfile >"$DOCKERFILE"
+if ! docker build --tag "$IMAGE" --file "$DOCKERFILE" infra/postgres; then
+  echo "mirror build failed; falling back to Docker Hub" >&2
+  retry docker build --tag "$IMAGE" infra/postgres
+fi
 docker run --detach --name ci-postgres \
   --env POSTGRES_USER=carplates --env POSTGRES_PASSWORD=carplates \
   --publish 5432:5432 "$IMAGE"
