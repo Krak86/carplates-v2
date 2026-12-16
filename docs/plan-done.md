@@ -5394,3 +5394,7 @@ Deployed to the VPS (the VPS has no pnpm, so `pnpm ingest:ratings:csv` / `pnpm a
 - **Stat cards (owner chose "shareable stat cards", not `/fun-cards` tiles):** `components/stat-card/` (`helpers.ts` pure specs `realVsLabelSpec` / `typicalKmSpec`, `draw.ts` 1200x630 canvas with the carsua.app mark, lazy `StatCardButton` "Save as image" -> PNG download, nothing uploaded). Mounted in `RealWorldFuel` (needs `name`, hidden for a small sample; PHEV shows kWh and the electric share, never a gap) and `FiMileage` ("typical km per year" = median reading / age, hidden under 1 year or on a small sample). Keys `statCard.*` (core, ua/ru/en). Tests `stat-card/helpers.test.ts`.
 - **Wording:** `mcp.tool.catalog_model` and `about.ai` mention real-world fuel; release note on 2026-12-15 (v2.1924).
 - **Owner-only, still open:** Cloudflare Cache Rule for `/api/fi-stats*` and `/api/fuel/real-world*`; run `pnpm ai:index` against prod after deploy (see PLAN.md "After deploy").
+
+## CI Docker Hub pulls (2026-12-16)
+
+- CI failed on Docker Hub 401/429: `DOCKERHUB_*` secrets existed only in the `production` environment, so CI jobs logged in with empty credentials. Fixed by repository secrets plus: `start-postgres.sh` builds from the ECR public mirror (fallback Docker Hub with retries), `start-redis.sh` and the new `vector-test.sh` use `pull_image` (`infra/ci/retry.sh`: mirror, Docker Hub, anonymous after `docker logout`). See `docs/deploy.md` (infra/ci).

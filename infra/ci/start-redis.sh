@@ -6,7 +6,7 @@ set -euo pipefail
 source "$(dirname "$0")/retry.sh"
 
 IMAGE=redis:8.12.2-alpine
-retry docker pull "$IMAGE"
+pull_image "$IMAGE" "public.ecr.aws/docker/library/$IMAGE"
 docker run --detach --name ci-redis --publish 6379:6379 "$IMAGE"
 
 for _ in $(seq 1 30); do
