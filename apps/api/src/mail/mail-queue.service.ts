@@ -22,7 +22,7 @@ const FAILED_KEEP_S = 7 * 24 * 3_600
 const FAILED_KEEP_COUNT = 1_000
 const FAILED_LIST_LIMIT = 20
 
-export type MailHandler = (mail: Omit<MailSend, 'kind' | 'idempotencyKey'>) => Promise<void>
+export type MailHandler = (mail: Omit<MailSend, 'kind' | 'idempotencyKey'>, idempotencyKey: string) => Promise<void>
 
 export const maskEmail = (email: string): string => {
   const [local = '', domain = ''] = email.split('@')
@@ -54,8 +54,8 @@ export class MailQueueService implements OnApplicationShutdown {
     this.worker = new Worker<MailSend>(
       QUEUE_NAME,
       async (job: Job<MailSend>) => {
-        const { kind: _kind, idempotencyKey: _key, ...mail } = mailSendSchema.parse(job.data)
-        await handler(mail)
+        const { kind: _kind, idempotencyKey, ...mail } = mailSendSchema.parse(job.data)
+        await handler(mail, idempotencyKey)
       },
       { connection: this.connect('worker', null), prefix: MAIL_QUEUE_PREFIX, concurrency: 3 }
     )
