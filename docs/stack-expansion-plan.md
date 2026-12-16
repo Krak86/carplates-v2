@@ -1,6 +1,6 @@
 # Stack expansion: GraphQL + Apollo, Angular, Vue, Strapi, Astro, Next.js, WordPress (learning playground)
 
-> Status (2026-12-12): plan only, nothing built. Phase U (upgrade gate) comes first. Tick the boxes in PLAN.md "Stack expansion" as phases land.
+> Status (2026-12-17): Phase U is on prod since 2026-12-16 (24 h Sentry watch ends 2026-12-17 evening); phases 0-7 not started. Phase U (upgrade gate) comes first. Tick the boxes in PLAN.md "Stack expansion" as phases land.
 
 ## Decisions log
 
