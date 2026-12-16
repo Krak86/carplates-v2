@@ -43,6 +43,7 @@ overrides:
   fast-uri: '>=4.2.3'
   ws@<8.23.0: '8.23.1' # CVE-2026-140009 (HIGH, fixed in 8.23.0); @nestjs/platform-ws pins 8.21.2
   undici@>=7.18.0 <7.30.1: '^7.30.1'
+  semver@>=6.0.0 <6.3.2: '^6.3.2' # GHSA (fixed in 6.3.2); @babel/core (via vite-plugin-pwa/workbox) resolves 6.3.1
   zod@<4.6.6: '^4.6.7' # dev-only (eslint-plugin-react-hooks); GHSA-mrhx-c7xc-m3w5
   minimatch@>=7.0.0 <11.0.7: '^11.0.7' # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw / CVE-2026-140008
   glob@>=9.0.0 <14.0.6: '^14.0.6' # workbox-build (build-time); GHSA-3g3m-2fjr-6pw4

@@ -99,6 +99,8 @@ updates:
       # Majors are deliberate migrations (PLAN.md "Version pins").
       - dependency-name: '*'
         update-types: [version-update:semver-major]
+      # Built on the host from infra/postgres/Dockerfile, not on any registry: Dependabot's Docker Hub lookup fails with private_source_authentication_failure and fails the whole job.
+      - dependency-name: carsua-postgres
   - package-ecosystem: pip
     # Reads requirements.in and regenerates the hash-pinned requirements.txt.
     directory: /services/alpr
