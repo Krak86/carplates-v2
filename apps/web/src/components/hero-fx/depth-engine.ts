@@ -1,11 +1,16 @@
 import { useSyncExternalStore } from 'react'
 
 import { createLru, DEPTH_INPUT_MAX_SIDE, fitWithin } from './helpers'
-import type { DepthRequest, DepthResponse } from './depth-types'
+import { hasWebGpu, type DepthBackend, type DepthRequest, type DepthResponse } from './depth-types'
 import type { DepthMap } from './types'
 
-/** Set once the model finished loading: the consent popup then says "no download" and the effect starts by itself. */
+/**
+ * Set once the model finished loading: the consent popup then says "no download" and the effect starts by itself.
+ * The value names the backend whose files are cached (`1` = wasm int8, `gpu` = WebGPU fp16), so a device that already
+ * holds one never silently downloads the other.
+ */
 const CACHED_FLAG = 'hero-depth-cached'
+const GPU_FLAG_VALUE = 'gpu'
 const MAX_MAPS = 8
 
 export type DepthStatus = {
@@ -28,17 +33,27 @@ function setStatus(next: DepthStatus): void {
   for (const listener of listeners) listener()
 }
 
-export function isDepthModelCached(): boolean {
+function cachedFlag(): string | null {
   try {
-    return localStorage.getItem(CACHED_FLAG) === '1'
+    return localStorage.getItem(CACHED_FLAG)
   } catch {
-    return false
+    return null
   }
 }
 
-function markCached(): void {
+export function isDepthModelCached(): boolean {
+  const flag = cachedFlag()
+  return flag === '1' || flag === GPU_FLAG_VALUE
+}
+
+/** WebGPU when the browser has it and the device does not already hold the wasm int8 files. */
+function wantsWebGpu(): boolean {
+  return hasWebGpu() && cachedFlag() !== '1'
+}
+
+function markCached(backend: DepthBackend): void {
   try {
-    localStorage.setItem(CACHED_FLAG, '1')
+    localStorage.setItem(CACHED_FLAG, backend === 'webgpu' ? GPU_FLAG_VALUE : '1')
   } catch {
     /* private mode / disabled storage: the files stay in Cache Storage, only the flag is lost */
   }
@@ -54,7 +69,7 @@ function onMessage(event: MessageEvent<DepthResponse>): void {
   if (msg.type === 'progress') {
     setStatus({ phase: 'loading', progress: msg.percent, error: null })
   } else if (msg.type === 'ready') {
-    markCached()
+    markCached(msg.backend)
     setStatus({ phase: 'ready', progress: null, error: null })
   } else if (msg.type === 'depth') {
     const pending = waiting.get(msg.id)
@@ -75,6 +90,9 @@ function spawn(): Worker {
   if (worker) return worker
   worker = new Worker(new URL('../../lib/hero-depth.worker.ts', import.meta.url), { type: 'module' })
   worker.onmessage = onMessage
+  // The backend is chosen once, before any load starts (a photo request can be the first message).
+  const init: DepthRequest = { type: 'init', webgpu: wantsWebGpu() }
+  worker.postMessage(init)
   worker.onerror = (): void => {
     failAll('worker failed')
     worker = null
@@ -87,8 +105,7 @@ function spawn(): Worker {
 export function warmDepthModel(): void {
   if (status.phase === 'loading' || status.phase === 'ready') return
   setStatus({ phase: 'loading', progress: null, error: null })
-  const request: DepthRequest = { type: 'init' }
-  spawn().postMessage(request)
+  spawn()
 }
 
 /** The photo as RGBA at most `DEPTH_INPUT_MAX_SIDE` px wide (needs a CORS-clean image, else the canvas read throws). */

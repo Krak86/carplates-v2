@@ -67,7 +67,9 @@ export function useHeroPose({ container, enabled, gyro, lightLatched, onFrame }:
       }
     }
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Shift') shift = event.type === 'keydown'
+      if (event.key !== 'Shift') return
+      shift = event.type === 'keydown'
+      start()
     }
     const onOrientation = (event: DeviceOrientationEvent): void => {
       if (event.beta === null || event.gamma === null) return
@@ -108,7 +110,8 @@ export function useHeroPose({ container, enabled, gyro, lightLatched, onFrame }:
       pose.x = easeToward(pose.x, target.x, k)
       pose.y = easeToward(pose.y, target.y, k)
       const lit = !!pointer && wantsLight()
-      pose.light = easeToward(pose.light, lit ? 1 : 0, easeFactor(dt, 0.18))
+      const lightTarget = lit ? 1 : 0
+      pose.light = easeToward(pose.light, lightTarget, easeFactor(dt, 0.18))
       if (pointer) {
         pose.lightX = (pointer.x + 1) / 2
         pose.lightY = (pointer.y + 1) / 2
@@ -117,8 +120,13 @@ export function useHeroPose({ container, enabled, gyro, lightLatched, onFrame }:
         pose.lightY = (pose.y + 1) / 2
       }
       onFrame?.current?.()
+      // Rest once the pose has caught up with its target, also while a mouse sits still over the page: a pointer move, a
+      // phone tilt, Shift or the 💡 latch wake the loop again, so nothing redraws a frame that would look the same.
       const settled =
-        !pointer && !tilt && !swaying && Math.abs(pose.x) < 0.002 && Math.abs(pose.y) < 0.002 && pose.light < 0.01
+        !swaying &&
+        Math.abs(pose.x - target.x) < 0.002 &&
+        Math.abs(pose.y - target.y) < 0.002 &&
+        Math.abs(pose.light - lightTarget) < 0.01
       if (!settled && visible && !document.hidden) raf = requestAnimationFrame(frame)
       else last = 0
     }

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import Modal from '@/components/ui/Modal'
 import type { HeroFxMode } from '@/store/ui-store'
 
-import { DEPTH_DOWNLOAD_MB } from './depth-types'
+import { DEPTH_DOWNLOAD_MB, DEPTH_DOWNLOAD_MB_GPU, hasWebGpu } from './depth-types'
 
 type Props = {
   current: HeroFxMode
@@ -44,7 +44,9 @@ export default function HeroEffectsDialog({ current, cached, onPick, onClose }: 
           <p className="font-medium">{t('heroFx.depthTitle')}</p>
           <p className="text-xs text-[var(--color-muted)]">{t('heroFx.depthHint')}</p>
           <p className="mt-1 text-xs">
-            {cached ? t('heroFx.depthCached') : t('heroFx.depthDownload', { mb: DEPTH_DOWNLOAD_MB })}
+            {cached
+              ? t('heroFx.depthCached')
+              : t('heroFx.depthDownload', { mb: hasWebGpu() ? DEPTH_DOWNLOAD_MB_GPU : DEPTH_DOWNLOAD_MB })}
           </p>
           <button type="button" data-autofocus data-modal-close onClick={() => onPick('depth')} className={choiceClass}>
             {t(current === 'depth' ? 'heroFx.active' : cached ? 'heroFx.pickDepth' : 'heroFx.pickDepthDownload')}
