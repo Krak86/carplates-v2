@@ -1618,7 +1618,7 @@
   "rdw.info.spread": "These are EU-spec figures. A car imported to Ukraine from another market, or with a different engine or trim, can differ - check the vehicle documents.",
   "rdw.info.co2": "CO₂ is the type-approval figure: WLTP where the vehicle has it, otherwise the older NEDC. It is absent for electric cars.",
   "rdw.info.credit": "Data from RDW open data (CC0), opendata.rdw.nl.",
-  "recalls.title": "Recalls",
+  "recalls.title": "Recalls (USA, EU, Canada)",
   "recalls.show": "Show recalls",
   "recalls.hide": "Hide recalls",
   "ev.title": "Electric",
