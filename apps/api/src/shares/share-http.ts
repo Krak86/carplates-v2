@@ -1,6 +1,6 @@
+import { AppThrottlerGuard } from '../common/app-throttler.guard.js'
 import { Injectable, StreamableFile } from '@nestjs/common'
 import type { CallHandler, CanActivate, ExecutionContext, NestInterceptor } from '@nestjs/common'
-import { ThrottlerGuard } from '@nestjs/throttler'
 import type { FastifyReply } from 'fastify'
 import { map } from 'rxjs'
 import type { Observable } from 'rxjs'
@@ -23,7 +23,7 @@ export class SharePrivacyHeadersGuard implements CanActivate {
 
 /** Per-signed-in-user rate limit (a shared carrier IP must not use up everyone's quota); run it after `SessionGuard`. */
 @Injectable()
-export class UserThrottlerGuard extends ThrottlerGuard {
+export class UserThrottlerGuard extends AppThrottlerGuard {
   protected override getTracker(req: Record<string, unknown>): Promise<string> {
     const user = req.sessionUser as { id?: string } | undefined
     return Promise.resolve(user?.id ?? String(req.ip))

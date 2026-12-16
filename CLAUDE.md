@@ -31,6 +31,7 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, v
 
 ## Workflow
 
+- **Environments: one, production (the VPS).** There is no staging environment. `main` is what deploys (`deploy.yml` runs on push to `main`, re-running CI on the merged result); `stage` is only a working branch, never a deploy target. "Deploy" = merge to `main`; verify locally first (`pnpm dev`, `pnpm preview:prod`, the suites), then watch prod after.
 - **Open to-dos:** `grep -n "[ ]" PLAN.md` (`⏳` = blocked); a VPS step or prod check adds its boxes under "After deploy".
 - **After every task that edited files, end the reply with a commit message** (subject + bullet per change, text only, **no `Co-Authored-By` / agent line**). Never `git commit` / `git push` unless asked.
   Cover **only still-uncommitted work** (`git status --short` first); if nothing was committed this session, cover all session tasks, updated with each prompt.

@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Header, HttpCode, Inject, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common'
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger'
-import { SkipThrottle, Throttle, ThrottlerGuard } from '@nestjs/throttler'
+import { SkipThrottle, Throttle } from '@nestjs/throttler'
 import {
   emailLinkVerifyRequestSchema,
   emailStartRequestSchema,
@@ -17,6 +17,7 @@ import type {
 } from '@carplates/shared'
 import type { FastifyRequest } from 'fastify'
 
+import { AppThrottlerGuard } from '../common/app-throttler.guard.js'
 import { zodParam } from '../common/zod-param.pipe.js'
 
 import { AuthConfigDto, EmailStartDto, SessionDto } from './auth.dto.js'
@@ -57,7 +58,7 @@ export class AuthController {
   /** Exchanges a Google Identity Services ID token for our own session cookie. */
   @Post('google')
   @HttpCode(200)
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(AppThrottlerGuard)
   @Throttle({ default: { ttl: 15 * 60_000, limit: 20 } })
   @ApiOkResponse({ type: SessionDto })
   async google(
@@ -71,7 +72,7 @@ export class AuthController {
   /** Exchanges a signed Telegram Login Widget payload for our own session cookie. */
   @Post('telegram')
   @HttpCode(200)
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(AppThrottlerGuard)
   @Throttle({ default: { ttl: 15 * 60_000, limit: 20 } })
   @ApiOkResponse({ type: SessionDto })
   async telegram(
@@ -85,7 +86,7 @@ export class AuthController {
   /** Step 1: mails a 6-digit code + magic link. Always 202 with the same shape, whether or not the address has an account. */
   @Post('email/start')
   @HttpCode(202)
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(AppThrottlerGuard)
   @Throttle({ default: { ttl: 15 * 60_000, limit: 10 } })
   @ApiOkResponse({ type: EmailStartDto })
   async emailStart(
@@ -98,7 +99,7 @@ export class AuthController {
   /** Step 2a: the code typed on the site. */
   @Post('email/verify')
   @HttpCode(200)
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(AppThrottlerGuard)
   @Throttle({ default: { ttl: 15 * 60_000, limit: 30 } })
   @ApiOkResponse({ type: SessionDto })
   async emailVerify(
@@ -116,7 +117,7 @@ export class AuthController {
   /** Step 2b: the magic-link token (POSTed by the /auth/email page after an explicit click — never on GET). */
   @Post('email/verify-link')
   @HttpCode(200)
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(AppThrottlerGuard)
   @Throttle({ default: { ttl: 15 * 60_000, limit: 30 } })
   @ApiOkResponse({ type: SessionDto })
   async emailVerifyLink(

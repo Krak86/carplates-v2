@@ -1,10 +1,11 @@
 import { Controller, Header, Inject, Post, Query, Req, StreamableFile, UseGuards } from '@nestjs/common'
 import { ApiConsumes, ApiOkResponse, ApiTags } from '@nestjs/swagger'
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler'
+import { Throttle } from '@nestjs/throttler'
 import type { FastifyRequest } from 'fastify'
 
 import type { PhotoModelsResponse } from '@carplates/shared'
 
+import { AppThrottlerGuard } from '../common/app-throttler.guard.js'
 import { CloudRecognizeService } from './cloud-recognize.service.js'
 import { ModelGuessService } from './model-guess.service.js'
 import { LocalRecognizeService } from './local-recognize.service.js'
@@ -25,7 +26,7 @@ export class RecognizeController {
 
   /** `?progress=1`: NDJSON steps then a `result` / `error` line (PhotoStreamEvent); without it plain JSON. */
   @Post('plate/local')
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(AppThrottlerGuard)
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Header('Cache-Control', 'no-store')
   @Header('X-Accel-Buffering', 'no')
@@ -41,7 +42,7 @@ export class RecognizeController {
   }
 
   @Post('plate/cloud')
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(AppThrottlerGuard)
   @Throttle({ default: { limit: 6, ttl: 60_000 } })
   @ApiConsumes('multipart/form-data')
   @ApiOkResponse({ type: PlateRecognizeDto })
@@ -50,7 +51,7 @@ export class RecognizeController {
   }
 
   @Post('vin')
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(AppThrottlerGuard)
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiConsumes('multipart/form-data')
   @ApiOkResponse({ type: VinRecognizeDto })
@@ -59,7 +60,7 @@ export class RecognizeController {
   }
 
   @Post('model')
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(AppThrottlerGuard)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Header('Cache-Control', 'no-store')
   @Header('X-Accel-Buffering', 'no')

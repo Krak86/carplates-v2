@@ -61,7 +61,7 @@ v2 is the spiritual successor of [Krak86/carplates](https://github.com/Krak86/ca
 - **What's new** page (`/releases`): day-by-day change log in ua/ru/en, linked from the sidebar and the PWA update bar ("Update & see what's new"); a header bell shows a dot for unseen updates and a dropdown of the latest ones
 - Result-card sections link to each other (row "jump" arrows, Specs group links, "?" explainers on header chips); the About page lists the features and every data source
 
-pnpm monorepo · Node 24 · React 19 + Vite 8 · NestJS 11 + Fastify · Drizzle + Postgres 18.
+pnpm monorepo · Node 24 · React 19 + Vite 8 · NestJS 12 + Fastify · Drizzle + Postgres 18.
 
 ## Quick start
 

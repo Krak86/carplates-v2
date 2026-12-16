@@ -10,7 +10,16 @@ cd /opt/carsua/compose
 # deploy's image prune or layer extraction racing another's pull makes containerd fail with "lease does not exist: not found".
 # The lock fd lives as long as the deploy script, so it is released on exit (also on failure). Waits up to 15 min.
 exec 9>/opt/carsua/deploy.lock
-flock -w 900 9 || { echo "another deploy still holds /opt/carsua/deploy.lock after 15 min" >&2; exit 1; }
+if ! flock -w 900 9; then
+  echo "another deploy still holds /opt/carsua/deploy.lock after 15 min; holders:" >&2
+  { fuser -v /opt/carsua/deploy.lock || lsof /opt/carsua/deploy.lock; } >&2 2>&1 || ps -eo pid,etime,args | grep -E 'deploy-|run-ingest|docker compose' | grep -v grep >&2 || true
+  exit 1
+fi
+# A child that outlives the deploy script (a docker/compose helper left running, a hung ssh session) would inherit fd 9 and keep the
+# lock after the script exits, blocking every later deploy. Every docker call therefore runs with fd 9 closed; exported so the
+# bash scripts it launches (run-ingest.sh, backup.sh) get it too.
+docker() { command docker "$@" 9>&-; }
+export -f docker
 export COMPOSE_FILE=docker-compose.prod.yml
 touch .env
 # docker-compose.prod.yml has no `latest` fallback and needs every tag to parse, so a tag that was never deployed gets a placeholder
@@ -34,9 +43,11 @@ set_env() { { grep -v "^$1=" .env || true; echo "$1=$2"; } > .env.tmp && mv .env
 # Scoped to ghcr.io/*/carsua-*: postgres and caddy are never touched. `docker image ls` lists newest first. Never fails a deploy.
 prune_images() {
   docker image prune -f >/dev/null </dev/null || true
+  # xargs runs the real docker binary, not the wrapper above, so close fd 9 on xargs itself (children inherit it)
+  # shellcheck disable=SC2033
   docker image ls --filter 'reference=ghcr.io/*/carsua-*' --format '{{.Repository}}:{{.Tag}}' </dev/null \
     | awk -F: -v keep="${1:-3}" '++n[$1] > keep' \
-    | xargs -r docker rmi >/dev/null 2>&1 || true
+    | xargs -r docker rmi 9>&- >/dev/null 2>&1 || true
 }
 
 # pull_image SERVICE: docker compose pull with up to 3 attempts. containerd occasionally fails a layer commit ("lease does not exist",

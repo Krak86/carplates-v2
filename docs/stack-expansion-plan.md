@@ -111,7 +111,7 @@ Order:
 1. `pnpm build`, `pnpm type-check`, `pnpm lint`, `pnpm lint:types`, `pnpm format:check`
 2. `pnpm test`, `pnpm test:int`, `pnpm e2e`, `pnpm e2e:a11y`
 3. `pnpm preview:prod` smoke: plate + VIN lookup, admin tabs, chat, MCP endpoint, OpenAPI doc diff (`openapi/public-doc.test.ts`)
-4. CI green on the `stage` branch → deploy → 24 h with no new Sentry issues and steady error rates in the admin Logs tab
+4. Merge to `main` (the only deploy; CI re-runs on the merged result; `stage` is just a working branch, there is no staging environment) → 24 h with no new Sentry issues and steady error rates in the admin Logs tab
 5. Commit message + PLAN.md box ticked → only then Phase 0
 
 If U2 (Nest 12) is red after the time-box, the gate still passes with Nest 11 kept and recorded as a pin. Nothing in the new apps depends on it. Plan C (replace `nestjs-zod` with an in-house shim) becomes its own backlog item. Long-term Plan C for Nest 12, only if nestjs-zod stays stale for months: replace it with an in-house `createZodDto` + pipe + `z.toJSONSchema()` for OpenAPI (a separate refactor task, not part of this plan).
