@@ -24,7 +24,7 @@
     "@huggingface/transformers": "4.3.2"
   },
   "devDependencies": {
-    "@types/node": "^24.7.0",
+    "@types/node": "^24.19.5",
     "typescript": "catalog:",
     "vitest": "^5.1.2"
   }
