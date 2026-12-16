@@ -10,7 +10,16 @@ cd /opt/carsua/compose
 # deploy's image prune or layer extraction racing another's pull makes containerd fail with "lease does not exist: not found".
 # The lock fd lives as long as the deploy script, so it is released on exit (also on failure). Waits up to 15 min.
 exec 9>/opt/carsua/deploy.lock
-flock -w 900 9 || { echo "another deploy still holds /opt/carsua/deploy.lock after 15 min" >&2; exit 1; }
+if ! flock -w 900 9; then
+  echo "another deploy still holds /opt/carsua/deploy.lock after 15 min; holders:" >&2
+  { fuser -v /opt/carsua/deploy.lock || lsof /opt/carsua/deploy.lock; } >&2 2>&1 || ps -eo pid,etime,args | grep -E 'deploy-|run-ingest|docker compose' | grep -v grep >&2 || true
+  exit 1
+fi
+# A child that outlives the deploy script (a docker/compose helper left running, a hung ssh session) would inherit fd 9 and keep the
+# lock after the script exits, blocking every later deploy. Every docker call therefore runs with fd 9 closed; exported so the
+# bash scripts it launches (run-ingest.sh, backup.sh) get it too.
+docker() { command docker "$@" 9>&-; }
+export -f docker
 export COMPOSE_FILE=docker-compose.prod.yml
 touch .env
 # docker-compose.prod.yml has no `latest` fallback and needs every tag to parse, so a tag that was never deployed gets a placeholder
