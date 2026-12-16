@@ -23,6 +23,10 @@ pnpm here forwards a literal `--`: run `pnpm ingest:mot --dir …`, not `pnpm in
 - URLs / env vars live in one module (`apps/web/src/lib/api.ts`, `apps/api/src/env.ts`). Remove unused code.
 - Zod for **all** cross-boundary data (API responses, env, CSV rows, route params); `?.` / `??` for anything that crossed one.
   Upstream HTTP JSON in `apps/api` goes through `common/fetch-json.ts` `fetchJson` (timeout, byte cap, Zod), never a bare `fetch` + `as`.
+- **DB isolation: Postgres default Read Committed everywhere, no per-transaction override** (audited 2026-12-16, no race needed more).
+  Read-then-write is made atomic in SQL instead: `INSERT … ON CONFLICT`, conditional `UPDATE … WHERE … RETURNING` (one-time codes), `x = x + 1`,
+  or `pg_advisory_xact_lock` for check-then-insert caps (`shares.repository.ts` `insertUnderCap`). Not Repeatable Read / Serializable: they need
+  `40001` retries on every transaction. A unique-constraint race surfaces as `23505`: map it to a 409, not a 500.
 - **Third-party `<iframe>`: always `sandbox={EMBED_SANDBOX}` + `referrerPolicy`** (`lib/iframe-sandbox.ts`); `target="_blank"` links need `rel` (lint-enforced, use `ExternalLink`).
 - `!!value` for a positive check; props type is `Props`; `type` over `interface`.
 - **SQL foreign keys in new migrations: table-level, named** — `CONSTRAINT fk_<table>_<col> FOREIGN KEY (col) REFERENCES schema.parent (id)

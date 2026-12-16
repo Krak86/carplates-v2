@@ -32,7 +32,7 @@ services:
   # Catches outgoing mail locally: SMTP on 1025, inbox UI on http://localhost:8025.
   # Use with MAIL_TRANSPORT=smtp (SMTP_URL defaults to smtp://localhost:1025).
   mailpit:
-    image: axllent/mailpit:v1.33
+    image: axllent/mailpit:v1.35
     restart: unless-stopped
     ports:
       - '127.0.0.1:1025:1025'
@@ -42,7 +42,7 @@ services:
   # Optional: shared throttler counters, like production. Without REDIS_URL the api throttles in memory (tests never need this).
   # Try it: `docker compose up -d redis` + REDIS_URL=redis://localhost:6379 in apps/api/.env. No password, bound to localhost only.
   redis:
-    image: redis:8.12.0-alpine
+    image: redis:8.12.2-alpine
     restart: unless-stopped
     command:
       ['redis-server', '--appendonly', 'yes', '--save', '', '--maxmemory', '128mb', '--maxmemory-policy', 'noeviction']
@@ -74,7 +74,7 @@ services:
     logging: *logging
 
   vector:
-    image: timberio/vector:0.62.0-alpine
+    image: timberio/vector:0.63.0-alpine
     profiles: [logs]
     restart: unless-stopped
     command: ['--config', '/etc/vector/vector.yaml']
