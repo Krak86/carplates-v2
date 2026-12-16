@@ -3,9 +3,11 @@
 # A `services:` container cannot be built from a Dockerfile, so the jobs call this as their first step.
 # POSTGRES_USER is a superuser, so the specs can CREATE DATABASE carplates_test and the migration can CREATE EXTENSION vector.
 set -euo pipefail
+# shellcheck source=infra/ci/retry.sh
+source "$(dirname "$0")/retry.sh"
 
 IMAGE=carsua-postgres:ci
-docker build --tag "$IMAGE" infra/postgres
+retry docker build --tag "$IMAGE" infra/postgres
 docker run --detach --name ci-postgres \
   --env POSTGRES_USER=carplates --env POSTGRES_PASSWORD=carplates \
   --publish 5432:5432 "$IMAGE"

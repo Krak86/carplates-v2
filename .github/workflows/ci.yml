@@ -16,6 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Official Postgres + pgvector, built from infra/postgres (same image as dev and prod); a services: container cannot be built.
+      # Authenticated pulls avoid Docker Hub 429s on shared runner IPs. Skipped quietly where secrets are absent (fork PRs, Dependabot).
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        continue-on-error: true
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - run: bash infra/ci/start-postgres.sh
       - uses: ./.github/actions/setup-node-pnpm
       - run: pnpm --filter @carplates/shared --filter @carplates/db --filter @carplates/ai build # other packages consume dist/
@@ -39,16 +45,19 @@ jobs:
   integration:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # Redis for the race store integration test (redis-race.store.int.test.ts); same image as infra/docker-compose.yml.
-    services:
-      redis:
-        image: redis:8.12.2-alpine
-        ports: ['6379:6379']
     env:
       TEST_DATABASE_URL: postgres://carplates:carplates@localhost:5432/carplates_test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Authenticated pulls avoid Docker Hub 429s on shared runner IPs. Skipped quietly where secrets are absent (fork PRs, Dependabot).
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        continue-on-error: true
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - run: bash infra/ci/start-postgres.sh
+      # Redis for the race store integration test (redis-race.store.int.test.ts); same image as infra/docker-compose.yml.
+      - run: bash infra/ci/start-redis.sh
       - uses: ./.github/actions/setup-node-pnpm
       - run: pnpm --filter @carplates/shared --filter @carplates/db --filter @carplates/ai build # other packages consume dist/
       - run: pnpm test:int
