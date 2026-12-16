@@ -23,7 +23,7 @@ from PIL import Image
 import model_guess as mg
 from vehicle import detect_vehicles
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).parent.parent
 EVAL = HERE / "eval"
 GALLERY = EVAL / "gallery.npz"
 MANIFEST = HERE / "wikimedia-manifest.json"

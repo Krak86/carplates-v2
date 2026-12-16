@@ -19,7 +19,10 @@ RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
 # models/: YuNet face detector (MIT, ~230 KB) and YOLOX-nano vehicle detector (Apache-2.0, 3.6 MB) are committed rather
 # than downloaded, so the build needs no network beyond pip and the weights are pinned to the exact files the eval ran against.
-COPY app.py alpr_weights.py anonymize.py vehicle.py model_guess.py fetch_car_models.py car_models.lock.json ./
+COPY app.py settings.py engines.py alpr_weights.py anonymize.py vehicle.py model_guess.py car_models.lock.json ./
+COPY reading ./reading
+COPY routes ./routes
+COPY tools ./tools
 COPY models ./models
 
 # Every downloaded model, one step: the two int8 vision towers for the photo model guess (SigLIP 2 base, CLIP B/32; ~95 + ~89 MB, into
@@ -30,7 +33,7 @@ COPY models ./models
 # unprivileged user. Building as root under /root and running with HOME=/tmp (a tmpfs) made the service re-download
 # the weights at startup, fail on the internal alpr_net ("Temporary failure in name resolution") and restart-loop.
 ENV HOME=/opt/alpr-home
-RUN mkdir -p "$HOME" && python fetch_car_models.py && chmod -R a+rX "$HOME"
+RUN mkdir -p "$HOME" && python -m tools.fetch_car_models && chmod -R a+rX "$HOME"
 
 # Untrusted images are parsed here: run unprivileged (compose also sets read_only + cap_drop). The model weights
 # baked in above stay readable (HOME, read-only); /tmp is the only writable place (compose mounts a tmpfs on it).

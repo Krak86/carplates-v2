@@ -8,7 +8,7 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, v
 
 ## Layout
 
-`packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**) · `apps/api` (`src/<feature>/`; serves the SPA + per-plate `<meta>`) · `scripts/` (ingest/export CLIs, `seed-data/`) · `secrets/` (local-only, git-ignored; never commit).
+`packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**) · `apps/api` (`src/<feature>/`; serves the SPA + per-plate `<meta>`) · `scripts/` (ingest/export CLIs, `seed-data/`) · `services/alpr` (Python FastAPI: `routes/` thin endpoints, `reading/` logic, `tests/`, `tools/`; layout in `docs/features-reference.md` "ALPR service layout") · `secrets/` (local-only, git-ignored; never commit).
 
 ## Conventions
 

@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-import build_gallery
+from tools import build_gallery
 import model_guess
 from vehicle import Vehicle
 

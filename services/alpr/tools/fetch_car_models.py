@@ -1,8 +1,8 @@
 """Download every pinned model file listed in car_models.lock.json, verifying sha256. The image build runs this once (Dockerfile).
 
-  python fetch_car_models.py          # image build: the two int8 vision towers (models/<name>_vision_int8.onnx) + the fast-alpr
+  python -m tools.fetch_car_models          # image build: the two int8 vision towers (models/<name>_vision_int8.onnx) + the fast-alpr
                                       #   plate detector / OCR weights (under $HOME/.cache), then a smoke load of the service's ALPR
-  python fetch_car_models.py --text   # dev (`pnpm alpr:labels`): also text towers + tokenizers into models/text/ (no fast-alpr step)
+  python -m tools.fetch_car_models --text   # dev (`pnpm alpr:labels`): also text towers + tokenizers into models/text/ (no fast-alpr step)
 
 Files already present with the right hash are kept; a mismatch fails the run (and so the build). Never imported by the service.
 Network is needed only here, at build time. YuNet and YOLOX-nano are committed in models/ and not handled here.
@@ -14,8 +14,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
-HERE = Path(__file__).parent
-MODELS = HERE / "models"
+ROOT = Path(__file__).parent.parent
+MODELS = ROOT / "models"
 CHUNK = 1 << 20
 
 
@@ -56,7 +56,7 @@ def fetch(repo: str, revision: str, entry: dict, dest: Path) -> None:
 
 def fetch_towers(with_text: bool) -> None:
     """Fetch every vision tower from the lock file; with `with_text` also the text tower and tokenizer (dev only)."""
-    lock = json.loads((HERE / "car_models.lock.json").read_text())["models"]
+    lock = json.loads((ROOT / "car_models.lock.json").read_text())["models"]
     for name, m in lock.items():
         fetch(m["repo"], m["revision"], m["vision"], MODELS / f"{name}_vision_int8.onnx")
         if with_text:

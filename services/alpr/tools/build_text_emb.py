@@ -2,7 +2,7 @@
 
 Writes models/car_text_emb_<name>.npy, float16, shape (labels, prompts, dim), rows L2-normalised, same order as car_labels.json.
 Prompt 0 = English, prompt 1 = Cyrillic (siglip2 only: CLIP's text side is English-only, so it has 1 prompt).
-Needs the text towers (`fetch_car_models.py --text`) and the `tokenizers` package, neither is in the runtime image.
+Needs the text towers (`python -m tools.fetch_car_models --text`) and the `tokenizers` package, neither is in the runtime image.
 """
 
 import json
@@ -12,7 +12,7 @@ import numpy as np
 import onnxruntime as ort
 from tokenizers import Tokenizer
 
-MODELS = Path(__file__).parent / "models"
+MODELS = Path(__file__).parent.parent / "models"
 BATCH = 32
 # name -> (prompt languages, sequence length, lowercase first, pooled output, pad token)
 SPECS = {

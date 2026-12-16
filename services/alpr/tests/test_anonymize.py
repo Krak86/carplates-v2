@@ -14,7 +14,7 @@ from PIL import Image
 
 import anonymize
 
-FACES_DIR = Path(__file__).parent / "eval" / "faces"
+FACES_DIR = Path(__file__).parent.parent / "eval" / "faces"
 
 
 def _jpeg(frame: np.ndarray, exif: bytes | None = None) -> bytes:

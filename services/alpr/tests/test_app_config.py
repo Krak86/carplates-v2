@@ -9,7 +9,7 @@ import sys
 import unittest
 from pathlib import Path
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).parent.parent
 
 
 def _run(code: str, **env: str) -> subprocess.CompletedProcess[str]:
@@ -33,8 +33,15 @@ class StartupConfig(unittest.TestCase):
         code = (
             "import app\n"
             "assert app.app.docs_url is None and app.app.redoc_url is None and app.app.openapi_url is None\n"
-            "paths = {r.path for r in app.app.routes}\n"
-            "assert not paths & {'/docs', '/redoc', '/openapi.json'}, paths\n"
+            "def paths(routes):\n"
+            "    for r in routes:\n"
+            "        inner = getattr(r, 'original_router', None)\n"
+            "        if inner is not None:\n"
+            "            yield from paths(inner.routes)\n"
+            "        else:\n"
+            "            yield r.path\n"
+            "found = set(paths(app.app.routes))\n"
+            "assert '/healthz' in found and not found & {'/docs', '/redoc', '/openapi.json'}, found\n"
         )
         result = _run(code, ALPR_API_KEY="test-key")
         self.assertEqual(result.returncode, 0, result.stderr)
