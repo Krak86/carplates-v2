@@ -5398,3 +5398,4 @@ Deployed to the VPS (the VPS has no pnpm, so `pnpm ingest:ratings:csv` / `pnpm a
 ## CI Docker Hub pulls (2026-12-16)
 
 - CI failed on Docker Hub 401/429: `DOCKERHUB_*` secrets existed only in the `production` environment, so CI jobs logged in with empty credentials. Fixed by repository secrets plus: `start-postgres.sh` builds from the ECR public mirror (fallback Docker Hub with retries), `start-redis.sh` and the new `vector-test.sh` use `pull_image` (`infra/ci/retry.sh`: mirror, Docker Hub, anonymous after `docker logout`). See `docs/deploy.md` (infra/ci).
+- Deploy #77 `build-alpr` failed on a Docker Hub 429 pulling `moby/buildkit` in `setup-buildx` (anonymous, before any login). Re-run passed; `build-image` now logs in to Docker Hub first (optional inputs from `deploy-{api,ingest,alpr}.yml`).
