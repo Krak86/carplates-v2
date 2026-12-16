@@ -4,6 +4,10 @@ packages:
   - 'scripts'
   - 'e2e'
 
+# One TypeScript for every package (typescript-eslint 8.76 allows <6.1; TS 6.1+/7 stay out, see PLAN.md Version pins).
+catalog:
+  typescript: ~6.0.3
+
 # Native postinstall builds we explicitly trust (pnpm 12 blocks all by default).
 allowBuilds:
   unrs-resolver: true # native resolver for eslint-import-resolver-typescript / import-x
@@ -21,6 +25,9 @@ allowBuilds:
 peerDependencyRules:
   allowedVersions:
     vite-plugin-pwa>@vite-pwa/assets-generator: '2'
+    # nestjs-zod 5.6.0 lists Nest <=11 only; spike (Phase U2): the range looks conservative.
+    nestjs-zod>@nestjs/common: '12'
+    nestjs-zod>@nestjs/swagger: '12'
 
 # Supply-chain age gate: a version must be 24 h old before pnpm installs it, so a compromised release is usually
 # yanked first (Shai-Hulud, chalk/debug 2025). Override a single urgent fix with minimumReleaseAgeExclude.

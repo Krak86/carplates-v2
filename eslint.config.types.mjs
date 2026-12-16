@@ -6,7 +6,8 @@ import base from './eslint.config.mjs'
 export default [
   ...base,
   {
-    files: ['apps/api/**/*.ts', 'scripts/**/*.ts'],
+    // only `src/` is in each package's tsconfig; vitest configs and scripts/.data are not
+    files: ['apps/api/src/**/*.ts', 'apps/api/src/**/*.tsx', 'scripts/src/**/*.ts'],
     languageOptions: {
       parserOptions: {
         projectService: true,

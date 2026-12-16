@@ -21,9 +21,7 @@ updates:
       # jsdom ~30.0 pinned: 30.1 breaks `.rejects.toThrow` (see PLAN.md); patches stay allowed.
       - dependency-name: jsdom
         update-types: [version-update:semver-minor, version-update:semver-major]
-      # Nest 12 waits for nestjs-zod, TypeScript stays ~5.9 for typescript-eslint.
-      - dependency-name: '@nestjs/*'
-        update-types: [version-update:semver-major]
+      # TypeScript stays ~6.0 (pnpm catalog) until typescript-eslint supports 6.1+/7. Nest 12 is adopted, so its ignore is gone.
       - dependency-name: typescript
         update-types: [version-update:semver-major]
       # @types/node tracks the runtime major (Node 24 LTS, .nvmrc); bump it together with the Node pin.

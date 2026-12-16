@@ -14,7 +14,7 @@ import {
   UseInterceptors
 } from '@nestjs/common'
 import { ApiConsumes, ApiTags } from '@nestjs/swagger'
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler'
+import { Throttle } from '@nestjs/throttler'
 import { retouchShareRequestSchema } from '@carplates/shared'
 import type {
   CreateShareResponse,
@@ -27,6 +27,7 @@ import type {
 import type { FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
+import { AppThrottlerGuard } from '../common/app-throttler.guard.js'
 import { CurrentUser, SessionGuard } from '../auth/session.guard.js'
 import { zodParam } from '../common/zod-param.pipe.js'
 import { readUpload } from '../recognize/read-upload.js'
@@ -109,7 +110,7 @@ export class SharesController {
   }
 
   @Get(':token')
-  @UseGuards(SharePrivacyHeadersGuard, ThrottlerGuard)
+  @UseGuards(SharePrivacyHeadersGuard, AppThrottlerGuard)
   @Throttle(VIEW_THROTTLE)
   @Header('Cache-Control', 'no-store')
   describe(@Param('token') token: string): Promise<ShareMetaResponse> {
@@ -117,7 +118,7 @@ export class SharesController {
   }
 
   @Get(':token/image')
-  @UseGuards(SharePrivacyHeadersGuard, ThrottlerGuard)
+  @UseGuards(SharePrivacyHeadersGuard, AppThrottlerGuard)
   @UseInterceptors(ShareImageInterceptor)
   @Throttle(IMAGE_THROTTLE)
   async image(@Param('token') token: string): Promise<ShareImageResult> {
@@ -127,7 +128,7 @@ export class SharesController {
 
   /** The same photo with the plates outlined: what `og:image` points at (link previews). */
   @Get(':token/og')
-  @UseGuards(SharePrivacyHeadersGuard, ThrottlerGuard)
+  @UseGuards(SharePrivacyHeadersGuard, AppThrottlerGuard)
   @UseInterceptors(ShareImageInterceptor)
   @Throttle(IMAGE_THROTTLE)
   async ogImage(@Param('token') token: string): Promise<ShareImageResult> {

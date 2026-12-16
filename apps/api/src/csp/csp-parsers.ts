@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common'
 import type { FastifyInstance } from 'fastify'
 
 import { CSP_REPORT_CONTENT_TYPES } from './helpers.js'
@@ -11,7 +12,8 @@ export function registerCspParsers(fastify: FastifyInstance): void {
     try {
       done(null, JSON.parse(body as string))
     } catch {
-      done(Object.assign(new Error('Invalid JSON'), { statusCode: 400 }), undefined)
+      // Nest 12 maps a plain Error to 500 and ignores its statusCode; an HttpException keeps the 400.
+      done(new BadRequestException('Invalid JSON'), undefined)
     }
   })
 }

@@ -2,9 +2,10 @@ import { APP_GUARD } from '@nestjs/core'
 import { FastifyAdapter } from '@nestjs/platform-fastify'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { Test } from '@nestjs/testing'
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
+import { ThrottlerModule } from '@nestjs/throttler'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { AppThrottlerGuard } from '../common/app-throttler.guard.js'
 import { OriginGuard } from '../common/origin.guard.js'
 import { CSP_REPORT_THROTTLE, GLOBAL_THROTTLE } from '../common/throttle.js'
 import { CspController } from './csp.controller.js'
@@ -59,7 +60,7 @@ describe('POST /api/csp-report', () => {
       providers: [
         CspService,
         { provide: APP_GUARD, useClass: OriginGuard },
-        { provide: APP_GUARD, useClass: ThrottlerGuard }
+        { provide: APP_GUARD, useClass: AppThrottlerGuard }
       ]
     }).compile()
     app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter())

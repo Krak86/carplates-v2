@@ -3,9 +3,10 @@ import { join, resolve } from 'node:path'
 
 import { Controller, Get, Inject, NotFoundException, Param, Query, Res, UseGuards } from '@nestjs/common'
 import { ApiExcludeController } from '@nestjs/swagger'
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler'
+import { Throttle } from '@nestjs/throttler'
 import type { FastifyReply } from 'fastify'
 
+import { AppThrottlerGuard } from '../../common/app-throttler.guard.js'
 import { AlarmService } from '../../alarm/alarm.service.js'
 import { LossesService } from '../../losses/losses.service.js'
 import { catalogMakePageText, catalogPageText } from '../../catalog/catalog-text.js'
@@ -36,7 +37,7 @@ const CACHE_FALLBACK = 'public, max-age=300'
  */
 @ApiExcludeController()
 @Controller('og')
-@UseGuards(ThrottlerGuard)
+@UseGuards(AppThrottlerGuard)
 @Throttle({ default: { limit: 60, ttl: 60_000 } })
 export class OgController {
   private readonly env = loadEnv()

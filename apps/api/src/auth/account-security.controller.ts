@@ -14,7 +14,7 @@ import {
   UseInterceptors
 } from '@nestjs/common'
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger'
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler'
+import { Throttle } from '@nestjs/throttler'
 import {
   LINKABLE_PROVIDERS,
   emailVerifyRequestSchema,
@@ -35,6 +35,7 @@ import type {
 import type { FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
+import { AppThrottlerGuard } from '../common/app-throttler.guard.js'
 import { zodParam } from '../common/zod-param.pipe.js'
 
 import { AccountSecurityService } from './account-security.service.js'
@@ -97,7 +98,7 @@ export class AccountSecurityController {
 
   @Post('reauth/email/start')
   @HttpCode(202)
-  @UseGuards(SessionGuard, ThrottlerGuard)
+  @UseGuards(SessionGuard, AppThrottlerGuard)
   @Throttle({ default: { ttl: 15 * 60_000, limit: 10 } })
   @ApiOkResponse({ type: EmailStartDto })
   reauthEmailStart(
@@ -110,7 +111,7 @@ export class AccountSecurityController {
 
   @Post('reauth/email/verify')
   @HttpCode(200)
-  @UseGuards(SessionGuard, ThrottlerGuard)
+  @UseGuards(SessionGuard, AppThrottlerGuard)
   @Throttle({ default: AUTH_THROTTLE.default })
   reauthEmailVerify(
     @CurrentSession() session: ResolvedSession,
@@ -121,7 +122,7 @@ export class AccountSecurityController {
 
   @Post('reauth/google')
   @HttpCode(200)
-  @UseGuards(SessionGuard, ThrottlerGuard)
+  @UseGuards(SessionGuard, AppThrottlerGuard)
   @Throttle({ default: AUTH_THROTTLE.default })
   reauthGoogle(
     @CurrentSession() session: ResolvedSession,
@@ -132,7 +133,7 @@ export class AccountSecurityController {
 
   @Post('reauth/telegram')
   @HttpCode(200)
-  @UseGuards(SessionGuard, ThrottlerGuard)
+  @UseGuards(SessionGuard, AppThrottlerGuard)
   @Throttle({ default: AUTH_THROTTLE.default })
   reauthTelegram(
     @CurrentSession() session: ResolvedSession,
@@ -145,7 +146,7 @@ export class AccountSecurityController {
 
   @Post('set-email/start')
   @HttpCode(202)
-  @UseGuards(SudoGuard, ThrottlerGuard)
+  @UseGuards(SudoGuard, AppThrottlerGuard)
   @Throttle({ default: { ttl: 15 * 60_000, limit: 10 } })
   @ApiOkResponse({ type: EmailStartDto })
   setEmailStart(
@@ -158,7 +159,7 @@ export class AccountSecurityController {
 
   @Post('set-email/verify')
   @HttpCode(200)
-  @UseGuards(SudoGuard, ThrottlerGuard)
+  @UseGuards(SudoGuard, AppThrottlerGuard)
   @Throttle({ default: AUTH_THROTTLE.default })
   @ApiOkResponse({ type: SessionDto })
   async setEmailVerify(
@@ -179,7 +180,7 @@ export class AccountSecurityController {
 
   @Post('link/google')
   @HttpCode(200)
-  @UseGuards(SudoGuard, ThrottlerGuard)
+  @UseGuards(SudoGuard, AppThrottlerGuard)
   @Throttle({ default: AUTH_THROTTLE.default })
   async linkGoogle(
     @CurrentUser() user: SessionUser,
@@ -191,7 +192,7 @@ export class AccountSecurityController {
 
   @Post('link/telegram')
   @HttpCode(200)
-  @UseGuards(SudoGuard, ThrottlerGuard)
+  @UseGuards(SudoGuard, AppThrottlerGuard)
   @Throttle({ default: AUTH_THROTTLE.default })
   async linkTelegram(
     @CurrentUser() user: SessionUser,

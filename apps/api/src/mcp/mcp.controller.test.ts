@@ -2,9 +2,10 @@ import { APP_GUARD } from '@nestjs/core'
 import { FastifyAdapter } from '@nestjs/platform-fastify'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { Test } from '@nestjs/testing'
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
+import { ThrottlerModule } from '@nestjs/throttler'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { AppThrottlerGuard } from '../common/app-throttler.guard.js'
 import { MCP_THROTTLE } from '../common/throttle.js'
 import { McpController } from './mcp.controller.js'
 import { McpService } from './mcp.service.js'
@@ -40,7 +41,7 @@ async function app(): Promise<NestFastifyApplication> {
     controllers: [McpController],
     providers: [
       { provide: McpService, useValue: { handle } },
-      { provide: APP_GUARD, useClass: ThrottlerGuard }
+      { provide: APP_GUARD, useClass: AppThrottlerGuard }
     ]
   }).compile()
   const nest = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter())
