@@ -310,6 +310,8 @@ export default function CompareSize({ sizes, names }: Props): ReactNode {
           role="img"
           aria-label={alt}
           className="h-auto w-full text-[var(--color-fg)]"
+          // touch-action is ignored on svg child elements, so it lives on the svg: horizontal drags reach the divider, vertical ones still scroll.
+          style={inPlace ? { touchAction: 'pan-y' } : undefined}
         >
           <title>{alt}</title>
           <defs>
@@ -366,11 +368,11 @@ export default function CompareSize({ sizes, names }: Props): ReactNode {
               stroke="var(--dim-active, var(--color-fg))"
               fill="var(--dim-active, var(--color-fg))"
               className="cursor-ew-resize"
-              style={{ touchAction: 'none' }}
               onPointerDown={handleDragStart}
               onPointerMove={handleDrag}
             >
-              <rect x={splitX - lvl * 0.6} y={vy} width={lvl * 1.2} height={vh} fill="transparent" stroke="none" />
+              {/* Touch target: ~12% of the scene width (about 40px on a phone), not just the hairline. */}
+              <rect x={splitX - vw * 0.06} y={vy} width={vw * 0.12} height={vh} fill="transparent" stroke="none" />
               <line x1={splitX} y1={vy} x2={splitX} y2={vy + vh} strokeWidth={2} vectorEffect="non-scaling-stroke" />
               <circle cx={splitX} cy={vy + vh / 2} r={lvl * 0.35} stroke="var(--color-surface)" strokeWidth={2} />
             </g>
