@@ -12,7 +12,7 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, v
 
 ## Where the rules live
 
-Area conventions load automatically when you touch matching files (`.claude/rules/`): `api-nest` · `db-sql` · `web-react` · `shared` · `scripts-ingest` · `alpr-python` · `ci-infra`.
+Area conventions load automatically when you touch matching files (`.claude/rules/`): `api-nest` · `pnpm-workspace` · `db-sql` · `web-react` · `shared` · `scripts-ingest` · `alpr-python` · `ci-infra`.
 Task checklists are skills (`.claude/skills/`): `new-endpoint` · `new-public-route` · `deploy-change` · `docs-after-feature` (also holds the app-version rule). Invoke the matching one before the change.
 
 ## Always
