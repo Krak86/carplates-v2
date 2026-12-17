@@ -8,6 +8,8 @@ describe('packages/graphql/schema.graphql', () => {
   it('is up to date with the schema built in code (run `pnpm --filter @carplates/api graphql:schema`)', () => {
     const run = (): Buffer =>
       execFileSync(process.execPath, ['--import', 'tsx', join(import.meta.dirname, 'print-schema-cli.ts'), '--check'], {
+        // `--import tsx` resolves from cwd; tsx is an apps/api dependency, so root-level `pnpm test` in CI can't find it otherwise
+        cwd: join(import.meta.dirname, '../..'),
         stdio: 'pipe'
       })
     expect(run).not.toThrow()
