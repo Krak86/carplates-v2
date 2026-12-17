@@ -30,6 +30,8 @@ export const GLOBAL_THROTTLE: ThrottlerModuleOptions = {
 
 /** Tighter per-route caps for the endpoints a registry scraper would enumerate (overrides `medium`). */
 export const PLATE_LOOKUP_THROTTLE = { medium: { limit: 100, ttl: 60_000 } }
+/** `/api/graphql`: one request can fan out (plate lookups, recall reads), so it sits between the plate and the global cap. */
+export const GRAPHQL_THROTTLE = { medium: { limit: 60, ttl: 60_000 } }
 export const VIN_DECODE_THROTTLE = { medium: { limit: 30, ttl: 60_000 } }
 /** Pixabay photo search: every cache miss spends the free tier (100 requests per 60 s for the whole app). */
 export const PHOTOS_THROTTLE = { medium: { limit: 30, ttl: 60_000 } }

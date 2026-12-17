@@ -94,7 +94,7 @@ carsua.app {
 	# CSP: ENFORCED (renamed from Content-Security-Policy-Report-Only 2026-11-21, docs/security-checklist.md finding 2). Violations still go to report-uri.
 	# /telegram-frame.html is excluded here and has its own policy below, so the two are independent: flipping the site-wide
 	# header to Content-Security-Policy no longer touches the Telegram page (and vice versa).
-	@notTelegramFrame not path /telegram-frame.html
+	@notTelegramFrame not path /telegram-frame.html /api/graphql
 	header @notTelegramFrame {
 		Content-Security-Policy "{vars.csp_site_default_src}; {vars.csp_site_base_uri}; {vars.csp_site_object_src}; {vars.csp_site_script_src_attr}; {vars.csp_site_frame_ancestors}; {vars.csp_site_form_action}; {vars.csp_site_img_src}; {vars.csp_site_media_src}; {vars.csp_site_font_src}; {vars.csp_site_style_src}; {vars.csp_site_script_src}; {vars.csp_site_connect_src}; {vars.csp_site_frame_src}; {vars.csp_site_upgrade_insecure}; {vars.csp_site_report_uri}"
 	}
@@ -103,6 +103,12 @@ carsua.app {
 	# so this one same-origin page gets 'unsafe-eval'; the app itself never does. Own policy, enforced.
 	header /telegram-frame.html {
 		Content-Security-Policy "{vars.csp_frame_default_src}; {vars.csp_frame_base_uri}; {vars.csp_frame_frame_ancestors}; {vars.csp_frame_script_src}; {vars.csp_frame_frame_src}; {vars.csp_frame_connect_src}; {vars.csp_frame_img_src}; {vars.csp_frame_style_src}; {vars.csp_frame_report_uri}"
+	}
+
+	# /api/graphql answers JSON only (Apollo's landing page is off), so it gets the tightest policy: nothing may load, nothing may frame it.
+	# Own header, same reason as the Telegram page: the site policy above skips it.
+	header /api/graphql {
+		Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
 	}
 
 	# Planned maintenance: `touch /opt/carsua/compose/flags/MAINTENANCE`. /healthz stays reachable for the deploy script.

@@ -251,6 +251,9 @@ importers:
       '@pothos/core':
         specifier: 4.18.1
         version: 4.18.1(graphql@17.1.0)
+      '@pothos/plugin-scope-auth':
+        specifier: 4.6.0
+        version: 4.6.0(@pothos/core@4.18.1(graphql@17.1.0))(graphql@17.1.0)
       '@react-email/components':
         specifier: ^1.0.12
         version: 1.0.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -269,6 +272,9 @@ importers:
       bullmq:
         specifier: 5.81.6
         version: 5.81.6(supports-color@8.1.1)
+      dataloader:
+        specifier: 2.2.3
+        version: 2.2.3
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@opentelemetry/api@1.9.1)(@types/pg@8.23.1)(pg@8.23.1)
@@ -2179,6 +2185,12 @@ packages:
     peerDependencies:
       graphql: ^16.10.0 || ^17.0.0
 
+  '@pothos/plugin-scope-auth@4.6.0':
+    resolution: {integrity: sha512-/QlNi+qwURA/boqYNbX10gMnZnljKG1V4l9ur1aUR01VtOJ4Wrqseqot8IMuRAw8c7zzqjhMOJSCVwOIRWDc/g==}
+    peerDependencies:
+      '@pothos/core': '*'
+      graphql: ^16.10.0 || ^17.0.0
+
   '@protobufjs/aspromise@1.1.2':
     resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
 
@@ -3872,6 +3884,9 @@ packages:
   data-view-byte-offset@1.0.1:
     resolution: {integrity: sha512-BS8PfmtDGnrgYdOonGZQdLZslWIeCGFP9tpan0hi1Co2Zr2NKADsvGYA8XxuG/4UWgJ6Cjtv+YJnB6MM69QGlQ==}
     engines: {node: '>= 0.4'}
+
+  dataloader@2.2.3:
+    resolution: {integrity: sha512-y2krtASINtPFS1rSDjacrFgn1dcUuoREVabwlOGOe4SdxenREqwjwjElAdwvbGM7kgZz9a3KVicWR7vcz8rnzA==}
 
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
@@ -8205,6 +8220,11 @@ snapshots:
     dependencies:
       graphql: 17.1.0
 
+  '@pothos/plugin-scope-auth@4.6.0(@pothos/core@4.18.1(graphql@17.1.0))(graphql@17.1.0)':
+    dependencies:
+      '@pothos/core': 4.18.1(graphql@17.1.0)
+      graphql: 17.1.0
+
   '@protobufjs/aspromise@1.1.2': {}
 
   '@protobufjs/base64@1.1.2': {}
@@ -9738,6 +9758,8 @@ snapshots:
       call-bound: 1.0.4
       es-errors: 1.3.0
       is-data-view: 1.0.2
+
+  dataloader@2.2.3: {}
 
   debug@4.4.3(supports-color@10.2.2):
     dependencies:

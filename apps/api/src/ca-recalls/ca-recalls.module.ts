@@ -5,6 +5,7 @@ import { CaRecallsService } from './ca-recalls.service.js'
 
 @Module({
   controllers: [CaRecallsController],
-  providers: [CaRecallsService]
+  providers: [CaRecallsService],
+  exports: [CaRecallsService]
 })
 export class CaRecallsModule {}

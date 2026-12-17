@@ -13,6 +13,6 @@ import { MailService } from './mail.service.js'
   controllers:
     loadEnv().NODE_ENV === 'production' ? [MailQueueController] : [MailPreviewController, MailQueueController],
   providers: [MailService, MailQueueService],
-  exports: [MailService]
+  exports: [MailService, MailQueueService]
 })
 export class MailModule {}

@@ -1,0 +1,173 @@
+type BrandCount {
+  brand: String!
+  cars: Int!
+}
+
+"""
+What the registry data covers and when each scheduled job last ran (admin view of `GET /api/data-status`).
+"""
+type DataStatus {
+  jobs: [JobStatus!]!
+  registry: RegistrySpan!
+  sources: [SourceStatus!]!
+}
+
+"""A failed mail job; the recipient is masked."""
+type FailedMail {
+  attempts: Int!
+  failedAt: String
+  id: String!
+  kind: String!
+  reason: String!
+  to: String!
+}
+
+"""One run of a scheduled ingest job (the cron run log)."""
+type JobRun {
+  error: String
+  exitCode: Int
+  finishedAt: String
+  id: Int!
+  job: String!
+  startedAt: String!
+
+  """`running`, `ok`, `failed` or `timeout`."""
+  status: String!
+}
+
+type JobStatus {
+  job: String!
+  lastOkAt: String
+  lastStartedAt: String!
+  lastStatus: String!
+}
+
+"""A car make of the catalog."""
+type Make {
+  """Current passenger cars of the make in the registry."""
+  cars: Int!
+
+  """URL slug, e.g. `bmw`."""
+  id: String!
+  modelCount: Int!
+  models: [Model!]!
+  name: String!
+}
+
+"""A model page of the catalog."""
+type Model {
+  """Current passenger cars of the model in the registry."""
+  cars: Int!
+
+  """URL slug, e.g. `3series`."""
+  id: String!
+  name: String!
+
+  """Canadian recall campaigns for the model, newest first (at most 30)."""
+  recalls: [Recall!]!
+}
+
+"""
+The latest known registration of a plate (the same data as `GET /api/plate/:plate`, without VIN).
+"""
+type PlateLookup {
+  brand: String
+  color: String
+  everImported: Boolean!
+  fuel: String
+  historyCount: Int!
+  makeYear: Int
+  model: String
+  ownersCount: Int!
+  plate: String!
+  region: String
+}
+
+type Query {
+  """Admin. Registry span, job status and per-source counts."""
+  dataStatus: DataStatus
+
+  """Admin. The newest runs of the scheduled ingest jobs, newest first."""
+  ingestRuns(
+    """Only this job (e.g. `news`)."""
+    job: String
+
+    """1 to 200."""
+    limit: Int = 50
+  ): [JobRun!]
+
+  """One make by its URL slug (`bmw`), or null."""
+  make(id: String!): Make
+
+  """Every make, biggest first."""
+  makes: [Make!]!
+
+  """
+  The latest registration of a plate; the input goes through `normalizePlate` (Latin or Cyrillic, any case). Null when unknown.
+  """
+  plateLookup(plate: String!): PlateLookup
+
+  """Admin. The mail queue."""
+  queueStats: QueueStats
+
+  """Fleet and top brands per plate region, biggest region first."""
+  regionStats(
+    """Only this region (the name the stats use)."""
+    region: String
+  ): [RegionStats!]!
+}
+
+"""The mail queue: counts plus the latest failures."""
+type QueueStats {
+  active: Int!
+  completed: Int!
+  delayed: Int!
+  enabled: Boolean!
+  failed: Int!
+  failedJobs: [FailedMail!]!
+  waiting: Int!
+}
+
+"""
+A Canadian safety recall campaign (Transport Canada, Open Government Licence - Canada). It says nothing about whether a particular car is affected.
+"""
+type Recall {
+  category: String
+  code: String!
+
+  """ISO date, if recorded."""
+  publishedAt: String
+
+  """Affected system, e.g. Brakes."""
+  system: String
+
+  """Transport Canada's own English wording."""
+  text: String
+  units: Int
+
+  """Model years the campaign covers (empty = not recorded)."""
+  years: [Int!]!
+}
+
+"""The passenger-car fleet of one plate region and its biggest brands."""
+type RegionStats {
+  brands: [BrandCount!]!
+  fleet: Int!
+  region: String!
+}
+
+"""The dates the registry data really covers (ISO)."""
+type RegistrySpan {
+  firstDate: String
+  lastDate: String
+}
+
+"""
+One data source: newest record date, rows held, items needing manual attention.
+"""
+type SourceStatus {
+  count: Int
+  gaps: Int!
+  id: String!
+  latest: String
+}
