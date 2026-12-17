@@ -2111,4 +2111,8 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 
 `СКС HI30-ПС` is a Hyundai i30 converted by ТОВ «Спец-Ком-Сервіс» (own WMI `Y69SKS`, ~16k cars). A curated code table maps upfitter model codes to the base car: catalog make `/cars/sks`, "на базі …" chip and base-car model sections. Design and per-session steps: [docs/upfitters-plan.md](docs/upfitters-plan.md).
 
-- [x] Step 1 shared table + tests · [x] 2 catalog taxonomy + report · [x] 3 API + SPA · [x] 4 web cards · [ ] 5 catalog page, docs, deploy notes
+- [x] Step 1 shared table + tests · [x] 2 catalog taxonomy + report · [x] 3 API + SPA · [x] 4 web cards · [x] 5 catalog page, docs, deploy notes
+- [ ] Local check before merge: `pnpm db:refresh-catalog` (15-25 min, container carplates-v2-postgres-1, never db:seed), `pnpm dev`, open `/KA8072HH` (chip, i30 specs and photos, raw text `СКС HI30-ПС`) and `/cars/sks/rds` (base line, base-car sections, no broken logo on `/cars/sks`)
+- [ ] After deploy (VPS, owner): the ingest image must be the new one (taxonomy + `upfitters.ts`), then `run-ingest.sh catalog` and check `ingest-status.sh` (`catalog | ok`); the api reloads the catalog hourly (or restart the running colour once)
+- [ ] After deploy (Cloudflare, owner): purge the `<host>/cars` and `<host>/api/catalog/` prefixes after the api reload (Custom purge, Prefix)
+- [ ] After deploy (prod): `carsua.app/cars/sks/rds` shows the "на базі …" line and the base car's specs and photos; `/KA8072HH` shows the chip, i30 specs and photos, raw text still `СКС HI30-ПС`; `/cars/sks` hub has no broken logo

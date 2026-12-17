@@ -18,9 +18,10 @@ Each step is one session (aim < 150k tokens). Start a session with: "continue do
 - [x] **3. API + SPA** - `catalog.ts` contract `base` (`.nullable().optional()`), `catalog.service.ts`, `catalog-text.ts` / `spa.controller.ts` seo block +
       JSON-LD sentence, `spa-text.ts` plate description. Tests. Read `new-endpoint` skill only if a route changes (none planned).
 - [x] **4. Web cards** - `specIdentity` in `ResultCard.tsx` / `VinResult.tsx` model-level sections, `UpfitterBaseChip.tsx`, i18n ua/ru/en (no em dash), tests.
-- [ ] **5. Catalog page, docs, deploy notes** - `CatalogModelRoute` / `ModelSections` base line, logo fallback for `sks`, `docs/features-reference.md` section,
+- [x] **5. Catalog page, docs, deploy notes** - `CatalogModelRoute` / `ModelSections` base line, logo fallback for `sks`, `docs/features-reference.md` section,
       release entry + app version (`docs-after-feature`), PLAN.md "After deploy" boxes (`deploy-change`: ingest image, `run-ingest.sh catalog`, purge `/cars` + `/api/catalog/`).
       Local `pnpm db:refresh-catalog` (15-25 min) and browser check of `/KA8072HH`, `/cars/sks/rds`.
+      Code and docs done; the local refresh + browser check is NOT yet run (see PLAN.md "Upfitter base models" box).
 
 ## Design (read before any step)
 

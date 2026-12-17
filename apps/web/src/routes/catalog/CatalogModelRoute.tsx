@@ -10,6 +10,7 @@ import BrandLogo from '@/components/BrandLogo'
 import BrandPronounceChip from '@/components/BrandPronounceChip'
 import CatalogAdvancedSearchNote from '@/components/catalog/CatalogAdvancedSearchNote'
 import CatalogAuctionLine from '@/components/catalog/CatalogAuctionLine'
+import CatalogBaseLine from '@/components/catalog/CatalogBaseLine'
 import CatalogBreadcrumb from '@/components/catalog/CatalogBreadcrumb'
 import AuctionPricesBlock from '@/components/auction-prices/AuctionPricesBlock'
 import LazySection from '@/components/LazySection'
@@ -28,6 +29,7 @@ import { ApiError } from '@/lib/api'
 import { toIntlLocale } from '@/lib/intl'
 import { localizeRegion } from '@/lib/region-label'
 import { catalogModelQuery } from '@/lib/queries'
+import { specOf } from '@/lib/spec-identity'
 
 import ExamplePlates from '@/routes/read/ExamplePlates'
 
@@ -89,6 +91,9 @@ export default function CatalogModelRoute(): ReactNode {
   }
   if (!model) return <CatalogPageSkeleton variant="model" />
 
+  // Model-level data (photos, sections) of an upfitter page follow its base car; registry-keyed things keep the raw pair.
+  const spec = specOf(model.topBrand, model.topModel)
+
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
       <CatalogBreadcrumb
@@ -105,8 +110,8 @@ export default function CatalogModelRoute(): ReactNode {
         kind={model.kind}
         yearMin={model.yearMin}
         yearMax={model.yearMax}
-        brand={model.topBrand}
-        model={model.topModel}
+        brand={spec.brand ?? model.topBrand}
+        model={spec.model ?? model.topModel}
         label={`${model.makeName} ${model.modelName}`.trim()}
       />
 
@@ -118,6 +123,7 @@ export default function CatalogModelRoute(): ReactNode {
           </h1>
           <BrandPronounceChip brand={model.topBrand} model={model.topModel} />
         </div>
+        <CatalogBaseLine model={model} />
         <CatalogSummary model={model} />
         <CatalogAuctionLine makeName={model.makeName} />
         {typicalYear(model.stats.years) && (

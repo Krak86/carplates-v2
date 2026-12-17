@@ -9,6 +9,7 @@ import CompareChip from '@/components/compare/CompareChip'
 import { generationLabel, generationSpanText } from '@/components/GenerationChip.helpers'
 import { toIntlLocale } from '@/lib/intl'
 import { catalogYearsQuery, generationGrowthQuery } from '@/lib/queries'
+import { specOf } from '@/lib/spec-identity'
 import { typicalYear } from '@/routes/catalog/helpers'
 
 import GenerationStats from './GenerationStats'
@@ -28,10 +29,12 @@ type Props = {
 export default function ModelVariants({ model }: Props): ReactNode {
   const { t, i18n } = useTranslation()
   const { stats } = model
+  // An upfitter model (СКС RDS) reads specs, generations and photos of its base car.
+  const spec = specOf(model.topBrand, model.topModel)
   const [year, setYear] = useState(() => typicalYear(stats.years))
   const [fuel, setFuel] = useState<string | null>(stats.fuel[0]?.[0] ?? null)
   const [body, setBody] = useState<string | null>(stats.body[0]?.[0] ?? null)
-  const generationsQuery = useQuery(generationGrowthQuery(model.topBrand, model.topModel))
+  const generationsQuery = useQuery(generationGrowthQuery(spec.brand ?? model.topBrand, spec.model ?? model.topModel))
   const generations = generationsQuery.data?.match?.generations ?? []
   const currentGeneration = generationOfYear(generations, year)
   const byYear = useQuery({ ...catalogYearsQuery(model.make, model.model), enabled: generations.length > 0 }).data
@@ -107,8 +110,8 @@ export default function ModelVariants({ model }: Props): ReactNode {
       )}
 
       <ModelSections
-        brand={model.topBrand}
-        model={model.topModel}
+        brand={spec.brand ?? model.topBrand}
+        model={spec.model ?? model.topModel}
         year={year}
         kind={model.kind}
         fuel={fuel}

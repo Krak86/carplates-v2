@@ -5412,3 +5412,8 @@ Deployed to the VPS (the VPS has no pnpm, so `pnpm ingest:ratings:csv` / `pnpm a
 - `specOf` (`apps/web/src/lib/spec-identity.ts`) feeds every model-level section and chip of `ResultCard` / `VinResult` with the base car of an upfitter code; registry-keyed items keep the raw pair.
 - `UpfitterBaseChip` ("на базі HYUNDAI I30", link when the base has a catalog page, tooltip with ТОВ «Спец-Ком-Сервіс» and its site); `upfitter.*` i18n ua/ru/en.
 - Tests: `spec-identity.test.ts`, `UpfitterBaseChip.test.tsx`, `VinResult.test.tsx` (new), `ResultCard.test.tsx` (SKS card). Next: step 5 in [upfitters-plan.md](upfitters-plan.md).
+
+## Upfitter base models, step 5: catalog page, docs, deploy notes (2026-12-17)
+
+- `CatalogBaseLine` ("на базі <Base>" from `model.base`: link, plain text when null) on `CatalogModelRoute`; photo strip, generations and `ModelSections` take `specOf(topBrand, topModel)` (`ModelVariants`). `СКС` has no logo file: `BrandLogo` falls back (test added).
+- Docs: features-reference "Upfitter base models" + "Model catalog" line, release entry v2.1970, PLAN.md "After deploy" boxes. Tests: `CatalogBaseLine.test.tsx`, `BrandLogo.test.tsx`.
