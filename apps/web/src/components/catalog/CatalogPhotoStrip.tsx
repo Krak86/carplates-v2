@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useQueries } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { resolveVehicleKind } from '@carplates/shared'
 import type { WikiImage } from '@carplates/shared'
@@ -9,7 +9,7 @@ import PhotoZoomDialog from '@/components/PhotoZoomDialog'
 import VehicleKindPlaceholder from '@/components/VehicleKindPlaceholder'
 import Skeleton from '@/components/ui/Skeleton'
 import { cn } from '@/lib/cn'
-import { showcaseImageQuery } from '@/lib/queries'
+import { showcaseImageQuery, wikiImageQuery } from '@/lib/queries'
 
 import { photoYears } from './CatalogPhotoStrip.helpers'
 
@@ -24,17 +24,21 @@ type Props = {
   yearMax: number | null | undefined
 }
 
-type Shot = { year: number; image: WikiImage }
+/** `year` is null for the general model photo (the fallback when no model year has its own). */
+type Shot = { year: number | null; image: WikiImage }
 
 /**
  * A few photos of the model on top of its catalog page, newest to oldest: one per model year spread over the
- * registry's year range (the hero lookup, exact year only). A year with no photo, an error or a failed image drops out; with no photo at all
- * the grey kind placeholder ("no photo") stands in.
+ * registry's year range (the hero lookup, exact year only). A year with no photo, an error or a failed image drops out; when no year has one,
+ * the model's general photo (any year) stands in, and with no photo at all the grey kind placeholder ("no photo").
  */
 export default function CatalogPhotoStrip({ brand, model, label, kind, yearMin, yearMax }: Props): ReactNode {
   const { t } = useTranslation()
   const years = photoYears(yearMin, yearMax)
   const results = useQueries({ queries: years.map(year => showcaseImageQuery(brand, model, year)) })
+  // Settled with no exact-year photo anywhere: ask for the model's general photo instead of showing nothing.
+  const noneByYear = results.every(res => !res.isPending && !res.data?.image)
+  const fallback = useQuery({ ...wikiImageQuery(brand, model, null), enabled: noneByYear })
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set())
   const [zoomed, setZoomed] = useState<string | null>(null)
 
@@ -47,10 +51,17 @@ export default function CatalogPhotoStrip({ brand, model, label, kind, yearMin, 
     if (res.isPending) return { key: `wait-${i}`, shot: null }
     if (!image || year == null || failed.has(image.url) || seen.has(image.url)) return null
     seen.add(image.url)
-    const shot = { year, image }
+    const shot: Shot = { year, image }
     photos.push(shot)
     return { key: image.url, shot }
   })
+  const general = noneByYear ? fallback.data?.image : null
+  if (general && !failed.has(general.url)) {
+    const shot: Shot = { year: null, image: general }
+    photos.push(shot)
+    slots.push({ key: general.url, shot })
+  }
+  if (noneByYear && fallback.isPending) slots.push({ key: 'wait-general', shot: null })
   const waiting = slots.some(slot => slot?.shot === null)
   if (photos.length === 0 && !waiting) {
     return (
@@ -85,7 +96,7 @@ export default function CatalogPhotoStrip({ brand, model, label, kind, yearMin, 
               key={slot.key}
               image={image}
               year={year}
-              alt={`${label} ${year}`}
+              alt={year == null ? label : `${label} ${year}`}
               openLabel={t('wiki.photoOpen', { n, total: photos.length })}
               eager={n <= 2}
               onOpen={() => setZoomed(image.url)}
@@ -112,7 +123,7 @@ export default function CatalogPhotoStrip({ brand, model, label, kind, yearMin, 
 
 type TileProps = {
   image: WikiImage
-  year: number
+  year: number | null
   alt: string
   openLabel: string
   eager: boolean
