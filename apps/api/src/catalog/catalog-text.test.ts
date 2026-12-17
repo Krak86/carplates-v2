@@ -206,3 +206,34 @@ describe('renderCatalogData', () => {
     expect(JSON.parse(body).data.makes[0].makeName).toBe('</script><b>')
   })
 })
+
+describe('upfitter base line', () => {
+  const SKS: CatalogModel = {
+    ...MODEL,
+    make: 'sks',
+    model: 'hi30',
+    makeName: 'СКС',
+    modelName: 'HI30',
+    topBrand: 'СКС',
+    topModel: 'HI30-ПС',
+    base: { make: 'hyundai', model: 'i30', name: 'Hyundai i30' }
+  }
+
+  it('links the base car page in the seo block, per language', () => {
+    expect(catalogSeoBlock(SKS, 'ua')).toContain('На базі <a href="/cars/hyundai/i30">Hyundai i30</a>')
+    expect(catalogSeoBlock(SKS, 'ru')).toContain('На базе <a href="/cars/hyundai/i30?lang=ru">Hyundai i30</a>')
+    expect(catalogSeoBlock(SKS, 'en')).toContain('Based on <a href="/cars/hyundai/i30?lang=en">Hyundai i30</a>')
+  })
+
+  it('leaves the block alone without a base page', () => {
+    expect(catalogSeoBlock({ ...SKS, base: null }, 'ua')).not.toContain('На базі')
+    expect(catalogSeoBlock(MODEL, 'ua')).not.toContain('На базі')
+  })
+
+  it('keeps the upfitter as the JSON-LD brand and says the base in the description only', () => {
+    const ld = catalogCarJsonLd('https://carsua.app', SKS, 'ua') as Record<string, unknown>
+    expect(ld.brand).toEqual({ '@type': 'Brand', name: 'СКС' })
+    expect(ld.description).toBe('На базі Hyundai i30.')
+    expect(catalogCarJsonLd('https://carsua.app', MODEL, 'ua')).not.toHaveProperty('description')
+  })
+})

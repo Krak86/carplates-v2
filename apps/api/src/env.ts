@@ -55,7 +55,7 @@ const envSchema = z.object({
   /** Shared secret the Next console sends in `x-service-token` (`GET /api/admin/check`, later GraphQL admin scope). Unset → those routes answer 401. */
   CONSOLE_SERVICE_TOKEN: z.string().min(32).optional(),
   /** Photo vs registry check: send the car's class and body colour (read by the ALPR) with a plate recognize response.
-   *  Off by default until `services/alpr/eval-vehicle.mjs` shows < 2 % false mismatches (docs/features-reference.md). */
+   *  Off by default until `services/alpr/scripts/eval-vehicle.mjs` shows < 2 % false mismatches (docs/features-reference.md). */
   PHOTO_VEHICLE_CHECK: boolish,
   /** Car make/model guess for a photo without a readable plate (`POST /api/recognize/model`, docs/photo-model-guess-plan.md). Off by default: the route answers 503. */
   PHOTO_MODEL_GUESS: boolish,

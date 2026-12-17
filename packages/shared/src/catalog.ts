@@ -91,6 +91,10 @@ export const catalogSiblingSchema = z.object({
 })
 export type CatalogSibling = z.infer<typeof catalogSiblingSchema>
 
+/** The base car of an upfitter model: slugs of its catalog page plus the display name (`Hyundai i30`). */
+export const catalogBaseSchema = z.object({ make: z.string(), model: z.string(), name: z.string() })
+export type CatalogBase = z.infer<typeof catalogBaseSchema>
+
 export const catalogModelSchema = z.object({
   /** Slugs (the URL): `bmw` / `3series`. */
   make: z.string(),
@@ -107,6 +111,8 @@ export const catalogModelSchema = z.object({
   /** Dominant raw `kind` value; the sections' kind filter. */
   kind: z.string(),
   indexable: z.boolean(),
+  /** For an upfitter code (`sks/rds`): the base car's own catalog page, null when the base has none. Absent on other models. */
+  base: catalogBaseSchema.nullable().optional(),
   stats: catalogStatsSchema,
   /** The biggest other models of the make, for plain internal links. */
   siblings: z.array(catalogSiblingSchema)

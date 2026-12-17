@@ -58,6 +58,7 @@ import {
   wantedQuery,
   wikiImageQuery
 } from '@/lib/queries'
+import { specOf } from '@/lib/spec-identity'
 import { capture } from '@/lib/telemetry'
 import { formatVehicleLabel } from '@/lib/vehicle-label'
 import StatsHubTeaser from '@/components/StatsHubTeaser'
@@ -252,9 +253,11 @@ export default function SearchRoute(): ReactNode {
       : null
 
   // Under an attached photo: the photo first, then the car's other images (lot photos, then the model photo); a click swaps one into the hero.
+  // Model photos are model-level data: an upfitter conversion (СКС HI30-ПС) shows its base car (Hyundai i30).
+  const heroSpec = specOf(wikiHeroVehicle?.brand, wikiHeroVehicle?.model)
   const wikiPhotoUrl =
     useQuery({
-      ...wikiImageQuery(wikiHeroVehicle?.brand ?? '', wikiHeroVehicle?.model ?? '', wikiHeroVehicle?.year ?? null),
+      ...wikiImageQuery(heroSpec.brand ?? '', heroSpec.model ?? '', wikiHeroVehicle?.year ?? null),
       enabled: !!photo && !!(wikiHeroVehicle?.brand || wikiHeroVehicle?.model)
     }).data?.image?.url ?? null
   const photoOthers: StripImage[] = [
@@ -475,8 +478,8 @@ export default function SearchRoute(): ReactNode {
         )}
         {!photo && !recognizeErrorKey && wikiHeroVehicle && (
           <WikiHeroImage
-            brand={wikiHeroVehicle.brand}
-            model={wikiHeroVehicle.model}
+            brand={heroSpec.brand}
+            model={heroSpec.model}
             year={wikiHeroVehicle.year}
             rawKind={wikiHeroVehicle.rawKind}
             vehicleKey={wikiHeroVehicle.key}

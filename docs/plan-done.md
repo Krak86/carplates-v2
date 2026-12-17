@@ -3465,7 +3465,7 @@ Not pinned (reason): Honda Steed / XR 150 / Yamaha Majesty 250 (no en/de article
 ## Own ALPR real-photo pass — findings and fixes (moved from PLAN.md, 2026-10-12)
 
 **Real-photo pass (2026-09-30 / 10-01) — 88 own Ukrainian photos** (kept in a
-gitignored `services/alpr/eval/images/`; `services/alpr/eval.mjs` runs them
+gitignored `services/alpr/eval/images/`; `services/alpr/scripts/eval.mjs` runs them
 through the container and writes `eval/results.json`, scoring recall once an
 `eval/labels.csv` (`file,plate|plate`) exists — **no labels yet, so no recall
 figure**). Findings and fixes:
@@ -4130,7 +4130,7 @@ Plan: `PLAN.md` "Visual stats, map logos, cards and quizzes". Convention: `docs/
 
 ## Photo search: upload shrink size (2026-10-29) - kept at 4608
 
-- **Method:** `SHRINK_MAX=<n> node services/alpr/eval.mjs --shrink` over the 90 eval photos (q85), confident (score >= 0.9) original reads missing after the shrink, vs `eval/results.json`.
+- **Method:** `SHRINK_MAX=<n> node services/alpr/scripts/eval.mjs --shrink` over the 90 eval photos (q85), confident (score >= 0.9) original reads missing after the shrink, vs `eval/results.json`.
 - **Result:** max 2560 loses **7** confident reads, max 4608 (the web `MAX_DIMENSION` in `apps/web/src/lib/image.ts`) loses **1** (`18 Апр 2015 г_ 11_35_09.jpeg`, `BC6531AH`; the other differences are low-score noise). A smaller upload costs plates, so `MAX_DIMENSION` stays 4608. Do not lower it without a recall check; 3200 (the eval default) was not run.
 - **Off the main thread (done):** `shrinkImage` runs in `lib/image.worker.ts` (one-shot worker, `OffscreenCanvas.convertToBlob`; the shared decode/scale/encode lives in `lib/image-encode.ts`). Falls back to the main thread without Worker/OffscreenCanvas, then to the original file if undecodable. Same size and quality as before, so recall is unchanged. Checked in Chrome on a 4.5 MB photo: 288 ms, main-thread stall 1 ms, valid 3000x4000 JPEG of 1.6 MB.
 - **Navigate on the plate string:** nothing to gain, the server answers with one JSON and `onSuccess` navigates immediately.
@@ -5136,7 +5136,7 @@ N1: `inert` beside every `aria-hidden` collapsed section (13 files). N2: accessi
 
 ## Photo vs registry check: eval gate passed, wording, release (2026-12-02)
 
-Built 2026-12-01 (ALPR `vehicle.py` + YOLOX-nano, `photoVehicle.ts`, `PHOTO_VEHICLE_CHECK` off by default, `photo-mismatch.ts`, `PhotoWarnings` first row); conventions in `docs/features-reference.md` "Photo vs registry check". Eval run 6 on 147 genuine pairs (`services/alpr/eval-vehicle.mjs`): **false mismatch 1.4 % (gate < 2 %)**, colour swap recall 8.2 %, class swap recall 17.6 %, so it ships as an "obvious clash" hint only. The fixes that got it there: car band capped at 1 plate width, no colour for motorcycles or under a strong plate cast, trailers pass for car / truck / bus. Leftovers: a two-tone bus and a red car behind a black bonnet deflector. The thresholds were tuned on the same 147 pairs, so 1.4 % is optimistic; on a failure with fresh photos read the FALSE lines first, never widen `PHOTO_COLOR_CONFUSABLE`.
+Built 2026-12-01 (ALPR `vehicle.py` + YOLOX-nano, `photoVehicle.ts`, `PHOTO_VEHICLE_CHECK` off by default, `photo-mismatch.ts`, `PhotoWarnings` first row); conventions in `docs/features-reference.md` "Photo vs registry check". Eval run 6 on 147 genuine pairs (`services/alpr/scripts/eval-vehicle.mjs`): **false mismatch 1.4 % (gate < 2 %)**, colour swap recall 8.2 %, class swap recall 17.6 %, so it ships as an "obvious clash" hint only. The fixes that got it there: car band capped at 1 plate width, no colour for motorcycles or under a strong plate cast, trailers pass for car / truck / bus. Leftovers: a two-tone bus and a red car behind a black bonnet deflector. The thresholds were tuned on the same 147 pairs, so 1.4 % is optimistic; on a failure with fresh photos read the FALSE lines first, never widen `PHOTO_COLOR_CONFUSABLE`.
 
 Manual check (dev API with `PHOTO_VEHICLE_CHECK=true`, ALPR :8088, phone width, ru / en, light / dark): the real clash photo (`eval/clash/image (57).webp`, truck vs registry motorcycle) shows the hint as the first `PhotoWarnings` row, a genuine photo (`20201218_091844.jpg`, BE3774AK) shows none. `photo.mismatch.*` reworded in ua/ru/en to "looks different - worth checking" plus "only catches obvious clashes" (the old text said "the plate may belong to another car"); `about.feature.recognition` mentions the hint; release entry 2026-12-02 `v2.1640`. Not deployed: the owner sets `PHOTO_VEHICLE_CHECK=1` on the VPS and redeploys ALPR (PLAN.md "After deploy").
 
@@ -5406,3 +5406,14 @@ Deployed to the VPS (the VPS has no pnpm, so `pnpm ingest:ratings:csv` / `pnpm a
 - **Mail:** `MailService.send` always has a key (given, or `<kind>-<uuid>`). It is the BullMQ job id (as before), is reused by the direct fallback, and is sent to Resend as `Idempotency-Key` (24 h dedupe), so a worker retry after a lost response or a fallback after an enqueue that landed delivers once. `MailHandler` now receives the job's key. The digest passes `digest-<period>-<userId>`. SMTP has no equivalent header. Notices and contact mails keep a random per-call key on purpose (a repeat "new sign-in" notice is legitimate).
 - **Code starts:** `EmailChallengeService.start` runs in one transaction per (purpose, address) under `pg_advisory_xact_lock`; a repeat start inside `EMAIL_RESEND_SECONDS` returns the open challenge (original expiry, remaining cooldown) instead of superseding it and mailing again. The send caps are counted after the previous request committed.
 - **Tests:** `mail.service.test.ts` (shared key, `Idempotency-Key` header), `auth/email-challenge.int.test.ts` (Postgres: repeat start, 4 parallel starts, start after the cooldown). Conventions in `docs/features-reference.md` (digest section).
+
+## Upfitter base models, step 4: web cards (2026-12-17)
+
+- `specOf` (`apps/web/src/lib/spec-identity.ts`) feeds every model-level section and chip of `ResultCard` / `VinResult` with the base car of an upfitter code; registry-keyed items keep the raw pair.
+- `UpfitterBaseChip` ("на базі HYUNDAI I30", link when the base has a catalog page, tooltip with ТОВ «Спец-Ком-Сервіс» and its site); `upfitter.*` i18n ua/ru/en.
+- Tests: `spec-identity.test.ts`, `UpfitterBaseChip.test.tsx`, `VinResult.test.tsx` (new), `ResultCard.test.tsx` (SKS card). Next: step 5 in [upfitters-plan.md](upfitters-plan.md).
+
+## Upfitter base models, step 5: catalog page, docs, deploy notes (2026-12-17)
+
+- `CatalogBaseLine` ("на базі <Base>" from `model.base`: link, plain text when null) on `CatalogModelRoute`; photo strip, generations and `ModelSections` take `specOf(topBrand, topModel)` (`ModelVariants`). `СКС` has no logo file: `BrandLogo` falls back (test added).
+- Docs: features-reference "Upfitter base models" + "Model catalog" line, release entry v2.1970, PLAN.md "After deploy" boxes. Tests: `CatalogBaseLine.test.tsx`, `BrandLogo.test.tsx`.

@@ -15,12 +15,13 @@ Each step is one session (aim < 150k tokens). Start a session with: "continue do
       (`pnpm report:upfitters`, add to `docs/commands-reference.md`), tests. Run the report: mapped >= 85% of СКС passenger cars; extend the table.
       Done: 86.2% of СКС passenger cars mapped (TR4 RAV4, TPR Prado, TLC78, PG301, RLN Logan, RSD Sandero added by cc / kW evidence). `catalogSlugs` only returns
       an upfitter hit for all-Latin codes (the АП code `РДСАП` stays unpaged: no Latin slug).
-- [ ] **3. API + SPA** - `catalog.ts` contract `base` (`.nullable().optional()`), `catalog.service.ts`, `catalog-text.ts` / `spa.controller.ts` seo block +
+- [x] **3. API + SPA** - `catalog.ts` contract `base` (`.nullable().optional()`), `catalog.service.ts`, `catalog-text.ts` / `spa.controller.ts` seo block +
       JSON-LD sentence, `spa-text.ts` plate description. Tests. Read `new-endpoint` skill only if a route changes (none planned).
-- [ ] **4. Web cards** - `specIdentity` in `ResultCard.tsx` / `VinResult.tsx` model-level sections, `UpfitterBaseChip.tsx`, i18n ua/ru/en (no em dash), tests.
-- [ ] **5. Catalog page, docs, deploy notes** - `CatalogModelRoute` / `ModelSections` base line, logo fallback for `sks`, `docs/features-reference.md` section,
+- [x] **4. Web cards** - `specIdentity` in `ResultCard.tsx` / `VinResult.tsx` model-level sections, `UpfitterBaseChip.tsx`, i18n ua/ru/en (no em dash), tests.
+- [x] **5. Catalog page, docs, deploy notes** - `CatalogModelRoute` / `ModelSections` base line, logo fallback for `sks`, `docs/features-reference.md` section,
       release entry + app version (`docs-after-feature`), PLAN.md "After deploy" boxes (`deploy-change`: ingest image, `run-ingest.sh catalog`, purge `/cars` + `/api/catalog/`).
       Local `pnpm db:refresh-catalog` (15-25 min) and browser check of `/KA8072HH`, `/cars/sks/rds`.
+      Code, docs and the local refresh + browser check done (2026-12-17).
 
 ## Design (read before any step)
 
@@ -36,14 +37,16 @@ Each step is one session (aim < 150k tokens). Start a session with: "continue do
   make name from `UPFITTERS` (`СКС`), model name = the code; the known-model fold must not touch `sks` codes. Report script follows `scripts/src/model-families.ts`: per upfitter, codes by
   car count, mapped vs unmapped, coverage % (target >= 85% of СКС passenger cars; extend the table from the top unmapped codes). Local real DB: container `carplates-v2-postgres-1`,
   user and db `carplates` (24.7M rows; read-only queries only, never `db:seed`).
-- **Step 3:** `catalog.ts` contract (not `schemas.ts`): `base: { make, model, name } | null` as `.nullable().optional()`; `CatalogService` computes it from `upfitterBase(topBrand, topModel)` +
+- **Step 3 (done):** `catalog.ts` contract (not `schemas.ts`): `base: { make, model, name } | null` as `.nullable().optional()`; `CatalogService` computes it from `upfitterBase(topBrand, topModel)` +
   `catalogSlugs(base)`. SPA: `catalogSeoBlock` gets the same "на базі" line with a plain link (facts identical to the page); `catalogCarJsonLd` keeps brand = СКС and adds the sentence to its
   description only; `spa-text.ts` plate description appends "на базі <Base>" when mapped. No new route, so no `new-endpoint` / `new-public-route` skill.
 - **Step 4:** `const spec = specIdentity(c.brand, c.model)` once in `ResultCard.tsx` (and `VinResult.tsx`); `UpfitterBaseChip.tsx` next to the make/model line ("на базі Hyundai i30", link via
   `useCatalogPath(base)`, plain text when no page; tooltip names ТОВ «Спец-Ком-Сервіс» + site). i18n ua/ru/en, "-" not em dash in UI text. Check `VinResult` for `Y69SKS` VINs.
-- **Step 5:** `CatalogModelRoute` + `ModelSections` feed sections with `specIdentity(topBrand, topModel)` and show the base line; `BrandLogo` / make hub must fall back to text for `sks` (no logo
+- **Step 5:** `CatalogModelRoute` + `ModelSections` feed sections with `specOf(topBrand, topModel)` (`apps/web/src/lib/spec-identity.ts`, the null-safe `specIdentity` from step 4) and show the base line; `BrandLogo` / make hub must fall back to text for `sks` (no logo
   file). Docs: new "Upfitter base models" section in `docs/features-reference.md`, one line in "Model catalog"; `docs/commands-reference.md` for the report. Deploy: a catalog change reaches prod
   only via a new ingest image + `run-ingest.sh catalog`, then the api hourly reload and a prefix purge of `/cars` + `/api/catalog/` (`docs/deploy.md` "Changing catalog names or taxonomy later").
 - **Built in step 2 (facts for steps 3-5):** `catalogSlugs('СКС','RDS-02РП')` = `{ make: 'sks', model: 'rds', how: 'upfitter' }`; the model slug is the lower-cased code head (`upfitterBase().code`, so `mntgl10`, `rmsl2`: prefix families give one page per head). The `sks` make is named `СКС` and a model page by its code (`RDS`) in `catalog-taxonomy.ts`. The base car's page comes from `catalogSlugs(base.brand, base.model, known)` (registry spelling, e.g. `TOYOTA` + `LAND CRUISER PRADO`). `АП` (`РДСАП`, Cyrillic code) gets no catalog page; its card chip still works via `upfitterBase`. Coverage today: СКС passenger 86.2%; `pnpm report:upfitters`.
+- **Built in step 3:** `catalogModelSchema.base` (`catalogBaseSchema`, `CatalogBase`) is set by `attachBases` in `catalog.service.ts` (null when the base has no page, absent on other models); `baseLine` / `basedOnHtml` in `catalog-text.ts`; `vehiclePageText` takes `base?` (`baseName()` in `preview.service.ts`). Step 5 web reads `model.base`. Run api tests with `NODE_ENV=test` (a shell with `NODE_ENV=production` fails 150 unrelated tests on env validation).
+- **Built in step 4:** `specOf(brand, model)` (`apps/web/src/lib/spec-identity.ts`, null-safe `specIdentity`) gives `spec` in `ResultCard` / `VinResult`; chips, sections and hooks for specs, generations, size, ratings, value, recalls, MOT, fuel, wiki, photos, videos, reviews, news, stock, tuning, 3D/360, new cars take `spec`; `ResultSummary`, `OriginChip` / `OriginSection`, `BrandLogo`, `TopStatBadges`, `TheftChip`, `OwnershipLine`, `CatalogModelLink` / `CatalogModelChip`, `PlateCardButton`, compare / copy labels keep the raw pair. `UpfitterBaseChip` (keys `upfitter.basedOn` / `upfitter.hint`, core i18n) sits under the title row and in the `VinResult` chip row. Step 5 reuses `UpfitterBaseChip` ideas but reads `model.base`.
 - **Verify (each step):** `pnpm --filter @carplates/shared test` and `build` after shared edits, `pnpm lint`, typecheck, the touched package's tests. End to end in step 5: local
   `pnpm db:refresh-catalog` (15-25 min), `pnpm dev`, open `/KA8072HH` (chip, i30 specs and photos, raw text still `СКС HI30-ПС`) and `/cars/sks/rds`.

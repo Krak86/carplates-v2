@@ -6,7 +6,7 @@ import {
   localizeRegion,
   localizeRegistryRows
 } from '@carplates/shared'
-import type { CatalogEmbed, CatalogMake, CatalogMakeSummary, CatalogModel } from '@carplates/shared'
+import type { CatalogBase, CatalogEmbed, CatalogMake, CatalogMakeSummary, CatalogModel } from '@carplates/shared'
 
 import { langUrl } from '../spa/meta.js'
 import { DEFAULT_LANG, type Lang } from '../spa/spa-text.js'
@@ -41,6 +41,8 @@ type Copy = {
   makeDescription: (make: string, n: string, models: string) => string
   makeSummary: (make: string, n: string, models: string) => string
   modelsHeading: string
+  /** The "based on <Base>" line of an upfitter model page. */
+  basedOn: (base: string) => string
   indexH1: string
   indexSummary: (n: string, makes: string) => string
 }
@@ -72,6 +74,7 @@ const COPY: Record<Lang, Copy> = {
       `${make}: ${n} авто на обліку в Україні, моделей: ${models}. Кількість авто за моделями та роки випуску за відкритими даними реєстру.`,
     makeSummary: (make, n, models) => `У реєстрі України зараз ${n} авто ${make}, моделей: ${models}.`,
     modelsHeading: 'Моделі',
+    basedOn: b => `на базі ${b}`,
     indexH1: 'Авто в Україні за марками',
     indexSummary: (n, makes) =>
       `У реєстрі України зараз ${n} авто, марок: ${makes}. Оберіть марку, щоб побачити її моделі.`
@@ -102,6 +105,7 @@ const COPY: Record<Lang, Copy> = {
       `${make}: ${n} авто на учёте в Украине, моделей: ${models}. Количество авто по моделям и годы выпуска по открытым данным реестра.`,
     makeSummary: (make, n, models) => `В реестре Украины сейчас ${n} авто ${make}, моделей: ${models}.`,
     modelsHeading: 'Модели',
+    basedOn: b => `на базе ${b}`,
     indexH1: 'Авто в Украине по маркам',
     indexSummary: (n, makes) =>
       `В реестре Украины сейчас ${n} авто, марок: ${makes}. Выберите марку, чтобы увидеть её модели.`
@@ -132,6 +136,7 @@ const COPY: Record<Lang, Copy> = {
       `${make}: ${n} cars on the road in Ukraine across ${models} models. Cars per model and model years from the open vehicle registry.`,
     makeSummary: (make, n, models) => `Ukraine's registry currently lists ${n} ${make} cars across ${models} models.`,
     modelsHeading: 'Models',
+    basedOn: b => `based on ${b}`,
     indexH1: 'Cars in Ukraine by make',
     indexSummary: (n, makes) =>
       `Ukraine's registry currently lists ${n} cars of ${makes} makes. Pick a make to see its models.`
@@ -180,6 +185,7 @@ export function breadcrumbJsonLd(siteUrl: string, crumbs: Crumb[], lang: Lang): 
  */
 export function catalogCarJsonLd(siteUrl: string, m: CatalogModel, lang: Lang): object {
   const { stats } = m
+  const based = baseLine(m, lang)
   const fuel = localizeRegistryRows('fuel', stats.fuel, lang)[0]?.[0]
   const body = localizeRegistryRows('body', stats.body, lang)[0]?.[0]
   const engine = {
@@ -195,11 +201,26 @@ export function catalogCarJsonLd(siteUrl: string, m: CatalogModel, lang: Lang): 
     url: langUrl(siteUrl, catalogPath(m.make, m.model), lang),
     brand: { '@type': 'Brand', name: m.makeName },
     model: m.modelName,
+    // The brand stays the upfitter; the base car is only said in the description.
+    ...(based ? { description: `${upperFirst(based)}.` } : {}),
     ...(fuel ? { fuelType: fuel } : {}),
     ...(body ? { bodyType: body } : {}),
     ...(Object.keys(engine).length ? { vehicleEngine: { '@type': 'EngineSpecification', ...engine } } : {})
   }
 }
+
+/** `на базі Hyundai i30` of an upfitter model page, or '' when it has no base page. */
+export const baseLine = (m: Pick<CatalogModel, 'base'>, lang: Lang): string =>
+  m.base ? COPY[lang].basedOn(m.base.name) : ''
+
+/** `На базі <a>Hyundai i30</a>`: the name is a plain link to the base car's page. */
+function basedOnHtml(base: CatalogBase, lang: Lang): string {
+  const [pre = '', post = ''] = COPY[lang].basedOn('\0').split('\0')
+  const link = `<a href="${esc(catalogPath(base.make, base.model))}${langQuery(lang)}">${esc(base.name)}</a>`
+  return `${esc(upperFirst(pre))}${link}${esc(post)}`
+}
+
+const upperFirst = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
 export const catalogName = (m: Pick<CatalogModel, 'makeName' | 'modelName'>): string =>
   `${m.makeName} ${m.modelName}`.trim()
@@ -287,6 +308,7 @@ export function catalogSeoBlock(m: CatalogModel, lang: Lang): string {
     breadcrumbNav(catalogModelCrumbs(m, lang), lang),
     `<h1>${esc(c.h1(name))}</h1>`,
     `<p>${esc(c.summary(name, fmt(m.n, lang), yearRange(m), topFuel ?? '', topRegion ?? ''))}</p>`,
+    m.base ? `<p>${basedOnHtml(m.base, lang)}</p>` : '',
     table(c.years, byYear, m.n, lang),
     table(c.fuel, fuel.slice(0, BLOCK_ROWS), m.n, lang),
     table(c.body, localizeRegistryRows('body', stats.body, lang).slice(0, BLOCK_ROWS), m.n, lang),

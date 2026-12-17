@@ -1,5 +1,5 @@
 // Face-blur eval for the running ALPR container (pnpm alpr:up). Do not use the app while it runs (latency numbers).
-// node services/alpr/eval-faces.mjs [dir]   → POSTs every photo of eval/faces/ (or `dir`) to /anonymize,
+// node services/alpr/scripts/eval-faces.mjs [dir]   → POSTs every photo of eval/faces/ (or `dir`) to /anonymize,
 //                                              writes the blurred JPEGs to eval/faces-out/ and eval/faces-results.json,
 //                                              and, if <dir>/faces.csv exists, prints recall.
 // faces.csv: `file,faces,missed` — faces = people visible whose face a human could recognise, missed = how many of
@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 const URL_ = process.env.ALPR_LOCAL_URL ?? 'http://localhost:8088'
-const evalDir = decodeURIComponent(new URL('./eval/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const evalDir = decodeURIComponent(new URL('../eval/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
 const dir = process.argv[2] ?? join(evalDir, 'faces')
 const outDir = join(evalDir, 'faces-out')
 await mkdir(outDir, { recursive: true })

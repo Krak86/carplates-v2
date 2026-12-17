@@ -1,4 +1,4 @@
-"""Run inside the ALPR image: `pnpm alpr:test`. Plumbing only (no photo is committed); accuracy is measured by `eval-model.mjs`."""
+"""Run inside the ALPR image: `pnpm alpr:test`. Plumbing only (no photo is committed); accuracy is measured by `scripts/eval-model.mjs`."""
 
 import json
 import unittest

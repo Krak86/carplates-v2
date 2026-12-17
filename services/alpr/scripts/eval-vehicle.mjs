@@ -1,5 +1,5 @@
 // Photo vs registry eval for the running ALPR container + dev API (pnpm alpr:up, pnpm dev).
-// node services/alpr/eval-vehicle.mjs
+// node services/alpr/scripts/eval-vehicle.mjs
 // For every eval/images/* photo: ALPR /recognize -> each plate's `vehicle` (class, body RGB) -> dev API registry record
 // of that plate -> comparePhotoToRegistry (packages/shared, must be built). Genuine pairs (photo + its own plate's record)
 // measure the false-mismatch rate (gate < 2 %); swapped pairs (photo vs another photo's record whose colour / kind
@@ -9,18 +9,18 @@ import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 
-const sharp = createRequire(new URL('../../scripts/package.json', import.meta.url))('sharp')
+const sharp = createRequire(new URL('../../../scripts/package.json', import.meta.url))('sharp')
 
 const shared = await import(
   pathToFileURL(
-    new URL('../../packages/shared/dist/index.js', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
+    new URL('../../../packages/shared/dist/index.js', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
   ).href
 )
 const { comparePhotoToRegistry, paintBucketOf, labOf, resolveVehicleColor, resolveVehicleKind } = shared
 
 const ALPR = process.env.ALPR_LOCAL_URL ?? 'http://localhost:8088'
 const API = process.env.API_URL ?? 'http://localhost:3000'
-const dir = decodeURIComponent(new URL('./eval/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const dir = decodeURIComponent(new URL('../eval/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
 const GATE = 2
 
 const registryCache = new Map()

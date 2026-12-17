@@ -36,6 +36,8 @@ import OriginChip from '@/components/OriginChip'
 import VinFlagsChip from '@/components/vin-flags/VinFlagsChip'
 import UaAuctionChip from '@/components/ua-auctions/UaAuctionChip'
 import SteeringChip from '@/components/SteeringChip'
+import UpfitterBaseChip from '@/components/UpfitterBaseChip'
+import { specOf } from '@/lib/spec-identity'
 import { useCardMotion } from '@/hooks/useCardMotion'
 import { ukraineFromActions } from '@/components/OriginSection.helpers'
 import VinVehicleSummary from '@/components/vin/VinVehicleSummary'
@@ -71,7 +73,9 @@ export default function VinResult({ data, searchedPlate = null }: Props): ReactN
   const sourcePlate = searchedPlate ?? plate
   const tiltEnabled = useUiStore(s => s.cardTiltEnabled)
   const glowRef = useCardMotion<HTMLDivElement>(tiltEnabled)
-  useCarHeroImageActions({ brand: vehicle.brand, model: vehicle.model, year: vehicle.year, key: data.vin })
+  // Model-level data keys on the base car of an upfitter conversion (Y69SKS VINs); the registry brand / model stay for display.
+  const spec = specOf(vehicle.brand, vehicle.model)
+  useCarHeroImageActions({ brand: spec.brand, model: spec.model, year: vehicle.year, key: data.vin })
 
   return (
     <div className="card-vt relative w-full max-w-content">
@@ -140,6 +144,7 @@ export default function VinResult({ data, searchedPlate = null }: Props): ReactN
           />
           <SteeringChip steering={fields.get('Steering Location')} />
           <CatalogModelChip brand={vehicle.brand} model={vehicle.model} />
+          <UpfitterBaseChip brand={vehicle.brand} model={vehicle.model} />
           <VinFlagsChip flags={data.vinFlags} />
           <UaAuctionChip plate={sourcePlate} vin={data.vin} onOpen={() => setUaAuctionOpenSignal(n => n + 1)} />
           <FunDocsChip vin={data.vin} />
@@ -183,8 +188,8 @@ export default function VinResult({ data, searchedPlate = null }: Props): ReactN
             data={data}
             overviewExtras={
               <>
-                <SafetyRatings brand={vehicle.brand} model={vehicle.model} year={vehicle.year} body={vehicle.body} />
-                <CarWikiInfo brand={vehicle.brand} model={vehicle.model} year={vehicle.year} />
+                <SafetyRatings brand={spec.brand} model={spec.model} year={vehicle.year} body={vehicle.body} />
+                <CarWikiInfo brand={spec.brand} model={spec.model} year={vehicle.year} />
                 <VinTypicalData data={data} />
               </>
             }

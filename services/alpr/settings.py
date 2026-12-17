@@ -1,4 +1,7 @@
-"""Service settings read once at import. Importing this module is the fail-closed startup check."""
+"""Service settings read once at import. Importing this module is the fail-closed startup check.
+
+`app.py` imports it first (before any model loads); `routes/deps.py` reads `API_KEY` / `MAX_UPLOAD_BYTES` from here.
+"""
 
 import os
 

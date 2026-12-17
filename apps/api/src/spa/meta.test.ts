@@ -147,3 +147,13 @@ describe('renderMetaTags with a non-card image', () => {
     expect(html).toContain('og:image:height" content="900"')
   })
 })
+
+describe('vehiclePageText upfitter base', () => {
+  it('appends the base car when given, per language', () => {
+    const f = { value: 'KA8072HH', car: 'СКС HI30-ПС', year: '2018', extra: [], base: 'Hyundai I30' }
+    expect(vehiclePageText('ua', f, 'plate').description).toContain('СКС HI30-ПС на базі Hyundai I30, 2018')
+    expect(vehiclePageText('ru', f, 'plate').description).toContain('на базе Hyundai I30')
+    expect(vehiclePageText('en', f, 'plate').description).toContain('based on Hyundai I30')
+    expect(vehiclePageText('en', f, 'plate').title).toBe('Cars UA - KA8072HH - СКС HI30-ПС 2018')
+  })
+})

@@ -1,7 +1,7 @@
 // Plate-recall eval for the running ALPR container (pnpm alpr:up).
-// node services/alpr/eval.mjs            → runs eval/images/*, writes eval/results.json,
+// node services/alpr/scripts/eval.mjs            → runs eval/images/*, writes eval/results.json,
 //                                          and, if eval/labels.csv exists, prints recall/accuracy.
-// node services/alpr/eval.mjs --shrink  → same, but each photo is first re-encoded like the web app's
+// node services/alpr/scripts/eval.mjs --shrink  → same, but each photo is first re-encoded like the web app's
 //                                          shrinkImage (apps/web/src/lib/image.ts), writes results.shrink.json
 //                                          and lists reads that differ from results.json.
 // labels.csv: `file,plates` — plates separated by `|` (empty = no readable plate).
@@ -16,7 +16,7 @@ const SHRINK = process.argv.includes('--shrink')
 const MAX_DIMENSION = Number(process.env.SHRINK_MAX ?? 3200)
 const START_QUALITY = Number(process.env.SHRINK_Q ?? 85)
 const TARGET_BYTES = 2_500_000
-const sharp = SHRINK ? createRequire(new URL('../../scripts/package.json', import.meta.url))('sharp') : null
+const sharp = SHRINK ? createRequire(new URL('../../../scripts/package.json', import.meta.url))('sharp') : null
 async function shrink(buf) {
   try {
     return await shrinkJpeg(buf)
@@ -39,7 +39,7 @@ async function shrinkJpeg(buf) {
 }
 
 const URL_ = process.env.ALPR_LOCAL_URL ?? 'http://localhost:8088'
-const DIR = new URL('./eval/', import.meta.url)
+const DIR = new URL('../eval/', import.meta.url)
 const dir = decodeURIComponent(DIR.pathname.replace(/^\/([A-Za-z]:)/, '$1'))
 
 const norm = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '')
