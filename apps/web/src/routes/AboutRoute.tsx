@@ -213,6 +213,8 @@ const SOURCES: readonly Source[] = [
     url: 'https://www.google.com/maps',
     icon: '/icons/sources/googlemaps.webp'
   },
+  // No logo: a plain tile.
+  { key: 'sks', label: 'СКС (Спец-Ком-Сервіс)', url: 'https://s-k-s.com.ua/', tile: 'bg-slate-500' },
   { key: 'brandSites', label: 'Importer & brand sites', icon: '/icons/official-site.svg' },
   {
     key: 'racer',
@@ -428,6 +430,7 @@ const FEATURES = [
   'stats',
   'dataStatus',
   'catalog',
+  'upfitters',
   'compare',
   'news',
   'shares',
