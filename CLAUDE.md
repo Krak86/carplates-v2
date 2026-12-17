@@ -14,6 +14,7 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, v
 
 Area conventions load automatically when you touch matching files (`.claude/rules/`): `api-nest` · `pnpm-workspace` · `db-sql` · `web-react` · `shared` · `scripts-ingest` · `alpr-python` · `ci-infra`.
 Task checklists are skills (`.claude/skills/`): `new-endpoint` · `new-public-route` · `deploy-change` · `docs-after-feature` (also holds the app-version rule). Invoke the matching one before the change.
+**Library skills** (NestJS, Postgres, Docker, React, React Router, GraphQL/Apollo, transformers.js, Playwright, MCP; Angular/Vue for later phases) are vendored upstream copies in the same folder: `docs/vendored-skills.md` lists them, their pinned commits and what was left out. **Our rules and CLAUDE.md win over a vendored skill**; refresh on a lib bump, never hand-edit the upstream body.
 
 ## Always
 
@@ -27,7 +28,7 @@ Task checklists are skills (`.claude/skills/`): `new-endpoint` · `new-public-ro
   never `LIST[0]`** (order is presentation, the default is semantics).
 - URLs / env vars live in one module (`apps/web/src/lib/api.ts`, `apps/api/src/env.ts`). Remove unused code.
 - Zod for **all** cross-boundary data (API responses, env, CSV rows, route params); `?.` / `??` for anything that crossed one.
-- `type` over `interface`. Lint and Prettier cover formatting; `pnpm format` first (not `scripts/src/fixtures`). Tests: colocated `*.test.ts(x)`.
+- `type` over `interface`. Lint and Prettier cover formatting; `pnpm format` first (not `scripts/src/fixtures`). Tests: colocated `*.test.ts(x)`; Vitest 5: `vi.fn`/`vi.mock` (never Jest APIs), `vi.mock(import('./x.js'))` not a string path, `vitest run` not watch mode.
 
 ## Workflow
 

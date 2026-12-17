@@ -24,3 +24,12 @@ paths:
 - Write values/functions plain (the compiler memoizes). Keep `useMemo`/`useCallback` only for narrower deps, imperative consumers
   or compiler-skipped components - and then with complete deps (`preserve-manual-memoization` is an error).
 - `!!value` for a positive check; props type is `Props`; `type` over `interface`.
+
+## Library skills (vendored, `docs/vendored-skills.md`) - these rules win
+
+- `vercel-react-best-practices` (waterfalls, bundle size, rendering, JS micro-rules; Next/RSC and manual-memo rules removed) and `vercel-composition-patterns`. **React Compiler wins on memoization**; use `React.lazy` / `lazyWithPacks`, not `next/dynamic`.
+- `react-router`: apps/web is **Declarative mode** (`<BrowserRouter>` in `main.tsx`); do not apply Framework/Data-mode patterns (loaders, actions, `createBrowserRouter`). The skill reads the docs shipped in `node_modules/react-router/docs`.
+- `transformers-js` skill (`apps/web` OPUS-MT translation + Depth Anything: `lib/local-translate.ts`, `lib/hero-depth.worker.ts`; `packages/ai` embedder): web models download on-device into Cache Storage `transformers-cache` (`lib/local-models.ts` flags and clear path must stay in sync); the API embedder is `localOnly` (read-only container, no Hugging Face access: keep `env.allowRemoteModels = false`). Never add the skill's CDN `<script type="module">` import (CSP, pins); call `dispose()` on pipelines you create.
+- TanStack Table 9 ships its own version-pinned skills: read `node_modules/@tanstack/react-table/skills/*/SKILL.md` before changing a table. Do not run `@tanstack/intent install` (it installs hooks and edits CLAUDE.md).
+- `playwright-cli` complements the chrome-devtools MCP for browser checks; on Windows run `npx @playwright/cli`.
+- **Vite 8 gotchas** (adapted from claudiocebpaz/vite-react-best-practices, unvetted single author, verify against the Vite 8 docs before relying on them): `vite build` does not type-check (`pnpm type-check`); a CJS `default` import can resolve to `module.exports` under Rolldown (use named imports); `build.commonjsOptions` is a no-op and `optimizeDeps.esbuildOptions` is deprecated (`rolldownOptions`); an open tab can request a chunk a new deploy deleted: handle `vite:preloadError` (reload once). `apps/web` has no such handler today.

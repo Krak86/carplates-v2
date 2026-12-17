@@ -74,6 +74,17 @@ Query 5, Zustand 5, i18next 26, `@sentry/*` 11, `posthog-js`, `drizzle-kit`
 `zod` 4, `globals` 17, `eslint` 10, `typescript-eslint` 8, `vite`/`vitest`
 plugins) is on `latest`.
 
+### Vendored agent skills (2026-12-17)
+
+Library skills copied from upstream into `.claude/skills/`, pinned by commit; table, trims and refresh steps in `docs/vendored-skills.md`. Rules and CLAUDE.md win over them.
+
+- [ ] Refresh the vendored skills when bumping the matching lib: Nest (`nestjs/agent-skills` is written for Nest 12), Apollo client (4.x), Docker, React Router, transformers.js.
+- [ ] At the **Drizzle 1.0** upgrade: vendor `nestjs-data` and run `drizzle-kit skills` (both target 1.0); recheck the migrator and the hand-written-SQL rule first.
+- [ ] Vendor `apollo-server` once its skill covers Apollo Server 5/6 (we run 6.0).
+- [ ] Recheck TanStack Query/Virtual for shipped `skills/` on each bump (Table 9 already ships them: `node_modules/@tanstack/react-table/skills/`).
+- [ ] Phase 6 (Next console): vendor the Next/RSC parts of `vercel-labs/agent-skills` (dropped from the React skill now).
+- [ ] `apps/web` has no `vite:preloadError` handler (an open tab can request a chunk a deploy deleted): consider a one-time reload (found while reading the Vite 8 skill).
+
 ## Phase 1 and Phase 1.5 — ✅ DONE, archived
 
 The full write-ups (local dev stack, 2026 plate removal, registry statistics,

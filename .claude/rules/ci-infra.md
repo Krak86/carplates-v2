@@ -15,3 +15,7 @@ paths:
 - **Whenever you tell the user to add a GitHub variable or secret, state the scope explicitly: Repository (Settings → Secrets and variables → Actions → Repository secrets/variables) or Environment (Settings → Environments → `<name>` → Environment secrets/variables), and whether it is a secret or a variable.** Never just "add it to GitHub". Check how the consuming job reads it first (a job with `environment:` sees both scopes; one without sees repository-level only); default to repository-level unless the job is bound to an environment.
 - Adding or changing a deploy step, service, env var or image: use the `deploy-change` skill.
 - Environments: one, production. `main` deploys; `stage` is a working branch only.
+
+## Library skills (vendored, `docs/vendored-skills.md`) - these rules win
+
+- `docker-build-strategies` (Dockerfiles), `docker-compose-patterns` (compose), `docker-destructive-guardrails` (prune/rm/down -v: state what is lost, confirm first), `docker-project-foundations` (only for a brand-new stack). Overrides: keep the existing `docker-compose*.yml` file names; pinned tags only, never `latest`; never suggest `sudo`; long shell goes to `infra/ci/*.sh`.

@@ -14,3 +14,5 @@ when_to_use: Use when changing docker compose files, deploy workflows, infra/vps
 - New GitHub secret/variable ⇒ when telling the user to add it, name the scope (**Repository** vs **Environment**) and the kind (secret vs variable), and check whether the consuming job declares `environment:` (see `ci-infra` rule).
 - New Docker image pulled in CI ⇒ never a bare `docker pull` or `services:` (Docker Hub 429s shared runner IPs): use `pull_image <ref> [mirror-ref]` from `infra/ci/retry.sh` (mirror `public.ecr.aws/docker/library/<name>` for official images), and pass `DOCKERHUB_*` into any new `build-image` caller (`dockerhub-username` / `dockerhub-token`). The secrets are repository-level, not environment-level. Details: `docs/deploy.md` (infra/ci).
 - New ingest job ⇒ `scripts/src/jobs.ts` + `run-ingest.sh` + `infra/vps/ingest.cron` + a `/data-status` row (`datasets.ts`, `data-status.service.ts`).
+
+Library skills (vendored, rules win): `docker-build-strategies` for Dockerfile edits, `docker-compose-patterns` for compose, `docker-destructive-guardrails` before any prune/rm/`down -v`. Overrides in `.claude/rules/ci-infra.md`.
