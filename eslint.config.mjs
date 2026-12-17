@@ -30,6 +30,13 @@ export default tseslint.config(
       '**/.vite/**',
       'eslint-rules/**',
       '.claude/mods/**',
+      // Own toolchains (Angular, Vue, Astro, Next, Strapi, WordPress): each app lints itself (docs/stack-expansion-plan.md).
+      'apps/admin-ng/**',
+      'apps/admin-vue/**',
+      'apps/landing/**',
+      'apps/console/**',
+      'apps/cms/**',
+      'apps/wp-carsua/**',
       'services/alpr/eval.mjs',
       'services/alpr/eval-faces.mjs',
       'services/alpr/eval-vehicle.mjs',

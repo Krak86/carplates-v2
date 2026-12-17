@@ -3,10 +3,18 @@ packages:
   - 'packages/*'
   - 'scripts'
   - 'e2e'
+  - '!apps/cms' # Strapi: own npm lockfile, outside the workspace (docs/stack-expansion-plan.md)
 
 # One TypeScript for every package (typescript-eslint 8.76 allows <6.1; TS 6.1+/7 stay out, see PLAN.md Version pins).
 catalog:
   typescript: ~6.0.3
+  # Shared by every app (React web/console, Vue/Astro admin + landing): one version, bumped in one place.
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  zod: ^4.6.6
+  graphql: 17.1.0
+  '@apollo/client': 4.3.11
+  vite: 8.4.2
 
 # Native postinstall builds we explicitly trust (pnpm 12 blocks all by default).
 allowBuilds:

@@ -506,3 +506,8 @@ export const adminLinksResponseSchema = z.object({
   links: z.array(z.object({ label: z.string(), href: z.string(), icon: z.string() }))
 })
 export type AdminLinksResponse = z.infer<typeof adminLinksResponseSchema>
+
+/** `GET /api/admin/check?email=`: service-to-service "is this email an admin?" (Next console, header `x-service-token`). */
+export const adminCheckQuerySchema = z.object({ email: z.email().max(254) })
+export const adminCheckResponseSchema = z.object({ admin: z.boolean() })
+export type AdminCheckResponse = z.infer<typeof adminCheckResponseSchema>

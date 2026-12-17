@@ -142,6 +142,10 @@ Why this order: phases 1-2 need no outside account and teach the GraphQL server 
 5. API: `ServiceTokenGuard` (header `x-service-token`, env `CONSOLE_SERVICE_TOKEN` in `env.ts`) + `GET /api/admin/check?email=` (is the email `role='admin'`?) with a unit test. Follow the the matching `.claude/skills/` checklist new-endpoint item.
 6. CI skeleton: `.github/workflows/apps.yml` (section 5) + an extra paths list in `deploy.yml` for the new VPS pieces.
 
+**Built 2026-12-17** (steps 2-6, see PLAN.md "Stack expansion"): catalog (`react`, `react-dom`, `zod`, `graphql`, `@apollo/client`, `vite`), `!apps/cms`, `dev:*` scripts, ESLint ignores, `ServiceTokenGuard` + `GET /api/admin/check`, `apps.yml` skeleton. Not built: the `deploy.yml` extra paths list (comes with Phases 2-3 together with `deploy-admins.yml` / `deploy-cms.yml`), the `CONSOLE_SERVICE_TOKEN` repo secret (needed before Phase 6), a real-Postgres int test for `/api/admin/check`.
+
+How `apps.yml` relates to deploys: it runs on `pull_request` only, in parallel with `ci.yml` / `a11y.yml`, and each app job starts only when its paths changed (all skipped until the folders exist). It never deploys. VPS pieces (admins, cms) deploy through `deploy.yml` on push to `main` with their own reusable workflow; landing deploys via Cloudflare Pages and console via Vercel, never through our workflows.
+
 ### Phase 1 - GraphQL in `apps/api`
 
 1. Add `@apollo/server@6.0.x`, `graphql@17.1`, `@pothos/core` + `plugin-zod`/`plugin-dataloader`/`plugin-scope-auth`, the armor rule packages, `dataloader` (exact pins; the 24 h `minimumReleaseAge` gate is already passed).
