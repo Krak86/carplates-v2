@@ -1,8 +1,7 @@
-"""The loaded models, one instance per process. Import `settings` first: the key check must run before the models load."""
+"""The loaded models, one instance per process. Imported via `reading/`, after `app.py` has run the `settings` key check."""
 
 from rapidocr_onnxruntime import RapidOCR
 
-import settings  # noqa: F401  (fail-closed startup check, see settings.py)
 from alpr_weights import make_alpr
 
 # Plate detector + OCR from the files pinned (sha256) in car_models.lock.json, fetched at image build (alpr_weights.py).

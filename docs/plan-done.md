@@ -3465,7 +3465,7 @@ Not pinned (reason): Honda Steed / XR 150 / Yamaha Majesty 250 (no en/de article
 ## Own ALPR real-photo pass — findings and fixes (moved from PLAN.md, 2026-10-12)
 
 **Real-photo pass (2026-09-30 / 10-01) — 88 own Ukrainian photos** (kept in a
-gitignored `services/alpr/eval/images/`; `services/alpr/eval.mjs` runs them
+gitignored `services/alpr/eval/images/`; `services/alpr/scripts/eval.mjs` runs them
 through the container and writes `eval/results.json`, scoring recall once an
 `eval/labels.csv` (`file,plate|plate`) exists — **no labels yet, so no recall
 figure**). Findings and fixes:
@@ -4130,7 +4130,7 @@ Plan: `PLAN.md` "Visual stats, map logos, cards and quizzes". Convention: `docs/
 
 ## Photo search: upload shrink size (2026-10-29) - kept at 4608
 
-- **Method:** `SHRINK_MAX=<n> node services/alpr/eval.mjs --shrink` over the 90 eval photos (q85), confident (score >= 0.9) original reads missing after the shrink, vs `eval/results.json`.
+- **Method:** `SHRINK_MAX=<n> node services/alpr/scripts/eval.mjs --shrink` over the 90 eval photos (q85), confident (score >= 0.9) original reads missing after the shrink, vs `eval/results.json`.
 - **Result:** max 2560 loses **7** confident reads, max 4608 (the web `MAX_DIMENSION` in `apps/web/src/lib/image.ts`) loses **1** (`18 Апр 2015 г_ 11_35_09.jpeg`, `BC6531AH`; the other differences are low-score noise). A smaller upload costs plates, so `MAX_DIMENSION` stays 4608. Do not lower it without a recall check; 3200 (the eval default) was not run.
 - **Off the main thread (done):** `shrinkImage` runs in `lib/image.worker.ts` (one-shot worker, `OffscreenCanvas.convertToBlob`; the shared decode/scale/encode lives in `lib/image-encode.ts`). Falls back to the main thread without Worker/OffscreenCanvas, then to the original file if undecodable. Same size and quality as before, so recall is unchanged. Checked in Chrome on a 4.5 MB photo: 288 ms, main-thread stall 1 ms, valid 3000x4000 JPEG of 1.6 MB.
 - **Navigate on the plate string:** nothing to gain, the server answers with one JSON and `onSuccess` navigates immediately.
@@ -5136,7 +5136,7 @@ N1: `inert` beside every `aria-hidden` collapsed section (13 files). N2: accessi
 
 ## Photo vs registry check: eval gate passed, wording, release (2026-12-02)
 
-Built 2026-12-01 (ALPR `vehicle.py` + YOLOX-nano, `photoVehicle.ts`, `PHOTO_VEHICLE_CHECK` off by default, `photo-mismatch.ts`, `PhotoWarnings` first row); conventions in `docs/features-reference.md` "Photo vs registry check". Eval run 6 on 147 genuine pairs (`services/alpr/eval-vehicle.mjs`): **false mismatch 1.4 % (gate < 2 %)**, colour swap recall 8.2 %, class swap recall 17.6 %, so it ships as an "obvious clash" hint only. The fixes that got it there: car band capped at 1 plate width, no colour for motorcycles or under a strong plate cast, trailers pass for car / truck / bus. Leftovers: a two-tone bus and a red car behind a black bonnet deflector. The thresholds were tuned on the same 147 pairs, so 1.4 % is optimistic; on a failure with fresh photos read the FALSE lines first, never widen `PHOTO_COLOR_CONFUSABLE`.
+Built 2026-12-01 (ALPR `vehicle.py` + YOLOX-nano, `photoVehicle.ts`, `PHOTO_VEHICLE_CHECK` off by default, `photo-mismatch.ts`, `PhotoWarnings` first row); conventions in `docs/features-reference.md` "Photo vs registry check". Eval run 6 on 147 genuine pairs (`services/alpr/scripts/eval-vehicle.mjs`): **false mismatch 1.4 % (gate < 2 %)**, colour swap recall 8.2 %, class swap recall 17.6 %, so it ships as an "obvious clash" hint only. The fixes that got it there: car band capped at 1 plate width, no colour for motorcycles or under a strong plate cast, trailers pass for car / truck / bus. Leftovers: a two-tone bus and a red car behind a black bonnet deflector. The thresholds were tuned on the same 147 pairs, so 1.4 % is optimistic; on a failure with fresh photos read the FALSE lines first, never widen `PHOTO_COLOR_CONFUSABLE`.
 
 Manual check (dev API with `PHOTO_VEHICLE_CHECK=true`, ALPR :8088, phone width, ru / en, light / dark): the real clash photo (`eval/clash/image (57).webp`, truck vs registry motorcycle) shows the hint as the first `PhotoWarnings` row, a genuine photo (`20201218_091844.jpg`, BE3774AK) shows none. `photo.mismatch.*` reworded in ua/ru/en to "looks different - worth checking" plus "only catches obvious clashes" (the old text said "the plate may belong to another car"); `about.feature.recognition` mentions the hint; release entry 2026-12-02 `v2.1640`. Not deployed: the owner sets `PHOTO_VEHICLE_CHECK=1` on the VPS and redeploys ALPR (PLAN.md "After deploy").
 

@@ -73,7 +73,7 @@ Zero-shot knows these cars only as well as its web data does: Lada and Lanos fai
   - Crop → image encoder → cosine against the text embeddings → top-3 `{key, score}`.
   - ORT session pinned to 1 thread with spin-waiting off, like YOLOX.
 - `app.py` route `POST /recognize/model` → `[{ box (0-1), kind, guesses }]`. Best-effort (errors give an empty list), `ALPR_MODEL_GUESS=0` opt-out. Tests in `test_model_guess.py`.
-- `services/alpr/eval-model.mjs`, pattern of `eval-vehicle.mjs`: plate's vehicle crop vs the registry make/model. Reports make top-1, model top-3 and ms per crop, for both models.
+- `services/alpr/scripts/eval-model.mjs`, pattern of `eval-vehicle.mjs`: plate's vehicle crop vs the registry make/model. Reports make top-1, model top-3 and ms per crop, for both models.
 - Done when: the zero-shot numbers are recorded in PLAN.md.
 
 ### S2 result (done 2026-12-12), what S3 can rely on

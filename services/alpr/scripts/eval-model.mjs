@@ -1,5 +1,5 @@
 // Zero-shot car make/model eval for the running ALPR container + dev API (pnpm alpr:up, pnpm dev). Read-only.
-// node services/alpr/eval-model.mjs [--models siglip2,clip] [--refresh]
+// node services/alpr/scripts/eval-model.mjs [--models siglip2,clip] [--refresh]
 // Truth: for every eval/images/* photo, ALPR /recognize gives the plate and its vehicle box; the dev API gives that plate's
 // registry brand/model, /api/catalog/lookup maps it to a catalog `make/model` key. Guess: ALPR /recognize/model?model=<name>,
 // the guess whose box overlaps the plate's vehicle (IoU >= 0.5) is scored. Reports make top-1, model top-1 / top-3 and
@@ -10,7 +10,7 @@ import { join } from 'node:path'
 
 const ALPR = process.env.ALPR_LOCAL_URL ?? 'http://localhost:8088'
 const API = process.env.API_URL ?? 'http://localhost:3000'
-const dir = decodeURIComponent(new URL('./eval/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const dir = decodeURIComponent(new URL('../eval/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
 const arg = n => {
   const i = process.argv.indexOf(n)
   return i > 0 ? process.argv[i + 1] : null

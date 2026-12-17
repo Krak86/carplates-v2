@@ -1,7 +1,7 @@
 """Run inside the ALPR image (no extra dependency): `pnpm alpr:test`.
 
 No photo is committed (own photos), so the model case uses a synthetic frame and only checks the plumbing: the real
-accuracy is measured by `eval-vehicle.mjs` on the gitignored `eval/` photos.
+accuracy is measured by `scripts/eval-vehicle.mjs` on the gitignored `eval/` photos.
 """
 
 import unittest

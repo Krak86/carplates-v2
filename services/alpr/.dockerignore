@@ -3,3 +3,4 @@ models/text
 models/*_vision_int8.onnx
 eval
 __pycache__
+scripts

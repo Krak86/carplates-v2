@@ -5,7 +5,7 @@
     pnpm alpr:gallery train <tower>    # fits on everything -> models/car_probe_<tower>.npz
 
 Sources: `eval/model-truth.json` (plate-labelled vehicles of `eval/images`, crop = the YOLOX vehicle box, grouped by plate) and the
-Wikimedia photos listed in `wikimedia-manifest.json` (downloaded to `eval/wikimedia` by `fetch-wikimedia.mjs`, never shipped; they are
+Wikimedia photos listed in `wikimedia-manifest.json` (downloaded to `eval/wikimedia` by `scripts/fetch-wikimedia.mjs`, never shipped; they are
 always training data). Crop and embedding go through `model_guess` so the gallery and the runtime preprocessing match.
 
 The probe is a zero-shot-initialised linear head: logits = SCALE * x . (T + D)^T with T the mean text embedding of each model and D a

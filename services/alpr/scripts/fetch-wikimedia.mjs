@@ -1,11 +1,11 @@
 // Training photos for the car-model probe (docs/photo-model-guess-plan.md, S3): Wikimedia Commons files for the most registered UA
 // models plus the models of the eval photos. Only CC0 / CC BY / CC BY-SA / public domain files are kept; URL, licence and author go
 // to wikimedia-manifest.json (committed, credited on About). The images land in eval/wikimedia (gitignored) and are never shipped.
-// node services/alpr/fetch-wikimedia.mjs [--top 150] [--per 15]
+// node services/alpr/scripts/fetch-wikimedia.mjs [--top 150] [--per 15]
 import { mkdir, readFile, writeFile, access } from 'node:fs/promises'
 import { join } from 'node:path'
 
-const here = decodeURIComponent(new URL('.', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const here = decodeURIComponent(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
 const arg = (n, d) => {
   const i = process.argv.indexOf(n)
   return i > 0 ? Number(process.argv[i + 1]) : d

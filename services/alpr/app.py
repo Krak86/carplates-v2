@@ -11,13 +11,23 @@ Response shape mirrors PlateReaderResponse in recognize.types.ts exactly, so
 recognize.mapper.ts (normalizePlate/repairOcrPlate/dedup/sort) needs no
 changes to consume either backend.
 
-Layout: this file only wires the app. `settings` (env, fail-closed key check), `engines` (loaded models),
-`reading/` (detection + OCR logic, no FastAPI), `routes/` (one router per endpoint).
+Layout (root = Python modules loaded by the container + pinned config; only this file is the entry point):
+  app.py            wires the app, nothing else (uvicorn target `app:app`)
+  settings.py       env + fail-closed key check, runs on import
+  engines.py        the loaded plate models, one per process
+  alpr_weights.py   builds the plate detector/OCR from car_models.lock.json
+  vehicle.py, model_guess.py, anonymize.py   vehicle crop/colour, make/model guess, face blur (no FastAPI)
+  reading/          plate / VIN text logic, no FastAPI;  routes/  one router per endpoint
+  models/           committed ONNX + label files;  tools/  image-build and gallery helpers (python -m tools.x)
+  tests/            pytest (run in the image: `pnpm alpr:test`)
+  scripts/          Node dev scripts (accuracy evals, photo fetch); never shipped, see scripts/*.mjs headers
+  eval/             gitignored local photos and results
+Pins: requirements.in -> requirements.txt (pip-compile, hashes), car_models.lock.json (model sha256).
 """
 
 import logging
 
-import settings  # noqa: F401  (fail-closed key check: must run before the models load)
+import settings  # noqa: F401  # pyright: ignore[reportUnusedImport]  (fail-closed key check: must run before the models load)
 from fastapi import FastAPI
 
 from routes import face_blur, health, model, recognize, vin

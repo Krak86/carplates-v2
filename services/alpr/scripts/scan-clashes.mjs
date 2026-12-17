@@ -1,5 +1,5 @@
 // Ranked shortlist of photos whose car looks different from the registry record of its plate (to verify by hand in the UI).
-//   node services/alpr/scan-clashes.mjs "<folder>" [--top 20]
+//   node services/alpr/scripts/scan-clashes.mjs "<folder>" [--top 20]
 // Needs the running ALPR container (:8088, pnpm alpr:up), the dev API (:3000, pnpm dev) and a built packages/shared.
 // Read-only (GET /api/plate/<plate>). Same comparison as the app (comparePhotoToRegistry), but it does NOT apply the
 // "photo older than the record's last operation" rule (no EXIF here), so an old photo of a since-repainted car can show up:
@@ -13,13 +13,13 @@ const topAt = args.indexOf('--top')
 const top = topAt >= 0 ? Number(args[topAt + 1]) || 20 : 20
 const dir = args.find((a, i) => !a.startsWith('--') && i !== topAt + 1)
 if (!dir) {
-  console.error('usage: node services/alpr/scan-clashes.mjs "<folder>" [--top 20]')
+  console.error('usage: node services/alpr/scripts/scan-clashes.mjs "<folder>" [--top 20]')
   process.exit(1)
 }
 
 const shared = await import(
   pathToFileURL(
-    new URL('../../packages/shared/dist/index.js', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
+    new URL('../../../packages/shared/dist/index.js', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
   ).href
 )
 const { comparePhotoToRegistry, paintBucketOf, labOf } = shared
@@ -99,4 +99,4 @@ hits
       `${String(i + 1).padStart(2)}. ${h.plate.padEnd(9)} ${h.kinds.join('+').padEnd(12)} ${h.what}  <- ${h.file}`
     )
   )
-await writeFile(new URL('./eval/scan-clashes.json', import.meta.url), JSON.stringify(hits, null, 2))
+await writeFile(new URL('../eval/scan-clashes.json', import.meta.url), JSON.stringify(hits, null, 2))

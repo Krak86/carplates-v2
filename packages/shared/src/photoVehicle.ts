@@ -35,7 +35,7 @@ export type PhotoVehicle = z.infer<typeof photoVehicleSchema>
 /** Extra response field of the plate recognizer, read apart from the shared candidates schema. */
 export const photoVehiclesSchema = z.object({ vehicles: z.array(photoVehicleSchema).optional() })
 
-/** Below this share of usable paint pixels the colour read is not trusted. Tuned by `services/alpr/eval-vehicle.mjs`. */
+/** Below this share of usable paint pixels the colour read is not trusted. Tuned by `services/alpr/scripts/eval-vehicle.mjs`. */
 export const MIN_COLOR_SCORE = 0.25
 /**
  * Below this CIELAB chroma the photo colour is "unknown" and never flagged: even after the plate-white cast correction

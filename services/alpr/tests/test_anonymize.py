@@ -1,7 +1,7 @@
 """Run inside the ALPR image (no extra dependency): `pnpm alpr:test`.
 
 The face-detection cases need a photo with a person; none is committed (own photos, PII), so they read
-`eval/faces/*` (gitignored, see eval-faces.mjs) and skip when it is absent.
+`eval/faces/*` (gitignored, see scripts/eval-faces.mjs) and skip when it is absent.
 """
 
 import io

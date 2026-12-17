@@ -1,10 +1,10 @@
-// Try the car-model guess on any photo: node services/alpr/guess-photo.mjs <photo> [siglip2|clip]  (needs pnpm alpr:up)
+// Try the car-model guess on any photo: node services/alpr/scripts/guess-photo.mjs <photo> [siglip2|clip]  (needs pnpm alpr:up)
 import { readFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 
 const [file, model = 'siglip2'] = process.argv.slice(2)
 const labels = new Map(
-  JSON.parse(await readFile(new URL('./models/car_labels.json', import.meta.url), 'utf8')).labels.map(l => [
+  JSON.parse(await readFile(new URL('../models/car_labels.json', import.meta.url), 'utf8')).labels.map(l => [
     l.key,
     `${l.makeName} ${l.modelName}`
   ])
