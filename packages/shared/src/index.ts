@@ -192,6 +192,18 @@ export {
 export { maskEmail, maskIpv4, maskIpv6, maskPlate, maskVin, redactLogText, redactLogValue } from './log-redact.js'
 export { formatCompareRef, parseCompareRef, type CompareRef } from './compareRef.js'
 export { modelFamily, type ModelFamily } from './modelFamily.js'
+export {
+  UPFITTER_IDS,
+  UPFITTERS,
+  UPFITTER_MODELS,
+  specIdentity,
+  upfitterBase,
+  type Upfitter,
+  type UpfitterBase,
+  type UpfitterId,
+  type UpfitterMatch,
+  type UpfitterModel
+} from './upfitters.js'
 export { REGION_IDS } from './regionIds.js'
 export { hasKnownWmi, lookupWmi, type WmiMatch } from './wmi.js'
 export { lookupVdsModel, type VdsMatch } from './vds.js'

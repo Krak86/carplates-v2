@@ -2106,3 +2106,9 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 - [x] After deploy (2026-12-15, VPS): ran `tsx src/vin-patterns.ts` once in the ingest image, it wrote 38547 VIN patterns covering 6640692 registered cars
 - [x] After deploy (2026-12-15, prod): `carsua.app/Y8YBCRD20K0000059` (NHTSA has no record) shows the registry pattern block (make/model, body, typical years 2021-2026, "179 cars" note) and the `≈ реєстр` source
 - [ ] Look at: a trailer prefix gives make "ПГ" and model "BCRD" (registry junk: the model is the VDS code) and typical years 2021-2026 next to a registry year of 2019; decide whether to hide pattern models that look like a raw VDS code
+
+## Upfitter base models СКС / АП (plan 2026-12-17)
+
+`СКС HI30-ПС` is a Hyundai i30 converted by ТОВ «Спец-Ком-Сервіс» (own WMI `Y69SKS`, ~16k cars). A curated code table maps upfitter model codes to the base car: catalog make `/cars/sks`, "на базі …" chip and base-car model sections. Design and per-session steps: [docs/upfitters-plan.md](docs/upfitters-plan.md).
+
+- [x] Step 1 shared table + tests · [ ] 2 catalog taxonomy + report · [ ] 3 API + SPA · [ ] 4 web cards · [ ] 5 catalog page, docs, deploy notes
