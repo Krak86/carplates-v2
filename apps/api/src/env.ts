@@ -50,6 +50,8 @@ const envSchema = z.object({
   AI_MODEL_CACHE_DIR: z.string().min(1).optional(),
   /** Shared secret the ALPR container requires in `x-alpr-key` (same `ALPR_API_KEY` on both sides). Unset → no header, ALPR open; required in production. */
   ALPR_API_KEY: z.string().optional(),
+  /** Serves `GET|POST /api/graphql` (Apollo Server 6 + Pothos, docs/stack-expansion-plan.md Phase 1). Off by default: the route does not exist. */
+  GRAPHQL_ENABLED: boolish,
   /** Shared secret the Next console sends in `x-service-token` (`GET /api/admin/check`, later GraphQL admin scope). Unset → those routes answer 401. */
   CONSOLE_SERVICE_TOKEN: z.string().min(32).optional(),
   /** Photo vs registry check: send the car's class and body colour (read by the ALPR) with a plate recognize response.

@@ -159,6 +159,8 @@ How `apps.yml` relates to deploys: it runs on `pull_request` only, in parallel w
 9. `packages/graphql`: committed `schema.graphql` + `codegen.ts`, and a CI check that the schema snapshot is up to date.
 10. Deploy (normal api deploy, flag on) → check with a prod `curl`, then the depth-limit rejection.
 
+**Built 2026-12-17** (steps 1-4, see PLAN.md "Stack expansion"): `@apollo/server` 6.0.0, `@pothos/core` 4.18.1, `graphql` (catalog) pinned in `apps/api`; `@apollo/protobufjs` set to `false` in `allowBuilds` (postinstall is only an optional version check, like `protobufjs`). `src/graphql/`: `schema.ts` (`buildSchema({ catalog })`, no Nest needed, `Make` + `Model` + `makes`), `fastify-handler.ts` (`handleGraphql`, uses Apollo's `HeaderMap`, rejects incremental delivery), `graphql.service.ts` (starts Apollo in `onModuleInit`, registers `GET|POST /api/graphql` via `HttpAdapterHost`, context `{ sessionUser }`, introspection off in production), `GRAPHQL_ENABLED` in `env.ts` (off by default). Tests: `fastify-handler.test.ts` (Fastify `inject`), `graphql.int.test.ts` (real Nest + Postgres; the flag is set in `vi.hoisted` because `loadEnv` caches). Not built: steps 5-10 (more types, DataLoader, armor + throttler + CSP, admin scope, `packages/graphql` snapshot + codegen, deploy). The `@pothos/plugin-*` and armor packages are added in the step that uses them, not up front.
+
 ### Phase 2 - Angular admin `apps/admin-ng` (ingest and jobs dashboard)
 
 1. `ng new admin-ng --standalone --zoneless --style=css --ssr=false` inside `apps/`, TS `~6.0` (the root catalog after U1, else a local devDep), Vitest runner, base href `/admin-ng/`.
