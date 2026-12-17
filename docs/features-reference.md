@@ -1149,3 +1149,10 @@ One map of every cache between the browser and Postgres (read it before adding a
 - Caddy has no cache and there is no `/og/*` cache outside the process; the deploy doc's "put a cache in front of `/og/*`" is a recommendation, not a fact.
 - "Clear cached images" does not touch IndexedDB, the precache or the `opus-mt-cached:*` flags.
 - A stopped `REFRESH MATERIALIZED VIEW` keeps running inside Postgres and blocks a following `DROP INDEX` (and plate lookups): terminate it first (`docs/SCHEDULE.md`).
+
+## Upfitter base models (СКС, АП; 2026-12-17)
+
+Plan and design: [upfitters-plan.md](upfitters-plan.md). A converter re-registers a serial car under its own brand (`СКС HI30-ПС` = Hyundai i30); `packages/shared/src/upfitters.ts` maps brand + code to the base car.
+
+- **Rule of use:** model-level consumers take `specOf(brand, model)` (`apps/web/src/lib/spec-identity.ts`, a null-safe `specIdentity`); registry-keyed things (BrandLogo, TopStatBadges, TheftChip, OwnershipLine, CatalogModelLink / CatalogModelChip, ResultSummary, Origin*, PlateCardButton, labels, exports) keep the raw pair, and the raw registry text on the card stays as is.
+- **Cards (step 4):** `ResultCard` and `VinResult` compute `spec` once; `UpfitterBaseChip` shows "на базі HYUNDAI I30" (link via `useCatalogPath(base)`, plain text without a page; tooltip names ТОВ «Спец-Ком-Сервіс» + site). Strings `upfitter.*` are core (ua/ru/en).

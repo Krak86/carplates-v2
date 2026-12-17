@@ -11,6 +11,11 @@ import { decodeVin, plateHistory } from '@/lib/api'
 
 await i18nReady
 
+// Echo the identity a model-level consumer receives, to tell the base car from the registry pair.
+vi.mock('@/components/GenerationChip', () => ({
+  default: ({ brand, model }: { brand: string; model: string }) => <span data-testid="spec">{`${brand}|${model}`}</span>
+}))
+
 vi.mock('@/lib/api', async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   plateHistory: vi.fn(),
@@ -148,5 +153,19 @@ describe('ResultCard', () => {
 
     await waitFor(() => expect(screen.getByText('2014-01-10')).toBeInTheDocument())
     expect(screen.getByText('NISSAN ROGUE (2014)')).toBeInTheDocument()
+  })
+
+  it('shows the base car chip and feeds model-level sections with it, keeping the raw registry text', () => {
+    const sks = { ...data, current: { ...data.current, brand: 'СКС', model: 'HI30-ПС' } }
+    renderWithProviders(<ResultCard data={sks} />)
+    expect(screen.getByText(/СКС HI30-ПС/)).toBeInTheDocument()
+    expect(screen.getByText('based on HYUNDAI I30')).toBeInTheDocument()
+    expect(screen.getByTestId('spec')).toHaveTextContent('HYUNDAI|I30')
+  })
+
+  it('has no base chip and keeps the raw pair for an ordinary car', () => {
+    renderWithProviders(<ResultCard data={data} />)
+    expect(screen.queryByText(/based on/)).toBeNull()
+    expect(screen.getByTestId('spec')).toHaveTextContent('TOYOTA|CAMRY')
   })
 })

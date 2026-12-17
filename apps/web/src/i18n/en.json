@@ -4750,6 +4750,8 @@
   "read.hub.showAll": "Show all topics",
   "read.hub.showLess": "Show less",
   "catalog.title": "{{name}} in Ukraine",
+  "upfitter.basedOn": "based on {{name}}",
+  "upfitter.hint": "Converted by {{name}}",
   "catalog.auction.line": "At Ukrainian auctions: {{lots}} lots, {{sold}} sold",
   "catalog.auction.median": ", median sale price: {{price}}",
   "catalog.auction.link": "All lots of this make",

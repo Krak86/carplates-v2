@@ -4,6 +4,18 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-17',
+    version: 'v2.1969',
+    items: [
+      item(
+        'improved',
+        'Картка авто, переобладнаного СКС чи АП (наприклад, СКС HI30-ПС), показує «на базі HYUNDAI I30» з посиланням на сторінку моделі, а характеристики, фото, рейтинги безпеки, відгуки й відкликання беруться для базового авто',
+        'Карточка авто, переоборудованного СКС или АП (например, СКС HI30-ПС), показывает «на базе HYUNDAI I30» со ссылкой на страницу модели, а характеристики, фото, рейтинги безопасности, отзывы и отзывы производителя берутся для базового авто',
+        'The card of a car converted by СКС or АП (for example СКС HI30-ПС) shows "based on HYUNDAI I30" linking the model page, and specs, photos, safety ratings, reviews and recalls now come from the base car'
+      )
+    ]
+  },
+  {
     date: '2026-12-15',
     version: 'v2.1924',
     items: [

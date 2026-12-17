@@ -5406,3 +5406,9 @@ Deployed to the VPS (the VPS has no pnpm, so `pnpm ingest:ratings:csv` / `pnpm a
 - **Mail:** `MailService.send` always has a key (given, or `<kind>-<uuid>`). It is the BullMQ job id (as before), is reused by the direct fallback, and is sent to Resend as `Idempotency-Key` (24 h dedupe), so a worker retry after a lost response or a fallback after an enqueue that landed delivers once. `MailHandler` now receives the job's key. The digest passes `digest-<period>-<userId>`. SMTP has no equivalent header. Notices and contact mails keep a random per-call key on purpose (a repeat "new sign-in" notice is legitimate).
 - **Code starts:** `EmailChallengeService.start` runs in one transaction per (purpose, address) under `pg_advisory_xact_lock`; a repeat start inside `EMAIL_RESEND_SECONDS` returns the open challenge (original expiry, remaining cooldown) instead of superseding it and mailing again. The send caps are counted after the previous request committed.
 - **Tests:** `mail.service.test.ts` (shared key, `Idempotency-Key` header), `auth/email-challenge.int.test.ts` (Postgres: repeat start, 4 parallel starts, start after the cooldown). Conventions in `docs/features-reference.md` (digest section).
+
+## Upfitter base models, step 4: web cards (2026-12-17)
+
+- `specOf` (`apps/web/src/lib/spec-identity.ts`) feeds every model-level section and chip of `ResultCard` / `VinResult` with the base car of an upfitter code; registry-keyed items keep the raw pair.
+- `UpfitterBaseChip` ("на базі HYUNDAI I30", link when the base has a catalog page, tooltip with ТОВ «Спец-Ком-Сервіс» and its site); `upfitter.*` i18n ua/ru/en.
+- Tests: `spec-identity.test.ts`, `UpfitterBaseChip.test.tsx`, `VinResult.test.tsx` (new), `ResultCard.test.tsx` (SKS card). Next: step 5 in [upfitters-plan.md](upfitters-plan.md).

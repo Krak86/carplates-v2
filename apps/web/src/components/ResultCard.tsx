@@ -74,6 +74,8 @@ import RegionCrashChip from '@/components/RegionCrashChip'
 import SafetyStarsChip from '@/components/SafetyStarsChip'
 import TopStatBadges from '@/components/TopStatBadges'
 import { useCarHeroImageActions } from '@/components/use-car-hero-image-actions'
+import UpfitterBaseChip from '@/components/UpfitterBaseChip'
+import { specOf } from '@/lib/spec-identity'
 import { useChipsPending } from '@/components/use-chips-pending'
 import { useCopyFeedback } from '@/components/use-copy-feedback'
 import Card from '@/components/ui/Card'
@@ -208,14 +210,16 @@ export default function ResultCard({ data }: Props): ReactNode {
   const tiltEnabled = useUiStore(s => s.cardTiltEnabled)
   const glowRef = useCardMotion<HTMLDivElement>(tiltEnabled)
   const c = data.current
+  // Model-level data (specs, photos, ratings, ...) keys on the base car of an upfitter conversion; registry-keyed things keep c.brand / c.model.
+  const spec = specOf(c.brand, c.model)
   // The basic rows' ↓ buttons only show where the section they lead to has something to show for this car.
   const { data: rdwData } = useQuery({
-    ...rdwQuery(c.brand ?? '', c.model ?? '', c.makeYear ?? 0, c.kind),
-    enabled: !!(c.brand && c.model && c.makeYear)
+    ...rdwQuery(spec.brand ?? '', spec.model ?? '', c.makeYear ?? 0, c.kind),
+    enabled: !!(spec.brand && spec.model && c.makeYear)
   })
   const rdwSpecs = rdwData?.match?.specs
   const hasSpecs = (group: SpecGroup): boolean => !!rdwSpecs && hasSpecGroup(rdwSpecs, group, c.fuel)
-  const size = useVehicleSize({ brand: c.brand, model: c.model, year: c.makeYear, kind: c.kind, body: c.body })
+  const size = useVehicleSize({ brand: spec.brand, model: spec.model, year: c.makeYear, kind: c.kind, body: c.body })
   const hasSize = !!size?.cls
   // The body row links to the guide's card for this shape, only when a source actually named the body style.
   const guideShape = size?.shapeKnown ? bodyGuideShape(size.shape) : null
@@ -226,8 +230,8 @@ export default function ResultCard({ data }: Props): ReactNode {
   const bodyInfo = getBodyInfo(c.body)
   const vehicleColor = resolveVehicleColor(c.color) ?? fallbackVehicleColor(data.plate)
   const brandDealerUrl = dealerUrl(c.brand)
-  const chipsPending = useChipsPending({ brand: c.brand, model: c.model, kind: c.kind })
-  useCarHeroImageActions({ brand: c.brand, model: c.model, year: c.makeYear, key: c.vin || data.plate })
+  const chipsPending = useChipsPending({ brand: spec.brand, model: spec.model, kind: c.kind })
+  useCarHeroImageActions({ brand: spec.brand, model: spec.model, year: c.makeYear, key: c.vin || data.plate })
 
   // Plate history covers every vehicle that ever wore this plate, reassignment
   // included. A VIN's own registry rows cover every plate that vehicle ever
@@ -341,6 +345,9 @@ export default function ResultCard({ data }: Props): ReactNode {
                   vinRegistryActions={null}
                 />
               </div>
+              <div className="mb-1 empty:hidden">
+                <UpfitterBaseChip brand={c.brand} model={c.model} />
+              </div>
               <div className="flex flex-wrap items-center gap-y-1 text-base text-[var(--color-muted)]">
                 <Link
                   viewTransition
@@ -407,7 +414,7 @@ export default function ResultCard({ data }: Props): ReactNode {
                   onOpenAuctions={hasVin ? () => setAuctionOpenSignal(n => n + 1) : undefined}
                   everImported={data.everImported}
                 />
-                <GenerationChip brand={c.brand} model={c.model} year={c.makeYear} />
+                <GenerationChip brand={spec.brand} model={spec.model} year={c.makeYear} />
                 <OriginChip
                   brand={c.brand}
                   model={c.model}
@@ -419,8 +426,8 @@ export default function ResultCard({ data }: Props): ReactNode {
                 />
                 <SteeringChip steering={vinFields?.get('Steering Location')} />
                 <SizeClassChip
-                  brand={c.brand}
-                  model={c.model}
+                  brand={spec.brand}
+                  model={spec.model}
                   year={c.makeYear}
                   kind={c.kind}
                   body={c.body}
@@ -428,8 +435,8 @@ export default function ResultCard({ data }: Props): ReactNode {
                 />
                 <TopStatBadges brand={c.brand} model={c.model} color={c.color} region={data.region} kind={c.kind} />
                 <SafetyStarsChip
-                  brand={c.brand}
-                  model={c.model}
+                  brand={spec.brand}
+                  model={spec.model}
                   year={c.makeYear}
                   body={c.body}
                   onOpenSection={() => setRatingsOpenSignal(n => n + 1)}
@@ -438,7 +445,7 @@ export default function ResultCard({ data }: Props): ReactNode {
                 <VinFlagsChip flags={data.vinFlags} />
                 <RegionAlarmChip region={data.region} />
                 <RegionCrashChip region={data.region} />
-                <VdbChips brand={c.brand} model={c.model} kind={c.kind} />
+                <VdbChips brand={spec.brand} model={spec.model} kind={c.kind} />
                 {(data.plate || hasVin) && (
                   <CompareChip
                     from={data.plate ? { kind: 'plate', plate: data.plate } : { kind: 'vin', vin: c.vin ?? '' }}
@@ -447,9 +454,9 @@ export default function ResultCard({ data }: Props): ReactNode {
                       .join(' ')}
                   />
                 )}
-                <Model3dButton brand={c.brand} model={c.model} />
-                <Model360Button brand={c.brand} model={c.model} />
-                <TuningChip brand={c.brand} model={c.model} year={c.makeYear} body={c.body} />
+                <Model3dButton brand={spec.brand} model={spec.model} />
+                <Model360Button brand={spec.brand} model={spec.model} />
+                <TuningChip brand={spec.brand} model={spec.model} year={c.makeYear} body={c.body} />
                 <PartsCatalogChip vin={hasVin ? c.vin : null} brand={c.brand} />
                 <FunDocsChip plate={data.plate} vin={hasVin ? c.vin : null} />
                 <RaceTestDriveChip onOpen={() => setRaceOpenSignal(n => n + 1)} />
@@ -467,7 +474,7 @@ export default function ResultCard({ data }: Props): ReactNode {
                 )}
               </CollapsibleChips>
               <div className="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
-                <NewCarsLink brand={c.brand} />
+                <NewCarsLink brand={spec.brand} />
                 {brandDealerUrl && <BrandSiteChip url={brandDealerUrl} />}
                 <PageShareButton title={data.plate ?? c.vin} />
               </div>
@@ -500,8 +507,8 @@ export default function ResultCard({ data }: Props): ReactNode {
           />
 
           <EstimatedValueChip
-            brand={c.brand}
-            model={c.model}
+            brand={spec.brand}
+            model={spec.model}
             year={c.makeYear}
             kind={c.kind}
             fuel={c.fuel}
@@ -618,7 +625,7 @@ export default function ResultCard({ data }: Props): ReactNode {
                         <span aria-hidden>{getFuelIcon(c.fuel)}</span>
                         {c.fuel}
                         <FieldInfoButton dimension="fuel" current={c.fuel} />
-                        <ElectricLink brand={c.brand} model={c.model} fuel={c.fuel} />
+                        <ElectricLink brand={spec.brand} model={spec.model} fuel={c.fuel} />
                         {hasSpecs('fleet') && <RowJump target="specs-fleet" />}
                       </span>
                     )
@@ -845,8 +852,8 @@ export default function ResultCard({ data }: Props): ReactNode {
 
           <LazySection sections={['specs']} forceMount={specsJump.signal > 0}>
             <RdwSpecs
-              brand={c.brand}
-              model={c.model}
+              brand={spec.brand}
+              model={spec.model}
               year={c.makeYear}
               kind={c.kind}
               fuel={c.fuel}
@@ -858,8 +865,8 @@ export default function ResultCard({ data }: Props): ReactNode {
           </LazySection>
           <LazySection sections={['engines']} forceMount={enginesOpenSignal > 0}>
             <WikiSpecs
-              brand={c.brand}
-              model={c.model}
+              brand={spec.brand}
+              model={spec.model}
               year={c.makeYear}
               kind={c.kind}
               own={{ fuel: c.fuel, displacementCc: c.capacity, powerKw: c.powerKwt, massKg: c.ownWeight }}
@@ -868,8 +875,8 @@ export default function ResultCard({ data }: Props): ReactNode {
           </LazySection>
           <LazySection sections={['size']} forceMount={sizeOpenSignal > 0}>
             <VehicleSizeSection
-              brand={c.brand}
-              model={c.model}
+              brand={spec.brand}
+              model={spec.model}
               year={c.makeYear}
               kind={c.kind}
               body={c.body}
@@ -885,8 +892,8 @@ export default function ResultCard({ data }: Props): ReactNode {
           </LazySection>
           <LazySection sections={['value']} forceMount={valueOpenSignal > 0}>
             <EstimatedValueSection
-              brand={c.brand}
-              model={c.model}
+              brand={spec.brand}
+              model={spec.model}
               year={c.makeYear}
               kind={c.kind}
               fuel={c.fuel}
@@ -902,8 +909,8 @@ export default function ResultCard({ data }: Props): ReactNode {
               <UsBasePriceFromVin
                 scope="noEu"
                 vin={c.vin!}
-                brand={c.brand}
-                model={c.model}
+                brand={spec.brand}
+                model={spec.model}
                 year={c.makeYear}
                 kind={c.kind}
                 fuel={c.fuel}
@@ -914,18 +921,18 @@ export default function ResultCard({ data }: Props): ReactNode {
             </LazySection>
           )}
           <LazySection sections={['recalls']}>
-            <RdwRecalls brand={c.brand} model={c.model} year={c.makeYear} kind={c.kind} />
+            <RdwRecalls brand={spec.brand} model={spec.model} year={c.makeYear} kind={c.kind} />
           </LazySection>
           <LazySection sections={['faults']}>
-            <MotFaults brand={c.brand} model={c.model} year={c.makeYear} kind={c.kind} fuel={c.fuel} />
+            <MotFaults brand={spec.brand} model={spec.model} year={c.makeYear} kind={c.kind} fuel={c.fuel} />
           </LazySection>
           <LazySection sections={['electric']}>
-            <OpenEv brand={c.brand} model={c.model} year={c.makeYear} fuel={c.fuel} />
+            <OpenEv brand={spec.brand} model={spec.model} year={c.makeYear} fuel={c.fuel} />
           </LazySection>
           <LazySection sections={['emissions']} forceMount={emissionsOpenSignal > 0}>
             <FuelEconomy
-              brand={c.brand}
-              model={c.model}
+              brand={spec.brand}
+              model={spec.model}
               year={c.makeYear}
               fuel={c.fuel}
               capacity={c.capacity}
@@ -934,46 +941,46 @@ export default function ResultCard({ data }: Props): ReactNode {
             />
           </LazySection>
           <LazySection>
-            <FiMileage brand={c.brand} model={c.model} year={c.makeYear} fuel={c.fuel} kind={c.kind} />
+            <FiMileage brand={spec.brand} model={spec.model} year={c.makeYear} fuel={c.fuel} kind={c.kind} />
           </LazySection>
           <LazySection sections={['ratings']} forceMount={ratingsOpenSignal > 0}>
             <SafetyRatings
-              brand={c.brand}
-              model={c.model}
+              brand={spec.brand}
+              model={spec.model}
               year={c.makeYear}
               body={c.body}
               openSignal={ratingsOpenSignal}
             />
           </LazySection>
           <LazySection sections={['reviews']}>
-            <ReviewLinks brand={c.brand} model={c.model} year={c.makeYear} />
+            <ReviewLinks brand={spec.brand} model={spec.model} year={c.makeYear} />
           </LazySection>
           <LazySection sections={['videos']}>
-            <VideoReviews brand={c.brand} model={c.model} year={c.makeYear} />
+            <VideoReviews brand={spec.brand} model={spec.model} year={c.makeYear} />
           </LazySection>
           <LazySection sections={['wiki']}>
-            <CarWikiInfo brand={c.brand} model={c.model} year={c.makeYear} />
+            <CarWikiInfo brand={spec.brand} model={spec.model} year={c.makeYear} />
           </LazySection>
           <LazySection sections={['nearby']}>
-            <NearbyServices brand={c.brand} />
+            <NearbyServices brand={spec.brand} />
           </LazySection>
           <LazySection>
-            <TuningSection brand={c.brand} model={c.model} year={c.makeYear} body={c.body} />
+            <TuningSection brand={spec.brand} model={spec.model} year={c.makeYear} body={c.body} />
           </LazySection>
           <LazySection sections={['photos']}>
-            <VehiclePhotos brand={c.brand} model={c.model} year={c.makeYear} />
+            <VehiclePhotos brand={spec.brand} model={spec.model} year={c.makeYear} />
           </LazySection>
           <LazySection sections={['news']}>
-            <NewsSection brand={c.brand} model={c.model} year={c.makeYear} />
+            <NewsSection brand={spec.brand} model={spec.model} year={c.makeYear} />
           </LazySection>
           <LazySection sections={['social']}>
-            <SocialSection brand={c.brand} model={c.model} year={c.makeYear} />
+            <SocialSection brand={spec.brand} model={spec.model} year={c.makeYear} />
           </LazySection>
           <LazySection sections={['stock']}>
-            <StockSection brand={c.brand} model={c.model} year={c.makeYear} kind={c.kind} />
+            <StockSection brand={spec.brand} model={spec.model} year={c.makeYear} kind={c.kind} />
           </LazySection>
           <LazySection sections={['shares']}>
-            <SharePriceSection brand={c.brand} />
+            <SharePriceSection brand={spec.brand} />
           </LazySection>
           {c.brand && (
             <LazySection sections={['origin']} forceMount={originOpenSignal > 0}>

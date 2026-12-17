@@ -5240,6 +5240,8 @@
   "read.hub.showAll": "Показать все темы",
   "read.hub.showLess": "Свернуть",
   "catalog.title": "{{name}} в Украине",
+  "upfitter.basedOn": "на базе {{name}}",
+  "upfitter.hint": "Переоборудовано: {{name}}",
   "catalog.auction.line": "На украинских аукционах: {{lots}} лотов, продано {{sold}}",
   "catalog.auction.median": ", медиана цены продажи: {{price}}",
   "catalog.auction.link": "Все лоты этой марки",
