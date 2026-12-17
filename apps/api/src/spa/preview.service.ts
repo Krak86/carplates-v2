@@ -8,6 +8,7 @@ import {
   regionName,
   resolveVehicleColor,
   resolveVehicleKind,
+  upfitterBase,
   vehicleKindFromTitle
 } from '@carplates/shared'
 import type { VehicleColor } from '@carplates/shared'
@@ -41,6 +42,12 @@ const UNKNOWN_COLORS = new Set(['', 'невідомо', 'unknown'])
 
 const cap = (s: string | null | undefined): string | null =>
   s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : null
+
+/** The base car of an upfitter code (`СКС HI30-ПС` -> `Hyundai I30`), null for any other car. */
+export function baseName(brand: string | null | undefined, model: string | null | undefined): string | null {
+  const base = upfitterBase(brand, model)?.base
+  return base ? `${cap(base.brand)} ${base.model}` : null
+}
 
 /** Turns a plate/VIN into everything a link preview needs. Shared by the meta tags and the /og image. */
 @Injectable()
@@ -88,7 +95,11 @@ export class PreviewService {
     return {
       kind: 'plate',
       value: res.plate,
-      ...vehiclePageText(lang, { value: res.plate, car, year, extra: [c.fuel, res.region] }, 'plate'),
+      ...vehiclePageText(
+        lang,
+        { value: res.plate, car, year, extra: [c.fuel, res.region], base: baseName(c.brand, c.model) },
+        'plate'
+      ),
       card: {
         plate: res.plate,
         title: [car ?? '-', year].filter(Boolean).join(' · '),

@@ -1,6 +1,14 @@
 import { Inject, Injectable, Logger } from '@nestjs/common'
 import { brandPronunciation, catalogAlias, catalogMake, catalogModel, catalogYearStats } from '@carplates/db'
-import { CATALOG_TOP_MODELS, brandSlug, catalogStatsSchema, catalogYearStatsSchema, modelKey } from '@carplates/shared'
+import {
+  CATALOG_TOP_MODELS,
+  brandSlug,
+  catalogSlugs,
+  catalogStatsSchema,
+  catalogYearStatsSchema,
+  modelKey,
+  upfitterBase
+} from '@carplates/shared'
 import type {
   CatalogLookup,
   CatalogMake,
@@ -34,6 +42,25 @@ type Snapshot = {
 }
 
 const aliasKey = (brand: string, model: string): string => `${brand.trim().toLowerCase()}|${model.trim().toLowerCase()}`
+
+/** Known models in the `makeKey|modelKey` form `catalogSlugs` folds against. */
+const knownOf = (models: ReadonlyMap<string, CatalogModel>): Set<string> =>
+  new Set([...models.values()].map(m => `${m.make.replace(/[^a-z0-9]/g, '')}|${m.model}`))
+
+/**
+ * Sets `base` on every upfitter model (`sks/rds`): the base car's page and name, or null when the base has no page.
+ * Other models keep it absent.
+ */
+export function attachBases(models: Map<string, CatalogModel>): void {
+  const known = knownOf(models)
+  for (const m of models.values()) {
+    const hit = upfitterBase(m.topBrand, m.topModel)
+    if (!hit) continue
+    const slugs = catalogSlugs(hit.base.brand, hit.base.model, known)
+    const page = slugs ? models.get(`${slugs.make}/${slugs.model}`) : undefined
+    m.base = page ? { make: page.make, model: page.model, name: `${page.makeName} ${page.modelName}`.trim() } : null
+  }
+}
 
 /**
  * Model catalog read model: `catalog_model` rows kept in process memory (no per-request query, no Redis hop), reloaded
@@ -153,6 +180,7 @@ export class CatalogService {
         siblings: (byMake.get(r.makeSlug) ?? []).filter(s => s.model !== r.modelSlug).slice(0, SIBLINGS)
       })
     }
+    attachBases(models)
     const indexable = rows
       .filter(r => r.indexable && models.has(`${r.makeSlug}/${r.modelSlug}`))
       .sort((a, b) => a.rank - b.rank)

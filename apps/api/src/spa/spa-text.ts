@@ -1073,12 +1073,22 @@ export function sectionPageText(lang: Lang, base: PageText, section: string | un
   return { title: `${base.title} - ${label}`, description: `${lead} ${base.description}` }
 }
 
-type Facts = { value: string; car: string | null; year: string | null; extra: Array<string | null | undefined> }
+type Facts = {
+  value: string
+  car: string | null
+  year: string | null
+  extra: Array<string | null | undefined>
+  /** Base car of an upfitter code (\`Hyundai I30\`): the description says "на базі ...". */
+  base?: string | null
+}
+
+const BASED_ON: Record<Lang, string> = { ua: 'на базі', ru: 'на базе', en: 'based on' }
 
 /** Title/description for a plate or VIN page — "Cars UA - AA1234BB - Toyota Camry 2015". */
 export function vehiclePageText(lang: Lang, f: Facts, kind: 'plate' | 'vin' | 'other'): PageText {
   const year = f.year ? ` ${f.year}` : ''
-  const facts = [f.car, f.year, ...f.extra].filter(Boolean).join(', ')
+  const car = f.car && f.base ? `${f.car} ${BASED_ON[lang]} ${f.base}` : f.car
+  const facts = [car, f.year, ...f.extra].filter(Boolean).join(', ')
   const note =
     kind === 'other'
       ? OTHER_SOURCES_NOTE[lang]

@@ -2111,4 +2111,4 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 
 `СКС HI30-ПС` is a Hyundai i30 converted by ТОВ «Спец-Ком-Сервіс» (own WMI `Y69SKS`, ~16k cars). A curated code table maps upfitter model codes to the base car: catalog make `/cars/sks`, "на базі …" chip and base-car model sections. Design and per-session steps: [docs/upfitters-plan.md](docs/upfitters-plan.md).
 
-- [x] Step 1 shared table + tests · [x] 2 catalog taxonomy + report · [ ] 3 API + SPA · [ ] 4 web cards · [ ] 5 catalog page, docs, deploy notes
+- [x] Step 1 shared table + tests · [x] 2 catalog taxonomy + report · [x] 3 API + SPA · [ ] 4 web cards · [ ] 5 catalog page, docs, deploy notes
