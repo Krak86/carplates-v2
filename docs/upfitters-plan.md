@@ -21,7 +21,7 @@ Each step is one session (aim < 150k tokens). Start a session with: "continue do
 - [x] **5. Catalog page, docs, deploy notes** - `CatalogModelRoute` / `ModelSections` base line, logo fallback for `sks`, `docs/features-reference.md` section,
       release entry + app version (`docs-after-feature`), PLAN.md "After deploy" boxes (`deploy-change`: ingest image, `run-ingest.sh catalog`, purge `/cars` + `/api/catalog/`).
       Local `pnpm db:refresh-catalog` (15-25 min) and browser check of `/KA8072HH`, `/cars/sks/rds`.
-      Code and docs done; the local refresh + browser check is NOT yet run (see PLAN.md "Upfitter base models" box).
+      Code, docs and the local refresh + browser check done (2026-12-17).
 
 ## Design (read before any step)
 
