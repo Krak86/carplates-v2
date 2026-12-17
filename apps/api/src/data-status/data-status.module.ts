@@ -5,6 +5,7 @@ import { DataStatusService } from './data-status.service.js'
 
 @Module({
   controllers: [DataStatusController],
-  providers: [DataStatusService]
+  providers: [DataStatusService],
+  exports: [DataStatusService]
 })
 export class DataStatusModule {}

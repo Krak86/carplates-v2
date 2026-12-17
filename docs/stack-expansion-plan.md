@@ -1,6 +1,6 @@
 # Stack expansion: GraphQL + Apollo, Angular, Vue, Strapi, Astro, Next.js, WordPress (learning playground)
 
-> Status (2026-12-12): plan only, nothing built. Phase U (upgrade gate) comes first. Tick the boxes in PLAN.md "Stack expansion" as phases land.
+> Status (2026-12-17): Phase U is on prod since 2026-12-16 (24 h Sentry watch ends 2026-12-17 evening); phases 0-7 not started. Phase U (upgrade gate) comes first. Tick the boxes in PLAN.md "Stack expansion" as phases land.
 
 ## Decisions log
 
@@ -9,6 +9,8 @@
 - 2026-12-12: Strapi lives in the repo but outside the pnpm workspace (own npm lockfile).
 - 2026-12-12: Angular + Vue admins are static files served by Caddy on the VPS. Landing on Cloudflare Pages, console on Vercel Hobby.
 - 2026-12-12: Phase U (upgrade libs, TS 6.0, Nest 12 spike, verify all current apps) is a hard gate before anything new starts.
+- 2026-12-17: **Admins get a manual "Run refresh" button** (Angular admin, Phase 2 step 7), built as a job-request queue: the `refreshDerived` GraphQL mutation only inserts a request row; a VPS cron worker (every minute, a cheap check that does nothing when the queue is empty) runs it in the `ingest` image. The API never spawns processes. The button is not about automatic updates: those stay on the existing cron jobs.
+- 2026-12-17: **Admin-only GraphiQL = the cheapest option: one static `graphiql.html` in the Angular admin (Phase 2 step 11), no API code.** Same origin as `/api` through Caddy, so the admin session cookie works; prod introspection stays off (the page loads the committed `schema.graphql`). Checked locally 2026-12-17: a browser address-bar GET to `/api/graphql` is refused by Apollo's CSRF prevention (`BAD_REQUEST`, expected); a `fetch` POST with `content-type: application/json` works (109 makes). Bruno/Altair/Postman cover local use until step 11.
 - 2026-12-13: WordPress = a `carsua` partner plugin (block + shortcode for dealer/forum/insurance sites) + a demo WP site on the VPS, not a second CMS (Strapi + Astro keep that job). WordPress Playground for dev and CI. AI: Claude Code builds the plugin, the WP MCP Adapter lets it run the demo site. Phase 7, independent of phases 1-6, so it may be pulled earlier.
 
 ## Context
@@ -139,8 +141,12 @@ Why this order: phases 1-2 need no outside account and teach the GraphQL server 
 2. Re-run the npm version check, then add pnpm **catalog** entries for the shared versions: `react`, `react-dom`, `zod`, `graphql`, `@apollo/client`, `vite`.
 3. `pnpm-workspace.yaml`: add `'!apps/cms'`. Root `dev` → filter web+api+shared, plus `dev:ng`, `dev:vue`, `dev:cms`, `dev:landing`, `dev:console`.
 4. Root ESLint: ignore the `apps/admin-ng`, `admin-vue`, `landing`, `console` and `cms` folders. Each app lints itself.
-5. API: `ServiceTokenGuard` (header `x-service-token`, env `CONSOLE_SERVICE_TOKEN` in `env.ts`) + `GET /api/admin/check?email=` (is the email `role='admin'`?) with a unit test. Follow the `docs/checklists.md` new-endpoint item.
+5. API: `ServiceTokenGuard` (header `x-service-token`, env `CONSOLE_SERVICE_TOKEN` in `env.ts`) + `GET /api/admin/check?email=` (is the email `role='admin'`?) with a unit test. Follow the the matching `.claude/skills/` checklist new-endpoint item.
 6. CI skeleton: `.github/workflows/apps.yml` (section 5) + an extra paths list in `deploy.yml` for the new VPS pieces.
+
+**Built 2026-12-17** (steps 2-6, see PLAN.md "Stack expansion"): catalog (`react`, `react-dom`, `zod`, `graphql`, `@apollo/client`, `vite`), `!apps/cms`, `dev:*` scripts, ESLint ignores, `ServiceTokenGuard` + `GET /api/admin/check`, `apps.yml` skeleton. Not built: the `deploy.yml` extra paths list (comes with Phases 2-3 together with `deploy-admins.yml` / `deploy-cms.yml`), the `CONSOLE_SERVICE_TOKEN` repo secret (needed before Phase 6), a real-Postgres int test for `/api/admin/check`.
+
+How `apps.yml` relates to deploys: it runs on `pull_request` only, in parallel with `ci.yml` / `a11y.yml`, and each app job starts only when its paths changed (all skipped until the folders exist). It never deploys. VPS pieces (admins, cms) deploy through `deploy.yml` on push to `main` with their own reusable workflow; landing deploys via Cloudflare Pages and console via Vercel, never through our workflows.
 
 ### Phase 1 - GraphQL in `apps/api`
 
@@ -155,6 +161,10 @@ Why this order: phases 1-2 need no outside account and teach the GraphQL server 
 9. `packages/graphql`: committed `schema.graphql` + `codegen.ts`, and a CI check that the schema snapshot is up to date.
 10. Deploy (normal api deploy, flag on) → check with a prod `curl`, then the depth-limit rejection.
 
+**Built 2026-12-17** (steps 1-4, see PLAN.md "Stack expansion"): `@apollo/server` 6.0.0, `@pothos/core` 4.18.1, `graphql` (catalog) pinned in `apps/api`; `@apollo/protobufjs` set to `false` in `allowBuilds` (postinstall is only an optional version check, like `protobufjs`). `src/graphql/`: `schema.ts` (`buildSchema({ catalog })`, no Nest needed, `Make` + `Model` + `makes`), `fastify-handler.ts` (`handleGraphql`, uses Apollo's `HeaderMap`, rejects incremental delivery), `graphql.service.ts` (starts Apollo in `onModuleInit`, registers `GET|POST /api/graphql` via `HttpAdapterHost`, context `{ sessionUser }`, introspection off in production), `GRAPHQL_ENABLED` in `env.ts` (off by default). Tests: `fastify-handler.test.ts` (Fastify `inject`), `graphql.int.test.ts` (real Nest + Postgres; the flag is set in `vi.hoisted` because `loadEnv` caches).
+
+**Built 2026-12-17, second half** (steps 5-9): `Model { recalls }`, `Recall`, `PlateLookup` (input through `normalizePlate`, no VIN, null when unknown), `RegionStats`, `make(id)`; `loaders.ts` (request-scoped `dataloader` 2.2.3: each make and each model's recalls is read once per request); `limits.ts` = depth 8, 15 aliases, cost 1000 (list fields x10, so `makes { models { recalls } }` is refused and `make(id) { ... }` is not). **Deviations from the plan:** (1) armor packages are not used: they depend on `graphql@16`, which would put two realms next to our 17.1 (`Cannot use GraphQLList from another module or realm`), so the three rules are ours, structural, no `instanceof`. (2) The route stays a bare Fastify route (api-nest rule: no `@Res()`), so `AppThrottlerGuard` cannot apply; `GraphqlService.limit` calls the same `ThrottlerStorage` (60/min per IP, `GRAPHQL_THROTTLE`). (3) CSP: the Caddy site policy skips `/api/graphql`, which has its own `default-src 'none'`. Admin: Pothos `scope-auth` 4.6.0, scope `admin` = session role admin or a valid `x-service-token`; `ingestRuns` (`registry.job_runs`), `dataStatus`, `queueStats` (nullable so one denied field does not null the response; error code `FORBIDDEN`). **`refreshDerived` is not built**: it exists only as a `scripts/` CLI that spawns 16 `tsx` processes in the `ingest` image; the API image has neither. **Decision 2026-12-17: built with Phase 2 step 7 as a manual admin button** (see the Phase 2 list below for the pieces). `packages/graphql/schema.graphql` is printed by `pnpm --filter @carplates/api graphql:schema`; `schema-snapshot.test.ts` (child process, because graphql 17's ESM/CJS dual build breaks `printSchema` under vitest) is the CI check. `codegen.ts` waits for Phase 2 (nothing to generate without documents). Env: `GRAPHQL_ENABLED` is a repo variable, wired in `deploy-api.yml` + `sync-env.sh`.
+
 ### Phase 2 - Angular admin `apps/admin-ng` (ingest and jobs dashboard)
 
 1. `ng new admin-ng --standalone --zoneless --style=css --ssr=false` inside `apps/`, TS `~6.0` (the root catalog after U1, else a local devDep), Vitest runner, base href `/admin-ng/`.
@@ -163,10 +173,17 @@ Why this order: phases 1-2 need no outside account and teach the GraphQL server 
 4. `provideApollo` (apollo-angular 14) + codegen typed documents from `packages/graphql`.
 5. Page 1: Data status table (`dataStatus` query, signals, `@for`/`@if`, `httpResource` for REST bits).
 6. Page 2: Ingest runs list + detail route (router `withComponentInputBinding`).
-7. Page 3: "Run refresh" button → `refreshDerived` mutation, optimistic UI, toast.
+7. Page 3: "Run refresh" button → `refreshDerived` mutation, optimistic UI, toast. The backend pieces land in the same step (the button is the only consumer):
+   - `scripts/src/jobs.ts`: a `derived-refresh` job (`tsx src/derived-refresh-cli.ts`, a thin CLI around the existing `refreshDerived()`; timeout from the slowest observed run + margin) so `run-job.ts` logs it in `job_runs` like every other job. Add it to the `run-ingest.sh` usage line.
+   - Migration `registry.job_requests` (`id`, `job` text, `requested_by` text, `requested_at`, `claimed_at`, `status` `queued|running|done|failed`) with a partial unique index on `(job) WHERE status IN ('queued','running')` so double clicks collapse (map `23505` to "already queued", not a 500). Backward-compatible (new table).
+   - `refreshDerived(job: JobName!)` mutation (scope `admin`): job must be in a small allowlist (`derived-refresh` first; others later only if wanted), inserts the row, returns it. No process spawning, no Docker socket in the API. A Zod-validated enum, an audit line (who and when) in the log.
+   - `jobRequests` admin query (or extend `ingestRuns`) so the UI polls queued/running/done.
+   - VPS: `infra/vps/run-queued-job.sh` (sources `lib.sh`, claims one queued row with `UPDATE ... WHERE id = (SELECT ... FOR UPDATE SKIP LOCKED) RETURNING`, calls `run-ingest.sh <job>`, writes done/failed) + a crontab line in `infra/vps/ingest.cron` (`* * * * *`, with `flock` so runs never overlap) + the script in the deploy workflow `paths` (`deploy-change` skill). Idle cost is one tiny query a minute.
+   - Tests: mutation refused for non-admin, allowlist enforced, double request collapses (int test with real Postgres), schema snapshot regenerated.
 8. Signal Forms filter bar (date range, source). Tailwind v4 with the same tokens as `global.css`.
 9. Tests (Vitest + Angular testing), `@angular-eslint`, i18n optional (uk/en).
 10. Deploy: CI builds `dist/admin-ng/browser` → VPS volume → Caddy `handle_path /admin-ng/*` with `try_files {path} /index.html` + CSP headers (`csp/caddyfile-headers.test.ts`). Test on prod: an admin sees data, a non-admin gets 403.
+11. **Admin GraphiQL playground (last GraphQL step, optional, after step 10 is live).** An "API playground" sidebar link opens `public/graphiql.html` (served at `/admin-ng/graphiql.html`, or in an iframe on a page). It is a single static file: GraphiQL 5 + `@graphiql/toolkit` + `graphql` as ESM imports with an import map (exact pins; copy the markup from the `graphiql-cdn` example in the graphiql repo), `createGraphiQLFetcher({ url: '/api/graphql', credentials: 'include' })`, and `schema` built from a copy of `packages/graphql/schema.graphql` (copied into the admin build; check that the GraphiQL `schema` prop accepts it, otherwise allow introspection for admins only with a small Apollo plugin). Optional `@graphiql/plugin-explorer` for click-to-build queries. Rules: the page is reachable only after the same admin check the shell does (non-admins get the "Sign in" link, and the API still returns 403 on admin fields); Caddy CSP exception for that one file only (the CDN host), or vendor the packages into the build instead if the exception is unwanted; armor limits and throttle stay on. Test: an admin runs `{ makes { name } }` and `{ ingestRuns { job status } }`; a non-admin gets the public queries only.
 
 ### Phase 3 - Strapi `apps/cms` (VPS)
 
@@ -275,7 +292,7 @@ The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/a
 
   Each job runs `./.github/actions/setup-node-pnpm` with `filter: '@carplates/<app>...'` (installs only that app + its deps), then lint/test/build. The existing `ci.yml` keeps its scope (web/api/packages): the root `vitest` projects and ESLint don't include the new apps, so editing one line of Vue never runs the React/API suite, and vice versa.
 
-- **Deploys**: `deploy.yml` (push to main) gets `apps/admin-ng/**`, `apps/admin-vue/**`, `apps/cms/**` in `paths` and new components `admins` and `cms` in its "auto = what changed" logic, with new reusable `deploy-admins.yml` / `deploy-cms.yml`. Shell goes in `infra/ci/*.sh` (CLAUDE_RULES). Landing and console are deployed by Cloudflare Pages (build watch paths) and Vercel (ignored build step), never by our workflow.
+- **Deploys**: `deploy.yml` (push to main) gets `apps/admin-ng/**`, `apps/admin-vue/**`, `apps/cms/**` in `paths` and new components `admins` and `cms` in its "auto = what changed" logic, with new reusable `deploy-admins.yml` / `deploy-cms.yml`. Shell goes in `infra/ci/*.sh` (.claude/rules). Landing and console are deployed by Cloudflare Pages (build watch paths) and Vercel (ignored build step), never by our workflow.
 - Optional later: Turborepo remote cache. `pnpm --filter ...[origin/main]` already gives "only changed + dependents".
 
 ## 7. Verification (per phase, before starting the next)

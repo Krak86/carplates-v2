@@ -256,7 +256,7 @@ export type JncapRatingsResponse = z.infer<typeof jncapRatingsResponseSchema>
 /**
  * C-NCAP's own normalized size/body classes (`carKind` in its API) — an enumerable set
  * confirmed against the full real dump (2026-09-25), not guessed. Declared as a const array
- * with the type derived from it (never write both, see CLAUDE_RULES.md) so the ingest-time
+ * with the type derived from it (never write both, see .claude/rules/*.md) so the ingest-time
  * translation stays exhaustive: a new class the source starts using shows up as a type error,
  * not a silently-dropped value.
  */

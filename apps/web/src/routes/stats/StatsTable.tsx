@@ -28,7 +28,7 @@ import type { StatsRow } from '@/routes/stats/types'
 import SortableHeader from '@/components/ui/SortableHeader'
 
 // Rows past this many get windowed rendering instead of a plain map — matches
-// CLAUDE_RULES.md's "virtualize 50+ rows". Only stats_by_region_year (~380
+// .claude/rules/*.md's "virtualize 50+ rows". Only stats_by_region_year (~380
 // rows) crosses it today.
 const VIRTUALIZE_THRESHOLD = 50
 const ROW_HEIGHT_PX = 40

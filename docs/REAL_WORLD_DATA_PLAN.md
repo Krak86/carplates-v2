@@ -194,7 +194,7 @@
 
 ## R6b start notes (what is left of R6, kept for history)
 
-- Read first: "R6 results" above, `docs/features-reference.md` "Semantic search" and "AI chat API", `docs/ai-chat-plan.md`, `docs/checklists.md` ("Docs after a feature", "Edge cache").
+- Read first: "R6 results" above, `docs/features-reference.md` "Semantic search" and "AI chat API", `docs/ai-chat-plan.md`, the matching `.claude/skills/` checklist ("Docs after a feature", "Edge cache").
 - Left: (1) real-world + Finnish facts in the model knowledge chunks (`scripts/src/ai-sources.ts` catalog docs, from `buildFuelRealOverview` / `fuelRealYearRows` / `fiOldShare`; run `pnpm ai:index`, then `pnpm ai:golden`); (2) fun cards "real vs label" and "typical km": ask the owner first what form they take (the existing `/fun-cards` are novelty documents); (3) release note in the newest `shared/src/releases/<yyyy-mm>.ts` with the app version, About text, `/mcp` page wording for `realWorldFuel` and the `real_world_fuel` chat tool; (4) owner-only: Cloudflare Cache Rule for `/api/fi-stats*` and `/api/fuel/real-world*`; confirm `DEFAULT_PRICES`.
 - Write-up goes to `docs/plan-done.md` ("R6"), then tick the PLAN.md box.
 
@@ -217,7 +217,7 @@
 
 ## Working notes for the next session
 
-- Read first: `docs/DATASETS_PLAN.md` ("Round 2", "Refresh cadence", "Method notes"), `docs/features-reference.md` sections "RDW specs" and the fuel / CO2 badge one, `docs/checklists.md`.
+- Read first: `docs/DATASETS_PLAN.md` ("Round 2", "Refresh cadence", "Method notes"), `docs/features-reference.md` sections "RDW specs" and the fuel / CO2 badge one, the matching `.claude/skills/` checklist.
 - Reuse: `scripts/src/fuel-economy-eea.ts` (DiscoData SQL, yearly slices), `scripts/src/rdw.ts` (aggregate + `--from-csv`), `packages/shared/src/fuelMatch.ts`, `rdwMatch.ts`, `vdbMatch.ts`.
 - Downloads are untrusted data: put the Traficom zip (~1 GB raw) in its own empty folder outside the repo (e.g. `scripts/.data/traficom/`, git-ignored), never commit it; write throwaway scripts elsewhere.
   No Python on this machine: use Node/`tsx`. Stream the CSV, do not load it whole.
@@ -225,7 +225,7 @@
 - **Files already downloaded (R0):** `scripts/.data/traficom/raw/tieliikenteen_avoindata_30_09_2026.csv` + `luokitukset.xlsx`; `scripts/.data/obfcm/data.csv` + `desc.xlsx` (git-ignored, re-download links in "R0 findings"). The R0 profiling scripts were throwaway (not kept); stream with `readline` + `latin1` (Traficom) / a real CSV parser (OBFCM).
 - **R1 must-dos from R0:** latin1 + `;`, skip rows with a wrong column count, scope M1/M1G, make = text before the first comma, strip a leading make token from `kaupallinenNimi`, odometer bound 0 < km <= 1,000,000, first-use year from `kayttoonottopvm`, PHEV = `sahkohybridinluokka` 01.
 - **R2 start notes (from R1, done):** the pattern to copy is `scripts/src/traficom.ts` + `traficom-parse.ts` (pure parse/aggregate module with unit tests, CLI with `--dry-run` / `--match-rate` / `--from-csv` / `--export-csv`, one `CSV_COLUMNS` list for both CSV directions, `ON CONFLICT DO UPDATE`), migration `0117` (next number: 0118), thresholds in a shared `*Match.ts`. OBFCM needs a real CSV parser (3,609 lines with commas in text) and an explicit `EEA_Mh` -> brand map (see "OBFCM" findings). Rebuild `@carplates/shared` and `@carplates/db` after edits (`pnpm --filter ... build`). Run `pnpm db:migrate` only after the count check below.
-- **R3 start notes (from R2):** tables are filled locally (`fi_vehicle_stats` 21,373 rows, `fuel_real_world` 3,569 rows); the VPS gets them via `ingest:ratings:csv` after deploy (add the boxes under "After deploy" in PLAN.md). Use `selectFuelRealWorld(makeRows, modelKey, {year, fuel, capacity})` (shared) for OBFCM and `pickRdwYear` + `matchFiModel` for Traficom. Fetch rows by `makeKey(brand)` like `apps/api/src/fuel/fuel.service.ts`. Contracts go in their own files (`fuelReal.ts`, `fi.ts`) with `.nullable().optional()` fields; PHEV rows have no gap, show electric share instead; scope `model` must say "registered 2021-2023"; the roll-up is an n-weighted mean (say so). Read `docs/checklists.md` (new endpoint) first.
+- **R3 start notes (from R2):** tables are filled locally (`fi_vehicle_stats` 21,373 rows, `fuel_real_world` 3,569 rows); the VPS gets them via `ingest:ratings:csv` after deploy (add the boxes under "After deploy" in PLAN.md). Use `selectFuelRealWorld(makeRows, modelKey, {year, fuel, capacity})` (shared) for OBFCM and `pickRdwYear` + `matchFiModel` for Traficom. Fetch rows by `makeKey(brand)` like `apps/api/src/fuel/fuel.service.ts`. Contracts go in their own files (`fuelReal.ts`, `fi.ts`) with `.nullable().optional()` fields; PHEV rows have no gap, show electric share instead; scope `model` must say "registered 2021-2023"; the roll-up is an n-weighted mean (say so). Read the matching `.claude/skills/` checklist (new endpoint) first.
 - **R4 start notes (from R3):** use `fuelQuery` data `.realWorld` (already on the offline `fuel` group) and `fiStatsQuery`; the colour/body/gearbox values are Traficom codes (R1 list), translate in the web; scope `model` must say "registered 2021-2023", the roll-up is an n-weighted mean; PHEV shows kWh/100 km and the electric share, never a gap.
 - **R5 start notes (from R4):** reuse `FiMileage.helpers.ts` (`mileageYears`, `countYears`, `ageOf`) and `ColumnChart` for the catalog mileage / still-on-the-road charts, `fi.colour.*` / `fi.body.*` keys for shares, `RealWorldFuel.helpers.ts` (`formatGap`, `yearRange`) for gaps; the catalog needs the packs of its route (these keys are core).
 - **R6 start notes (from R5):** new endpoints to expose: `/api/fi-stats` (+ `/overview`), `/api/fuel/real-world` (+ `/overview`): decide `PUBLIC_API_PATH_PREFIXES`, MCP tool fields (`catalog_model`), Cloudflare cache rules; pure builders `buildFuelRealOverview` / `buildFiOverview` / `fiOldShare` are reusable for AI chat facts and fun cards; `/data-status` rows (`datasets.ts`, `data-status.service.ts`) and SCHEDULE.md (Traficom quarterly, OBFCM yearly); confirm `DEFAULT_PRICES`; "Resume here": R6.
@@ -247,7 +247,7 @@
 - [x] **R4 Result card, done 2026-12-15.** See "R4 results". Original brief: Fuel row + cost calculator, Mileage block, Specs fallback; i18n keys in the owning packs; About credits.
 - [x] **R5 Catalog, compare, rankings, `/fuel`, `/stats`, done 2026-12-15.** See "R5 results".
 - [x] **R6 Extras, done 2026-12-15 (see "R6 results" and "R6b results").** AI chat / semantic search knowledge, MCP tool fields, fun cards, `/data-status` rows, refresh cadence in `docs/SCHEDULE.md` (Traficom quarterly, OBFCM
-      yearly), docs per `docs/checklists.md`.
+      yearly), docs per the matching `.claude/skills/` checklist.
 
 ## Verification (per stage)
 

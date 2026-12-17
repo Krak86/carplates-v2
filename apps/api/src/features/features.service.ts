@@ -39,6 +39,16 @@ export class FeaturesService {
   }
 
   /** Every account, newest first, with the features it has switched on — the admin page's "incoming" list. */
+  /** Is there an account with this email (case-insensitive) holding `role = 'admin'`? */
+  async isAdminEmail(email: string): Promise<boolean> {
+    const rows = await this.dbService.db
+      .select({ role: users.role })
+      .from(users)
+      .where(sql`lower(${users.email}) = lower(${email})`)
+      .limit(1)
+    return rows[0]?.role === 'admin'
+  }
+
   async listUsers(): Promise<AdminUser[]> {
     const rows = await this.dbService.db
       .select({

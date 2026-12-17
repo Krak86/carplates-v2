@@ -67,7 +67,7 @@ Not CSS blend modes. Draw to a `<canvas>` (`object-fit: cover`, same box as the 
 ### API
 
 `GET /api/wiki/recolor?brand&model&year` -> `{ imageUrl, bucket, lab, maskUrl, w, h } | null` (nullable, optional fields; contract in its own file `packages/shared/src/wikiRecolor.ts`, so offline data survives).
-`GET /api/wiki/paint/:id.webp` serves the mask, immutable cache. Edge-cache checklist (`docs/checklists.md`), `@Throttle`, Cloudflare cache rule.
+`GET /api/wiki/paint/:id.webp` serves the mask, immutable cache. Edge-cache checklist (the matching `.claude/skills/` checklist), `@Throttle`, Cloudflare cache rule.
 
 ### UI (`WikiHeroImage.tsx`, free top-right corner; top-left has the DB / Wiki live label, bottom corners the refresh button and credit)
 
@@ -90,7 +90,7 @@ Phase A (steps 1-6) is the recolour on the existing hero photo. Phase B (7-8) ad
 5. **Web filter.** `lib/queries.ts` `wikiRecolorQuery` (online only, silent failure), `use-wiki-recolor.ts` (decides apply / skip), `WikiRecolorCanvas.tsx`, button + swatch + text in `WikiHeroImage.tsx`, store flag, i18n ua / ru / en, colour names from the existing colour labels.
    Decisions: online only, no `offline-cache.ts` entry (the filter is decoration, the original photo is the offline fallback); `/api/wiki/recolor` stays out of `PUBLIC_API_PATH_PREFIXES`; the card bundle is unchanged (the client asks `recolor` itself after the hero resolves). Apply the filter only when `recolor.imageUrl` equals the hero `image.url`.
    Tests: skip when close colour, no colour, disabled, mask error; component renders the button only when applicable.
-6. **Docs and credits.** `docs/checklists.md` "Docs after a feature": plan-done, PLAN, features-reference section "Wiki photo colour filter", `releases.ts`, About (`FEATURES`, and the CC BY-SA "modified" note under `SOURCES`).
+6. **Docs and credits.** the matching `.claude/skills/` checklist "Docs after a feature": plan-done, PLAN, features-reference section "Wiki photo colour filter", `releases.ts`, About (`FEATURES`, and the CC BY-SA "modified" note under `SOURCES`).
 7. **Candidate photos.** `registry.wiki_image_candidate` (brand, model, year span, url, size, title, author, licence, bucket, lab, status, quality), scan `scripts/src/wiki-candidates.ts`
    (Commons search up to 40 results, drop interior / engine / logo / wheel titles, width at least 1000, filter by the year in the title or the generation from `model_generations`, run step 2's analysis),
    API `GET /api/wiki/photos?brand&model&year&color` (best colour match first, then others), hero uses a colour-matched candidate when one exists (no filter then).

@@ -21,6 +21,7 @@ pnpm ingest:iihs       # scrape/refresh IIHS (US, insurance-industry-funded) rat
 pnpm ingest:iihs:csv   # load real IIHS ratings from the committed CSV — seconds, no scraping
 pnpm export:iihs:csv   # re-dump the DB table to that CSV — run after every real re-scrape
 pnpm export:model-families:csv   # review CSV of ZAZ/Daewoo raw (brand, model) → modelFamily() family → scripts/.data/model-families.csv (not seeded)
+pnpm report:upfitters   # СКС / АП upfitter coverage: model codes by car count, mapped to a base car (UPFITTER_MODELS) or not, mapped %; --top N, --all. Read-only
 pnpm ingest:fuel      # fuel/CO2 reference data: EPA (fueleconomy.gov zip) + EEA (DiscoData SQL API, 2010+, grouped
                        # server-side) -> registry.fuel_economy; --only epa|eea, --dry-run, --refresh. See PLAN.md
 pnpm ingest:fuel:csv  # load the committed fuel CSV (4 MB gz) — seconds, no downloads

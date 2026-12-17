@@ -1,0 +1,12 @@
+---
+paths:
+  - '**/package.json'
+  - 'pnpm-workspace.yaml'
+  - 'pnpm-lock.yaml'
+---
+
+# pnpm workspace / lockfile
+
+- **After adding a workspace package or changing any dependency, run `pnpm install --frozen-lockfile --lockfile-only` before finishing** - it is exactly what CI's `setup-node-pnpm` runs. `pnpm install --lockfile-only` alone is not enough proof.
+- **A workspace package with no `dependencies`/`devDependencies` gets no importer in `pnpm-lock.yaml`** (pnpm 12 omits it), yet `--frozen-lockfile` fails with `ERR_PNPM_PACKAGE_MANAGER_NO_IMPORTER` and breaks every CI job. Fix: add `  packages/<name>: {}` to the lockfile `importers` (alphabetical), or give the package a real devDependency (e.g. `typescript: 'catalog:'`). Hit by `packages/graphql`.
+- Commit `pnpm-lock.yaml` together with the `package.json` change.

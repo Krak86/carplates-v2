@@ -17,11 +17,11 @@ inputs:
   dockerhub-username:
     description: Optional Docker Hub username (composite actions cannot read secrets, so the caller passes it); authenticated pulls avoid 429s
     required: false
-    default: ""
+    default: ''
   dockerhub-token:
     description: Optional Docker Hub access token
     required: false
-    default: ""
+    default: ''
 outputs:
   owner:
     description: Lowercased repository owner (the GHCR namespace)

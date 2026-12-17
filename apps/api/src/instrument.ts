@@ -1,6 +1,6 @@
 // Sentry must be initialized before any other import that it instruments, so
-// main.ts imports this file first. No-ops unless ENABLE_TELEMETRY=true and a DSN
-// is present — local dev never touches the quota.
+// main.ts imports this file first. No-ops unless NODE_ENV=production, ENABLE_TELEMETRY=true
+// and a DSN is present — local dev and tests never touch the quota or the prod issue feed.
 import * as Sentry from '@sentry/nestjs'
 
 import { loadEnv, telemetryEnabled } from './env.js'

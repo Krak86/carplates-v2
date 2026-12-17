@@ -1,0 +1,145 @@
+name: Apps
+
+# PR checks for the stack-expansion apps (docs/stack-expansion-plan.md section 6). Each app has its own job, gated by a path filter, so a
+# one-line change in apps/admin-vue never runs the React/API suite (ci.yml keeps web/api/packages) and vice versa.
+# Skeleton (Phase 0): the app folders do not exist yet, so every filter is false and every job is skipped. Each phase fills in its job's steps.
+# Deploys are not here: deploy.yml (VPS pieces), Cloudflare Pages (landing) and Vercel (console).
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      admin-ng: ${{ steps.filter.outputs.admin-ng }}
+      admin-vue: ${{ steps.filter.outputs.admin-vue }}
+      cms: ${{ steps.filter.outputs.cms }}
+      landing: ${{ steps.filter.outputs.landing }}
+      console: ${{ steps.filter.outputs.console }}
+      wp-carsua: ${{ steps.filter.outputs.wp-carsua }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            admin-ng:
+              - 'apps/admin-ng/**'
+              - 'packages/graphql/**'
+              - 'packages/shared/**'
+            admin-vue:
+              - 'apps/admin-vue/**'
+              - 'packages/graphql/**'
+              - 'packages/shared/**'
+            cms:
+              - 'apps/cms/**'
+            landing:
+              - 'apps/landing/**'
+              - 'packages/shared/**'
+            console:
+              - 'apps/console/**'
+              - 'packages/graphql/**'
+              - 'packages/shared/**'
+            wp-carsua:
+              - 'apps/wp-carsua/**'
+
+  admin-ng:
+    needs: changes
+    if: needs.changes.outputs.admin-ng == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          filter: '@carplates/admin-ng...'
+      - run: pnpm --filter @carplates/shared build
+      - run: pnpm --filter @carplates/admin-ng lint
+      - run: pnpm --filter @carplates/admin-ng test
+      - run: pnpm --filter @carplates/admin-ng build
+
+  admin-vue:
+    needs: changes
+    if: needs.changes.outputs.admin-vue == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          filter: '@carplates/admin-vue...'
+      - run: pnpm --filter @carplates/shared build
+      - run: pnpm --filter @carplates/admin-vue lint
+      - run: pnpm --filter @carplates/admin-vue test
+      - run: pnpm --filter @carplates/admin-vue build
+
+  landing:
+    needs: changes
+    if: needs.changes.outputs.landing == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          filter: '@carplates/landing...'
+      - run: pnpm --filter @carplates/shared build
+      - run: pnpm --filter @carplates/landing lint
+      - run: pnpm --filter @carplates/landing test
+      - run: pnpm --filter @carplates/landing build
+
+  console:
+    needs: changes
+    if: needs.changes.outputs.console == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          filter: '@carplates/console...'
+      - run: pnpm --filter @carplates/shared build
+      - run: pnpm --filter @carplates/console lint
+      - run: pnpm --filter @carplates/console test
+      - run: pnpm --filter @carplates/console build
+
+  # Strapi is outside the pnpm workspace (own npm lockfile), so no setup-node-pnpm.
+  cms:
+    needs: changes
+    if: needs.changes.outputs.cms == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/cms
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/cms/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  # Phase 7 fills this in: composer + phpcs + PHPStan, wp-scripts build, Playground e2e.
+  wp-carsua:
+    needs: changes
+    if: needs.changes.outputs.wp-carsua == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: echo "wp-carsua checks arrive in Phase 7"

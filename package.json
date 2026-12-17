@@ -12,7 +12,12 @@
     "pnpm": ">=12"
   },
   "scripts": {
-    "dev": "pnpm -r --parallel dev",
+    "dev": "pnpm --parallel --filter ./apps/web --filter ./apps/api --filter \"./packages/*\" dev",
+    "dev:ng": "pnpm --filter @carplates/admin-ng dev",
+    "dev:vue": "pnpm --filter @carplates/admin-vue dev",
+    "dev:cms": "npm --prefix apps/cms run develop",
+    "dev:landing": "pnpm --filter @carplates/landing dev",
+    "dev:console": "pnpm --filter @carplates/console dev",
     "build": "pnpm --filter @carplates/shared --filter @carplates/db --filter @carplates/ai build && pnpm --filter @carplates/api --filter @carplates/web build",
     "tunnel": "pnpm --filter @carplates/scripts tunnel",
     "fetch:zakon-font": "pnpm --filter @carplates/scripts fetch:zakon-font",
@@ -67,6 +72,7 @@
     "ingest:iihs": "pnpm --filter @carplates/scripts ingest:iihs",
     "ingest:iihs:csv": "pnpm --filter @carplates/scripts ingest:iihs:csv",
     "export:model-families:csv": "pnpm --filter @carplates/scripts export:model-families:csv",
+    "report:upfitters": "pnpm --filter @carplates/scripts report:upfitters",
     "export:model-labels": "pnpm --filter @carplates/scripts export:model-labels",
     "alpr:labels": "pnpm --filter @carplates/scripts export:model-labels && docker compose -f infra/docker-compose.alpr.yml run --rm --no-deps -v ./services/alpr/models:/app/models -v ./services/alpr/tools:/app/tools:ro -v ./services/alpr/car_models.lock.json:/app/car_models.lock.json:ro --entrypoint sh alpr -c \"pip install -q --target /tmp/p tokenizers && python -m tools.fetch_car_models --text && PYTHONPATH=/tmp/p python -m tools.build_text_emb\"",
     "export:iihs:csv": "pnpm --filter @carplates/scripts export:iihs:csv",

@@ -52,8 +52,15 @@ describe('infra/Caddyfile trusted_proxies (security-wiki step 18)', () => {
 })
 
 describe('infra/Caddyfile security headers', () => {
-  it('defines the site and Telegram-frame CSP headers independently', () => {
-    expect(cspHeaders).toHaveLength(2)
+  it('defines the site, Telegram-frame and GraphQL CSP headers independently', () => {
+    expect(cspHeaders).toHaveLength(3)
+  })
+
+  it('the site policy skips /api/graphql, which gets default-src none and no framing', () => {
+    expect(caddyfile).toMatch(/@notTelegramFrame not path \/telegram-frame\.html \/api\/graphql$/m)
+    const gql = cspHeaders[2]?.value
+    expect(gql).toContain("default-src 'none'")
+    expect(gql).toContain("frame-ancestors 'none'")
   })
 
   it('every {vars.*} placeholder in a CSP header has a row', () => {

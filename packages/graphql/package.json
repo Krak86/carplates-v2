@@ -1,0 +1,9 @@
+{
+  "name": "@carplates/graphql",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The GraphQL contract: schema.graphql is printed from apps/api (pnpm --filter @carplates/api graphql:schema) and checked by a unit test. Phase 2+ apps run codegen against it.",
+  "files": [
+    "schema.graphql"
+  ]
+}

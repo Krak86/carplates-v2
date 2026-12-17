@@ -30,6 +30,13 @@ export default tseslint.config(
       '**/.vite/**',
       'eslint-rules/**',
       '.claude/mods/**',
+      // Own toolchains (Angular, Vue, Astro, Next, Strapi, WordPress): each app lints itself (docs/stack-expansion-plan.md).
+      'apps/admin-ng/**',
+      'apps/admin-vue/**',
+      'apps/landing/**',
+      'apps/console/**',
+      'apps/cms/**',
+      'apps/wp-carsua/**',
       'services/alpr/eval.mjs',
       'services/alpr/eval-faces.mjs',
       'services/alpr/eval-vehicle.mjs',
@@ -149,7 +156,7 @@ export default tseslint.config(
       'react-hooks/purity': 'warn',
       'react-hooks/static-components': 'warn',
       'react-hooks/incompatible-library': 'warn',
-      // off to avoid churn on legacy patterns — enforced by hand per CLAUDE_RULES.md
+      // off to avoid churn on legacy patterns — enforced by hand per .claude/rules/*.md
       'react-hooks/set-state-in-effect': 'off',
       'react-hooks/refs': 'off',
       'store-rules/no-bare-usestore': 'error',

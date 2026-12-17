@@ -80,6 +80,7 @@ jobs:
           MAIL_FROM_NEWS: ${{ vars.MAIL_FROM_NEWS }}
           DIGEST_ENABLED: ${{ vars.DIGEST_ENABLED }}
           MAIL_QUEUE: ${{ vars.MAIL_QUEUE }}
+          GRAPHQL_ENABLED: ${{ vars.GRAPHQL_ENABLED }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           CONTACT_TO: ${{ secrets.CONTACT_TO }}
           SMTP_URL: ${{ secrets.SMTP_URL }}
@@ -98,6 +99,7 @@ jobs:
           PHOTO_VEHICLE_CHECK: ${{ vars.PHOTO_VEHICLE_CHECK }}
           PHOTO_MODEL_GUESS: ${{ vars.PHOTO_MODEL_GUESS }}
           ALARM_API_KEY: ${{ secrets.ALARM_API_KEY }}
+          CONSOLE_SERVICE_TOKEN: ${{ secrets.CONSOLE_SERVICE_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_CHAT_MODEL: ${{ vars.GEMINI_CHAT_MODEL }}
           AI_DAILY_BUDGET: ${{ vars.AI_DAILY_BUDGET }}

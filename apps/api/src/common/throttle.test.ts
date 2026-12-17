@@ -2,7 +2,7 @@ import 'reflect-metadata'
 import type { ExecutionContext } from '@nestjs/common'
 import { describe, expect, it } from 'vitest'
 
-import { type Env, throttleDisabled } from '../env.js'
+import { type Env, telemetryEnabled, throttleDisabled } from '../env.js'
 import { PhotosController } from '../photos/photos.controller.js'
 import { SafetyController } from '../safety/safety.controller.js'
 import { GLOBAL_THROTTLE, PHOTOS_THROTTLE, SAFETY_VIDEO_THROTTLE } from './throttle.js'
@@ -24,6 +24,25 @@ describe('throttleDisabled', () => {
 
   it('is ignored in production', () => {
     expect(throttleDisabled(env('production', true))).toBe(false)
+  })
+})
+
+describe('telemetryEnabled', () => {
+  const env = (nodeEnv: Env['NODE_ENV'], flag: boolean, dsn?: string): Env =>
+    ({ NODE_ENV: nodeEnv, ENABLE_TELEMETRY: flag, SENTRY_DSN: dsn }) as Env
+
+  it('is on in production with the flag and a DSN', () => {
+    expect(telemetryEnabled(env('production', true, 'https://k@o.ingest.sentry.io/1'))).toBe(true)
+  })
+
+  it('is off outside production even with the flag and a DSN', () => {
+    expect(telemetryEnabled(env('development', true, 'https://k@o.ingest.sentry.io/1'))).toBe(false)
+    expect(telemetryEnabled(env('test', true, 'https://k@o.ingest.sentry.io/1'))).toBe(false)
+  })
+
+  it('is off in production without the flag or the DSN', () => {
+    expect(telemetryEnabled(env('production', false, 'https://k@o.ingest.sentry.io/1'))).toBe(false)
+    expect(telemetryEnabled(env('production', true))).toBe(false)
   })
 })
 

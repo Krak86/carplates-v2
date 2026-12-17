@@ -1,7 +1,7 @@
 # ORIGIN_PLAN.md - vehicle origin chip + "Where it comes from" section
 
 **Status:** All steps done (first release Steps 0-2, 4-8, 10, 11, A; release 2 Steps 3 and 9). Tick the boxes below as steps finish.
-Read CLAUDE.md and CLAUDE_RULES.md first; they govern every step (ESM `.js` imports, explicit `@Inject`, Zod at boundaries, tests colocated,
+Read CLAUDE.md and `.claude/rules/` first; they govern every step (ESM `.js` imports, explicit `@Inject`, Zod at boundaries, tests colocated,
 `pnpm format` first, never `git commit` unless asked, suggest a commit message after each big update).
 
 ## Goal

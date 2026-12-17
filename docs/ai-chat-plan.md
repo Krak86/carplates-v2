@@ -303,7 +303,7 @@ The plan lives in this file; the `PLAN.md` boxes and the `assistant-plan.md` not
   - i18n: add `chat.*` keys to `ua.json`, `ru.json` and `en.json`.
   - CSP: no change, because `'self'` covers the endpoint.
 
-## 6. Docs / release (per `docs/checklists.md`)
+## 6. Docs / release (per the matching `.claude/skills/` checklist)
 
 - `docs/features-reference.md`: new section "AI chat (RAG)".
 - `docs/assistant-plan.md`: note that it is superseded for the in-app chat.

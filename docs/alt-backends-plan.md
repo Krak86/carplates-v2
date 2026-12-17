@@ -159,7 +159,7 @@ in PLAN.md "Version pins".
 - [ ] 14.1 `docs/features-reference.md` section "Alternative backends" (slice, rules, switching, adding an endpoint: Nest first → `export:contracts` → `conformance:record` → port in each stack).
 - [ ] 14.2 `docs/commands-reference.md`: `export:contracts`, `conformance`, `conformance:record`, `api:docker`.
 - [ ] 14.3 PLAN.md section + version pins; one line in CLAUDE.md Layout noting the three apps may re-implement plate logic, guarded by `contracts/`.
-- [ ] 14.4 `docs/checklists.md` "new endpoint": if it is in the slice, port it to the three stacks or it stays 501.
+- [ ] 14.4 the matching `.claude/skills/` checklist "new endpoint": if it is in the slice, port it to the three stacks or it stays 501.
 
 Order: step 1-2 first; then steps 3-12 stack by stack (Spring, then .NET, then FastAPI), one stack per session; then 13-14.
 

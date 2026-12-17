@@ -50,6 +50,10 @@ const envSchema = z.object({
   AI_MODEL_CACHE_DIR: z.string().min(1).optional(),
   /** Shared secret the ALPR container requires in `x-alpr-key` (same `ALPR_API_KEY` on both sides). Unset → no header, ALPR open; required in production. */
   ALPR_API_KEY: z.string().optional(),
+  /** Serves `GET|POST /api/graphql` (Apollo Server 6 + Pothos, docs/stack-expansion-plan.md Phase 1). Off by default: the route does not exist. */
+  GRAPHQL_ENABLED: boolish,
+  /** Shared secret the Next console sends in `x-service-token` (`GET /api/admin/check`, later GraphQL admin scope). Unset → those routes answer 401. */
+  CONSOLE_SERVICE_TOKEN: z.string().min(32).optional(),
   /** Photo vs registry check: send the car's class and body colour (read by the ALPR) with a plate recognize response.
    *  Off by default until `services/alpr/eval-vehicle.mjs` shows < 2 % false mismatches (docs/features-reference.md). */
   PHOTO_VEHICLE_CHECK: boolish,
@@ -235,7 +239,9 @@ export const authSecret = (env: Env): string => env.AUTH_SECRET ?? 'dev-only-aut
 export const turnstileEnabled = (env: Env): boolean => Boolean(env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY)
 
 export const throttleDisabled = (env: Env): boolean => env.THROTTLE_DISABLED && env.NODE_ENV !== 'production'
-export const telemetryEnabled = (env: Env): boolean => env.ENABLE_TELEMETRY && Boolean(env.SENTRY_DSN)
+/** Sentry runs in production only: `pnpm dev` and test servers never report, even with the flag and a DSN in the local env. */
+export const telemetryEnabled = (env: Env): boolean =>
+  env.NODE_ENV === 'production' && env.ENABLE_TELEMETRY && Boolean(env.SENTRY_DSN)
 export const swaggerEnabled = (env: Env): boolean => env.ENABLE_SWAGGER || env.NODE_ENV !== 'production'
 export const plateRecognizerCloudEnabled = (env: Env): boolean =>
   env.PLATE_RECOGNIZER_CLOUD_ENABLED && Boolean(env.PLATE_RECOGNIZER_CLOUD_TOKEN)
