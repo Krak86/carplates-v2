@@ -11,8 +11,10 @@ Each step is one session (aim < 150k tokens). Start a session with: "continue do
 
 - [x] **1. Shared table + tests** - `upfitters.ts` (`UPFITTERS`, `UPFITTER_MODELS`, `upfitterBase`, `specIdentity`), `upfitters.test.ts`, export in
       `index.ts`, `pnpm --filter @carplates/shared test` + `build`. Only rows verified by cc/weights/VIN/press (drop unsure codes).
-- [ ] **2. Catalog taxonomy + report** - `catalogKey.ts` (`'upfitter'` how), `catalog-taxonomy.ts` (make/model names), `scripts/src/upfitter-report.ts`
+- [x] **2. Catalog taxonomy + report** - `catalogKey.ts` (`'upfitter'` how), `catalog-taxonomy.ts` (make/model names), `scripts/src/upfitter-report.ts`
       (`pnpm report:upfitters`, add to `docs/commands-reference.md`), tests. Run the report: mapped >= 85% of СКС passenger cars; extend the table.
+      Done: 86.2% of СКС passenger cars mapped (TR4 RAV4, TPR Prado, TLC78, PG301, RLN Logan, RSD Sandero added by cc / kW evidence). `catalogSlugs` only returns
+      an upfitter hit for all-Latin codes (the АП code `РДСАП` stays unpaged: no Latin slug).
 - [ ] **3. API + SPA** - `catalog.ts` contract `base` (`.nullable().optional()`), `catalog.service.ts`, `catalog-text.ts` / `spa.controller.ts` seo block +
       JSON-LD sentence, `spa-text.ts` plate description. Tests. Read `new-endpoint` skill only if a route changes (none planned).
 - [ ] **4. Web cards** - `specIdentity` in `ResultCard.tsx` / `VinResult.tsx` model-level sections, `UpfitterBaseChip.tsx`, i18n ua/ru/en (no em dash), tests.
@@ -26,7 +28,7 @@ Each step is one session (aim < 150k tokens). Start a session with: "continue do
   "на базі <Base>" line linking the base model page; one generic table for any upfitter, filled for СКС and АП. `HI30` (24 cars) gets no page, only the card chip.
 - **Table (step 1, done):** `packages/shared/src/upfitters.ts`. `upfitterBase(brand, model)` returns `{ upfitter, code, base: { brand, model }, evidence }`; `specIdentity(brand, model)`
   returns the base or the raw pair. Base spelling is registry style (`HYUNDAI` + `I30`). To add a code: a `row(...)` in `UPFITTER_MODELS` plus a test line; unproven codes stay unmapped.
-  Deliberately unmapped: KIS, TR4, TPR, HDT, HDE, RMN, RLN, RSD, SK, FD*, FTF*, VWGL3, IVAT720, М4371, САП-*.
+  Deliberately unmapped: KIS, HDT, HDE, RMN, SK, FD*, FTF*, VWGL3, IVAT720, М4371, САП-*.
 - **Rule of use:** every **model-level** consumer (specs, VdbChips, generations, ratings, recalls, MOT faults, wiki, photos, videos, reviews, 3D/360/tuning, size, value, news, stock,
   new cars) takes `specIdentity(...)`; **registry-keyed** things (BrandLogo, TopStatBadges, TheftChip, OwnershipLine, CatalogModelLink) keep the raw pair.
 - **Step 2:** `catalogSlugs` (`packages/shared/src/catalogKey.ts`): add `'upfitter'` to `CATALOG_HOWS`; before `modelFamily`, an `upfitterBase` hit returns
@@ -42,5 +44,6 @@ Each step is one session (aim < 150k tokens). Start a session with: "continue do
 - **Step 5:** `CatalogModelRoute` + `ModelSections` feed sections with `specIdentity(topBrand, topModel)` and show the base line; `BrandLogo` / make hub must fall back to text for `sks` (no logo
   file). Docs: new "Upfitter base models" section in `docs/features-reference.md`, one line in "Model catalog"; `docs/commands-reference.md` for the report. Deploy: a catalog change reaches prod
   only via a new ingest image + `run-ingest.sh catalog`, then the api hourly reload and a prefix purge of `/cars` + `/api/catalog/` (`docs/deploy.md` "Changing catalog names or taxonomy later").
+- **Built in step 2 (facts for steps 3-5):** `catalogSlugs('СКС','RDS-02РП')` = `{ make: 'sks', model: 'rds', how: 'upfitter' }`; the model slug is the lower-cased code head (`upfitterBase().code`, so `mntgl10`, `rmsl2`: prefix families give one page per head). The `sks` make is named `СКС` and a model page by its code (`RDS`) in `catalog-taxonomy.ts`. The base car's page comes from `catalogSlugs(base.brand, base.model, known)` (registry spelling, e.g. `TOYOTA` + `LAND CRUISER PRADO`). `АП` (`РДСАП`, Cyrillic code) gets no catalog page; its card chip still works via `upfitterBase`. Coverage today: СКС passenger 86.2%; `pnpm report:upfitters`.
 - **Verify (each step):** `pnpm --filter @carplates/shared test` and `build` after shared edits, `pnpm lint`, typecheck, the touched package's tests. End to end in step 5: local
   `pnpm db:refresh-catalog` (15-25 min), `pnpm dev`, open `/KA8072HH` (chip, i30 specs and photos, raw text still `СКС HI30-ПС`) and `/cars/sks/rds`.

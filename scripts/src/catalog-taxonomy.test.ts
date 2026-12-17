@@ -60,6 +60,23 @@ describe('buildTaxonomy fold override', () => {
   })
 })
 
+describe('buildTaxonomy upfitters', () => {
+  it('gives each СКС code its own sks page and keeps the raw pair as top', () => {
+    const { models } = buildTaxonomy(
+      [
+        { brand: 'СКС', model: 'RDS-02РП', n: 300 },
+        { brand: 'СКС', model: 'RDS_ПС', n: 200 },
+        { brand: 'СКС', model: 'HI30-ПС', n: 60 },
+        { brand: 'СКС', model: 'KIS-05', n: 500 }
+      ],
+      new Set(['sks|hi30']),
+      NO_OVERRIDES
+    )
+    expect(models.map(m => `${m.makeSlug}/${m.modelSlug}:${m.n}`)).toEqual(['sks/rds:500', 'sks/hi30:60'])
+    expect(models[0]).toMatchObject({ topBrand: 'СКС', topModel: 'RDS-02РП' })
+  })
+})
+
 describe('names', () => {
   it('prettifies shouting text but keeps codes', () => {
     expect(prettify('LAND CRUISER')).toBe('Land Cruiser')
@@ -73,5 +90,11 @@ describe('names', () => {
     expect(modelNameFromKey('3series', '320D')).toBe('3 Series')
     expect(modelNameFromKey('eclass', 'E 200')).toBe('E-Class')
     expect(modelNameFromKey('passat', 'PASSAT')).toBe('Passat')
+  })
+
+  it('names upfitter pages by their code', () => {
+    expect(makeNameFromSlug('sks')).toBe('СКС')
+    expect(modelNameFromKey('hdst', 'HDST-ПС', 'sks')).toBe('HDST')
+    expect(modelNameFromKey('hdst', 'HDST', 'hyundai')).toBe('Hdst')
   })
 })

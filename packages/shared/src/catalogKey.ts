@@ -1,5 +1,6 @@
 import { brandSlug } from './brandLogo.js'
 import { modelFamily } from './modelFamily.js'
+import { upfitterBase } from './upfitters.js'
 import { brandCandidateKey, modelKey } from './vehicleKey.js'
 import { wikiSearchName } from './wikiAliases.js'
 
@@ -12,7 +13,7 @@ import { wikiSearchName } from './wikiAliases.js'
  */
 
 /** The rule that decided a mapping, strongest first. */
-export const CATALOG_HOWS = ['family', 'wiki', 'fold', 'series', 'raw'] as const
+export const CATALOG_HOWS = ['upfitter', 'family', 'wiki', 'fold', 'series', 'raw'] as const
 export type CatalogHow = (typeof CATALOG_HOWS)[number]
 
 export type CatalogSlugs = {
@@ -63,6 +64,13 @@ export function catalogSlugs(
   known: KnownModels = new Set()
 ): CatalogSlugs | null {
   if (!brand || !model) return null
+
+  // Upfitter (СКС, АП) model codes: one page per code under the upfitter's own make (`sks/rds`), never folded into a known model.
+  // Only Latin codes make a slug; an unmapped code or one with Cyrillic letters stays null here.
+  const upfitter = upfitterBase(brand, model)
+  if (upfitter && /^[A-Z0-9]+$/.test(upfitter.code)) {
+    return { make: upfitter.upfitter.id, model: upfitter.code.toLowerCase(), how: 'upfitter' }
+  }
 
   // ZAZ / Daewoo / Chevrolet lines: one canonical family, make from the family (Lanos is `zaz/lanos` whatever the brand).
   const family = modelFamily(brand, model)

@@ -1,4 +1,11 @@
-import { CATALOG_KEEP_MIN_CARS, CATALOG_MIN_CARS, CATALOG_TOP_MODELS, catalogSlugs, modelKey } from '@carplates/shared'
+import {
+  CATALOG_KEEP_MIN_CARS,
+  CATALOG_MIN_CARS,
+  CATALOG_TOP_MODELS,
+  UPFITTERS,
+  catalogSlugs,
+  modelKey
+} from '@carplates/shared'
 import type { CatalogHow, KnownModels } from '@carplates/shared'
 
 import type { CatalogOverrides } from './catalog-overrides.js'
@@ -87,14 +94,17 @@ export function prettify(text: string): string {
     .join(' ')
 }
 
-/** Display name of a make slug when VehiclesDB has none: "mercedes-benz" -> "Mercedes-Benz", "bmw" -> "BMW". */
+/** Display name of a make slug when VehiclesDB has none: "mercedes-benz" -> "Mercedes-Benz", "bmw" -> "BMW", upfitter "sks" -> "СКС". */
 export function makeNameFromSlug(slug: string): string {
+  const upfitter = UPFITTERS.find(u => u.id === slug)
+  if (upfitter) return upfitter.brandTokens[0] ?? slug.toUpperCase()
   if (slug.length <= 3) return slug.toUpperCase()
   return slug.replace(/(^|-)([a-z])/g, (_, sep: string, c: string) => sep + c.toUpperCase())
 }
 
 /** Display name of a model key when no catalog names it: series/class codes get their words, else the top raw spelling. */
-export function modelNameFromKey(key: string, topRawModel: string): string {
+export function modelNameFromKey(key: string, topRawModel: string, makeSlug?: string): string {
+  if (UPFITTERS.some(u => u.id === makeSlug)) return key.toUpperCase() // upfitter pages are named by their code
   const series = /^(\d)series$/.exec(key)
   if (series) return `${series[1]} Series`
   const cls = /^([a-z]{1,3})class$/.exec(key)

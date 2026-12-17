@@ -55,7 +55,7 @@ const row = (
 
 /**
  * Checked 2026-12-17 against the real registry (cc, own/total weight, power, body, years) and the SKS / press material.
- * Left out on purpose (no base proven): KIS, TR4, TPR, HDT, HDE, RMN, RLN, RSD, SK, FD*, FTF*, VWGL3, IVAT720, М4371, САП-*.
+ * Left out on purpose (no base proven): KIS, HDT, HDE, RMN, SK, FD*, FTF*, VWGL3, IVAT720, М4371, САП-*.
  */
 export const UPFITTER_MODELS: readonly UpfitterModel[] = [
   // Passenger cars and crossovers
@@ -70,6 +70,12 @@ export const UPFITTER_MODELS: readonly UpfitterModel[] = [
   row('sks', 'SKK', 'SKODA', 'KODIAQ', 'vin'),
   row('sks', 'PGO', 'PEUGEOT', '301', 'specs'),
   row('sks', 'SVT', 'SUZUKI', 'VITARA', 'specs'),
+  row('sks', 'TR4', 'TOYOTA', 'RAV4', 'specs'),
+  row('sks', 'TPR', 'TOYOTA', 'LAND CRUISER PRADO', 'specs'),
+  row('sks', 'TLC78', 'TOYOTA', 'LAND CRUISER', 'specs'),
+  row('sks', 'PG301', 'PEUGEOT', '301', 'specs'),
+  row('sks', 'RLN', 'RENAULT', 'LOGAN', 'specs'),
+  row('sks', 'RSD', 'RENAULT', 'SANDERO', 'specs'),
   row('sks', 'FTP', 'FIAT', 'TIPO', 'specs'),
   row('sks', 'REX', 'RENAULT', 'EXPRESS', 'specs'),
   row('sks', 'RDK', 'RENAULT', 'DOKKER', 'specs'),

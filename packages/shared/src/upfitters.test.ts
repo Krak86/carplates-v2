@@ -19,6 +19,15 @@ describe('upfitterBase', () => {
     expect(upfitterBase('СКС', 'TAC-26ТП')?.base.model).toBe('COROLLA')
   })
 
+  it('maps the cc-checked Toyota, Peugeot and Dacia-family codes', () => {
+    expect(upfitterBase('СКС', 'TR4-ПС')?.base).toEqual({ brand: 'TOYOTA', model: 'RAV4' })
+    expect(upfitterBase('СКС', 'TPR-ПС')?.base).toEqual({ brand: 'TOYOTA', model: 'LAND CRUISER PRADO' })
+    expect(upfitterBase('СКС', 'TLC78-ЛБ')?.base).toEqual({ brand: 'TOYOTA', model: 'LAND CRUISER' })
+    expect(upfitterBase('СКС', 'PG301-ПС')?.base).toEqual({ brand: 'PEUGEOT', model: '301' })
+    expect(upfitterBase('СКС', 'RLN-ПС')?.base).toEqual({ brand: 'RENAULT', model: 'LOGAN' })
+    expect(upfitterBase('СКС', 'RSD-ПС')?.base).toEqual({ brand: 'RENAULT', model: 'SANDERO' })
+  })
+
   it('folds Cyrillic look-alikes in the code', () => {
     expect(upfitterBase('СКС', 'ТАС-ПС')?.base.model).toBe('COROLLA')
     expect(upfitterBase('СКС', 'ТАС-ПС')?.code).toBe('TAC')

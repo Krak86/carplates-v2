@@ -113,7 +113,7 @@ async function main(): Promise<void> {
       const modelName =
         overrides.names.get(`${m.makeSlug}/${m.modelSlug}`) ??
         modelNames.get(`${mk}|${m.modelSlug}`) ??
-        modelNameFromKey(m.modelSlug, m.topModel)
+        modelNameFromKey(m.modelSlug, m.topModel, m.makeSlug)
       const s = stats.get(`${m.makeSlug}/${m.modelSlug}`) ?? emptyStats()
       const noise = Math.max(3, m.n * YEAR_NOISE_SHARE)
       const years = s.years.filter(([, n]) => n >= noise).map(([y]) => Number(y))

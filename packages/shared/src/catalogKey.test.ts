@@ -95,6 +95,26 @@ describe('catalogSlugs', () => {
   })
 })
 
+describe('catalogSlugs upfitters', () => {
+  it('puts a mapped СКС code under the sks make, whatever the purpose suffix or look-alike letters', () => {
+    expect(slugs('СКС', 'RDS-02РП')).toEqual({ make: 'sks', model: 'rds', how: 'upfitter' })
+    expect(slugs('СКС', 'RDS_ПС')).toMatchObject({ make: 'sks', model: 'rds' })
+    expect(slugs('СКС', 'ТАС-ПС')).toMatchObject({ make: 'sks', model: 'tac' })
+    expect(slugs('СКС  MOU-04MП', '')).toBeNull()
+    expect(slugs('СКС  MOU-04MП', 'MOU-04MП')).toMatchObject({ make: 'sks', model: 'mou' })
+  })
+
+  it('never folds an sks code into a known model', () => {
+    const known = new Set(['sks|hi', 'sks|hi30', 'hyundai|i30'])
+    expect(catalogSlugs('СКС', 'HI30-ПС', known)).toMatchObject({ make: 'sks', model: 'hi30', how: 'upfitter' })
+  })
+
+  it('leaves an unmapped code, and a code with Cyrillic letters, to the other rules', () => {
+    expect(slugs('СКС', 'KIS-05')).toBeNull()
+    expect(slugs('АП', 'РДСАП-01')).toBeNull()
+  })
+})
+
 describe('foldKnownModel', () => {
   it('never folds a known model and picks the longest known prefix', () => {
     const known = new Set(['land|rover', 'land|roversport'])
