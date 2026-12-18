@@ -11,6 +11,21 @@ checks (item 1 memory, item 3 `preview:prod`): leave them for the owner. Item 4 
 (the cloud part of 6b). Test gotcha: under the web project use `rejects.toMatchObject({ message })`, not `rejects.toThrow('msg')`
 (the jsdom realm made `toThrow` read an empty message from the repo root).
 
+**P2 handoff (2026-12-18):** P2 (5-8) is done and verified (format, lint, lint:types, type-check, `pnpm test` 4352, api int 81, lint:sh) but
+**uncommitted** until the owner reviews it; the P1 work is already in commits `e852dd64` / `afaa5553`. Open P2 boxes are manual owner checks
+(item 6 smoke of fx / stocks / alarms / market / losses / admin usage+logs / a plate photo; the item 5 `PLAN.md` After-deploy log check).
+Things to know before P3:
+
+- `fetchJson` now has `allowInternal`, `acceptStatus`, and `FetchJsonError` carries `status` (every answered failure) and `headers` (status
+  errors). Tests that assert the fetch URL must wrap it in `String(...)` (`fetchJson` passes a `URL`).
+- Item 8 left three justified `react-hooks/set-state-in-effect` disables (ArCameraDialog, CameraCaptureDialog, the route-sync effect in
+  use-plate-recognition); `react-hooks/purity` is still `warn` (0 hits now, can become `error`), `incompatible-library` warns once in StatsTable.
+- Migration 0121 is applied to the local DB (real data, 24.7M registrations, untouched). The next free migration number is 0122.
+- The `docs-after-feature` skill has not been run for P2 (nothing user-visible); run it after the P3 tier, then move the summary to
+  `docs/plan-done.md` and delete the `PLAN.md` pointer when everything is ticked.
+- Tooling: the permission mode blocks `git show`, `git stash`, `git log -p` and reads of `.env*`/`.envFiles`; use `git status --short` / `git log --oneline`
+  and `docker exec carplates-v2-postgres-1 psql -U carplates -d carplates` (user/db from `infra/docker-compose.yml`). No Python: Node one-offs only.
+
 **Already compliant (no work):** GraphQL hardening (prod introspection off, depth/alias/cost limits, masked errors); MCP tools (titles,
 `readOnlyHint`, bounded limits, size cap, `isError`); `AppThrottlerGuard` everywhere; explicit `@Inject` on all DI constructors; env only
 in `env.ts`; `@Res()` only in SPA/OG/binary routes; BullMQ `attempts`/`removeOnComplete`; no Redis `KEYS` in request paths;
