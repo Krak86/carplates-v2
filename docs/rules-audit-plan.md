@@ -6,6 +6,11 @@ gap cannot reopen. Tick boxes as you go (`grep -n "\[ \]" docs/rules-audit-plan.
 
 **Critical (security / data loss / prod down): none found.**
 
+**Status (2026-12-18): P1 done (items 1-4, code + tests, tier checks green, uncommitted). Next: P2 (5-8).** Open P1 boxes are manual browser
+checks (item 1 memory, item 3 `preview:prod`): leave them for the owner. Item 4 also converted `cloud-recognize.service.ts` to `fetchJson`
+(the cloud part of 6b). Test gotcha: under the web project use `rejects.toMatchObject({ message })`, not `rejects.toThrow('msg')`
+(the jsdom realm made `toThrow` read an empty message from the repo root).
+
 **Already compliant (no work):** GraphQL hardening (prod introspection off, depth/alias/cost limits, masked errors); MCP tools (titles,
 `readOnlyHint`, bounded limits, size cap, `isError`); `AppThrottlerGuard` everywhere; explicit `@Inject` on all DI constructors; env only
 in `env.ts`; `@Res()` only in SPA/OG/binary routes; BullMQ `attempts`/`removeOnComplete`; no Redis `KEYS` in request paths;
