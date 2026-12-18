@@ -39,5 +39,11 @@ describe('App shell', () => {
   it('shows the sidebar to an admin', async () => {
     const el = await render(user('admin'))
     expect(el.querySelector('nav')?.textContent).toContain('Data status')
+    expect(el.querySelector('nav')?.textContent).toContain('API playground')
+  })
+
+  it('hides the playground link from a non-admin', async () => {
+    const el = await render(user('user'))
+    expect(el.textContent).not.toContain('API playground')
   })
 })

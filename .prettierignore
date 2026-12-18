@@ -42,3 +42,4 @@ packages/graphql/schema.graphql
 .claude/skills/mcp-builder
 docs/vendored-skills-licenses
 .angular
+apps/admin-ng/public/graphiql

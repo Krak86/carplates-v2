@@ -22,5 +22,10 @@ export const routes: Routes = [
     loadComponent: () => import('@/pages/refresh').then(m => m.Refresh),
     title: 'Run refresh'
   },
+  {
+    path: 'playground',
+    loadComponent: () => import('@/pages/playground').then(m => m.Playground),
+    title: 'API playground'
+  },
   { path: '**', redirectTo: 'data-status' }
 ]
