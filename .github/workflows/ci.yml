@@ -34,8 +34,8 @@ jobs:
         run: bash infra/ci/vector-test.sh
       - run: pnpm audit --audit-level=high
       # CI and VPS scripts live in their own files (not inline run: blocks) so they can be linted; shellcheck ships on the runner image.
-      - name: shellcheck (infra/ci, infra/vps)
-        run: shellcheck --severity=warning --exclude=SC1090,SC1091,SC2164 infra/ci/*.sh infra/vps/*.sh
+      - name: shellcheck (all tracked *.sh, config in .shellcheckrc)
+        run: bash infra/ci/shellcheck.sh
 
   # Real-Postgres API specs + Playwright smoke specs on the production build (docs/TESTING_PLAN.md). deploy.yml's `ci` job reuses this
   # file, so deploys wait for both (the slow axe/reflow specs live in a11y.yml and do not gate deploys). e2e is skipped (steps, not the job) on docs-only PRs: infra/ci/e2e-needed.sh.
