@@ -52,11 +52,11 @@ const LIST_PATH = '/ncs/KncapResult/selectInitList.json'
 const USER_AGENT = 'carsua.app-ingest/1.0 (+https://carsua.app)'
 const DATA_DIR = join(import.meta.dirname, '..', '.data', 'kncap')
 
-interface ListResponse {
+type ListResponse = {
   dsList: unknown[]
 }
 
-interface Args {
+type Args = {
   limit?: number
   dryRun: boolean
   refresh: boolean

@@ -13,7 +13,7 @@ const env = vi.hoisted(() => ({
   CONTACT_TO: 'owner@example.com' as string | undefined,
   MAIL_REPLY_TO: undefined as string | undefined
 }))
-vi.mock('../env.js', () => ({ loadEnv: () => env }))
+vi.mock(import('../env.js'), () => ({ loadEnv: () => env as never }))
 
 import type { AuthService } from '../auth/auth.service.js'
 import type { EmailChallengeService } from '../auth/email-challenge.service.js'

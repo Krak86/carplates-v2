@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { i18nReady } from '@/i18n'
 import LayersButton from '@/components/LayersButton'
 
-vi.mock('@/hooks/useOnlineStatus', () => ({ useOnlineStatus: () => true }))
-vi.mock('@/components/LayersPanel', () => ({ default: () => <p>layers-panel</p> }))
+vi.mock(import('@/hooks/useOnlineStatus'), () => ({ useOnlineStatus: () => true }))
+vi.mock(import('@/components/LayersPanel'), () => ({ default: () => <p>layers-panel</p> }))
 
 await i18nReady
 

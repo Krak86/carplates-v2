@@ -30,7 +30,7 @@ describe('LocalRecognizeService', () => {
 
     expect(result).toEqual({ candidates: [{ plate: 'ВН0179ІС', raw: 'BH01791C', score: 0.92 }] })
     const [url, init] = fetchMock.mock.calls[0] ?? []
-    expect(url).toBe('http://localhost:8088/recognize')
+    expect(String(url)).toBe('http://localhost:8088/recognize')
     const form = init?.body as FormData
     expect(form.get('image')).toBeInstanceOf(Blob)
   })
@@ -120,7 +120,7 @@ describe('LocalRecognizeService', () => {
 
     expect(result.candidates.map(c => c.plate)).toEqual(['ВС4447АТ'])
     expect(result.source).toBe('document')
-    expect(fetchMock.mock.calls[1]?.[0]).toBe('http://localhost:8088/recognize/vin')
+    expect(String(fetchMock.mock.calls[1]?.[0])).toBe('http://localhost:8088/recognize/vin')
   })
 
   it('skips the document fallback when asked (shared photos must show a plate, not a certificate)', async () => {
@@ -130,7 +130,7 @@ describe('LocalRecognizeService', () => {
     const service = new LocalRecognizeService(passThroughRank)
     await expect(service.recognize(image, { documentFallback: false })).rejects.toBeInstanceOf(NotFoundException)
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('http://localhost:8088/recognize')
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe('http://localhost:8088/recognize')
   })
 
   it('throws BadGatewayException on a non-ok upstream response', async () => {

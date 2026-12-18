@@ -1,7 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { upstreamAlertsResponseSchema, upstreamRegionsResponseSchema } from '@carplates/shared'
 import type { UpstreamRegionAlerts, UpstreamRegionNode } from '@carplates/shared'
+import type { z } from 'zod'
 
+import { FetchJsonError, fetchJson, DEFAULT_JSON_MAX_BYTES } from '../common/fetch-json.js'
 import { loadEnv } from '../env.js'
 import { AlarmRateLimitedError } from './alarm-source.js'
 import type { AlarmSource } from './alarm-source.js'
@@ -20,28 +22,31 @@ export class UkraineAlarmSource implements AlarmSource {
   }
 
   async fetchAlerts(): Promise<UpstreamRegionAlerts[]> {
-    return upstreamAlertsResponseSchema.parse(await this.get('/api/v3/alerts'))
+    return this.get('/api/v3/alerts', upstreamAlertsResponseSchema)
   }
 
   async fetchRegions(): Promise<UpstreamRegionNode[]> {
-    return upstreamRegionsResponseSchema.parse(await this.get('/api/v3/regions')).states
+    return (await this.get('/api/v3/regions', upstreamRegionsResponseSchema)).states
   }
 
-  private async get(path: string): Promise<unknown> {
+  private async get<S extends z.ZodType>(path: string, schema: S): Promise<z.infer<S>> {
     const key = this.env.ALARM_API_KEY
     if (!key) throw new Error('alarm source is not configured')
-    const res = await fetch(`${this.env.ALARM_BASE_URL}${path}`, {
-      headers: { Authorization: key, accept: 'application/json' },
-      signal: AbortSignal.timeout(TIMEOUT_MS)
-    })
-    if (res.status === 429) {
-      const wait = Number(res.headers.get('retry-after'))
-      throw new AlarmRateLimitedError(Number.isFinite(wait) && wait > 0 ? wait : DEFAULT_RETRY_AFTER_S)
+    try {
+      return await fetchJson(`${this.env.ALARM_BASE_URL}${path}`, schema, {
+        timeoutMs: TIMEOUT_MS,
+        maxBytes: DEFAULT_JSON_MAX_BYTES,
+        init: { headers: { Authorization: key, accept: 'application/json' } }
+      })
+    } catch (err) {
+      if (err instanceof FetchJsonError && err.kind === 'status') {
+        if (err.status === 429) {
+          const wait = Number(err.headers?.get('retry-after'))
+          throw new AlarmRateLimitedError(Number.isFinite(wait) && wait > 0 ? wait : DEFAULT_RETRY_AFTER_S)
+        }
+        this.log.warn(`Ukraine Alarm ${path} answered ${err.status}`)
+      }
+      throw err
     }
-    if (!res.ok) {
-      this.log.warn(`Ukraine Alarm ${path} answered ${res.status}`)
-      throw new Error(`upstream status ${res.status}`)
-    }
-    return res.json()
   }
 }

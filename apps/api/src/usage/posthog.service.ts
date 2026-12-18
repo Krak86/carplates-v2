@@ -3,6 +3,7 @@ import { adminAnalyticsResponseSchema } from '@carplates/shared'
 import type { AdminAnalyticsResponse } from '@carplates/shared'
 import { z } from 'zod'
 
+import { DEFAULT_JSON_MAX_BYTES, fetchJson } from '../common/fetch-json.js'
 import { loadEnv, posthogQueryEnabled } from '../env.js'
 
 const CACHE_MS = 10 * 60_000
@@ -105,13 +106,19 @@ export class PosthogService {
 
   private async query(hogql: string): Promise<unknown[][]> {
     const env = loadEnv()
-    const res = await fetch(`${env.POSTHOG_API_HOST}/api/projects/${env.POSTHOG_PROJECT_ID}/query/`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${env.POSTHOG_PERSONAL_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: { kind: 'HogQLQuery', query: hogql } }),
-      signal: AbortSignal.timeout(15_000)
-    })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    return hogqlResponseSchema.parse(await res.json()).results
+    const body = await fetchJson(
+      `${env.POSTHOG_API_HOST}/api/projects/${env.POSTHOG_PROJECT_ID}/query/`,
+      hogqlResponseSchema,
+      {
+        timeoutMs: 15_000,
+        maxBytes: DEFAULT_JSON_MAX_BYTES,
+        init: {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${env.POSTHOG_PERSONAL_API_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: { kind: 'HogQLQuery', query: hogql } })
+        }
+      }
+    )
+    return body.results
   }
 }

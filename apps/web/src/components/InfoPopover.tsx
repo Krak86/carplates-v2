@@ -165,7 +165,6 @@ export default function InfoPopover({
     return (): void => {
       document.removeEventListener('pointerdown', handlePointerDown)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleClose is stable enough for this listener's lifetime
   }, [pinned])
 
   // Returning focus to the trigger must not count as a hover/focus-open (it would reopen the panel just closed).

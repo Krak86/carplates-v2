@@ -5,8 +5,26 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-18',
-    version: 'v2.2003',
+    version: 'v2.2008',
     items: [
+      item(
+        'fix',
+        'Вкладка, відкрита до оновлення сайту, після оновлення сама перезавантажується один раз, а не ламається на відсутньому файлі сторінки',
+        'Вкладка, открытая до обновления сайта, после обновления сама перезагружается один раз, а не ломается на отсутствующем файле страницы',
+        'A tab left open across a site update now reloads itself once instead of breaking on a page file that no longer exists'
+      ),
+      item(
+        'fix',
+        'Вхід через Telegram: подвійне натискання кнопки під час першого входу більше не дає помилку сервера',
+        'Вход через Telegram: двойное нажатие кнопки при первом входе больше не даёт ошибку сервера',
+        'Telegram sign-in: a double tap on the button during the first login no longer causes a server error'
+      ),
+      item(
+        'fix',
+        "Локальний переклад (OPUS-MT): повторні переклади більше не збільшують використання пам'яті браузером",
+        'Локальный перевод (OPUS-MT): повторные переводы больше не увеличивают использование памяти браузером',
+        'Local translation (OPUS-MT): repeated translations no longer grow the browser memory use'
+      ),
       item(
         'improved',
         'Сторінка переобладнаної моделі в каталозі (наприклад, /cars/sks/rds) показує логотип базового авто замість порожнього квадрата',

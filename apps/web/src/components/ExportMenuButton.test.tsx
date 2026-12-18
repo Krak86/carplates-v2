@@ -5,7 +5,7 @@ import { i18nReady } from '@/i18n'
 import ExportMenuButton from '@/components/ExportMenuButton'
 import { EXPORT_FORMAT_LABEL_KEYS } from '@/lib/export-report'
 
-vi.mock('@/hooks/useOnlineStatus', () => ({ useOnlineStatus: () => true }))
+vi.mock(import('@/hooks/useOnlineStatus'), () => ({ useOnlineStatus: () => true }))
 
 await i18nReady
 

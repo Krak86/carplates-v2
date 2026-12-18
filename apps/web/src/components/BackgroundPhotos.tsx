@@ -21,7 +21,8 @@ export default function BackgroundPhotos(): ReactNode {
   const heroOverride = useBackgroundStore(s => s.heroOverride)
   const activeCss = heroOverride?.css ?? IMAGES[displayIndex]?.css
   const [renderedCss, setRenderedCss] = useState(activeCss)
-  const [visible, setVisible] = useState(true)
+  // Faded out exactly while the shown image lags behind the wanted one (the swap below closes the gap).
+  const visible = activeCss === renderedCss
 
   const photosEnabled = useBackgroundStore(s => s.photosEnabled)
   const mode = useBackgroundMode()
@@ -62,11 +63,7 @@ export default function BackgroundPhotos(): ReactNode {
   // `activeCss` (a rotation tick, or a hero override appearing/clearing) uniformly.
   useEffect(() => {
     if (activeCss === renderedCss) return
-    setVisible(false)
-    const swapTimeout = setTimeout(() => {
-      setRenderedCss(activeCss)
-      setVisible(true)
-    }, SWAP_DELAY_MS)
+    const swapTimeout = setTimeout(() => setRenderedCss(activeCss), SWAP_DELAY_MS)
     return (): void => clearTimeout(swapTimeout)
   }, [activeCss, renderedCss])
 

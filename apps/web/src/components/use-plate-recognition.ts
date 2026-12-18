@@ -160,7 +160,10 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
   const navigate = useNavigate()
   const [photo, setPhoto] = useState<PhotoThumbnail | null>(null)
   const photoRef = useRef(photo)
-  photoRef.current = photo
+  // Latest photo for the dismiss handler and the unmount cleanup; written after commit, not during render.
+  useEffect(() => {
+    photoRef.current = photo
+  })
   const abortRef = useRef<AbortController | null>(null)
   const [progress, notify] = useReducer(photoProgressReducer, initialPhotoProgress)
   const startedAtRef = useRef(0)
@@ -273,6 +276,9 @@ export function usePlateRecognition({ currentValue, linkedValue }: UsePlateRecog
   // clears it (and the stale error message with it) once settled and the
   // route navigates somewhere unconnected.
   useEffect(() => {
+    // This effect syncs the thumbnail with the router location (an external system) and releases its object URL / mutation state
+    // in the same step; deriving it in render would leave those side effects without a home.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reaction to the route changing, with cleanup side effects
     setPhoto(prev => {
       if (!prev) return prev
       // Compare normalized: the route rewrites a plate to its Latin form, the recognizer returns Cyrillic.

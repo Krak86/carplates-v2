@@ -7,18 +7,22 @@ import { stubCanvas, watermarkDrawn, type Call } from './test-canvas'
 import { DEFAULT_STYLE, DOC_KINDS, NOVELTY_NOTE, WATERMARK_STYLES } from './types'
 
 const pdf = vi.hoisted(() => ({ images: [] as unknown[][], texts: [] as unknown[][] }))
-vi.mock('jspdf', () => ({
-  jsPDF: class {
-    internal = { pageSize: { getWidth: () => 210, getHeight: () => 297 } }
-    setProperties = vi.fn()
-    setFont = vi.fn()
-    setFontSize = vi.fn()
-    setTextColor = vi.fn()
-    addImage = (...args: unknown[]): void => void pdf.images.push(args)
-    text = (...args: unknown[]): void => void pdf.texts.push(args)
-    output = (): Blob => new Blob(['%PDF'], { type: 'application/pdf' })
-  }
-}))
+vi.mock(
+  import('jspdf'),
+  () =>
+    ({
+      jsPDF: class {
+        internal = { pageSize: { getWidth: () => 210, getHeight: () => 297 } }
+        setProperties = vi.fn()
+        setFont = vi.fn()
+        setFontSize = vi.fn()
+        setTextColor = vi.fn()
+        addImage = (...args: unknown[]): void => void pdf.images.push(args)
+        text = (...args: unknown[]): void => void pdf.texts.push(args)
+        output = (): Blob => new Blob(['%PDF'], { type: 'application/pdf' })
+      }
+    }) as never
+)
 
 const input = (doc: RenderInput['doc'], watermark: RenderInput['style']['watermark']): RenderInput => ({
   doc,

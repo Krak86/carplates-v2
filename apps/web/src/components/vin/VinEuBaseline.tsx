@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -12,6 +13,8 @@ type Props = {
 /** "Mandatory since" chips from EU Regulation 2019/2144 for the car's year. A legal baseline, never the car's equipment. */
 export default function VinEuBaseline({ year }: Props): ReactNode {
   const { t, i18n } = useTranslation()
+  // "Today" read once on mount (a lazy initializer is not a render-time impure call); the chips only flip on a regulation date.
+  const [now] = useState(() => Date.now())
   const stages = gsr2Stages(gsr2Baseline(year))
   if (stages.length === 0) return null
 
@@ -37,7 +40,7 @@ export default function VinEuBaseline({ year }: Props): ReactNode {
           <div key={first.typesFrom} className="space-y-2">
             <p className="m-0 text-sm">
               {t(
-                `vin.eu.status.${first.status === 'newTypes' && Date.parse(first.allFrom) <= Date.now() ? 'newTypesPast' : first.status}`,
+                `vin.eu.status.${first.status === 'newTypes' && Date.parse(first.allFrom) <= now ? 'newTypesPast' : first.status}`,
                 {
                   year,
                   types: formatDate(first.typesFrom),

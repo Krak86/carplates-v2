@@ -13,7 +13,7 @@ await i18nReady
 
 const api = vi.hoisted(() => ({ getAdminAiUsage: vi.fn() }))
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   getAdminAiUsage: api.getAdminAiUsage
 }))

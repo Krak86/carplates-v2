@@ -1,7 +1,6 @@
 import {
   BadGatewayException,
   BadRequestException,
-  HttpException,
   Injectable,
   Logger,
   NotFoundException,
@@ -9,12 +8,15 @@ import {
 } from '@nestjs/common'
 import type { PlateRecognizeResponse } from '@carplates/shared'
 
+import { fetchJson, FetchJsonError } from '../common/fetch-json.js'
 import { loadEnv, plateRecognizerCloudEnabled } from '../env.js'
 import { mapPlateReaderResults } from './recognize.mapper.js'
 import { ACCEPTED_MIME, UNSUPPORTED_IMAGE_MESSAGE } from './read-upload.js'
+import { plateReaderResponseSchema } from './recognize.types.js'
 import type { PlateReaderResponse, UploadedImage } from './recognize.types.js'
 
 const UPSTREAM_TIMEOUT_MS = 15_000
+const UPSTREAM_MAX_BYTES = 1024 * 1024
 
 const currentMonthKey = (): string => new Date().toISOString().slice(0, 7)
 
@@ -39,23 +41,23 @@ export class CloudRecognizeService {
 
     let payload: PlateReaderResponse
     try {
-      const res = await fetch(this.env.PLATE_RECOGNIZER_CLOUD_URL, {
-        method: 'POST',
-        headers: { Authorization: `Token ${this.env.PLATE_RECOGNIZER_CLOUD_TOKEN}`, accept: 'application/json' },
-        body: form,
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+      payload = await fetchJson(this.env.PLATE_RECOGNIZER_CLOUD_URL, plateReaderResponseSchema, {
+        timeoutMs: UPSTREAM_TIMEOUT_MS,
+        maxBytes: UPSTREAM_MAX_BYTES,
+        init: {
+          method: 'POST',
+          headers: { Authorization: `Token ${this.env.PLATE_RECOGNIZER_CLOUD_TOKEN}`, accept: 'application/json' },
+          body: form
+        }
       })
-      if (res.status === 401 || res.status === 403) {
+    } catch (err) {
+      if (err instanceof FetchJsonError && (err.status === 401 || err.status === 403)) {
         this.logger.error('Plate Recognizer rejected the API token')
         throw new ServiceUnavailableException('Plate recognition is not available')
       }
-      if (res.status === 429) {
+      if (err instanceof FetchJsonError && err.status === 429) {
         throw new ServiceUnavailableException('Plate recognition quota exceeded, try again later')
       }
-      if (!res.ok) throw new Error(`status ${res.status}`)
-      payload = (await res.json()) as PlateReaderResponse
-    } catch (err) {
-      if (err instanceof HttpException) throw err // don't let this swallow the mappings above
       this.logger.warn(`Plate Recognizer request failed: ${(err as Error).message}`)
       throw new BadGatewayException('Plate recognition request failed')
     }

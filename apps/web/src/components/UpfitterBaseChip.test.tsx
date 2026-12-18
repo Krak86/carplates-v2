@@ -8,7 +8,7 @@ import { i18nReady } from '@/i18n'
 await i18nReady
 
 const path = vi.hoisted(() => ({ value: null as string | null, args: [] as unknown[] }))
-vi.mock('@/hooks/useCatalogPath', () => ({
+vi.mock(import('@/hooks/useCatalogPath'), () => ({
   useCatalogPath: (...args: unknown[]) => {
     path.args = args
     return path.value

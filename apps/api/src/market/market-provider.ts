@@ -17,7 +17,7 @@ export type ListParams = {
  * One source of for-sale cards. CarAPIS is the only one today; another aggregator or a dealer feed is a new provider
  * plus a source badge, with no web change (docs/market-plan.md "Future-proofing").
  */
-export interface MarketProvider {
+export type MarketProvider = {
   /** False without a key: the feature is off and nothing is requested. */
   readonly enabled: boolean
   /** One upstream request, up to a page of cards. */
@@ -42,7 +42,7 @@ export type BudgetDay = { listUsed: number; detailUsed: number; cacheHits: numbe
 export type BudgetPatch = Partial<BudgetDay>
 
 /** Persistence port (Postgres in production, a Map in the unit tests). */
-export interface MarketStore {
+export type MarketStore = {
   getCache(key: string): Promise<{ payload: unknown; fetchedAt: Date } | null>
   setCache(key: string, payload: unknown, at: Date): Promise<void>
   rememberListings(ids: string[], cacheKey: string, at: Date): Promise<void>

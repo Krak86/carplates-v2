@@ -98,7 +98,7 @@ function testfyCodes(): string[] {
   return [...futureYears, ...KNOWN_TESTFY_CODES]
 }
 
-interface Args {
+type Args = {
   limit?: number
   dryRun: boolean
   refresh: boolean

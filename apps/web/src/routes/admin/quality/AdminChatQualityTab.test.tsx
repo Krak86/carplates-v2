@@ -14,7 +14,7 @@ await i18nReady
 
 const api = vi.hoisted(() => ({ getAdminChatQuality: vi.fn(), getAdminAiUsage: vi.fn() }))
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   getAdminChatQuality: api.getAdminChatQuality,
   getAdminAiUsage: api.getAdminAiUsage

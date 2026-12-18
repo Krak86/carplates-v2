@@ -7,15 +7,19 @@ const mocks = vi.hoisted(() => ({
   deleteSavedPhoto: vi.fn()
 }))
 
-vi.mock('./photo-db', () => mocks)
-vi.mock('./avatars/avatars', () => ({ AVATARS: [{ id: 'a.webp', src: 'a.webp' }] }))
-vi.mock('./photo', () => ({
-  MAX_UPLOAD_BYTES: 1,
-  decodeImage: vi.fn(() => Promise.resolve({ naturalWidth: 3, naturalHeight: 4 })),
-  imageToBlob: vi.fn(() => Promise.resolve(new Blob(['x']))),
-  initialCrop: vi.fn(() => Promise.resolve({ x: 0, y: 0, width: 3, height: 4 })),
-  makePhotoCanvas: vi.fn(() => ({}))
-}))
+vi.mock(import('./photo-db'), () => mocks)
+vi.mock(import('./avatars/avatars'), () => ({ AVATARS: [{ id: 'a.webp', src: 'a.webp' }] }))
+vi.mock(
+  import('./photo'),
+  () =>
+    ({
+      MAX_UPLOAD_BYTES: 1,
+      decodeImage: vi.fn(() => Promise.resolve({ naturalWidth: 3, naturalHeight: 4 })),
+      imageToBlob: vi.fn(() => Promise.resolve(new Blob(['x']))),
+      initialCrop: vi.fn(() => Promise.resolve({ x: 0, y: 0, width: 3, height: 4 })),
+      makePhotoCanvas: vi.fn(() => ({}))
+    }) as never
+)
 
 import { usePhotoActions } from './use-photo-actions'
 

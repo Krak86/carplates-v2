@@ -13,6 +13,18 @@ import { jsxNoTargetBlank } from './eslint-rules/jsx-no-target-blank.mjs'
 import { noBareUseStore } from './eslint-rules/no-bare-usestore.mjs'
 import { noRawConsole } from './eslint-rules/no-raw-console.mjs'
 
+// no-restricted-syntax replaces (not merges) per file, so every block that sets it must spread these.
+const forwardRefBan = [
+  {
+    selector: "CallExpression[callee.name='forwardRef']",
+    message: 'forwardRef is removed in React 19 — use ref-as-prop: ref?: React.Ref<T> in Props.'
+  },
+  {
+    selector: "CallExpression[callee.object.name='React'][callee.property.name='forwardRef']",
+    message: 'forwardRef is removed in React 19 — use ref-as-prop: ref?: React.Ref<T> in Props.'
+  }
+]
+
 const localPlugins = {
   'import-rules': { rules: { 'no-external-after-internal': noExternalAfterInternal } },
   'store-rules': { rules: { 'no-bare-usestore': noBareUseStore } },
@@ -101,24 +113,32 @@ export default tseslint.config(
       // no-extraneous-dependencies; includeTypes covers `import type … from 'x'`.
       'import-x/no-unresolved': ['warn', { ignore: ['^virtual:'] }],
       'import-x/no-extraneous-dependencies': ['warn', { devDependencies: true, includeTypes: true }],
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: "CallExpression[callee.name='forwardRef']",
-          message: 'forwardRef is removed in React 19 — use ref-as-prop: ref?: React.Ref<T> in Props.'
-        },
-        {
-          selector: "CallExpression[callee.object.name='React'][callee.property.name='forwardRef']",
-          message: 'forwardRef is removed in React 19 — use ref-as-prop: ref?: React.Ref<T> in Props.'
-        }
-      ]
+      'no-restricted-syntax': ['error', ...forwardRefBan],
+      // CLAUDE.md: type over interface (global augmentations in .d.ts files merge, so they stay interfaces)
+      '@typescript-eslint/consistent-type-definitions': ['error', 'type']
     }
+  },
+  {
+    files: ['**/*.d.ts', 'apps/web/src/lib/google-identity.ts', 'apps/web/src/lib/turnstile.ts'], // the latter two use `declare global { interface Window }`
+    rules: { '@typescript-eslint/consistent-type-definitions': 'off' }
   },
 
   // Tests feed `javascript:` URLs to sanitizers on purpose.
   {
     files: ['**/*.test.{ts,tsx}'],
-    rules: { 'no-script-url': 'off' }
+    rules: {
+      'no-script-url': 'off',
+      // vi.mock(import('./x.js'), …) types the factory against the real module; a string path does not.
+      'no-restricted-syntax': [
+        'error',
+        ...forwardRefBan,
+        {
+          selector:
+            "CallExpression[callee.object.name='vi'][callee.property.name=/^(mock|doMock)$/][arguments.0.type=/^(Literal|TemplateLiteral)$/]",
+          message: "Use vi.mock(import('./x.js'), factory) (typed factory), not a string path."
+        }
+      ]
+    }
   },
 
   // apps/web has an @/ alias, so parent-relative traversal there is a smell.
@@ -153,12 +173,12 @@ export default tseslint.config(
       'react-hooks/preserve-manual-memoization': 'error',
       'react-hooks/set-state-in-render': 'warn',
       'react-hooks/immutability': 'warn',
-      'react-hooks/purity': 'warn',
+      'react-hooks/purity': 'error',
       'react-hooks/static-components': 'warn',
       'react-hooks/incompatible-library': 'warn',
-      // off to avoid churn on legacy patterns — enforced by hand per .claude/rules/*.md
-      'react-hooks/set-state-in-effect': 'off',
-      'react-hooks/refs': 'off',
+      // Effects are for external systems; a justified one-line disable marks the few that sync with one (cameras, the router).
+      'react-hooks/set-state-in-effect': 'error',
+      'react-hooks/refs': 'error',
       'store-rules/no-bare-usestore': 'error',
       // CWE-1022 reverse tabnabbing (local: eslint-plugin-react lacks ESLint 10 support)
       'jsx-rules/no-target-blank': 'error'

@@ -280,6 +280,8 @@ export class AuthService {
   /** Linked strictly by Telegram id — there is no email to match on, so a Telegram login never merges into a Google account. */
   private async upsertTelegramUser(identity: TelegramIdentity): Promise<UserRow> {
     return this.dbService.db.transaction(async tx => {
+      // Serialises a double-tapped first login: the second waits, then finds the identity instead of hitting the (provider, subject) PK.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`tg:${identity.subject}`}))`)
       const profile = {
         name: identity.name,
         avatarUrl: identity.picture,

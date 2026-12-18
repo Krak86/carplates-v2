@@ -14,7 +14,7 @@ await i18nReady
 
 const api = vi.hoisted(() => ({ getAdminVectors: vi.fn(), getAdminVectorMisses: vi.fn() }))
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   getAdminVectors: api.getAdminVectors,
   getAdminVectorMisses: api.getAdminVectorMisses

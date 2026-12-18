@@ -60,7 +60,7 @@ const PROGRESS_EVERY = 25
 // `/*?id=*` pattern — nothing else needs filtering out.
 const ASSESSMENT_URL_RE = /https:\/\/www\.euroncap\.com\/assessments\/[^/"\s]+\/[^/"\s]+\/[^/"\s]+\/?/g
 
-interface Args {
+type Args = {
   limit?: number
   dryRun: boolean
   refresh: boolean

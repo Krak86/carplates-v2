@@ -9,9 +9,15 @@ import VinResult from '@/components/VinResult'
 
 await i18nReady
 
-vi.mock('@/components/SafetyRatings', () => ({
-  default: ({ brand, model }: { brand: string; model: string }) => <span data-testid="spec">{`${brand}|${model}`}</span>
-}))
+vi.mock(
+  import('@/components/SafetyRatings'),
+  () =>
+    ({
+      default: ({ brand, model }: { brand: string; model: string }) => (
+        <span data-testid="spec">{`${brand}|${model}`}</span>
+      )
+    }) as never
+)
 
 function setup(brand: string, model: string) {
   const data = {

@@ -31,7 +31,7 @@ describe('CloudRecognizeService', () => {
 
     expect(result).toEqual({ candidates: [{ plate: 'ВН0179ІС', raw: 'BH01791C', score: 0.92 }] })
     const [url, init] = fetchMock.mock.calls[0] ?? []
-    expect(url).toBe('https://api.platerecognizer.com/v1/plate-reader/')
+    expect(String(url)).toBe('https://api.platerecognizer.com/v1/plate-reader/')
     expect((init?.headers as Record<string, string>).Authorization).toBe('Token test-token')
     const form = init?.body as FormData
     expect(form.get('upload')).toBeInstanceOf(Blob)
@@ -45,6 +45,12 @@ describe('CloudRecognizeService', () => {
 
   it('throws BadGatewayException on a non-ok, non-auth upstream response', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse({}, 500))
+    const service = new CloudRecognizeService()
+    await expect(service.recognize(image)).rejects.toBeInstanceOf(BadGatewayException)
+  })
+
+  it('throws BadGatewayException when the upstream answers with an unexpected shape', async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({ results: 'nope' }))
     const service = new CloudRecognizeService()
     await expect(service.recognize(image)).rejects.toBeInstanceOf(BadGatewayException)
   })

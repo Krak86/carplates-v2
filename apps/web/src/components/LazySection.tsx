@@ -44,7 +44,10 @@ export default function LazySection({ sections = [], children, fallback, forceMo
   const [visible, setVisible] = useState(false)
   const [node, setNode] = useState<HTMLDivElement | null>(null)
 
-  if ((isShared || forceMount) && !visible) setVisible(true)
+  // No IntersectionObserver (old browsers, some test envs): nothing to wait for, mount straight away.
+  const canObserve = typeof IntersectionObserver !== 'undefined'
+
+  if ((isShared || forceMount || !canObserve) && !visible) setVisible(true)
 
   // "Open all" / a summary tile asks a section to mount from elsewhere on the card.
   useEffect(() => {
@@ -57,11 +60,7 @@ export default function LazySection({ sections = [], children, fallback, forceMo
   }, [ids])
 
   useEffect(() => {
-    if (visible || !node) return
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true)
-      return
-    }
+    if (visible || !node || !canObserve) return
     const observer = new IntersectionObserver(
       entries => {
         if (entries.some(e => e.isIntersecting)) setVisible(true)
@@ -70,7 +69,7 @@ export default function LazySection({ sections = [], children, fallback, forceMo
     )
     observer.observe(node)
     return (): void => observer.disconnect()
-  }, [visible, node])
+  }, [visible, node, canObserve])
 
   // `contents` keeps the layout as if there were no wrapper; the attribute lets `card-sections` find the section.
   if (visible) {

@@ -8,11 +8,11 @@ import { ApiError } from '@/lib/api'
 
 const api = vi.hoisted(() => ({ getShare: vi.fn() }))
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   getShare: api.getShare
 }))
-vi.mock('@/hooks/useOnlineStatus', () => ({ useOnlineStatus: () => true }))
+vi.mock(import('@/hooks/useOnlineStatus'), () => ({ useOnlineStatus: () => true }))
 
 const TOKEN = 'AAAAAAAAAAAAAAAAAAAAAA'
 const meta = {

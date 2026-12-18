@@ -4,7 +4,7 @@ import type { ChallengeRecord, PlayerRecord, RoomRecord } from './race.types.js'
  * Where the lobby, challenges and rooms live. Async because the production store is Redis (step 2b: lobby hash, rooms with a TTL,
  * so a race survives a blue/green switch); the in-memory one below is for tests and local runs. Records are plain JSON.
  */
-export interface RaceStore {
+export type RaceStore = {
   getPlayer(id: string): Promise<PlayerRecord | null>
   findPlayerByToken(token: string): Promise<PlayerRecord | null>
   putPlayer(player: PlayerRecord): Promise<void>

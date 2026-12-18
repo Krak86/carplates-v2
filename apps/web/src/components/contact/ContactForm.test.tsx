@@ -9,7 +9,7 @@ import { expectNoA11yViolations } from '@/test/axe'
 await i18nReady
 
 const api = vi.hoisted(() => ({ getContactConfig: vi.fn(), getSession: vi.fn() }))
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   ...api
 }))

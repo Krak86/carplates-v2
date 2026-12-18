@@ -6,7 +6,7 @@ import FunDocsChip from './FunDocsChip'
 import { i18nReady } from '@/i18n'
 
 const online = vi.hoisted(() => ({ value: true }))
-vi.mock('@/hooks/useOnlineStatus', () => ({ useOnlineStatus: () => online.value }))
+vi.mock(import('@/hooks/useOnlineStatus'), () => ({ useOnlineStatus: () => online.value }))
 
 function setup(props: Parameters<typeof FunDocsChip>[0]) {
   return render(

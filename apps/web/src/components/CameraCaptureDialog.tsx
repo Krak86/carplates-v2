@@ -24,6 +24,8 @@ export default function CameraCaptureDialog({ open, onClose, onCapture }: Props)
     if (!open) return
 
     let cancelled = false
+    // Each open is a new camera request: the effect is the sync with the camera, so clearing the last error belongs here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the error when the external getUserMedia request restarts
     setError(null)
 
     navigator.mediaDevices

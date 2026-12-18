@@ -23,14 +23,14 @@ export const BACKGROUND_DEFAULTS: BackgroundSettings = {
 }
 
 /** A resolved car image standing in for the ambient rotation, scoped to one result view (VIN, or plate when that row has no VIN on file). */
-export interface HeroOverride {
+export type HeroOverride = {
   key: string
   css: string
   sourceUrl: string | null
   attribution: { author: string | null; license: string | null; licenseUrl: string | null } | null
 }
 
-interface BackgroundStore extends BackgroundSettings {
+type BackgroundStore = BackgroundSettings & {
   /** Set while a plate/VIN result with a resolved wiki image is on screen; null otherwise (ambient rotation shows). */
   heroOverride: HeroOverride | null
   setField: (key: keyof BackgroundSettings, value: BackgroundSettings[keyof BackgroundSettings]) => void

@@ -9,12 +9,15 @@ import type {
 } from '@carplates/shared'
 import type { ZodType } from 'zod'
 
+import { fetchJson } from '../common/fetch-json.js'
 import { loadEnv, lokiEnabled } from '../env.js'
 
 import { buildLogql, msToNs, nsToIso, resolveWindow } from './helpers.js'
 import { lokiLabelValuesSchema, lokiStreamsSchema } from './types.js'
 
 const LOKI_TIMEOUT_MS = 8_000
+/** LOG_MAX_LINES (500) lines at a few KB each, with headroom for Loki's JSON framing. */
+const LOKI_MAX_BYTES = 8 * 1024 * 1024
 /** Container names seen in the last day fill the filter select. */
 const CONTAINERS_LOOKBACK_MS = 24 * 60 * 60_000
 
@@ -86,7 +89,7 @@ export class LogsService {
     return adminLogContainersResponseSchema.parse({ status: 'ok', containers: [...body.data].sort() })
   }
 
-  /** GET + Zod-parse; any failure (down, slow, non-2xx, unexpected shape) is logged once and returns null. */
+  /** GET + Zod-parse (`fetchJson`, `LOKI_URL` is internal); any failure (down, slow, non-2xx, too big, unexpected shape) is logged once and returns null. */
   private async lokiGet<T>(
     baseUrl: string | undefined,
     path: string,
@@ -96,22 +99,14 @@ export class LogsService {
     try {
       const url = new URL(path, baseUrl)
       for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value)
-      const res = await fetch(url, {
-        signal: AbortSignal.timeout(LOKI_TIMEOUT_MS),
-        headers: { Accept: 'application/json' }
+      return await fetchJson(url, schema, {
+        timeoutMs: LOKI_TIMEOUT_MS,
+        maxBytes: LOKI_MAX_BYTES,
+        allowInternal: true,
+        init: { headers: { Accept: 'application/json' } }
       })
-      if (!res.ok) {
-        this.logger.warn(`Loki answered ${res.status} for ${path}`)
-        return null
-      }
-      const parsed = schema.safeParse(await res.json())
-      if (!parsed.success) {
-        this.logger.warn(`Loki answer for ${path} has an unexpected shape`)
-        return null
-      }
-      return parsed.data
     } catch (err) {
-      this.logger.warn(`Loki is unreachable for ${path}: ${err instanceof Error ? err.message : String(err)}`)
+      this.logger.warn(`Loki request for ${path} failed: ${err instanceof Error ? err.message : String(err)}`)
       return null
     }
   }

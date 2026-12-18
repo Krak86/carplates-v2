@@ -2,6 +2,8 @@ import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common'
 import { z } from 'zod'
 import type { FxResponse } from '@carplates/shared'
 
+import { DEFAULT_JSON_MAX_BYTES, fetchJson } from '../common/fetch-json.js'
+
 /** NBU official rates, one JSON array for every currency (https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew). */
 const NBU_URL = 'https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json'
 
@@ -46,9 +48,10 @@ export class FxService {
   }
 
   private async fetchRates(): Promise<FxResponse> {
-    const res = await fetch(NBU_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) })
-    if (!res.ok) throw new Error(`NBU status ${res.status}`)
-    const rows = z.array(nbuRowSchema).parse(await res.json())
+    const rows = await fetchJson(NBU_URL, z.array(nbuRowSchema), {
+      timeoutMs: TIMEOUT_MS,
+      maxBytes: DEFAULT_JSON_MAX_BYTES
+    })
     const eur = rows.find(r => r.cc === 'EUR')
     const usd = rows.find(r => r.cc === 'USD')
     const date = eur ? toIsoDate(eur.exchangedate) : null

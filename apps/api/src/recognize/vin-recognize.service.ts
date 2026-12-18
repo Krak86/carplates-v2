@@ -1,7 +1,6 @@
 import {
   BadGatewayException,
   BadRequestException,
-  HttpException,
   Injectable,
   Logger,
   NotFoundException,
@@ -9,11 +8,13 @@ import {
 } from '@nestjs/common'
 import { extractVins, type VinRecognizeResponse } from '@carplates/shared'
 
+import { fetchJson } from '../common/fetch-json.js'
 import { alprLocalEnabled, loadEnv } from '../env.js'
 import { ACCEPTED_MIME, UNSUPPORTED_IMAGE_MESSAGE } from './read-upload.js'
 import { vinReaderResponseSchema, type UploadedImage, type VinReaderResponse } from './recognize.types.js'
 
 const UPSTREAM_TIMEOUT_MS = 40_000
+const UPSTREAM_MAX_BYTES = 1024 * 1024
 const MAX_CANDIDATES = 5
 
 /**
@@ -40,16 +41,20 @@ export class VinRecognizeService {
 
     let payload: VinReaderResponse
     try {
-      const res = await fetch(`${this.env.ALPR_LOCAL_URL}/recognize/vin`, {
-        method: 'POST',
-        headers: { accept: 'application/json', ...(this.env.ALPR_API_KEY && { 'x-alpr-key': this.env.ALPR_API_KEY }) },
-        body: form,
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+      payload = await fetchJson(`${this.env.ALPR_LOCAL_URL}/recognize/vin`, vinReaderResponseSchema, {
+        timeoutMs: UPSTREAM_TIMEOUT_MS,
+        maxBytes: UPSTREAM_MAX_BYTES,
+        allowInternal: true,
+        init: {
+          method: 'POST',
+          headers: {
+            accept: 'application/json',
+            ...(this.env.ALPR_API_KEY && { 'x-alpr-key': this.env.ALPR_API_KEY })
+          },
+          body: form
+        }
       })
-      if (!res.ok) throw new Error(`status ${res.status}`)
-      payload = vinReaderResponseSchema.parse(await res.json())
     } catch (err) {
-      if (err instanceof HttpException) throw err
       this.logger.warn(`Local VIN OCR request failed: ${(err as Error).message}`)
       throw new BadGatewayException('VIN recognition request failed')
     }

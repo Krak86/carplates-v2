@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm'
 import type { Db } from '@carplates/db'
 
-export interface BackfillResult {
+export type BackfillResult = {
   exactMatched: number
   vinFallback: number
   deduped: number

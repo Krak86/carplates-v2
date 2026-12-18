@@ -16,7 +16,7 @@ const api = vi.hoisted(() => ({
   putAdminMissPromote: vi.fn()
 }))
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   getAdminVectorMisses: api.getAdminVectorMisses,
   putAdminMissLabels: api.putAdminMissLabels,

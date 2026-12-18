@@ -39,6 +39,8 @@ export default function ArCameraDialog({ onClose }: Props): ReactNode {
 
   useEffect(() => {
     let cancelled = false
+    // A new camera request (quality / device change) starts from a clean slate: this effect is the sync with the camera, so the reset belongs here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the error when the external getUserMedia request restarts
     setError(null)
 
     navigator.mediaDevices

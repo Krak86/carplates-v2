@@ -49,7 +49,7 @@ const PAGE_SIZE = 200
 // see PLAN.md). Confirmed against the live search form 2026-09-25.
 const SEARCH_TYPE = 1
 
-interface CrashSearchResponse {
+type CrashSearchResponse = {
   error: number
   data: {
     total: number
@@ -58,7 +58,7 @@ interface CrashSearchResponse {
   }
 }
 
-interface Args {
+type Args = {
   limit?: number
   dryRun: boolean
   refresh: boolean

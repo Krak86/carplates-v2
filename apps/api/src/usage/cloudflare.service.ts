@@ -3,6 +3,7 @@ import { adminCloudflareResponseSchema } from '@carplates/shared'
 import type { AdminCloudflareResponse } from '@carplates/shared'
 import { z } from 'zod'
 
+import { DEFAULT_JSON_MAX_BYTES, fetchJson } from '../common/fetch-json.js'
 import { cloudflareAnalyticsEnabled, loadEnv } from '../env.js'
 
 const CACHE_MS = 10 * 60_000
@@ -61,17 +62,18 @@ export class CloudflareService {
     try {
       const until = new Date()
       const since = new Date(until.getTime() - (DAYS - 1) * 86_400_000)
-      const res = await fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query: QUERY,
-          variables: { zone: env.CLOUDFLARE_ZONE_ID, since: isoDay(since), until: isoDay(until) }
-        }),
-        signal: AbortSignal.timeout(15_000)
+      const body = await fetchJson(ENDPOINT, responseSchema, {
+        timeoutMs: 15_000,
+        maxBytes: DEFAULT_JSON_MAX_BYTES,
+        init: {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: QUERY,
+            variables: { zone: env.CLOUDFLARE_ZONE_ID, since: isoDay(since), until: isoDay(until) }
+          })
+        }
       })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const body = responseSchema.parse(await res.json())
       const first = body.errors?.[0]
       if (first) throw new Error(first.message)
       const groups = body.data?.viewer.zones[0]?.httpRequests1dGroups ?? []
