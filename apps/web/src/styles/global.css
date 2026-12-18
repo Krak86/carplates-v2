@@ -497,6 +497,29 @@ body:has(dialog[open]) {
   }
 }
 
+/* A skeleton tile whose slot turned out empty: shrinks and fades (opacity + transform, compositor-run), then leaves the grid. */
+@keyframes skeleton-leave {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.92);
+    display: none;
+  }
+}
+
+@utility animate-skeleton-leave {
+  animation: skeleton-leave 350ms ease-in forwards;
+  pointer-events: none;
+  will-change: transform, opacity;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
 /* PWA update download: an indeterminate bar sliding along the top edge (Workbox precache reports no progress). */
 @keyframes update-bar {
   from {
