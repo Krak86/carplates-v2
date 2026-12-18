@@ -208,6 +208,8 @@ How `apps.yml` relates to deploys: it runs on `pull_request` only, in parallel w
 7. Prod: `docker-compose.prod.yml` service `cms` (exact image tag, mem limit ~768 MB, `stop_grace_period`, JSON logs, healthcheck), `infra/vps/deploy-cms.sh`, Caddy vhost `cms.carsua.app`, Cloudflare Access on `/admin`.
 8. Test: create + publish an article; `GET https://cms.carsua.app/api/articles` returns it; `/admin` asks for the Access login.
 
+**Handoff (2026-12-18):** done = step 2 DB script (`infra/postgres/init-strapi.sh`, `pnpm cms:db`, dev compose initdb mount, verified). Blocked = step 1 (the scaffold command was denied in the agent session; the owner runs it in a terminal, or allows it). Next, once `apps/cms` exists: check it is git-clean of secrets (its generated `.env` is git-ignored, never read it; use `.env.example` + compose env), pin exact versions in its `package.json`, then the local compose service `cms` (dev DB `strapi`/`strapi`/`strapi` on `postgres:5432`), steps 3-6 locally, then step 7 (deploy-change skill: `docker-compose.prod.yml` `cms`, `deploy-cms.yml` + `deploy.yml` paths, `infra/vps/deploy-cms.sh` that pipes `init-strapi.sh` with `STRAPI_DB_PASSWORD`, `lib.sh` tag seed + `prune_images`, Caddy vhost, `docs/deploy.md`). Prod DB role: the prod Postgres volume is existing, so initdb hooks never run there.
+
 ### Phase 4 - Vue admin `apps/admin-vue` (content dashboard)
 
 1. `pnpm create vue@latest` → Vue 3.5, TS, Router, Pinia, Vitest, ESLint. `base: '/admin-vue/'`, proxy `/api` + `/cms`.
