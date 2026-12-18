@@ -56,7 +56,7 @@ const END_OF_RUN_RETRY_COOLDOWN_MS = 60_000
 
 const LOC_RE = /<loc>([^<]+)<\/loc>/g
 
-interface Args {
+type Args = {
   limit?: number
   dryRun: boolean
   refresh: boolean

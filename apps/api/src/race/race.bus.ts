@@ -8,7 +8,7 @@ export type RaceBusEnvelope = { out: Outbound[]; closed: string[] }
  * so a sweep on one must still reach a player connected to the other. The gateway delivers to its own sockets first and
  * publishes the same envelope here; a bus never calls back for what its own instance published.
  */
-export interface RaceBus {
+export type RaceBus = {
   publish(envelope: RaceBusEnvelope): Promise<void>
   subscribe(handler: (envelope: RaceBusEnvelope) => void): Promise<void>
   close(): Promise<void>

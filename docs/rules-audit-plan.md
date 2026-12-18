@@ -6,7 +6,7 @@ gap cannot reopen. Tick boxes as you go (`grep -n "\[ \]" docs/rules-audit-plan.
 
 **Critical (security / data loss / prod down): none found.**
 
-**Status (2026-12-18): P1, P2 and P3 are all done (items 1-11). P1/P2 are committed (`e852dd64`, `2d349389`); P3 awaits review. The summary moved to `docs/plan-done.md`; the open boxes below are manual owner checks (also listed in `PLAN.md`).** The open P1 boxes are browser
+**Status (2026-12-18): P1, P2 and P3 are all done (items 1-11), plus the two optional follow-ups (all `interface` → `type` with a lint guard; `react-hooks/purity` → error). P1-P3 are committed; the follow-ups await review. The summary moved to `docs/plan-done.md`; the open boxes below are manual owner checks (also listed in `PLAN.md`).** The open P1 boxes are browser
 checks (item 1 memory, item 3 `preview:prod`): leave them for the owner. Item 4 also converted `cloud-recognize.service.ts` to `fetchJson`
 (the cloud part of 6b). Test gotcha: under the web project use `rejects.toMatchObject({ message })`, not `rejects.toThrow('msg')`
 (the jsdom realm made `toThrow` read an empty message from the repo root).
@@ -32,12 +32,7 @@ plan-done entry, PLAN.md reduced to the owner checks). Nothing in P1-P3 is left 
 
 - `vi.mock(import('./x.js'), factory)` is now enforced in test files (`eslint.config.mjs`). A partial fake that does not match the real module
   types ends in `as never`. `no-restricted-syntax` replaces (not merges) per file: any new block that sets it must spread `forwardRefBan`.
-- Optional follow-ups found while doing P3, **not in the plan, not started** (ask the owner before doing them):
-  1. 15 `interface` declarations remain outside the web stores (`apps/api`: `market/market-provider.ts` x2, `race/race.bus.ts`, `race/race.store.ts`;
-     `scripts/src`: `backfill.ts`, `cncap.ts` x2, `euroncap.ts`, `iihs.ts`, `ingest.ts` x2, `jncap.ts`, `kncap.ts` x2). CLAUDE.md says `type` over `interface`;
-     check that none is `implements`-ed or merged before converting, then add an `@typescript-eslint/consistent-type-definitions` guard
-     (`'type'`, with the `Window`/`ImportMeta` `.d.ts` and `declare global` files excepted).
-  2. `react-hooks/purity` is `warn` with 0 hits: set it to `error`.
+- Optional follow-ups (done, uncommitted): the 15 remaining `interface` declarations became `type` (none was merged or extended; classes that `implements` them still compile), guarded by `@typescript-eslint/consistent-type-definitions` (`'type'`) in `eslint.config.mjs`, with `**/*.d.ts` and the two `declare global { interface Window }` files (`google-identity.ts`, `turnstile.ts`) excepted (this rule version does not skip `declare global`); `react-hooks/purity` is `error`.
 - Open boxes in this file are manual owner checks only (items 1, 3, 6) plus the `PLAN.md` After-deploy log check: leave them unticked.
 - Tooling notes from P2 still apply (blocked `git show`/`stash`/`log -p` and `.env*` reads; no Python; local Postgres has real data).
 
@@ -167,6 +162,7 @@ hits, plus 1 `purity` warning. Fix, then enforce.
 
 ### 10. `interface` → `type` (CLAUDE.md)
 
+- [x] (follow-up) the remaining 15 in `apps/api` and `scripts/src`, plus the lint guard.
 - [x] `apps/web/src/store/background-store.ts` (`HeroOverride`, `BackgroundStore extends …` → intersection),
       `apps/web/src/store/ui-store.ts` (`UiState`). `Window` / `ImportMeta` augmentations stay `interface` (declaration merging).
 

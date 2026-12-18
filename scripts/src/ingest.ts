@@ -60,7 +60,7 @@ const PROGRESS_EVERY = 50000
 
 type Encoding = 'utf8' | 'win1251'
 
-interface Args {
+type Args = {
   year?: number
   limit?: number
   file?: string
@@ -112,7 +112,7 @@ function parseArgs(argv: string[]): Args {
   return a
 }
 
-interface CkanResource {
+type CkanResource = {
   id: string
   name: string
   url: string

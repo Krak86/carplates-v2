@@ -113,8 +113,14 @@ export default tseslint.config(
       // no-extraneous-dependencies; includeTypes covers `import type … from 'x'`.
       'import-x/no-unresolved': ['warn', { ignore: ['^virtual:'] }],
       'import-x/no-extraneous-dependencies': ['warn', { devDependencies: true, includeTypes: true }],
-      'no-restricted-syntax': ['error', ...forwardRefBan]
+      'no-restricted-syntax': ['error', ...forwardRefBan],
+      // CLAUDE.md: type over interface (global augmentations in .d.ts files merge, so they stay interfaces)
+      '@typescript-eslint/consistent-type-definitions': ['error', 'type']
     }
+  },
+  {
+    files: ['**/*.d.ts', 'apps/web/src/lib/google-identity.ts', 'apps/web/src/lib/turnstile.ts'], // the latter two use `declare global { interface Window }`
+    rules: { '@typescript-eslint/consistent-type-definitions': 'off' }
   },
 
   // Tests feed `javascript:` URLs to sanitizers on purpose.
@@ -167,7 +173,7 @@ export default tseslint.config(
       'react-hooks/preserve-manual-memoization': 'error',
       'react-hooks/set-state-in-render': 'warn',
       'react-hooks/immutability': 'warn',
-      'react-hooks/purity': 'warn',
+      'react-hooks/purity': 'error',
       'react-hooks/static-components': 'warn',
       'react-hooks/incompatible-library': 'warn',
       // Effects are for external systems; a justified one-line disable marks the few that sync with one (cameras, the router).
