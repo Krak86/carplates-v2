@@ -26,6 +26,21 @@ Things to know before P3:
 - Tooling: the permission mode blocks `git show`, `git stash`, `git log -p` and reads of `.env*`/`.envFiles`; use `git status --short` / `git log --oneline`
   and `docker exec carplates-v2-postgres-1 psql -U carplates -d carplates` (user/db from `infra/docker-compose.yml`). No Python: Node one-offs only.
 
+**P3 handoff (2026-12-18):** P3 (9-11) is done and verified (format, lint 0 errors, lint:types, type-check, `pnpm test` 4352, api int 81) and
+sits uncommitted until the owner reviews it (the owner commits; check `git status --short`). The `docs-after-feature` skill ran (release notes v2.2008,
+plan-done entry, PLAN.md reduced to the owner checks). Nothing in P1-P3 is left for code. Things to know:
+
+- `vi.mock(import('./x.js'), factory)` is now enforced in test files (`eslint.config.mjs`). A partial fake that does not match the real module
+  types ends in `as never`. `no-restricted-syntax` replaces (not merges) per file: any new block that sets it must spread `forwardRefBan`.
+- Optional follow-ups found while doing P3, **not in the plan, not started** (ask the owner before doing them):
+  1. 15 `interface` declarations remain outside the web stores (`apps/api`: `market/market-provider.ts` x2, `race/race.bus.ts`, `race/race.store.ts`;
+     `scripts/src`: `backfill.ts`, `cncap.ts` x2, `euroncap.ts`, `iihs.ts`, `ingest.ts` x2, `jncap.ts`, `kncap.ts` x2). CLAUDE.md says `type` over `interface`;
+     check that none is `implements`-ed or merged before converting, then add an `@typescript-eslint/consistent-type-definitions` guard
+     (`'type'`, with the `Window`/`ImportMeta` `.d.ts` and `declare global` files excepted).
+  2. `react-hooks/purity` is `warn` with 0 hits: set it to `error`.
+- Open boxes in this file are manual owner checks only (items 1, 3, 6) plus the `PLAN.md` After-deploy log check: leave them unticked.
+- Tooling notes from P2 still apply (blocked `git show`/`stash`/`log -p` and `.env*` reads; no Python; local Postgres has real data).
+
 **Already compliant (no work):** GraphQL hardening (prod introspection off, depth/alias/cost limits, masked errors); MCP tools (titles,
 `readOnlyHint`, bounded limits, size cap, `isError`); `AppThrottlerGuard` everywhere; explicit `@Inject` on all DI constructors; env only
 in `env.ts`; `@Res()` only in SPA/OG/binary routes; BullMQ `attempts`/`removeOnComplete`; no Redis `KEYS` in request paths;
