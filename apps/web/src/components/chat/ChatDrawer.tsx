@@ -26,6 +26,7 @@ import type { StoredChat } from './chat-storage'
 import { applyRating, chatPersonaIndex, chatShareUrl, isChatBusy, prefillFromParam } from './helpers'
 import { useChatActions } from './use-chat-actions'
 import { useChatResize } from './use-chat-resize'
+import { useVisualViewport } from './use-visual-viewport'
 
 const SUGGESTIONS = ['chat.suggest.faults', 'chat.suggest.vin', 'chat.suggest.recall'] as const
 
@@ -39,6 +40,7 @@ export default function ChatDrawer(): ReactNode {
   const setChatOpen = useUiStore(s => s.setChatOpen)
   const [params, setParams] = useSearchParams()
   const { width, max, reset: resetWidth, handleProps } = useChatResize()
+  const viewport = useVisualViewport()
   // The newest kept conversation is shown first; every finished answer is saved under `chatId` (see the effect below).
   const [initial] = useState(() => loadConversations())
   const [chatId, setChatId] = useState(() => initial[0]?.id ?? newChatId())
@@ -214,7 +216,13 @@ export default function ChatDrawer(): ReactNode {
         className="h-dvh items-stretch justify-end p-0 backdrop:bg-black/40"
       >
         <div
-          style={{ '--chat-w': `${width}px` } as CSSProperties}
+          // On a phone the sheet tracks the visible area, so the input stays above the keyboard and no gap is left after it closes.
+          style={
+            {
+              '--chat-w': `${width}px`,
+              ...(viewport && { height: `${viewport.height}px`, marginTop: `${viewport.top}px` })
+            } as CSSProperties
+          }
           className="relative flex h-full w-full flex-col border-l border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl sm:w-[var(--chat-w)]"
         >
           {/* Drag (or arrow keys) to resize; desktop only, the sheet is full width on a phone. */}
