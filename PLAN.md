@@ -2142,3 +2142,7 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 `АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md).
 
 - [ ] A research report (A1-A4) · [ ] B wiki aliases (B1-B3) · [ ] C re-scrape photos and specs (C1-C3) · [ ] D family-name chip (D1-D4) · [ ] E browser check and docs (E1-E2)
+
+## Rules / skills compliance fixes (audit 2026-12-18)
+
+- [ ] Fix the gaps found by auditing the code against `.claude/rules` and the vendored skills, P1 bugs first (OPUS-MT dispose leak, Telegram login race, `vite:preloadError`, cloud ALPR `as` cast), then P2 warnings, then P3 hygiene: see `docs/rules-audit-plan.md` (sub-tasks and checkboxes live there)
