@@ -21,7 +21,7 @@ no Jest APIs; manual memo hooks minimal.
 calls `dispose()` (`web-react.md` transformers-js rule). ONNX/WASM memory grows with each translation.
 `hero-depth.worker.ts` keeps one pipeline per worker: fine.
 
-- [ ] Wrap each pair's use in `try { … } finally { await translator.dispose() }`.
+- [x] Wrap each pair's use in `try { … } finally { await translator.dispose() }`.
 - [ ] Check: `pnpm dev`, translate twice in the OPUS dialog, DevTools Memory stays flat.
 
 ### 2. Telegram first-login race → 500
@@ -29,28 +29,28 @@ calls `dispose()` (`web-react.md` transformers-js rule). ONNX/WASM memory grows 
 `apps/api/src/auth/auth.service.ts` (Telegram upsert, ~L280-305) selects the identity, then inserts `users` + `auth_identities` with no
 lock. Two concurrent first logins (double tap) hit the PK `(provider, subject)` → 23505 → 500 (`db-sql.md`: atomic in SQL, 23505 ≠ 500).
 
-- [ ] First statement in the transaction: `pg_advisory_xact_lock(hashtext('tg:' || subject))` (pattern: `shares.repository.ts` `insertUnderCap`).
-- [ ] Int test: two parallel first logins for one subject → both succeed, one `users` row.
-- [ ] Look for the same select-then-insert shape in the Google/email upserts (they use `onConflictDoUpdate`, likely fine: confirm).
+- [x] First statement in the transaction: `pg_advisory_xact_lock(hashtext('tg:' || subject))` (pattern: `shares.repository.ts` `insertUnderCap`).
+- [x] Int test: two parallel first logins for one subject → both succeed, one `users` row.
+- [x] Look for the same select-then-insert shape in the Google/email upserts (they use `onConflictDoUpdate`, likely fine: confirm).
 
 ### 3. Open tabs break after every deploy: no `vite:preloadError` handler
 
 A tab opened before a deploy requests a lazy chunk the deploy deleted → the route fails to load. `web-react.md` itself says apps/web has
 no handler.
 
-- [ ] In `apps/web/src/main.tsx` (after the `@/lib/zod-config` import): on `vite:preloadError`, `preventDefault()` and `location.reload()`
+- [x] In `apps/web/src/main.tsx` (after the `@/lib/zod-config` import): on `vite:preloadError`, `preventDefault()` and `location.reload()`
       once, guarded by a `sessionStorage` timestamp so it cannot loop.
-- [ ] Unit test for the guard (reload once, not twice within the window).
+- [x] Unit test for the guard (reload once, not twice within the window).
 - [ ] Check: `pnpm preview:prod`, open a lazy route, rebuild, navigate → exactly one reload.
-- [ ] Update the sentence in `web-react.md` ("apps/web has no such handler today").
+- [x] Update the sentence in `web-react.md` ("apps/web has no such handler today").
 
 ### 4. Unvalidated upstream JSON in cloud plate recognition
 
 `apps/api/src/recognize/cloud-recognize.service.ts` `(await res.json()) as PlateReaderResponse`: an upstream shape change becomes a
 runtime crash instead of a clean 502 (`api-nest.md`: never bare `fetch` + `as`).
 
-- [ ] Zod schema for the Plate Recognizer response (reuse `plateReaderResponseSchema` from `local-recognize.service.ts` if it matches).
-- [ ] Done for real as part of item 6; do this one first because it is the only `as` cast.
+- [x] Zod schema for the Plate Recognizer response (reuse `plateReaderResponseSchema` from `local-recognize.service.ts` if it matches).
+- [x] Done for real as part of item 6; do this one first because it is the only `as` cast.
 
 ## P2 - Warnings (rule violations with latent risk)
 
@@ -77,8 +77,8 @@ Sub-tasks (one commit each is fine):
       `ALPR_LOCAL_URL`, Loki). Tests in `fetch-json.test.ts`. Status mapping stays with callers:
       `catch (e) { if (e instanceof FetchJsonError && e.status === 429) … }`.
 - [ ] **6b. ALPR callers (internal)**: `recognize/local-recognize.service.ts` (2 calls), `recognize/vin-recognize.service.ts`,
-      `recognize/model-guess.service.ts`; then `recognize/cloud-recognize.service.ts` (public, keeps its 401/403/429 mapping). Multipart
-      POST goes through `init`.
+      `recognize/model-guess.service.ts`; (`recognize/cloud-recognize.service.ts` is already on `fetchJson`, done with item 4: keeps its 401/403/429 mapping).
+      Multipart POST goes through `init`.
 - [ ] **6c. Public data feeds**: `alarm/ukrainealarm.source.ts`, `fx/fx.service.ts`, `losses/losses.service.ts`, `nhtsa/nhtsa.service.ts`,
       `ria/ria.service.ts`, `stocks/stocks.service.ts` (chart + search; the RSS `.text()` call stays bare).
 - [ ] **6d. Market + admin**: `market/carapis.provider.ts` (`get()` returns `unknown` today: pass a schema per call or `z.unknown()` plus the

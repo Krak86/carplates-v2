@@ -8,11 +8,15 @@ import { BrowserRouter } from 'react-router'
 import App from '@/App'
 import { i18nReady } from '@/i18n'
 import '@/lib/install-prompt'
+import { installPreloadErrorReload } from '@/lib/preload-error'
 import { OFFLINE_MAX_AGE_MS, offlineGroup } from '@/lib/offline-cache'
 import { queryPersister, reportOfflineUsage, syncDataVersion } from '@/lib/offline-storage'
 import { queryClient } from '@/lib/query'
 import { initTelemetry } from '@/lib/telemetry'
 import '@/styles/global.css'
+
+// An open tab requesting a chunk a newer deploy deleted reloads once instead of failing the route.
+installPreloadErrorReload()
 
 const telemetryReady = initTelemetry()
 

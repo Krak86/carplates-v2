@@ -147,15 +147,19 @@ async function translateWithOpus(text: string, from: string, to: string, onProgr
         onProgress(Math.min(99, Math.round((loaded / 1048576 / Math.max(totalMb, 1)) * 100)))
       }
     })
-    markCached(pair)
-    resetInPlaceEngines() // the models are cached now: "translate here" buttons may appear
-    onProgress(null)
-    const next: string[] = []
-    for (const sentence of current) {
-      const out = (await translator(sentence, { max_new_tokens: 256 })) as { translation_text: string }[]
-      next.push(out[0]?.translation_text ?? '')
+    try {
+      markCached(pair)
+      resetInPlaceEngines() // the models are cached now: "translate here" buttons may appear
+      onProgress(null)
+      const next: string[] = []
+      for (const sentence of current) {
+        const out = (await translator(sentence, { max_new_tokens: 256 })) as { translation_text: string }[]
+        next.push(out[0]?.translation_text ?? '')
+      }
+      current = next
+    } finally {
+      await translator.dispose() // frees the ONNX/WASM sessions; the next call rebuilds from the browser cache
     }
-    current = next
   }
   return current.join('\n')
 }
