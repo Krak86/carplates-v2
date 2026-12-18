@@ -18,4 +18,6 @@ Plan: `docs/stack-expansion-plan.md` Phase 2 (read the section first). Skills: `
 - Types: strict, no `any` (use `unknown`), `type` over `interface`. Do not assume globals such as `new Date()` in templates.
 - UI text: "-" not an em dash (comments may keep it). Styling: Tailwind v4 with the same tokens as `apps/web` `global.css` (step 8).
 - Tests: Vitest through `ng test` (`vi.fn` / `vi.mock`, never Jest APIs); colocated `*.spec.ts` (Angular default) is allowed here.
+- **CSP**: the site policy has no `'unsafe-eval'` and no inline script. `@/core/zod-config` (`z.config({ jitless: true })`) must stay the **first import of `main.ts`** (zod probes `new Function` otherwise: a console issue and a Sentry CSP report per load, same as `apps/web`). Keep `optimization.styles.inlineCritical: false`. Check a production build under the real Caddyfile (`docs/deploy.md` "Angular admin"): console empty, no `securitypolicyviolation`.
+- Buttons: the visible text is the accessible name (no `aria-label` that differs from it, WCAG 2.5.3).
 - Never spawn jobs from the API for admin actions: the queue + VPS cron design is in Phase 2 step 7.

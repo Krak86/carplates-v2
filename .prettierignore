@@ -41,3 +41,4 @@ packages/graphql/schema.graphql
 .claude/skills/playwright-cli
 .claude/skills/mcp-builder
 docs/vendored-skills-licenses
+.angular

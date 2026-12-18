@@ -13,9 +13,10 @@ export COMPOSE_FILE=docker-compose.prod.yml
 # without checking it here first.
 ALLOWED=" derived-refresh "
 
-# sql QUERY: one statement through the postgres container, unaligned and tuples-only (no headers or row counts).
+# sql QUERY: one statement through the postgres container, unaligned and tuples-only (no headers or row counts). -q matters: without it
+# psql prints the command tag ("UPDATE 0") after an UPDATE ... RETURNING, so an empty queue would look like a claimed row.
 sql() {
-  docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB" -tA -v ON_ERROR_STOP=1 -c "$1"' _ "$1" </dev/null
+  docker compose exec -T postgres sh -c 'psql -q -U "$POSTGRES_USER" "$POSTGRES_DB" -tA -v ON_ERROR_STOP=1 -c "$1"' _ "$1" </dev/null
 }
 
 # flock guarantees a single worker, so a row still `running` here was cut off (host reboot, container stop): free its slot.

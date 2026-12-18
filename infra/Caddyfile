@@ -131,9 +131,12 @@ carsua.app {
 	}
 	handle_path /admin-ng/* {
 		root * /srv/admin-ng/current
-		header Cache-Control "no-cache"
-		@hashed path_regexp hashed -[A-Za-z0-9_-]+\.(js|css)$
+		# Two disjoint matchers on purpose: Caddy runs a matcher-less `header` AFTER matcher ones, so a blanket "no-cache" would overwrite
+		# the immutable value (found 2026-12-18 in a local Caddy run: hashed files came back no-cache).
+		@hashed path_regexp -[A-Za-z0-9_-]+\.(js|css)$
 		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@unhashed not path_regexp -[A-Za-z0-9_-]+\.(js|css)$
+		header @unhashed Cache-Control "no-cache"
 		try_files {path} /index.html
 		file_server
 	}

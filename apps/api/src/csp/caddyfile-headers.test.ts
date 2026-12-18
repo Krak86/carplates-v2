@@ -149,6 +149,19 @@ describe('infra/Caddyfile Angular admin (/admin-ng/)', () => {
     expect(caddyfile).toMatch(/try_files \{path\} \/index\.html/)
   })
 
+  it('caches hashed js/css as immutable and everything else as no-cache, with disjoint matchers', () => {
+    // Caddy runs a matcher-less `header` after matcher ones, so a blanket "no-cache" overwrote the immutable value (found by running
+    // Caddy locally, 2026-12-18). Both rules must carry a matcher, and the second must be the negation of the first.
+    const start = caddyfile.indexOf('handle_path /admin-ng/*')
+    const block = caddyfile.slice(start, caddyfile.indexOf('file_server', start))
+    const hashed = /@hashed path_regexp (\S+)/.exec(block)?.[1]
+    expect(hashed).toBeTruthy()
+    expect(block).toContain(`@unhashed not path_regexp ${hashed}`)
+    expect(block).toContain('header @hashed Cache-Control "public, max-age=31536000, immutable"')
+    expect(block).toContain('header @unhashed Cache-Control "no-cache"')
+    expect(block).not.toMatch(/^\s*header Cache-Control/m)
+  })
+
   it('redirects /admin-ng to the trailing-slash base href', () => {
     expect(caddyfile).toMatch(/redir \* \/admin-ng\/ permanent/)
   })

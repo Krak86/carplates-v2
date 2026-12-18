@@ -45,7 +45,7 @@
   >
     @if (toast.message(); as m) {
       <span [class.bad]="m.kind === 'error'">{{ m.text }}</span>
-      <button type="button" class="btn-quiet" aria-label="Dismiss" (click)="toast.dismiss()">x</button>
+      <button type="button" class="btn-quiet" (click)="toast.dismiss()">Dismiss</button>
     }
   </div>
 }

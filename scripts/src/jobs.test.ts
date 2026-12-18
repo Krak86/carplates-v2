@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
 import { REQUESTABLE_JOBS } from '@carplates/shared'
 import { describe, expect, it } from 'vitest'
 
@@ -26,6 +29,19 @@ describe('jobs', () => {
 
   it('knows every job an admin may queue by hand', () => {
     for (const job of REQUESTABLE_JOBS) expect(isJobName(job)).toBe(true)
+  })
+
+  describe('infra/vps/run-queued-job.sh (the VPS worker for those requests)', () => {
+    const script = readFileSync(fileURLToPath(new URL('../../infra/vps/run-queued-job.sh', import.meta.url)), 'utf8')
+
+    it('repeats REQUESTABLE_JOBS as its allowlist', () => {
+      const allowed = /^ALLOWED="([^"]*)"$/m.exec(script)?.[1]?.trim().split(/\s+/)
+      expect(allowed).toEqual([...REQUESTABLE_JOBS])
+    })
+
+    it('runs psql with -q, or an empty queue prints "UPDATE 0" and looks like a claimed row', () => {
+      expect(script).toMatch(/psql -q /)
+    })
   })
 
   it('derives the healthchecks env var from the job name', () => {
