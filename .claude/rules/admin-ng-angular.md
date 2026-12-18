@@ -1,0 +1,20 @@
+---
+paths:
+  - 'apps/admin-ng/**'
+---
+
+# apps/admin-ng (Angular 22 admin)
+
+Plan: `docs/stack-expansion-plan.md` Phase 2 (read the section first). Skills: `angular-developer` (code), `angular-new-app` (CLI), `graphql-operations` (documents), `apollo-client`. **These rules win over the vendored skills.** Generated from the Angular CLI's own `CLAUDE.md` (removed; this file replaces it).
+
+- Static SPA at `/admin-ng/` (base href), no SSR, zoneless, own build (`ng`), never imports from `apps/web`. Shared code only through `@carplates/shared` and `packages/graphql`.
+- Exact pins (no `^`/`~`), `typescript` and `vitest` from `catalog:`. `@angular/*` move together (same version, 24 h `minimumReleaseAge` applies).
+- Talks to the API same-origin (`/api`, session cookie; dev proxy in `proxy.conf.json`). Zod for REST responses; GraphQL goes through Apollo with codegen typed documents. Never hard-code hosts: one module for URLs.
+- **Components**: standalone is the default (never set `standalone: true`); `OnPush` is the default (do not set it); `input()` / `output()` / `model()` functions, `computed()`, `linkedSignal()`; native control flow (`@if`/`@for`/`@switch`), no `ngClass`/`ngStyle` (use `class`/`style` bindings), no `CommonModule`; `host: {}` instead of `@HostBinding`/`@HostListener`; prefer inline templates for small components; external files use paths relative to the component.
+- **State**: signals; no `mutate` (use `set`/`update`); keep transformations pure. Prefer Signal Forms (`@angular/forms/signals`), else Reactive forms.
+- **Services**: single responsibility; `@Service` over `@Injectable({ providedIn: 'root' })` (Angular 22+); `inject()` not constructor injection. Lazy-load feature routes.
+- **Accessibility**: must pass axe and WCAG AA (focus management, contrast, ARIA). `NgOptimizedImage` for static images (not inline base64).
+- Types: strict, no `any` (use `unknown`), `type` over `interface`. Do not assume globals such as `new Date()` in templates.
+- UI text: "-" not an em dash (comments may keep it). Styling: Tailwind v4 with the same tokens as `apps/web` `global.css` (step 8).
+- Tests: Vitest through `ng test` (`vi.fn` / `vi.mock`, never Jest APIs); colocated `*.spec.ts` (Angular default) is allowed here.
+- Never spawn jobs from the API for admin actions: the queue + VPS cron design is in Phase 2 step 7.

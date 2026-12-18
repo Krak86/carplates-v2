@@ -65,6 +65,6 @@
     "@types/ws": "8.18.2",
     "tsx": "^4.23.16",
     "typescript": "catalog:",
-    "vitest": "^5.1.2"
+    "vitest": "catalog:"
   }
 }
