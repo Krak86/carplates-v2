@@ -1,0 +1,21 @@
+fragment JobRequestFields on JobRequest {
+  id
+  job
+  requestedBy
+  requestedAt
+  claimedAt
+  finishedAt
+  status
+}
+
+query JobRequests($limit: Int) {
+  jobRequests(limit: $limit) {
+    ...JobRequestFields
+  }
+}
+
+mutation RefreshDerived($job: JobName!) {
+  refreshDerived(job: $job) {
+    ...JobRequestFields
+  }
+}

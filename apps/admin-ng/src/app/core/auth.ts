@@ -8,7 +8,7 @@ import { SESSION_URL } from './urls'
 @Service()
 export class Auth {
   private readonly session = httpResource(() => SESSION_URL, {
-    parse: (raw) => sessionResponseSchema.parse(raw),
+    parse: raw => sessionResponseSchema.parse(raw)
   })
 
   readonly user = computed(() => this.session.value()?.user ?? null)

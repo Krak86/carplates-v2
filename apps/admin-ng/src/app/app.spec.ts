@@ -6,17 +6,19 @@ import { App } from './app'
 import { routes } from './app.routes'
 
 const user = (role: 'user' | 'admin') => ({
-  user: { id: '1', email: 'a@b.c', name: 'Ann', avatarUrl: null, role, createdAt: '2026-01-01' },
+  user: { id: '1', email: 'a@b.c', name: 'Ann', avatarUrl: null, role, createdAt: '2026-01-01' }
 })
 
 async function render(body: unknown) {
   TestBed.configureTestingModule({
     imports: [App],
-    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
+    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)]
   })
   const fixture = TestBed.createComponent(App)
   fixture.detectChanges()
-  TestBed.inject(HttpTestingController).expectOne('/api/auth/me').flush(body as object)
+  TestBed.inject(HttpTestingController)
+    .expectOne('/api/auth/me')
+    .flush(body as object)
   await fixture.whenStable()
   return fixture.nativeElement as HTMLElement
 }

@@ -1,3 +1,4 @@
+import { REQUESTABLE_JOBS } from '@carplates/shared'
 import { describe, expect, it } from 'vitest'
 
 import { isJobName, JOBS, pingEnvVar } from './jobs.js'
@@ -21,6 +22,10 @@ describe('jobs', () => {
 
   it('has a positive timeout for every job', () => {
     for (const job of Object.values(JOBS)) expect(job.timeoutMin).toBeGreaterThan(0)
+  })
+
+  it('knows every job an admin may queue by hand', () => {
+    for (const job of REQUESTABLE_JOBS) expect(isJobName(job)).toBe(true)
   })
 
   it('derives the healthchecks env var from the job name', () => {

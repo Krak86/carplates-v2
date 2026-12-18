@@ -4,6 +4,6 @@ import { Shell } from './layout/shell'
 @Component({
   selector: 'adm-root',
   imports: [Shell],
-  template: `<adm-shell />`,
+  template: `<adm-shell />`
 })
 export class App {}

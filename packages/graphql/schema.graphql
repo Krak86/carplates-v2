@@ -22,6 +22,26 @@ type FailedMail {
   to: String!
 }
 
+"""A job an admin may queue by hand."""
+enum JobName {
+  DERIVED_REFRESH
+}
+
+"""
+A manual job run requested from the admin UI; a VPS worker claims and runs it within a minute.
+"""
+type JobRequest {
+  claimedAt: String
+  finishedAt: String
+  id: Int!
+  job: String!
+  requestedAt: String!
+  requestedBy: String!
+
+  """`queued`, `running`, `done` or `failed`."""
+  status: String!
+}
+
 """One run of a scheduled ingest job (the cron run log)."""
 type JobRun {
   error: String
@@ -67,6 +87,13 @@ type Model {
   recalls: [Recall!]!
 }
 
+type Mutation {
+  """
+  Admin. Queues a manual run of a job (only inserts a request row; the VPS worker runs it within a minute). Fails with ALREADY_QUEUED while the job is queued or running.
+  """
+  refreshDerived(job: JobName!): JobRequest!
+}
+
 """
 The latest known registration of a plate (the same data as `GET /api/plate/:plate`, without VIN).
 """
@@ -95,6 +122,12 @@ type Query {
     """1 to 200."""
     limit: Int = 50
   ): [JobRun!]
+
+  """Admin. The newest manual job requests, newest first."""
+  jobRequests(
+    """1 to 100."""
+    limit: Int = 20
+  ): [JobRequest!]
 
   """One make by its URL slug (`bmw`), or null."""
   make(id: String!): Make

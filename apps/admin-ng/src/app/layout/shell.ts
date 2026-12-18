@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core'
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router'
 import { Auth } from '../core/auth'
+import { Toast } from '../core/toast'
 import { SIGN_IN_URL } from '../core/urls'
 
 @Component({
@@ -8,42 +9,60 @@ import { SIGN_IN_URL } from '../core/urls'
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
     @if (auth.loading()) {
-      <p class="status" role="status">Loading...</p>
+      <p class="mx-auto mt-16 max-w-lg p-8" role="status">Loading...</p>
     } @else if (auth.failed()) {
-      <p class="status" role="alert">Could not reach the API. Reload to retry.</p>
+      <p class="mx-auto mt-16 max-w-lg p-8 text-danger" role="alert">Could not reach the API. Reload to retry.</p>
     } @else if (!auth.isAdmin()) {
-      <main class="status">
+      <main class="mx-auto mt-16 max-w-lg p-8">
         <h1>carsua admin</h1>
-        <p>This area is for administrators.</p>
+        <p class="mb-3">This area is for administrators.</p>
         <a [href]="signInUrl">Sign in on carsua.app</a>
       </main>
     } @else {
-      <div class="layout">
-        <nav class="sidebar" aria-label="Admin">
-          <strong>carsua admin</strong>
-          <a routerLink="data-status" routerLinkActive="active">Data status</a>
-          <a routerLink="ingest-runs" routerLinkActive="active">Ingest runs</a>
+      <div class="grid min-h-screen grid-cols-[14rem_1fr]">
+        <nav class="flex flex-col gap-2 border-r border-border bg-surface p-4" aria-label="Admin">
+          <strong class="mb-2">carsua admin</strong>
+          <a
+            routerLink="data-status"
+            routerLinkActive="bg-border/60 font-semibold"
+            class="rounded-md px-2.5 py-1.5 text-fg no-underline hover:bg-border/40 hover:no-underline"
+            >Data status</a
+          >
+          <a
+            routerLink="ingest-runs"
+            routerLinkActive="bg-border/60 font-semibold"
+            class="rounded-md px-2.5 py-1.5 text-fg no-underline hover:bg-border/40 hover:no-underline"
+            >Ingest runs</a
+          >
+          <a
+            routerLink="refresh"
+            routerLinkActive="bg-border/60 font-semibold"
+            class="rounded-md px-2.5 py-1.5 text-fg no-underline hover:bg-border/40 hover:no-underline"
+            >Run refresh</a
+          >
         </nav>
-        <div class="content">
-          <header>
+        <div>
+          <header class="flex justify-end border-b border-border px-6 py-3 text-sm text-muted">
             <span>{{ auth.user()?.name ?? auth.user()?.email }}</span>
           </header>
-          <main><router-outlet /></main>
+          <main class="p-6"><router-outlet /></main>
         </div>
       </div>
+      <div
+        class="empty:hidden fixed right-4 bottom-4 flex items-center gap-3 rounded-lg border border-border bg-bg px-4 py-2 shadow-lg"
+        role="status"
+        aria-live="polite"
+      >
+        @if (toast.message(); as m) {
+          <span [class.bad]="m.kind === 'error'">{{ m.text }}</span>
+          <button type="button" class="btn-quiet" aria-label="Dismiss" (click)="toast.dismiss()">x</button>
+        }
+      </div>
     }
-  `,
-  styles: `
-    .status { padding: 2rem; max-width: 32rem; margin: 4rem auto; }
-    .layout { display: grid; grid-template-columns: 14rem 1fr; min-height: 100vh; }
-    .sidebar { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; border-right: 1px solid #8884; }
-    .sidebar a { padding: 0.4rem 0.6rem; border-radius: 0.4rem; text-decoration: none; color: inherit; }
-    .sidebar a.active { background: #8883; font-weight: 600; }
-    header { display: flex; justify-content: flex-end; padding: 0.75rem 1.5rem; border-bottom: 1px solid #8884; }
-    main { padding: 1.5rem; }
-  `,
+  `
 })
 export class Shell {
   protected readonly auth = inject(Auth)
+  protected readonly toast = inject(Toast)
   protected readonly signInUrl = SIGN_IN_URL
 }

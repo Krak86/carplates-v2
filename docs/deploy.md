@@ -283,6 +283,11 @@ web stays on the old one (see "Deploy order"). There is no staging VPS and one P
    image runs against the new schema; a destructive migration has no rollback (see "Recovery cases").
 4. **Not worth it for atomicity:** a staging VPS. It catches problems earlier but does not make the production deploy atomic.
 
+## Angular admin and the manual job queue (2026-12-18)
+
+- **Admin app** (`apps/admin-ng`): built in `deploy-web.yml` next to the SPA, rsynced to `/opt/carsua/admin-ng/releases/<sha>`, `deploy-admin-ng.sh` repoints `current` (5 releases kept). Caddy serves it at `/admin-ng/` from the bind mount `../admin-ng:/srv/admin-ng:ro` (`lib.sh` creates the folder so Docker never makes it as root); rollback = repoint `current` to an older release by hand. The first api deploy recreates the Caddy container for the new mount (a few seconds).
+- **Run refresh queue**: the admin button calls the `refreshDerived` GraphQL mutation, which only inserts a row in `registry.job_requests` (migration 0120). `infra/vps/run-queued-job.sh` runs every minute from the crontab (`flock -n /opt/carsua/queued-job.lock`), claims one queued row (`FOR UPDATE SKIP LOCKED`), runs `run-ingest.sh <job>` and writes done or failed; a row still `running` when the worker starts is marked failed (reboot). Allowed jobs: `REQUESTABLE_JOBS` in `packages/shared/src/jobRequests.ts` and the `ALLOWED` line in the script (keep both). Look: `SELECT * FROM registry.job_requests ORDER BY id DESC LIMIT 5`. No new secret or variable.
+
 ## Mail queue (BullMQ on the shared Redis, 2026-11-22)
 
 - **What:** with repo variable `MAIL_QUEUE=true` (needs `REDIS_URL`, so the Redis above), email sign-in codes, notices (new sign-in, email changed, deletion scheduled) and contact mail are enqueued and sent by a BullMQ worker **inside the api process** (no new container). The monthly digest always sends directly (its own claim/retry in `digest_sends`).

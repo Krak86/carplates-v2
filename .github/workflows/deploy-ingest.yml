@@ -49,7 +49,7 @@ jobs:
           known-hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
 
       - name: Sync compose file and job scripts
-        run: rsync -az --inplace infra/docker-compose.prod.yml infra/vps/run-ingest.sh infra/vps/ingest-status.sh infra/vps/ingest.cron infra/vps/lib.sh vps:/opt/carsua/compose/
+        run: rsync -az --inplace infra/docker-compose.prod.yml infra/vps/run-ingest.sh infra/vps/run-queued-job.sh infra/vps/ingest-status.sh infra/vps/ingest.cron infra/vps/lib.sh vps:/opt/carsua/compose/
 
       - name: Write ingest env
         env:

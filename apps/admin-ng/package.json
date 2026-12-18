@@ -7,7 +7,9 @@
     "dev": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "lint": "eslint .",
+    "codegen": "graphql-codegen --config codegen.ts"
   },
   "dependencies": {
     "@angular/common": "22.3.3",
@@ -16,7 +18,10 @@
     "@angular/forms": "22.3.3",
     "@angular/platform-browser": "22.3.3",
     "@angular/router": "22.3.3",
+    "@apollo/client": "catalog:",
     "@carplates/shared": "workspace:*",
+    "apollo-angular": "14.2.0",
+    "graphql": "catalog:",
     "rxjs": "7.8.2",
     "tslib": "2.9.1",
     "zod": "catalog:"
@@ -25,8 +30,18 @@
     "@angular/build": "22.3.2",
     "@angular/cli": "22.3.2",
     "@angular/compiler-cli": "22.3.3",
+    "@eslint/js": "10.0.1",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/typed-document-node": "8.0.0",
+    "@graphql-codegen/typescript-operations": "7.0.5",
+    "@tailwindcss/postcss": "4.3.5",
+    "angular-eslint": "22.8.0",
+    "eslint": "10.17.0",
     "jsdom": "31.3.0",
+    "postcss": "8.5.35",
+    "tailwindcss": "4.3.5",
     "typescript": "catalog:",
+    "typescript-eslint": "8.76.0",
     "vitest": "catalog:"
   }
 }

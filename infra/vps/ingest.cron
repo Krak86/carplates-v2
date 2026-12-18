@@ -40,3 +40,7 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 # Extra model photos for the colour-matched hero and the photo strip: 80 models per night (about 70 min, --rps 1), most-registered first, resumable; after wiki-paint, done before the 03:30 backup.
 45 1 * * *   bash /opt/carsua/compose/run-ingest.sh wiki-candidates >> /opt/carsua/backups/ingest.log 2>&1
+
+# Manual job queue: the admin UI "Run refresh" button inserts a row into registry.job_requests; this worker runs it within a minute.
+# Idle cost = one tiny query. flock -n: a run that is still going (a long job) makes the next minute's call exit at once.
+* * * * *    flock -n /opt/carsua/queued-job.lock bash /opt/carsua/compose/run-queued-job.sh >> /opt/carsua/backups/ingest.log 2>&1

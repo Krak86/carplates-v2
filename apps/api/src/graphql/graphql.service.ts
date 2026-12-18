@@ -22,6 +22,7 @@ import { PlateService } from '../plate/plate.service.js'
 import { StatsService } from '../stats/stats.service.js'
 import { formatGraphqlError } from './errors.js'
 import { handleGraphql } from './fastify-handler.js'
+import { insertJobRequest, listJobRequests } from './job-requests.js'
 import { queryLimitsRule } from './limits.js'
 import { createLoaders } from './loaders.js'
 import { buildSchema } from './schema.js'
@@ -102,7 +103,14 @@ export class GraphqlService implements OnModuleInit, OnModuleDestroy {
             .from(jobRuns)
             .where(job ? eq(jobRuns.job, job) : undefined)
             .orderBy(desc(jobRuns.startedAt))
-            .limit(limit)
+            .limit(limit),
+        requestJob: async (job, requestedBy) => {
+          const row = await insertJobRequest(this.db.db, job, requestedBy)
+          // Audit line: who queued what, and when (the row has the time too).
+          this.log.log(`job request: ${job} by ${requestedBy} -> ${row ? `#${String(row.id)}` : 'already active'}`)
+          return row
+        },
+        jobRequests: limit => listJobRequests(this.db.db, limit)
       }
     }
   }

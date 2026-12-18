@@ -12,6 +12,8 @@ on:
     paths:
       - 'apps/api/**'
       - 'apps/web/**'
+      - 'apps/admin-ng/**'
+      - 'packages/graphql/**'
       - 'packages/shared/**'
       - 'packages/db/**'
       - 'packages/ai/**'

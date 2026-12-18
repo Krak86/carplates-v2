@@ -21,6 +21,7 @@ export {
   statsByOrigin,
   ingestedResources,
   jobRuns,
+  jobRequests,
   euroncapRatings,
   jncapRatings,
   cncapRatings,

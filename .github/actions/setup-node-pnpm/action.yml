@@ -2,7 +2,7 @@ name: setup-node-pnpm
 description: Install pnpm (version from package.json "packageManager") and Node (version from .nvmrc, pnpm store cached), then `pnpm install --frozen-lockfile`. The caller checks out first. The pnpm/node action pins live only here.
 inputs:
   filter:
-    description: Optional pnpm --filter selector for the install, e.g. "@carplates/web..." (empty = install the whole workspace)
+    description: Optional pnpm --filter selector(s) for the install, space separated, e.g. "@carplates/web... @carplates/admin-ng..." (empty = install the whole workspace)
     required: false
     default: ''
 runs:
@@ -17,8 +17,6 @@ runs:
       env:
         FILTER: ${{ inputs.filter }}
       run: |
-        if [ -n "$FILTER" ]; then
-          pnpm install --frozen-lockfile --filter "$FILTER"
-        else
-          pnpm install --frozen-lockfile
-        fi
+        args=()
+        for f in $FILTER; do args+=(--filter "$f"); done
+        pnpm install --frozen-lockfile "${args[@]}"

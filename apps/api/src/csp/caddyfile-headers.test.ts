@@ -137,3 +137,23 @@ describe('infra/Caddyfile security headers', () => {
     expect(offenders).toEqual([])
   })
 })
+
+describe('infra/Caddyfile Angular admin (/admin-ng/)', () => {
+  const compose = readFileSync(join(root, 'infra/docker-compose.prod.yml'), 'utf8')
+
+  it('serves the static build with an index.html fallback, before the api catch-all', () => {
+    const admin = caddyfile.indexOf('handle_path /admin-ng/*')
+    expect(admin).toBeGreaterThan(-1)
+    expect(admin).toBeLessThan(caddyfile.indexOf('reverse_proxy api-blue'))
+    expect(caddyfile).toContain('root * /srv/admin-ng/current')
+    expect(caddyfile).toMatch(/try_files \{path\} \/index\.html/)
+  })
+
+  it('redirects /admin-ng to the trailing-slash base href', () => {
+    expect(caddyfile).toMatch(/redir \* \/admin-ng\/ permanent/)
+  })
+
+  it('compose mounts the release folder read-only', () => {
+    expect(compose).toContain('../admin-ng:/srv/admin-ng:ro')
+  })
+})
