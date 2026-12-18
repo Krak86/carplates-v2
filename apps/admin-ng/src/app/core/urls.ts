@@ -1,6 +1,12 @@
+import { isDevMode } from '@angular/core'
+
 /** Every URL the admin talks to lives here (same origin; dev proxy in `proxy.conf.json`). */
 export const API_BASE = '/api'
 export const SESSION_URL = `${API_BASE}/auth/me`
 export const GRAPHQL_URL = `${API_BASE}/graphql`
-/** The public site, where sign-in happens (the session cookie is shared on the same origin). */
-export const SIGN_IN_URL = '/'
+/** The public site, where sign-in happens (the session cookie is shared on the same origin). In dev the site runs on its own port (`pnpm dev`). */
+const SITE_ORIGIN = isDevMode() ? 'http://localhost:5173' : ''
+export const SITE_URL = `${SITE_ORIGIN}/`
+export const SIGN_IN_URL = SITE_URL
+/** The classic (React) admin inside the site: users, stats, server, logs, vectors, chat quality, dashboards. */
+export const SITE_ADMIN_URL = `${SITE_ORIGIN}/admin`

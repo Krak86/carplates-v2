@@ -1,7 +1,12 @@
 import { Routes } from '@angular/router'
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'data-status' },
+  { path: '', pathMatch: 'full', redirectTo: 'overview' },
+  {
+    path: 'overview',
+    loadComponent: () => import('@/pages/overview').then(m => m.Overview),
+    title: 'Overview'
+  },
   {
     path: 'data-status',
     loadComponent: () => import('@/pages/data-status').then(m => m.DataStatus),
@@ -27,5 +32,5 @@ export const routes: Routes = [
     loadComponent: () => import('@/pages/playground').then(m => m.Playground),
     title: 'API playground'
   },
-  { path: '**', redirectTo: 'data-status' }
+  { path: '**', redirectTo: 'overview' }
 ]

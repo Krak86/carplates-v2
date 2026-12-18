@@ -1,0 +1,23 @@
+<h1>Overview</h1>
+<p class="mb-6 max-w-3xl text-muted">
+  This is the operations console for carsua.app (Cars UA). It shows what the data pipelines are doing and lets you start
+  a statistics rebuild. It is read-only apart from "Run refresh", and every call is checked again by the API for the
+  admin role.
+</p>
+
+<ul class="grid max-w-4xl gap-4 sm:grid-cols-2">
+  @for (tool of tools; track tool.path) {
+    <li class="rounded-lg border border-border bg-surface p-4">
+      <h2 class="!mt-0">
+        <a [routerLink]="tool.path">{{ tool.title }}</a>
+      </h2>
+      <p class="text-sm text-muted">{{ tool.text }}</p>
+    </li>
+  }
+</ul>
+
+<h2>Looking for something else?</h2>
+<p class="max-w-3xl text-sm text-muted">
+  Users and feature requests, site statistics, server health, logs, vectors, chat quality and the external dashboards
+  live in the <a [href]="siteAdminUrl">classic admin on carsua.app</a>.
+</p>

@@ -136,3 +136,15 @@ describe('refresh page', () => {
     expect(TestBed.inject(Toast).message()).toEqual({ text: 'A refresh is already queued or running.', kind: 'error' })
   })
 })
+
+describe('overview page', () => {
+  it('describes each tool and links to the classic admin', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] })
+    const harness = await RouterTestingHarness.create()
+    await harness.navigateByUrl('/overview')
+    const el = harness.routeNativeElement as HTMLElement
+    expect(el.querySelectorAll('li')).toHaveLength(4)
+    expect(el.textContent).toContain('Run refresh')
+    expect(el.querySelector('a[href$="/admin"]')).not.toBeNull()
+  })
+})

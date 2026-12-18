@@ -3726,6 +3726,7 @@
   "paid.auction_history.desc": "Історія аукціонів, фінальні ставки та фото з американських аукціонів (дані класу Copart/IAAI).",
   "paid.auction_history.placeholder": "Тут буде історія закордонних аукціонів і фото для цього VIN.",
   "admin.title": "Адмін",
+  "admin.ngLink": "Відкрити нову адмінку (Angular): стан даних, запуски імпорту, оновлення, API playground",
   "admin.tabs.users": "Запити на функції",
   "admin.tabs.stats": "Статистика",
   "admin.tabs.links": "Дашборди",

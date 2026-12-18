@@ -4,41 +4,39 @@
   <p class="mx-auto mt-16 max-w-lg p-8 text-danger" role="alert">Could not reach the API. Reload to retry.</p>
 } @else if (!auth.isAdmin()) {
   <main class="mx-auto mt-16 max-w-lg p-8">
-    <h1>carsua admin</h1>
+    <h1 class="flex items-center gap-2">
+      <img ngSrc="brand-icon.png" width="32" height="32" alt="" class="size-8 rounded-md" priority />
+      Cars UA admin
+    </h1>
     <p class="mb-3">This area is for administrators.</p>
     <a [href]="signInUrl">Sign in on carsua.app</a>
   </main>
 } @else {
   <div class="grid min-h-screen grid-cols-[14rem_1fr]">
     <nav class="flex flex-col gap-2 border-r border-border bg-surface p-4" aria-label="Admin">
-      <strong class="mb-2">carsua admin</strong>
-      <a
-        routerLink="data-status"
-        routerLinkActive="bg-border/60 font-semibold"
-        class="rounded-md px-2.5 py-1.5 text-fg no-underline hover:bg-border/40 hover:no-underline"
-        >Data status</a
-      >
-      <a
-        routerLink="ingest-runs"
-        routerLinkActive="bg-border/60 font-semibold"
-        class="rounded-md px-2.5 py-1.5 text-fg no-underline hover:bg-border/40 hover:no-underline"
-        >Ingest runs</a
-      >
-      <a
-        routerLink="refresh"
-        routerLinkActive="bg-border/60 font-semibold"
-        class="rounded-md px-2.5 py-1.5 text-fg no-underline hover:bg-border/40 hover:no-underline"
-        >Run refresh</a
-      >
-      <a
-        routerLink="playground"
-        routerLinkActive="bg-border/60 font-semibold"
-        class="rounded-md px-2.5 py-1.5 text-fg no-underline hover:bg-border/40 hover:no-underline"
-        >API playground</a
-      >
+      <a routerLink="overview" class="mb-3 flex items-center gap-2 text-fg no-underline hover:no-underline">
+        <img ngSrc="brand-icon.png" width="28" height="28" alt="" class="size-7 rounded-md" priority />
+        <span class="leading-tight">
+          <strong class="block text-lg">Cars UA</strong>
+          <span class="text-xs text-muted">admin console</span>
+        </span>
+      </a>
+      @for (item of nav; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="bg-primary/10 font-semibold text-primary-text"
+          class="rounded-md px-2.5 py-1.5 text-fg no-underline hover:bg-border/40 hover:no-underline"
+          >{{ item.label }}</a
+        >
+      }
+      <div class="mt-auto flex flex-col gap-1 border-t border-border pt-3 text-sm">
+        <a [href]="siteAdminUrl">Classic admin</a>
+        <a [href]="siteUrl">Back to carsua.app</a>
+      </div>
     </nav>
     <div>
-      <header class="flex justify-end border-b border-border px-6 py-3 text-sm text-muted">
+      <header class="flex items-center justify-between border-b border-border px-6 py-3 text-sm text-muted">
+        <span>Open data on Ukrainian vehicles: lookup by plate or VIN</span>
         <span>{{ auth.user()?.name ?? auth.user()?.email }}</span>
       </header>
       <main class="p-6"><router-outlet /></main>

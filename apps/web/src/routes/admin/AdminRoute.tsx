@@ -36,7 +36,13 @@ export default function AdminRoute(): ReactNode {
     <div className="mx-auto w-full max-w-6xl">
       <AccountNav />
 
-      <h1 className="mb-3 text-2xl font-bold">{t('admin.title')}</h1>
+      <h1 className="mb-1 text-2xl font-bold">{t('admin.title')}</h1>
+      {/* A plain anchor on purpose: /admin-ng/ is a separate static app served by Caddy, not a route of this SPA. */}
+      <p className="mb-3 text-sm">
+        <a href="/admin-ng/" className="text-primary-text underline-offset-2 hover:underline">
+          {t('admin.ngLink')}
+        </a>
+      </p>
 
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
         {ADMIN_TABS.map(id => (
