@@ -1,7 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { MARKET_BODY_FILTER } from '@carplates/shared'
 import type { MarketCard } from '@carplates/shared'
+import { z } from 'zod'
 
+import { FetchJsonError, fetchJson } from '../common/fetch-json.js'
 import { loadEnv } from '../env.js'
 import { mapDetail, mapPage, pickModelSlug } from './carapis-parse.js'
 import type { MappedDetail } from './carapis-parse.js'
@@ -10,6 +12,8 @@ import type { ListParams, MarketProvider } from './market-provider.js'
 
 const TIMEOUT_MS = 12_000
 const PAGE_SIZE = 50
+/** A page of 50 cards or one detail with its photo list; far above what the catalogue sends. */
+const MAX_BYTES = 4 * 1024 * 1024
 
 /**
  * CarAPIS (`carapis.com`) catalogue: every method is exactly one upstream request. The budget and the cache live in
@@ -50,27 +54,28 @@ export class CarapisProvider implements MarketProvider {
   private async get(path: string): Promise<unknown> {
     const key = this.env.CARAPIS_API_KEY
     if (!key) throw new MarketUpstreamError('unavailable', 'CarAPIS is not configured')
-    let res: Response
     try {
-      res = await fetch(`${this.env.CARAPIS_BASE_URL}${path}`, {
-        headers: { 'X-API-Key': key, accept: 'application/json' },
-        signal: AbortSignal.timeout(TIMEOUT_MS)
+      // The shape is checked by the mappers (`mapPage` / `mapDetail` / `pickModelSlug` take unknown), so only JSON-ness here.
+      return await fetchJson(`${this.env.CARAPIS_BASE_URL}${path}`, z.unknown(), {
+        timeoutMs: TIMEOUT_MS,
+        maxBytes: MAX_BYTES,
+        init: { headers: { 'X-API-Key': key, accept: 'application/json' } }
       })
     } catch (err) {
-      this.log.warn(`CarAPIS request failed: ${(err as Error).name}`)
+      if (!(err instanceof FetchJsonError)) throw err
+      if (err.kind === 'status') {
+        const status = err.status ?? 0
+        if (status === 429) throw new MarketUpstreamError('rate', 'CarAPIS daily limit reached')
+        if (status >= 500) throw new MarketUpstreamError('unavailable', `CarAPIS HTTP ${status}`)
+        // 401 / 403 = a bad key, 400 = a parameter it does not know; both are our bug, not the user's.
+        this.log.warn(`CarAPIS rejected a request: HTTP ${status}`)
+        throw new MarketUpstreamError('rejected', `CarAPIS HTTP ${status}`)
+      }
+      if (err.kind === 'invalid-json' || err.kind === 'too-large') {
+        throw new MarketUpstreamError('unavailable', 'CarAPIS sent a body that is not usable JSON')
+      }
+      this.log.warn(`CarAPIS request failed: ${err.kind}`)
       throw new MarketUpstreamError('unavailable', 'CarAPIS did not answer')
-    }
-    if (res.status === 429) throw new MarketUpstreamError('rate', 'CarAPIS daily limit reached')
-    if (res.status >= 500) throw new MarketUpstreamError('unavailable', `CarAPIS HTTP ${res.status}`)
-    if (!res.ok) {
-      // 401 / 403 = a bad key, 400 = a parameter it does not know; both are our bug, not the user's.
-      this.log.warn(`CarAPIS rejected a request: HTTP ${res.status}`)
-      throw new MarketUpstreamError('rejected', `CarAPIS HTTP ${res.status}`)
-    }
-    try {
-      return await res.json()
-    } catch {
-      throw new MarketUpstreamError('unavailable', 'CarAPIS sent a body that is not JSON')
     }
   }
 }

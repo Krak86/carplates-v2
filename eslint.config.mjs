@@ -156,9 +156,9 @@ export default tseslint.config(
       'react-hooks/purity': 'warn',
       'react-hooks/static-components': 'warn',
       'react-hooks/incompatible-library': 'warn',
-      // off to avoid churn on legacy patterns — enforced by hand per .claude/rules/*.md
-      'react-hooks/set-state-in-effect': 'off',
-      'react-hooks/refs': 'off',
+      // Effects are for external systems; a justified one-line disable marks the few that sync with one (cameras, the router).
+      'react-hooks/set-state-in-effect': 'error',
+      'react-hooks/refs': 'error',
       'store-rules/no-bare-usestore': 'error',
       // CWE-1022 reverse tabnabbing (local: eslint-plugin-react lacks ESLint 10 support)
       'jsx-rules/no-target-blank': 'error'

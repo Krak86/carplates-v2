@@ -6,7 +6,7 @@ gap cannot reopen. Tick boxes as you go (`grep -n "\[ \]" docs/rules-audit-plan.
 
 **Critical (security / data loss / prod down): none found.**
 
-**Status (2026-12-18): P1 done (items 1-4, code + tests, tier checks green, uncommitted). Next: P2 (5-8).** Open P1 boxes are manual browser
+**Status (2026-12-18): P1 done and committed (items 1-4). P2 done (items 5-8), tier checks green, uncommitted, awaiting review. Next: P3 (9-11).** Open P1 boxes are manual browser
 checks (item 1 memory, item 3 `preview:prod`): leave them for the owner. Item 4 also converted `cloud-recognize.service.ts` to `fetchJson`
 (the cloud part of 6b). Test gotcha: under the web project use `rejects.toMatchObject({ message })`, not `rejects.toThrow('msg')`
 (the jsdom realm made `toThrow` read an empty message from the repo root).
@@ -65,10 +65,11 @@ runtime crash instead of a clean 502 (`api-nest.md`: never bare `fetch` + `as`).
 `health_uri` (`infra/Caddyfile`, keeps the SPA up when Postgres blips), but `infra/vps/deploy-api.sh` `wait_healthy "api-$NEW"` then stops
 the old colour even when the new image has a broken DB config (`nestjs-production`: readiness ≠ liveness).
 
-- [ ] After `wait_healthy`, require `"db":"up"` from the new container (`docker compose exec api-$NEW node -e "fetch(…/healthz)…"`, same
-      style as the Dockerfile HEALTHCHECK); otherwise keep the old colour and exit 1.
-- [ ] `pnpm lint:sh`.
-- [ ] Follow the `deploy-change` skill; add an "After deploy" check to `PLAN.md` (watch the next deploy log).
+- [x] Before the old colour stops, require `"db":"up"` from the new container: done as a third check (`healthz db`) in the existing smoke
+      heredoc of `deploy-api.sh` (same `docker compose exec` into the new colour, failure keeps the old colour and exits 1), instead of a
+      second exec.
+- [x] `pnpm lint:sh` (29 files OK).
+- [x] Follow the `deploy-change` skill; "After deploy" check added to `PLAN.md` (watch the next deploy log).
 
 ### 6. `fetchJson` rule mostly unadopted: ~16 upstream calls have no body cap
 
@@ -78,45 +79,47 @@ cap (a misbehaving upstream can OOM the API) and no SSRF guard. Internal http ta
 
 Sub-tasks (one commit each is fine):
 
-- [ ] **6a. Extend `fetchJson`**: `allowInternal?: boolean` in `FetchJsonOptions`, skipping only `assertSafeTarget` (for env-configured
+- [x] **6a. Extend `fetchJson`**: `allowInternal?: boolean` in `FetchJsonOptions`, skipping only `assertSafeTarget` (for env-configured
       `ALPR_LOCAL_URL`, Loki). Tests in `fetch-json.test.ts`. Status mapping stays with callers:
       `catch (e) { if (e instanceof FetchJsonError && e.status === 429) … }`.
-- [ ] **6b. ALPR callers (internal)**: `recognize/local-recognize.service.ts` (2 calls), `recognize/vin-recognize.service.ts`,
+- [x] **6b. ALPR callers (internal)**: `recognize/local-recognize.service.ts` (2 calls), `recognize/vin-recognize.service.ts`,
       `recognize/model-guess.service.ts`; (`recognize/cloud-recognize.service.ts` is already on `fetchJson`, done with item 4: keeps its 401/403/429 mapping).
       Multipart POST goes through `init`.
-- [ ] **6c. Public data feeds**: `alarm/ukrainealarm.source.ts`, `fx/fx.service.ts`, `losses/losses.service.ts`, `nhtsa/nhtsa.service.ts`,
+- [x] **6c. Public data feeds**: `alarm/ukrainealarm.source.ts`, `fx/fx.service.ts`, `losses/losses.service.ts`, `nhtsa/nhtsa.service.ts`,
       `ria/ria.service.ts`, `stocks/stocks.service.ts` (chart + search; the RSS `.text()` call stays bare).
-- [ ] **6d. Market + admin**: `market/carapis.provider.ts` (`get()` returns `unknown` today: pass a schema per call or `z.unknown()` plus the
+- [x] **6d. Market + admin**: `market/carapis.provider.ts` (`get()` returns `unknown` today: pass a schema per call or `z.unknown()` plus the
       existing mappers; keep `MarketUpstreamError` kinds), `usage/cloudflare.service.ts`, `usage/posthog.service.ts`, `logs/logs.service.ts`
       (Loki, internal).
-- [ ] **6e. Rule text** in `api-nest.md`: "JSON from any upstream, internal included (`allowInternal`)"; non-JSON stays bare (`stocks`
+- [x] **6e. Rule text** in `api-nest.md`: "JSON from any upstream, internal included (`allowInternal`)"; non-JSON stays bare (`stocks`
       RSS, `shares/anonymize` binary, `mail` POST, `shares/r2-object-store`, `auth/google-id-token` injectable fetch).
-- [ ] Check: `pnpm test` (each service's tests mock `fetch`: adjust), smoke fx, stocks, alarms, market, losses, admin usage/logs, a
-      plate photo.
+- [ ] Check: `pnpm test` is green (done: 4352 unit + 81 api int tests; fetch mocks adjusted, new tests for the alarm 429, RIA 204, CarAPIS kinds and the
+      `fetchJson` options). Still manual, for the owner: smoke fx, stocks, alarms, market, losses, admin usage/logs, a plate photo.
+      Helper additions beyond the plan: `FetchJsonError` now carries `status` for every answered failure and `headers` on `kind: 'status'`,
+      and `acceptStatus` parses the body of listed non-2xx statuses (NHTSA 400 = no match).
 
 ### 7. Unindexed foreign-key columns
 
 Seq scans on user delete (CASCADE) and on every `ai_chunks` re-index (SET NULL) (`postgres-best-practices`: index FK columns).
 
-- [ ] New `packages/db/migrations/0121_fk_indexes.sql` (check the next free number) with three plain `CREATE INDEX`:
+- [x] New `packages/db/migrations/0121_fk_indexes.sql` (check the next free number) with three plain `CREATE INDEX`:
       `app.email_challenges (user_id)`, `app.digest_sends (user_id)` (2nd column of its PK), `app.search_misses (nearest_chunk_id)`.
       Small `app.*` tables: safe inside the migration transaction.
-- [ ] `pnpm db:migrate` locally, `\d app.email_challenges` shows the index.
+- [x] `pnpm db:migrate` locally, `\d app.email_challenges` shows the index.
 
 ### 8. React hook rules are "enforced by hand": turn them on in lint
 
 `react-hooks/set-state-in-effect` and `react-hooks/refs` are off in `eslint.config.mjs`; running ESLint with them on finds only 7 + 2
 hits, plus 1 `purity` warning. Fix, then enforce.
 
-- [ ] `components/Layout.tsx` (`if (drawerOpen) setHasOpened(true)` in an effect → adjust state during render).
-- [ ] `components/LazySection.tsx`.
-- [ ] `components/ArCameraDialog.tsx`, `components/CameraCaptureDialog.tsx`, `components/use-camera-zoom.ts` (camera: may be genuine
+- [x] `components/Layout.tsx` (`if (drawerOpen) setHasOpened(true)` in an effect → adjust state during render).
+- [x] `components/LazySection.tsx` (no-IntersectionObserver case derived during render).
+- [x] `components/ArCameraDialog.tsx`, `components/CameraCaptureDialog.tsx`, `components/use-camera-zoom.ts` (zoom derived + new test; the two dialogs keep a one-line disable: camera: may be genuine
       external sync → keep with a one-line disable + reason).
-- [ ] `components/BackgroundPhotos.tsx`.
-- [ ] `components/use-plate-recognition.ts` (set-state-in-effect + refs), `components/use-ar-plate-reader.ts` (refs).
-- [ ] `components/vin/VinEuBaseline.tsx`: `Date.now()` in render (`purity`) → pass "now" in or compute in an effect/handler.
-- [ ] Set both rules to `error` in `eslint.config.mjs`; drop "both lint rules are off - enforce by hand" from `web-react.md`.
-- [ ] Reproduce the list first:
+- [x] `components/BackgroundPhotos.tsx` (`visible` derived from `activeCss === renderedCss`).
+- [x] `components/use-plate-recognition.ts` (set-state-in-effect + refs), `components/use-ar-plate-reader.ts` (refs): refs now written in an effect; the route-sync effect in use-plate-recognition keeps a justified disable (revokes the object URL and resets the mutation in the same step).
+- [x] `components/vin/VinEuBaseline.tsx`: `Date.now()` in render (`purity`) → pass "now" in or compute in an effect/handler.
+- [x] Set both rules to `error` in `eslint.config.mjs`; drop "both lint rules are off - enforce by hand" from `web-react.md`.
+- [x] Reproduce the list first:
       `npx eslint apps/web/src --rule '{"react-hooks/set-state-in-effect":"warn","react-hooks/refs":"warn"}'`.
 
 ## P3 - Suggestions (consistency / hygiene)

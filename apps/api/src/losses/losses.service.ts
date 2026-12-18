@@ -11,6 +11,7 @@ import {
 import type { LossesHistoryQuery, LossesHistoryResponse, LossesResponse } from '@carplates/shared'
 import { asc, desc, sql } from 'drizzle-orm'
 
+import { DEFAULT_JSON_MAX_BYTES, fetchJson } from '../common/fetch-json.js'
 import { DbService } from '../db/db.service.js'
 import { loadEnv } from '../env.js'
 
@@ -48,12 +49,12 @@ export class LossesService implements OnModuleInit, OnModuleDestroy {
 
   async refresh(): Promise<void> {
     try {
-      const res = await fetch(`${LOSSES_SOURCE_URL}/statistics/latest`, {
-        headers: { accept: 'application/json', 'user-agent': USER_AGENT },
-        signal: AbortSignal.timeout(TIMEOUT_MS)
+      const latest = await fetchJson(`${LOSSES_SOURCE_URL}/statistics/latest`, upstreamLossLatestSchema, {
+        timeoutMs: TIMEOUT_MS,
+        maxBytes: DEFAULT_JSON_MAX_BYTES,
+        init: { headers: { accept: 'application/json', 'user-agent': USER_AGENT } }
       })
-      if (!res.ok) throw new Error(`upstream status ${res.status}`)
-      const row = lossRecordToRow(upstreamLossLatestSchema.parse(await res.json()).data)
+      const row = lossRecordToRow(latest.data)
       if (Object.keys(row.stats).length === 0) throw new Error('upstream record has no counters')
       await this.dbService.db
         .insert(warLossesDaily)

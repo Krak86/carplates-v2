@@ -2,12 +2,17 @@ import type { z } from 'zod'
 
 export type FetchJsonFailure = 'network' | 'timeout' | 'status' | 'too-large' | 'invalid-json' | 'schema'
 
-/** Why an upstream JSON call failed. `status` is set for `kind: 'status'` so a caller can map a 429 itself. */
+/**
+ * Why an upstream JSON call failed. `status` is the HTTP status whenever an answer arrived (always for `kind: 'status'`, also for
+ * `too-large` / `invalid-json` / `schema`) so a caller can map a 429 or a 204 itself; `headers` comes with `kind: 'status'` only
+ * (`Retry-After`).
+ */
 export class FetchJsonError extends Error {
   constructor(
     readonly kind: FetchJsonFailure,
     message: string,
-    readonly status?: number
+    readonly status?: number,
+    readonly headers?: Headers
   ) {
     super(message)
     this.name = 'FetchJsonError'
@@ -20,20 +25,30 @@ export type FetchJsonOptions = {
   /** Hard cap on the response body, checked against `Content-Length` and again while streaming. */
   maxBytes: number
   init?: Omit<RequestInit, 'signal'>
+  /**
+   * Skip the public-https SSRF guard, for targets the operator configured in env (the ALPR sidecar, Loki). Never set it for a
+   * URL that contains user input; the timeout, byte cap and Zod parse still apply, and the URL must still be plain http(s).
+   */
+  allowInternal?: boolean
+  /** Non-2xx statuses whose body is still the answer (NHTSA sends "no match" as a 400 with an empty list): parsed, not thrown. */
+  acceptStatus?: readonly number[]
 }
 
 /** Default caps for small JSON APIs (ratings, decodes, search hits). */
 export const DEFAULT_JSON_MAX_BYTES = 2 * 1024 * 1024
 
 const readCapped = async (res: Response, maxBytes: number): Promise<string> => {
+  const { status } = res
   const declared = Number(res.headers.get('content-length'))
   if (Number.isFinite(declared) && declared > maxBytes) {
     await res.body?.cancel().catch(() => undefined)
-    throw new FetchJsonError('too-large', `response of ${declared} bytes exceeds ${maxBytes}`)
+    throw new FetchJsonError('too-large', `response of ${declared} bytes exceeds ${maxBytes}`, status)
   }
   if (!res.body) {
     const text = await res.text()
-    if (Buffer.byteLength(text) > maxBytes) throw new FetchJsonError('too-large', `response exceeds ${maxBytes} bytes`)
+    if (Buffer.byteLength(text) > maxBytes) {
+      throw new FetchJsonError('too-large', `response exceeds ${maxBytes} bytes`, status)
+    }
     return text
   }
   const reader = res.body.getReader()
@@ -45,7 +60,7 @@ const readCapped = async (res: Response, maxBytes: number): Promise<string> => {
     total += value.byteLength
     if (total > maxBytes) {
       await reader.cancel().catch(() => undefined)
-      throw new FetchJsonError('too-large', `response exceeds ${maxBytes} bytes`)
+      throw new FetchJsonError('too-large', `response exceeds ${maxBytes} bytes`, status)
     }
     chunks.push(value)
   }
@@ -84,6 +99,20 @@ const assertSafeTarget = (url: string | URL): URL => {
   return new URL(`${parsed.origin}${parsed.pathname}${parsed.search}`)
 }
 
+/** Parse-only check for `allowInternal`: any host is fine (compose service names, loopback), but only http(s). */
+const assertConfiguredTarget = (url: string | URL): URL => {
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    throw new FetchJsonError('network', 'invalid upstream URL')
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new FetchJsonError('network', 'upstream URL is not allowed')
+  }
+  return parsed
+}
+
 /**
  * The one way the api reads JSON from an upstream: a timeout over the whole exchange, a byte cap on the body and a Zod
  * parse of the result (`as` casts of foreign data are what this replaces). Never returns unvalidated data; throws
@@ -92,15 +121,17 @@ const assertSafeTarget = (url: string | URL): URL => {
 export async function fetchJson<S extends z.ZodType>(
   url: string | URL,
   schema: S,
-  { timeoutMs, maxBytes, init }: FetchJsonOptions
+  { timeoutMs, maxBytes, init, allowInternal, acceptStatus }: FetchJsonOptions
 ): Promise<z.infer<S>> {
-  const target = assertSafeTarget(url)
+  const target = allowInternal ? assertConfiguredTarget(url) : assertSafeTarget(url)
   let text: string
+  let status: number | undefined
   try {
     const res = await fetch(target, { ...init, signal: AbortSignal.timeout(timeoutMs) })
-    if (!res.ok) {
+    status = res.status
+    if (!res.ok && !acceptStatus?.includes(res.status)) {
       await res.body?.cancel().catch(() => undefined)
-      throw new FetchJsonError('status', `status ${res.status}`, res.status)
+      throw new FetchJsonError('status', `status ${res.status}`, res.status, res.headers)
     }
     text = await readCapped(res, maxBytes)
   } catch (err) {
@@ -113,9 +144,9 @@ export async function fetchJson<S extends z.ZodType>(
   try {
     body = JSON.parse(text)
   } catch {
-    throw new FetchJsonError('invalid-json', 'response is not JSON')
+    throw new FetchJsonError('invalid-json', 'response is not JSON', status)
   }
   const parsed = schema.safeParse(body)
-  if (!parsed.success) throw new FetchJsonError('schema', 'response does not match the expected shape')
+  if (!parsed.success) throw new FetchJsonError('schema', 'response does not match the expected shape', status)
   return parsed.data
 }

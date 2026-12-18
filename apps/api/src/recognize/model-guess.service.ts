@@ -1,7 +1,6 @@
 import {
   BadGatewayException,
   BadRequestException,
-  HttpException,
   Inject,
   Injectable,
   Logger,
@@ -18,11 +17,13 @@ import {
 import { z } from 'zod'
 
 import { CatalogService } from '../catalog/catalog.service.js'
+import { fetchJson } from '../common/fetch-json.js'
 import { alprLocalEnabled, loadEnv } from '../env.js'
 import { ACCEPTED_MIME, UNSUPPORTED_IMAGE_MESSAGE } from './read-upload.js'
 import type { UploadedImage } from './recognize.types.js'
 
 const UPSTREAM_TIMEOUT_MS = 40_000
+const UPSTREAM_MAX_BYTES = 1024 * 1024
 
 const alprModelSchema = z.object({
   results: z.array(
@@ -61,16 +62,20 @@ export class ModelGuessService {
     let payload: z.infer<typeof alprModelSchema>
     options.onStep?.('cars')
     try {
-      const res = await fetch(`${this.env.ALPR_LOCAL_URL}/recognize/model`, {
-        method: 'POST',
-        headers: { accept: 'application/json', ...(this.env.ALPR_API_KEY && { 'x-alpr-key': this.env.ALPR_API_KEY }) },
-        body: form,
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+      payload = await fetchJson(`${this.env.ALPR_LOCAL_URL}/recognize/model`, alprModelSchema, {
+        timeoutMs: UPSTREAM_TIMEOUT_MS,
+        maxBytes: UPSTREAM_MAX_BYTES,
+        allowInternal: true,
+        init: {
+          method: 'POST',
+          headers: {
+            accept: 'application/json',
+            ...(this.env.ALPR_API_KEY && { 'x-alpr-key': this.env.ALPR_API_KEY })
+          },
+          body: form
+        }
       })
-      if (!res.ok) throw new Error(`status ${res.status}`)
-      payload = alprModelSchema.parse(await res.json())
     } catch (err) {
-      if (err instanceof HttpException) throw err
       this.logger.warn(`Local model guess request failed: ${(err as Error).message}`)
       throw new BadGatewayException('Car model guess request failed')
     }

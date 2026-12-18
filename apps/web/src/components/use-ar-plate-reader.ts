@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PlateCandidate } from '@carplates/shared'
 
 import { recognizePlate } from '@/lib/api'
@@ -102,7 +102,10 @@ export function useArPlateReader(): ArPlateReader {
   const activeRef = useRef<string | null>(null)
 
   const active = selected && plates.includes(selected) ? selected : (plates[0] ?? null)
-  activeRef.current = active
+  // Latest value for the frame loop (read outside render); written after commit, not during render.
+  useEffect(() => {
+    activeRef.current = active
+  })
 
   const read = (video: HTMLVideoElement, track: Track): void => {
     busy.current = true

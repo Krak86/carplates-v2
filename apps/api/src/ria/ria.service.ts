@@ -2,6 +2,7 @@ import { BadGatewayException, HttpException, HttpStatus, Injectable, NotFoundExc
 import { isUaPlate, normalizePlate } from '@carplates/shared'
 import type { RiaCheckResponse } from '@carplates/shared'
 
+import { FetchJsonError, fetchJson, DEFAULT_JSON_MAX_BYTES } from '../common/fetch-json.js'
 import { loadEnv } from '../env.js'
 import { mapRiaCheck, upstreamRiaSchema } from './ria-parse.js'
 
@@ -80,20 +81,20 @@ export class RiaService {
   private async fetchPlate(plate: string): Promise<RiaCheckResponse | null> {
     const latin = [...plate].map(ch => CYRILLIC_TO_LATIN[ch] ?? ch).join('')
     const url = `${this.env.RIA_CHECK_BASE_URL}/cars-verifyings/api/vin-verifyings/${encodeURIComponent(latin)}?langId=4`
-    let res: Response
     try {
-      res = await fetch(url, {
-        headers: { accept: 'application/json', 'user-agent': 'carsua.app (+https://carsua.app)' },
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+      const upstream = await fetchJson(url, upstreamRiaSchema, {
+        timeoutMs: UPSTREAM_TIMEOUT_MS,
+        maxBytes: DEFAULT_JSON_MAX_BYTES,
+        init: { headers: { accept: 'application/json', 'user-agent': 'carsua.app (+https://carsua.app)' } }
       })
-    } catch {
-      throw new BadGatewayException('RIA check unreachable')
+      return mapRiaCheck(plate, upstream)
+    } catch (err) {
+      if (!(err instanceof FetchJsonError)) throw err
+      // 404 / 400 = RIA has no record; 204 has no body, which fetchJson reports as invalid JSON with the status kept.
+      if (err.status === 404 || err.status === 400 || err.status === 204) return null
+      if (err.kind === 'status') throw new BadGatewayException(`RIA check answered ${err.status}`)
+      if (err.kind === 'network' || err.kind === 'timeout') throw new BadGatewayException('RIA check unreachable')
+      throw new BadGatewayException('RIA check returned an unexpected shape')
     }
-    if (res.status === 404 || res.status === 400 || res.status === 204) return null
-    if (!res.ok) throw new BadGatewayException(`RIA check answered ${res.status}`)
-
-    const parsed = upstreamRiaSchema.safeParse(await res.json().catch(() => null))
-    if (!parsed.success) throw new BadGatewayException('RIA check returned an unexpected shape')
-    return mapRiaCheck(plate, parsed.data)
   }
 }

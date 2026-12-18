@@ -3,6 +3,8 @@ import { isStockInstrumentSymbol, stockCompanyFor, yahooFinanceNewsUrl, yahooFin
 import type { StockNewsResponse, StockQuoteResponse, StockRange, StockResponse } from '@carplates/shared'
 import { z } from 'zod'
 
+import { DEFAULT_JSON_MAX_BYTES, fetchJson } from '../common/fetch-json.js'
+
 const CHART_URL = 'https://query1.finance.yahoo.com/v8/finance/chart'
 const UPSTREAM_TIMEOUT_MS = 10_000
 const CACHE_TTL_MS = 5 * 60 * 1000
@@ -123,13 +125,12 @@ export class StocksService {
     baseline: number | null
   }> {
     const url = `${CHART_URL}/${encodeURIComponent(symbol)}?range=${range}&interval=${INTERVAL[range]}`
-    const res = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; carsua.app)', Accept: 'application/json' },
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+    const chart = await fetchJson(url, chartSchema, {
+      timeoutMs: UPSTREAM_TIMEOUT_MS,
+      maxBytes: DEFAULT_JSON_MAX_BYTES,
+      init: { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; carsua.app)', Accept: 'application/json' } }
     })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-
-    const result = chartSchema.parse(await res.json()).chart.result?.[0]
+    const result = chart.chart.result?.[0]
     if (!result) throw new Error('no result')
 
     const closes = result.indicators.quote[0]?.close ?? []
@@ -165,14 +166,13 @@ export class StocksService {
     // A legal suffix ("Volkswagen Group") makes the word search match nothing.
     const q = name.replace(/\s+(group|ag|se|sa|nv|plc|inc\.?|corp(oration)?|co\.?|ltd)$/i, '')
     const params = new URLSearchParams({ q, newsCount: '25', quotesCount: '0', listsCount: '0' })
-    const res = await fetch(`${NEWS_SEARCH_URL}?${params}`, {
-      headers: NEWS_HEADERS,
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+    const search = await fetchJson(`${NEWS_SEARCH_URL}?${params}`, searchSchema, {
+      timeoutMs: UPSTREAM_TIMEOUT_MS,
+      maxBytes: DEFAULT_JSON_MAX_BYTES,
+      init: { headers: NEWS_HEADERS }
     })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    return searchSchema
-      .parse(await res.json())
-      .news.filter(n => n.link.startsWith('https://') && n.relatedTickers?.some(t => tickers.has(t)))
+    return search.news
+      .filter(n => n.link.startsWith('https://') && n.relatedTickers?.some(t => tickers.has(t)))
       .map(n => {
         // Smallest thumbnail that is still sharp in a 240px panel.
         const sizes = (n.thumbnail?.resolutions ?? []).filter(r => r.url.startsWith('https://'))

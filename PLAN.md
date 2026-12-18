@@ -2148,3 +2148,4 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 ## Rules / skills compliance fixes (audit 2026-12-18)
 
 - [ ] Fix the gaps found by auditing the code against `.claude/rules` and the vendored skills, P1 bugs first (OPUS-MT dispose leak, Telegram login race, `vite:preloadError`, cloud ALPR `as` cast), then P2 warnings, then P3 hygiene: see `docs/rules-audit-plan.md` (sub-tasks and checkboxes live there)
+  - [ ] After deploy (item 5): watch the next `deploy-api` log, the smoke step must print `smoke ok healthz db /healthz -> 200` before `api-<colour> is live`; the new `/healthz` check also needs the VPS to pick up the new `deploy-api.sh` (it is piped from the workflow, so the first deploy after merge already runs it)

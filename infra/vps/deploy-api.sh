@@ -41,13 +41,16 @@ if ! wait_healthy "api-$NEW"; then
   exit 1
 fi
 
-# Smoke the new colour before the old one stops: one plate API call and one SPA meta page, run inside the container (no published
-# port, no curl in the image). Data-independent: an unknown plate must answer 404 (route + DB reachable); a 5xx or a page without
-# og:title fails. The script arrives as a heredoc on the exec's stdin (the deploy script itself is piped, so no sibling file exists).
+# Smoke the new colour before the old one stops: /healthz must report "db":"up", plus one plate API call and one SPA meta page, run
+# inside the container (no published port, no curl in the image). /healthz answers 200 even with the DB down (Docker liveness and
+# Caddy keep the SPA up through a Postgres blip), so the container's healthy status alone cannot tell a broken DB config; the db
+# flag can. Data-independent: an unknown plate must answer 404 (route + DB reachable); a 5xx or a page without og:title fails.
+# The script arrives as a heredoc on the exec's stdin (the deploy script itself is piped, so no sibling file exists).
 if ! docker compose exec -T "api-$NEW" node --input-type=module - 2>&1 <<'JS'
 const base = `http://127.0.0.1:${process.env.PORT}`
 const plate = 'AA0000AA'
 const checks = [
+  ['healthz db', '/healthz', (r) => r.status === 200 && r.body.includes('"db":"up"')],
   ['plate API', `/api/plate/${plate}`, (r) => r.status === 200 || r.status === 404],
   ['SPA meta', `/${plate}`, (r) => r.status === 200 && r.body.includes('og:title')]
 ]

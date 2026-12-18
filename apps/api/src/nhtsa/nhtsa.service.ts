@@ -2,6 +2,7 @@ import { BadGatewayException, Injectable, Logger } from '@nestjs/common'
 import type { z } from 'zod'
 import type { NhtsaComplaintsResponse, NhtsaRecallsResponse } from '@carplates/shared'
 
+import { DEFAULT_JSON_MAX_BYTES, fetchJson } from '../common/fetch-json.js'
 import { loadEnv } from '../env.js'
 import { nhtsaModelCandidates } from '../safety/nhtsa-models.js'
 import { mapRecalls, summarizeComplaints, upstreamComplaintsSchema, upstreamRecallsSchema } from './nhtsa-parse.js'
@@ -85,14 +86,13 @@ export class NhtsaService {
   ): Promise<z.infer<S>> {
     const params = new URLSearchParams({ make, model, modelYear: String(year) })
     try {
-      const res = await fetch(`${this.base}/${path}?${params.toString()}`, {
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+      // NHTSA answers an unknown make/model/year with HTTP 400 and an empty `results` list — that is "no match", not a failure
+      // (acceptStatus parses that body; a 400 without the list still fails the schema).
+      return await fetchJson(`${this.base}/${path}?${params.toString()}`, schema, {
+        timeoutMs: UPSTREAM_TIMEOUT_MS,
+        maxBytes: DEFAULT_JSON_MAX_BYTES,
+        acceptStatus: [400]
       })
-      const body: unknown = await res.json().catch(() => null)
-      // NHTSA answers an unknown make/model/year with HTTP 400 and an empty `results` list — that is "no match", not a failure.
-      const emptyMatch = res.status === 400 && Array.isArray((body as { results?: unknown } | null)?.results)
-      if (!res.ok && !emptyMatch) throw new Error(`status ${res.status}`)
-      return schema.parse(body)
     } catch (err) {
       this.logger.warn(`NHTSA request failed: ${(err as Error).message}`)
       throw new BadGatewayException('NHTSA request failed')

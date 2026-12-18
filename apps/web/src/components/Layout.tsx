@@ -123,9 +123,8 @@ export default function Layout({ children }: Props): ReactNode {
     return () => window.clearInterval(timer)
   }, [pathname, hash])
 
-  useEffect(() => {
-    if (drawerOpen) setHasOpened(true)
-  }, [drawerOpen])
+  // Latched: the sidebar stays mounted once the drawer has opened (adjusted during render, not in an effect).
+  if (drawerOpen && !hasOpened) setHasOpened(true)
 
   useEffect(() => {
     if (!hasOpened) return

@@ -1,7 +1,6 @@
 import {
   BadGatewayException,
   BadRequestException,
-  HttpException,
   Inject,
   Injectable,
   Logger,
@@ -10,6 +9,7 @@ import {
 } from '@nestjs/common'
 import type { PhotoServerStep, PhotoVehicle, PlateRecognizeResponse } from '@carplates/shared'
 
+import { fetchJson } from '../common/fetch-json.js'
 import { alprLocalEnabled, loadEnv } from '../env.js'
 import { photoVehiclesOf } from './photo-vehicles.js'
 import { mapPlateReaderResults } from './recognize.mapper.js'
@@ -25,6 +25,7 @@ import {
 
 // Tiled multi-crop inference on the VPS can take well over 10 s; stays under the 60 s requestTimeout in main.ts.
 const UPSTREAM_TIMEOUT_MS = 40_000
+const UPSTREAM_MAX_BYTES = 1024 * 1024
 
 /**
  * Own-model ALPR (services/alpr, `pnpm alpr:up`) — self-hosted, no token, no
@@ -57,16 +58,20 @@ export class LocalRecognizeService {
     let payload: PlateReaderResponse
     options.onStep?.('detect')
     try {
-      const res = await fetch(`${this.env.ALPR_LOCAL_URL}/recognize`, {
-        method: 'POST',
-        headers: { accept: 'application/json', ...(this.env.ALPR_API_KEY && { 'x-alpr-key': this.env.ALPR_API_KEY }) },
-        body: form,
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+      payload = await fetchJson(`${this.env.ALPR_LOCAL_URL}/recognize`, plateReaderResponseSchema, {
+        timeoutMs: UPSTREAM_TIMEOUT_MS,
+        maxBytes: UPSTREAM_MAX_BYTES,
+        allowInternal: true,
+        init: {
+          method: 'POST',
+          headers: {
+            accept: 'application/json',
+            ...(this.env.ALPR_API_KEY && { 'x-alpr-key': this.env.ALPR_API_KEY })
+          },
+          body: form
+        }
       })
-      if (!res.ok) throw new Error(`status ${res.status}`)
-      payload = plateReaderResponseSchema.parse(await res.json())
     } catch (err) {
-      if (err instanceof HttpException) throw err // don't let this swallow the mapping above
       this.logger.warn(`Local ALPR request failed: ${(err as Error).message}`)
       throw new BadGatewayException('Plate recognition request failed')
     }
@@ -99,14 +104,19 @@ export class LocalRecognizeService {
    */
   private async readDocumentPlates(form: FormData): Promise<PlateReaderResult[]> {
     try {
-      const res = await fetch(`${this.env.ALPR_LOCAL_URL}/recognize/vin`, {
-        method: 'POST',
-        headers: { accept: 'application/json', ...(this.env.ALPR_API_KEY && { 'x-alpr-key': this.env.ALPR_API_KEY }) },
-        body: form,
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+      const { lines = [] } = await fetchJson(`${this.env.ALPR_LOCAL_URL}/recognize/vin`, vinReaderResponseSchema, {
+        timeoutMs: UPSTREAM_TIMEOUT_MS,
+        maxBytes: UPSTREAM_MAX_BYTES,
+        allowInternal: true,
+        init: {
+          method: 'POST',
+          headers: {
+            accept: 'application/json',
+            ...(this.env.ALPR_API_KEY && { 'x-alpr-key': this.env.ALPR_API_KEY })
+          },
+          body: form
+        }
       })
-      if (!res.ok) return []
-      const { lines = [] } = vinReaderResponseSchema.parse(await res.json())
       return lines.flatMap(({ text, score, box }) =>
         text
           .split(/\s+/)

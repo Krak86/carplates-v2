@@ -46,7 +46,7 @@ describe('ModelGuessService', () => {
     expect(out.cars[0]?.guesses).toEqual([
       { make: 'dodge', model: 'challenger', makeName: 'Dodge', modelName: 'Challenger', score: 0.9 }
     ])
-    expect(vi.mocked(fetch).mock.calls[0]?.[0]).toBe('http://localhost:8088/recognize/model')
+    expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toBe('http://localhost:8088/recognize/model')
   })
 
   it('skips keys without a catalog page', async () => {

@@ -20,7 +20,7 @@ paths:
 
 - **Derive during render** when computable from props/state - no `useState` + `useEffect` pair.
 - Effects are for external systems (localStorage, DOM, SDKs) only. **No synchronous `setState` in an effect body** and **no ref
-  reads/writes during render** (both lint rules are off - enforce by hand). A `setTimeout` effect returns `clearTimeout`.
+  reads/writes during render** (both are lint errors: `react-hooks/set-state-in-effect`, `react-hooks/refs`). Update a "latest value" ref in an effect, not in render. An effect that really syncs with an external system (camera restart, router) may keep one `// eslint-disable-next-line react-hooks/set-state-in-effect -- <reason>`. A `setTimeout` effect returns `clearTimeout`.
 - Write values/functions plain (the compiler memoizes). Keep `useMemo`/`useCallback` only for narrower deps, imperative consumers
   or compiler-skipped components - and then with complete deps (`preserve-manual-memoization` is an error).
 - `!!value` for a positive check; props type is `Props`; `type` over `interface`.
