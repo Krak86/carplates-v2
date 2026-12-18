@@ -1985,6 +1985,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
 - [ ] Phase 5: Astro landing `apps/landing` on Cloudflare Pages
 - [ ] Phase 6: Next console `apps/console` on Vercel Hobby
 - [ ] Phase 7: WordPress partner plugin `apps/wp-carsua` + demo site on the VPS (Playground for dev/CI, WP MCP for AI)
+- [ ] Phase 8 (last, after phases 0-7): security verification of the whole expansion - inventory of new entry points and secrets, `docs/security-checklist.md` re-run + `security-review`, GraphQL limits, admin access (403/401, Cloudflare Access), CSP/CORS/cookies, dependency audits, host/secret hygiene, black-box scan of the new hostnames; fix high/critical before the plan counts as done. Details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phase 8"
 
 ## Accessibility (WCAG 2.2 AA) (plan 2026-11-30, Steps 1-6, 2b, N1-N6, Step 4 leftovers, Step 10 text contrast, `prefers-contrast`, `forced-colors`, `/news` fix, overlay floor, wider axe coverage done 2026-12-01/02; Step 8 pause controls and Step 7 part 1 (data-table alternative for StatsMap, ColumnChart, RhythmChart, FleetScatter, ValueLineChart) done 2026-12-03; Step 7 part 2 and Step 11 (partly) done 2026-12-03; Step 8 game/tilt checks, axe coverage gaps, Step 7 part 3 (HazardMap keys, no-color-only review) and Step 11 done 2026-12-03 (2); open: owner checks in a real browser, Step 12)
 

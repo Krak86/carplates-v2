@@ -1,9 +1,10 @@
 # Stack expansion: GraphQL + Apollo, Angular, Vue, Strapi, Astro, Next.js, WordPress (learning playground)
 
-> Status (2026-12-17): Phase U is on prod since 2026-12-16 (24 h Sentry watch ends 2026-12-17 evening); phases 0-7 not started. Phase U (upgrade gate) comes first. Tick the boxes in PLAN.md "Stack expansion" as phases land.
+> Status (2026-12-17): Phase U is on prod since 2026-12-16 (24 h Sentry watch ends 2026-12-17 evening); phases 0-7 not started, Phase 8 (security verification) is the last step after all of them. Phase U (upgrade gate) comes first. Tick the boxes in PLAN.md "Stack expansion" as phases land.
 
 ## Decisions log
 
+- 2026-12-18: **Phase 8 = the last phase: a security verification of everything the expansion added**, run after phases 0-7 are all done (or consciously dropped). It is the closing gate of the plan, like Phase U is the opening one.
 - 2026-12-12: GraphQL server = Apollo Server 6 + Pothos + our own Fastify handler (not `@nestjs/apollo`: it peers Apollo Server 5, which is EOL 2027-06-10).
 - 2026-12-12: Vue admin uses TanStack Vue Query (Apollo's Vue binding is beta). Angular and Next use Apollo Client 4.
 - 2026-12-12: Strapi lives in the repo but outside the pnpm workspace (own npm lockfile).
@@ -132,6 +133,7 @@ Phase 4  Vue admin       ─┤ consumes Strapi REST + GraphQL            VPS (C
 Phase 5  Astro landing   ─┘ consumes Strapi + API, rebuilt on publish Cloudflare Pages
 Phase 6  Next console       consumes API admin + GraphQL + Strapi     Vercel
 Phase 7  WordPress plugin   links/embeds carsua, needs nothing above  VPS (demo site) + Playground
+Phase 8  GATE: security verification of everything above            no new host
 ```
 
 Why this order: phases 1-2 need no outside account and teach the GraphQL server and client end to end. Phases 3-5 make up the content chain. Next comes last because it uses everything before it and adds the only new outside host.
@@ -267,6 +269,20 @@ Why: partner sites (dealers, forums, insurance blogs, see `docs/assistant-plan.m
 12. `apps.yml` job `wp-carsua` (paths `apps/wp-carsua/**`): `composer install`, `phpcs` (WPCS) + PHPStan (WordPress extension), `wp-scripts` build + lint, then a **Playground e2e**: `@wp-playground/cli` boots WP from `blueprint.json` with the built plugin, Playwright inserts the block and checks the form opens the right carsua URL and the stats block renders.
 13. Release: CI uploads the plugin zip as a workflow artifact. Submitting to the wordpress.org directory (review + SVN account) is a later, optional decision.
 
+### Phase 8 - Security verification (last, after every other phase)
+
+Why: each phase adds an attack surface (a public GraphQL endpoint, a CMS, a service token to Vercel, static admins, a WordPress site). Each phase has its own checks in section 7, but nobody looks at the whole. This is the closing gate: the plan is not finished until it passes. Start it only when phases 0-7 are done or consciously dropped (note the dropped ones in the Decisions log and skip their rows).
+
+1. **Inventory**: list every new public entry point (GraphQL `/api/graphql`, `/admin-ng/`, `/admin-vue/`, `cms.carsua.app`, `wp.carsua.app`, the Pages landing, the Vercel console, `/api/admin/check`, the job-request queue) and every new secret (service token, Strapi keys, WP application password, Anthropic key, Cloudflare/Vercel tokens) with where it lives and who can read it.
+2. **Re-run `docs/security-checklist.md`** (sections 2-5 and the section 7 pre-deploy gate) against the new surface, then the `security-review` skill on the whole stack diff (`main` before Phase 0 .. now).
+3. **GraphQL**: depth/complexity/alias limits reject abusive queries, introspection and GraphiQL are admin-only (or off) in prod, no field returns another user's data, rate limit on, errors leak no stack traces or SQL, batching limited.
+4. **Admin access**: a non-admin and an anonymous user get 403/401 on every admin route and mutation (`refreshDerived`, the job queue, the admins' static pages' data), the service token is rejected without the acting email, Cloudflare Access really blocks `/admin` (Strapi) and `/wp-admin` + `/wp-login.php` + XML-RPC from outside the allowlist.
+5. **Headers and CSP**: `csp/caddyfile-headers.test.ts` green for every vhost, no `unsafe-inline`/`unsafe-eval` added by a new app without a recorded reason, CORS closed where it should be, cookies `HttpOnly`/`Secure`/`SameSite`, CSRF on the mutations.
+6. **Dependencies and images**: `pnpm audit` (and `npm audit` for Strapi, `composer audit` for the plugin) have no unresolved high/critical, every new image and lib is pinned to an exact version, Dependabot covers the new apps and Dockerfiles.
+7. **Hosts and secrets**: nothing committed (secret scan over the history of the new paths), new containers non-root with memory limits, `wp-db`/Strapi DB not reachable from outside, backups encrypted and the restore tested, Vercel/Cloudflare tokens least-privilege and rotated once.
+8. **Black-box pass on prod**: a scan of the new hostnames (e.g. ZAP baseline against each public URL, `nuclei` safe templates, `securityheaders`/SSL Labs grade), only against our own domains.
+9. **Result**: findings go into `docs/security-checklist.md` section 1 with severity; fix high/critical before ticking the box; record the date and outcome in PLAN.md and here.
+
 ## 4. Admin access (manual to start, one source of truth)
 
 The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/api/src/auth/session.guard.ts`). Grant it by hand, as now.
@@ -307,4 +323,5 @@ The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/a
 
 - `pnpm --filter <app> lint test build` green locally and in `apps.yml`. Root `pnpm type-check && pnpm lint && pnpm test` unchanged.
 - Phase 1: GraphQL int tests + depth-limit rejection + prod curl. Phase 2/4: prod admin sees data, non-admin gets 403. Phase 3: publish → REST returns it. Phase 5: publish → Pages rebuild → page live, Lighthouse ≥ 95 (chrome-devtools MCP). Phase 6: admin login + a curation action round-trips, non-admin refused. Phase 7: Playground e2e green in CI; on `wp.carsua.app` a post with the block opens the right carsua page; `/wp-admin` asks for the Access login; `xmlrpc.php` returns 403/404; Claude Code lists and drafts a post through the WP MCP server.
+- Phase 8 (last): the security checklist above passes for the whole expansion; high/critical findings are fixed before the plan counts as done.
 - Regression: `pnpm e2e:fast` on the main site with all new flags off. A one-line change in `apps/admin-vue` triggers only the `admin-vue` job (check the Actions run).
