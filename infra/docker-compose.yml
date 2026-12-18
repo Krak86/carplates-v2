@@ -16,12 +16,15 @@ services:
       POSTGRES_USER: carplates
       POSTGRES_PASSWORD: carplates
       POSTGRES_DB: carplates
+      STRAPI_DB_PASSWORD: strapi # dev-only; read by init-strapi.sh (DB + role for apps/cms)
     ports:
       - '127.0.0.1:5432:5432'
     volumes:
       # postgres:18+ expects the mount at /var/lib/postgresql (data goes in a
       # version subdirectory), NOT /var/lib/postgresql/data.
       - pgdata:/var/lib/postgresql
+      # Runs only on a fresh volume. An existing one: `pnpm cms:db` applies the same script (idempotent).
+      - ./postgres/init-strapi.sh:/docker-entrypoint-initdb.d/init-strapi.sh:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U carplates -d carplates']
       interval: 5s
