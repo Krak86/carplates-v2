@@ -2,7 +2,8 @@ import { httpResource } from '@angular/common/http'
 import { computed } from '@angular/core'
 import { Service } from '@angular/core'
 import { sessionResponseSchema } from '@carplates/shared'
-import { SESSION_URL } from './urls'
+
+import { SESSION_URL } from '@/core/urls'
 
 /** The signed-in user from `GET /api/auth/me` (`user: null` = anonymous, a 200 not a 401). */
 @Service()

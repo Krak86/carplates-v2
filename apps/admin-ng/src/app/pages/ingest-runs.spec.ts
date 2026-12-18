@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing'
 import { provideRouter, withComponentInputBinding } from '@angular/router'
 import { RouterTestingHarness } from '@angular/router/testing'
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing'
-import { routes } from '../app.routes'
-import { filterRuns } from './ingest-runs'
+
+import { routes } from '@/app.routes'
+import { filterRuns } from '@/pages/ingest-runs'
 
 const run = (id: number, job: string, day: string) => ({
   __typename: 'JobRun',

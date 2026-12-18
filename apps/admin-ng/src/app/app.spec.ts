@@ -2,8 +2,9 @@ import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
-import { App } from './app'
-import { routes } from './app.routes'
+
+import { App } from '@/app'
+import { routes } from '@/app.routes'
 
 const user = (role: 'user' | 'admin') => ({
   user: { id: '1', email: 'a@b.c', name: 'Ann', avatarUrl: null, role, createdAt: '2026-01-01' }

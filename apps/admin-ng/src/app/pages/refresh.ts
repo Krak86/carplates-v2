@@ -4,9 +4,10 @@ import { rxResource } from '@angular/core/rxjs-interop'
 import { CombinedGraphQLErrors } from '@apollo/client'
 import { Apollo } from 'apollo-angular'
 import { interval, map, startWith, switchMap } from 'rxjs'
-import { Toast } from '../core/toast'
-import { JobRequestsDocument, RefreshDerivedDocument } from '../graphql/generated'
-import type { JobRequestFieldsFragment } from '../graphql/generated'
+
+import { Toast } from '@/core/toast'
+import { JobRequestsDocument, RefreshDerivedDocument } from '@/graphql/generated'
+import type { JobRequestFieldsFragment } from '@/graphql/generated'
 
 /** How often the request list is re-read while the page is open (a worker claims a request within a minute). */
 const POLL_MS = 5000
@@ -15,54 +16,7 @@ const ACTIVE = new Set(['queued', 'running'])
 @Component({
   selector: 'adm-refresh',
   imports: [DatePipe],
-  template: `
-    <h1>Run refresh</h1>
-    <p>
-      Rebuilds every derived statistic (catalog, fuel, safety, ownership and so on). A worker on the server picks the
-      request up within a minute and the run can take a long while. Only one refresh can be queued or running at a time.
-    </p>
-    <p>
-      <button type="button" class="btn" (click)="run()" [disabled]="busy() || active()">
-        {{ active() ? 'Refresh queued or running' : busy() ? 'Requesting...' : 'Run refresh' }}
-      </button>
-    </p>
-
-    <h2>Requests</h2>
-    @if (requests.isLoading()) {
-      <p role="status">Loading...</p>
-    } @else if (requests.error()) {
-      <p role="alert" class="bad">
-        Could not load the requests. <button type="button" class="btn-quiet" (click)="requests.reload()">Retry</button>
-      </p>
-    } @else {
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th scope="col">Request</th>
-            <th scope="col">Status</th>
-            <th scope="col">By</th>
-            <th scope="col">Requested</th>
-            <th scope="col">Finished</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (r of rows(); track r.id) {
-            <tr>
-              <th scope="row">{{ r.job }} #{{ r.id }}</th>
-              <td [class.bad]="r.status === 'failed'">{{ r.status }}</td>
-              <td>{{ r.requestedBy }}</td>
-              <td>{{ r.requestedAt | date: 'medium' }}</td>
-              <td>{{ r.finishedAt ? (r.finishedAt | date: 'medium') : '-' }}</td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="5">No requests yet.</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    }
-  `
+  templateUrl: './refresh.html'
 })
 export class Refresh {
   private readonly apollo = inject(Apollo)

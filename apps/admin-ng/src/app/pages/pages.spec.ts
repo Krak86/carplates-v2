@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing'
 import { provideRouter, withComponentInputBinding } from '@angular/router'
 import { RouterTestingHarness } from '@angular/router/testing'
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing'
-import { routes } from '../app.routes'
-import { Toast } from '../core/toast'
+
+import { routes } from '@/app.routes'
+import { Toast } from '@/core/toast'
 
 const run = (id: number, job: string, status: string) => ({
   __typename: 'JobRun',

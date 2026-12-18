@@ -4,22 +4,22 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'data-status' },
   {
     path: 'data-status',
-    loadComponent: () => import('./pages/data-status').then(m => m.DataStatus),
+    loadComponent: () => import('@/pages/data-status').then(m => m.DataStatus),
     title: 'Data status'
   },
   {
     path: 'ingest-runs',
-    loadComponent: () => import('./pages/ingest-runs').then(m => m.IngestRuns),
+    loadComponent: () => import('@/pages/ingest-runs').then(m => m.IngestRuns),
     title: 'Ingest runs'
   },
   {
     path: 'ingest-runs/:id',
-    loadComponent: () => import('./pages/ingest-run').then(m => m.IngestRun),
+    loadComponent: () => import('@/pages/ingest-run').then(m => m.IngestRun),
     title: 'Ingest run'
   },
   {
     path: 'refresh',
-    loadComponent: () => import('./pages/refresh').then(m => m.Refresh),
+    loadComponent: () => import('@/pages/refresh').then(m => m.Refresh),
     title: 'Run refresh'
   },
   { path: '**', redirectTo: 'data-status' }
