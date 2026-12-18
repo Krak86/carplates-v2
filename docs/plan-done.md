@@ -5417,3 +5417,21 @@ Deployed to the VPS (the VPS has no pnpm, so `pnpm ingest:ratings:csv` / `pnpm a
 
 - `CatalogBaseLine` ("на базі <Base>" from `model.base`: link, plain text when null) on `CatalogModelRoute`; photo strip, generations and `ModelSections` take `specOf(topBrand, topModel)` (`ModelVariants`). `СКС` has no logo file: `BrandLogo` falls back (test added).
 - Docs: features-reference "Upfitter base models" + "Model catalog" line, release entry v2.1970, PLAN.md "After deploy" boxes. Tests: `CatalogBaseLine.test.tsx`, `BrandLogo.test.tsx`.
+
+## Upfitter base models: prod check and title logo (2026-12-18)
+
+- **Checked on prod after deploy #82** (19m 15s, all four components): `/KA8072HH` (chip, i30 photos with the "Фото іншого авто цієї моделі" credit, specs, raw text kept), `/cars/sks/rds` ("на базі Renault Duster", Duster photo, 5 291 cars, stats) and the `/cars/sks` hub (10 140 cars, 17 models) all render.
+- **Title logo:** the grey square before the `/cars/sks/rds` title was `BrandLogo`'s placeholder (СКС has no logo file). `CatalogModelRoute` now passes `spec.brand ?? topBrand`, so an upfitter page shows its base car's logo; other models are unchanged (`specOf` returns the raw pair). Release v2.2002.
+- **Open:** Data status shows the `catalog` job as `timeout` (run #831, 60 min limit, last ok 2026-10-30) although the СКС pages render (the base mapping is in `upfitters.ts`, not the catalog tables): re-run `run-ingest.sh catalog` on the VPS and note the duration (PLAN.md).
+
+## Angular admin: first prod check (2026-12-18)
+
+- Deploy #82 (api, web, ingest, ALPR) is green. Confirmed on prod: the admin loads, Data status and Ingest runs fill, API playground connects (28 types, `{ makes { name } }`), the new `/admin` link works, anonymous visitors get the sign-in link and `FORBIDDEN` on `ingestRuns` / `refreshDerived` (checked with curl), public GraphQL queries still work. The one console error is Cloudflare's injected `__CF$cv$params` inline script blocked by the CSP, present on every page (not an admin-ng bug). Caddy's `health_checker.active` log lines are the stopped blue/green colour.
+- **Found on the way (web, all pages):** Sentry warns `beforeSendTransaction` is ignored with `traceLifecycle: 'stream'` (default since the 11.27.0 bump), so the plate scrubber may not run on transactions: tracked in PLAN.md ("Sentry `traceLifecycle`"). Still open for the admin: Run refresh round trip, crontab line, Sentry CSP reports.
+
+## About page and release notes catch-up (2026-12-18)
+
+- **Audit of 2026-12-13..18 (131 commits):** user-visible changes missing from `/releases` were added to `2026-12.ts` (2026-12-15: VIN page fills and PL/CZ register link-outs, registry-learned VIN decoder, "New sources" card, source country in titles, "Copy all info" with real-world fuel, fuel prices, plain-text chat; new day 2026-12-16: recall countries in the title, `/alternatives` rows, hero depth on WebGPU, no double emails; 2026-12-17: model photo fallback, touch-draggable compare divider; 2026-12-18: stable one-line photo strip, chat sheet with the phone keyboard). Versions re-set to `v2.<commit count at end of day>`: v2.1934, v2.1953, v2.1979, v2.2003. Admin-only work (Angular admin, GraphQL, GraphiQL, CI) is not release-note material.
+- **About page:** `about.brief.insights` was missing (the short list lacked the data insights entry); `stats` was in `FEATURES` twice and both `about.feature.stats` / `about.brief.stats` existed twice in each dictionary (the later copy silently won, so the statistics hub text was never shown and the registry text rendered twice). The hub entry is now `statsHub`. `about.feature.vin` mentions the registry-learned decoder and the PL/CZ register link-outs.
+- **New sources:** Minfin (fuel price defaults), dataovozidlech.cz (Czech register link-out), and the already written but never listed multilingual-e5-small, Meta NLLB-200 and pgvector (semantic search / recall translation credits).
+- **CLAUDE.md** kept lean (see the commit): rules that already live in `.claude/rules` or skills are not repeated.

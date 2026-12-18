@@ -215,6 +215,9 @@ const SOURCES: readonly Source[] = [
   },
   // No logo: a plain tile.
   { key: 'sks', label: 'СКС (Спец-Ком-Сервіс)', url: 'https://s-k-s.com.ua/', tile: 'bg-slate-500' },
+  // No logo: plain tile.
+  { key: 'minfin', label: 'Minfin', url: 'https://minfin.com.ua', tile: 'bg-slate-500' },
+  { key: 'dataovozidlech', label: 'dataovozidlech.cz', url: 'https://dataovozidlech.cz', tile: 'bg-blue-700' },
   { key: 'brandSites', label: 'Importer & brand sites', icon: '/icons/official-site.svg' },
   {
     key: 'racer',
@@ -235,6 +238,24 @@ const SOURCES: readonly Source[] = [
     label: 'Hugging Face / OPUS-MT',
     url: 'https://huggingface.co/Helsinki-NLP',
     icon: '/icons/sources/huggingface.svg'
+  },
+  {
+    key: 'e5',
+    label: 'multilingual-e5-small',
+    url: 'https://huggingface.co/intfloat/multilingual-e5-small',
+    icon: '/icons/sources/huggingface.svg'
+  },
+  {
+    key: 'nllb',
+    label: 'Meta NLLB-200',
+    url: 'https://huggingface.co/facebook/nllb-200-distilled-600M',
+    icon: '/icons/sources/huggingface.svg'
+  },
+  {
+    key: 'pgvector',
+    label: 'pgvector',
+    url: 'https://github.com/pgvector/pgvector',
+    icon: '/icons/sources/github.webp'
   },
   // No logos: Apple's and Google's marks are not cleared for reuse.
   {
@@ -394,7 +415,7 @@ function SourceAvatar({ source }: { source: Source }): ReactNode {
 
 const FEATURES = [
   'lookup',
-  'stats',
+  'statsHub',
   'notFound',
   'speed',
   'wanted',

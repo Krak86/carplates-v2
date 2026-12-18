@@ -4,8 +4,32 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-18',
+    version: 'v2.2003',
+    items: [
+      item(
+        'improved',
+        'Сторінка переобладнаної моделі в каталозі (наприклад, /cars/sks/rds) показує логотип базового авто замість порожнього квадрата',
+        'Страница переоборудованной модели в каталоге (например, /cars/sks/rds) показывает логотип базового авто вместо пустого квадрата',
+        'The catalog page of a converted model (for example /cars/sks/rds) shows the base car’s logo instead of an empty square'
+      ),
+      item(
+        'improved',
+        'Фото моделі в каталозі: смуга фото не стрибає під час завантаження й займає один рядок, а підказка під фото тепер описує поточний крок замість «повільного з’єднання»',
+        'Фото модели в каталоге: полоса фото не прыгает во время загрузки и занимает одну строку, а подсказка под фото теперь описывает текущий шаг вместо «медленного соединения»',
+        'Catalog model photos: the photo strip no longer jumps while loading and stays on one line, and the hint under the photos now describes the current step instead of a "slow connection"'
+      ),
+      item(
+        'fix',
+        'Чат-асистент на телефоні: вікно чату підлаштовується під видиму частину екрана, коли відкрита клавіатура, і поле вводу не ховається',
+        'Чат-ассистент на телефоне: окно чата подстраивается под видимую часть экрана, когда открыта клавиатура, и поле ввода не прячется',
+        'Chat assistant on phones: the chat sheet fits the visible part of the screen when the keyboard is open, so the input field no longer hides'
+      )
+    ]
+  },
+  {
     date: '2026-12-17',
-    version: 'v2.1972',
+    version: 'v2.1979',
     items: [
       item(
         'improved',
@@ -24,13 +48,73 @@ export const DAYS: readonly ReleaseDay[] = [
         'Каталог моделей має сторінки переобладнаних авто СКС (наприклад, /cars/sks/rds) з рядком «на базі …» і посиланням на базову модель; їхні характеристики, фото й відгуки беруться для базового авто',
         'Каталог моделей имеет страницы переоборудованных авто СКС (например, /cars/sks/rds) со строкой «на базе …» и ссылкой на базовую модель; их характеристики, фото и отзывы берутся для базового авто',
         'The model catalog has pages for СКС-converted cars (for example /cars/sks/rds) with a "based on …" line linking the base model; their specs, photos and reviews come from the base car'
+      ),
+      item(
+        'improved',
+        'Сторінка моделі в каталозі: якщо для моделі немає окремих фото, показується її загальне фото',
+        'Страница модели в каталоге: если для модели нет отдельных фото, показывается её общее фото',
+        'Catalog model page: when a model has no photos of its own, its general photo is shown'
+      ),
+      item(
+        'fix',
+        'Порівняння: розділювач розміру тепер можна перетягувати пальцем на телефоні',
+        'Сравнение: разделитель размера теперь можно перетаскивать пальцем на телефоне',
+        'Compare: the size divider can now be dragged by touch on phones'
+      )
+    ]
+  },
+  {
+    date: '2026-12-16',
+    version: 'v2.1953',
+    items: [
+      item(
+        'improved',
+        'Розділ відкликань називає країни, дані яких показано (ЄС, США, Канада), просто в заголовку',
+        'Раздел отзывных кампаний называет страны, данные которых показаны (ЕС, США, Канада), прямо в заголовке',
+        'The Recalls section names the countries it shows (EU, US, Canada) right in its title'
+      ),
+      item(
+        'improved',
+        'Сторінка «Порівняння з іншими сервісами» (/alternatives): додано рядки для новіших можливостей',
+        'Страница «Сравнение с другими сервисами» (/alternatives): добавлены строки для новых возможностей',
+        'The comparison with other services page (/alternatives) has rows for the newer features'
+      ),
+      item(
+        'improved',
+        'Об’ємний ефект фото на головній працює швидше там, де є WebGPU, а коли зображення нерухоме, анімація зупиняється й не навантажує пристрій',
+        'Объёмный эффект фото на главной работает быстрее там, где есть WebGPU, а когда изображение неподвижно, анимация останавливается и не нагружает устройство',
+        'The 3D photo effect on the home page runs faster where WebGPU is available and the animation rests when the image is still, so it no longer loads the device'
+      ),
+      item(
+        'fix',
+        'Листи з кодом входу та інші листи більше не можуть надійти двічі, навіть якщо запит повторено',
+        'Письма с кодом входа и другие письма больше не могут прийти дважды, даже если запрос повторён',
+        'Sign-in code emails and other emails can no longer arrive twice, even if a request is retried'
       )
     ]
   },
   {
     date: '2026-12-15',
-    version: 'v2.1924',
+    version: 'v2.1934',
     items: [
+      item(
+        'new',
+        'Сторінка VIN підтягує марку, модель і рік зі списку розшуку та українських лотів, а для VIN Польщі й Чехії пропонує посилання на офіційний державний реєстр',
+        'Страница VIN подтягивает марку, модель и год из списка розыска и украинских лотов, а для VIN Польши и Чехии предлагает ссылку на официальный государственный реестр',
+        'The VIN page fills in make, model and year from the wanted list and Ukrainian auction lots, and for Polish and Czech VINs offers a link to the official national register'
+      ),
+      item(
+        'new',
+        'VIN, які не розшифровує NHTSA, тепер розпізнаються за шаблонами, вивченими з реєстру: показуємо марку, модель і рік, коли збігів достатньо',
+        'VIN, которые не расшифровывает NHTSA, теперь распознаются по шаблонам, изученным из реестра: показываем марку, модель и год, когда совпадений достаточно',
+        'VINs that NHTSA cannot decode are now recognised from patterns learned from the registry: make, model and year are shown when enough records agree'
+      ),
+      item(
+        'new',
+        'Сторінка «Стан даних»: картка «Нові джерела» показує, які дані з’явилися цього й минулого тижня',
+        'Страница «Состояние данных»: карточка «Новые источники» показывает, какие данные появились на этой и прошлой неделе',
+        'The data status page has a "New sources" card showing what data arrived this and last week'
+      ),
       item(
         'new',
         'Кнопка «Зберегти як зображення» у блоках реальної витрати та типового пробігу: картка «реально проти паспорта» і «типовий пробіг за рік» для поширення',
@@ -78,6 +162,24 @@ export const DAYS: readonly ReleaseDay[] = [
         'У листі з одноразовим кодом тепер написано «Ваш код підтвердження», тож поштові застосунки пропонують скопіювати код одним дотиком',
         'В письме с одноразовым кодом теперь написано «Ваш код подтверждения», поэтому почтовые приложения предлагают скопировать код одним касанием',
         'The one-time code email now says "Your verification code", so mail apps offer to copy the code with one tap'
+      ),
+      item(
+        'improved',
+        'У заголовках блоків видно країну джерела даних, а «Копіювати все» тепер додає реальну витрату пального й пробіг за даними Фінляндії',
+        'В заголовках блоков видна страна источника данных, а «Копировать всё» теперь добавляет реальный расход топлива и пробег по данным Финляндии',
+        'Block titles show the source country, and "Copy all info" now includes real-world fuel use and Finnish mileage'
+      ),
+      item(
+        'data',
+        'Типові ціни пального в калькуляторі оновлено до середніх по Україні на грудень 2026 (А-95, дизель, ГБО)',
+        'Типовые цены топлива в калькуляторе обновлены до средних по Украине на декабрь 2026 (А-95, дизель, ГБО)',
+        'The default fuel prices in the calculator are updated to the Ukraine averages for December 2026 (A-95, diesel, LPG)'
+      ),
+      item(
+        'fix',
+        'Чат-асистент відповідає простим текстом без markdown-розмітки',
+        'Чат-ассистент отвечает простым текстом без markdown-разметки',
+        'The chat assistant answers in plain text without markdown'
       )
     ]
   },

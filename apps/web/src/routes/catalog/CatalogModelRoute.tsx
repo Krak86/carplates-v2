@@ -117,7 +117,8 @@ export default function CatalogModelRoute(): ReactNode {
 
       <Card>
         <div className="mb-2 flex items-center gap-3">
-          <BrandLogo brand={model.topBrand} size="sm" placeholder />
+          {/* An upfitter page (СКС has no logo) shows its base car's logo. */}
+          <BrandLogo brand={spec.brand ?? model.topBrand} size="sm" placeholder />
           <h1 className="text-xl font-semibold">
             {t('catalog.title', { name: `${model.makeName} ${model.modelName}`.trim() })}
           </h1>
