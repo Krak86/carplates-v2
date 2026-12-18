@@ -1,0 +1,6 @@
+# Shared by CI (infra/ci/shellcheck.sh), `pnpm lint:sh` and the VS Code ShellCheck extension, so all three report the same thing.
+shell=bash
+# Scripts are rsynced / piped to the VPS and source /opt/carsua/compose/lib.sh by absolute path, so shellcheck cannot follow it.
+disable=SC1090,SC1091
+# `cd` failures are already fatal under `set -e`.
+disable=SC2164

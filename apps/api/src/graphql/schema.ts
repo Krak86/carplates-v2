@@ -12,9 +12,12 @@ import type {
   RegionBrandStatsResponse,
   SessionUser
 } from '@carplates/shared'
-import { normalizePlate } from '@carplates/shared'
+import { normalizePlate, REQUESTABLE_JOBS } from '@carplates/shared'
+import type { RequestableJob } from '@carplates/shared'
+import { GraphQLError } from 'graphql'
 import type { GraphQLSchema } from 'graphql'
 
+import type { JobRequestRow } from './job-requests.js'
 import type { Loaders } from './loaders.js'
 
 /**
@@ -49,6 +52,9 @@ export type SchemaDeps = {
     dataStatus: () => Promise<DataStatusResponse>
     queueStatus: () => Promise<MailQueueStatus>
     jobRuns: (job: string | null, limit: number) => Promise<JobRunRow[]>
+    /** Queues a manual run; `null` = that job is already queued or running. `requestedBy` is the audit label. */
+    requestJob: (job: RequestableJob, requestedBy: string) => Promise<JobRequestRow | null>
+    jobRequests: (limit: number) => Promise<JobRequestRow[]>
   }
   recalls: { recalls: (brand: string, model: string) => Promise<CaRecallsResponse> }
 }
@@ -169,6 +175,28 @@ export function buildSchema(deps: SchemaDeps): GraphQLSchema {
     })
   })
 
+  const JobNameEnum = builder.enumType('JobName', {
+    description: 'A job an admin may queue by hand.',
+    // GraphQL names cannot hold a hyphen: `derived-refresh` is exposed as `DERIVED_REFRESH` and resolves back to the job name.
+    values: Object.fromEntries(
+      REQUESTABLE_JOBS.map(j => [j.toUpperCase().replaceAll('-', '_'), { value: j }])
+    ) as Record<string, { value: RequestableJob }>
+  })
+
+  const JobRequestRef = builder.objectRef<JobRequestRow>('JobRequest')
+  JobRequestRef.implement({
+    description: 'A manual job run requested from the admin UI; a VPS worker claims and runs it within a minute.',
+    fields: t => ({
+      id: t.exposeInt('id'),
+      job: t.exposeString('job'),
+      requestedBy: t.exposeString('requestedBy'),
+      requestedAt: t.string({ resolve: r => r.requestedAt.toISOString() }),
+      claimedAt: t.string({ nullable: true, resolve: r => r.claimedAt?.toISOString() ?? null }),
+      finishedAt: t.string({ nullable: true, resolve: r => r.finishedAt?.toISOString() ?? null }),
+      status: t.exposeString('status', { description: '`queued`, `running`, `done` or `failed`.' })
+    })
+  })
+
   const JobStatusRef = builder.objectRef<DataStatusResponse['jobs'][number]>('JobStatus')
   JobStatusRef.implement({
     fields: t => ({
@@ -272,6 +300,14 @@ export function buildSchema(deps: SchemaDeps): GraphQLSchema {
         },
         resolve: (_root, { job, limit }) => deps.admin.jobRuns(job ?? null, Math.min(Math.max(limit ?? 50, 1), 200))
       }),
+      jobRequests: t.field({
+        type: [JobRequestRef],
+        authScopes: { admin: true },
+        nullable: true,
+        description: 'Admin. The newest manual job requests, newest first.',
+        args: { limit: t.arg.int({ defaultValue: 20, description: '1 to 100.' }) },
+        resolve: (_root, { limit }) => deps.admin.jobRequests(Math.min(Math.max(limit ?? 20, 1), 100))
+      }),
       dataStatus: t.field({
         type: DataStatusRef,
         authScopes: { admin: true },
@@ -311,6 +347,25 @@ export function buildSchema(deps: SchemaDeps): GraphQLSchema {
         resolve: async (_root, { region }) => {
           const { regions } = await deps.stats.regionBrands()
           return (region ? regions.filter(r => r.region === region) : regions).sort((a, b) => b.fleet - a.fleet)
+        }
+      })
+    })
+  })
+
+  builder.mutationType({
+    fields: t => ({
+      refreshDerived: t.field({
+        type: JobRequestRef,
+        authScopes: { admin: true },
+        description:
+          'Admin. Queues a manual run of a job (only inserts a request row; the VPS worker runs it within a minute). Fails with ALREADY_QUEUED while the job is queued or running.',
+        args: { job: t.arg({ type: JobNameEnum, required: true }) },
+        resolve: async (_root, { job }, ctx) => {
+          const row = await deps.admin.requestJob(job, ctx.sessionUser?.email ?? 'service-token')
+          if (!row) {
+            throw new GraphQLError(`${job} is already queued or running`, { extensions: { code: 'ALREADY_QUEUED' } })
+          }
+          return row
         }
       })
     })

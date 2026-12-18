@@ -30,6 +30,13 @@ export default function PhotoProgressList({ progress, slow }: Props): ReactNode 
   if (progress.run === 0 || (!live && !done) || expired) return null
   const views = photoStepViews(progress)
   const current = views.find(v => v.status === 'active')
+  // The hint says what is really going on (the 8 s timer is not a connection check): uploading, looking for the plate, or recognising the car by looks.
+  const hintKey =
+    current?.step === 'upload' || current?.step === 'shrink'
+      ? 'photo.slowHint.upload'
+      : current?.step === 'cars' || current?.step === 'compare'
+        ? 'photo.slowHint.look'
+        : 'photo.slowHint.search'
 
   return (
     // Overlay on the photo (absolute, clipped to it): steps appearing / vanishing never shift the page layout.
@@ -38,7 +45,7 @@ export default function PhotoProgressList({ progress, slow }: Props): ReactNode 
       <div className="flex max-w-full flex-col items-start gap-1 overflow-hidden rounded-lg bg-black/70 px-3 py-2 text-white/90 backdrop-blur-sm">
         {/* Announces step changes only (never each %), so the visible list stays out of the live region. */}
         <p role="status" className="sr-only">
-          {slow ? t('photo.slowHint') : current ? t(`photo.step.${current.step}`) : ''}
+          {slow ? t(hintKey) : current ? t(`photo.step.${current.step}`) : ''}
         </p>
         <ul className="flex flex-col gap-1">
           {views.map(({ step, status }) => (
@@ -68,7 +75,7 @@ export default function PhotoProgressList({ progress, slow }: Props): ReactNode 
         </ul>
         {slow && (
           <p aria-hidden className="mt-1 text-left text-xs">
-            {t('photo.slowHint')}
+            {t(hintKey)}
           </p>
         )}
       </div>

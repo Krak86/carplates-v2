@@ -67,6 +67,10 @@ jobs:
           filter: '@carplates/admin-ng...'
       - run: pnpm --filter @carplates/shared build
       - run: pnpm --filter @carplates/admin-ng lint
+      - name: Typed documents are up to date (codegen)
+        run: |
+          pnpm --filter @carplates/admin-ng codegen
+          git diff --exit-code -- apps/admin-ng/src/app/graphql/generated.ts
       - run: pnpm --filter @carplates/admin-ng test
       - run: pnpm --filter @carplates/admin-ng build
 

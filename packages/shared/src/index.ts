@@ -1629,3 +1629,5 @@ export {
   type VinFlagsStatsResponse,
   type VinFlagTotal
 } from './vinFlags.js'
+export { JOB_REQUEST_STATUSES, REQUESTABLE_JOBS, requestableJobSchema } from './jobRequests.js'
+export type { JobRequestStatus, RequestableJob } from './jobRequests.js'

@@ -26,7 +26,15 @@ const bmw = {
 
 /** Fake services that count how often the schema reaches them (the DataLoader test reads these). */
 function makeDeps() {
-  const calls = { make: 0, recalls: 0, plate: [] as string[], jobRuns: [] as { job: string | null; limit: number }[] }
+  const calls = {
+    make: 0,
+    recalls: 0,
+    plate: [] as string[],
+    jobRuns: [] as { job: string | null; limit: number }[],
+    requests: [] as { job: string; by: string }[],
+    /** The fake queue holds one active request at a time, like the partial unique index. */
+    active: false
+  }
   const deps: SchemaDeps = {
     catalog: {
       makes: () =>
@@ -101,6 +109,21 @@ function makeDeps() {
           counts: { waiting: 1, active: 0, delayed: 0, failed: 1, completed: 9 },
           failed: [{ id: '1', kind: 'code' as const, to: 'a***@x.com', attempts: 3, reason: 'boom', failedAt: null }]
         }),
+      requestJob: (job, by) => {
+        if (calls.active) return Promise.resolve(null)
+        calls.active = true
+        calls.requests.push({ job, by })
+        return Promise.resolve({
+          id: 3,
+          job,
+          requestedBy: by,
+          requestedAt: new Date('2026-12-18T10:00:00Z'),
+          claimedAt: null,
+          finishedAt: null,
+          status: 'queued'
+        })
+      },
+      jobRequests: () => Promise.resolve([]),
       jobRuns: (job, limit) => {
         calls.jobRuns.push({ job, limit })
         return Promise.resolve([
@@ -348,5 +371,55 @@ describe('admin scope', () => {
     expect(body.data.dataStatus.sources).toEqual([{ id: 'wanted', count: 5 }])
     expect(body.data.queueStats.failed).toBe(1)
     expect(calls.jobRuns).toEqual([{ job: null, limit: 200 }])
+  })
+})
+
+describe('refreshDerived', () => {
+  const mutation = 'mutation { refreshDerived(job: DERIVED_REFRESH) { id job status requestedBy } }'
+
+  it('refuses a visitor without queueing anything', async () => {
+    const { deps, calls } = makeDeps()
+    const fastify = await start(deps)
+    const body = await query<unknown>(fastify, mutation)
+    expect(JSON.stringify(body.errors)).toContain('FORBIDDEN')
+    expect(calls.requests).toEqual([])
+  })
+
+  it('queues the job for an admin, labelled with the service token when there is no session', async () => {
+    admin = true
+    const { deps, calls } = makeDeps()
+    const fastify = await start(deps)
+    const body = await query<{ refreshDerived: { job: string; status: string; requestedBy: string } }>(
+      fastify,
+      mutation
+    )
+    expect(body.errors).toBeUndefined()
+    expect(body.data.refreshDerived).toMatchObject({
+      job: 'derived-refresh',
+      status: 'queued',
+      requestedBy: 'service-token'
+    })
+    expect(calls.requests).toEqual([{ job: 'derived-refresh', by: 'service-token' }])
+  })
+
+  it('answers ALREADY_QUEUED for a second click while the first is active', async () => {
+    admin = true
+    const fastify = await start()
+    await query<unknown>(fastify, mutation)
+    const second = await query<unknown>(fastify, mutation)
+    expect(JSON.stringify(second.errors)).toContain('ALREADY_QUEUED')
+  })
+
+  it('accepts only the allowlisted job names', async () => {
+    admin = true
+    const { deps, calls } = makeDeps()
+    const fastify = await start(deps)
+    const res = await fastify.inject({
+      method: 'POST',
+      url: '/api/graphql',
+      payload: { query: 'mutation { refreshDerived(job: CATALOG) { id } }' }
+    })
+    expect(res.statusCode).toBe(400)
+    expect(calls.requests).toEqual([])
   })
 })

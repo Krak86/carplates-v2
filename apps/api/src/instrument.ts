@@ -16,7 +16,12 @@ if (telemetryEnabled(env)) {
     tracesSampleRate: env.SENTRY_TRACES_SAMPLE_RATE,
     // expected 503 (alarm poller has no fresh snapshot, e.g. upstream rate limit): the service already logs a warning.
     // NHTSA vPIC down / rate-limited (CARSUA-2S): an upstream outage, not our bug; the client already shows a retry state.
-    ignoreErrors: ['no alarm data', /NHTSA decode failed: (status 5\d\d|fetch failed)/],
+    // The recalls / complaints / safety-ratings proxies (`nhtsa.service.ts`) throw a fixed 502 message for any upstream failure (CARSUA-32/33/3A/3B); the cause is in the log warning.
+    ignoreErrors: [
+      'no alarm data',
+      /NHTSA decode failed: (status 5\d\d|fetch failed)/,
+      /^NHTSA (safety ratings )?request failed$/
+    ],
     // scrub request bodies, query strings, cookies and plates / VINs / share tokens in paths and Referer before they leave the process
     beforeSend: scrubApiEvent,
     beforeSendTransaction: scrubApiEvent

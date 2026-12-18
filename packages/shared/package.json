@@ -2,6 +2,7 @@
   "name": "@carplates/shared",
   "version": "0.1.0",
   "private": true,
+  "sideEffects": false,
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -34,6 +35,6 @@
   "devDependencies": {
     "@types/node": "^24.19.5",
     "typescript": "catalog:",
-    "vitest": "^5.1.2"
+    "vitest": "catalog:"
   }
 }

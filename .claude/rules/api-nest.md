@@ -15,3 +15,10 @@ paths:
 - Relative imports carry `.js` (ESM).
 - A unique-constraint race surfaces as `23505`: map it to a 409, not a 500.
 - A new `/api/*` route: use the `new-endpoint` skill (throttle, cache headers, public API / MCP).
+
+## Library skills (vendored, `docs/vendored-skills.md`) - these rules win
+
+- `nestjs`, `nestjs-feature`, `nestjs-testing`, `nestjs-production` for module/controller/service shape, status codes, tests, health, shutdown. Overrides: explicit `@Inject(Token)` (tsx); `AppThrottlerGuard`; `nestjs-zod` DTOs (`createZodDto`) instead of `@Body({ schema })`; env in `src/env.ts` (not `@nestjs/config`); Fastify adapter; Sentry (no NestJS Observe); Drizzle 0.45 used directly (no `@nestjs/drizzle`).
+- `graphql-schema` / `graphql-operations` for the GraphQL module (Pothos code-first, Apollo Server 6; the `apollo-server` skill targets 4.x and is not vendored).
+- `mcp-builder` when changing `apps/api/src/mcp` (TS SDK; ignore its Python material).
+- Redis (ioredis, BullMQ, throttler store): no `KEYS` in request paths (`SCAN`), pipeline bulk commands, one shared client, BullMQ jobs need `attempts`/`backoff`, an idempotent handler and `removeOnComplete`/`removeOnFail` (else Redis memory grows).

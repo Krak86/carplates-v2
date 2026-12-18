@@ -1,0 +1,15 @@
+fragment JobRunFields on JobRun {
+  id
+  job
+  status
+  startedAt
+  finishedAt
+  exitCode
+  error
+}
+
+query IngestRuns($job: String, $limit: Int) {
+  ingestRuns(job: $job, limit: $limit) {
+    ...JobRunFields
+  }
+}

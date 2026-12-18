@@ -153,6 +153,13 @@ describe('POST /api/csp-report', () => {
     expect(captureMessage).toHaveBeenCalledTimes(1)
   })
 
+  it('drops an inline script report with no sample and no source file (CARSUA-2A, Safari), keeps one with a source file', async () => {
+    await post(legacy('inline'))
+    expect(captureMessage).not.toHaveBeenCalled()
+    await post(legacy('inline', { 'source-file': 'https://carsua.app/assets/app.js' }))
+    expect(captureMessage).toHaveBeenCalledTimes(1)
+  })
+
   it('drops the Cloudflare challenge-platform requests (CARSUA-28), but keeps other /cdn-cgi/ URLs', async () => {
     await post(
       legacy('https://carsua.app/cdn-cgi/challenge-platform/h/b/jsd/oneshot/abc/0.1:1:x/y', {
@@ -171,8 +178,8 @@ describe('POST /api/csp-report', () => {
     expect(captureMessage).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps inline and eval violations', async () => {
-    await post(legacy('inline'))
+  it('keeps inline (with a sample) and eval violations', async () => {
+    await post(legacy('inline', { 'script-sample': 'alert(1)' }))
     await post(legacy('eval'))
     expect(captureMessage).toHaveBeenCalledTimes(2)
   })

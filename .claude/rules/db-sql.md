@@ -19,3 +19,8 @@ paths:
 ON DELETE …` after the columns, not inline `col … REFERENCES`. Never edit applied migrations to convert old inline FKs.
 - **Never erase a real-data DB without asking.** Before `db:seed` or any `TRUNCATE`/`DROP`/bulk `DELETE` on `registry.registrations`
   or `registry.ingested_resources`, run `SELECT count(*) FROM registry.registrations` - thousands = synthetic, millions = real → ask.
+
+## Library skills (vendored, `docs/vendored-skills.md`) - these rules win
+
+- `postgres-best-practices` for indexes, `EXPLAIN`, data types, batching, pagination, locking, monitoring. Overrides: migrations are hand-written SQL files run **inside one transaction each** (`packages/db/src/migrate.ts`), so `CREATE INDEX CONCURRENTLY` / `VACUUM` cannot be in a migration (a plain `CREATE INDEX` on `registry.registrations` blocks writes: ask first); Read Committed only, no Repeatable Read / Serializable; no RLS (not used).
+- Drizzle 0.45 is the query layer only: no `drizzle-kit generate`/`push` for schema changes. The Drizzle and `nestjs-data` skills are not vendored until the 1.0 upgrade.

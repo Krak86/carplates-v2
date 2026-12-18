@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest'
 
-import { UPFITTER_MODELS, specIdentity, upfitterBase } from './upfitters.js'
+import {
+  UPFITTERS,
+  UPFITTER_EVIDENCES,
+  UPFITTER_IDS,
+  UPFITTER_MODELS,
+  specIdentity,
+  upfitterBase
+} from './upfitters.js'
 
 describe('upfitterBase', () => {
   it('maps the KA8072HH code to the Hyundai i30', () => {
@@ -70,6 +77,69 @@ describe('upfitterBase', () => {
   it('has one row per upfitter code', () => {
     const keys = UPFITTER_MODELS.map(m => `${m.upfitter}|${m.code}`)
     expect(new Set(keys).size).toBe(keys.length)
+  })
+})
+
+describe('UPFITTER_MODELS table integrity', () => {
+  const brandOf = (id: string) => UPFITTERS.find(u => u.id === id)!.brandTokens[0]!
+
+  it('resolves every row from its own code, under its own upfitter', () => {
+    for (const m of UPFITTER_MODELS) {
+      const hit = upfitterBase(brandOf(m.upfitter), `${m.code}-ПС`)
+      expect(hit?.base, m.code).toEqual(m.base)
+      expect(hit?.upfitter.id, m.code).toBe(m.upfitter)
+      expect(hit?.evidence, m.code).toBe(m.evidence)
+    }
+  })
+
+  it('reads the code from the brand text for every row', () => {
+    for (const m of UPFITTER_MODELS) {
+      expect(upfitterBase(`${brandOf(m.upfitter)}  ${m.code}-04МП`, '')?.base, m.code).toEqual(m.base)
+    }
+  })
+
+  it('never lets a prefix row swallow a longer exact code', () => {
+    for (const m of UPFITTER_MODELS) {
+      const hit = upfitterBase(brandOf(m.upfitter), m.code)
+      expect(hit?.base, m.code).toEqual(m.base)
+    }
+  })
+
+  it('keeps registry spelling: base brand and model are upper case, trimmed and non-empty', () => {
+    for (const m of UPFITTER_MODELS) {
+      for (const text of [m.base.brand, m.base.model]) {
+        expect(text, m.code).toBe(text.trim().toUpperCase())
+        expect(text.length, m.code).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  it('uses only known evidence kinds and upfitter ids', () => {
+    for (const m of UPFITTER_MODELS) {
+      expect(UPFITTER_EVIDENCES).toContain(m.evidence)
+      expect(UPFITTER_IDS).toContain(m.upfitter)
+    }
+  })
+
+  it('gives each upfitter a unique brand token and VIN WMI', () => {
+    const tokens = UPFITTERS.flatMap(u => u.brandTokens)
+    expect(new Set(tokens).size).toBe(tokens.length)
+    expect(new Set(UPFITTERS.map(u => u.vinWmi)).size).toBe(UPFITTERS.length)
+    for (const u of UPFITTERS) expect(u.vinWmi).toMatch(/^Y69[A-Z0-9]{3}$/)
+  })
+})
+
+describe('upfitterBase edge input', () => {
+  it('ignores case, extra spaces and a missing model', () => {
+    expect(upfitterBase('  скс ', ' hi30-пс ')?.base.model).toBe('I30')
+    expect(upfitterBase('СКС', null)).toBeNull()
+    expect(upfitterBase('СКС', undefined)).toBeNull()
+    expect(upfitterBase('', 'HI30-ПС')).toBeNull()
+  })
+
+  it('does not match a code that merely contains a mapped one', () => {
+    expect(upfitterBase('СКС', 'XHI30-ПС')).toBeNull()
+    expect(upfitterBase('СКС', '-HI30')).toBeNull()
   })
 })
 

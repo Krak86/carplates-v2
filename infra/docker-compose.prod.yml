@@ -48,6 +48,7 @@ services:
       - ./cloudflare-ips.caddy:/etc/caddy/cloudflare-ips.caddy:ro # trusted_proxies list, rewritten daily by cf-firewall.sh (step 18)
       - ./maintenance.html:/srv/maintenance.html:ro
       - ./flags:/flags:ro # `touch flags/MAINTENANCE` = planned maintenance page
+      - ../admin-ng:/srv/admin-ng:ro # Angular admin static files: releases/<sha> + the `current` symlink (deploy-admin-ng.sh), served at /admin-ng/
       - ../env/certs:/certs:ro # Cloudflare origin certificate: origin.pem + origin.key
       - caddy_data:/data
       - caddy_config:/config

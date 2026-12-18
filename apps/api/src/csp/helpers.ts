@@ -57,9 +57,18 @@ const isFrameBeacon = (v: CspViolation): boolean => {
   }
 }
 
-/** Dropped before Sentry: an empty/extension/`data`/`about` blocked URI, a script that lives in an extension, the Cloudflare JSD snippet, or the Cloudflare beacon. */
+/**
+ * An inline script blocked with neither a sample nor a source file (Safari, CARSUA-2A: 45 events / 43 users in 30 days, all
+ * Safari, steady rate). Our own pages have no unhashed inline scripts and Chromium reports carry the sample, so a
+ * sample-less report is the edge-injected snippet or an extension; there is nothing to act on.
+ */
+const isAnonymousInlineScript = (v: CspViolation): boolean =>
+  v.blockedUrl === 'inline' && v.directive.startsWith('script-src') && !v.sample && !v.sourceFile
+
+/** Dropped before Sentry: an empty/extension/`data`/`about` blocked URI, a script that lives in an extension, the Cloudflare JSD snippet, the Cloudflare beacon, or an anonymous inline script. */
 export const isNoise = (v: CspViolation): boolean =>
   isNoiseUri(v.blockedUrl) ||
+  isAnonymousInlineScript(v) ||
   isExtensionUri(v.sourceFile) ||
   isIgnoredHost(v.blockedUrl) ||
   isCloudflareJsd(v) ||

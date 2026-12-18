@@ -1650,6 +1650,26 @@ export const jobRuns = registry.table(
   t => [index('ix_job_runs_job_started').on(t.job, t.startedAt.desc())]
 )
 
+/** Manual job requests from the admin UI; claimed by the VPS worker `infra/vps/run-queued-job.sh` (migrations/0120_job_requests.sql). */
+export const jobRequests = registry.table(
+  'job_requests',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    job: text('job').notNull(),
+    requestedBy: text('requested_by').notNull(),
+    requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
+    claimedAt: timestamp('claimed_at', { withTimezone: true }),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+    status: text('status').notNull().default('queued')
+  },
+  t => [
+    uniqueIndex('ux_job_requests_active')
+      .on(t.job)
+      .where(sql`${t.status} IN ('queued', 'running')`),
+    index('ix_job_requests_requested').on(t.requestedAt.desc())
+  ]
+)
+
 /**
  * Per-(brand, model, make year) passenger-car counts joined with the combined crash score of the NCAP-style ratings
  * that apply to them — backs the /safety statistics page. Rebuilt by `scripts/src/safety-stats.ts`; see

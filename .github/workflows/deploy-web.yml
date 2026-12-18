@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0 # full history: the app version is the commit count
       - uses: ./.github/actions/setup-node-pnpm
         with:
-          filter: '@carplates/web...'
+          filter: '@carplates/web... @carplates/admin-ng...'
       - run: pnpm --filter @carplates/shared build
 
       - name: Fetch ZAKON font
@@ -46,6 +46,17 @@ jobs:
           VITE_GOOGLE_MAPS_EMBED_KEY: ${{ vars.VITE_GOOGLE_MAPS_EMBED_KEY }}
         run: pnpm --filter @carplates/web build
 
+      # The Angular admin (apps/admin-ng) ships with the web component: static files behind Caddy at /admin-ng/ (docs/stack-expansion-plan.md Phase 2).
+      - name: Build admin-ng
+        run: pnpm --filter @carplates/admin-ng build
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: admin-ng-dist
+          path: apps/admin-ng/dist/admin-ng/browser
+          if-no-files-found: error
+          retention-days: 3
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web-dist
@@ -65,6 +76,10 @@ jobs:
         with:
           name: web-dist
           path: apps/web/dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: admin-ng-dist
+          path: apps/admin-ng/dist
       - uses: ./.github/actions/ssh-setup
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -76,6 +91,12 @@ jobs:
         run: |
           rsync -az --delete apps/web/dist/ "vps:/opt/carsua/web/releases/$GITHUB_SHA/"
           ssh vps bash -s -- "$GITHUB_SHA" < infra/vps/deploy-web.sh
+
+      - name: Upload admin release and switch
+        run: |
+          ssh vps mkdir -p /opt/carsua/admin-ng/releases
+          rsync -az --delete apps/admin-ng/dist/ "vps:/opt/carsua/admin-ng/releases/$GITHUB_SHA/"
+          ssh vps bash -s -- "$GITHUB_SHA" < infra/vps/deploy-admin-ng.sh
 
       - name: Purge Cloudflare cache for the entry files
         uses: ./.github/actions/cf-purge

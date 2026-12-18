@@ -13,3 +13,5 @@ when_to_use: Use when adding a new page/route to apps/web, a new LazySection, or
 Below-the-fold sections are `LazySection`s; a new shareable one must list its id in `sections` (and `lib/share-section.ts`). Shared pure helpers of lazy chunks go in `vite.config.ts` `HELPER_GROUPS`.
 
 Routes load i18n packs via `lazyWithPacks` (see `web-react.md`). If the route calls a new `/api/*` endpoint, also use `new-endpoint`; finish with `docs-after-feature`.
+
+Library skills (vendored, rules win): `vercel-react-best-practices` (`bundle-*`, `async-*`, `rendering-*`) for the new page or LazySection; `react-router` (Declarative mode) for routing. Overrides in `.claude/rules/web-react.md`.

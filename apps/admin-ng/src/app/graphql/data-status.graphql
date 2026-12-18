@@ -1,0 +1,20 @@
+query DataStatus {
+  dataStatus {
+    registry {
+      firstDate
+      lastDate
+    }
+    sources {
+      id
+      count
+      latest
+      gaps
+    }
+    jobs {
+      job
+      lastStatus
+      lastStartedAt
+      lastOkAt
+    }
+  }
+}

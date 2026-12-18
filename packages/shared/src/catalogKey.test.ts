@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 
 import { catalogSlugs, foldKnownModel } from './catalogKey.js'
+import { UPFITTER_MODELS } from './upfitters.js'
 
 const KNOWN = new Set([
   'mercedesbenz|sprinter',
@@ -102,6 +103,12 @@ describe('catalogSlugs upfitters', () => {
     expect(slugs('СКС', 'ТАС-ПС')).toMatchObject({ make: 'sks', model: 'tac' })
     expect(slugs('СКС  MOU-04MП', '')).toBeNull()
     expect(slugs('СКС  MOU-04MП', 'MOU-04MП')).toMatchObject({ make: 'sks', model: 'mou' })
+  })
+
+  it('gives every mapped СКС code a sks page slug', () => {
+    for (const m of UPFITTER_MODELS.filter(m => m.upfitter === 'sks')) {
+      expect(slugs('СКС', `${m.code}-ПС`), m.code).toMatchObject({ make: 'sks', how: 'upfitter' })
+    }
   })
 
   it('never folds an sks code into a known model', () => {

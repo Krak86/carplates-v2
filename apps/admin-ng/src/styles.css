@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+/* Same design tokens as apps/web/src/styles/global.css (names and values); the admin has no theme switch, so dark follows the OS. */
+@theme {
+  --color-bg: hsl(0 0% 100%);
+  --color-surface: hsl(220 20% 98%);
+  --color-border: hsl(220 13% 88%);
+  --color-fg: hsl(222 47% 11%);
+  --color-muted: hsl(220 9% 40%);
+  --color-primary: hsl(222 89% 55%);
+  --color-primary-fg: hsl(0 0% 100%);
+  --color-focus: var(--color-primary);
+  /* Admin only: errors and failed runs (>= 4.5:1 on --color-bg and --color-surface). */
+  --color-danger: hsl(0 72% 40%);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: hsl(222 30% 9%);
+    --color-surface: hsl(222 25% 13%);
+    --color-border: hsl(222 15% 24%);
+    --color-fg: hsl(210 20% 96%);
+    --color-muted: hsl(220 12% 68%);
+    --color-primary: hsl(217 91% 65%);
+    --color-primary-fg: hsl(222 47% 11%);
+    --color-danger: hsl(0 85% 70%);
+  }
+}
+
+/* Wide gamut: same hues, chroma sRGB cannot show; only on P3 displays, everything else keeps the sRGB fallback above. */
+@media (color-gamut: p3) {
+  :root {
+    --color-primary: oklch(0.56 0.26 264);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-primary: oklch(0.7 0.2 258);
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-fg;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
+  }
+  h1 {
+    @apply mb-3 text-2xl font-semibold;
+  }
+  h2 {
+    @apply mt-6 mb-2 text-lg font-semibold;
+  }
+  a {
+    @apply text-primary underline-offset-2 hover:underline;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer items-center rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-quiet {
+    @apply cursor-pointer rounded-md border border-border bg-surface px-3 py-1.5 text-sm hover:bg-border/40;
+  }
+  .data-table {
+    @apply mb-6 w-full border-collapse text-left text-sm;
+  }
+  .data-table th,
+  .data-table td {
+    @apply border-b border-border px-3 py-2;
+  }
+  .data-table thead th {
+    @apply text-muted font-medium;
+  }
+  .field {
+    @apply flex flex-col gap-1 text-sm;
+  }
+  .field input {
+    @apply rounded-md border border-border bg-bg px-2 py-1.5;
+  }
+  .bad {
+    @apply font-semibold text-danger;
+  }
+}

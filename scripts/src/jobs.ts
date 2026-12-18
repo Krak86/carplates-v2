@@ -82,7 +82,10 @@ export const JOBS = {
   // Manual only (no cron entry; docs/ai-chat-plan.md section 4): rebuilds the vector index app.ai_chunks from the ai-corpus markdown (baked into the
   // image). Hash-based: only new or changed chunks are embedded (local model; the 60 help chunks take about 5 s once the weights are cached in
   // scripts/.cache/models = the `ingest-cache` mount on the VPS, so the deploy uid can write it). Run after the corpus changes and as a deploy step; touches no registry.* table.
-  'ai-index': { command: 'tsx src/ai-index.ts', timeoutMin: 30 }
+  'ai-index': { command: 'tsx src/ai-index.ts', timeoutMin: 30 },
+  // Manual only (no cron entry): queued from the admin UI (registry.job_requests, infra/vps/run-queued-job.sh); rebuilds every derived rollup in turn
+  // (derived-refresh.ts). No full run has been timed on the real registry: catalog alone takes 15-25 min, so 120 min is a generous guess; tighten after the first run.
+  'derived-refresh': { command: 'tsx src/refresh-derived.ts', timeoutMin: 120 }
 } as const satisfies Record<string, Job>
 
 export type JobName = keyof typeof JOBS

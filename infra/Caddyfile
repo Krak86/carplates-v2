@@ -123,6 +123,24 @@ carsua.app {
 		error 503
 	}
 
+	# Angular admin (apps/admin-ng): static files from the bind mount, base href /admin-ng/. Deep links fall back to index.html. The files are
+	# public code; the data behind them needs an admin session at the API (GraphQL scope `admin`, /api/auth/me), so nothing secret is served here.
+	# Hashed files (main-XXXX.js, styles-XXXX.css) are immutable; index.html and the rest revalidate.
+	handle /admin-ng {
+		redir * /admin-ng/ permanent
+	}
+	handle_path /admin-ng/* {
+		root * /srv/admin-ng/current
+		# Two disjoint matchers on purpose: Caddy runs a matcher-less `header` AFTER matcher ones, so a blanket "no-cache" would overwrite
+		# the immutable value (found 2026-12-18 in a local Caddy run: hashed files came back no-cache).
+		@hashed path_regexp -[A-Za-z0-9_-]+\.(js|css)$
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@unhashed not path_regexp -[A-Za-z0-9_-]+\.(js|css)$
+		header @unhashed Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
 	handle {
 		reverse_proxy api-blue:3000 api-green:3000 {
 			lb_policy first
