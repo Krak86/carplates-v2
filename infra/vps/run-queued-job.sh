@@ -41,7 +41,7 @@ else
   rc=2
 fi
 
-status=done
+status="done"
 [ "$rc" -eq 0 ] || status=failed
 sql "UPDATE registry.job_requests SET status = '$status', finished_at = now() WHERE id = $id" >/dev/null
 echo "$(date -u +%FT%TZ) queued job #$id: $status (exit $rc)"
