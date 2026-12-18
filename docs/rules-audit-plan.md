@@ -6,7 +6,7 @@ gap cannot reopen. Tick boxes as you go (`grep -n "\[ \]" docs/rules-audit-plan.
 
 **Critical (security / data loss / prod down): none found.**
 
-**Status (2026-12-18): P1, P2 and P3 are all done (items 1-11), plus the two optional follow-ups (all `interface` → `type` with a lint guard; `react-hooks/purity` → error). P1-P3 are committed; the follow-ups await review. The summary moved to `docs/plan-done.md`; the open boxes below are manual owner checks (also listed in `PLAN.md`).** The open P1 boxes are browser
+**Status (2026-12-18): P1, P2 and P3 are all done (items 1-11), plus the two optional follow-ups (all `interface` → `type` with a lint guard; `react-hooks/purity` → error). Everything is committed (P1 `e852dd64`, P2 `2d349389`, P3 `c33c9f7e`, follow-ups `6472eefb`). The summary moved to `docs/plan-done.md`; the open boxes below are manual owner checks (also listed in `PLAN.md`).** The open P1 boxes are browser
 checks (item 1 memory, item 3 `preview:prod`): leave them for the owner. Item 4 also converted `cloud-recognize.service.ts` to `fetchJson`
 (the cloud part of 6b). Test gotcha: under the web project use `rejects.toMatchObject({ message })`, not `rejects.toThrow('msg')`
 (the jsdom realm made `toThrow` read an empty message from the repo root).
@@ -27,12 +27,12 @@ Things to know before P3:
   and `docker exec carplates-v2-postgres-1 psql -U carplates -d carplates` (user/db from `infra/docker-compose.yml`). No Python: Node one-offs only.
 
 **P3 handoff (2026-12-18):** P3 (9-11) is done and verified (format, lint 0 errors, lint:types, type-check, `pnpm test` 4352, api int 81) and
-sits uncommitted until the owner reviews it (the owner commits; check `git status --short`). The `docs-after-feature` skill ran (release notes v2.2008,
+was committed in `c33c9f7e`. The `docs-after-feature` skill ran (release notes v2.2008,
 plan-done entry, PLAN.md reduced to the owner checks). Nothing in P1-P3 is left for code. Things to know:
 
 - `vi.mock(import('./x.js'), factory)` is now enforced in test files (`eslint.config.mjs`). A partial fake that does not match the real module
   types ends in `as never`. `no-restricted-syntax` replaces (not merges) per file: any new block that sets it must spread `forwardRefBan`.
-- Optional follow-ups (done, uncommitted): the 15 remaining `interface` declarations became `type` (none was merged or extended; classes that `implements` them still compile), guarded by `@typescript-eslint/consistent-type-definitions` (`'type'`) in `eslint.config.mjs`, with `**/*.d.ts` and the two `declare global { interface Window }` files (`google-identity.ts`, `turnstile.ts`) excepted (this rule version does not skip `declare global`); `react-hooks/purity` is `error`.
+- Optional follow-ups (done, committed in `6472eefb`): the 15 remaining `interface` declarations became `type` (none was merged or extended; classes that `implements` them still compile), guarded by `@typescript-eslint/consistent-type-definitions` (`'type'`) in `eslint.config.mjs`, with `**/*.d.ts` and the two `declare global { interface Window }` files (`google-identity.ts`, `turnstile.ts`) excepted (this rule version does not skip `declare global`); `react-hooks/purity` is `error`.
 - Open boxes in this file are manual owner checks only (items 1, 3, 6) plus the `PLAN.md` After-deploy log check: leave them unticked.
 - Tooling notes from P2 still apply (blocked `git show`/`stash`/`log -p` and `.env*` reads; no Python; local Postgres has real data).
 
