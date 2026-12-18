@@ -4,9 +4,9 @@ import type { AdminLogsQuery } from '@carplates/shared'
 import { LogsService } from './logs.service.js'
 
 const env = vi.hoisted(() => ({}) as { LOKI_URL?: string })
-vi.mock('../env.js', async importOriginal => ({
+vi.mock(import('../env.js'), async importOriginal => ({
   ...(await importOriginal<typeof import('../env.js')>()),
-  loadEnv: () => env
+  loadEnv: () => env as never
 }))
 
 const base: AdminLogsQuery = { limit: 2, direction: 'backward' }

@@ -15,7 +15,7 @@ import {
   wikiSpecsQuery
 } from '@/lib/queries'
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   lookupPlate: vi.fn(),
   getCardBundle: vi.fn()

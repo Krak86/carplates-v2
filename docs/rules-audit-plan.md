@@ -6,13 +6,13 @@ gap cannot reopen. Tick boxes as you go (`grep -n "\[ \]" docs/rules-audit-plan.
 
 **Critical (security / data loss / prod down): none found.**
 
-**Status (2026-12-18): P1 done and committed (items 1-4). P2 done (items 5-8), tier checks green, uncommitted, awaiting review. Next: P3 (9-11).** Open P1 boxes are manual browser
+**Status (2026-12-18): P1, P2 and P3 are all done (items 1-11). P1/P2 are committed (`e852dd64`, `2d349389`); P3 awaits review. The summary moved to `docs/plan-done.md`; the open boxes below are manual owner checks (also listed in `PLAN.md`).** The open P1 boxes are browser
 checks (item 1 memory, item 3 `preview:prod`): leave them for the owner. Item 4 also converted `cloud-recognize.service.ts` to `fetchJson`
 (the cloud part of 6b). Test gotcha: under the web project use `rejects.toMatchObject({ message })`, not `rejects.toThrow('msg')`
 (the jsdom realm made `toThrow` read an empty message from the repo root).
 
 **P2 handoff (2026-12-18):** P2 (5-8) is done and verified (format, lint, lint:types, type-check, `pnpm test` 4352, api int 81, lint:sh) but
-**uncommitted** until the owner reviews it; the P1 work is already in commits `e852dd64` / `afaa5553`. Open P2 boxes are manual owner checks
+**committed** in `2d349389` (P1 in `e852dd64` / `afaa5553`). Open P2 boxes are manual owner checks
 (item 6 smoke of fx / stocks / alarms / market / losses / admin usage+logs / a plate photo; the item 5 `PLAN.md` After-deploy log check).
 Things to know before P3:
 
@@ -141,26 +141,26 @@ hits, plus 1 `purity` warning. Fix, then enforce.
 
 ### 9. `vi.mock('…')` string paths → `vi.mock(import('…'))` (CLAUDE.md)
 
-73 string-path calls, 0 import form across `apps`, `packages`, `scripts`.
+73 string-path calls (7 in `apps/api`, 66 in `apps/web`; 2 import-form calls already existed in `local-translate.test.ts`), none in `packages` / `scripts`. Codemod done; guard in `eslint.config.mjs` (test files; `no-restricted-syntax` replaces per file, so the `forwardRef` ban is shared via `forwardRefBan`); the ~24 factories whose fake did not match the real module types now end in `as never` (the repo's existing pattern for partial fakes).
 
-- [ ] **9a.** Node/`tsx` one-off codemod (no Python): `vi.mock('X'` / `vi.doMock('X'` → `vi.mock(import('X')`, relative and package
+- [x] **9a.** Node/`tsx` one-off codemod (no Python): `vi.mock('X'` / `vi.doMock('X'` → `vi.mock(import('X')`, relative and package
       specifiers. Run per package so failures stay small.
-- [ ] **9b.** `pnpm type-check`: the import form types the factory's keys; fix factories that return keys the module lacks.
-- [ ] **9c.** `pnpm test` per package (`apps/api`, `apps/web`, `scripts`, `packages/*`).
-- [ ] **9d.** Guard: `no-restricted-syntax` for test files in `eslint.config.mjs` (`vi.mock` / `vi.doMock` whose first argument is a string
+- [x] **9b.** `pnpm type-check`: the import form types the factory's keys; fix factories that return keys the module lacks.
+- [x] **9c.** `pnpm test` per package (`apps/api`, `apps/web`, `scripts`, `packages/*`).
+- [x] **9d.** Guard: `no-restricted-syntax` for test files in `eslint.config.mjs` (`vi.mock` / `vi.doMock` whose first argument is a string
       literal).
 
 ### 10. `interface` → `type` (CLAUDE.md)
 
-- [ ] `apps/web/src/store/background-store.ts` (`HeroOverride`, `BackgroundStore extends …` → intersection),
+- [x] `apps/web/src/store/background-store.ts` (`HeroOverride`, `BackgroundStore extends …` → intersection),
       `apps/web/src/store/ui-store.ts` (`UiState`). `Window` / `ImportMeta` augmentations stay `interface` (declaration merging).
 
 ### 11. Lint noise and docs drift
 
-- [ ] Remove the unused disable directives in `apps/web/src/components/InfoPopover.tsx` and `components/ui/Modal.tsx`, and the
+- [x] Remove the unused disable directives (only the `InfoPopover` L168 directive and the `click-events-have-key-events` half of the `Modal` one were unused; the other two are still needed) in `apps/web/src/components/InfoPopover.tsx` and `components/ui/Modal.tsx`, and the
       duplicate `@carplates/shared` import in `components/semantic/helpers.ts`.
-- [ ] `docs/vendored-skills.md`: "No Angular app exists yet" is stale (admin-ng exists).
-- [ ] Add to `PLAN.md` backlog (not now): MCP `outputSchema` + `structuredContent` on the stats tools (`mcp-builder`); the ~280
+- [x] `docs/vendored-skills.md`: "No Angular app exists yet" is stale (admin-ng exists).
+- [x] Add to `PLAN.md` backlog (not now): MCP `outputSchema` + `structuredContent` on the stats tools (`mcp-builder`); the ~280
       `explicit-function-return-type` + 35 import-order warnings in apps/web; keyset pagination for `news` / `auctions` if they grow.
 
 ## Verification (after each tier)

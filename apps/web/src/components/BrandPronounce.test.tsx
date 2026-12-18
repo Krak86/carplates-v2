@@ -8,7 +8,7 @@ import { i18nReady } from '@/i18n'
 await i18nReady
 
 const api = vi.hoisted(() => ({ getBrandPronunciation: vi.fn() }))
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   ...api
 }))

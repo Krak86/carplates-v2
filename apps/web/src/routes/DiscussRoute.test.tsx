@@ -7,7 +7,7 @@ import { i18nReady } from '@/i18n'
 
 await i18nReady
 
-vi.mock('disqus-react', () => ({ DiscussionEmbed: (): ReactNode => <div data-testid="disqus" /> }))
+vi.mock(import('disqus-react'), () => ({ DiscussionEmbed: (): ReactNode => <div data-testid="disqus" /> }) as never)
 
 describe('DiscussRoute', () => {
   afterEach(() => {

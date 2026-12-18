@@ -215,7 +215,7 @@ function applyFont(font: Font): void {
 const startFont = initialFont()
 applyFont(startFont)
 
-interface UiState {
+type UiState = {
   lang: Lang
   /** The language being fetched after a switch (null when idle) — the UI shows a spinner and keeps the old one until it lands. */
   langLoading: Lang | null

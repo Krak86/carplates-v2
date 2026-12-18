@@ -6,12 +6,12 @@ import LoginButton from '@/components/auth/LoginButton'
 
 const session = vi.hoisted(() => ({ user: null as null | { id: string; email: string } }))
 
-vi.mock('@/components/auth/use-session', () => ({ useSession: () => ({ user: session.user }) }))
-vi.mock('@/hooks/useOnlineStatus', () => ({ useOnlineStatus: () => true }))
-vi.mock('@/components/auth/GoogleSignInButton', () => ({ default: () => <p>google-sign-in</p> }))
-vi.mock('@/components/auth/TelegramSignInButton', () => ({ default: () => null }))
-vi.mock('@/components/auth/EmailSignInForm', () => ({ default: () => null }))
-vi.mock('@/components/auth/AccountMenu', () => ({ default: () => <p>account-menu</p> }))
+vi.mock(import('@/components/auth/use-session'), () => ({ useSession: () => ({ user: session.user }) }) as never)
+vi.mock(import('@/hooks/useOnlineStatus'), () => ({ useOnlineStatus: () => true }))
+vi.mock(import('@/components/auth/GoogleSignInButton'), () => ({ default: () => <p>google-sign-in</p> }))
+vi.mock(import('@/components/auth/TelegramSignInButton'), () => ({ default: () => null }))
+vi.mock(import('@/components/auth/EmailSignInForm'), () => ({ default: () => null }))
+vi.mock(import('@/components/auth/AccountMenu'), () => ({ default: () => <p>account-menu</p> }))
 
 await i18nReady
 

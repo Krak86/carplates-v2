@@ -12,11 +12,17 @@ import { decodeVin, plateHistory } from '@/lib/api'
 await i18nReady
 
 // Echo the identity a model-level consumer receives, to tell the base car from the registry pair.
-vi.mock('@/components/GenerationChip', () => ({
-  default: ({ brand, model }: { brand: string; model: string }) => <span data-testid="spec">{`${brand}|${model}`}</span>
-}))
+vi.mock(
+  import('@/components/GenerationChip'),
+  () =>
+    ({
+      default: ({ brand, model }: { brand: string; model: string }) => (
+        <span data-testid="spec">{`${brand}|${model}`}</span>
+      )
+    }) as never
+)
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   plateHistory: vi.fn(),
   decodeVin: vi.fn()

@@ -5,8 +5,8 @@ const clearCachedImages = vi.fn(() => Promise.resolve())
 
 const clearLocalModels = vi.fn(() => Promise.resolve())
 
-vi.mock('@/lib/offline-storage', () => ({ queryPersister: { removeClient }, clearCachedImages }))
-vi.mock('@/lib/local-models', () => ({ clearLocalModels }))
+vi.mock(import('@/lib/offline-storage'), () => ({ queryPersister: { removeClient }, clearCachedImages }) as never)
+vi.mock(import('@/lib/local-models'), () => ({ clearLocalModels }))
 
 const { clearDeviceData, DEVICE_DATABASES } = await import('@/lib/clear-device-data')
 

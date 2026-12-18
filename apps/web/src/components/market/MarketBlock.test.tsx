@@ -12,7 +12,7 @@ await i18nReady
 
 const api = vi.hoisted(() => ({ getMarketDetail: vi.fn(), getWikiImage: vi.fn(), getFx: vi.fn() }))
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   getMarketDetail: api.getMarketDetail,
   getWikiImage: api.getWikiImage,

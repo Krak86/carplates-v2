@@ -1,6 +1,13 @@
-import { isShortSeriesPlate, isSovietPlate, isUaPlate, isVin } from '@carplates/shared'
-import type { SemanticHit, SemanticLang } from '@carplates/shared'
-import { SEMANTIC_LANGS, SEMANTIC_MIN_QUERY_LENGTH } from '@carplates/shared'
+import {
+  isShortSeriesPlate,
+  isSovietPlate,
+  isUaPlate,
+  isVin,
+  SEMANTIC_LANGS,
+  SEMANTIC_MIN_QUERY_LENGTH,
+  type SemanticHit,
+  type SemanticLang
+} from '@carplates/shared'
 
 /** Home page URL param holding a free-text query (`/?q=brake recall Golf`). Plates / VINs stay path based (`/AA1234BB`). */
 export const SEMANTIC_QUERY_PARAM = 'q'

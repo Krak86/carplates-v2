@@ -7,11 +7,13 @@ import { i18nReady } from '@/i18n'
 import FavoriteLabelsButton from '@/components/FavoriteLabelsButton'
 import { favoritesQuery } from '@/lib/queries'
 
-vi.mock('@/components/auth/use-session', () => ({ useSession: () => ({ user: { id: 'u1' } }) }))
-vi.mock('@/components/use-favorite-labels', () => ({
+vi.mock(import('@/components/auth/use-session'), () => ({ useSession: () => ({ user: { id: 'u1' } }) }) as never)
+vi.mock(import('@/components/use-favorite-labels'), () => ({
   useFavoriteLabels: () => [{ id: 'l1', name: 'Work', color: 0 }]
 }))
-vi.mock('@/components/use-favorite-tags-actions', () => ({ useFavoriteTagsActions: () => ({ toggle: vi.fn() }) }))
+vi.mock(import('@/components/use-favorite-tags-actions'), () => ({
+  useFavoriteTagsActions: () => ({ toggle: vi.fn() })
+}))
 
 await i18nReady
 

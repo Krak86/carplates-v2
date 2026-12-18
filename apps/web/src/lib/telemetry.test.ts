@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { init, capture, sentryInit } = vi.hoisted(() => ({ init: vi.fn(), capture: vi.fn(), sentryInit: vi.fn() }))
 
-vi.mock('posthog-js', () => ({ default: { init, capture } }))
-vi.mock('@sentry/react', () => ({ init: sentryInit, addBreadcrumb: vi.fn() }))
+vi.mock(import('posthog-js'), () => ({ default: { init, capture } }) as never)
+vi.mock(import('@sentry/react'), () => ({ init: sentryInit, addBreadcrumb: vi.fn() }))
 
 async function load(): Promise<typeof import('./telemetry')> {
   vi.resetModules()

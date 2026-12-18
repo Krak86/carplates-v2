@@ -10,18 +10,22 @@ await i18nReady
 
 const api = vi.hoisted(() => ({ getMarket: vi.fn(), getWikiImage: vi.fn() }))
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   getMarket: api.getMarket,
   getWikiImage: api.getWikiImage
 }))
-vi.mock('@/components/use-stock-photos-actions', () => ({
-  useStockPhotosActions: (): unknown => ({
-    fresh: [{ model: 'CEED', year: 2026, image: { url: 'https://img.example/new.jpg', attribution: null } }],
-    used: [],
-    isPending: false
-  })
-}))
+vi.mock(
+  import('@/components/use-stock-photos-actions'),
+  () =>
+    ({
+      useStockPhotosActions: (): unknown => ({
+        fresh: [{ model: 'CEED', year: 2026, image: { url: 'https://img.example/new.jpg', attribution: null } }],
+        used: [],
+        isPending: false
+      })
+    }) as never
+)
 
 function renderSection(props: { kind?: string | null; model?: string | null } = {}): void {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })

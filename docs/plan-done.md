@@ -5435,3 +5435,13 @@ Deployed to the VPS (the VPS has no pnpm, so `pnpm ingest:ratings:csv` / `pnpm a
 - **About page:** `about.brief.insights` was missing (the short list lacked the data insights entry); `stats` was in `FEATURES` twice and both `about.feature.stats` / `about.brief.stats` existed twice in each dictionary (the later copy silently won, so the statistics hub text was never shown and the registry text rendered twice). The hub entry is now `statsHub`. `about.feature.vin` mentions the registry-learned decoder and the PL/CZ register link-outs.
 - **New sources:** Minfin (fuel price defaults), dataovozidlech.cz (Czech register link-out), and the already written but never listed multilingual-e5-small, Meta NLLB-200 and pgvector (semantic search / recall translation credits).
 - **CLAUDE.md** kept lean (see the commit): rules that already live in `.claude/rules` or skills are not repeated.
+
+## Rules / skills compliance audit (2026-12-18)
+
+Audit of the code against `.claude/rules`, the vendored skills and CLAUDE.md; plan, sub-tasks and handoff notes in `docs/rules-audit-plan.md`. No critical findings.
+
+- **P1 bugs:** OPUS-MT pipelines are disposed after use; the Telegram first-login race takes a `pg_advisory_xact_lock` (no more 23505 → 500, int test); `vite:preloadError` reloads once (sessionStorage guard) so tabs left open across a deploy recover; cloud plate recognition validates the upstream JSON.
+- **P2:** `deploy-api.sh` requires `healthz db` up on the new colour before the old one stops; every upstream JSON call (ALPR, alarms, fx, losses, NHTSA, RIA, stocks, market, Cloudflare, PostHog, Loki) goes through `fetchJson` (new `allowInternal`, `acceptStatus`, `FetchJsonError.status/headers`); migration 0121 indexes three FK columns; `react-hooks/set-state-in-effect` and `refs` are now lint errors (three justified disables remain).
+- **P3:** all 73 `vi.mock('…')` string paths became `vi.mock(import('…'))` (Node codemod; partial fakes cast `as never`), guarded by a `no-restricted-syntax` rule for test files in `eslint.config.mjs` (the `forwardRef` ban is shared as `forwardRefBan` because the rule replaces per file); `interface` → `type` in the two web stores; unused lint directives and a duplicate import removed; stale Angular note fixed; three backlog lines in PLAN.md.
+- **Not done (outside the plan):** 15 other `interface` declarations remain in `apps/api` (market-provider, race.bus, race.store) and `scripts` (backfill, cncap, euroncap, iihs, ingest, jncap, kncap); `react-hooks/purity` is still `warn` with 0 hits.
+- **Verified:** format, lint (0 errors), lint:types, type-check, 4352 unit + 81 api int tests, lint:sh (P2).

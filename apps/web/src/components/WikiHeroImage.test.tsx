@@ -17,7 +17,7 @@ const api = vi.hoisted(() => ({
   getWikiPhotos: vi.fn()
 }))
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   getWikiImage: api.getWikiImage,
   getWikiRecolor: api.getWikiRecolor,

@@ -52,7 +52,7 @@ export default function Modal({
   })
 
   return createPortal(
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- backdrop click is a mouse convenience; Escape (cancel) and the panel's own close button are the keyboard path
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- backdrop click is a mouse convenience; Escape (cancel) and the panel's own close button are the keyboard path
     <dialog
       ref={ref}
       role={alert ? 'alertdialog' : undefined}

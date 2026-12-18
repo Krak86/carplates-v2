@@ -12,16 +12,17 @@ import { McpService } from './mcp.service.js'
 
 const flags = vi.hoisted(() => ({ mcpEnabled: true }))
 
-vi.mock('../env.js', async importOriginal => {
+vi.mock(import('../env.js'), async importOriginal => {
   const actual = await importOriginal<typeof import('../env.js')>()
   return {
     ...actual,
-    loadEnv: () => ({
-      MCP_ENABLED: flags.mcpEnabled,
-      PUBLIC_SITE_URL: 'https://carsua.app',
-      NODE_ENV: 'test',
-      THROTTLE_DISABLED: false
-    })
+    loadEnv: () =>
+      ({
+        MCP_ENABLED: flags.mcpEnabled,
+        PUBLIC_SITE_URL: 'https://carsua.app',
+        NODE_ENV: 'test',
+        THROTTLE_DISABLED: false
+      }) as never
   }
 })
 

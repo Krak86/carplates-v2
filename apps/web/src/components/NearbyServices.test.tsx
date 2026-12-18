@@ -6,7 +6,7 @@ import { i18nReady } from '@/i18n'
 
 await i18nReady
 
-vi.mock('@/components/use-nearby-location-actions', () => ({
+vi.mock(import('@/components/use-nearby-location-actions'), () => ({
   useNearbyLocationActions: () => ({
     status: 'ready',
     coords: { lat: 50, lng: 30 },

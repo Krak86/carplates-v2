@@ -4,14 +4,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const fetchMock = vi.hoisted(() => vi.fn())
 const ctorMock = vi.hoisted(() => vi.fn())
 
-vi.mock('aws4fetch', () => ({
-  AwsClient: class {
-    constructor(opts: unknown) {
-      ctorMock(opts)
-    }
-    fetch = fetchMock
-  }
-}))
+vi.mock(
+  import('aws4fetch'),
+  () =>
+    ({
+      AwsClient: class {
+        constructor(opts: unknown) {
+          ctorMock(opts)
+        }
+        fetch = fetchMock
+      }
+    }) as never
+)
 
 import type { Env } from '../env.js'
 import { R2ObjectStore, createShareObjectStore } from './r2-object-store.js'

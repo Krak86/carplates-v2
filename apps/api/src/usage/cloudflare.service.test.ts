@@ -4,9 +4,9 @@ const env = vi.hoisted(
   () => ({ CLOUDFLARE_API_TOKEN: 'tok', CLOUDFLARE_ZONE_ID: 'zone' }) as Record<string, string | undefined>
 )
 
-vi.mock('../env.js', async importOriginal => ({
+vi.mock(import('../env.js'), async importOriginal => ({
   ...(await importOriginal<typeof import('../env.js')>()),
-  loadEnv: () => env
+  loadEnv: () => env as never
 }))
 
 import { CloudflareService } from './cloudflare.service.js'

@@ -5,8 +5,8 @@ import type { DbService } from '../db/db.service.js'
 import type { SharesCleanupService } from '../shares/shares-cleanup.service.js'
 import type { ShareObjectStore } from '../shares/types.js'
 
-vi.mock('../env.js', () => ({
-  loadEnv: () => ({ NODE_ENV: 'test', ACCOUNT_DELETION_GRACE_DAYS: 14 }),
+vi.mock(import('../env.js'), () => ({
+  loadEnv: () => ({ NODE_ENV: 'test', ACCOUNT_DELETION_GRACE_DAYS: 14 }) as never,
   sharesStorageConfigured: () => configured
 }))
 let configured = true

@@ -83,7 +83,6 @@ Library skills copied from upstream into `.claude/skills/`, pinned by commit; ta
 - [ ] Vendor `apollo-server` once its skill covers Apollo Server 5/6 (we run 6.0).
 - [ ] Recheck TanStack Query/Virtual for shipped `skills/` on each bump (Table 9 already ships them: `node_modules/@tanstack/react-table/skills/`).
 - [ ] Phase 6 (Next console): vendor the Next/RSC parts of `vercel-labs/agent-skills` (dropped from the React skill now).
-- [ ] `apps/web` has no `vite:preloadError` handler (an open tab can request a chunk a deploy deleted): consider a one-time reload (found while reading the Vite 8 skill).
 
 ## Phase 1 and Phase 1.5 — ✅ DONE, archived
 
@@ -958,6 +957,8 @@ catalog pages** (see "Car compare" below); no contact with the site owners.
 Group 1 dimension callouts + garage-fit -> Group 3 (existing order). Owner says "go" per item.
 
 ### To discuss / research
+
+- [ ] **Backlog from the rules audit (2026-12-18, not now):** (1) MCP `outputSchema` + `structuredContent` on the stats tools (`mcp-builder` skill); (2) the ~280 `explicit-function-return-type` + 35 import-order warnings in apps/web (`pnpm lint` warns, 0 errors); (3) keyset pagination for `news` / `auctions` if they grow.
 
 - [x] **RU/BY/Baltic car databases and СТО repair data (researched 2026-10-31, nothing to build)** - cats.parts is a BMW/Mini-only shop catalog (no API, no licence); no free open dataset for Russian/Belarusian cars (7zap/ilcats = browse-only, scraping ruled out); Baltic inspection data (LV CSDD, LT TRANSEKSTA, EE Transpordiamet) has no usable VIN; СТО data (labor times, torque, parts cross-refs) is paid (TecDoc, MOTOR, Autodata). Only built: NHTSA/RDW/CA recalls + complaints on the VIN page ✅. Open idea: generic OBD DTC code lookup page (not started). Write-up: `docs/plan-done.md` "RU/BY/Baltic data and СТО research".
 
@@ -2145,7 +2146,9 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 
 - [ ] A research report (A1-A4) · [ ] B wiki aliases (B1-B3) · [ ] C re-scrape photos and specs (C1-C3) · [ ] D family-name chip (D1-D4) · [ ] E browser check and docs (E1-E2)
 
-## Rules / skills compliance fixes (audit 2026-12-18)
+## Rules / skills compliance audit (2026-12-18): owner checks left
 
-- [ ] Fix the gaps found by auditing the code against `.claude/rules` and the vendored skills, P1 bugs first (OPUS-MT dispose leak, Telegram login race, `vite:preloadError`, cloud ALPR `as` cast), then P2 warnings, then P3 hygiene: see `docs/rules-audit-plan.md` (sub-tasks and checkboxes live there)
-  - [ ] After deploy (item 5): watch the next `deploy-api` log, the smoke step must print `smoke ok healthz db /healthz -> 200` before `api-<colour> is live`; the new `/healthz` check also needs the VPS to pick up the new `deploy-api.sh` (it is piped from the workflow, so the first deploy after merge already runs it)
+Code done, summary in `docs/plan-done.md` ("Rules / skills compliance audit"); details in `docs/rules-audit-plan.md`.
+
+- [ ] Manual checks (owner): OPUS memory stays flat over two translations (item 1); `pnpm preview:prod` reloads exactly once after a rebuild (item 3); smoke fx / stocks / alarms / market / losses / admin usage+logs / a plate photo after the `fetchJson` move (item 6)
+- [ ] After deploy (item 5): watch the next `deploy-api` log, the smoke step must print `smoke ok healthz db /healthz -> 200` before `api-<colour> is live`; the new `/healthz` check also needs the VPS to pick up the new `deploy-api.sh` (it is piped from the workflow, so the first deploy after merge already runs it)

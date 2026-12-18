@@ -6,42 +6,57 @@ import type { MatchLink, MatchOptions, Racer } from './engine'
 /** A 80 x 40 px "sprite" is 0.3 road widths wide (SPRITE_SCALE), the size of a car. */
 const sprite = () => ({ img: document.createElement('canvas'), w: 80, h: 40 })
 
-vi.mock('./sprites', () => ({
-  BACKDROP_W: 2048,
-  BACKDROP_H: 512,
-  makeBackdrop: () => ({ sky: {}, hills: {}, trees: {} }),
-  makePlayerSprites: () => ({ straight: sprite(), left: sprite(), right: sprite() }),
-  makeAtlas: () => ({
-    player: { straight: sprite(), left: sprite(), right: sprite() },
-    cars: [sprite()],
-    plants: [sprite()],
-    poplar: sprite(),
-    pine: sprite(),
-    oak: sprite(),
-    post: sprite(),
-    billboards: Array.from({ length: 6 }, sprite)
-  })
-}))
-vi.mock('./music', () => ({ createMusic: () => ({ setEnabled: () => undefined, destroy: () => undefined }) }))
-vi.mock('./sound', () => ({
-  createSound: () => ({
-    setEnabled: () => undefined,
-    setHorn: () => undefined,
-    setSiren: () => undefined,
-    crash: () => undefined,
-    lap: () => undefined,
-    update: () => undefined,
-    destroy: () => undefined
-  })
-}))
+vi.mock(
+  import('./sprites'),
+  () =>
+    ({
+      BACKDROP_W: 2048,
+      BACKDROP_H: 512,
+      makeBackdrop: () => ({ sky: {}, hills: {}, trees: {} }),
+      makePlayerSprites: () => ({ straight: sprite(), left: sprite(), right: sprite() }),
+      makeAtlas: () => ({
+        player: { straight: sprite(), left: sprite(), right: sprite() },
+        cars: [sprite()],
+        plants: [sprite()],
+        poplar: sprite(),
+        pine: sprite(),
+        oak: sprite(),
+        post: sprite(),
+        billboards: Array.from({ length: 6 }, sprite)
+      })
+    }) as never
+)
+vi.mock(
+  import('./music'),
+  () => ({ createMusic: () => ({ setEnabled: () => undefined, destroy: () => undefined }) }) as never
+)
+vi.mock(
+  import('./sound'),
+  () =>
+    ({
+      createSound: () => ({
+        setEnabled: () => undefined,
+        setHorn: () => undefined,
+        setSiren: () => undefined,
+        crash: () => undefined,
+        lap: () => undefined,
+        update: () => undefined,
+        destroy: () => undefined
+      })
+    }) as never
+)
 // a 30 m "race": the first straight, so the finish is reached before any curve or traffic (the real 10 km is the server's finishZ)
-vi.mock('./config', async importOriginal => ({
-  ...(await importOriginal<typeof import('./config')>()),
-  TEST_DRIVE_KM: 0.03
-}))
-vi.mock('./backdrop-assets', () => ({ preloadBackdrop: async () => undefined }))
-vi.mock('./flag-assets', () => ({ preloadRegionFlag: async () => undefined, regionFlagImage: () => null }))
-vi.mock('./vehicle-assets', () => ({ preloadBrandLogo: async () => undefined }))
+vi.mock(
+  import('./config'),
+  async importOriginal =>
+    ({
+      ...(await importOriginal<typeof import('./config')>()),
+      TEST_DRIVE_KM: 0.03
+    }) as never
+)
+vi.mock(import('./backdrop-assets'), () => ({ preloadBackdrop: async () => undefined }) as never)
+vi.mock(import('./flag-assets'), () => ({ preloadRegionFlag: async () => undefined, regionFlagImage: () => null }))
+vi.mock(import('./vehicle-assets'), () => ({ preloadBrandLogo: async () => undefined }))
 
 const { createRacer } = await import('./engine')
 

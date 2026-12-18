@@ -8,13 +8,13 @@ import { hasPendingShare } from '@/lib/pending-share'
 
 const session = vi.hoisted(() => ({ user: null as null | { id: string } }))
 
-vi.mock('@/components/auth/use-session', () => ({ useSession: () => ({ user: session.user }) }))
-vi.mock('@/hooks/useOnlineStatus', () => ({ useOnlineStatus: () => true }))
-vi.mock('@/lib/image', () => ({ shrinkImage: (f: File) => Promise.resolve(f), MAX_DIMENSION: 1600 }))
-vi.mock('@/components/auth/GoogleSignInButton', () => ({ default: () => <p>google-sign-in</p> }))
-vi.mock('@/components/auth/TelegramSignInButton', () => ({ default: () => null }))
-vi.mock('@/components/auth/EmailSignInForm', () => ({ default: () => null }))
-vi.mock('@/components/SharePhotoDialog', () => ({ default: () => <p>share-dialog</p> }))
+vi.mock(import('@/components/auth/use-session'), () => ({ useSession: () => ({ user: session.user }) }) as never)
+vi.mock(import('@/hooks/useOnlineStatus'), () => ({ useOnlineStatus: () => true }))
+vi.mock(import('@/lib/image'), () => ({ shrinkImage: (f: File) => Promise.resolve(f), MAX_DIMENSION: 1600 }) as never)
+vi.mock(import('@/components/auth/GoogleSignInButton'), () => ({ default: () => <p>google-sign-in</p> }))
+vi.mock(import('@/components/auth/TelegramSignInButton'), () => ({ default: () => null }))
+vi.mock(import('@/components/auth/EmailSignInForm'), () => ({ default: () => null }))
+vi.mock(import('@/components/SharePhotoDialog'), () => ({ default: () => <p>share-dialog</p> }))
 
 await i18nReady
 

@@ -9,7 +9,7 @@ import { i18nReady } from '@/i18n'
 
 await i18nReady
 
-vi.mock('@/lib/racer/car-thumb', () => ({ carThumb: vi.fn().mockResolvedValue(null) }))
+vi.mock(import('@/lib/racer/car-thumb'), () => ({ carThumb: vi.fn().mockResolvedValue(null) }))
 
 import RaceVersusScreen from '@/components/game/RaceVersusScreen'
 

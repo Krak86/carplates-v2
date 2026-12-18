@@ -10,7 +10,7 @@ import { getStatsField } from '@/lib/api'
 
 await i18nReady
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   getStatsField: vi.fn()
 }))

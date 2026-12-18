@@ -28,14 +28,14 @@ const api = vi.hoisted(() => ({
   dropShareOriginal: vi.fn()
 }))
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   createShare: api.createShare,
   deleteShare: api.deleteShare,
   retouchShare: api.retouchShare,
   dropShareOriginal: api.dropShareOriginal
 }))
-vi.mock('@/lib/image', () => ({ shrinkImage: (f: File) => Promise.resolve(f), MAX_DIMENSION: 1600 }))
+vi.mock(import('@/lib/image'), () => ({ shrinkImage: (f: File) => Promise.resolve(f), MAX_DIMENSION: 1600 }) as never)
 
 await i18nReady
 

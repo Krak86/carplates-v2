@@ -20,10 +20,14 @@ const scope = {
   setFingerprint: vi.fn()
 }
 
-vi.mock('@sentry/nestjs', () => ({
-  captureMessage: (...args: unknown[]) => captureMessage(...args),
-  withScope: (fn: (s: typeof scope) => void) => fn(scope)
-}))
+vi.mock(
+  import('@sentry/nestjs'),
+  () =>
+    ({
+      captureMessage: (...args: unknown[]) => captureMessage(...args),
+      withScope: (fn: (s: typeof scope) => void) => fn(scope)
+    }) as never
+)
 
 const legacy = (blocked: string, extra: Record<string, unknown> = {}) => ({
   'csp-report': {

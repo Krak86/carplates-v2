@@ -7,7 +7,7 @@ import { useMarketActions } from './use-market-actions'
 
 const api = vi.hoisted(() => ({ getMarket: vi.fn() }))
 
-vi.mock('@/lib/api', async importOriginal => ({
+vi.mock(import('@/lib/api'), async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   getMarket: api.getMarket
 }))

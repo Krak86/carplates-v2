@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import SectionAliasRoute from '@/routes/go/SectionAliasRoute'
 
-vi.mock('@/lib/telemetry', () => ({ capture: vi.fn() }))
+vi.mock(import('@/lib/telemetry'), () => ({ capture: vi.fn() }))
 
 function Where() {
   const { pathname, search } = useLocation()
