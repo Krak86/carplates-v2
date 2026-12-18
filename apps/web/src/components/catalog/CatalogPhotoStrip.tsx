@@ -24,6 +24,9 @@ type Props = {
   yearMax: number | null | undefined
 }
 
+/** One tile: a fixed share of the row on mobile (a single scrolling line, the next photo peeking), a grid cell from sm up. */
+const TILE = 'w-[46%] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:shrink'
+
 /** `year` is null for the general model photo (the fallback when no model year has its own). */
 type Shot = { year: number | null; image: WikiImage }
 /** `shot: null` is a skeleton; `leaving` is one whose slot came back empty and is fading out. */
@@ -85,12 +88,12 @@ export default function CatalogPhotoStrip({ brand, model, label, kind, yearMin, 
 
   return (
     <section aria-label={t('catalog.photos')}>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <ul className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-1 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-4 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
         {slots.map(slot => {
           if (!slot) return null
           if (!slot.shot) {
             return (
-              <li key={slot.key} className={cn('min-w-0', slot.leaving && 'animate-skeleton-leave')} aria-hidden>
+              <li key={slot.key} className={cn(TILE, slot.leaving && 'animate-skeleton-leave')} aria-hidden>
                 <Skeleton className="aspect-[4/3] w-full rounded-lg" />
                 <p className="mt-0.5 h-3.5" />
               </li>
@@ -144,7 +147,7 @@ function PhotoTile({ image, year, alt, openLabel, eager, onOpen, onFail }: TileP
   const credit = [image.attribution?.author, image.attribution?.license].filter(Boolean).join(', ')
 
   return (
-    <li className="min-w-0">
+    <li className={TILE}>
       <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-[var(--color-border)]/30">
         {!loaded && <Skeleton className="absolute inset-0 rounded-lg" />}
         <button type="button" onClick={onOpen} aria-label={openLabel} className="block h-full w-full cursor-zoom-in">
