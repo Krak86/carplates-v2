@@ -1,0 +1,147 @@
+# Rules / skills compliance audit (2026-12-18)
+
+Audit of the code against `.claude/rules/*.md`, the vendored library skills (`docs/vendored-skills.md`) and CLAUDE.md, done after they
+were added on 2026-12-17/18. Only gaps are listed. Work top to bottom; each item ends by tightening the rule or adding a lint guard so the
+gap cannot reopen. Tick boxes as you go (`grep -n "\[ \]" docs/rules-audit-plan.md`).
+
+**Critical (security / data loss / prod down): none found.**
+
+**Already compliant (no work):** GraphQL hardening (prod introspection off, depth/alias/cost limits, masked errors); MCP tools (titles,
+`readOnlyHint`, bounded limits, size cap, `isError`); `AppThrottlerGuard` everywhere; explicit `@Inject` on all DI constructors; env only
+in `env.ts`; `@Res()` only in SPA/OG/binary routes; BullMQ `attempts`/`removeOnComplete`; no Redis `KEYS` in request paths;
+`enableShutdownHooks`; Dockerfiles (digest pins, non-root, multi-stage, healthchecks); prod compose (limits, `read_only`, `cap_drop`, log
+rotation); migrations (`timestamptz`, named FKs, no `CONCURRENTLY`); every `<iframe>` sandboxed; admin-ng matches `admin-ng-angular.md`;
+no Jest APIs; manual memo hooks minimal.
+
+## P1 - Bugs (users can hit them today)
+
+### 1. OPUS-MT translation pipelines are never disposed (memory leak)
+
+`apps/web/src/lib/local-translate.ts` `translateWithOpus` builds a `pipeline('translation', …)` per language pair on every call and never
+calls `dispose()` (`web-react.md` transformers-js rule). ONNX/WASM memory grows with each translation.
+`hero-depth.worker.ts` keeps one pipeline per worker: fine.
+
+- [ ] Wrap each pair's use in `try { … } finally { await translator.dispose() }`.
+- [ ] Check: `pnpm dev`, translate twice in the OPUS dialog, DevTools Memory stays flat.
+
+### 2. Telegram first-login race → 500
+
+`apps/api/src/auth/auth.service.ts` (Telegram upsert, ~L280-305) selects the identity, then inserts `users` + `auth_identities` with no
+lock. Two concurrent first logins (double tap) hit the PK `(provider, subject)` → 23505 → 500 (`db-sql.md`: atomic in SQL, 23505 ≠ 500).
+
+- [ ] First statement in the transaction: `pg_advisory_xact_lock(hashtext('tg:' || subject))` (pattern: `shares.repository.ts` `insertUnderCap`).
+- [ ] Int test: two parallel first logins for one subject → both succeed, one `users` row.
+- [ ] Look for the same select-then-insert shape in the Google/email upserts (they use `onConflictDoUpdate`, likely fine: confirm).
+
+### 3. Open tabs break after every deploy: no `vite:preloadError` handler
+
+A tab opened before a deploy requests a lazy chunk the deploy deleted → the route fails to load. `web-react.md` itself says apps/web has
+no handler.
+
+- [ ] In `apps/web/src/main.tsx` (after the `@/lib/zod-config` import): on `vite:preloadError`, `preventDefault()` and `location.reload()`
+      once, guarded by a `sessionStorage` timestamp so it cannot loop.
+- [ ] Unit test for the guard (reload once, not twice within the window).
+- [ ] Check: `pnpm preview:prod`, open a lazy route, rebuild, navigate → exactly one reload.
+- [ ] Update the sentence in `web-react.md` ("apps/web has no such handler today").
+
+### 4. Unvalidated upstream JSON in cloud plate recognition
+
+`apps/api/src/recognize/cloud-recognize.service.ts` `(await res.json()) as PlateReaderResponse`: an upstream shape change becomes a
+runtime crash instead of a clean 502 (`api-nest.md`: never bare `fetch` + `as`).
+
+- [ ] Zod schema for the Plate Recognizer response (reuse `plateReaderResponseSchema` from `local-recognize.service.ts` if it matches).
+- [ ] Done for real as part of item 6; do this one first because it is the only `as` cast.
+
+## P2 - Warnings (rule violations with latent risk)
+
+### 5. Blue/green deploy can promote a colour that cannot reach the DB
+
+`/healthz` (`apps/api/src/health/health.controller.ts`) returns 200 with `db: 'down'`. Right for Docker liveness and for Caddy
+`health_uri` (`infra/Caddyfile`, keeps the SPA up when Postgres blips), but `infra/vps/deploy-api.sh` `wait_healthy "api-$NEW"` then stops
+the old colour even when the new image has a broken DB config (`nestjs-production`: readiness ≠ liveness).
+
+- [ ] After `wait_healthy`, require `"db":"up"` from the new container (`docker compose exec api-$NEW node -e "fetch(…/healthz)…"`, same
+      style as the Dockerfile HEALTHCHECK); otherwise keep the old colour and exit 1.
+- [ ] `pnpm lint:sh`.
+- [ ] Follow the `deploy-change` skill; add an "After deploy" check to `PLAN.md` (watch the next deploy log).
+
+### 6. `fetchJson` rule mostly unadopted: ~16 upstream calls have no body cap
+
+Only `turnstile`, `photos`, `safety`, `vin` use `apps/api/src/common/fetch-json.ts`. The rest use bare `fetch`: Zod-parsed, but no byte
+cap (a misbehaving upstream can OOM the API) and no SSRF guard. Internal http targets (ALPR, Loki) are why callers avoided it:
+`fetchJson` requires public https.
+
+Sub-tasks (one commit each is fine):
+
+- [ ] **6a. Extend `fetchJson`**: `allowInternal?: boolean` in `FetchJsonOptions`, skipping only `assertSafeTarget` (for env-configured
+      `ALPR_LOCAL_URL`, Loki). Tests in `fetch-json.test.ts`. Status mapping stays with callers:
+      `catch (e) { if (e instanceof FetchJsonError && e.status === 429) … }`.
+- [ ] **6b. ALPR callers (internal)**: `recognize/local-recognize.service.ts` (2 calls), `recognize/vin-recognize.service.ts`,
+      `recognize/model-guess.service.ts`; then `recognize/cloud-recognize.service.ts` (public, keeps its 401/403/429 mapping). Multipart
+      POST goes through `init`.
+- [ ] **6c. Public data feeds**: `alarm/ukrainealarm.source.ts`, `fx/fx.service.ts`, `losses/losses.service.ts`, `nhtsa/nhtsa.service.ts`,
+      `ria/ria.service.ts`, `stocks/stocks.service.ts` (chart + search; the RSS `.text()` call stays bare).
+- [ ] **6d. Market + admin**: `market/carapis.provider.ts` (`get()` returns `unknown` today: pass a schema per call or `z.unknown()` plus the
+      existing mappers; keep `MarketUpstreamError` kinds), `usage/cloudflare.service.ts`, `usage/posthog.service.ts`, `logs/logs.service.ts`
+      (Loki, internal).
+- [ ] **6e. Rule text** in `api-nest.md`: "JSON from any upstream, internal included (`allowInternal`)"; non-JSON stays bare (`stocks`
+      RSS, `shares/anonymize` binary, `mail` POST, `shares/r2-object-store`, `auth/google-id-token` injectable fetch).
+- [ ] Check: `pnpm test` (each service's tests mock `fetch`: adjust), smoke fx, stocks, alarms, market, losses, admin usage/logs, a
+      plate photo.
+
+### 7. Unindexed foreign-key columns
+
+Seq scans on user delete (CASCADE) and on every `ai_chunks` re-index (SET NULL) (`postgres-best-practices`: index FK columns).
+
+- [ ] New `packages/db/migrations/0121_fk_indexes.sql` (check the next free number) with three plain `CREATE INDEX`:
+      `app.email_challenges (user_id)`, `app.digest_sends (user_id)` (2nd column of its PK), `app.search_misses (nearest_chunk_id)`.
+      Small `app.*` tables: safe inside the migration transaction.
+- [ ] `pnpm db:migrate` locally, `\d app.email_challenges` shows the index.
+
+### 8. React hook rules are "enforced by hand": turn them on in lint
+
+`react-hooks/set-state-in-effect` and `react-hooks/refs` are off in `eslint.config.mjs`; running ESLint with them on finds only 7 + 2
+hits, plus 1 `purity` warning. Fix, then enforce.
+
+- [ ] `components/Layout.tsx` (`if (drawerOpen) setHasOpened(true)` in an effect → adjust state during render).
+- [ ] `components/LazySection.tsx`.
+- [ ] `components/ArCameraDialog.tsx`, `components/CameraCaptureDialog.tsx`, `components/use-camera-zoom.ts` (camera: may be genuine
+      external sync → keep with a one-line disable + reason).
+- [ ] `components/BackgroundPhotos.tsx`.
+- [ ] `components/use-plate-recognition.ts` (set-state-in-effect + refs), `components/use-ar-plate-reader.ts` (refs).
+- [ ] `components/vin/VinEuBaseline.tsx`: `Date.now()` in render (`purity`) → pass "now" in or compute in an effect/handler.
+- [ ] Set both rules to `error` in `eslint.config.mjs`; drop "both lint rules are off - enforce by hand" from `web-react.md`.
+- [ ] Reproduce the list first:
+      `npx eslint apps/web/src --rule '{"react-hooks/set-state-in-effect":"warn","react-hooks/refs":"warn"}'`.
+
+## P3 - Suggestions (consistency / hygiene)
+
+### 9. `vi.mock('…')` string paths → `vi.mock(import('…'))` (CLAUDE.md)
+
+73 string-path calls, 0 import form across `apps`, `packages`, `scripts`.
+
+- [ ] **9a.** Node/`tsx` one-off codemod (no Python): `vi.mock('X'` / `vi.doMock('X'` → `vi.mock(import('X')`, relative and package
+      specifiers. Run per package so failures stay small.
+- [ ] **9b.** `pnpm type-check`: the import form types the factory's keys; fix factories that return keys the module lacks.
+- [ ] **9c.** `pnpm test` per package (`apps/api`, `apps/web`, `scripts`, `packages/*`).
+- [ ] **9d.** Guard: `no-restricted-syntax` for test files in `eslint.config.mjs` (`vi.mock` / `vi.doMock` whose first argument is a string
+      literal).
+
+### 10. `interface` → `type` (CLAUDE.md)
+
+- [ ] `apps/web/src/store/background-store.ts` (`HeroOverride`, `BackgroundStore extends …` → intersection),
+      `apps/web/src/store/ui-store.ts` (`UiState`). `Window` / `ImportMeta` augmentations stay `interface` (declaration merging).
+
+### 11. Lint noise and docs drift
+
+- [ ] Remove the unused disable directives in `apps/web/src/components/InfoPopover.tsx` and `components/ui/Modal.tsx`, and the
+      duplicate `@carplates/shared` import in `components/semantic/helpers.ts`.
+- [ ] `docs/vendored-skills.md`: "No Angular app exists yet" is stale (admin-ng exists).
+- [ ] Add to `PLAN.md` backlog (not now): MCP `outputSchema` + `structuredContent` on the stats tools (`mcp-builder`); the ~280
+      `explicit-function-return-type` + 35 import-order warnings in apps/web; keyset pagination for `news` / `auctions` if they grow.
+
+## Verification (after each tier)
+
+`pnpm format`, `pnpm lint`, `pnpm lint:types`, `pnpm type-check`, `pnpm test`, the api int suite (`*.int.test.ts`, local Postgres),
+`pnpm lint:sh` when a `.sh` changed. Then the `docs-after-feature` skill and a commit message. Tick the boxes here; when everything is
+done, move the summary to `docs/plan-done.md` and delete the `PLAN.md` pointer.

@@ -94,8 +94,8 @@ jobs:
 
       - name: Upload admin release and switch
         run: |
-          ssh vps mkdir -p /opt/carsua/admin-ng/releases
-          rsync -az --delete apps/admin-ng/dist/ "vps:/opt/carsua/admin-ng/releases/$GITHUB_SHA/"
+          # --mkpath creates releases/ on the first deploy: the CI key's forced command (carsua-ci-gate) rejects a plain `ssh vps mkdir`.
+          rsync -az --mkpath --delete apps/admin-ng/dist/ "vps:/opt/carsua/admin-ng/releases/$GITHUB_SHA/"
           ssh vps bash -s -- "$GITHUB_SHA" < infra/vps/deploy-admin-ng.sh
 
       - name: Purge Cloudflare cache for the entry files

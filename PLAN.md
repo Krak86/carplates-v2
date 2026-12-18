@@ -1985,6 +1985,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
 - [ ] Phase 5: Astro landing `apps/landing` on Cloudflare Pages
 - [ ] Phase 6: Next console `apps/console` on Vercel Hobby
 - [ ] Phase 7: WordPress partner plugin `apps/wp-carsua` + demo site on the VPS (Playground for dev/CI, WP MCP for AI)
+- [ ] Phase 8 (last, after phases 0-7): security verification of the whole expansion - inventory of new entry points and secrets, `docs/security-checklist.md` re-run + `security-review`, GraphQL limits, admin access (403/401, Cloudflare Access), CSP/CORS/cookies, dependency audits, host/secret hygiene, black-box scan of the new hostnames; fix high/critical before the plan counts as done. Details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phase 8"
 
 ## Accessibility (WCAG 2.2 AA) (plan 2026-11-30, Steps 1-6, 2b, N1-N6, Step 4 leftovers, Step 10 text contrast, `prefers-contrast`, `forced-colors`, `/news` fix, overlay floor, wider axe coverage done 2026-12-01/02; Step 8 pause controls and Step 7 part 1 (data-table alternative for StatsMap, ColumnChart, RhythmChart, FleetScatter, ValueLineChart) done 2026-12-03; Step 7 part 2 and Step 11 (partly) done 2026-12-03; Step 8 game/tilt checks, axe coverage gaps, Step 7 part 3 (HazardMap keys, no-color-only review) and Step 11 done 2026-12-03 (2); open: owner checks in a real browser, Step 12)
 
@@ -2141,3 +2142,7 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 `АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md).
 
 - [ ] A research report (A1-A4) · [ ] B wiki aliases (B1-B3) · [ ] C re-scrape photos and specs (C1-C3) · [ ] D family-name chip (D1-D4) · [ ] E browser check and docs (E1-E2)
+
+## Rules / skills compliance fixes (audit 2026-12-18)
+
+- [ ] Fix the gaps found by auditing the code against `.claude/rules` and the vendored skills, P1 bugs first (OPUS-MT dispose leak, Telegram login race, `vite:preloadError`, cloud ALPR `as` cast), then P2 warnings, then P3 hygiene: see `docs/rules-audit-plan.md` (sub-tasks and checkboxes live there)
