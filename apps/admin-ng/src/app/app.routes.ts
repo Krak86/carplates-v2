@@ -1,3 +1,8 @@
-import { Routes } from '@angular/router';
+import { Routes } from '@angular/router'
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'data-status' },
+  { path: 'data-status', loadComponent: () => import('./pages/data-status').then((m) => m.DataStatus), title: 'Data status' },
+  { path: 'ingest-runs', loadComponent: () => import('./pages/ingest-runs').then((m) => m.IngestRuns), title: 'Ingest runs' },
+  { path: '**', redirectTo: 'data-status' },
+]

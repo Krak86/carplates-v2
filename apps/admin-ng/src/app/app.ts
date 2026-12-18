@@ -1,12 +1,9 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core'
+import { Shell } from './layout/shell'
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'adm-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  imports: [Shell],
+  template: `<adm-shell />`,
 })
-export class App {
-  protected readonly title = signal('admin-ng');
-}
+export class App {}

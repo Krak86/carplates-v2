@@ -1,23 +1,40 @@
-import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { provideHttpClient } from '@angular/common/http'
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
+import { TestBed } from '@angular/core/testing'
+import { provideRouter } from '@angular/router'
+import { App } from './app'
+import { routes } from './app.routes'
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
-  });
+const user = (role: 'user' | 'admin') => ({
+  user: { id: '1', email: 'a@b.c', name: 'Ann', avatarUrl: null, role, createdAt: '2026-01-01' },
+})
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
+async function render(body: unknown) {
+  TestBed.configureTestingModule({
+    imports: [App],
+    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
+  })
+  const fixture = TestBed.createComponent(App)
+  fixture.detectChanges()
+  TestBed.inject(HttpTestingController).expectOne('/api/auth/me').flush(body as object)
+  await fixture.whenStable()
+  return fixture.nativeElement as HTMLElement
+}
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, admin-ng');
-  });
-});
+describe('App shell', () => {
+  it('shows the sign-in link to an anonymous visitor', async () => {
+    const el = await render({ user: null })
+    expect(el.querySelector('a')?.textContent).toContain('Sign in on carsua.app')
+    expect(el.querySelector('nav')).toBeNull()
+  })
+
+  it('shows the sign-in link to a non-admin', async () => {
+    const el = await render(user('user'))
+    expect(el.querySelector('nav')).toBeNull()
+  })
+
+  it('shows the sidebar to an admin', async () => {
+    const el = await render(user('admin'))
+    expect(el.querySelector('nav')?.textContent).toContain('Data status')
+  })
+})
