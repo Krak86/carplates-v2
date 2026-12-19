@@ -8,6 +8,10 @@
       "command": "npx",
       "args": ["shadcn@4.24.1", "mcp"]
     },
+    "astro-docs": {
+      "type": "http",
+      "url": "https://mcp.docs.astro.build/mcp"
+    },
     "strapi-docs": {
       "type": "http",
       "url": "https://strapi-docs.mcp.kapa.ai"

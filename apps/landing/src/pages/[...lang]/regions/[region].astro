@@ -1,0 +1,124 @@
+---
+import ContentCard from '../../../components/ContentCard.astro'
+import Crumbs from '../../../components/Crumbs.astro'
+import Base from '../../../layouts/Base.astro'
+import { env } from '../../../env'
+import { regions, storiesIn } from '../../../lib/content'
+import { pathInAllLocales } from '../../../lib/groups'
+import { LOCALES, localeFromParam, localePath, paramFromLocale } from '../../../lib/locales'
+import { breadcrumbLd, datasetLd } from '../../../lib/seo'
+import { formatNumber, formatShare, ui } from '../../../lib/ui'
+
+export async function getStaticPaths() {
+  const all = await regions()
+  return all.flatMap(stat => LOCALES.map(locale => ({ params: { lang: paramFromLocale(locale), region: stat.region }, props: { stat } })))
+}
+
+const { stat } = Astro.props
+const locale = localeFromParam(Astro.params.lang)
+const t = ui(locale)
+const name = stat.names[locale]
+const path = localePath(locale, `regions/${stat.region}`)
+const related = (await storiesIn(locale)).filter(s => s.data.regionSlug === stat.region)
+const title = `${name}: ${t.fleet.toLowerCase()}`
+const description = `${name}: ${formatNumber(stat.fleet, locale)} ${t.cars}. ${t.topBrands}: ${stat.brands.map(b => b.brand).join(', ')}.`
+const trail = [
+  { name: t.breadcrumbHome, href: localePath(locale) },
+  { name: t.regionsTitle, href: localePath(locale, 'regions') },
+  { name, href: path }
+]
+const abs = (href: string) => `${env.SITE_URL}${href}`
+---
+
+<Base
+  locale={locale}
+  title={title}
+  description={description}
+  path={path}
+  paths={pathInAllLocales(`regions/${stat.region}`)}
+  section="regions"
+  jsonLd={[
+    datasetLd({ name: title, description, url: abs(path), locale, site: env.SITE_URL, publisher: t.siteName }),
+    breadcrumbLd(trail.map(i => ({ name: i.name, url: abs(i.href) })))
+  ]}
+>
+  <Crumbs trail={trail} />
+  <h1>{name}</h1>
+  <div class="stats">
+    <div class="stat"><div class="value">{formatNumber(stat.fleet, locale)}</div><div class="label">{t.fleet}</div></div>
+  </div>
+
+  <section class="section">
+    <h2>{t.topBrands}</h2>
+    <table class="table">
+      <thead><tr><th scope="col">{t.topBrands}</th><th scope="col">{t.cars}</th></tr></thead>
+      <tbody>
+        {
+          stat.brands.map(b => (
+            <tr><th scope="row">{b.brand}</th><td>{formatNumber(b.n, locale)} ({formatShare(b.n, stat.fleet, locale)})</td></tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  {
+    stat.models.length > 0 && (
+      <section class="section">
+        <h2>{t.topModels}</h2>
+        <table class="table">
+          <thead><tr><th scope="col">{t.topModels}</th><th scope="col">{t.cars}</th></tr></thead>
+          <tbody>
+            {
+              stat.models.map(m => (
+                <tr><th scope="row">{m.value}</th><td>{formatNumber(m.n, locale)} ({formatShare(m.n, stat.fleet, locale)})</td></tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </section>
+    )
+  }
+
+  {
+    stat.fuels.length > 0 && (
+      <section class="section">
+        <h2>{t.fuels}</h2>
+        <table class="table">
+          <thead><tr><th scope="col">{t.fuels}</th><th scope="col">{t.cars}</th></tr></thead>
+          <tbody>
+            {
+              stat.fuels.map(f => (
+                <tr><th scope="row">{t.fuelNames[f.value] ?? f.value}</th><td>{formatNumber(f.n, locale)} ({formatShare(f.n, stat.fleet, locale)})</td></tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </section>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="section">
+        <h2>{t.relatedStories}</h2>
+        <ul class="grid">
+          {related.map(story => (
+            <li>
+              <ContentCard
+                locale={locale}
+                href={localePath(locale, `stories/${story.data.slug}`)}
+                title={story.data.title}
+                text={story.data.summary}
+                published={story.data.publishedAt}
+                cover={story.data.cover}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <p><a class="button" href="https://carsua.app/stats">{t.openInApp}</a></p>
+</Base>

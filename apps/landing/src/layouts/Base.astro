@@ -1,0 +1,104 @@
+---
+import '../styles/global.css'
+
+import { env } from '../env'
+import { hasContent } from '../lib/content'
+import { LOCALES, HREFLANG, OG_LOCALE, alternatesFor, localePath, type Locale } from '../lib/locales'
+import { jsonLdScript, type JsonLd } from '../lib/seo'
+import { ui } from '../lib/ui'
+
+type Props = {
+  locale: Locale
+  title: string
+  description: string
+  /** Path of this page in this locale, e.g. `/ru/stories/x/`. */
+  path: string
+  /** Path per locale for the pages that exist in more than one language (hreflang + the switcher). */
+  paths?: Partial<Record<Locale, string>>
+  /** Absolute url of a social image; the site logo when missing. */
+  image?: string
+  type?: 'website' | 'article'
+  jsonLd?: JsonLd[]
+  noindex?: boolean
+  /** Which nav item is current. */
+  section?: 'stories' | 'brands' | 'regions' | 'articles'
+}
+
+const { locale, title, description, path, paths, image, type = 'website', jsonLd = [], noindex = false, section } = Astro.props
+const t = ui(locale)
+const site = env.SITE_URL
+const canonical = `${site}${path}`
+const alternates = alternatesFor(site, paths ?? { [locale]: path })
+const ogImage = image ?? `${site}/logo.png`
+const largeCard = image !== undefined
+const fullTitle = title.includes(t.siteName) ? title : `${title} | ${t.siteName}`
+const switcher = paths ?? { [locale]: path }
+const home = localePath(locale)
+const has = await hasContent(locale)
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.length > 1 && alternates.map(a => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1220" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:site_name" content={t.siteName} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={OG_LOCALE[locale]} />
+    {LOCALES.filter(l => l !== locale && switcher[l] !== undefined).map(l => <meta property="og:locale:alternate" content={OG_LOCALE[l]} />)}
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content={largeCard ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {jsonLd.map(data => <script type="application/ld+json" set:html={jsonLdScript(data)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skipToContent}</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={home}>
+          <img src="/favicon.png" alt="" width="28" height="28" />
+          <span>{t.siteName}</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          {has.stories && <a href={localePath(locale, 'stories')} aria-current={section === 'stories' ? 'page' : undefined}>{t.navStories}</a>}
+          {has.articles && <a href={localePath(locale, 'articles')} aria-current={section === 'articles' ? 'page' : undefined}>{t.navArticles}</a>}
+          <a href={localePath(locale, 'brands')} aria-current={section === 'brands' ? 'page' : undefined}>{t.navBrands}</a>
+          <a href={localePath(locale, 'regions')} aria-current={section === 'regions' ? 'page' : undefined}>{t.navRegions}</a>
+          <a href="https://carsua.app/">{t.navApp}</a>
+        </nav>
+        <div class="langs" role="group" aria-label={t.language}>
+          {LOCALES.map(l => {
+            const target = switcher[l]
+            return target === undefined ? null : (
+              <a href={target} hreflang={HREFLANG[l]} lang={l} aria-current={l === locale ? 'true' : undefined}>{l.toUpperCase()}</a>
+            )
+          })}
+        </div>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>{t.dataSource}</p>
+        <p><a href="https://carsua.app/">carsua.app</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

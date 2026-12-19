@@ -1,0 +1,112 @@
+---
+import { getCollection } from 'astro:content'
+
+import Crumbs from '../../../components/Crumbs.astro'
+import Base from '../../../layouts/Base.astro'
+import { env } from '../../../env'
+import { blocksToHtml, blocksToText } from '../../../lib/blocks'
+import { brands, mediaUrl, regions } from '../../../lib/content'
+import { pathsByDocument, storySegments } from '../../../lib/groups'
+import { localeFromParam, localePath, paramFromLocale } from '../../../lib/locales'
+import { articleLd, breadcrumbLd, metaDescription } from '../../../lib/seo'
+import { formatDate, ui } from '../../../lib/ui'
+
+export async function getStaticPaths() {
+  const stories = await getCollection('dataStories')
+  const paths = pathsByDocument(stories.map(s => s.data), 'stories')
+  return stories.map(story => ({
+    params: { lang: paramFromLocale(story.data.locale), slug: story.data.slug },
+    props: { story, paths: paths.get(story.data.documentId) ?? {} }
+  }))
+}
+
+const { story, paths } = Astro.props
+const { data } = story
+const locale = localeFromParam(Astro.params.lang)
+const t = ui(locale)
+const path = localePath(locale, `stories/${data.slug}`)
+const segments = storySegments(data.blocks)
+const firstText = segments.find(s => s.kind === 'text')
+const description = metaDescription(
+  data.seo?.metaDescription ?? data.summary ?? (firstText?.kind === 'text' ? blocksToText(firstText.body) : data.title)
+)
+const title = data.seo?.metaTitle ?? data.title
+const image = data.cover ? mediaUrl(data.cover.url) : undefined
+const trail = [
+  { name: t.breadcrumbHome, href: localePath(locale) },
+  { name: t.storiesTitle, href: localePath(locale, 'stories') },
+  { name: data.title, href: path }
+]
+const brand = data.brandSlug ? (await brands()).find(b => b.make === data.brandSlug) : undefined
+const region = data.regionSlug ? (await regions()).find(r => r.region === data.regionSlug) : undefined
+const abs = (href: string) => `${env.SITE_URL}${href}`
+---
+
+<Base
+  locale={locale}
+  title={title}
+  description={description}
+  path={path}
+  paths={paths}
+  image={image}
+  type="article"
+  section="stories"
+  jsonLd={[
+    articleLd({
+      url: abs(path),
+      headline: data.title,
+      description,
+      image,
+      published: data.publishedAt,
+      modified: data.updatedAt,
+      locale,
+      publisher: t.siteName,
+      site: env.SITE_URL
+    }),
+    breadcrumbLd(trail.map(i => ({ name: i.name, url: abs(i.href) })))
+  ]}
+>
+  <Crumbs trail={trail} />
+  <article>
+    <h1>{data.title}</h1>
+    <p class="meta">
+      {t.published}: <time datetime={data.publishedAt}>{formatDate(data.publishedAt, locale)}</time>
+      {data.updatedAt.slice(0, 10) !== data.publishedAt.slice(0, 10) && (
+        <> · {t.updated}: <time datetime={data.updatedAt}>{formatDate(data.updatedAt, locale)}</time></>
+      )}
+    </p>
+    {data.summary && <p class="lead">{data.summary}</p>}
+    {
+      data.cover && (
+        <img
+          class="cover"
+          src={mediaUrl(data.cover.url)}
+          alt={data.cover.alternativeText ?? ''}
+          width={data.cover.width ?? 1200}
+          height={data.cover.height ?? 630}
+          fetchpriority="high"
+          decoding="async"
+        />
+      )
+    }
+    {
+      segments.map(segment =>
+        segment.kind === 'text' ? (
+          <div class="prose" set:html={blocksToHtml(segment.body, mediaUrl)} />
+        ) : (
+          <div class="stats">
+            {segment.items.map(item => (
+              <div class="stat">
+                <div class="value">{item.value}{item.unit ? ` ${item.unit}` : ''}</div>
+                <div class="label">{item.label}</div>
+                {item.note && <div class="meta">{item.note}</div>}
+              </div>
+            ))}
+          </div>
+        )
+      )
+    }
+    {brand && <p><a href={localePath(locale, `brands/${brand.make}`)}>{brand.makeName}</a></p>}
+    {region && <p><a href={localePath(locale, `regions/${region.region}`)}>{region.names[locale]}</a></p>}
+  </article>
+</Base>

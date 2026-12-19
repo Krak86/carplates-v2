@@ -70,6 +70,8 @@ jobs:
           CMS_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           CMS_R2_BUCKET: ${{ vars.CMS_R2_BUCKET }}
           CMS_R2_PUBLIC_URL: ${{ vars.CMS_R2_PUBLIC_URL }}
+          # Optional: empty (secret not created yet) keeps the publish hooks off. The Cloudflare Pages deploy hook of apps/landing.
+          CMS_HOOK_PAGES_URL: ${{ secrets.CMS_HOOK_PAGES_URL }}
         run: bash infra/ci/sync-cms-env.sh
       - name: Create the database role and roll the container
         run: ssh vps bash -s -- "$GITHUB_SHA" < infra/vps/deploy-cms.sh

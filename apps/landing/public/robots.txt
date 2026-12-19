@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://data.carsua.app/sitemap-index.xml

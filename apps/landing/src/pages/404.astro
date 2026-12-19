@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro'
+import { localePath } from '../lib/locales'
+import { ui } from '../lib/ui'
+
+// One 404 for the whole site (Cloudflare Pages serves /404.html for every unknown path), in the default locale.
+const locale = 'uk'
+const t = ui(locale)
+---
+
+<Base locale={locale} title={t.notFoundTitle} description={t.notFoundLead} path="/404.html" noindex>
+  <h1>{t.notFoundTitle}</h1>
+  <p>{t.notFoundLead}</p>
+  <p><a class="button" href={localePath(locale)}>{t.breadcrumbHome}</a></p>
+</Base>

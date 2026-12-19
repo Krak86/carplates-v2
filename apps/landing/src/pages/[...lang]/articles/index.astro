@@ -1,0 +1,61 @@
+---
+import ContentCard from '../../../components/ContentCard.astro'
+import Crumbs from '../../../components/Crumbs.astro'
+import Base from '../../../layouts/Base.astro'
+import { env } from '../../../env'
+import { articlesIn } from '../../../lib/content'
+import { LOCALES, localeFromParam, localePath, paramFromLocale, type Locale } from '../../../lib/locales'
+import { breadcrumbLd } from '../../../lib/seo'
+import { ui } from '../../../lib/ui'
+
+// Only locales with at least one published article get a list page (no thin pages, nothing to noindex).
+export async function getStaticPaths() {
+  const counts = await Promise.all(LOCALES.map(async locale => [locale, (await articlesIn(locale)).length] as const))
+  const paths: Partial<Record<Locale, string>> = {}
+  for (const [locale, count] of counts) if (count > 0) paths[locale] = localePath(locale, 'articles')
+  return LOCALES.filter(locale => paths[locale] !== undefined).map(locale => ({
+    params: { lang: paramFromLocale(locale) },
+    props: { paths }
+  }))
+}
+
+const { paths } = Astro.props
+const locale = localeFromParam(Astro.params.lang)
+const t = ui(locale)
+const articles = await articlesIn(locale)
+const path = localePath(locale, 'articles')
+const trail = [
+  { name: t.breadcrumbHome, href: localePath(locale) },
+  { name: t.articlesTitle, href: path }
+]
+---
+
+<Base
+  locale={locale}
+  title={t.articlesTitle}
+  description={t.articlesIntro}
+  path={path}
+  paths={paths}
+  section="articles"
+  jsonLd={[breadcrumbLd(trail.map(i => ({ name: i.name, url: `${env.SITE_URL}${i.href}` })))]}
+>
+  <Crumbs trail={trail} />
+  <h1>{t.articlesTitle}</h1>
+  <p class="meta">{t.articlesIntro}</p>
+  <ul class="grid">
+    {
+      articles.map(article => (
+        <li>
+          <ContentCard
+            locale={locale}
+            href={localePath(locale, `articles/${article.data.slug}`)}
+            title={article.data.title}
+            text={article.data.excerpt}
+            published={article.data.publishedAt}
+            cover={article.data.cover}
+          />
+        </li>
+      ))
+    }
+  </ul>
+</Base>

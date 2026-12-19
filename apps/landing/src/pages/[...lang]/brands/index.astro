@@ -1,0 +1,53 @@
+---
+import Crumbs from '../../../components/Crumbs.astro'
+import Base from '../../../layouts/Base.astro'
+import { env } from '../../../env'
+import { brands } from '../../../lib/content'
+import { pathInAllLocales } from '../../../lib/groups'
+import { LOCALES, localeFromParam, localePath, paramFromLocale } from '../../../lib/locales'
+import { breadcrumbLd } from '../../../lib/seo'
+import { formatNumber, ui } from '../../../lib/ui'
+
+export function getStaticPaths() {
+  return LOCALES.map(locale => ({ params: { lang: paramFromLocale(locale) } }))
+}
+
+const locale = localeFromParam(Astro.params.lang)
+const t = ui(locale)
+const all = await brands()
+const path = localePath(locale, 'brands')
+const trail = [
+  { name: t.breadcrumbHome, href: localePath(locale) },
+  { name: t.brandsTitle, href: path }
+]
+---
+
+<Base
+  locale={locale}
+  title={t.brandsTitle}
+  description={t.brandsIntro}
+  path={path}
+  paths={pathInAllLocales('brands')}
+  section="brands"
+  jsonLd={[breadcrumbLd(trail.map(i => ({ name: i.name, url: `${env.SITE_URL}${i.href}` })))]}
+>
+  <Crumbs trail={trail} />
+  <h1>{t.brandsTitle}</h1>
+  <p class="meta">{t.brandsIntro}</p>
+  {
+    all.length === 0 ? (
+      <p class="empty">{t.brandsEmpty}</p>
+    ) : (
+      <ul class="grid">
+        {all.map(b => (
+          <li>
+            <a class="card" href={localePath(locale, `brands/${b.make}`)}>
+              <h3>{b.makeName}</h3>
+              <p class="meta">{formatNumber(b.n, locale)} {t.cars}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Base>
