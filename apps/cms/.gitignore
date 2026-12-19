@@ -129,3 +129,6 @@ dist
 build
 .strapi-updater.json
 .strapi-cloud.json
+
+# Rewritten on every Strapi boot (also by scripts/api-check.mjs)
+types/generated

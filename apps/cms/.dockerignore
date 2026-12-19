@@ -10,5 +10,6 @@ build
 public/uploads
 npm-debug.log*
 README.md
+scripts
 Dockerfile
 .dockerignore

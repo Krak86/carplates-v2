@@ -1,6 +1,7 @@
 import type { Core } from '@strapi/strapi'
 import { DEFAULT_LOCALE, type LocaleStore, syncLocales } from './bootstrap/locales'
 import { type PermissionStore, syncPublicPermissions } from './bootstrap/permissions'
+import { closeRegistration, type SettingsStore } from './bootstrap/registration'
 
 const localeStore = (strapi: Core.Strapi): LocaleStore => {
   const locales = strapi.plugin('i18n').service('locales')
@@ -29,6 +30,14 @@ const publicPermissionStore = async (strapi: Core.Strapi): Promise<PermissionSto
   }
 }
 
+const usersPermissionsSettings = (strapi: Core.Strapi): SettingsStore => {
+  const store = strapi.store({ type: 'plugin', name: 'users-permissions', key: 'advanced' })
+  return {
+    get: async () => (await store.get({})) as Record<string, unknown> | null | undefined,
+    set: value => store.set({ value })
+  }
+}
+
 export default {
   register() {},
 
@@ -39,5 +48,7 @@ export default {
     const permissions = await syncPublicPermissions(await publicPermissionStore(strapi))
     if (permissions.added.length > 0) strapi.log.info(`public role: granted ${permissions.added.join(', ')}`)
     if (permissions.removed.length > 0) strapi.log.warn(`public role: revoked ${permissions.removed.join(', ')}`)
+    if (await closeRegistration(usersPermissionsSettings(strapi)))
+      strapi.log.info('users-permissions: public registration turned off')
   }
 }

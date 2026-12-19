@@ -2,11 +2,18 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { PUBLIC_TYPES } from '../bootstrap/permissions'
+import { PUBLISHED_ONLY_ROUTE } from '../utils/published-only'
 
 // Replaces the Strapi router factory with one that records its arguments: the real one needs a booted `strapi` global.
 vi.mock(import('@strapi/strapi'), () => ({
   factories: {
-    createCoreRouter: (uid: string, config?: { only?: string[]; except?: string[] }) => ({ uid, config }),
+    createCoreRouter: (
+      uid: string,
+      config?: { only?: string[]; except?: string[]; config?: Record<string, unknown> }
+    ) => ({
+      uid,
+      config
+    }),
     createCoreController: (uid: string) => ({ uid }),
     createCoreService: (uid: string) => ({ uid })
   } as never
@@ -61,11 +68,18 @@ describe('content types', () => {
     it('has a router that exposes only find and findOne', async () => {
       const router = (await import(`./${type}/routes/${type}.ts`)).default as {
         uid: string
-        config?: { only?: string[]; except?: string[] }
+        config?: { only?: string[]; except?: string[]; config?: Record<string, unknown> }
       }
       expect(router.uid).toBe(`api::${type}.${type}`)
       expect(router.config?.only).toEqual(['find', 'findOne'])
       expect(router.config?.except).toBeUndefined()
+    })
+
+    it('guards both routes with the published-only policy', async () => {
+      const router = (await import(`./${type}/routes/${type}.ts`)).default as {
+        config?: { config?: Record<string, unknown> }
+      }
+      expect(router.config?.config).toEqual({ find: PUBLISHED_ONLY_ROUTE, findOne: PUBLISHED_ONLY_ROUTE })
     })
   })
 })

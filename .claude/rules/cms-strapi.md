@@ -13,6 +13,6 @@ Plan: `docs/stack-expansion-plan.md` Phase 3 (read the section and its Handoff f
 - **Own database only**: DB `strapi`, role `strapi`; it has no access to the `registry` / `app` schemas (`infra/postgres/init-strapi.sh`). The dev Postgres holds real data: never reset, truncate or drop anything there.
 - **Everything optional**: `apps/web` and `apps/api` never depend on the CMS; the CMS is behind flags (upload provider, webhooks, MCP are off by default).
 - **Media never on the VPS disk** in prod (Cloudflare R2 via the S3 provider); the local provider is dev only.
-- **Public API is read-only**: the `public` role gets only `find` / `findOne` on published content; builds use an API token. No write permission on public.
+- **Public API is read-only**: the `public` role gets only `find` / `findOne` on published content; builds use an API token. No write permission on public. Drafts: every public route carries `global::published-only` (Strapi 5 serves `?status=draft` to anyone with `find`), public registration is turned off on boot. After touching routes, permissions or content types run `npm run check:api` in `apps/cms` (boots the app on :1338 against DB `strapi`, needs the dev Postgres, cleans up its own entries).
 - **Strapi's own MCP server** (`mcp.enabled` in `config/server.ts`, endpoint `/mcp`, admin-token auth) is dev-only: keep it off in prod config, never commit the token (register it with `claude mcp add --scope local`).
 - UI strings in content/admin: use `-` not an em dash.
