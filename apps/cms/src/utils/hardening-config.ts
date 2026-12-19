@@ -56,6 +56,18 @@ export const buildAdminFlags = (env: EnvSource) => {
 // no remote to push to or pull from, so the endpoint answers 404 (@strapi/admin data-transfer middleware).
 export const SERVER_TRANSFER = { remote: { enabled: false } } as const
 
+// --- Strapi's own MCP server (config/server.ts `mcp`, plan 3.9) ---------------------------------------------------------------------
+// POST /mcp is registered with `auth: false` and authenticates an admin API token itself, so it must never be reachable in production:
+// off unless CMS_MCP_ENABLED=true, and `true` together with PUBLIC_URL (only the prod compose sets it) fails the boot. NODE_ENV cannot tell
+// dev from prod here: the image sets NODE_ENV=production for the local container too. Local use: docs/deploy.md "Strapi MCP (dev only)".
+export const buildMcpConfig = (env: EnvSource): { enabled: boolean } => {
+  const enabled = env.CMS_MCP_ENABLED?.trim() === 'true'
+  if (enabled && (env.PUBLIC_URL?.trim() ?? '') !== '') {
+    throw new Error('CMS_MCP_ENABLED=true is dev only: remove it where PUBLIC_URL is set (production)')
+  }
+  return { enabled }
+}
+
 // --- Upload size (config/plugins.ts + strapi::body) ----------------------------------------------------------------------------------
 // formidable writes the whole file to /tmp (a tmpfs inside the container's 768 MB mem_limit) before the upload plugin looks at it, and
 // sharp then makes thumbnails in memory. Caddy allows 100 MB, so Strapi's own limits have to sit well under it: strapi::body's

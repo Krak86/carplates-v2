@@ -41,6 +41,7 @@
     "security:check": "node infra/ci/security-check.mjs",
     "pentest:zap": "node infra/ci/zap-scan.mjs",
     "pentest": "node infra/ci/pentest.mjs",
+    "pentest:cms": "node infra/ci/pentest-cms-probes.mjs",
     "db:up": "docker compose -f infra/docker-compose.yml up -d",
     "cms:up": "docker compose -f infra/docker-compose.yml --profile cms up -d --build cms",
     "cms:down": "docker compose -f infra/docker-compose.yml --profile cms stop cms",

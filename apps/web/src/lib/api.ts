@@ -335,6 +335,9 @@ export class ApiError extends Error {
   }
 }
 
+/** The Strapi admin (separate host, behind Cloudflare Access); linked from the /admin page, same tab. */
+export const CMS_ADMIN_URL = 'https://cms.carsua.app/admin'
+
 /** A 429 from the per-IP throttle (the UI says "wait about 30 s"; the same check serves the chat `rate` error). */
 export const isRateLimited = (err: unknown): boolean => err instanceof ApiError && err.status === 429
 

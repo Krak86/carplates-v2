@@ -5,6 +5,7 @@ import { Navigate, useSearchParams } from 'react-router'
 import AccountNav from '@/components/auth/AccountNav'
 import { useSession } from '@/components/auth/use-session'
 import Spinner from '@/components/ui/Spinner'
+import { CMS_ADMIN_URL } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import AdminLinksTab from '@/routes/admin/AdminLinksTab'
 import AdminLogsTab from '@/routes/admin/logs/AdminLogsTab'
@@ -38,11 +39,19 @@ export default function AdminRoute(): ReactNode {
 
       <h1 className="mb-1 text-2xl font-bold">{t('admin.title')}</h1>
       {/* A plain anchor on purpose: /admin-ng/ is a separate static app served by Caddy, not a route of this SPA. */}
-      <p className="mb-3 text-sm">
-        <a href="/admin-ng/" className="text-primary-text underline-offset-2 hover:underline">
-          {t('admin.ngLink')}
-        </a>
-      </p>
+      {/* The CMS is another host (Cloudflare Access asks for its own login on the first click). */}
+      <ul className="mb-3 space-y-1 text-sm">
+        <li>
+          <a href="/admin-ng/" className="text-primary-text underline-offset-2 hover:underline">
+            {t('admin.ngLink')}
+          </a>
+        </li>
+        <li>
+          <a href={CMS_ADMIN_URL} className="text-primary-text underline-offset-2 hover:underline">
+            {t('admin.cmsLink')}
+          </a>
+        </li>
+      </ul>
 
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
         {ADMIN_TABS.map(id => (

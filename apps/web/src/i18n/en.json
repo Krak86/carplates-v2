@@ -3237,6 +3237,7 @@
   "paid.auction_history.placeholder": "Here will be the foreign auction history and photos for this VIN.",
   "admin.title": "Admin",
   "admin.ngLink": "Open the new admin (Angular): data status, ingest runs, refresh, API playground",
+  "admin.cmsLink": "Open the CMS (Strapi): articles, data stories, FAQ, landing blocks, media",
   "admin.tabs.users": "Feature requests",
   "admin.tabs.stats": "Statistics",
   "admin.tabs.links": "Dashboards",

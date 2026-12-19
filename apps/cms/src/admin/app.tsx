@@ -1,4 +1,5 @@
 import type { StrapiApp } from '@strapi/strapi/admin'
+import { createElement } from 'react'
 import authLogo from './extensions/logo-auth.png'
 import menuLogo from './extensions/logo-menu.png'
 
@@ -29,23 +30,54 @@ const brandStrings = {
     'Auth.form.welcome.title': 'Cars UA CMS',
     'Auth.form.welcome.subtitle': 'Log in to manage the content of carsua.app',
     'app.components.LeftMenu.navbrand.title': 'Cars UA',
-    'app.components.LeftMenu.navbrand.workplace': 'CMS'
+    'app.components.LeftMenu.navbrand.workplace': 'CMS',
+    'carsua.menu.mainAdmin': 'Site admin'
   },
   uk: {
     'Auth.form.welcome.title': 'Cars UA CMS',
     'Auth.form.welcome.subtitle': 'Увійдіть, щоб керувати контентом carsua.app',
     'app.components.LeftMenu.navbrand.title': 'Cars UA',
-    'app.components.LeftMenu.navbrand.workplace': 'CMS'
+    'app.components.LeftMenu.navbrand.workplace': 'CMS',
+    'carsua.menu.mainAdmin': 'Адмінка сайту'
   },
   ru: {
     'Auth.form.welcome.title': 'Cars UA CMS',
     'Auth.form.welcome.subtitle': 'Войдите, чтобы управлять контентом carsua.app',
     'app.components.LeftMenu.navbrand.title': 'Cars UA',
-    'app.components.LeftMenu.navbrand.workplace': 'CMS'
+    'app.components.LeftMenu.navbrand.workplace': 'CMS',
+    'carsua.menu.mainAdmin': 'Админка сайта'
   }
 }
 
+// The site's own admin (apps/web /admin). An absolute https `to` is rendered by Strapi's main nav as a plain anchor (MainNav/NavLink.mjs `isExternalLink`), so the click leaves the SPA in the same tab; no `Component`, so no route is registered.
+const SITE_ADMIN_URL = 'https://carsua.app/admin'
+
+// Own inline icon: `@strapi/icons` is not a declared dependency of this app (npm lockfile of its own), the nav accepts any component.
+const SiteAdminIcon = (props: Record<string, unknown>) =>
+  createElement(
+    'svg',
+    {
+      xmlns: 'http://www.w3.org/2000/svg',
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth: 2,
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round',
+      ...props
+    },
+    createElement('path', { d: 'M7 17 17 7M8 7h9v9' })
+  )
+
 export default {
+  register(app: StrapiApp) {
+    app.addMenuLink({
+      to: SITE_ADMIN_URL,
+      icon: SiteAdminIcon,
+      intlLabel: { id: 'carsua.menu.mainAdmin', defaultMessage: 'Site admin' },
+      permissions: []
+    })
+  },
   config: {
     locales: ['uk', 'ru'],
     auth: { logo: authLogo },

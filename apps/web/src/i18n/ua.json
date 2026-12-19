@@ -3727,6 +3727,7 @@
   "paid.auction_history.placeholder": "Тут буде історія закордонних аукціонів і фото для цього VIN.",
   "admin.title": "Адмін",
   "admin.ngLink": "Відкрити нову адмінку (Angular): стан даних, запуски імпорту, оновлення, API playground",
+  "admin.cmsLink": "Відкрити CMS (Strapi): статті, історії з даних, FAQ, блоки лендінгу, медіа",
   "admin.tabs.users": "Запити на функції",
   "admin.tabs.stats": "Статистика",
   "admin.tabs.links": "Дашборди",

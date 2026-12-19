@@ -8,6 +8,7 @@ import {
   buildAdminFlags,
   buildBodyMiddleware,
   buildCorsMiddleware,
+  buildMcpConfig,
   CORS_ORIGINS_DEV,
   CORS_ORIGINS_PROD,
   SERVER_TRANSFER,
@@ -127,5 +128,28 @@ describe('server transfer', () => {
   it('disables remote data transfer (key read by the @strapi/admin data-transfer middleware)', () => {
     expect(SERVER_TRANSFER).toEqual({ remote: { enabled: false } })
     expect(serverConfig(configParams).transfer).toEqual(SERVER_TRANSFER)
+  })
+})
+
+describe('Strapi MCP server (dev only)', () => {
+  it('is off by default and in the server config', () => {
+    expect(buildMcpConfig({})).toEqual({ enabled: false })
+    expect(buildMcpConfig({ CMS_MCP_ENABLED: 'false' })).toEqual({ enabled: false })
+    expect(buildMcpConfig({ CMS_MCP_ENABLED: '1' })).toEqual({ enabled: false })
+    expect(serverConfig(configParams).mcp).toEqual({ enabled: false })
+  })
+
+  it('switches on only with the exact flag and no PUBLIC_URL', () => {
+    expect(buildMcpConfig({ CMS_MCP_ENABLED: 'true' })).toEqual({ enabled: true })
+    expect(buildMcpConfig({ CMS_MCP_ENABLED: 'true', PUBLIC_URL: '' })).toEqual({ enabled: true })
+  })
+
+  it('fails the boot when the flag meets the production PUBLIC_URL', () => {
+    expect(() => buildMcpConfig({ CMS_MCP_ENABLED: 'true', PUBLIC_URL: 'https://cms.carsua.app' })).toThrow(/dev only/)
+    expect(() => buildMcpConfig({ ...prod, CMS_MCP_ENABLED: 'true', PUBLIC_URL: 'https://cms.carsua.app' })).toThrow(
+      /dev only/
+    )
+    // Not enabled: PUBLIC_URL alone is the normal production setting.
+    expect(buildMcpConfig({ PUBLIC_URL: 'https://cms.carsua.app' })).toEqual({ enabled: false })
   })
 })

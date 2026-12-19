@@ -42,6 +42,12 @@ describe('App shell', () => {
     expect(el.querySelector('nav')?.textContent).toContain('API playground')
   })
 
+  it('links to the classic admin and the CMS in the sidebar', async () => {
+    const el = await render(user('admin'))
+    expect(el.querySelector('nav a[href$="/admin"]')?.textContent).toContain('Classic admin')
+    expect(el.querySelector('nav a[href="https://cms.carsua.app/admin"]')?.textContent).toContain('CMS')
+  })
+
   it('hides the playground link from a non-admin', async () => {
     const el = await render(user('user'))
     expect(el.textContent).not.toContain('API playground')

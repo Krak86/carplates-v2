@@ -325,6 +325,31 @@ What ships: `docker-compose.prod.yml` service `cms` (image `ghcr.io/<owner>/cars
 - **After the deploy (checks, none needs a login):** `curl -s -o /dev/null -w '%{http_code}\n' https://cms.carsua.app/_health` → 204; `curl -s https://cms.carsua.app/api/articles` → 200 with an empty list; `curl -s -o /dev/null -w '%{http_code}\n' 'https://cms.carsua.app/api/articles?status=draft'` → 403; `curl -sI https://cms.carsua.app/admin` → a redirect to the Access login (`cloudflareaccess.com`), not the Strapi page; `curl -sI https://cms.carsua.app/ | grep -i x-powered` → nothing. On the VPS: `docker compose ps cms` healthy, `docker compose exec cms ls /app/public/uploads` empty, `docker compose exec postgres psql -U carplates -d postgres -Atc "select count(*) from pg_stat_activity where usename='strapi'"` ≤ 4. Strapi's admin back end also answers at `/content-manager`, `/upload`, `/i18n` (admin-JWT protected, **not** behind Access): Phase 8 checks them.
 - **Backups:** the `strapi` database is dumped by `backup.sh nightly` right after the app dump (own prefix `strapi/`, encrypted, 14 days; skipped with a log line until the DB exists). Add an R2 bucket lock rule on the `strapi/` prefix (14 days) like `nightly/` and `full/`, otherwise those dumps are not immutable. Media files are in the R2 media bucket itself (not part of `backup.sh`; deleting an object there is final, so keep the API token scoped to that bucket).
 
+### Strapi MCP (dev only, Phase 3 step 3.9, 2026-12-19)
+
+Strapi 5.67.0 ships its own MCP server (`POST /mcp`, content-manager tools per content type, admin API token as the Bearer). It is **never on in production**: `config/server.ts` `mcp` = `buildMcpConfig` (`src/utils/hardening-config.ts`), off unless `CMS_MCP_ENABLED=true`, and the flag together with `PUBLIC_URL` (only `docker-compose.prod.yml` sets it) fails the boot. The prod compose and `sync-cms-env.sh` do not know the name. `/mcp` is registered with `auth: false` (it checks the token itself) and `cms.carsua.app` is behind Cloudflare Access, so a prod switch-on would also be unreachable for a client. `NODE_ENV` cannot tell the two apart: the image sets `production` for the local container too.
+
+Local use (nothing to commit, the token never goes into git):
+
+1. `CMS_MCP_ENABLED=true pnpm cms:up` (the dev compose passes it through, default `false`); the log shows `[MCP] Server available at /mcp`. Without the flag the route does not exist.
+2. In the local admin (`http://localhost:1337/admin`): Settings > Admin Tokens (`/admin/settings/admin-tokens`, "Create new Admin Token") > create a token (the lifespan is 7 / 30 / 90 days or unlimited, the permissions are a subset of your own role's; pick read-only ones first). The token is shown once. Over the API the same thing is `POST /admin/admin-tokens` with an admin JWT.
+3. Register it for yourself only: `claude mcp add --scope local --transport http strapi-cms http://localhost:1337/mcp --header "Authorization: Bearer <token>"` (`--scope local` keeps it out of `.mcp.json`).
+4. Revoke the token in the admin when done, and `pnpm cms:up` again (flag off).
+
+Checked 2026-12-19 on the local container: without a token `/mcp` answers `Authentication required`; with a throwaway admin token `initialize` and `tools/list` work (tools like `list_article` appear only for the token's permissions); the token was revoked and the flag turned off afterwards. The Strapi tools write through the document service, so a token with write permissions can create and publish content (and, with the flag on in `publish hooks`, trigger the hooks below).
+
+### Publish webhooks, stubbed (Phase 3 step 3.7, 2026-12-19)
+
+`src/utils/publish-hooks.ts` + `src/index.ts`: on `entry.publish` / `entry.unpublish` of the four public content types the CMS can call a build / cache target. **Off by default and not wired in production yet** (no phase-5 Pages project, no phase-6 Next endpoint; the prod compose and `sync-cms-env.sh` do not carry these names, so wiring them is a `deploy-change` of its own).
+
+| Variable                                     | Meaning                                                                                                                       |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `CMS_PUBLISH_HOOKS`                          | `true` switches the feature on; anything else = off and nothing below is read                                                 |
+| `CMS_HOOK_PAGES_URL`                         | Cloudflare Pages deploy hook (https, a secret: never logged), plain `POST`                                                    |
+| `CMS_HOOK_NEXT_URL` + `CMS_HOOK_NEXT_SECRET` | Next.js revalidate endpoint (set both or neither), `POST {"tags":["cms-article", ...]}` with `Authorization: Bearer <secret>` |
+
+On with no target, a non-https URL or half a Next pair fails the boot with the names. A burst of events is collected for 5 s and sent once per target; a failing target is logged (status or error name only) and dropped, publishing in the admin never waits for it. Tags: `cms-article`, `cms-data-story`, `cms-landing-block`, `cms-faq`. Unit-tested with a fake `fetch`; not run against a real Pages hook or Next endpoint (neither exists yet).
+
 ### Owner checklist for the CMS (2026-12-19; do it before or while step 3.8 is built, in this order)
 
 Backblaze B2 is **not** involved (it only holds the `carsua-logs` archive); no new B2 bucket or key. Nothing here needs the VPS or a deploy.
