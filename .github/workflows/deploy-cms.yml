@@ -1,0 +1,75 @@
+name: Deploy CMS
+
+# Reusable: called only by deploy.yml, which orders every component (build all, then deploy api -> ingest -> alpr -> web -> cms).
+# No triggers and no concurrency group of its own: deploy.yml holds the single `deploy-production` lock.
+# The CMS goes last on purpose: nothing depends on it, so a CMS failure (first run: the GHCR package is still private, see
+# docs/deploy.md "Deploying the CMS") never keeps the api, the ingest image or the web app from shipping.
+on:
+  workflow_call:
+    inputs:
+      phase:
+        description: 'build = push the image to GHCR; deploy = write the env file, create the DB role and roll the container on the VPS'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ inputs.phase == 'build' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/build-image
+        with:
+          image: carsua-cms
+          context: apps/cms
+          file: apps/cms/Dockerfile
+          token: ${{ secrets.GITHUB_TOKEN }}
+          dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  deploy:
+    if: ${{ inputs.phase == 'deploy' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production # the STRAPI_* / CMS_R2_* secrets and variables are Environment-scoped
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/ssh-setup
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          user: ${{ vars.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          known-hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
+      - name: Sync compose file and helpers
+        # The compose file too: a manual `cms` run after a compose edit must not use a stale copy. init-strapi.sh is the SQL that
+        # creates DB + role `strapi`; deploy-cms.sh pipes it into Postgres.
+        run: |
+          rsync -az --inplace infra/docker-compose.prod.yml infra/vps/lib.sh vps:/opt/carsua/compose/
+          rsync -az --inplace infra/postgres/init-strapi.sh vps:/opt/carsua/compose/postgres/
+      - name: Write the CMS env file
+        env:
+          STRAPI_DB_PASSWORD: ${{ secrets.STRAPI_DB_PASSWORD }}
+          STRAPI_APP_KEYS: ${{ secrets.STRAPI_APP_KEYS }}
+          STRAPI_API_TOKEN_SALT: ${{ secrets.STRAPI_API_TOKEN_SALT }}
+          STRAPI_ADMIN_JWT_SECRET: ${{ secrets.STRAPI_ADMIN_JWT_SECRET }}
+          STRAPI_TRANSFER_TOKEN_SALT: ${{ secrets.STRAPI_TRANSFER_TOKEN_SALT }}
+          STRAPI_JWT_SECRET: ${{ secrets.STRAPI_JWT_SECRET }}
+          STRAPI_ENCRYPTION_KEY: ${{ secrets.STRAPI_ENCRYPTION_KEY }}
+          CMS_R2_ACCESS_KEY_ID: ${{ secrets.CMS_R2_ACCESS_KEY_ID }}
+          CMS_R2_SECRET_ACCESS_KEY: ${{ secrets.CMS_R2_SECRET_ACCESS_KEY }}
+          # Same R2 account as the backups and the shared photo links, so the existing endpoint secret is reused.
+          CMS_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          CMS_R2_BUCKET: ${{ vars.CMS_R2_BUCKET }}
+          CMS_R2_PUBLIC_URL: ${{ vars.CMS_R2_PUBLIC_URL }}
+        run: bash infra/ci/sync-cms-env.sh
+      - name: Create the database role and roll the container
+        run: ssh vps bash -s -- "$GITHUB_SHA" < infra/vps/deploy-cms.sh

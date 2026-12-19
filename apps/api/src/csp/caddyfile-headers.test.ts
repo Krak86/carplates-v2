@@ -170,3 +170,43 @@ describe('infra/Caddyfile Angular admin (/admin-ng/)', () => {
     expect(compose).toContain('../admin-ng:/srv/admin-ng:ro')
   })
 })
+
+describe('infra/Caddyfile CMS vhost (cms.carsua.app, Phase 3 step 3.8)', () => {
+  const vhost = (name: string): string => {
+    const start = caddyfile.search(new RegExp(`^${name.replaceAll('.', '\\.')} \\{$`, 'm'))
+    expect(start, `${name} vhost`).toBeGreaterThan(-1)
+    return caddyfile.slice(start, caddyfile.indexOf('\n}\n', start))
+  }
+  const cms = vhost('cms.carsua.app')
+
+  it('every vhost takes the origin certificate + Authenticated Origin Pulls from one shared snippet', () => {
+    const snippet = caddyfile.slice(caddyfile.indexOf('(origin_tls) {'), caddyfile.indexOf('www.carsua.app {'))
+    expect(snippet).toContain('tls /certs/origin.pem /certs/origin.key')
+    expect(snippet).toContain('mode require_and_verify')
+    for (const name of ['www.carsua.app', 'carsua.app', 'cms.carsua.app'])
+      expect(vhost(name), name).toMatch(/^\s*import origin_tls$/m)
+    // No vhost may carry its own tls line: a copy that drifts could drop the client-certificate check.
+    expect(caddyfile.match(/^\s*tls\s/gm)).toHaveLength(1)
+  })
+
+  it('proxies to the cms container only, never to the api', () => {
+    expect(cms).toMatch(/reverse_proxy cms:1337\b/)
+    expect(cms).not.toContain('api-blue')
+    expect(cms).not.toContain('api-green')
+  })
+
+  it('leaves the CSP to Strapi (strapi::security) and adds none of the site CSP rows', () => {
+    expect(cms).not.toMatch(/Content-Security-Policy/i)
+    expect(cms).not.toContain('{vars.')
+  })
+
+  it('does not advertise the server software and allows media uploads up to the Cloudflare body cap', () => {
+    expect(cms).toMatch(/^\s*-Server$/m)
+    expect(cms).toMatch(/^\s*-X-Powered-By$/m)
+    expect(cms).toMatch(/max_size 100MB/)
+  })
+
+  it('keeps the health probe out of the access log', () => {
+    expect(cms).toMatch(/^\s*log_skip \/_health$/m)
+  })
+})
