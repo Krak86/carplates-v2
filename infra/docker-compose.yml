@@ -66,6 +66,7 @@ services:
       TRANSFER_TOKEN_SALT: dev-transfer-token-salt
       JWT_SECRET: dev-jwt-secret
       ENCRYPTION_KEY: dev-encryption-key
+      STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE: uk # default locale on first boot (src/bootstrap/locales.ts then adds ru + en)
     ports:
       - '127.0.0.1:1337:1337'
     logging: *logging

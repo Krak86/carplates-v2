@@ -1,4 +1,4 @@
-import type { Core } from '@strapi/strapi';
+import type { Core } from '@strapi/strapi'
 
 const allowedMediaTypes = [
   'image/*',
@@ -8,8 +8,8 @@ const allowedMediaTypes = [
   'application/msword',
   'application/vnd.openxmlformats-officedocument.*',
   'text/plain',
-  'text/csv',
-];
+  'text/csv'
+]
 
 const deniedTypes = [
   'image/svg+xml',
@@ -20,26 +20,26 @@ const deniedTypes = [
   'application/x-dosexec',
   'application/x-sh',
   'text/x-shellscript',
-  'application/x-mach-binary',
-];
+  'application/x-mach-binary'
+]
 
 const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin => ({
   'users-permissions': {
     config: {
       jwtManagement: 'refresh',
       sessions: {
-        httpOnly: true,
-      },
-    },
+        httpOnly: true
+      }
+    }
   },
   upload: {
     config: {
       security: {
         allowedTypes: allowedMediaTypes,
-        deniedTypes,
-      },
-    },
-  },
-});
+        deniedTypes
+      }
+    }
+  }
+})
 
-export default config;
+export default config

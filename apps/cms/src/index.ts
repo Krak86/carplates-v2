@@ -1,42 +1,43 @@
-import type { Core } from '@strapi/strapi';
-import { DEFAULT_LOCALE, type LocaleStore, syncLocales } from './bootstrap/locales';
-import { type PermissionStore, syncPublicPermissions } from './bootstrap/permissions';
+import type { Core } from '@strapi/strapi'
+import { DEFAULT_LOCALE, type LocaleStore, syncLocales } from './bootstrap/locales'
+import { type PermissionStore, syncPublicPermissions } from './bootstrap/permissions'
 
 const localeStore = (strapi: Core.Strapi): LocaleStore => {
-  const locales = strapi.plugin('i18n').service('locales');
+  const locales = strapi.plugin('i18n').service('locales')
   return {
     codes: async () => (await locales.find()).map((l: { code: string }) => l.code),
-    create: async (locale) => {
-      await locales.create(locale);
+    create: async locale => {
+      await locales.create(locale)
     },
     getDefault: async () => (await locales.getDefaultLocale()) as string | undefined,
-    setDefault: (code) => locales.setDefaultLocale({ code }),
-  };
-};
+    setDefault: code => locales.setDefaultLocale({ code })
+  }
+}
 
 const publicPermissionStore = async (strapi: Core.Strapi): Promise<PermissionStore> => {
-  const role = await strapi.db.query('plugin::users-permissions.role').findOne({ where: { type: 'public' } });
-  if (!role) throw new Error('users-permissions: the public role does not exist');
-  const permissions = strapi.db.query('plugin::users-permissions.permission');
+  const role = await strapi.db.query('plugin::users-permissions.role').findOne({ where: { type: 'public' } })
+  if (!role) throw new Error('users-permissions: the public role does not exist')
+  const permissions = strapi.db.query('plugin::users-permissions.permission')
   return {
     list: () => permissions.findMany({ where: { role: role.id } }),
-    add: async (action) => {
-      await permissions.create({ data: { action, role: role.id } });
+    add: async action => {
+      await permissions.create({ data: { action, role: role.id } })
     },
-    remove: async (id) => {
-      await permissions.delete({ where: { id } });
-    },
-  };
-};
+    remove: async id => {
+      await permissions.delete({ where: { id } })
+    }
+  }
+}
 
 export default {
   register() {},
 
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
-    const locales = await syncLocales(localeStore(strapi));
-    if (locales.created.length > 0) strapi.log.info(`i18n: created locales ${locales.created.join(', ')} (default ${DEFAULT_LOCALE})`);
-    const permissions = await syncPublicPermissions(await publicPermissionStore(strapi));
-    if (permissions.added.length > 0) strapi.log.info(`public role: granted ${permissions.added.join(', ')}`);
-    if (permissions.removed.length > 0) strapi.log.warn(`public role: revoked ${permissions.removed.join(', ')}`);
-  },
-};
+    const locales = await syncLocales(localeStore(strapi))
+    if (locales.created.length > 0)
+      strapi.log.info(`i18n: created locales ${locales.created.join(', ')} (default ${DEFAULT_LOCALE})`)
+    const permissions = await syncPublicPermissions(await publicPermissionStore(strapi))
+    if (permissions.added.length > 0) strapi.log.info(`public role: granted ${permissions.added.join(', ')}`)
+    if (permissions.removed.length > 0) strapi.log.warn(`public role: revoked ${permissions.removed.join(', ')}`)
+  }
+}

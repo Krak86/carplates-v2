@@ -67,10 +67,7 @@
     },
     "blocks": {
       "type": "dynamiczone",
-      "components": [
-        "blocks.rich-text",
-        "blocks.stat"
-      ],
+      "components": ["blocks.rich-text", "blocks.stat"],
       "pluginOptions": {
         "i18n": {
           "localized": true
@@ -81,9 +78,7 @@
       "type": "media",
       "multiple": false,
       "required": false,
-      "allowedTypes": [
-        "images"
-      ],
+      "allowedTypes": ["images"],
       "pluginOptions": {
         "i18n": {
           "localized": false

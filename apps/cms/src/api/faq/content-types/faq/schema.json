@@ -37,13 +37,7 @@
     },
     "category": {
       "type": "enumeration",
-      "enum": [
-        "general",
-        "plates",
-        "vin",
-        "privacy",
-        "data"
-      ],
+      "enum": ["general", "plates", "vin", "privacy", "data"],
       "default": "general",
       "pluginOptions": {
         "i18n": {
