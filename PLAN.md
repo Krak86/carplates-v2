@@ -1961,7 +1961,7 @@ Order (2026-11-19): after the Twelve-Factor P2/P3 items and the Redis throttler 
 
 ## Stack expansion (plan 2026-12-12, plan only, nothing built)
 
-Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, Apollo Client 4), Angular 22 and Vue 3.5 admins, Strapi 5 CMS, Astro landing, Next.js 16 console. All in this monorepo, each app built and deployed on its own (path-filtered CI), all optional behind flags. Versions, Plan B per lib, hosting limits, CI and the small steps inside each phase: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md).
+Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, Apollo Client 4), Angular 22 and Vue 3.5 admins, Strapi 5 CMS, Astro landing, Next.js 16 console, and (plan 2026-12-19) Spring Boot 4.2 / Java 25 (vehicle report PDF, htmx data console) and .NET 10 LTS (ML.NET valuation, Blazor partner portal) services. All in this monorepo, each app built and deployed on its own (path-filtered CI), all optional behind flags. Versions, Plan B per lib, hosting limits, CI and the small steps inside each phase: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md).
 
 - [ ] Phase U (gate): bump libs, TS 6.0, Nest 12 spike, pins doc, verify all current apps + deploy + 24 h
   - Done locally 2026-12-15: U0 small bumps, U1 TS 6.0.3 (pnpm catalog), U2 Nest 12.6.3 kept (one fix: `csp-parsers.ts` throws `BadRequestException`), U4 pins + dependabot. Build, type-check, lint, format:check, test, test:int, e2e (incl. a11y/reflow/dialog-focus) and the preview smoke pass; `lint:types` has the same 4 config-file parse errors as on TS 5.9. Also fixed: `pnpm dev` (tsx) failed to boot, `ThrottlerGuard` replaced by `AppThrottlerGuard` (see Version pins, Nest 12). Left: re-run the whole local gate once more from a clean state **including a `tsx` boot (`pnpm dev`) and click-through of admin tabs, chat and MCP**, CI green on `stage`, deploy, 24 h watch, then tick.
@@ -2002,7 +2002,42 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
 - [ ] Phase 5: Astro landing `apps/landing` on Cloudflare Pages
 - [ ] Phase 6: Next console `apps/console` on Vercel Hobby
 - [ ] Phase 7: WordPress partner plugin `apps/wp-carsua` + demo site on the VPS (Playground for dev/CI, WP MCP for AI)
-- [ ] Phase 8 (last, after phases 0-7): security verification of the whole expansion - inventory of new entry points and secrets, `docs/security-checklist.md` re-run + `security-review`, GraphQL limits, admin access (403/401, Cloudflare Access), CSP/CORS/cookies, dependency audits, host/secret hygiene, black-box scan of the new hostnames; fix high/critical before the plan counts as done. Details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phase 8"
+- [ ] Phase 9 (plan 2026-12-19): polyglot prep, no new host. Each box is one session (<= ~150k tokens); details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phases 9-12"
+  - [ ] 9.1 `pnpm export:contracts`: JSON Schemas from the shared Zod schemas into `contracts/schemas/`, CI freshness check
+  - [ ] 9.2 `.claude/rules/java-spring.md` + `dotnet.md`, `new-technology` verdicts for Spring and .NET
+  - [ ] 9.3 Exact pins (Boot 4.2.x, Java 25, .NET 10, Gradle, NuGet, image digests) in "Version pins", `apps.yml` jobs `spring` / `dotnet`, Dependabot
+- [ ] Phase 10 (plan 2026-12-19): Spring Boot 4.2 on Java 25 `services/spring`, one image `carsua-spring`, profiles `render` + `console`
+  - [ ] 10.1 Skeleton: Gradle, Modulith, config + JSON logs, Dockerfile with `test` stage, local compose, healthy
+  - [ ] 10.2 `vehicleReportSchema` in shared + Nest `ReportsService` (no route yet)
+  - [ ] 10.3 Renderer core: `POST /render/vehicle-report`, Thymeleaf A4 + openhtmltopdf/PDFBox, Noto Sans, ua/ru/en
+  - [ ] 10.4 Renderer complete: all sections, sources + dates, page breaks
+  - [ ] 10.5 Nest `GET /api/reports/plate/:plate.pdf` + `/vin/:vin.pdf` (flag, internal `spring_net`, throttle)
+  - [ ] 10.6 Web "Download report (PDF)" button, i18n, tests
+  - [ ] 10.7 Prod (render): compose, `deploy-spring.sh`, `deploy.yml` component, `SPRING_API_KEY`
+  - [ ] 10.8 Console base: DB role `console`, admin auth filter, CSRF for htmx, layout, vendored htmx
+  - [ ] 10.9 Console: missed-lookups page
+  - [ ] 10.10 Console: unmapped brand / model page (alias insert + queue `derived-refresh`)
+  - [ ] 10.11 Prod (console): compose, Caddy `/data-console/*`, headers test, admin links
+- [ ] Phase 11 (plan 2026-12-19): .NET 10 LTS `services/dotnet`, images `carsua-valuation` + `carsua-partners`
+  - [ ] 11.1 Skeleton: solution, Minimal API + empty Blazor Web App, Dockerfiles (chiseled `aspnet`), local compose, healthy
+  - [ ] 11.2 Data spike: usable auction lots per catalog slug, go / no-go (no-go drops 11.3-11.7)
+  - [ ] 11.3 Train job: ML.NET FastTree, holdout, `registry.valuation_models`, model file
+  - [ ] 11.4 Inference API `GET /valuate` with lot gate + MAE ceiling
+  - [ ] 11.5 Nest `GET /api/valuation` (shared schema, internal network, throttle)
+  - [ ] 11.6 Web: auction-model line in "Estimated value" + caveat
+  - [ ] 11.7 Prod (valuation): compose, weekly train one-shot, `deploy-dotnet.sh`, `VALUATION_API_KEY`
+  - [ ] 11.8 Nest partner keys: tables, `GET/POST/DELETE /api/partners/keys`
+  - [ ] 11.9 Nest key tier on the public API + MCP, usage counters, `GET /api/partners/usage`
+  - [ ] 11.10 Portal shell: Blazor static SSR, cookie -> `/api/auth/me`
+  - [ ] 11.11 Portal: keys + docs pages
+  - [ ] 11.12 Portal: usage page (interactive chart island)
+  - [ ] 11.13 Prod (portal): compose, Caddy `/partners/*` with Blazor CSP / WebSocket, headers test
+- [ ] Phase 12 (optional, plan 2026-12-19): core API rewrite in Spring / .NET / FastAPI, folded in from [docs/alt-backends-plan.md](docs/alt-backends-plan.md); prod stays NestJS
+  - [ ] 12.1 Plate vectors, goldens recorder, 501 parity decision
+  - [ ] 12.2a / 12.2b Conformance suite (healthz, plate, VIN, errors; then stats, search, headers, 429)
+  - [ ] 12.3 `API_APP` dev compose switch + `pnpm api:docker <app>`
+  - [ ] 12.4+ alt-backends steps 3-14, one per-stack line = one box (Spring, then .NET, then FastAPI)
+- [ ] Phase 8 (last, after phases 0-7 and 9-12): security verification of the whole expansion - inventory of new entry points and secrets, `docs/security-checklist.md` re-run + `security-review`, GraphQL limits, admin access (403/401, Cloudflare Access), CSP/CORS/cookies, dependency audits, host/secret hygiene, black-box scan of the new hostnames; fix high/critical before the plan counts as done. Details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phase 8"
 
 ## Accessibility (WCAG 2.2 AA) (plan 2026-11-30, Steps 1-6, 2b, N1-N6, Step 4 leftovers, Step 10 text contrast, `prefers-contrast`, `forced-colors`, `/news` fix, overlay floor, wider axe coverage done 2026-12-01/02; Step 8 pause controls and Step 7 part 1 (data-table alternative for StatsMap, ColumnChart, RhythmChart, FleetScatter, ValueLineChart) done 2026-12-03; Step 7 part 2 and Step 11 (partly) done 2026-12-03; Step 8 game/tilt checks, axe coverage gaps, Step 7 part 3 (HazardMap keys, no-color-only review) and Step 11 done 2026-12-03 (2); open: owner checks in a real browser, Step 12)
 

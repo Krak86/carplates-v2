@@ -1,9 +1,17 @@
-# Stack expansion: GraphQL + Apollo, Angular, Vue, Strapi, Astro, Next.js, WordPress (learning playground)
+# Stack expansion: GraphQL + Apollo, Angular, Vue, Strapi, Astro, Next.js, WordPress, Spring Boot, .NET (learning playground)
 
 > Status (2026-12-17): Phase U is on prod since 2026-12-16 (24 h Sentry watch ends 2026-12-17 evening); phases 0-7 not started, Phase 8 (security verification) is the last step after all of them. Phase U (upgrade gate) comes first. Tick the boxes in PLAN.md "Stack expansion" as phases land.
+>
+> Added 2026-12-19 (plan only, nothing built): Phases 9-12 = Spring Boot 4.2 and .NET 10 services on new images, plus the optional core API rewrite from `docs/alt-backends-plan.md`. Phase 8 stays the last gate and now follows them.
 
 ## Decisions log
 
+- 2026-12-19: **Spring Boot + .NET 10 services added as Phases 9-12 (plan only, no code).** Owner picks: Spring = **vehicle report PDF** (renderer behind a Nest route) + **Thymeleaf/htmx data console**; .NET = **ML.NET valuation API** + **Blazor partner portal**. Each service is a real carsua job on its own image, optional and behind a flag, like the other phases.
+- 2026-12-19: **Versions: Spring Boot 4.2.x on Java 25 LTS; .NET 10 LTS.** Boot 4.2.1 shipped 2026-12-17 (OSS support to 2027-12-31; 4.1.x to 2027-07-31; 4.0 ends 2026-12-31, so never 4.0). Java 27 (2026-09-15) is non-LTS, the next LTS is 29 (2027-09). .NET 11 STS (2026-11-10) has the **same end of support (2028-11) as .NET 10 LTS**, so 10 wins on mature libraries and a smaller image; next LTS .NET 12 in 2027-11. Exact pins are looked up at step 9.3.
+- 2026-12-19: **Frontends per ecosystem:** Spring = Thymeleaf + htmx (the common server-rendered pair; JTE and Vaadin are the alternatives), .NET = Blazor Web App (Microsoft's main web UI investment; Razor Pages + htmx is Plan B). htmx 4.0.0 is stable since 2026-08-28 but npm `latest` still serves 2.x: pick at 10.8, vendor it (no CDN: the CSP and the admin session cookie rule from the GraphiQL decision). The public site stays React; the new UIs are admin / partner tools only.
+- 2026-12-19: **Sizing rule for Phases 9-12: every sub-step is one session, at most ~150k tokens** (one concern, its tests, its docs line, ticked before the next). If a sub-step looks bigger when started, split it (`a` / `b`) and write the split here first. Build and test through Docker only (no local JDK or .NET assumed, no Python).
+- 2026-12-19: **Phase 8 now runs after phases 0-7 and 9-12** (or the ones consciously dropped). `docs/alt-backends-plan.md` (core API rewrite in Spring / .NET / FastAPI, one-env-var switch) is **folded in as the optional Phase 12**; its step 1.2 (contract export) moves to 9.1.
+- 2026-12-19: **One Spring image, two compose services** (`carsua-spring`, Spring profile `render` or `console`): the 12-factor "same build, config picks the process" rule. The two .NET apps are separate images (different runtime shape: ML + model volume vs. a Blazor site).
 - 2026-12-18: **Phase 8 = the last phase: a security verification of everything the expansion added**, run after phases 0-7 are all done (or consciously dropped). It is the closing gate of the plan, like Phase U is the opening one.
 - 2026-12-12: GraphQL server = Apollo Server 6 + Pothos + our own Fastify handler (not `@nestjs/apollo`: it peers Apollo Server 5, which is EOL 2027-06-10).
 - 2026-12-12: Vue admin uses TanStack Vue Query (Apollo's Vue binding is beta). Angular and Next use Apollo Client 4.
@@ -31,6 +39,12 @@ Goal: learn new tech on the latest versions while reusing the current stack: pnp
 | Astro landing                  | `apps/landing`                 | Cloudflare Pages builds it from the monorepo (root dir `apps/landing`)                                                                                                                                                                                                              |
 | Next console                   | `apps/console`                 | Vercel builds it from the monorepo (Root Directory `apps/console`)                                                                                                                                                                                                                  |
 | WordPress plugin               | `apps/wp-carsua`               | PHP plugin + a `@wordpress/scripts` block build. Excluded from the pnpm workspace like `apps/cms` (`'!apps/wp-carsua'`, own npm lockfile + `composer.json`), unless step 7.1 shows a workspace package works cleanly                                                                |
+
+Added 2026-12-19 (Phases 9-12, not created yet):
+
+- `services/spring`: Spring Boot 4.2 on Java 25, one image `carsua-spring` run as two compose services (profiles `render`, `console`). Gradle build, **not** in the pnpm workspace (no `package.json`), built and tested through Docker only. Same placement rule as `services/alpr`.
+- `services/dotnet`: one solution, two images `carsua-valuation` (Minimal API + one-shot train job) and `carsua-partners` (Blazor Web App). No `package.json`, Docker-only.
+- `contracts/schemas/`: JSON Schemas generated from the shared Zod schemas (`pnpm export:contracts`, step 9.1). Spring and .NET read them in tests; TypeScript stays the source of truth.
 
 No second repo is needed: Vercel and Cloudflare Pages both build a subfolder of a monorepo, and our own CI is path-filtered (section 5).
 
@@ -63,6 +77,25 @@ Our base: Node 24.21, pnpm 12.3.4, TS 5.9, Nest 11 (pinned by `nestjs-zod` 5.6.0
 | WordPress Abilities API + MCP Adapter, official WP AI plugin / client                                | not checked yet (young, fast-moving)                                                           | **check at build time**: only if the adapter supports our WP version                                                                                                | skip MCP, drive WP through WP-CLI + REST with an application password                                                                   |
 
 Root TS stays 5.9 (the PLAN.md pin). Optional side quest: the root could move to TS 6.0, which typescript-eslint now allows (`<6.1`). Only Angular needs 6.0.
+
+### JVM and .NET versions (checked 2026-12-19, for Phases 9-12)
+
+| Lib                                                        | Status                                                                                                         | Plan A                                                    | Plan B                                                                         |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Spring Boot **4.2.1** (2026-12-17)                         | ✅ newest line, OSS support to 2027-12-31                                                                      | **4.2.x**, exact patch pinned at 9.3                      | 4.1.4 (support to 2027-07-31). Never 4.0.x: free support ends 2026-12-31       |
+| Java **25 LTS** (Temurin)                                  | ✅ LTS. Java 27 (2026-09-15) is non-LTS, next LTS is 29 in 2027-09. Boot 4.2's exact Java range: verify at 9.3 | **25**, `eclipse-temurin` JRE image by digest             | 21 LTS if a library lacks 25                                                   |
+| Web layer                                                  | Web MVC + virtual threads (blocking JDBC, simple)                                                              | Web MVC                                                   | WebFlux only if a step needs streaming (none planned)                          |
+| Thymeleaf (from the Boot BOM) + Spring Security CSRF       | ✅ the usual server-rendered pair                                                                              | Thymeleaf templates, htmx for the console                 | JTE (compiled, fewer libraries around it)                                      |
+| htmx **4.0.0** (stable 2026-08-28; npm `latest` still 2.x) | ✅ fetch-based, almost the same API as 2.x                                                                     | pick at 10.8, **vendored** (no CDN)                       | 2.x                                                                            |
+| PDF: openhtmltopdf + PDFBox                                | not checked yet (maintenance state, Cyrillic fonts)                                                            | **check at 10.3**, exact pins                             | Flying Saucer or OpenPDF                                                       |
+| Spring Modulith, Testcontainers, JUnit 5                   | not checked yet                                                                                                | **check at 9.3 / 10.1**                                   | plain packages, a compose Postgres in tests                                    |
+| Gradle (Kotlin DSL, wrapper)                               | not checked yet                                                                                                | latest stable at 9.3, wrapper committed                   | Maven                                                                          |
+| **.NET 10 LTS** (SDK 10.0.x)                               | ✅ supported to 2028-11; .NET 11 STS (2026-11-10) ends the same month                                          | **10**, `aspnet` chiseled runtime image by digest         | 11 STS (C# 15 union types, bigger image). Move to .NET 12 LTS (2027-11) later  |
+| Blazor Web App (ASP.NET Core 10)                           | ✅ Microsoft's main web UI investment; the 10.0 script is much smaller than before                             | static SSR + interactive server islands only where needed | Razor Pages + htmx (also supported, page-centric forms)                        |
+| ML.NET (FastTree regression)                               | not checked yet (release for .NET 10)                                                                          | **check at 9.3**                                          | LightGBM trainer inside ML.NET; no Python on this machine, so not scikit-learn |
+| Npgsql + Dapper, xUnit + Testcontainers for .NET, bUnit    | not checked yet                                                                                                | **check at 9.3 / 11.1**, plain SQL like `apps/api`        | EF Core                                                                        |
+
+Memory on the 12 GB VPS (JVM and .NET numbers from public benchmarks, to be measured at 10.7 / 11.7): a Spring app on the JVM peaks around 300-400 MB (a GraalVM native image would be ~120 MB, but slower builds and reflection limits), a .NET Minimal API about 80-150 MB. Limits to set: `spring-render` 384m, `spring-console` 512m, `valuation` 256m, `partners` 256m, the one-shot `valuation-train` 1g.
 
 Step 0.2 below re-runs this check (`npm view <pkg> version peerDependencies engines`) right before each phase. Exact versions are pinned, never `latest`, and recorded in PLAN.md "Version pins".
 
@@ -133,10 +166,14 @@ Phase 4  Vue admin       ─┤ consumes Strapi REST + GraphQL            VPS (C
 Phase 5  Astro landing   ─┘ consumes Strapi + API, rebuilt on publish Cloudflare Pages
 Phase 6  Next console       consumes API admin + GraphQL + Strapi     Vercel
 Phase 7  WordPress plugin   links/embeds carsua, needs nothing above  VPS (demo site) + Playground
-Phase 8  GATE: security verification of everything above            no new host
+Phase 9  Polyglot prep (contracts, rules, pins)                      no new host
+Phase 10 Spring Boot: PDF report + htmx data console                 VPS (render internal, console on the edge)
+Phase 11 .NET 10: ML.NET valuation + Blazor partner portal           VPS
+Phase 12 optional: core API rewrite in Spring / .NET / FastAPI       dev only, prod stays NestJS
+Phase 8  GATE: security verification of everything above (0-7, 9-12) no new host
 ```
 
-Why this order: phases 1-2 need no outside account and teach the GraphQL server and client end to end. Phases 3-5 make up the content chain. Next comes last because it uses everything before it and adds the only new outside host.
+Why this order: phases 1-2 need no outside account and teach the GraphQL server and client end to end. Phases 3-5 make up the content chain. Next comes last because it uses everything before it and adds the only new outside host. Phases 9-11 (Spring, .NET) need nothing above except the existing API and job queue and add no outside host; Phase 12 is the optional tail.
 
 ### Phase 0 - Prep
 
@@ -279,16 +316,78 @@ Why: partner sites (dealers, forums, insurance blogs, see `docs/assistant-plan.m
 12. `apps.yml` job `wp-carsua` (paths `apps/wp-carsua/**`): `composer install`, `phpcs` (WPCS) + PHPStan (WordPress extension), `wp-scripts` build + lint, then a **Playground e2e**: `@wp-playground/cli` boots WP from `blueprint.json` with the built plugin, Playwright inserts the block and checks the form opens the right carsua URL and the stats block renders.
 13. Release: CI uploads the plugin zip as a workflow artifact. Submitting to the wordpress.org directory (review + SVN account) is a later, optional decision.
 
+### Phases 9-12 - Spring Boot and .NET 10 services (plan 2026-12-19, nothing built)
+
+Why: the learning playground has Node, React, Angular, Vue and PHP; this adds the two big enterprise back-end ecosystems with a real job each, on new images, next to `services/alpr` (Python). They are **optional and safe to break**: `apps/web` and `apps/api` never depend on them, every call from Nest goes through a flag with an inline fallback (the same rule as `docs/microservices-plan.md`), and the registry data stays owned by Nest + `packages/db/migrations`.
+
+**Rules for all of Phases 9-12**
+
+- **Sizing:** each `- [ ] N.M` box is one session, at most ~150k tokens (decisions log). Tick it before starting the next. Split a box before starting it if it looks bigger.
+- **No plate logic outside TypeScript.** Nest resolves plates, VINs and regions and sends finished data; Spring and .NET never re-implement `normalizePlate`. (Phase 12 is the only exception, guarded by golden tests.)
+- **Docker only:** the Dockerfile has a `test` stage that CI runs; no JDK or .NET SDK is assumed on the dev machine. Non-root, `read_only` + tmpfs, `HEALTHCHECK`, `mem_limit`, `stop_grace_period`, JSON logs with the redaction rules of `apps/api/src/common/redacting-logger.ts` (plates, VINs, emails, IPs), exact tags and digests, own `infra/vps/deploy-<svc>.sh`, env-only config that fails fast.
+- **Least privilege:** the renderer and the valuation service sit on `internal: true` networks (no route out, like `alpr_net`) and accept only Nest's API key. The console has its own Postgres role with a short GRANT list. The partner portal has no database access at all (it calls Nest).
+- **Skills:** `new-endpoint` for every new `/api/*` route, `deploy-change` for every "Prod" box, `new-technology` at 9.2, `docs-after-feature` after each user-visible box.
+
+#### Phase 9 - Polyglot prep (no new host)
+
+- [ ] 9.1 `scripts/src/export-contracts.ts` + `pnpm export:contracts`: `z.toJSONSchema` of the shared schemas the new services use (starts with the ones from 10.2 / 11.5, grows later) into `contracts/schemas/*.json`, committed, CI fails when stale (like the codegen check). Moved here from alt-backends step 1.2.
+- [ ] 9.2 `.claude/rules/java-spring.md` and `.claude/rules/dotnet.md` (path-scoped, like `alpr-python.md`): the Docker-only rules above, naming, test layout, no `latest`. `new-technology` verdicts for Spring and .NET (vendor agent skills, Microsoft Learn MCP, docs MCP, llms.txt) recorded in the decisions log.
+- [ ] 9.3 Exact pins looked up (Maven Central, Gradle, NuGet, image digests; the "not checked yet" rows of the JVM / .NET table) into PLAN.md "Version pins"; `apps.yml` jobs `spring` (`services/spring/**`, `contracts/**`) and `dotnet` (`services/dotnet/**`, `contracts/**`), skipped until the folders exist; Dependabot ecosystems `gradle`, `nuget` and the new Dockerfiles; image scan with the same severity gate as `apps/api`.
+
+#### Phase 10 - Spring Boot `services/spring` (image `carsua-spring`, profiles `render` and `console`)
+
+Two jobs on one image. **Vehicle report PDF** (`render`): Nest builds a `vehicleReportSchema` payload from services it already has (plate, history, VIN flags, wanted, recalls, auction prices) and POSTs it to the renderer; Spring turns it into an A4 PDF with a Thymeleaf template + openhtmltopdf/PDFBox and embedded Noto Sans (Cyrillic), texts in ua / ru / en from `MessageSource`. No database, no internet. Wording rules of the existing sections: "N of M ... in <source>, <date>", sources and dates on the page, never a verdict. **Data console** (`console`, `/data-console/*`): a Thymeleaf + htmx admin for data quality (missed lookups, brand / model raw values without a `registry.catalog_alias` row), the typical Spring server-rendered frontend. Admin check per section 4: the session cookie is forwarded to `/api/auth/me`, `role='admin'` required, Spring Security CSRF token on every htmx POST.
+
+- [ ] 10.1 Skeleton: Gradle Kotlin DSL wrapper, Boot 4.2, Spring Modulith (empty modules `reports`, `console`), `@ConfigurationProperties` + `@Validated` for the env list, Actuator health on `/healthz`, JSON logs + a redaction converter (unit-tested), multi-stage Dockerfile (`test` stage, JRE runtime), a local compose service and `pnpm spring:docker`, README. Done = the container is `healthy` and the `test` stage is green.
+- [ ] 10.2 Contract: `vehicleReportSchema` in `packages/shared` (own file, tests, exported by 9.1) and a Nest `ReportsService` that composes it from the existing services (unit tests, no route yet).
+- [ ] 10.3 Renderer core: `POST /render/vehicle-report` (API key, records + Bean Validation), Thymeleaf A4 template with header, registration and history, openhtmltopdf + PDFBox with embedded Noto Sans, ua / ru / en. Tests: payloads from `contracts/` fixtures; the PDF text extracted with PDFBox contains the Cyrillic strings.
+- [ ] 10.4 Renderer complete: wanted, VIN flags, recalls, auction prices, sources + dates, page breaks, footer. Sample PDFs checked by eye (attach to the commit message notes, not the repo).
+- [ ] 10.5 Nest route `GET /api/reports/plate/:plate.pdf` and `/vin/:vin.pdf` (`new-endpoint`): flag, call to `spring-render` on `spring_net` (timeout, byte cap, API key), tight throttle, `Cache-Control: private`, 503 when off or down. Int test with a stub renderer.
+- [ ] 10.6 Web: "Download report (PDF)" in the result card behind the flag, i18n ua / ru / en, unit + mocked e2e, a11y check.
+- [ ] 10.7 Prod (render), `deploy-change`: `docker-compose.prod.yml` service + the `spring_net` network (`internal: true`), `infra/vps/deploy-spring.sh`, `deploy.yml` component, `SPRING_API_KEY` (Repository secret, listed first), memory measured against the 384m guess. "After deploy" boxes.
+- [ ] 10.8 Console base: idempotent `infra/postgres/init-console.sh` (role `console`, like `init-strapi.sh`) + a migration with its GRANTs (SELECT on the read tables, INSERT only on `catalog_alias` and `job_requests`), Hikari with the `DB_*` timeouts, the auth filter (cookie -> `/api/auth/me`, 60 s cache), CSRF for htmx, layout, the vendored htmx pick, web color tokens, empty dashboard. Tests: anonymous and non-admin refused, admin 200.
+- [ ] 10.9 Missed-lookups page: `registry.missed_lookups` as an htmx table (filter, sort, paging); Testcontainers tests on synthetic rows.
+- [ ] 10.10 Unmapped brand / model page: raw values without a `catalog_alias` row, a "map to slug" form (htmx slug suggestions), alias insert, "queue derived-refresh" through `registry.job_requests` (`ALREADY_QUEUED` handled); tests.
+- [ ] 10.11 Prod (console), `deploy-change`: compose `spring-console` (edge + backend networks), Caddy `/data-console/*` + `csp/caddyfile-headers.test.ts`, links from `/admin` and `admin-ng`, `CONSOLE_DB_PASSWORD` secret + the init script in `deploy-spring.sh`. "After deploy" boxes.
+
+#### Phase 11 - .NET 10 `services/dotnet` (images `carsua-valuation` and `carsua-partners`)
+
+Two jobs. **ML.NET valuation** (needs data first): the existing "Estimated value" (stage C4) is the Dutch new price x depreciation + customs (`packages/shared/src/rdwValue.ts`); auction prices are live queries on `registry.auction_lots` (gate 5 lots, `dataInsights.ts`). A weekly one-shot job trains an ML.NET FastTree regression on log(price in EUR) (catalog slug, year, fuel, capacity, source, sale date; time-based holdout) and writes a model file; a Minimal API loads it and answers a range; Nest proxies it as `GET /api/valuation`. Never called a market price (lots are forced sales, 20-40 % under the EU estimate at 8-12 years, see "Data insights"). **Blazor partner portal** (`/partners/*`, the typical .NET frontend, Blazor Web App with static SSR and interactive server only where needed): partners sign in with the normal carsua login, request an API key (shown once), see usage and quota and read the docs; ties in with the Phase 7 WordPress plugin and the public API / MCP. Nest owns keys and quotas, the portal calls Nest.
+
+- [ ] 11.1 Skeleton: solution with `Carsua.Shared` (options + `ValidateOnStart`, Npgsql data source with the `DB_*` timeouts, JSON console logs + redaction), `Carsua.Valuation` (Minimal API, `/healthz`), `Carsua.Partners` (empty Blazor Web App), xUnit test projects, two multi-stage Dockerfiles (chiseled `aspnet`), local compose services, README. Done = both `healthy`.
+- [ ] 11.2 Data spike, read-only SQL on the dev DB: usable `registry.auction_lots` per catalog slug (key path plate / VIN -> `registrations` -> `catalog_alias`, as data-insights does) and the price spread. Numbers and a go / no-go in the decisions log. No-go: 11.3-11.7 are dropped and only the partner portal stays in Phase 11.
+- [ ] 11.3 Train job `Carsua.Valuation.Train`: Dapper read, ML.NET FastTree, time-based holdout, migration `registry.valuation_models` (trained_at, rows, MAE, R2), model zip written to a volume; Testcontainers test on synthetic lots.
+- [ ] 11.4 Inference: load and hot-swap the model file, `GET /valuate` (validated input, `VALUATION_MIN_LOTS` per segment, an MAE ceiling above which it answers "no estimate"), range + n + model version in the answer, API key; tests.
+- [ ] 11.5 Nest `GET /api/valuation` (`new-endpoint`; shared `valuation.ts` schema exported by 9.1, internal `valuation_net`, throttle, `STATS_CACHE`); int test with a stub service.
+- [ ] 11.6 Web: one extra line in `EstimatedValueSection` ("Auction-based model: € X-Y, N lots") + a `value.warn.*` caveat, behind a flag, i18n ua / ru / en, tests. Docs: `features-reference.md` "Estimated value".
+- [ ] 11.7 Prod (valuation), `deploy-change`: compose `valuation` (internal network, read-only model volume) + one-shot `valuation-train` (cron line through the job pattern of `run-queued-job.sh`), `infra/vps/deploy-dotnet.sh`, `deploy.yml` component, `VALUATION_API_KEY`. "After deploy" boxes (first training run, model metrics row).
+- [ ] 11.8 Nest partner keys (`new-endpoint`): migration `app.partner_api_keys` (hash, prefix, name, quota, revoked_at) + `app.api_key_usage` (key, day, count), `PartnersService`, `GET / POST / DELETE /api/partners/keys` for a signed-in user, key shown once; unit + int tests.
+- [ ] 11.9 Nest key tier: `x-api-key` as the throttler tracker with a higher tier on the public API and MCP (Redis store), usage counters flushed daily to `app.api_key_usage`, `GET /api/partners/usage`, public API doc updated; tests.
+- [ ] 11.10 Portal shell: Blazor static SSR layout, a server-side `HttpClient` that forwards the cookie to `/api/auth/me`, sign-in link for anonymous visitors, overview page, web color tokens; bUnit tests.
+- [ ] 11.11 Keys + docs pages: create (shown once), revoke with confirm, antiforgery on the forms, links to the OpenAPI doc and the Phase 7 plugin; tests.
+- [ ] 11.12 Usage page: an interactive-server island for the chart (SVG), streaming rendering for the table; tests.
+- [ ] 11.13 Prod (portal), `deploy-change`: compose `partners` (edge network only, no DB), Caddy `/partners/*` with the CSP and WebSocket needs of Blazor + `csp/caddyfile-headers.test.ts`, links from `/admin` and the public API docs. "After deploy" boxes.
+
+#### Phase 12 - Core API rewrite in Spring, .NET, FastAPI (optional; `docs/alt-backends-plan.md`)
+
+Learning / showcase, not a need: prod stays on NestJS. The older plan re-implements a core slice (healthz, plate, VIN, stats, search, SPA, `501` for the rest) in the three stacks and switches between them with one env var (`API_APP`), the Twelve-Factor way, guarded by a golden conformance suite. Spring and .NET reuse the Phase 10 / 11 skeletons, rules and CI jobs; FastAPI is the only new stack. Open only after Phases 10-11 and when there is appetite.
+
+- [ ] 12.1 alt-backends 1.1 + 1.4 + 1.5: `contracts/vectors/plate.json`, the goldens recorder, the 501 parity decision.
+- [ ] 12.2a alt-backends 1.3, part a: `tests/conformance` for healthz, plate, VIN and the error shapes.
+- [ ] 12.2b alt-backends 1.3, part b: stats, search (filters, paging, sort, the 10 000 cap), headers, a 429 burst.
+- [ ] 12.3 alt-backends step 2: `infra/docker-compose.api.yml`, `pnpm api:docker <app>` (the switch in dev; prod compose, Caddyfile and deploy workflows untouched).
+- [ ] 12.4+ alt-backends steps 3-12, **one per-stack line = one box** (Spring, then .NET, then FastAPI; for example "3.1 Spring skeleton", "5.2 .NET data layer"), then 13.1 (CI matrix), 13.2 (image scan), 14.1 (`features-reference.md` section). Numbering stays that of `docs/alt-backends-plan.md`.
+
 ### Phase 8 - Security verification (last, after every other phase)
 
-Why: each phase adds an attack surface (a public GraphQL endpoint, a CMS, a service token to Vercel, static admins, a WordPress site). Each phase has its own checks in section 7, but nobody looks at the whole. This is the closing gate: the plan is not finished until it passes. Start it only when phases 0-7 are done or consciously dropped (note the dropped ones in the Decisions log and skip their rows).
+Why: each phase adds an attack surface (a public GraphQL endpoint, a CMS, a service token to Vercel, static admins, a WordPress site). Each phase has its own checks in section 7, but nobody looks at the whole. This is the closing gate: the plan is not finished until it passes. Start it only when phases 0-7 and 9-12 are done or consciously dropped (note the dropped ones in the Decisions log and skip their rows).
 
-1. **Inventory**: list every new public entry point (GraphQL `/api/graphql`, `/admin-ng/`, `/admin-vue/`, `cms.carsua.app`, `wp.carsua.app`, the Pages landing, the Vercel console, `/api/admin/check`, the job-request queue) and every new secret (service token, Strapi keys, WP application password, Anthropic key, Cloudflare/Vercel tokens) with where it lives and who can read it.
+1. **Inventory**: list every new public entry point (GraphQL `/api/graphql`, `/admin-ng/`, `/admin-vue/`, `cms.carsua.app`, `wp.carsua.app`, the Pages landing, the Vercel console, `/api/admin/check`, the job-request queue, `/data-console/`, `/partners/`, `/api/reports/*`, `/api/valuation`, `/api/partners/*`) and every new secret (service token, Strapi keys, WP application password, Anthropic key, Cloudflare/Vercel tokens, `SPRING_API_KEY`, `VALUATION_API_KEY`, `CONSOLE_DB_PASSWORD`, the partner API keys themselves: stored only as hashes) with where it lives and who can read it.
 2. **Re-run `docs/security-checklist.md`** (sections 2-5 and the section 7 pre-deploy gate) against the new surface, then the `security-review` skill on the whole stack diff (`main` before Phase 0 .. now).
 3. **GraphQL**: depth/complexity/alias limits reject abusive queries, introspection and GraphiQL are admin-only (or off) in prod, no field returns another user's data, rate limit on, errors leak no stack traces or SQL, batching limited.
-4. **Admin access**: a non-admin and an anonymous user get 403/401 on every admin route and mutation (`refreshDerived`, the job queue, the admins' static pages' data), the service token is rejected without the acting email, Cloudflare Access really blocks `/admin` (Strapi) and `/wp-admin` + `/wp-login.php` + XML-RPC from outside the allowlist.
+4. **Admin access**: a non-admin and an anonymous user get 403/401 on every admin route and mutation (`refreshDerived`, the job queue, the admins' static pages' data, every `/data-console/*` page and htmx POST), the service token is rejected without the acting email, the partner portal and `/api/partners/*` refuse anonymous visitors and never show another user's keys, partner keys are hashed, shown once and revocable, the Spring renderer and the valuation service are unreachable from outside the internal networks and refuse a call without the API key, Cloudflare Access really blocks `/admin` (Strapi) and `/wp-admin` + `/wp-login.php` + XML-RPC from outside the allowlist.
 5. **Headers and CSP**: `csp/caddyfile-headers.test.ts` green for every vhost, no `unsafe-inline`/`unsafe-eval` added by a new app without a recorded reason, CORS closed where it should be, cookies `HttpOnly`/`Secure`/`SameSite`, CSRF on the mutations.
-6. **Dependencies and images**: `pnpm audit` (and `npm audit` for Strapi, `composer audit` for the plugin) have no unresolved high/critical, every new image and lib is pinned to an exact version, Dependabot covers the new apps and Dockerfiles.
+6. **Dependencies and images**: `pnpm audit` (and `npm audit` for Strapi, `composer audit` for the plugin, the Gradle dependency scan and `dotnet list package --vulnerable` for the Spring and .NET services) have no unresolved high/critical, every new image and lib is pinned to an exact version, Dependabot covers the new apps and Dockerfiles.
 7. **Hosts and secrets**: nothing committed (secret scan over the history of the new paths), new containers non-root with memory limits, `wp-db`/Strapi DB not reachable from outside, backups encrypted and the restore tested, Vercel/Cloudflare tokens least-privilege and rotated once.
 8. **Black-box pass on prod**: a scan of the new hostnames (e.g. ZAP baseline against each public URL, `nuclei` safe templates, `securityheaders`/SSL Labs grade), only against our own domains.
 9. **Result**: findings go into `docs/security-checklist.md` section 1 with severity; fix high/critical before ticking the box; record the date and outcome in PLAN.md and here.
@@ -301,6 +400,9 @@ The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/a
 - Strapi `/admin`: Strapi's own admin users (invite by email) **+** a Cloudflare Access email allowlist.
 - Next console (Vercel, other domain): Google login checked against `role='admin'` through `/api/admin/check`. API calls use the service token + acting email.
 - WordPress demo `/wp-admin`: WP's own admin user (strong password in the VPS `.env`) **+** a Cloudflare Access email allowlist. MCP uses a WP application password, also behind Access.
+- Spring data console (`/data-console/`, Phase 10): the same carsua login cookie, forwarded server-side to `/api/auth/me`; `role='admin'` required. Its Postgres role `console` can only read the listed tables and insert into `catalog_alias` and `job_requests`.
+- Blazor partner portal (`/partners/`, Phase 11): the same cookie forwarded to `/api/auth/me`; any signed-in user may manage their own keys (Nest checks the owner on every call), the portal has no DB access.
+- Spring renderer and valuation service: no user auth at all, internal networks plus a service API key sent only by Nest.
 - Later: an "Admins" tab (grant/revoke + audit table).
 
 ## 5. Hosting and outside limits (check the pricing pages at build time)
@@ -314,6 +416,8 @@ The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/a
 | Strapi `/admin` gate                                                       | Cloudflare Zero Trust free       | ≤ 50 users                                                                                                                                                                    |
 | WordPress demo site (`wp` + `wp-db`)                                       | VPS                              | ~150-300 MB for php-fpm + ~200 MB MariaDB (SQLite would save that), fits the 12 GB Contabo box. Plugin dev/CI uses WordPress Playground (free, no host)                       |
 
+New VPS services (Phases 10-11), all on the 12 GB box next to Strapi and WordPress: `spring-render` 384m, `spring-console` 512m (`-XX:MaxRAMPercentage=75`), `valuation` 256m, `partners` 256m, `valuation-train` 1g only while the weekly one-shot runs. About 1.4 GB steady, measured at 10.7 / 11.7 before trusting the guesses. Nothing needs an outside account.
+
 ## 6. CI: build only what changed
 
 - **Tooling**: each app has its own build tool and output (React = Vite 8, Angular = Angular CLI, Vue = Vite 8 own config, Astro = Astro CLI, Next = Turbopack, Strapi = its CLI). Nothing shares a bundle. Shared code is only `@carplates/shared` + `packages/graphql`.
@@ -323,15 +427,22 @@ The source of truth is `role='admin'` on the user (today's `AdminGuard`, `apps/a
   - `cms`: `apps/cms/**` (npm ci + build + Strapi tests)
   - `landing` / `console`: their folders + shared (lint, type-check, test, build only; deploys happen on CF/Vercel)
   - `wp-carsua`: `apps/wp-carsua/**` (composer + phpcs + PHPStan, wp-scripts build, Playground e2e)
+  - `spring`: `services/spring/**`, `contracts/**` (build the Dockerfile `test` stage: JUnit + Testcontainers, no local JDK)
+  - `dotnet`: `services/dotnet/**`, `contracts/**` (the `test` stage: xUnit + bUnit + Testcontainers, no local SDK)
 
   Each job runs `./.github/actions/setup-node-pnpm` with `filter: '@carplates/<app>...'` (installs only that app + its deps), then lint/test/build. The existing `ci.yml` keeps its scope (web/api/packages): the root `vitest` projects and ESLint don't include the new apps, so editing one line of Vue never runs the React/API suite, and vice versa.
 
 - **Deploys**: `deploy.yml` (push to main) gets `apps/admin-ng/**`, `apps/admin-vue/**`, `apps/cms/**` in `paths` and new components `admins` and `cms` in its "auto = what changed" logic, with new reusable `deploy-admins.yml` / `deploy-cms.yml`. Shell goes in `infra/ci/*.sh` (.claude/rules). Landing and console are deployed by Cloudflare Pages (build watch paths) and Vercel (ignored build step), never by our workflow.
+- **Spring / .NET deploys**: images built and pushed like `carsua-alpr`, `deploy.yml` gets new components `spring` and `dotnet` ("auto = what changed") with `infra/vps/deploy-spring.sh` and `deploy-dotnet.sh` (each pulls only its own tag, `lib.sh` seeds the tag placeholder, `prune_images`), shell in `infra/ci/*.sh`.
 - Optional later: Turborepo remote cache. `pnpm --filter ...[origin/main]` already gives "only changed + dependents".
 
 ## 7. Verification (per phase, before starting the next)
 
 - `pnpm --filter <app> lint test build` green locally and in `apps.yml`. Root `pnpm type-check && pnpm lint && pnpm test` unchanged.
 - Phase 1: GraphQL int tests + depth-limit rejection + prod curl. Phase 2/4: prod admin sees data, non-admin gets 403. Phase 3: publish → REST returns it. Phase 5: publish → Pages rebuild → page live, Lighthouse ≥ 95 (chrome-devtools MCP). Phase 6: admin login + a curation action round-trips, non-admin refused. Phase 7: Playground e2e green in CI; on `wp.carsua.app` a post with the block opens the right carsua page; `/wp-admin` asks for the Access login; `xmlrpc.php` returns 403/404; Claude Code lists and drafts a post through the WP MCP server.
-- Phase 8 (last): the security checklist above passes for the whole expansion; high/critical findings are fixed before the plan counts as done.
+- Phase 9: `pnpm export:contracts` leaves no diff; `apps.yml` shows the `spring` / `dotnet` jobs skipped until the folders exist.
+- Phase 10: `docker compose ps` shows `spring-render` `healthy`; `GET /api/reports/plate/<synthetic plate>.pdf` returns a PDF whose text has the Cyrillic labels and every section's source + date; the flag off answers 503 and the result page still works; the console: anonymous and non-admin get 401/403, an admin maps one raw brand to a slug and the queued `derived-refresh` row appears; `docker compose stop` exits within the grace period.
+- Phase 11: `valuation` answers a range for a segment above the lot gate and "no estimate" below it; the training run writes a `registry.valuation_models` row with MAE; a new key from the portal works as `x-api-key` and its usage shows next day; a revoked key is refused; the portal's Blazor circuit works through Caddy and Cloudflare (WebSocket) with no CSP violation.
+- Phase 12 (optional): `pnpm conformance --base-url` is green against each backend; `pnpm api:docker <app>` switches the dev API with one env var.
+- Phase 8 (last): the security checklist above passes for the whole expansion (phases 0-7 and 9-12); high/critical findings are fixed before the plan counts as done.
 - Regression: `pnpm e2e:fast` on the main site with all new flags off. A one-line change in `apps/admin-vue` triggers only the `admin-vue` job (check the Actions run).
