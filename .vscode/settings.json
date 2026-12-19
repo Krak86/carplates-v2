@@ -1,5 +1,6 @@
 {
   "shellcheck.enable": true,
   "shellcheck.run": "onType",
-  "shellcheck.customArgs": ["--severity=warning"]
+  "shellcheck.customArgs": ["--severity=warning"],
+  "vsicons.presets.nestjs": true
 }
