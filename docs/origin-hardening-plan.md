@@ -126,7 +126,7 @@ Rules: never `git commit`/`push` unless asked, suggest a commit message without 
 
 ## 4. Cloudflare config known from the docs (dashboard is the source of truth)
 
-- Security: WAF rate-limit rule `api-lookup-limit` (`starts_with(http.request.uri.path, "/api/plate") or "/api/vin"`, IP characteristic, 30 per 10 s, action Block; free-plan block duration is fixed at 10 s), Bot Fight Mode, Always Use HTTPS, min TLS 1.2, HSTS off at Cloudflare (Caddy owns it), "Under Attack" as a manual toggle, DDoS protection (always on, nothing to configure), Turnstile (app feature).
+- Security: WAF rate-limit rule `api-lookup-limit` (`starts_with(http.request.uri.path, "/api/plate") or "/api/vin" or (http.host eq "cms.carsua.app" and starts_with(http.request.uri.path, "/api/"))`, one shared per-IP counter, IP characteristic, 30 per 10 s, action Block; free-plan block duration is fixed at 10 s), Bot Fight Mode, Always Use HTTPS, min TLS 1.2, HSTS off at Cloudflare (Caddy owns it), "Under Attack" as a manual toggle, DDoS protection (always on, nothing to configure), Turnstile (app feature).
 - Cache Rules: "Cache API rollups", "Cache model lookups" (skips `refresh`), "Cache catalog pages" (`/cars`, `/cars/*`); expressions and the add-an-endpoint procedure in `deploy.md` "HTTP/2, HTTP/3, compression, caching". `/api/plate/*` and `/api/vin/*` are never cached.
 - Other: Universal SSL edge cert, Origin CA cert, Browser Cache TTL "Respect Existing Headers", HTTP/3, Brotli, Web Analytics, Zone Analytics read token (admin card), R2 for backups.
 - Traffic seen 2026-11-16 (SSL/TLS overview, 24 h): TLS 1.3 17.38k, TLS 1.2 4, "None" 1.74k (plain-HTTP requests that Always Use HTTPS redirects; not served insecurely).
