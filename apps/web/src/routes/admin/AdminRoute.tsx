@@ -5,6 +5,7 @@ import { Navigate, useSearchParams } from 'react-router'
 import AccountNav from '@/components/auth/AccountNav'
 import { useSession } from '@/components/auth/use-session'
 import Spinner from '@/components/ui/Spinner'
+import { CMS_ADMIN_URL } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import AdminLinksTab from '@/routes/admin/AdminLinksTab'
 import AdminLogsTab from '@/routes/admin/logs/AdminLogsTab'
@@ -17,6 +18,11 @@ import AdminVectorsTab from '@/routes/admin/vectors/AdminVectorsTab'
 const ADMIN_TABS = ['users', 'stats', 'server', 'logs', 'vectors', 'quality', 'links'] as const
 type AdminTab = (typeof ADMIN_TABS)[number]
 const DEFAULT_TAB: AdminTab = 'users'
+
+const ADMIN_APPS = [
+  { id: 'ng', icon: '📊', href: '/admin-ng/' },
+  { id: 'cms', icon: '📝', href: CMS_ADMIN_URL }
+] as const
 
 const isTab = (value: string | null): value is AdminTab => ADMIN_TABS.some(tab => tab === value)
 
@@ -37,12 +43,31 @@ export default function AdminRoute(): ReactNode {
       <AccountNav />
 
       <h1 className="mb-1 text-2xl font-bold">{t('admin.title')}</h1>
-      {/* A plain anchor on purpose: /admin-ng/ is a separate static app served by Caddy, not a route of this SPA. */}
-      <p className="mb-3 text-sm">
-        <a href="/admin-ng/" className="text-primary-text underline-offset-2 hover:underline">
-          {t('admin.ngLink')}
-        </a>
-      </p>
+      {/* Plain anchors on purpose: /admin-ng/ is a separate static app served by Caddy, not a route of this SPA. */}
+      {/* The CMS is another host (Cloudflare Access asks for its own login on the first click). */}
+      <div className="mb-4 grid gap-2 sm:grid-cols-2">
+        {ADMIN_APPS.map(app => (
+          <a
+            key={app.id}
+            href={app.href}
+            className="group flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 no-underline transition-colors hover:border-(--color-primary) hover:bg-primary/5"
+          >
+            <span aria-hidden className="text-2xl">
+              {app.icon}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t(`admin.${app.id}Title`)}</span>
+              <span className="block truncate text-xs text-muted">{t(`admin.${app.id}Hint`)}</span>
+            </span>
+            <span
+              aria-hidden
+              className="text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary-text"
+            >
+              →
+            </span>
+          </a>
+        ))}
+      </div>
 
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
         {ADMIN_TABS.map(id => (

@@ -95,7 +95,7 @@ The security-relevant platform config, with verified values + dates. Source of t
 
 - **TLS**: SSL mode **Full (strict)**, Always Use HTTPS, **Min TLS 1.2**, Automatic HTTPS Rewrites.
 - **HSTS toggle OFF** on purpose — Caddy sends HSTS; a second source would duplicate/override it.
-- **WAF rate-limit rule `api-lookup-limit`** (zone level): `starts_with(uri.path,"/api/plate") or starts_with(…,"/api/vin")`, per IP, **30 req / 10 s, Block 10 s** (verified ~30×200 then 429).
+- **WAF rate-limit rule `api-lookup-limit`** (zone level): `starts_with(uri.path,"/api/plate") or starts_with(…,"/api/vin") or (host cms.carsua.app and starts_with(…,"/api/"))` (added 2026-12-19, the Free plan has one rate rule), per IP, **30 req / 10 s, Block 10 s** (verified ~30×200 then 429).
 - **Bot Fight Mode** on. "Under Attack" left as a manual incident toggle.
 - **Origin trust**: only Cloudflare IP ranges are trusted; client IP read from `CF-Connecting-IP` (re-check CF ranges occasionally against cloudflare.com/ips).
 - Protocols: HTTP/2 + HTTP/3; Brotli on; Rocket Loader off; edge Cache Rules for `/api` rollups.

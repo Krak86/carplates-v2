@@ -2,6 +2,12 @@ import type { Core } from '@strapi/strapi'
 import { DEFAULT_LOCALE, type LocaleStore, syncLocales } from './bootstrap/locales'
 import { type PermissionStore, syncPublicPermissions } from './bootstrap/permissions'
 import { closeRegistration, type SettingsStore } from './bootstrap/registration'
+import {
+  createPublishDispatcher,
+  PUBLISH_EVENTS,
+  type PublishDispatcher,
+  readPublishHooksConfig
+} from './utils/publish-hooks'
 
 const localeStore = (strapi: Core.Strapi): LocaleStore => {
   const locales = strapi.plugin('i18n').service('locales')
@@ -38,6 +44,9 @@ const usersPermissionsSettings = (strapi: Core.Strapi): SettingsStore => {
   }
 }
 
+// Publish webhooks (plan 3.7): off unless CMS_PUBLISH_HOOKS=true. Module-level so `destroy` can drop a pending call.
+let publishDispatcher: PublishDispatcher | undefined
+
 export default {
   register() {},
 
@@ -50,5 +59,22 @@ export default {
     if (permissions.removed.length > 0) strapi.log.warn(`public role: revoked ${permissions.removed.join(', ')}`)
     if (await closeRegistration(usersPermissionsSettings(strapi)))
       strapi.log.info('users-permissions: public registration turned off')
+
+    const hooks = readPublishHooksConfig(process.env)
+    if (hooks.enabled) {
+      const dispatcher = createPublishDispatcher(hooks, {
+        fetch: (url, init) => fetch(url, init),
+        log: { info: message => strapi.log.info(message), warn: message => strapi.log.warn(message) }
+      })
+      for (const event of PUBLISH_EVENTS)
+        strapi.eventHub.on(event, async payload => dispatcher.handle(payload as { uid?: string }))
+      publishDispatcher = dispatcher
+      const targets = [hooks.pagesUrl && 'pages', hooks.next && 'next'].filter(Boolean).join(', ')
+      strapi.log.info(`publish hooks: on (${targets})`)
+    }
+  },
+
+  destroy() {
+    publishDispatcher?.stop()
   }
 }

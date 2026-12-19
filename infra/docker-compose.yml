@@ -67,6 +67,7 @@ services:
       JWT_SECRET: dev-jwt-secret
       ENCRYPTION_KEY: dev-encryption-key
       STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE: uk # default locale on first boot (src/bootstrap/locales.ts then adds ru + en)
+      CMS_MCP_ENABLED: ${CMS_MCP_ENABLED:-false} # Strapi's own MCP server at /mcp, dev only (docs/deploy.md "Strapi MCP (dev only)")
     ports:
       - '127.0.0.1:1337:1337'
     logging: *logging
@@ -106,7 +107,7 @@ services:
     logging: *logging
 
   vector:
-    image: timberio/vector:0.63.0-alpine
+    image: timberio/vector:0.64.0-alpine
     profiles: [logs]
     restart: unless-stopped
     command: ['--config', '/etc/vector/vector.yaml']

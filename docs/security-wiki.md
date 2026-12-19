@@ -104,11 +104,11 @@ Open: 27 (lint rules), 28 (iframe sandbox), 31 (Trusted Types), 32 (Maps key res
 
 ### Layer 3 - Cloudflare, CDN, DNS
 
-| ID  | Control                                                                                                 | Where                                  | Why it matters                                                |
-| --- | ------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------- |
-| D12 | SSL Full (strict), Always HTTPS, min TLS 1.2                                                            | `origin-hardening-plan.md` §4          | Prevents edge-to-origin downgrade                             |
-| D13 | Authenticated Origin Pulls (mTLS), per-zone CA, cert valid to 2036                                      | `Caddyfile:14-17`, `secrets/README.md` | Origin reachable only through Cloudflare (CWE-693 WAF bypass) |
-| D14 | WAF rate rule `api-lookup-limit` 30 req / 10 s on `/api/plate`, `/api/vin`; Bot Fight Mode; cache rules | dashboard                              | Scraping and enumeration                                      |
+| ID  | Control                                                                                                                         | Where                                  | Why it matters                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------- |
+| D12 | SSL Full (strict), Always HTTPS, min TLS 1.2                                                                                    | `origin-hardening-plan.md` §4          | Prevents edge-to-origin downgrade                             |
+| D13 | Authenticated Origin Pulls (mTLS), per-zone CA, cert valid to 2036                                                              | `Caddyfile:14-17`, `secrets/README.md` | Origin reachable only through Cloudflare (CWE-693 WAF bypass) |
+| D14 | WAF rate rule `api-lookup-limit` 30 req / 10 s on `/api/plate`, `/api/vin`, `cms.carsua.app/api/*`; Bot Fight Mode; cache rules | dashboard                              | Scraping and enumeration                                      |
 
 DNSSEC and CAA are on (2026-11-26; DS record at Squarespace, Verisign analyzer green). Open: origin IP change (H7), account hardening → step 32.
 
