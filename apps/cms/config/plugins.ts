@@ -1,4 +1,5 @@
 import type { Core } from '@strapi/strapi'
+import { buildUploadProviderConfig } from '../src/utils/upload-config'
 
 const allowedMediaTypes = [
   'image/*',
@@ -23,7 +24,7 @@ const deniedTypes = [
   'application/x-mach-binary'
 ]
 
-const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin => ({
+const config = (): Core.Config.Plugin => ({
   'users-permissions': {
     config: {
       jwtManagement: 'refresh',
@@ -34,6 +35,8 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
   },
   upload: {
     config: {
+      // UPLOAD_PROVIDER=aws-s3 switches to Cloudflare R2 (prod); unset = Strapi's local provider (dev). Pure function, unit-tested.
+      ...buildUploadProviderConfig(process.env),
       security: {
         allowedTypes: allowedMediaTypes,
         deniedTypes
