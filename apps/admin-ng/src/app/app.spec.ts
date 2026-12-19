@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router'
 
 import { App } from '@/app'
 import { routes } from '@/app.routes'
+import { CMS_ADMIN_URL } from '@/core/urls'
 
 const user = (role: 'user' | 'admin') => ({
   user: { id: '1', email: 'a@b.c', name: 'Ann', avatarUrl: null, role, createdAt: '2026-01-01' }
@@ -45,7 +46,7 @@ describe('App shell', () => {
   it('links to the classic admin and the CMS in the sidebar', async () => {
     const el = await render(user('admin'))
     expect(el.querySelector('nav a[href$="/admin"]')?.textContent).toContain('Classic admin')
-    expect(el.querySelector('nav a[href="https://cms.carsua.app/admin"]')?.textContent).toContain('CMS')
+    expect(el.querySelector(`nav a[href="${CMS_ADMIN_URL}"]`)?.textContent).toContain('CMS')
   })
 
   it('hides the playground link from a non-admin', async () => {
