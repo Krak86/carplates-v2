@@ -19,6 +19,8 @@ describe('docker-compose.prod.yml cms service', () => {
 
   it('is read-only with tmpfs for the Strapi cache and the (never used) local upload folder', () => {
     expect(cms).toMatch(/^\s*read_only: true$/m)
+    expect(cms).toMatch(/- \/tmp:size=(\d+)m/)
+    expect(Number(/- \/tmp:size=(\d+)m/.exec(cms)?.[1])).toBeLessThanOrEqual(96)
     expect(cms).toContain('- /app/.tmp')
     expect(cms).toContain('- /app/public/uploads')
   })

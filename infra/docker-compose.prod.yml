@@ -114,7 +114,7 @@ services:
       postgres: { condition: service_healthy }
     read_only: true
     tmpfs:
-      - /tmp
+      - /tmp:size=64m # uploads land here before R2 (formidable); the 25 MB limit in apps/cms/src/utils/hardening-config.ts fits twice; counts toward mem_limit
       - /app/.tmp:size=128m
       - /app/public/uploads:size=64m
     stop_grace_period: 30s

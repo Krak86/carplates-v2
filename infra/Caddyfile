@@ -174,17 +174,22 @@ carsua.app {
 
 # Strapi CMS (apps/cms, Phase 3 step 3.8). /admin is additionally gated by Cloudflare Access (Zero Trust app "CMS admin" on cms.carsua.app/admin*),
 # which is enforced at Cloudflare's edge: this vhost only accepts requests that came through Cloudflare (AOP above). /api/* and /_health stay public
-# (read-only, published content only: apps/cms/src/policies). Strapi sets its own CSP, frame, HSTS, COOP and Origin-Agent-Cluster headers
-# (strapi::security, helmet defaults), and the apex HSTS (includeSubDomains, preload) already covers this host, so only what Strapi does not set is added
-# here. No `encode` (Cloudflare compresses), no maintenance flag (the CMS is not
-# part of the public site).
+# (read-only, published content only: apps/cms/src/policies). Strapi's strapi::security sets its own CSP, frame options and HSTS (helmet defaults), and the
+# apex HSTS (includeSubDomains, preload) already covers this host. It turns COOP, CORP, COEP and Origin-Agent-Cluster **off** (checked in
+# @strapi/core/dist/middlewares/security.js, 5.67.0), so Caddy sets them here. They are safe for the whole host: the admin SPA opens no popups and loads
+# nothing cross-origin that needs COEP, /api answers JSON that browsers on carsua.app read through CORS (CORP only restricts no-cors loads), and media is served
+# from media.carsua.app, not from here. No `encode` (Cloudflare compresses), no maintenance flag (the CMS is not part of the public site).
 cms.carsua.app {
 	import origin_tls
 	header {
 		Permissions-Policy "camera=(), geolocation=(), microphone=()"
-		# Do not advertise the server software (Strapi's poweredBy middleware adds X-Powered-By).
+		# Not same-origin-allow-popups like the site: the admin opens no sign-in popups (Cloudflare Access redirects), so the strict value is free.
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-site"
+		Origin-Agent-Cluster "?1"
+		# (X-Permitted-Cross-Domain-Policies: Strapi already sends "none" itself, helmet default.)
+		# Do not advertise the server software (Strapi's strapi::poweredBy is dropped in config/middlewares.ts, so there is no X-Powered-By to strip).
 		-Server
-		-X-Powered-By
 	}
 	# Media uploads pass through Strapi on their way to R2. 100 MB is also Cloudflare's request body cap on the free plan, so a bigger file never arrives anyway.
 	request_body {

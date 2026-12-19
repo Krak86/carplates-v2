@@ -51,6 +51,46 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: vitest
         update-types: [version-update:semver-major]
+  - package-ecosystem: npm
+    # apps/cms (Strapi) is outside the pnpm workspace with its own package-lock.json, so the root entry never sees it.
+    directory: /apps/cms
+    target-branch: stage
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    commit-message: { prefix: 'chore(deps)' }
+    # Same cooldown as the root entry.
+    cooldown:
+      default-days: 3
+      semver-major-days: 14
+      semver-minor-days: 5
+      semver-patch-days: 3
+    groups:
+      # Every @strapi/* package must share one version (.claude/rules/cms-strapi.md): one PR, applied through @strapi/upgrade.
+      strapi:
+        patterns: ['@strapi/*']
+      minor-and-patch:
+        exclude-patterns: ['@strapi/*']
+        update-types: [minor, patch]
+    ignore:
+      # Strapi's admin bundles these; their majors move with a Strapi major (PLAN.md "Version pins").
+      - dependency-name: react
+        update-types: [version-update:semver-major]
+      - dependency-name: react-dom
+        update-types: [version-update:semver-major]
+      - dependency-name: '@types/react'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@types/react-dom'
+        update-types: [version-update:semver-major]
+      - dependency-name: react-router-dom
+        update-types: [version-update:semver-major]
+      - dependency-name: styled-components
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      - dependency-name: vitest
+        update-types: [version-update:semver-major]
   - package-ecosystem: docker
     directories: ['/apps/api', '/services/alpr', '/scripts']
     target-branch: stage

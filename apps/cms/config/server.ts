@@ -1,4 +1,5 @@
 import type { Core } from '@strapi/strapi'
+import { SERVER_TRANSFER } from '../src/utils/hardening-config'
 
 const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Server => ({
   host: env('HOST', '0.0.0.0'),
@@ -11,6 +12,8 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Server =>
   app: {
     keys: env.array('APP_KEYS')!
   },
+  // Remote data transfer off: the transfer token salt is set (admin requires it), which would otherwise switch the endpoint on.
+  transfer: SERVER_TRANSFER,
   webhooks: {
     populateRelations: env.bool('WEBHOOKS_POPULATE_RELATIONS', false)
   }
