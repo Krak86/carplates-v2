@@ -10,5 +10,5 @@ export const SITE_URL = `${SITE_ORIGIN}/`
 export const SIGN_IN_URL = SITE_URL
 /** The classic (React) admin inside the site: users, stats, server, logs, vectors, chat quality, dashboards. */
 export const SITE_ADMIN_URL = `${SITE_ORIGIN}/admin`
-/** The Strapi CMS admin (articles, data stories, FAQ, landing blocks, media); another host behind Cloudflare Access. */
-export const CMS_ADMIN_URL = 'https://cms.carsua.app/admin'
+/** The Strapi CMS admin (articles, data stories, FAQ, landing blocks, media); another host behind Cloudflare Access. In dev: the local Strapi (`pnpm dev:cms`). */
+export const CMS_ADMIN_URL = isDevMode() ? 'http://localhost:1337/admin' : 'https://cms.carsua.app/admin'

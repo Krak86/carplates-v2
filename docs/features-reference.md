@@ -1088,7 +1088,7 @@ Novelty UA driver licence / техпаспорт / ОСЦПВ policy with random
 
 ## Admin cross-links (2026-12-19)
 
-- Three admins link to each other by plain same-tab anchors, never a SPA route: React `/admin` -> `/admin-ng/` and `https://cms.carsua.app/admin` (`CMS_ADMIN_URL` in `apps/web/src/lib/api.ts`, label `admin.cmsLink`); Angular sidebar -> `/admin` and the CMS (`apps/admin-ng/src/app/core/urls.ts`); Strapi main nav "Site admin" -> `https://carsua.app/admin` (`apps/cms/src/admin/app.tsx`, `addMenuLink` with an absolute https `to`, which Strapi 5.67.0 renders as a plain `<a>`; re-check after a Strapi upgrade). The CMS host sits behind Cloudflare Access, so the first click asks for that login.
+- Three admins link to each other by plain same-tab anchors, never a SPA route: React `/admin` -> `/admin-ng/` and `https://cms.carsua.app/admin` (`CMS_ADMIN_URL` in `apps/web/src/lib/api.ts`, two card links, keys `admin.ngTitle/ngHint/cmsTitle/cmsHint`; in dev `CMS_ADMIN_URL` is `http://localhost:1337/admin`, run `pnpm dev:cms`); Angular sidebar -> `/admin` and the CMS (`apps/admin-ng/src/app/core/urls.ts`, same dev switch via `isDevMode()`); Strapi main nav "Site admin" -> `https://carsua.app/admin` (`apps/cms/src/admin/app.tsx`, `addMenuLink` with an absolute https `to`, which Strapi 5.67.0 renders as a plain `<a>`; re-check after a Strapi upgrade). The CMS host sits behind Cloudflare Access, so the first click asks for that login.
 
 ## Admin logs (`/admin?tab=logs`, 2026-11-27)
 
