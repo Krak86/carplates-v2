@@ -8,6 +8,10 @@
       "command": "npx",
       "args": ["shadcn@latest", "mcp"]
     },
+    "strapi-docs": {
+      "type": "http",
+      "url": "https://strapi-docs.mcp.kapa.ai"
+    },
     "webmcp": {
       "command": "npx",
       "args": ["-y", "@jason.today/webmcp@latest", "--mcp"]

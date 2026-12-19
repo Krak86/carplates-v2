@@ -38,6 +38,8 @@ packages/graphql/schema.graphql
 .claude/skills/vue-pinia-best-practices
 .claude/skills/vue-testing-best-practices
 .claude/skills/create-adaptable-composable
+.claude/skills/strapi-docs-mcp
+.claude/skills/strapi-version-upgrade
 .claude/skills/playwright-cli
 .claude/skills/mcp-builder
 docs/vendored-skills-licenses
