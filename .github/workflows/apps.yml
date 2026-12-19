@@ -136,6 +136,7 @@ jobs:
           cache: npm
           cache-dependency-path: apps/cms/package-lock.json
       - run: npm ci
+      - run: npm test
       - run: npm run build
 
   # Phase 7 fills this in: composer + phpcs + PHPStan, wp-scripts build, Playground e2e.
