@@ -31,6 +31,7 @@ const brandStrings = {
     'Auth.form.welcome.subtitle': 'Log in to manage the content of carsua.app',
     'app.components.LeftMenu.navbrand.title': 'Cars UA',
     'app.components.LeftMenu.navbrand.workplace': 'CMS',
+    'carsua.menu.site': 'Site',
     'carsua.menu.mainAdmin': 'Site admin'
   },
   uk: {
@@ -38,6 +39,7 @@ const brandStrings = {
     'Auth.form.welcome.subtitle': 'Увійдіть, щоб керувати контентом carsua.app',
     'app.components.LeftMenu.navbrand.title': 'Cars UA',
     'app.components.LeftMenu.navbrand.workplace': 'CMS',
+    'carsua.menu.site': 'Сайт',
     'carsua.menu.mainAdmin': 'Адмінка сайту'
   },
   ru: {
@@ -45,15 +47,20 @@ const brandStrings = {
     'Auth.form.welcome.subtitle': 'Войдите, чтобы управлять контентом carsua.app',
     'app.components.LeftMenu.navbrand.title': 'Cars UA',
     'app.components.LeftMenu.navbrand.workplace': 'CMS',
+    'carsua.menu.site': 'Сайт',
     'carsua.menu.mainAdmin': 'Админка сайта'
   }
 }
 
-// The site's own admin (apps/web /admin). An absolute https `to` is rendered by Strapi's main nav as a plain anchor (MainNav/NavLink.mjs `isExternalLink`), so the click leaves the SPA in the same tab; no `Component`, so no route is registered.
-const SITE_ADMIN_URL = 'https://carsua.app/admin'
+// The main site and its own admin (apps/web /admin). Local Strapi (any localhost port) links the local site (`pnpm dev`, :5173), every other host the production one. Decided at runtime from the hostname, so one build serves both. An absolute http(s) `to` is rendered by Strapi's main nav as a plain anchor (MainNav/NavLink.mjs `isExternalLink`), so the click leaves the SPA in the same tab; no `Component`, so no route is registered.
+const SITE_ORIGIN = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+  ? 'http://localhost:5173'
+  : 'https://carsua.app'
+const SITE_URL = `${SITE_ORIGIN}/`
+const SITE_ADMIN_URL = `${SITE_ORIGIN}/admin`
 
-// Own inline icon: `@strapi/icons` is not a declared dependency of this app (npm lockfile of its own), the nav accepts any component.
-const SiteAdminIcon = (props: Record<string, unknown>) =>
+// Own inline icons: `@strapi/icons` is not a declared dependency of this app (npm lockfile of its own), the nav accepts any component.
+const makeIcon = (path: string) => (props: Record<string, unknown>) =>
   createElement(
     'svg',
     {
@@ -66,11 +73,21 @@ const SiteAdminIcon = (props: Record<string, unknown>) =>
       strokeLinejoin: 'round',
       ...props
     },
-    createElement('path', { d: 'M7 17 17 7M8 7h9v9' })
+    createElement('path', { d: path })
   )
+const SiteIcon = makeIcon(
+  'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.300 6.300-3.800 9c-2.500-2.700-3.800-5.700-3.800-9s1.300-6.300 3.800-9'
+)
+const SiteAdminIcon = makeIcon('M7 17 17 7M8 7h9v9')
 
 export default {
   register(app: StrapiApp) {
+    app.addMenuLink({
+      to: SITE_URL,
+      icon: SiteIcon,
+      intlLabel: { id: 'carsua.menu.site', defaultMessage: 'Site' },
+      permissions: []
+    })
     app.addMenuLink({
       to: SITE_ADMIN_URL,
       icon: SiteAdminIcon,
