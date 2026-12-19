@@ -1962,7 +1962,7 @@ Order (2026-11-19): after the Twelve-Factor P2/P3 items and the Redis throttler 
 
 ## Stack expansion (plan 2026-12-12, plan only, nothing built)
 
-Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, Apollo Client 4), Angular 22 and Vue 3.5 admins, Strapi 5 CMS, Astro landing, Next.js 16 console, and (plan 2026-12-19) Spring Boot 4.2 / Java 25 (vehicle report PDF, htmx data console) and .NET 10 LTS (ML.NET valuation, Blazor partner portal) services. All in this monorepo, each app built and deployed on its own (path-filtered CI), all optional behind flags. Versions, Plan B per lib, hosting limits, CI and the small steps inside each phase: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md).
+Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, Apollo Client 4), Angular 22 and Vue 3.5 admins, Strapi 5 CMS, Astro landing, Next.js 16 console, and (plan 2026-12-19) Spring Boot 4.2 / Java 25 (vehicle report PDF, htmx data console) and .NET 10 LTS (ML.NET valuation, Blazor partner portal) services, plus (plan 2026-12-19, all optional) Microsoft 365 integrations: Power Platform connector, Power BI, Copilot Studio, SharePoint Online, Dynamics 365 / Dataverse. All in this monorepo, each app built and deployed on its own (path-filtered CI), all optional behind flags. Versions, Plan B per lib, hosting limits, CI and the small steps inside each phase: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md).
 
 - [ ] Phase U (gate): bump libs, TS 6.0, Nest 12 spike, pins doc, verify all current apps + deploy + 24 h
   - Done locally 2026-12-15: U0 small bumps, U1 TS 6.0.3 (pnpm catalog), U2 Nest 12.6.3 kept (one fix: `csp-parsers.ts` throws `BadRequestException`), U4 pins + dependabot. Build, type-check, lint, format:check, test, test:int, e2e (incl. a11y/reflow/dialog-focus) and the preview smoke pass; `lint:types` has the same 4 config-file parse errors as on TS 5.9. Also fixed: `pnpm dev` (tsx) failed to boot, `ThrottlerGuard` replaced by `AppThrottlerGuard` (see Version pins, Nest 12). Left: re-run the whole local gate once more from a clean state **including a `tsx` boot (`pnpm dev`) and click-through of admin tabs, chat and MCP**, CI green on `stage`, deploy, 24 h watch, then tick.
@@ -2046,7 +2046,24 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [ ] 12.2a / 12.2b Conformance suite (healthz, plate, VIN, errors; then stats, search, headers, 429)
   - [ ] 12.3 `API_APP` dev compose switch + `pnpm api:docker <app>`
   - [ ] 12.4+ alt-backends steps 3-14, one per-stack line = one box (Spring, then .NET, then FastAPI)
-- [ ] Phase 8 (last, after phases 0-7 and 9-12): security verification of the whole expansion - inventory of new entry points and secrets, `docs/security-checklist.md` re-run + `security-review`, GraphQL limits, admin access (403/401, Cloudflare Access), CSP/CORS/cookies, dependency audits, host/secret hygiene, black-box scan of the new hostnames; fix high/critical before the plan counts as done. Details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phase 8"
+- [ ] Phase 13 (optional, plan 2026-12-19): Microsoft 365 integrations, no new host, outbound only; **the phase and every box in it is optional**, drop any one on its own; public / aggregate data only until 13.10; one box = one session (<= ~150k tokens); details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phase 13"
+  - A. Pull (no API code):
+    - [ ] 13.0 (optional, owner gate) sandbox tenant + Power Apps Dataverse environment + Entra app registration, `new-technology` verdict, pins
+    - [ ] 13.1 (optional) Power Platform custom connector from the public OpenAPI doc, `integrations/power-platform/`, sample flow
+    - [ ] 13.2 (optional) Power BI template over the public API / exports, `integrations/power-bi/`
+    - [ ] 13.3 (optional) Copilot Studio agent over `/api/mcp` (guide); 13.3b (optional) Copilot Studio snippet on the `/mcp` page
+  - B. Push (needs 13.0 + 13.4):
+    - [ ] 13.4 (optional) `packages/microsoft`: Entra token, Graph + Dataverse clients, Zod, flags off, fake-fetch tests
+    - [ ] 13.5 (optional) SharePoint document library: monthly digest + stats exports uploaded by a job (`Sites.Selected`)
+    - [ ] 13.6 (optional) SharePoint list "data status" upsert + provisioning script
+    - [ ] 13.7 (optional) Prod for 13.5 / 13.6: secrets, cron through the job pattern, `docs/deploy.md`, "After deploy" boxes
+    - [ ] 13.8 (optional) Dataverse reference data: `carsua_make` / `carsua_model` from the catalog, solution in the repo, nightly idempotent upsert (never hard delete)
+  - C. Events and enrichment (needs 13.4):
+    - [ ] 13.9 (optional) `/contact` + AI chat feedback -> Dataverse lead / case or SharePoint item through the BullMQ queue; privacy text updated first
+    - [ ] 13.10 (optional, decision only) per-vehicle enrichment for Dynamics: legal check, keys, quotas, go / no-go (no-go drops 13.11-13.12)
+    - [ ] 13.11 (optional, needs 13.10 go) Nest `GET /api/b2b/vehicle` (key tier, separate OpenAPI doc)
+    - [ ] 13.12 (optional, needs 13.11) "Enrich vehicle" connector action + Power Automate flow (+ optional C# Dataverse plugin)
+- [ ] Phase 8 (last, after phases 0-7 and 9-13, minus any consciously dropped): security verification of the whole expansion - inventory of new entry points and secrets, `docs/security-checklist.md` re-run + `security-review`, GraphQL limits, admin access (403/401, Cloudflare Access), CSP/CORS/cookies, dependency audits, host/secret hygiene, black-box scan of the new hostnames; fix high/critical before the plan counts as done. Details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phase 8"
 
 ## Accessibility (WCAG 2.2 AA) (plan 2026-11-30, Steps 1-6, 2b, N1-N6, Step 4 leftovers, Step 10 text contrast, `prefers-contrast`, `forced-colors`, `/news` fix, overlay floor, wider axe coverage done 2026-12-01/02; Step 8 pause controls and Step 7 part 1 (data-table alternative for StatsMap, ColumnChart, RhythmChart, FleetScatter, ValueLineChart) done 2026-12-03; Step 7 part 2 and Step 11 (partly) done 2026-12-03; Step 8 game/tilt checks, axe coverage gaps, Step 7 part 3 (HazardMap keys, no-color-only review) and Step 11 done 2026-12-03 (2); open: owner checks in a real browser, Step 12)
 
