@@ -354,6 +354,7 @@ details.faq .prose {
 }
 
 .chart {
+  margin: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -383,9 +384,13 @@ details.faq .prose {
 .chart-bars .bar {
   display: block;
   width: 100%;
-  height: 0.9rem;
+  height: 14px;
 }
-.chart-bars .bar rect {
+.chart-bars .bar .track {
+  fill: var(--border);
+  opacity: 0.45;
+}
+.chart-bars .bar .fill {
   fill: var(--primary);
 }
 .chart-bars .num {

@@ -43,9 +43,11 @@ export default function BrandChart({ bars, title, caption, countLabel, steps, fo
         {shown.map((bar, i) => (
           <li key={bar.make}>
             <a href={bar.href}>{bar.name}</a>
-            {/* An SVG rect, not a styled div: the page CSP forbids inline style attributes. */}
-            <svg className="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <rect width={Math.max(1, (bar.n / max) * 100)} height="10" rx="5" />
+            {/* An SVG rect, not a styled div: the page CSP forbids inline style attributes. No viewBox: a stretched viewBox
+                would squash the rounded ends, percentages scale only the width. */}
+            <svg className="bar" width="100%" height="14" aria-hidden="true" focusable="false">
+              <rect className="track" width="100%" height="100%" rx="4" />
+              <rect className="fill" width={`${Math.max(0.5, (bar.n / max) * 100).toFixed(2)}%`} height="100%" rx="4" />
             </svg>
             <span className="num">{formatted[i]}</span>
           </li>
