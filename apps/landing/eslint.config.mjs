@@ -11,7 +11,12 @@ export default tseslint.config(
   astro.configs.recommended,
   {
     files: ['**/*.{ts,tsx,astro}'],
-    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+      // No type-aware rules here, but typescript-eslint still infers a root dir per parse: the editor's ESLint server
+      // loads this config next to apps/admin-ng's in one process, and two inferred roots throw. Pin ours.
+      parserOptions: { tsconfigRootDir: import.meta.dirname }
+    },
     rules: {
       // Repo rule: `type` over `interface`.
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],

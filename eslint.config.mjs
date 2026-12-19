@@ -72,7 +72,10 @@ export default tseslint.config(
     plugins: localPlugins,
     languageOptions: {
       ecmaVersion: 2023,
-      sourceType: 'module'
+      sourceType: 'module',
+      // The editor's ESLint server loads several app configs in one process; typescript-eslint throws when more
+      // than one inferred tsconfigRootDir is registered (apps/landing, apps/admin-ng), so pin ours.
+      parserOptions: { tsconfigRootDir: import.meta.dirname }
     },
     settings: {
       'import-x/resolver': {
