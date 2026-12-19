@@ -42,6 +42,8 @@
     "pentest:zap": "node infra/ci/zap-scan.mjs",
     "pentest": "node infra/ci/pentest.mjs",
     "db:up": "docker compose -f infra/docker-compose.yml up -d",
+    "cms:up": "docker compose -f infra/docker-compose.yml --profile cms up -d --build cms",
+    "cms:down": "docker compose -f infra/docker-compose.yml --profile cms stop cms",
     "cms:db": "docker compose -f infra/docker-compose.yml exec -T -e STRAPI_DB_PASSWORD=strapi postgres bash -s < infra/postgres/init-strapi.sh",
     "db:down": "docker compose -f infra/docker-compose.yml down",
     "db:reset": "docker compose -f infra/docker-compose.yml down -v && docker compose -f infra/docker-compose.yml up -d",

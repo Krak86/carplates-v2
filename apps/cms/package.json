@@ -1,0 +1,46 @@
+{
+  "name": "cms",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Strapi application",
+  "scripts": {
+    "build": "strapi build",
+    "check:api": "node scripts/api-check.mjs",
+    "console": "strapi console",
+    "deploy": "strapi deploy",
+    "dev": "strapi develop",
+    "develop": "strapi develop",
+    "start": "strapi start",
+    "strapi": "strapi",
+    "test": "vitest run",
+    "upgrade": "npx @strapi/upgrade latest",
+    "upgrade:dry": "npx @strapi/upgrade latest --dry"
+  },
+  "dependencies": {
+    "@strapi/database": "5.67.0",
+    "@strapi/plugin-cloud": "5.67.0",
+    "@strapi/plugin-users-permissions": "5.67.0",
+    "@strapi/provider-upload-aws-s3": "5.67.0",
+    "@strapi/strapi": "5.67.0",
+    "pg": "8.20.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.30.6",
+    "styled-components": "6.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "18.3.33",
+    "@types/react-dom": "18.3.7",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22.0.0 <=26.x.x",
+    "npm": ">=6.0.0"
+  },
+  "strapi": {
+    "uuid": "60700eeb-4d75-4cbc-ac31-0fc3aa2ca6cf",
+    "installId": "42cf7a595704ebc2cc320e9a0ec66df73e01adf3c237fe702892b1ff80e65736"
+  }
+}

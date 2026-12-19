@@ -136,6 +136,12 @@ jobs:
           cache: npm
           cache-dependency-path: apps/cms/package-lock.json
       - run: npm ci
+      # Own lockfile, so the root `pnpm audit` never sees Strapi. Same High/Critical baseline as ci.yml (`pnpm audit --audit-level=high`); the gate adds
+      # the accepted, expiring transitive advisories of apps/cms/osv-scanner.toml, otherwise a bare `npm audit --audit-level=high` is red today.
+      - run: |
+          npm audit --json > audit.json || [ $? -eq 1 ]
+          node ../../infra/ci/npm-audit-gate.mjs audit.json osv-scanner.toml
+      - run: npm test
       - run: npm run build
 
   # Phase 7 fills this in: composer + phpcs + PHPStan, wp-scripts build, Playground e2e.

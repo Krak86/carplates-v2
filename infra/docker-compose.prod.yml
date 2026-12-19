@@ -1,10 +1,10 @@
 # Production stack. Lives on the VPS as /opt/carsua/compose/docker-compose.prod.yml (CI copies it on every api deploy;
 # paths below are relative to that folder). Only Caddy publishes ports; everything else is on the internal network.
 # Blue/green api: the deploy starts the idle colour with the new image, waits for /healthz, then stops the old one.
-# Colour tags come from /opt/carsua/compose/.env (written by the deploy): API_TAG_BLUE, API_TAG_GREEN, ALPR_TAG, INGEST_TAG, GH_OWNER, REDIS_UID, LOKI_UID.
+# Colour tags come from /opt/carsua/compose/.env (written by the deploy): API_TAG_BLUE, API_TAG_GREEN, ALPR_TAG, INGEST_TAG, CMS_TAG, GH_OWNER, REDIS_UID, LOKI_UID.
 # No `latest` fallback: compose needs every tag to parse the file, so lib.sh seeds a missing one with the placeholder `unset`
 # (never pulled by a deploy script: each pulls only the service whose tag it just set).
-# Networks (security-wiki step 13): `edge` = caddy + api; `backend` = api, postgres, redis, ingest, loki, vector; `alpr_net` = api + alpr and is
+# Networks (security-wiki step 13): `edge` = caddy + api + cms; `backend` = api, cms, postgres, redis, ingest, loki, vector; `alpr_net` = api + alpr and is
 # `internal: true` (no route out), so alpr, which parses untrusted images, can reach neither Postgres nor Redis nor the internet.
 # Images are pinned by tag AND digest (step 15): `tag@sha256:...`. Dependabot (docker-compose, /infra) bumps both together.
 name: carsua
@@ -83,6 +83,46 @@ services:
     pids_limit: 256
     networks: [alpr_net]
     cpus: 3 # of 6 (Cloud VPS 6); ONNX Runtime sizes its thread pool from the host cores, so a low quota throttles it
+    logging: *logging
+
+  # Strapi CMS (apps/cms, Phase 3 step 3.8): https://cms.carsua.app, /admin sits behind Cloudflare Access. Own database `strapi` + role `strapi`
+  # (infra/postgres/init-strapi.sh, run by deploy-cms.sh: the initdb hook never runs on this existing volume). Nothing else depends on it
+  # (the api and the web app never call it). Secrets and R2 keys come from ../env/cms.env (written by deploy-cms.yml, mode 600); the fixed
+  # settings are below. Media goes to the R2 bucket (UPLOAD_PROVIDER=aws-s3, the CMS refuses to boot with a half-set R2), so the root
+  # filesystem is read-only and public/uploads is a tmpfs: a stray local upload would vanish on restart instead of filling the disk.
+  # DATABASE_POOL_MAX: the `strapi` role has CONNECTION LIMIT 20 (init-strapi.sh); keep one container well under it (a rolling restart briefly
+  # holds two). Health check comes from the image (HEALTHCHECK in apps/cms/Dockerfile, /_health).
+  cms:
+    image: ghcr.io/${GH_OWNER}/carsua-cms:${CMS_TAG:?CMS_TAG not set}
+    restart: unless-stopped
+    env_file: [{ path: ../env/cms.env, required: false }] # DATABASE_PASSWORD, the 6 Strapi secrets, CMS_R2_*; deploy-cms.sh refuses to start without it
+    environment:
+      NODE_ENV: production
+      IS_PROXIED: 'true' # trust X-Forwarded-Proto from Caddy / Cloudflare (Secure admin cookies)
+      PUBLIC_URL: https://cms.carsua.app
+      UPLOAD_PROVIDER: aws-s3
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: '5432'
+      DATABASE_NAME: strapi
+      DATABASE_USERNAME: strapi
+      DATABASE_SSL: 'false' # internal network
+      DATABASE_POOL_MIN: '0'
+      DATABASE_POOL_MAX: '4'
+      STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE: uk # default locale on first boot (src/bootstrap/locales.ts then adds ru + en)
+    depends_on:
+      postgres: { condition: service_healthy }
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m # uploads land here before R2 (formidable); the 25 MB limit in apps/cms/src/utils/hardening-config.ts fits twice; counts toward mem_limit
+      - /app/.tmp:size=128m
+      - /app/public/uploads:size=64m
+    stop_grace_period: 30s
+    mem_limit: 768m
+    pids_limit: 256
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    networks: [edge, backend]
     logging: *logging
 
   # Scheduled ingest jobs: never started by `up`; the deploy user's crontab runs `docker compose run --rm ingest …` via infra/vps/run-ingest.sh.

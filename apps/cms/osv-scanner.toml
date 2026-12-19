@@ -1,0 +1,14 @@
+# Accepted advisories for apps/cms (read by osv-scanner for apps/cms/package-lock.json AND by infra/ci/npm-audit-gate.mjs for the
+# `npm audit` step in apps.yml, so there is one list). Both are transitive in Strapi 5.67.0 (the latest release, 2026-12-19) and cannot be
+# fixed from this repo without breaking the admin: an `overrides` bump is a major (react-router 6 -> 7, zod 3 -> 4) in packages Strapi pins.
+# Each entry expires: when ignoreUntil passes, the gate fails until someone re-checks for a Strapi release that fixes it.
+
+[[IgnoredVulns]]
+id = "GHSA-x8j4-g9rr-8j87"
+ignoreUntil = 2027-02-28
+reason = "react-router 6.x ReDoS in matchPath / matchRoutes: only bundled in the admin SPA (client side), which is behind Cloudflare Access and the admin login; no server-side route matching on user input. Fix needs react-router 7 (Strapi major)."
+
+[[IgnoredVulns]]
+id = "GHSA-mrhx-c7xc-m3w5"
+ignoreUntil = 2027-02-28
+reason = "zod 3.25.x (koa-body, koa-session) memory exhaustion on oversized constrained collections: those packages use zod for their own options, not for request data; Strapi's own zod 4.6.7 is already past the fix. Fix needs koa-body / koa-session to move to zod 4."

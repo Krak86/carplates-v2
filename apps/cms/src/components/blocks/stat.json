@@ -1,0 +1,28 @@
+{
+  "collectionName": "components_blocks_stats",
+  "info": {
+    "displayName": "Stat",
+    "icon": "chart-bar"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "maxLength": 120
+    },
+    "value": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60
+    },
+    "unit": {
+      "type": "string",
+      "maxLength": 30
+    },
+    "note": {
+      "type": "text",
+      "maxLength": 240
+    }
+  }
+}

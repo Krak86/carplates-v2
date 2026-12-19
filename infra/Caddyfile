@@ -8,7 +8,8 @@
 	}
 }
 
-www.carsua.app {
+# Origin TLS shared by every vhost: the Cloudflare origin certificate (covers carsua.app and *.carsua.app) + Authenticated Origin Pulls.
+(origin_tls) {
 	tls /certs/origin.pem /certs/origin.key {
 		# Authenticated Origin Pulls (docs/origin-hardening-plan.md H2): Cloudflare presents our per-zone client cert on the origin leg.
 		# Enforced: a direct hit without Cloudflare's client cert fails the TLS handshake. Escape hatch: Zone-level AOP toggle off + mode verify_if_given, deploy.
@@ -17,18 +18,15 @@ www.carsua.app {
 			trust_pool file /certs/cf-aop.pem
 		}
 	}
+}
+
+www.carsua.app {
+	import origin_tls
 	redir https://carsua.app{uri} permanent
 }
 
 carsua.app {
-	tls /certs/origin.pem /certs/origin.key {
-		# Authenticated Origin Pulls (docs/origin-hardening-plan.md H2): Cloudflare presents our per-zone client cert on the origin leg.
-		# Enforced: a direct hit without Cloudflare's client cert fails the TLS handshake. Escape hatch: Zone-level AOP toggle off + mode verify_if_given, deploy.
-		client_auth {
-			mode require_and_verify
-			trust_pool file /certs/cf-aop.pem
-		}
-	}
+	import origin_tls
 	# Stock Caddy has no Brotli encoder. Cloudflare passes an already-compressed origin response through unchanged (verified
 	# 2026-10-28: browsers got gzip), but compresses an uncompressed one itself - to Brotli when the browser accepts it.
 	# So requests that came through Cloudflare are sent plain; only direct hits (no CF-Connecting-IP) are compressed here.
@@ -171,5 +169,44 @@ carsua.app {
 				status 503
 			}
 		}
+	}
+}
+
+# Strapi CMS (apps/cms, Phase 3 step 3.8). /admin is additionally gated by Cloudflare Access (Zero Trust app "CMS admin" on cms.carsua.app/admin*),
+# which is enforced at Cloudflare's edge: this vhost only accepts requests that came through Cloudflare (AOP above). /api/* and /_health stay public
+# (read-only, published content only: apps/cms/src/policies). Strapi's strapi::security sets its own CSP, frame options and HSTS (helmet defaults), and the
+# apex HSTS (includeSubDomains, preload) already covers this host. It turns COOP, CORP, COEP and Origin-Agent-Cluster **off** (checked in
+# @strapi/core/dist/middlewares/security.js, 5.67.0), so Caddy sets them here. They are safe for the whole host: the admin SPA opens no popups and loads
+# nothing cross-origin that needs COEP, /api answers JSON that browsers on carsua.app read through CORS (CORP only restricts no-cors loads), and media is served
+# from media.carsua.app, not from here. No `encode` (Cloudflare compresses), no maintenance flag (the CMS is not part of the public site).
+cms.carsua.app {
+	import origin_tls
+	header {
+		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+		# Not same-origin-allow-popups like the site: the admin opens no sign-in popups (Cloudflare Access redirects), so the strict value is free.
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-site"
+		Origin-Agent-Cluster "?1"
+		# (X-Permitted-Cross-Domain-Policies: Strapi already sends "none" itself, helmet default.)
+		# Do not advertise the server software (Strapi's strapi::poweredBy is dropped in config/middlewares.ts, so there is no X-Powered-By to strip).
+		-Server
+	}
+	# Media uploads pass through Strapi on their way to R2. 100 MB is also Cloudflare's request body cap on the free plan, so a bigger file never arrives anyway.
+	request_body {
+		max_size 100MB
+	}
+	log {
+		output stdout
+		format json
+	}
+	log_skip /_health
+	reverse_proxy cms:1337 {
+		# Cloudflare appends to XFF and the client can pre-set it; only the verified IP goes upstream.
+		header_up X-Forwarded-For {client_ip}
+	}
+	handle_errors 502 503 504 {
+		header Cache-Control "no-store"
+		header Retry-After 30
+		respond "CMS is starting or restarting, retry in a minute." 503
 	}
 }

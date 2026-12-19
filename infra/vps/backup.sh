@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Off-box backups to an S3-compatible bucket (Cloudflare R2 free tier). Run on the VPS by cron (installed by bootstrap.sh):
-#   backup.sh nightly   03:30 — `app` tables (users, sessions, settings…) + the registry tables that cannot be rebuilt
+#   backup.sh nightly   03:30 — `app` tables (users, sessions, settings…) + the registry tables that cannot be rebuilt,
+#                       then the whole CMS database `strapi` (all Strapi content; own prefix `strapi/`, skipped until the CMS was deployed once)
 #   backup.sh full      after each monthly ingest (manual until ingest-cron exists) — whole DB minus the `app` schema (account data lives only in the 14-day nightlies), keeps the newest 2
 #   backup.sh archive   mirrors /opt/carsua/archive (data.gov.ua source ZIPs) to the bucket
 #   backup.sh logs      03:50 — yesterday's and older Vector log archives (/opt/carsua/logs/*.ndjson.gz) to the separate Backblaze B2 bucket
@@ -54,6 +55,23 @@ case "$MODE" in
     rclone copyto "$f" "R2:$BACKUP_BUCKET/nightly/$(basename "$f")"
     rclone delete "R2:$BACKUP_BUCKET/nightly" --min-age 14d || echo "warn: some old nightlies are locked, retry next run" >&2
     rm -f "$f"
+
+    # CMS content: DB `strapi` (articles, FAQ, roles, API token hashes, media metadata; the media files themselves live in R2). Nothing else can rebuild
+    # it, so it gets the same encrypt + upload + 14-day retention as the nightly. Dumped as the superuser like the dumps above (no extra
+    # secret on the host); the `strapi` role stays confined to its own DB. The database only exists after the first deploy-cms.sh run, so before that
+    # this is a no-op instead of a failed nightly. A dump failure after that is a real failure (set -e, /fail ping). Immutability: add an R2 bucket
+    # lock rule on the `strapi/` prefix like nightly/ and full/ (docs/deploy.md "Encrypted, immutable dumps"); until then the retention below deletes freely.
+    # (Captured first: `grep -q` in a pipe can exit early and fail the pipeline under pipefail.)
+    databases="$($PG sh -c 'psql -U "$POSTGRES_USER" -d postgres -Atc "SELECT datname FROM pg_database"')"
+    if grep -qx strapi <<<"$databases"; then
+      f="$STAGE/strapi-$STAMP.dump$SUFFIX"
+      $PG sh -c 'pg_dump -Fc -Z 6 -U "$POSTGRES_USER" strapi' | encrypt > "$f"
+      rclone copyto "$f" "R2:$BACKUP_BUCKET/strapi/$(basename "$f")"
+      rclone delete "R2:$BACKUP_BUCKET/strapi" --min-age 14d || echo "warn: some old strapi dumps are locked, retry next run" >&2
+      rm -f "$f"
+    else
+      echo "skip: database strapi does not exist yet (the CMS was never deployed)"
+    fi
     ;;
   full)
     f="$STAGE/full-$STAMP.dump$SUFFIX"

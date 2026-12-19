@@ -2,15 +2,39 @@
   "mcpServers": {
     "chrome-devtools": {
       "command": "npx",
-      "args": ["chrome-devtools-mcp@latest"]
+      "args": ["chrome-devtools-mcp@1.17.0"]
     },
     "shadcn": {
       "command": "npx",
-      "args": ["shadcn@latest", "mcp"]
+      "args": ["shadcn@4.24.1", "mcp"]
+    },
+    "strapi-docs": {
+      "type": "http",
+      "url": "https://strapi-docs.mcp.kapa.ai"
     },
     "webmcp": {
       "command": "npx",
-      "args": ["-y", "@jason.today/webmcp@latest", "--mcp"]
+      "args": ["-y", "@jason.today/webmcp@0.1.13", "--mcp"]
+    },
+    "sentry": {
+      "type": "http",
+      "url": "https://mcp.sentry.dev/mcp"
+    },
+    "angular-cli": {
+      "command": "pnpm",
+      "args": ["--dir", "apps/admin-ng", "exec", "ng", "mcp", "--read-only"]
+    },
+    "cloudflare-docs": {
+      "type": "http",
+      "url": "https://docs.mcp.cloudflare.com/mcp"
+    },
+    "cloudflare": {
+      "type": "http",
+      "url": "https://mcp.cloudflare.com/mcp"
+    },
+    "posthog": {
+      "type": "http",
+      "url": "https://mcp.posthog.com/mcp?readonly=true&features=insights,product_analytics,web_analytics,error_tracking,docs"
     }
   }
 }

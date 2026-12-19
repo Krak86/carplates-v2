@@ -1,5 +1,7 @@
 # Alternative backends: Spring Boot, .NET 10, FastAPI (plan 2026-12-08, docs only, nothing built)
 
+> **Folded into [stack-expansion-plan.md](stack-expansion-plan.md) as the optional Phase 12 (2026-12-19).** Step numbers below stay as they are. Step 1.2 (contract export) moved to Phase 9.1. Spring and .NET start from the Phase 10 / 11 skeletons and rules (`services/spring`, `services/dotnet`) instead of `apps/api-spring` and `apps/api-dotnet`; FastAPI is the only brand-new stack. Each per-stack line below counts as one session-sized box (<= ~150k tokens).
+
 Learning / showcase, not a need: prod stays on NestJS (`apps/api`). Goal: re-implement a **core slice** of the API in three stacks,
 each in its own folder with its own Dockerfile, and switch between all four with **one env var** the Twelve-Factor way.
 NestJS stays the **reference implementation and the contract owner**; full parity is out of scope (64 controllers, ~169 endpoints,

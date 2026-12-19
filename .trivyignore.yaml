@@ -1,4 +1,13 @@
 # Scoped trivy waivers (passed with --ignorefile in security.yml and infra/ci/security-check.mjs). Keep each entry justified.
+vulnerabilities:
+  - id: CVE-2026-139998
+    paths:
+      - apps/cms/package-lock.json
+    expired_at: 2027-02-28
+    statement: >-
+      react-router 6.x ReDoS (same advisory as GHSA-x8j4-g9rr-8j87 accepted in apps/cms/osv-scanner.toml, keep the dates in step).
+      Transitive in Strapi 5.67.0 (admin SPA, client side, behind Cloudflare Access); the fix is react-router 7 / 8, a Strapi major.
+      Expires so the gate fails again once someone should re-check for a Strapi release that fixes it.
 misconfigurations:
   - id: DS-0002
     paths:

@@ -42,6 +42,35 @@ services:
       - '127.0.0.1:8025:8025'
     logging: *logging
 
+  # Optional, profile `cms`: Strapi (apps/cms) in production mode on http://localhost:1337 (admin at /admin), DB `strapi` on the postgres above.
+  # `pnpm cms:up` (builds the image). Content types are files in apps/cms/src/api; to edit them in the admin UI use `pnpm dev:cms` on the host instead.
+  # The secrets below are dev-only placeholders, never reuse them; prod gets real ones from infra/vps/deploy-cms.sh.
+  cms:
+    build: ../apps/cms
+    image: carsua-cms:dev
+    profiles: [cms]
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: '5432'
+      DATABASE_NAME: strapi
+      DATABASE_USERNAME: strapi
+      DATABASE_PASSWORD: strapi
+      DATABASE_SSL: 'false'
+      APP_KEYS: dev-key-a,dev-key-b,dev-key-c,dev-key-d
+      API_TOKEN_SALT: dev-api-token-salt
+      ADMIN_JWT_SECRET: dev-admin-jwt-secret
+      TRANSFER_TOKEN_SALT: dev-transfer-token-salt
+      JWT_SECRET: dev-jwt-secret
+      ENCRYPTION_KEY: dev-encryption-key
+      STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE: uk # default locale on first boot (src/bootstrap/locales.ts then adds ru + en)
+    ports:
+      - '127.0.0.1:1337:1337'
+    logging: *logging
+
   # Optional: shared throttler counters, like production. Without REDIS_URL the api throttles in memory (tests never need this).
   # Try it: `docker compose up -d redis` + REDIS_URL=redis://localhost:6379 in apps/api/.env. No password, bound to localhost only.
   redis:

@@ -101,8 +101,10 @@ describe('infra/Caddyfile security headers', () => {
     expect(varRows.get('csp_frame_frame_ancestors')).toBe("frame-ancestors 'self'")
   })
 
-  it('COOP is same-origin-allow-popups and set exactly once (same-origin would break the Google / Telegram popups)', () => {
-    const rows = [...caddyfile.matchAll(/^\s*Cross-Origin-Opener-Policy\s+"([^"]*)"/gm)]
+  it('COOP is same-origin-allow-popups on the site and set exactly once there (same-origin would break the Google / Telegram popups)', () => {
+    // The CMS vhost (last in the file) has its own, stricter value: see its describe block.
+    const site = caddyfile.slice(0, caddyfile.search(/^cms\.carsua\.app \{$/m))
+    const rows = [...site.matchAll(/^\s*Cross-Origin-Opener-Policy\s+"([^"]*)"/gm)]
     expect(rows).toHaveLength(1)
     expect(rows[0]?.[1]).toBe('same-origin-allow-popups')
   })
@@ -168,5 +170,56 @@ describe('infra/Caddyfile Angular admin (/admin-ng/)', () => {
 
   it('compose mounts the release folder read-only', () => {
     expect(compose).toContain('../admin-ng:/srv/admin-ng:ro')
+  })
+})
+
+describe('infra/Caddyfile CMS vhost (cms.carsua.app, Phase 3 step 3.8)', () => {
+  const vhost = (name: string): string => {
+    const start = caddyfile.search(new RegExp(`^${name.replaceAll('.', '\\.')} \\{$`, 'm'))
+    expect(start, `${name} vhost`).toBeGreaterThan(-1)
+    return caddyfile.slice(start, caddyfile.indexOf('\n}\n', start))
+  }
+  const cms = vhost('cms.carsua.app')
+
+  it('every vhost takes the origin certificate + Authenticated Origin Pulls from one shared snippet', () => {
+    const snippet = caddyfile.slice(caddyfile.indexOf('(origin_tls) {'), caddyfile.indexOf('www.carsua.app {'))
+    expect(snippet).toContain('tls /certs/origin.pem /certs/origin.key')
+    expect(snippet).toContain('mode require_and_verify')
+    for (const name of ['www.carsua.app', 'carsua.app', 'cms.carsua.app'])
+      expect(vhost(name), name).toMatch(/^\s*import origin_tls$/m)
+    // No vhost may carry its own tls line: a copy that drifts could drop the client-certificate check.
+    expect(caddyfile.match(/^\s*tls\s/gm)).toHaveLength(1)
+  })
+
+  it('proxies to the cms container only, never to the api', () => {
+    expect(cms).toMatch(/reverse_proxy cms:1337\b/)
+    expect(cms).not.toContain('api-blue')
+    expect(cms).not.toContain('api-green')
+  })
+
+  it('leaves the CSP to Strapi (strapi::security) and adds none of the site CSP rows', () => {
+    expect(cms).not.toMatch(/Content-Security-Policy/i)
+    expect(cms).not.toContain('{vars.')
+  })
+
+  it('does not advertise the server software and allows media uploads up to the Cloudflare body cap', () => {
+    expect(cms).toMatch(/^\s*-Server$/m)
+    // Strapi no longer sends X-Powered-By (strapi::poweredBy is dropped), so Caddy has nothing to strip.
+    expect(cms).not.toMatch(/^\s*-X-Powered-By$/m)
+    expect(cms).toMatch(/max_size 100MB/)
+  })
+
+  it('sets the isolation headers Strapi leaves off (strapi::security turns COOP / CORP / COEP / Origin-Agent-Cluster off)', () => {
+    // Why: @strapi/core 5.67.0 `strapi::security` defaults crossOriginOpenerPolicy / crossOriginResourcePolicy / originAgentCluster to false
+    // (apps/cms/node_modules/@strapi/core/dist/middlewares/security.js; not read here, the api CI job has no CMS install).
+    expect(cms).toMatch(/^\s*Cross-Origin-Opener-Policy "same-origin"$/m)
+    expect(cms).toMatch(/^\s*Cross-Origin-Resource-Policy "same-site"$/m)
+    expect(cms).toMatch(/^\s*Origin-Agent-Cluster "\?1"$/m)
+    // The comment must not claim Strapi sets them again.
+    expect(caddyfile).not.toMatch(/Strapi sets its own CSP, frame, HSTS, COOP/)
+  })
+
+  it('keeps the health probe out of the access log', () => {
+    expect(cms).toMatch(/^\s*log_skip \/_health$/m)
   })
 })

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared helpers for the VPS deploy scripts (deploy-api.sh, deploy-ingest.sh, deploy-alpr.sh). Not run directly:
+# Shared helpers for the VPS deploy scripts (deploy-api.sh, deploy-ingest.sh, deploy-alpr.sh, deploy-cms.sh). Not run directly:
 #   . /opt/carsua/compose/lib.sh
 # The deploy workflows rsync it into /opt/carsua/compose/ before the script that sources it runs. The scripts themselves are piped
 # into `bash -s`, so they cannot source a sibling file by relative path; hence the absolute path.
@@ -24,7 +24,7 @@ export COMPOSE_FILE=docker-compose.prod.yml
 touch .env
 # docker-compose.prod.yml has no `latest` fallback and needs every tag to parse, so a tag that was never deployed gets a placeholder
 # (an image tagged `unset` never exists: starting that service fails loudly instead of pulling whatever `latest` is).
-for _k in API_TAG_BLUE API_TAG_GREEN ALPR_TAG INGEST_TAG; do grep -q "^${_k}=" .env || echo "${_k}=unset" >> .env; done
+for _k in API_TAG_BLUE API_TAG_GREEN ALPR_TAG INGEST_TAG CMS_TAG; do grep -q "^${_k}=" .env || echo "${_k}=unset" >> .env; done
 unset _k
 # Redis runs as the deploy user so it can write the bind-mounted ../redisdata (created here, owned by deploy, never root).
 mkdir -p ../redisdata
@@ -67,13 +67,13 @@ pull_image() {
   return 1
 }
 
-# wait_healthy SERVICE: poll the container health check for up to ~90 s. Returns 1 on timeout and leaves the last status in
+# wait_healthy SERVICE [POLLS]: poll the container health check every 2 s, 45 times (~90 s) unless POLLS says otherwise. Returns 1 on timeout and leaves the last status in
 # HEALTH_STATUS. </dev/null on every docker call: the callers are piped into `bash -s`, and a command reading stdin would eat the script.
 wait_healthy() {
   local cid
   cid="$(docker compose ps -q "$1" </dev/null)"
   HEALTH_STATUS=none
-  for _ in $(seq 1 45); do
+  for _ in $(seq 1 "${2:-45}"); do
     HEALTH_STATUS="$(docker inspect --format '{{.State.Health.Status}}' "$cid" 2>/dev/null </dev/null || echo none)"
     [ "$HEALTH_STATUS" = healthy ] && return 0
     sleep 2
