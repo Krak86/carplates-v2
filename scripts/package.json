@@ -184,7 +184,7 @@
     "drizzle-orm": "0.45.4",
     "iconv-lite": "^0.7.3",
     "pg": "^8.23.1",
-    "read-excel-file": "9.3.28",
+    "read-excel-file": "9.3.29",
     "unzipper": "^0.12.5",
     "zod": "catalog:"
   },
