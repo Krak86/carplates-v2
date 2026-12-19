@@ -6,6 +6,7 @@
   "scripts": {
     "build": "strapi build",
     "check:api": "node scripts/api-check.mjs",
+    "seed:articles": "node scripts/seed-articles.mjs",
     "console": "strapi console",
     "deploy": "strapi deploy",
     "dev": "strapi develop",
