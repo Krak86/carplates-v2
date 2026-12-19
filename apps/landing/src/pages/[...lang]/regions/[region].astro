@@ -5,6 +5,7 @@ import Base from '../../../layouts/Base.astro'
 import { env } from '../../../env'
 import { regions, storiesIn } from '../../../lib/content'
 import { pathInAllLocales } from '../../../lib/groups'
+import { appUrl } from '../../../lib/links'
 import { LOCALES, localeFromParam, localePath, paramFromLocale } from '../../../lib/locales'
 import { breadcrumbLd, datasetLd } from '../../../lib/seo'
 import { formatNumber, formatShare, ui } from '../../../lib/ui'
@@ -120,5 +121,5 @@ const abs = (href: string) => `${env.SITE_URL}${href}`
     )
   }
 
-  <p><a class="button" href="https://carsua.app/stats">{t.openInApp}</a></p>
+  <p><a class="button" href={appUrl(env.APP_URL, 'stats')}>{t.openInApp}</a></p>
 </Base>

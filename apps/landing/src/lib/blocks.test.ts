@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { blocksSchema, blocksToHtml, blocksToText, escapeHtml, safeUrl } from './blocks.ts'
+import { blocksSchema, blocksToHtml, blocksToText, escapeHtml, safeUrl, withTrailingSlash } from './blocks.ts'
 
 describe('blocksToHtml', () => {
   it('escapes text and renders modifiers', () => {
@@ -101,5 +101,41 @@ describe('helpers', () => {
     expect(safeUrl('mailto:a@b.c')).toBe('mailto:a@b.c')
     expect(safeUrl('data:text/html,x')).toBeNull()
     expect(safeUrl('//x.y')).toBeNull()
+  })
+  it('gives a site-relative path a trailing slash (the pages are directories)', () => {
+    expect(safeUrl('/en/articles/how-to-read-tyre-markings')).toBe('/en/articles/how-to-read-tyre-markings/')
+    expect(safeUrl('/articles/x?a=1#top')).toBe('/articles/x/?a=1#top')
+  })
+  it('leaves absolute urls alone', () => {
+    expect(safeUrl('https://carsua.app/cars/bmw')).toBe('https://carsua.app/cars/bmw')
+  })
+})
+
+describe('withTrailingSlash', () => {
+  it.each([
+    ['/articles/x', '/articles/x/'],
+    ['/articles/x/', '/articles/x/'],
+    ['/', '/'],
+    ['/#faq', '/#faq'],
+    ['/stories/x#intro', '/stories/x/#intro'],
+    ['/stories/x?page=2', '/stories/x/?page=2'],
+    ['/logo.png', '/logo.png'],
+    ['/sitemap-index.xml', '/sitemap-index.xml']
+  ])('%s -> %s', (input, expected) => {
+    expect(withTrailingSlash(input)).toBe(expected)
+  })
+})
+
+describe('blocksToHtml links', () => {
+  it('renders a CMS link without a trailing slash as a working page link', () => {
+    const html = blocksToHtml([
+      {
+        type: 'paragraph',
+        children: [
+          { type: 'link', url: '/en/articles/how-to-read-tyre-markings', children: [{ type: 'text', text: 'Tyres' }] }
+        ]
+      }
+    ])
+    expect(html).toBe('<p><a href="/en/articles/how-to-read-tyre-markings/" rel="noopener">Tyres</a></p>')
   })
 })

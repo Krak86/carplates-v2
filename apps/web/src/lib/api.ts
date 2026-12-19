@@ -338,6 +338,9 @@ export class ApiError extends Error {
 /** The Strapi admin (separate host, behind Cloudflare Access); linked from the /admin page, same tab. In dev: the local Strapi (`pnpm dev:cms`, port 1337). */
 export const CMS_ADMIN_URL = import.meta.env.DEV ? 'http://localhost:1337/admin' : 'https://cms.carsua.app/admin'
 
+/** The Astro landing (apps/landing, Cloudflare Pages); linked from the /admin page, same tab. In dev: `pnpm dev:landing` (port 4321). */
+export const LANDING_URL = import.meta.env.DEV ? 'http://localhost:4321/' : 'https://data.carsua.app/'
+
 /** A 429 from the per-IP throttle (the UI says "wait about 30 s"; the same check serves the chat `rate` error). */
 export const isRateLimited = (err: unknown): boolean => err instanceof ApiError && err.status === 429
 

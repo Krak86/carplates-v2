@@ -91,11 +91,22 @@ export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, ch => ESCAPES[ch] ?? ch)
 }
 
+/**
+ * A site-relative path always ends in `/`: every landing page is a directory (`trailingSlash: 'always'`), and an editor
+ * writes `/en/articles/x`. The query and the fragment stay where they are.
+ */
+export function withTrailingSlash(path: string): string {
+  const [head = '', ...rest] = path.split(/(?=[?#])/)
+  const tail = rest.join('')
+  const last = head.slice(head.lastIndexOf('/') + 1)
+  return head.endsWith('/') || last.includes('.') ? path : `${head}/${tail}`
+}
+
 /** Only web links, mail links and site-relative paths: a `javascript:` or `data:` url from the CMS renders as plain text. */
 export function safeUrl(url: string): string | null {
   const v = url.trim()
   if (/^https?:\/\//i.test(v) || /^mailto:/i.test(v)) return v
-  if (v.startsWith('/') && !v.startsWith('//')) return v
+  if (v.startsWith('/') && !v.startsWith('//')) return withTrailingSlash(v)
   return null
 }
 

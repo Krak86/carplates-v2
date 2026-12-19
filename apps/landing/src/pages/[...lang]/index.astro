@@ -6,6 +6,7 @@ import { env } from '../../env'
 import { blocksToHtml, blocksToText } from '../../lib/blocks'
 import { brands, faqsIn, landingIn, mediaUrl, regions, storiesIn } from '../../lib/content'
 import { pathInAllLocales } from '../../lib/groups'
+import { appUrl, localizeAppLink } from '../../lib/links'
 import { LOCALES, localeFromParam, localePath, paramFromLocale } from '../../lib/locales'
 import { faqLd, websiteLd } from '../../lib/seo'
 import { formatNumber, ui } from '../../lib/ui'
@@ -37,7 +38,7 @@ const bars: BrandBar[] = allBrands.slice(0, 20).map(b => ({
 }))
 const barNumbers = bars.map(b => formatNumber(b.n, locale))
 const ctaLabel = hero?.ctaLabel ?? t.ctaLookup
-const ctaUrl = hero?.ctaUrl ?? 'https://carsua.app/'
+const ctaUrl = hero?.ctaUrl ? localizeAppLink(env.APP_URL, hero.ctaUrl) : appUrl(env.APP_URL)
 
 const jsonLd = [
   websiteLd({ site: env.SITE_URL, name: t.siteName, description: t.homeDescription, locale }),
@@ -57,7 +58,7 @@ const jsonLd = [
       <section class="section" id={block.key}>
         <h2>{block.title}</h2>
         {block.body && <div class="prose" set:html={blocksToHtml(block.body, mediaUrl)} />}
-        {block.ctaUrl && block.ctaLabel && <p><a class="button" href={block.ctaUrl}>{block.ctaLabel}</a></p>}
+        {block.ctaUrl && block.ctaLabel && <p><a class="button" href={localizeAppLink(env.APP_URL, block.ctaUrl)}>{block.ctaLabel}</a></p>}
       </section>
     ))
   }

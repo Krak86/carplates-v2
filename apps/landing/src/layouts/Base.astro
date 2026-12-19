@@ -3,6 +3,7 @@ import '../styles/global.css'
 
 import { env } from '../env'
 import { hasContent } from '../lib/content'
+import { appUrl } from '../lib/links'
 import { LOCALES, HREFLANG, OG_LOCALE, alternatesFor, localePath, type Locale } from '../lib/locales'
 import { jsonLdScript, type JsonLd } from '../lib/seo'
 import { ui } from '../lib/ui'
@@ -34,6 +35,7 @@ const largeCard = image !== undefined
 const fullTitle = title.includes(t.siteName) ? title : `${title} | ${t.siteName}`
 const switcher = paths ?? { [locale]: path }
 const home = localePath(locale)
+const app = appUrl(env.APP_URL)
 const has = await hasContent(locale)
 ---
 
@@ -79,7 +81,7 @@ const has = await hasContent(locale)
           {has.articles && <a href={localePath(locale, 'articles')} aria-current={section === 'articles' ? 'page' : undefined}>{t.navArticles}</a>}
           <a href={localePath(locale, 'brands')} aria-current={section === 'brands' ? 'page' : undefined}>{t.navBrands}</a>
           <a href={localePath(locale, 'regions')} aria-current={section === 'regions' ? 'page' : undefined}>{t.navRegions}</a>
-          <a href="https://carsua.app/">{t.navApp}</a>
+          <a href={app}>{t.navApp}</a>
         </nav>
         <div class="langs" role="group" aria-label={t.language}>
           {LOCALES.map(l => {
@@ -97,7 +99,7 @@ const has = await hasContent(locale)
     <footer class="site-footer">
       <div class="wrap">
         <p>{t.dataSource}</p>
-        <p><a href="https://carsua.app/">carsua.app</a></p>
+        <p><a href={app}>carsua.app</a></p>
       </div>
     </footer>
   </body>

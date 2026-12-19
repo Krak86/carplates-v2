@@ -3730,6 +3730,8 @@
   "admin.ngHint": "Angular: состояние данных, импорт, API playground",
   "admin.cmsTitle": "CMS",
   "admin.cmsHint": "Strapi: статьи, FAQ, лендинг, медиа",
+  "admin.landingTitle": "Лендинг",
+  "admin.landingHint": "Astro: публичные истории из данных, марки, области",
   "admin.tabs.users": "Запросы на функции",
   "admin.tabs.stats": "Статистика",
   "admin.tabs.links": "Дашборды",

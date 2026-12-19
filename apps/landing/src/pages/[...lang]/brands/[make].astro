@@ -5,6 +5,7 @@ import Base from '../../../layouts/Base.astro'
 import { env } from '../../../env'
 import { brands, storiesIn } from '../../../lib/content'
 import { pathInAllLocales } from '../../../lib/groups'
+import { appUrl } from '../../../lib/links'
 import { LOCALES, localeFromParam, localePath, paramFromLocale } from '../../../lib/locales'
 import { breadcrumbLd, datasetLd } from '../../../lib/seo'
 import { formatNumber, ui } from '../../../lib/ui'
@@ -60,7 +61,7 @@ const abs = (href: string) => `${env.SITE_URL}${href}`
             {brand.models.map(m => (
               <tr>
                 <th scope="row">
-                  <a href={`https://carsua.app/cars/${brand.make}/${m.model}`}>{m.modelName}</a>
+                  <a href={appUrl(env.APP_URL, `cars/${brand.make}/${m.model}`)}>{m.modelName}</a>
                   {m.yearMin && m.yearMax ? <span class="meta"> ({m.yearMin}-{m.yearMax})</span> : null}
                 </th>
                 <td>{formatNumber(m.n, locale)}</td>
@@ -94,5 +95,5 @@ const abs = (href: string) => `${env.SITE_URL}${href}`
     )
   }
 
-  <p><a class="button" href={`https://carsua.app/cars/${brand.make}`}>{t.openInApp}</a></p>
+  <p><a class="button" href={appUrl(env.APP_URL, `cars/${brand.make}`)}>{t.openInApp}</a></p>
 </Base>

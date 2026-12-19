@@ -6,6 +6,7 @@ describe('parseEnv', () => {
   it('has production defaults and no token', () => {
     expect(parseEnv({})).toEqual({
       SITE_URL: 'https://data.carsua.app',
+      APP_URL: 'https://carsua.app',
       CMS_URL: 'https://cms.carsua.app',
       CMS_API_TOKEN: undefined,
       CARSUA_API_URL: 'https://carsua.app',
