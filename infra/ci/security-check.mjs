@@ -24,6 +24,8 @@ const checks = [
       '--ignore-unfixed',
       '--exit-code',
       '1',
+      '--ignorefile',
+      '.trivyignore.yaml',
       '--skip-dirs',
       '**/node_modules',
       '--skip-dirs',
