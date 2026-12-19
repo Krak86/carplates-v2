@@ -8,6 +8,7 @@ paths:
 
 # CI / infra / VPS
 
+- **New Docker service/image, hosted service (CDN, analytics, error tracking) or CI tool ⇒ invoke the `new-technology` skill** (vendor agent skills / MCP check, verdict recorded in `docs/vendored-skills.md`).
 - **Workflow `run:` blocks: inline only for ~15 lines of plain glue.** Longer, branching, heredoc-heavy or reused shell goes to `infra/ci/<name>.sh`
   (`bash infra/ci/<name>.sh`, secrets/inputs via the step's `env:`, never `${{ }}` inside the script; `#!/usr/bin/env bash` + `set -euo pipefail`); `ci.yml` shellchecks every tracked `*.sh` (config: `.shellcheckrc`; run locally with `pnpm lint:sh`, which falls back to a pinned Docker image when shellcheck is not installed - run it after editing any `.sh`).
 - **VPS: no passwords anywhere** (SSH key-only, `deploy` has no sudo password): never suggest `sudo …`. For root on the host give

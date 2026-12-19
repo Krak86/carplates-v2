@@ -12,7 +12,7 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, v
 
 ## Where the rules live
 
-Area conventions load automatically when you touch matching files (`.claude/rules/`). Task checklists are skills (`.claude/skills/`): `new-endpoint` · `new-public-route` · `deploy-change` · `docs-after-feature` (also the app-version rule); invoke the matching one before the change.
+Area conventions load automatically when you touch matching files (`.claude/rules/`). Task checklists are skills (`.claude/skills/`): `new-endpoint` · `new-public-route` · `deploy-change` · `docs-after-feature` (also the app-version rule) · `new-technology` (any new framework, major lib, service or app: check the vendor's agent skills / MCP first); invoke the matching one before the change.
 Vendored library skills (`docs/vendored-skills.md`): **our rules and CLAUDE.md win over them**; never hand-edit the upstream body.
 
 ## Always

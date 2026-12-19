@@ -3,7 +3,7 @@
 Library skills copied from the upstream teams into `.claude/skills/`, trimmed to our stack and pinned to a commit.
 They load on demand (only name + description sit in context). **Precedence: our `.claude/rules/*.md` and `CLAUDE.md`
 win over any vendored skill** - each rule file lists the overrides for the skills it pairs with. Do not edit the
-upstream body in place except at the marked `carsua` notes; refresh instead. Fetched 2026-12-17. Licenses:
+upstream body in place except at the marked `carsua` notes; refresh instead. **Every new technology goes through the `new-technology` skill first** (vendor skills / MCP check, verdict recorded here). Fetched 2026-12-17. Licenses:
 `docs/vendored-skills-licenses/`.
 
 ## What is vendored
@@ -42,6 +42,36 @@ and a provenance header with the source commit.
 | `strapi-custom-field`, `strapi-mcp-capabilities` (strapi/skills) | 42 KB skill + plugin templates for custom admin fields; plugin-side MCP tools. We build neither (content types + roles only)                                                                                                              | a Strapi plugin or custom field is planned |
 | `strapi-product-builder` (strapi/skills `in-progress/`)          | Upstream marks it not yet public; Strapi Cloud / Better Auth oriented, we self-host on the VPS                                                                                                                                            | it is published and fits self-hosting      |
 | `fastapi`, `pnpm`, `vitest`                                      | No verified official skill. Vitest has docs only (4 gotchas copied to CLAUDE.md)                                                                                                                                                          | an official skill ships                    |
+
+## Dev MCP servers (`.mcp.json`)
+
+Tools for Claude Code **while working on this repo**; nothing ships to carsua.app or the admin apps (the app's own `/api/mcp` connector is separate, see `docs/mcp-plan.md`). Stdio servers are pinned to an exact version, never `latest`; bump the pin on purpose. Remote servers need a one-time `/mcp` login. Checked 2026-12-19 by the `new-technology` skill.
+
+| Server            | Entry                                                                                                             | Auth                                        | Use it when                                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `chrome-devtools` | `chrome-devtools-mcp@1.17.0` (stdio)                                                                              | none                                        | prod checks after a deploy, console / network / Lighthouse (see `web-react.md`)                  |
+| `shadcn`          | `shadcn@4.24.1 mcp` (stdio)                                                                                       | none                                        | **Phase 6 (Next console) only**; `apps/web` is plain Tailwind 4 with its own `components/ui/`    |
+| `webmcp`          | `@jason.today/webmcp@0.1.13` (stdio)                                                                              | none                                        | only for a WebMCP experiment (deferred, `docs/mcp-plan.md` option 3)                             |
+| `strapi-docs`     | `https://strapi-docs.mcp.kapa.ai`                                                                                 | `/mcp` login                                | any Strapi question (Phase 3)                                                                    |
+| `sentry`          | `https://mcp.sentry.dev/mcp`                                                                                      | OAuth                                       | after every prod deploy, prod error / CSP triage ("new issues since release X?")                 |
+| `angular-cli`     | `pnpm --dir apps/admin-ng exec ng mcp --read-only` (stdio, the CLI pinned in admin-ng)                            | none                                        | working on `apps/admin-ng`: version-matched docs search, best practices, workspace info          |
+| `cloudflare-docs` | `https://docs.mcp.cloudflare.com/mcp`                                                                             | none                                        | writing cache rules, Access, Pages config                                                        |
+| `cloudflare`      | `https://mcp.cloudflare.com/mcp` (Code Mode, whole API)                                                           | OAuth: grant **read-only** permissions only | checking live cache rules / Access / DNS after a change. It can write to prod: never grant write |
+| `posthog`         | `https://mcp.posthog.com/mcp?readonly=true&features=insights,product_analytics,web_analytics,error_tracking,docs` | OAuth (not `POSTHOG_PERSONAL_API_KEY`)      | usage numbers after a deploy; `readonly=true` hides every write tool                             |
+
+Not added (reason, 2026-12-19):
+
+| Candidate                                             | Why not                                                                                                                                                                                | Add when                                        |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| TanStack docs MCP                                     | The stdio `@tanstack/cli mcp` was removed upstream (`tanstack search-docs ... --json` replaces it). The hosted `https://tanstack.com/api/mcp` answers 401 and needs an account API key | an API key is created and kept outside the repo |
+| Astro docs MCP `https://mcp.docs.astro.build/mcp`     | No Astro app yet                                                                                                                                                                       | Phase 5 step 0                                  |
+| `next-devtools-mcp`                                   | No Next app yet                                                                                                                                                                        | Phase 6 step 0                                  |
+| WordPress Abilities API + MCP Adapter                 | Young; check the WP version support first                                                                                                                                              | Phase 7                                         |
+| Postgres MCP servers                                  | The official one is archived and its "read-only" mode was bypassable; the others are Python; the dev DB holds real data. Use `docker compose exec psql` + `postgres-best-practices`    | never, unless a read-only DB role exists        |
+| Apollo GraphOS MCP                                    | We self-host Apollo Server 6, no GraphOS account; the Apollo skills are vendored                                                                                                       | we adopt GraphOS                                |
+| Context7                                              | Third-party; 2026 free-tier cut and a reported context-poisoning issue; exact pins + vendored skills cover the same ground                                                             | a lib with no docs and no skill blocks us       |
+| GitHub / Playwright / Docker / Grafana-Loki / HF MCP  | `gh` CLI, `playwright-cli` + chrome-devtools, no Docker Desktop, Loki is behind SSH, low value                                                                                         | the workflow changes                            |
+| Nest, Drizzle, React Router, Zod, Vite, Tailwind, Vue | No official MCP server (Nest and React Router have vendored skills)                                                                                                                    | re-check on a major bump                        |
 
 ## Refreshing
 

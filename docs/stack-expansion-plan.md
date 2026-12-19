@@ -141,7 +141,7 @@ Why this order: phases 1-2 need no outside account and teach the GraphQL server 
 ### Phase 0 - Prep
 
 1. (The doc already exists from the first action.) Tick boxes in `docs/stack-expansion-plan.md` as steps land.
-2. Re-run the npm version check, then add pnpm **catalog** entries for the shared versions: `react`, `react-dom`, `zod`, `graphql`, `@apollo/client`, `vite`.
+2. Re-run the npm version check **and the `new-technology` check** (vendor skills / MCP for the phase's tech; record in `docs/vendored-skills.md`), then add pnpm **catalog** entries for the shared versions: `react`, `react-dom`, `zod`, `graphql`, `@apollo/client`, `vite`.
 3. `pnpm-workspace.yaml`: add `'!apps/cms'`. Root `dev` → filter web+api+shared, plus `dev:ng`, `dev:vue`, `dev:cms`, `dev:landing`, `dev:console`.
 4. Root ESLint: ignore the `apps/admin-ng`, `admin-vue`, `landing`, `console` and `cms` folders. Each app lints itself.
 5. API: `ServiceTokenGuard` (header `x-service-token`, env `CONSOLE_SERVICE_TOKEN` in `env.ts`) + `GET /api/admin/check?email=` (is the email `role='admin'`?) with a unit test. Follow the the matching `.claude/skills/` checklist new-endpoint item.
@@ -226,6 +226,7 @@ How `apps.yml` relates to deploys: it runs on `pull_request` only, in parallel w
 
 ### Phase 5 - Astro landing `apps/landing` (Cloudflare Pages)
 
+0. Agent tooling (`new-technology`): add the Astro docs MCP (`https://mcp.docs.astro.build/mcp`, kapa, `type: http`) to `.mcp.json`, and look for an Astro skill.
 1. `pnpm create astro@latest` (7.5), static output, `@astrojs/react` for islands, `@astrojs/sitemap`.
 2. Content Layer loaders: `articles`/`dataStories` from Strapi (API token), `makes`/`regionStats` from our API, validated with Zod.
 3. Pages: `/` landing, `/stories/[slug]`, `/brands/[make]`, `/regions/[region]` (uses `@carplates/shared` regions), language routes uk/ru/en.
@@ -236,6 +237,7 @@ How `apps.yml` relates to deploys: it runs on `pull_request` only, in parallel w
 
 ### Phase 6 - Next console `apps/console` (Vercel Hobby)
 
+0. Agent tooling (`new-technology`): add `next-devtools-mcp` (pinned exact; connects to the dev server's `/_next/mcp`) to `.mcp.json`; the `shadcn` MCP entry already there serves this phase.
 1. `create-next-app@16.5` (App Router, TS, Tailwind 4, Turbopack) + shadcn.
 2. Better Auth: Google provider, stateless session. The sign-in callback calls `GET /api/admin/check` with the service token, and non-admins are refused.
 3. `lib/api.ts`: server-only fetch to the API (service token + acting email header for audit) + Apollo Client 4 for RSC (`@apollo/client-integration-nextjs`, check the version in step 0.2).
