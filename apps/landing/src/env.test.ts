@@ -10,8 +10,14 @@ describe('parseEnv', () => {
       CMS_URL: 'https://cms.carsua.app',
       CMS_API_TOKEN: undefined,
       CARSUA_API_URL: 'https://carsua.app',
-      BRANDS_LIMIT: 30
+      BRANDS_LIMIT: 30,
+      CONTENT_SOURCE: 'live'
     })
+  })
+
+  it('accepts the offline content source (CI) and rejects an unknown one', () => {
+    expect(parseEnv({ CONTENT_SOURCE: 'offline' }).CONTENT_SOURCE).toBe('offline')
+    expect(() => parseEnv({ CONTENT_SOURCE: 'cache' })).toThrow(/Invalid landing build settings/)
   })
 
   it('drops trailing slashes and treats an empty token as none', () => {

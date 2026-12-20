@@ -21,8 +21,17 @@ export const DEV_URLS = {
   app: 'http://localhost:5173'
 } as const
 
+export const CONTENT_SOURCES = ['live', 'offline'] as const
+export type ContentSource = (typeof CONTENT_SOURCES)[number]
+export const DEFAULT_CONTENT_SOURCE: ContentSource = 'live'
+
 const envSchemaFor = (urls: { site: string; app: string }) =>
   z.object({
+    /**
+     * `offline` makes every loader return an empty collection without a request. Only for GitHub CI (type-check, landing build):
+     * Cloudflare Bot Fight Mode answers 403 to runner IPs, so CI cannot read production. Cloudflare Pages and local builds stay `live`.
+     */
+    CONTENT_SOURCE: z.enum(CONTENT_SOURCES).default(DEFAULT_CONTENT_SOURCE),
     /** Public origin of this site: canonical, hreflang, sitemap, OG urls. */
     SITE_URL: urlNoSlash(urls.site),
     /** The main app (apps/web): every link from the landing to it (nav, footer, "open in app", hero CTA). */

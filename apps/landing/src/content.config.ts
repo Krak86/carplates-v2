@@ -22,6 +22,7 @@ import type { z } from 'zod'
 
 const strapi = { baseUrl: env.CMS_URL, token: env.CMS_API_TOKEN }
 const api = { baseUrl: env.CARSUA_API_URL }
+const offline = env.CONTENT_SOURCE === 'offline'
 
 function strapiLoader<S extends z.ZodType>(
   name: string,
@@ -33,6 +34,10 @@ function strapiLoader<S extends z.ZodType>(
     name,
     load: async ({ store, parseData, logger, generateDigest }) => {
       store.clear()
+      if (offline) {
+        logger.info(`${collection.path}: CONTENT_SOURCE=offline, empty`)
+        return
+      }
       for (const locale of LOCALES) {
         const entries = await fetchPublished(strapi, collection, locale, schema)
         for (const entry of entries) {
@@ -76,6 +81,7 @@ const makes = defineCollection({
     name: 'carsua-makes',
     load: async ({ store, parseData, logger, generateDigest }) => {
       store.clear()
+      if (offline) return logger.info('makes: CONTENT_SOURCE=offline, empty')
       const brands = await fetchBrands(api, env.BRANDS_LIMIT)
       for (const brand of brands) {
         const data = await parseData({ id: brand.make, data: brand })
@@ -92,6 +98,7 @@ const regionStats = defineCollection({
     name: 'carsua-region-stats',
     load: async ({ store, parseData, logger, generateDigest }) => {
       store.clear()
+      if (offline) return logger.info('regionStats: CONTENT_SOURCE=offline, empty')
       const regions = await fetchRegionStats(api)
       for (const region of regions) {
         const data = await parseData({ id: region.region, data: region })
