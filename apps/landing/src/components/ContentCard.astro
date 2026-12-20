@@ -1,7 +1,9 @@
 ---
 import { formatDate } from '../lib/ui'
 import type { Locale } from '../lib/locales'
+import type { MediaRef } from '../lib/blocks'
 import { mediaUrl } from '../lib/content'
+import { responsiveImage } from '../lib/images'
 
 type Props = {
   locale: Locale
@@ -9,19 +11,23 @@ type Props = {
   title: string
   text?: string | null | undefined
   published: string
-  cover?: { url: string; alternativeText?: string | null | undefined; width?: number | null | undefined; height?: number | null | undefined } | null | undefined
+  cover?: MediaRef | null | undefined
 }
 const { locale, href, title, text, published, cover } = Astro.props
+// Card width is at most ~20rem; never the multi-MB original.
+const img = cover ? responsiveImage(cover, mediaUrl, '(min-width: 48rem) 20rem, 100vw') : undefined
 ---
 
 <a class="card" href={href}>
   {
-    cover && (
+    cover && img && (
       <img
-        src={mediaUrl(cover.url)}
+        src={img.src}
+        srcset={img.srcset}
+        sizes={img.sizes}
         alt={cover.alternativeText ?? ''}
-        width={cover.width ?? 640}
-        height={cover.height ?? 360}
+        width={img.width ?? 640}
+        height={img.height ?? 360}
         loading="lazy"
         decoding="async"
       />

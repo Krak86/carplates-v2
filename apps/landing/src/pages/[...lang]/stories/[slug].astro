@@ -6,6 +6,7 @@ import Base from '../../../layouts/Base.astro'
 import { env } from '../../../env'
 import { blocksToHtml, blocksToText } from '../../../lib/blocks'
 import { brands, mediaUrl, regions } from '../../../lib/content'
+import { responsiveImage } from '../../../lib/images'
 import { pathsByDocument, storySegments } from '../../../lib/groups'
 import { localeFromParam, localePath, paramFromLocale } from '../../../lib/locales'
 import { articleLd, breadcrumbLd, metaDescription } from '../../../lib/seo'
@@ -31,7 +32,8 @@ const description = metaDescription(
   data.seo?.metaDescription ?? data.summary ?? (firstText?.kind === 'text' ? blocksToText(firstText.body) : data.title)
 )
 const title = data.seo?.metaTitle ?? data.title
-const image = data.cover ? mediaUrl(data.cover.url) : undefined
+const cover = data.cover ? responsiveImage(data.cover, mediaUrl, '(min-width: 48rem) 44rem, 100vw') : undefined
+const image = cover?.src
 const trail = [
   { name: t.breadcrumbHome, href: localePath(locale) },
   { name: t.storiesTitle, href: localePath(locale, 'stories') },
@@ -77,13 +79,15 @@ const abs = (href: string) => `${env.SITE_URL}${href}`
     </p>
     {data.summary && <p class="lead">{data.summary}</p>}
     {
-      data.cover && (
+      cover && (
         <img
           class="cover"
-          src={mediaUrl(data.cover.url)}
-          alt={data.cover.alternativeText ?? ''}
-          width={data.cover.width ?? 1200}
-          height={data.cover.height ?? 630}
+          src={cover.src}
+          srcset={cover.srcset}
+          sizes={cover.sizes}
+          alt={data.cover?.alternativeText ?? ''}
+          width={cover.width ?? 1200}
+          height={cover.height ?? 630}
           fetchpriority="high"
           decoding="async"
         />
