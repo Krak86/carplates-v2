@@ -1,0 +1,99 @@
+---
+import ContentCard from '../../../components/ContentCard.astro'
+import Crumbs from '../../../components/Crumbs.astro'
+import Base from '../../../layouts/Base.astro'
+import { env } from '../../../env'
+import { brands, storiesIn } from '../../../lib/content'
+import { pathInAllLocales } from '../../../lib/groups'
+import { appUrl } from '../../../lib/links'
+import { LOCALES, localeFromParam, localePath, paramFromLocale } from '../../../lib/locales'
+import { breadcrumbLd, datasetLd } from '../../../lib/seo'
+import { formatNumber, ui } from '../../../lib/ui'
+
+export async function getStaticPaths() {
+  const all = await brands()
+  return all.flatMap(brand => LOCALES.map(locale => ({ params: { lang: paramFromLocale(locale), make: brand.make }, props: { brand } })))
+}
+
+const { brand } = Astro.props
+const locale = localeFromParam(Astro.params.lang)
+const t = ui(locale)
+const path = localePath(locale, `brands/${brand.make}`)
+const related = (await storiesIn(locale)).filter(s => s.data.brandSlug === brand.make)
+const title = `${brand.makeName}: ${t.carsOnRoad.toLowerCase()}`
+const description = `${brand.makeName}: ${formatNumber(brand.n, locale)} ${t.cars}, ${formatNumber(brand.modelCount, locale)} ${t.modelsCount.toLowerCase()}.`
+const trail = [
+  { name: t.breadcrumbHome, href: localePath(locale) },
+  { name: t.brandsTitle, href: localePath(locale, 'brands') },
+  { name: brand.makeName, href: path }
+]
+const abs = (href: string) => `${env.SITE_URL}${href}`
+---
+
+<Base
+  locale={locale}
+  title={title}
+  description={description}
+  path={path}
+  paths={pathInAllLocales(`brands/${brand.make}`)}
+  section="brands"
+  jsonLd={[
+    datasetLd({ name: title, description, url: abs(path), locale, site: env.SITE_URL, publisher: t.siteName }),
+    breadcrumbLd(trail.map(i => ({ name: i.name, url: abs(i.href) })))
+  ]}
+>
+  <Crumbs trail={trail} />
+  <h1>{brand.makeName}</h1>
+  <div class="stats">
+    <div class="stat"><div class="value">{formatNumber(brand.n, locale)}</div><div class="label">{t.carsOnRoad}</div></div>
+    <div class="stat"><div class="value">{formatNumber(brand.modelCount, locale)}</div><div class="label">{t.modelsCount}</div></div>
+  </div>
+
+  {
+    brand.models.length > 0 && (
+      <section class="section">
+        <h2>{t.models}</h2>
+        <table class="table">
+          <thead>
+            <tr><th scope="col">{t.models}</th><th scope="col">{t.cars}</th></tr>
+          </thead>
+          <tbody>
+            {brand.models.map(m => (
+              <tr>
+                <th scope="row">
+                  <a href={appUrl(env.APP_URL, `cars/${brand.make}/${m.model}`)}>{m.modelName}</a>
+                  {m.yearMin && m.yearMax ? <span class="meta"> ({m.yearMin}-{m.yearMax})</span> : null}
+                </th>
+                <td>{formatNumber(m.n, locale)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="section">
+        <h2>{t.relatedStories}</h2>
+        <ul class="grid">
+          {related.map(story => (
+            <li>
+              <ContentCard
+                locale={locale}
+                href={localePath(locale, `stories/${story.data.slug}`)}
+                title={story.data.title}
+                text={story.data.summary}
+                published={story.data.publishedAt}
+                cover={story.data.cover}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <p><a class="button" href={appUrl(env.APP_URL, `cars/${brand.make}`)}>{t.openInApp}</a></p>
+</Base>

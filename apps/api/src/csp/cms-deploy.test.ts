@@ -96,6 +96,19 @@ describe('CMS deploy workflow and scripts', () => {
       expect(envWriter, container).toContain(`printf '${container}=%s\\n' "$${github}"`)
   })
 
+  it('the Pages deploy hook is optional: passed through, validated, and the hooks flag is written only when it is set', () => {
+    // Not in `required=(...)`: a CMS deploy before the Pages project exists must still work (hooks stay off).
+    const required = /required=\(([^)]*)\)/.exec(envWriter)?.[1] ?? ''
+    expect(required).not.toContain('CMS_HOOK_PAGES_URL')
+    expect(workflow).toMatch(/^\s*CMS_HOOK_PAGES_URL: \$\{\{ secrets\.CMS_HOOK_PAGES_URL \}\}$/m)
+    expect(envWriter).toContain('must be an https URL with a path')
+    const guarded =
+      /if \[ -n "\$hooks_url" \]; then\n\s*printf 'CMS_PUBLISH_HOOKS=true\\n'\n\s*printf 'CMS_HOOK_PAGES_URL=%s\\n' "\$hooks_url"\n\s*fi/
+    expect(envWriter).toMatch(guarded)
+    // The Next endpoint (phase 6) is not wired by this step.
+    expect(envWriter).not.toContain('CMS_HOOK_NEXT')
+  })
+
   it('reuses the existing R2_ENDPOINT secret for the CMS endpoint', () => {
     expect(workflow).toMatch(/^\s*CMS_R2_ENDPOINT: \$\{\{ secrets\.R2_ENDPOINT \}\}$/m)
   })

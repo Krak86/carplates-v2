@@ -1,0 +1,61 @@
+---
+import ContentCard from '../../../components/ContentCard.astro'
+import Crumbs from '../../../components/Crumbs.astro'
+import Base from '../../../layouts/Base.astro'
+import { env } from '../../../env'
+import { storiesIn } from '../../../lib/content'
+import { LOCALES, localeFromParam, localePath, paramFromLocale, type Locale } from '../../../lib/locales'
+import { breadcrumbLd } from '../../../lib/seo'
+import { ui } from '../../../lib/ui'
+
+// Only locales with at least one published story get a list page (no thin pages, nothing to noindex).
+export async function getStaticPaths() {
+  const counts = await Promise.all(LOCALES.map(async locale => [locale, (await storiesIn(locale)).length] as const))
+  const paths: Partial<Record<Locale, string>> = {}
+  for (const [locale, count] of counts) if (count > 0) paths[locale] = localePath(locale, 'stories')
+  return LOCALES.filter(locale => paths[locale] !== undefined).map(locale => ({
+    params: { lang: paramFromLocale(locale) },
+    props: { paths }
+  }))
+}
+
+const { paths } = Astro.props
+const locale = localeFromParam(Astro.params.lang)
+const t = ui(locale)
+const stories = await storiesIn(locale)
+const path = localePath(locale, 'stories')
+const trail = [
+  { name: t.breadcrumbHome, href: localePath(locale) },
+  { name: t.storiesTitle, href: path }
+]
+---
+
+<Base
+  locale={locale}
+  title={t.storiesTitle}
+  description={t.storiesIntro}
+  path={path}
+  paths={paths}
+  section="stories"
+  jsonLd={[breadcrumbLd(trail.map(i => ({ name: i.name, url: `${env.SITE_URL}${i.href}` })))]}
+>
+  <Crumbs trail={trail} />
+  <h1>{t.storiesTitle}</h1>
+  <p class="meta">{t.storiesIntro}</p>
+  <ul class="grid">
+    {
+      stories.map(story => (
+        <li>
+          <ContentCard
+            locale={locale}
+            href={localePath(locale, `stories/${story.data.slug}`)}
+            title={story.data.title}
+            text={story.data.summary}
+            published={story.data.publishedAt}
+            cover={story.data.cover}
+          />
+        </li>
+      ))
+    }
+  </ul>
+</Base>

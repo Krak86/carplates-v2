@@ -1,0 +1,33 @@
+---
+import { formatDate } from '../lib/ui'
+import type { Locale } from '../lib/locales'
+import { mediaUrl } from '../lib/content'
+
+type Props = {
+  locale: Locale
+  href: string
+  title: string
+  text?: string | null | undefined
+  published: string
+  cover?: { url: string; alternativeText?: string | null | undefined; width?: number | null | undefined; height?: number | null | undefined } | null | undefined
+}
+const { locale, href, title, text, published, cover } = Astro.props
+---
+
+<a class="card" href={href}>
+  {
+    cover && (
+      <img
+        src={mediaUrl(cover.url)}
+        alt={cover.alternativeText ?? ''}
+        width={cover.width ?? 640}
+        height={cover.height ?? 360}
+        loading="lazy"
+        decoding="async"
+      />
+    )
+  }
+  <h3>{title}</h3>
+  {text && <p>{text}</p>}
+  <p class="meta"><time datetime={published}>{formatDate(published, locale)}</time></p>
+</a>

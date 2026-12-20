@@ -25,7 +25,10 @@ jobs:
       - run: bash infra/ci/start-postgres.sh
       - uses: ./.github/actions/setup-node-pnpm
       - run: pnpm --filter @carplates/shared --filter @carplates/db --filter @carplates/ai build # other packages consume dist/
+      # `astro check` of apps/landing syncs content; runner IPs get a 403 from Cloudflare Bot Fight Mode, so it runs offline (apps/landing/src/env.ts).
       - run: pnpm type-check
+        env:
+          CONTENT_SOURCE: offline
       - run: pnpm lint
       - run: pnpm format:check
         continue-on-error: true # advisory: docs-only formatting drift must not block the deploy chain

@@ -12,6 +12,7 @@ apps/web/dist/
 .cache/
 .eslintcache
 .vite/
+.astro/
 coverage/
 
 # env / secrets

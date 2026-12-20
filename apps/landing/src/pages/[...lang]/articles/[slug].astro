@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content'
+
+import Crumbs from '../../../components/Crumbs.astro'
+import Base from '../../../layouts/Base.astro'
+import { env } from '../../../env'
+import { blocksToHtml, blocksToText } from '../../../lib/blocks'
+import { mediaUrl } from '../../../lib/content'
+import { pathsByDocument } from '../../../lib/groups'
+import { localeFromParam, localePath, paramFromLocale } from '../../../lib/locales'
+import { articleLd, breadcrumbLd, metaDescription } from '../../../lib/seo'
+import { formatDate, ui } from '../../../lib/ui'
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles')
+  const paths = pathsByDocument(articles.map(a => a.data), 'articles')
+  return articles.map(article => ({
+    params: { lang: paramFromLocale(article.data.locale), slug: article.data.slug },
+    props: { article, paths: paths.get(article.data.documentId) ?? {} }
+  }))
+}
+
+const { article, paths } = Astro.props
+const { data } = article
+const locale = localeFromParam(Astro.params.lang)
+const t = ui(locale)
+const path = localePath(locale, `articles/${data.slug}`)
+const description = metaDescription(data.seo?.metaDescription ?? data.excerpt ?? blocksToText(data.body))
+const title = data.seo?.metaTitle ?? data.title
+const image = data.cover ? mediaUrl(data.cover.url) : undefined
+const trail = [
+  { name: t.breadcrumbHome, href: localePath(locale) },
+  { name: t.articlesTitle, href: localePath(locale, 'articles') },
+  { name: data.title, href: path }
+]
+const abs = (href: string) => `${env.SITE_URL}${href}`
+---
+
+<Base
+  locale={locale}
+  title={title}
+  description={description}
+  path={path}
+  paths={paths}
+  image={image}
+  type="article"
+  section="articles"
+  jsonLd={[
+    articleLd({
+      url: abs(path),
+      headline: data.title,
+      description,
+      image,
+      published: data.publishedAt,
+      modified: data.updatedAt,
+      locale,
+      publisher: t.siteName,
+      site: env.SITE_URL
+    }),
+    breadcrumbLd(trail.map(i => ({ name: i.name, url: abs(i.href) })))
+  ]}
+>
+  <Crumbs trail={trail} />
+  <article>
+    <h1>{data.title}</h1>
+    <p class="meta">
+      {t.published}: <time datetime={data.publishedAt}>{formatDate(data.publishedAt, locale)}</time>
+    </p>
+    {
+      data.cover && (
+        <img
+          class="cover"
+          src={mediaUrl(data.cover.url)}
+          alt={data.cover.alternativeText ?? ''}
+          width={data.cover.width ?? 1200}
+          height={data.cover.height ?? 630}
+          fetchpriority="high"
+          decoding="async"
+        />
+      )
+    }
+    <div class="prose" set:html={blocksToHtml(data.body, mediaUrl)} />
+  </article>
+</Base>

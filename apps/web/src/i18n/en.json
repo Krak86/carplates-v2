@@ -3240,6 +3240,8 @@
   "admin.ngHint": "Angular: data status, imports, API playground",
   "admin.cmsTitle": "CMS",
   "admin.cmsHint": "Strapi: articles, FAQ, landing, media",
+  "admin.landingTitle": "Landing",
+  "admin.landingHint": "Astro: public data stories, brands, regions",
   "admin.tabs.users": "Feature requests",
   "admin.tabs.stats": "Statistics",
   "admin.tabs.links": "Dashboards",

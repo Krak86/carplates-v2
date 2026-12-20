@@ -4,7 +4,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router'
 
 import { Auth } from '@/core/auth'
 import { Toast } from '@/core/toast'
-import { CMS_ADMIN_URL, SIGN_IN_URL, SITE_ADMIN_URL, SITE_URL } from '@/core/urls'
+import { CMS_ADMIN_URL, LANDING_URL, SIGN_IN_URL, SITE_ADMIN_URL, SITE_URL } from '@/core/urls'
 
 type NavItem = { path: string; label: string }
 
@@ -29,4 +29,5 @@ export class Shell {
   protected readonly siteUrl = SITE_URL
   protected readonly siteAdminUrl = SITE_ADMIN_URL
   protected readonly cmsAdminUrl = CMS_ADMIN_URL
+  protected readonly landingUrl = LANDING_URL
 }

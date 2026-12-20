@@ -102,7 +102,11 @@ jobs:
       - run: pnpm --filter @carplates/shared build
       - run: pnpm --filter @carplates/landing lint
       - run: pnpm --filter @carplates/landing test
+      # Cloudflare Bot Fight Mode answers 403 to runner IPs, so CI cannot read cms.carsua.app / carsua.app: it builds with empty collections.
+      # The real build (live content) is the Cloudflare Pages one.
       - run: pnpm --filter @carplates/landing build
+        env:
+          CONTENT_SOURCE: offline
 
   console:
     needs: changes
