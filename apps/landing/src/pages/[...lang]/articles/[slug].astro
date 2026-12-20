@@ -6,6 +6,7 @@ import Base from '../../../layouts/Base.astro'
 import { env } from '../../../env'
 import { blocksToHtml, blocksToText } from '../../../lib/blocks'
 import { mediaUrl } from '../../../lib/content'
+import { responsiveImage } from '../../../lib/images'
 import { pathsByDocument } from '../../../lib/groups'
 import { localeFromParam, localePath, paramFromLocale } from '../../../lib/locales'
 import { articleLd, breadcrumbLd, metaDescription } from '../../../lib/seo'
@@ -27,7 +28,8 @@ const t = ui(locale)
 const path = localePath(locale, `articles/${data.slug}`)
 const description = metaDescription(data.seo?.metaDescription ?? data.excerpt ?? blocksToText(data.body))
 const title = data.seo?.metaTitle ?? data.title
-const image = data.cover ? mediaUrl(data.cover.url) : undefined
+const cover = data.cover ? responsiveImage(data.cover, mediaUrl, '(min-width: 48rem) 44rem, 100vw') : undefined
+const image = cover?.src
 const trail = [
   { name: t.breadcrumbHome, href: localePath(locale) },
   { name: t.articlesTitle, href: localePath(locale, 'articles') },
@@ -67,13 +69,15 @@ const abs = (href: string) => `${env.SITE_URL}${href}`
       {t.published}: <time datetime={data.publishedAt}>{formatDate(data.publishedAt, locale)}</time>
     </p>
     {
-      data.cover && (
+      cover && (
         <img
           class="cover"
-          src={mediaUrl(data.cover.url)}
-          alt={data.cover.alternativeText ?? ''}
-          width={data.cover.width ?? 1200}
-          height={data.cover.height ?? 630}
+          src={cover.src}
+          srcset={cover.srcset}
+          sizes={cover.sizes}
+          alt={data.cover?.alternativeText ?? ''}
+          width={cover.width ?? 1200}
+          height={cover.height ?? 630}
           fetchpriority="high"
           decoding="async"
         />

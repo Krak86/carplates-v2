@@ -14,11 +14,21 @@ export type TextNode = {
 export type LinkNode = { type: 'link'; url: string; children: InlineNode[] }
 export type InlineNode = TextNode | LinkNode
 
+/** One resized copy Strapi generated for an upload (`small` 500 w, `medium`, `large` 1000 w, `thumbnail`). */
+export type MediaFormat = {
+  url: string
+  width?: number | null | undefined
+  height?: number | null | undefined
+}
+
 export type MediaRef = {
   url: string
   alternativeText?: string | null | undefined
   width?: number | null | undefined
   height?: number | null | undefined
+  mime?: string | null | undefined
+  /** Missing for small uploads and for SVG. */
+  formats?: Record<string, MediaFormat> | null | undefined
 }
 
 export type ListItemNode = { type: 'list-item'; children: (InlineNode | ListNode)[] }
@@ -45,11 +55,19 @@ const inlineNodeSchema: z.ZodType<InlineNode> = z.lazy(() =>
   z.union([textNodeSchema, z.object({ type: z.literal('link'), url: z.string(), children: z.array(inlineNodeSchema) })])
 )
 
+const mediaFormatSchema: z.ZodType<MediaFormat> = z.object({
+  url: z.string(),
+  width: z.number().nullish(),
+  height: z.number().nullish()
+})
+
 export const mediaRefSchema: z.ZodType<MediaRef> = z.object({
   url: z.string(),
   alternativeText: z.string().nullish(),
   width: z.number().nullish(),
-  height: z.number().nullish()
+  height: z.number().nullish(),
+  mime: z.string().nullish(),
+  formats: z.record(z.string(), mediaFormatSchema).nullish()
 })
 
 const listNodeSchema: z.ZodType<ListNode> = z.lazy(() =>
