@@ -17,7 +17,8 @@ paths:
   `fetch` with its own timeout/size handling: `stocks` RSS, `shares/anonymize` and `safety-video` binaries, `mail` POST,
   `shares/r2-object-store`, `auth/google-id-token` (injectable fetch).
 - Env vars live in `src/env.ts` only.
-- Relative imports carry `.js` (ESM).
+- File uploads: limits come from `UPLOAD_LIMITS` (`@carplates/shared`) via `readUpload(req, range)`, no byte literals (`new-endpoint` skill "File uploads").
+- Imports carry `.js` (ESM), `@/` ones too (`@/common/cache.js`); new and edited files use `@/` for anything outside their own folder (`imports.md`).
 - A unique-constraint race surfaces as `23505`: map it to a 409, not a 500.
 - A new `/api/*` route: use the `new-endpoint` skill (throttle, cache headers, public API / MCP).
 

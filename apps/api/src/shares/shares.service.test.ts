@@ -11,7 +11,7 @@ import {
   UnsupportedMediaTypeException
 } from '@nestjs/common'
 import type { PlateCandidate } from '@carplates/shared'
-import { SHARE_MAX_ACTIVE, SHARE_MAX_ACTIVE_ADMIN, SHARE_MAX_UPLOAD_BYTES, SHARE_TTL_DAYS } from '@carplates/shared'
+import { SHARE_MAX_ACTIVE, SHARE_MAX_ACTIVE_ADMIN, SHARE_TTL_DAYS, UPLOAD_LIMITS } from '@carplates/shared'
 import sharp from 'sharp'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -232,7 +232,7 @@ describe('SharesService.create', () => {
     await expect(s.service.create('u1', { ...upload(), buffer: Buffer.alloc(0) })).rejects.toBeInstanceOf(
       BadRequestException
     )
-    const big = Buffer.concat([jpeg.subarray(0, 3), Buffer.alloc(SHARE_MAX_UPLOAD_BYTES)])
+    const big = Buffer.concat([jpeg.subarray(0, 3), Buffer.alloc(UPLOAD_LIMITS.sharePhoto.maxBytes)])
     await expect(s.service.create('u1', { ...upload(), buffer: big })).rejects.toBeInstanceOf(PayloadTooLargeException)
   })
 })

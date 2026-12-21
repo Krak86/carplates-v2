@@ -7,6 +7,7 @@ import { WsAdapter } from '@nestjs/platform-ws'
 import { FastifyAdapter } from '@nestjs/platform-fastify'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
+import { API_MULTIPART_MAX_BYTES } from '@carplates/shared'
 import { cleanupOpenApiDoc } from 'nestjs-zod'
 
 import { AppModule } from './app.module.js'
@@ -24,7 +25,7 @@ async function bootstrap(): Promise<void> {
       logger: false,
       bodyLimit: 1_048_576,
       trustProxy: env.TRUST_PROXY,
-      // Slow-request (slowloris) guard; the longest legit request is a 4 MB phone-camera upload.
+      // Slow-request (slowloris) guard; the longest legit request is the largest photo upload (API_MULTIPART_MAX_BYTES).
       requestTimeout: 60_000
     }),
     // One JSON object per line in production (docker logs, grep/jq friendly); dev keeps the coloured text.
@@ -53,7 +54,7 @@ async function bootstrap(): Promise<void> {
       if (!reply.hasHeader('referrer-policy')) reply.header('referrer-policy', 'strict-origin-when-cross-origin')
       reply.header('x-frame-options', 'SAMEORIGIN')
     })
-  await app.register(multipart, { limits: { fileSize: 4 * 1024 * 1024, files: 1, fields: 4 } })
+  await app.register(multipart, { limits: { fileSize: API_MULTIPART_MAX_BYTES, files: 1, fields: 4 } })
   registerCspParsers(app.getHttpAdapter().getInstance())
   app.enableCors({
     origin: env.NODE_ENV === 'production' ? env.PUBLIC_SITE_URL : true,

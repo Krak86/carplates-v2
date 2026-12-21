@@ -3,6 +3,7 @@ import { ApiConsumes, ApiOkResponse, ApiTags } from '@nestjs/swagger'
 import { Throttle } from '@nestjs/throttler'
 import type { FastifyRequest } from 'fastify'
 
+import { UPLOAD_LIMITS } from '@carplates/shared'
 import type { PhotoModelsResponse } from '@carplates/shared'
 
 import { AppThrottlerGuard } from '../common/app-throttler.guard.js'
@@ -36,7 +37,7 @@ export class RecognizeController {
     @Req() req: FastifyRequest,
     @Query('progress') progress?: string
   ): Promise<PlateRecognizeDto | StreamableFile> {
-    const image = await readUpload(req)
+    const image = await readUpload(req, UPLOAD_LIMITS.recognizePhoto)
     if (progress === '1') return progressResponse(onStep => this.local.recognize(image, { onStep }))
     return this.local.recognize(image)
   }
@@ -47,7 +48,7 @@ export class RecognizeController {
   @ApiConsumes('multipart/form-data')
   @ApiOkResponse({ type: PlateRecognizeDto })
   async recognizeCloud(@Req() req: FastifyRequest): Promise<PlateRecognizeDto> {
-    return this.cloud.recognize(await readUpload(req))
+    return this.cloud.recognize(await readUpload(req, UPLOAD_LIMITS.recognizePhoto))
   }
 
   @Post('vin')
@@ -56,7 +57,7 @@ export class RecognizeController {
   @ApiConsumes('multipart/form-data')
   @ApiOkResponse({ type: VinRecognizeDto })
   async recognizeVin(@Req() req: FastifyRequest): Promise<VinRecognizeDto> {
-    return this.vin.recognize(await readUpload(req))
+    return this.vin.recognize(await readUpload(req, UPLOAD_LIMITS.recognizePhoto))
   }
 
   @Post('model')
@@ -70,7 +71,7 @@ export class RecognizeController {
     @Req() req: FastifyRequest,
     @Query('progress') progress?: string
   ): Promise<PhotoModelsResponse | StreamableFile> {
-    const image = await readUpload(req)
+    const image = await readUpload(req, UPLOAD_LIMITS.recognizePhoto)
     if (progress === '1') return progressResponse(onStep => this.modelGuess.recognize(image, { onStep }))
     return this.modelGuess.recognize(image)
   }

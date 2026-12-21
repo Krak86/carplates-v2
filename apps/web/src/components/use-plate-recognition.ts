@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
-import { normalizePlate } from '@carplates/shared'
+import { UPLOAD_LIMITS, normalizePlate } from '@carplates/shared'
 import type {
   PhotoMeta,
   PhotoModelCar,
@@ -76,7 +76,7 @@ type Reads = { values: string[]; candidates: PlateCandidate[]; fromDocument?: bo
 async function readVin(file: File, signal: AbortSignal, notify: Notify): Promise<Reads> {
   const barcode = await readVinBarcode(file)
   if (barcode) return { values: [barcode], candidates: [] }
-  const shrunk = await shrinkImage(file)
+  const shrunk = await shrinkImage(file, UPLOAD_LIMITS.recognizePhoto)
   notify({ type: 'step', step: 'upload' })
   const res = await recognizeVin(shrunk, signal, uploadHandlers(notify))
   // VIN reads reuse the plate-candidate shape (key = the VIN), so the photo outlines and the "also found" chips just work.
@@ -97,7 +97,7 @@ async function readPlate(
   notify: Notify,
   onNoPlate: (cars: PhotoModelCar[]) => void
 ): Promise<Reads> {
-  const shrunk = await shrinkImage(file)
+  const shrunk = await shrinkImage(file, UPLOAD_LIMITS.recognizePhoto)
   notify({ type: 'step', step: 'upload' })
   let res: Awaited<ReturnType<typeof recognizePlate>>
   try {

@@ -3,6 +3,8 @@ import astro from 'eslint-plugin-astro'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
+import { noExternalAfterInternal } from '../../eslint-rules/import-order.mjs'
+
 // The root eslint config ignores apps/landing (own toolchain); this one lints it: `pnpm --filter @carplates/landing lint`.
 export default tseslint.config(
   { ignores: ['dist/**', '.astro/**'] },
@@ -11,6 +13,7 @@ export default tseslint.config(
   astro.configs.recommended,
   {
     files: ['**/*.{ts,tsx,astro}'],
+    plugins: { 'import-rules': { rules: { 'no-external-after-internal': noExternalAfterInternal } } },
     languageOptions: {
       globals: { ...globals.node, ...globals.browser },
       // No type-aware rules here, but typescript-eslint still infers a root dir per parse: the editor's ESLint server
@@ -18,6 +21,12 @@ export default tseslint.config(
       parserOptions: { tsconfigRootDir: import.meta.dirname }
     },
     rules: {
+      // Imports: external packages, one blank line, then own code through the `@/` alias (= src). A warning: files migrate as touched.
+      'import-rules/no-external-after-internal': 'warn',
+      'no-restricted-imports': [
+        'warn',
+        { patterns: [{ group: ['../*'], message: 'Use the @/ alias (= src) instead of parent-relative imports.' }] }
+      ],
       // Repo rule: `type` over `interface`.
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
       '@typescript-eslint/consistent-type-imports': [

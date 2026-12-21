@@ -17,11 +17,12 @@ import {
 import {
   SHARE_EXPIRED,
   SHARE_LIMIT_REACHED,
-  SHARE_MAX_UPLOAD_BYTES,
   SHARE_NO_ORIGINAL,
   SHARE_NO_PLATE,
   SHARE_TTL_DAYS,
   SHARING_UNAVAILABLE,
+  UPLOAD_LIMITS,
+  checkUploadSize,
   normalizePlate,
   shareMaxActive,
   shareTokenSchema
@@ -266,8 +267,11 @@ export class SharesService {
 
   /** Format, size and metadata checks on the raw bytes; returns the sniffed format. */
   private validateUpload(buffer: Buffer): 'jpeg' | 'webp' {
+    // The minimum size is enforced by `readUpload` (the controller); here only what a direct caller could still get wrong.
     if (buffer.byteLength === 0) throw new BadRequestException('Uploaded image is empty')
-    if (buffer.byteLength > SHARE_MAX_UPLOAD_BYTES) throw new PayloadTooLargeException('Image is too large')
+    if (checkUploadSize(buffer.byteLength, UPLOAD_LIMITS.sharePhoto) === 'too-large') {
+      throw new PayloadTooLargeException('Image is too large')
+    }
     const format = sniffShareFormat(buffer)
     if (!format) throw new UnsupportedMediaTypeException('Only JPEG and WebP photos can be shared')
     const forbidden = findForbiddenMetadata(buffer, format)

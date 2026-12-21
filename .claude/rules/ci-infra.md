@@ -14,6 +14,7 @@ paths:
 - **VPS: no passwords anywhere** (SSH key-only, `deploy` has no sudo password): never suggest `sudo …`. For root on the host give
   `docker run --rm -it --privileged --pid=host alpine nsenter -t 1 -m -u -n -i bash` (docs/deploy.md first-time setup 7) and run the commands inside it without `sudo`.
 - **Whenever you tell the user to add a GitHub variable or secret, state the scope explicitly: Repository (Settings → Secrets and variables → Actions → Repository secrets/variables) or Environment (Settings → Environments → `<name>` → Environment secrets/variables), and whether it is a secret or a variable.** Never just "add it to GitHub". Check how the consuming job reads it first (a job with `environment:` sees both scopes; one without sees repository-level only); default to repository-level unless the job is bound to an environment.
+- Caddy `request_body max_size` (api and cms sites) must stay above the upload limits in `packages/shared/src/uploadLimits.ts` / `UPLOAD_SIZE_LIMIT_BYTES`: `apps/api/src/csp/upload-walls.test.ts` guards it.
 - Adding or changing a deploy step, service, env var or image: use the `deploy-change` skill.
 - Environments: one, production. `main` deploys; `stage` is a working branch only.
 

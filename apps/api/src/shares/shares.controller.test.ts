@@ -7,6 +7,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { ThrottlerModule } from '@nestjs/throttler'
 import { Test } from '@nestjs/testing'
 import multipart from '@fastify/multipart'
+import { API_MULTIPART_MAX_BYTES } from '@carplates/shared'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { SessionGuard } from '../auth/session.guard.js'
@@ -65,7 +66,7 @@ describe('SharesController over HTTP', () => {
       .useValue(fakeSession)
       .compile()
     app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter())
-    await app.register(multipart as never, { limits: { fileSize: 4 * 1024 * 1024, files: 1, fields: 4 } })
+    await app.register(multipart as never, { limits: { fileSize: API_MULTIPART_MAX_BYTES, files: 1, fields: 4 } })
     await app.init()
     await app.getHttpAdapter().getInstance().ready()
   })

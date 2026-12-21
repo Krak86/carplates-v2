@@ -157,6 +157,19 @@ export default tseslint.config(
     }
   },
 
+  // apps/api has an @/ alias (= src; tsx + vitest resolve it, `tsc-alias` rewrites dist/). Migrated file by file:
+  // a warning, so a file you touch gets fixed. Files `e2e/` imports (`src/test/e2e-session.ts`, `int-setup.ts`) run outside the
+  // alias and must not use `@/` (they import no `../` today).
+  {
+    files: ['apps/api/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'warn',
+        { patterns: [{ group: ['../*'], message: 'Use the @/ alias (= src) instead of parent-relative imports.' }] }
+      ]
+    }
+  },
+
   // ---- apps/web : React 19 hooks + TanStack Query -----------------------------
   // eslint-plugin-react is omitted: 7.37.x calls context.getFilename(), removed
   // in ESLint 10. react-hooks (incl. the React Compiler family) covers what

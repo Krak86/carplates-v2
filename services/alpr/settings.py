@@ -12,5 +12,6 @@ API_KEY = os.environ.get("ALPR_API_KEY", "")
 if not API_KEY and os.environ.get("ALPR_ALLOW_NO_KEY") != "1":
     raise SystemExit("ALPR_API_KEY is not set; refusing to start an unauthenticated ALPR service")
 
-# The API already caps uploads at 4 MB; this is the same guard one hop later, with headroom.
+# The API already caps recognize uploads (UPLOAD_LIMITS.recognizePhoto.maxBytes in packages/shared/src/uploadLimits.ts); this is the same guard
+# one hop later, with headroom. Keep it >= that max: apps/api/src/csp/upload-walls.test.ts reads this line (keep the `N * 1024 * 1024` form).
 MAX_UPLOAD_BYTES = 6 * 1024 * 1024

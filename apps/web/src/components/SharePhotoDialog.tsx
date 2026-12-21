@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { SHARE_MAX_ACTIVE, SHARE_TTL_DAYS } from '@carplates/shared'
+import { SHARE_MAX_ACTIVE, SHARE_TTL_DAYS, UPLOAD_LIMITS } from '@carplates/shared'
 import type { CreateShareResponse, RetouchStroke } from '@carplates/shared'
 
 import { retouchErrorKey, shareErrorKey } from '@/components/share-photo.helpers'
@@ -64,7 +64,7 @@ export default function SharePhotoDialog({ file, onClose }: Props): ReactNode {
   const refreshList = (): void => void queryClient.invalidateQueries({ queryKey: myPhotoSharesQuery().queryKey })
 
   const { mutate: startCreate, ...create } = useMutation({
-    mutationFn: async (source: File) => createShare(await shrinkImage(source)),
+    mutationFn: async (source: File) => createShare(await shrinkImage(source, UPLOAD_LIMITS.sharePhoto)),
     onSuccess: share => {
       refreshList()
       // Closed while the upload was still running: nothing was confirmed, so take it back.

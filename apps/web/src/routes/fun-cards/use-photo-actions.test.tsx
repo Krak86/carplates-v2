@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
+import { UPLOAD_LIMITS } from '@carplates/shared'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
@@ -13,7 +14,6 @@ vi.mock(
   import('./photo'),
   () =>
     ({
-      MAX_UPLOAD_BYTES: 1,
       decodeImage: vi.fn(() => Promise.resolve({ naturalWidth: 3, naturalHeight: 4 })),
       imageToBlob: vi.fn(() => Promise.resolve(new Blob(['x']))),
       initialCrop: vi.fn(() => Promise.resolve({ x: 0, y: 0, width: 3, height: 4 })),
@@ -56,5 +56,19 @@ describe('usePhotoActions placeholder', () => {
     await act(() => result.current.pickAvatar({ id: 'a.webp', src: 'a.webp' }))
     expect(result.current.isDefault).toBe(false)
     await waitFor(() => expect(mocks.savePhoto).toHaveBeenCalled())
+  })
+})
+
+describe('usePhotoActions upload size', () => {
+  const imageOfSize = (bytes: number): File => new File([new Uint8Array(bytes)], 'a.jpg', { type: 'image/jpeg' })
+
+  it('rejects a file over the maximum with the size error and one under the minimum with the load error', async () => {
+    mocks.loadSavedPhoto.mockResolvedValue(undefined)
+    const { result } = renderHook(() => usePhotoActions(false))
+    await waitFor(() => expect(result.current.hasPhoto).toBe(true)) // the placeholder avatar resets the error when it opens
+    await act(() => result.current.upload(imageOfSize(UPLOAD_LIMITS.funCardPhoto.maxBytes + 1)))
+    expect(result.current.error).toBe('size')
+    await act(() => result.current.upload(imageOfSize(UPLOAD_LIMITS.funCardPhoto.minBytes - 1)))
+    expect(result.current.error).toBe('load')
   })
 })

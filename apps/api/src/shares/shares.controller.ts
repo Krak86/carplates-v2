@@ -15,7 +15,7 @@ import {
 } from '@nestjs/common'
 import { ApiConsumes, ApiTags } from '@nestjs/swagger'
 import { Throttle } from '@nestjs/throttler'
-import { retouchShareRequestSchema } from '@carplates/shared'
+import { UPLOAD_LIMITS, retouchShareRequestSchema } from '@carplates/shared'
 import type {
   CreateShareResponse,
   MySharesResponse,
@@ -58,7 +58,7 @@ export class SharesController {
   @Header('Cache-Control', 'no-store')
   @ApiConsumes('multipart/form-data')
   async create(@CurrentUser() user: SessionUser, @Req() req: FastifyRequest): Promise<CreateShareResponse> {
-    return this.shares.create(user.id, await readUpload(req), user.role)
+    return this.shares.create(user.id, await readUpload(req, UPLOAD_LIMITS.sharePhoto), user.role)
   }
 
   @Get()

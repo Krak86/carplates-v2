@@ -17,8 +17,6 @@ export const SHARE_MAX_ACTIVE_ADMIN = 50
 export function shareMaxActive(role: string | undefined): number {
   return role === 'admin' ? SHARE_MAX_ACTIVE_ADMIN : SHARE_MAX_ACTIVE
 }
-/** Largest accepted upload (the client's `shrinkImage` file is ~2.5 MB). */
-export const SHARE_MAX_UPLOAD_BYTES = 3 * 1024 * 1024
 
 /** Error messages the web maps to its own text (status in brackets). */
 export const SHARE_LIMIT_REACHED = 'SHARE_LIMIT_REACHED' // 409: delete an old share first
