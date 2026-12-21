@@ -4,6 +4,30 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-21',
+    version: 'v2.2065',
+    items: [
+      item(
+        'improved',
+        'Сторінка «Про проєкт»: короткий перелік усіх можливостей між вступом і джерелами, опис сайту історій з даних та нові джерела - Astro, Strapi, Cloudflare Pages і R2, Minfin',
+        'Страница «О проекте»: краткий перечень всех возможностей между вступлением и источниками, описание сайта историй по данным и новые источники - Astro, Strapi, Cloudflare Pages и R2, Minfin',
+        'The About page: a short list of every feature between the intro and the sources, a description of the data stories site, and new sources - Astro, Strapi, Cloudflare Pages and R2, Minfin'
+      )
+    ]
+  },
+  {
+    date: '2026-12-20',
+    version: 'v2.2061',
+    items: [
+      item(
+        'new',
+        'Сайт історій з даних data.carsua.app (українською, російською й англійською): статті про авто на цифрах реєстру, сторінки марок із графіком та сторінки областей. Сторінки статичні, швидкі й без cookie; обкладинки завантажуються у розмірі під екран',
+        'Сайт историй по данным data.carsua.app (на украинском, русском и английском): статьи об авто на цифрах реестра, страницы марок с графиком и страницы областей. Страницы статичные, быстрые и без cookie; обложки загружаются в размере под экран',
+        'A data stories site at data.carsua.app (Ukrainian, Russian and English): articles about cars built on registry figures, brand pages with a chart and region pages. The pages are static, fast and cookie-free, and cover images load at the size your screen needs'
+      )
+    ]
+  },
+  {
     date: '2026-12-18',
     version: 'v2.2008',
     items: [

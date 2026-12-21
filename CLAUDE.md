@@ -8,12 +8,11 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, v
 
 ## Layout
 
-`packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**; normalization runs at every layer) · `apps/api` (`src/<feature>/`) · `apps/web` · `apps/admin-ng` · `packages/db` (migrations) · `scripts/` (ingest/export CLIs) · `services/alpr` (Python) · `secrets/` (local-only, git-ignored; never commit).
+`packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**; normalization runs at every layer) · `apps/api` (`src/<feature>/`) · `apps/web` · `apps/admin-ng` · `apps/cms` (Strapi) · `apps/landing` (Astro) · `packages/db` (migrations) · `scripts/` (ingest/export CLIs) · `services/alpr` (Python) · `secrets/` (local-only, git-ignored; never commit).
 
-## Where the rules live
+## Rules and skills
 
-Area conventions load automatically when you touch matching files (`.claude/rules/`). Task checklists are skills (`.claude/skills/`): `new-endpoint` · `new-public-route` · `deploy-change` · `docs-after-feature` (also the app-version rule) · `new-technology` (any new framework, major lib, service or app: check the vendor's agent skills / MCP first); invoke the matching one before the change.
-Vendored library skills (`docs/vendored-skills.md`): **our rules and CLAUDE.md win over them**; never hand-edit the upstream body.
+Area conventions load by path (`.claude/rules/`). Task checklists are skills: invoke the matching one before the change (`new-endpoint`, `new-public-route`, `deploy-change`, `docs-after-feature`, `new-technology`). In vendored library skills (`docs/vendored-skills.md`) **our rules and CLAUDE.md win**; never hand-edit the upstream body.
 
 ## Always
 
@@ -21,14 +20,14 @@ Vendored library skills (`docs/vendored-skills.md`): **our rules and CLAUDE.md w
   or `registry.ingested_resources`, run `SELECT count(*) FROM registry.registrations` — thousands = synthetic, millions = real → ask.
 - **No Python on this machine** — for bulk edits use Edit (`replace_all`) or a Node/`tsx` one-off, never `python`; don't announce it.
 - **VPS: no passwords anywhere** (SSH key-only): never suggest `sudo …`; root-on-host recipe is in `ci-infra`.
-- **A literal union + its runtime list: derive one**, `as const` array + `type X = (typeof XS)[number]`. **`DEFAULT_*` stay explicit, never `LIST[0]`.**
+- **A literal union + its runtime list: derive one** (`as const` array + `(typeof XS)[number]`). **`DEFAULT_*` stay explicit, never `LIST[0]`.**
 - URLs / env vars live in one module (`apps/web/src/lib/api.ts`, `apps/api/src/env.ts`). Remove unused code.
 - Zod for **all** cross-boundary data (API responses, env, CSV rows, route params); `?.` / `??` for anything that crossed one.
-- `type` over `interface`; `pnpm format` first (not `scripts/src/fixtures`). Tests: colocated `*.test.ts(x)`; Vitest 5: `vi.fn`/`vi.mock` (never Jest APIs), `vi.mock(import('./x.js'))`, `vitest run` not watch mode.
+- `pnpm format` first (not `scripts/src/fixtures`). Tests: colocated `*.test.ts(x)`; Vitest 5 (`vi.*`, never Jest APIs; `vitest run`, not watch).
 
 ## Workflow
 
-- **One environment: production (the VPS); no staging.** Push to `main` deploys (CI re-runs on the merge); `stage` is only a working branch. Verify locally first (`pnpm dev`, `pnpm preview:prod`, the suites), then watch prod.
+- **One environment: production (the VPS); no staging.** Push to `main` deploys; `stage` is only a working branch. Verify locally first, then watch prod.
 - **Open to-dos:** `grep -n "[ ]" PLAN.md` (`⏳` = blocked); a VPS step or prod check adds its boxes under "After deploy".
 - **After every task that edited files, end the reply with a commit message** (subject + bullet per change, text only, **no `Co-Authored-By` / agent line**). Never `git commit` / `git push` unless asked.
   Cover **only still-uncommitted work** (`git status --short` first); if nothing was committed this session, cover all session tasks, updated with each prompt.
