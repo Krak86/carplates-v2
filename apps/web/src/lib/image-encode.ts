@@ -1,5 +1,6 @@
+import { PHOTO_ENCODE_TARGET_BYTES } from '@carplates/shared'
+
 export const MAX_DIMENSION = 4608
-const TARGET_BYTES = 2_500_000
 const MIN_QUALITY = 0.4
 const QUALITY_STEP = 0.15
 
@@ -31,7 +32,7 @@ export async function encodeJpeg(bitmap: ImageBitmap): Promise<Blob> {
 
   let quality = 0.85
   let blob = await toBlob(canvas, quality)
-  while (blob.size > TARGET_BYTES && quality > MIN_QUALITY) {
+  while (blob.size > PHOTO_ENCODE_TARGET_BYTES && quality > MIN_QUALITY) {
     quality -= QUALITY_STEP
     blob = await toBlob(canvas, quality)
   }

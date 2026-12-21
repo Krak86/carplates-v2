@@ -47,7 +47,7 @@ carsua.app {
 		-Server
 	}
 
-	# Largest legitimate body is the 4 MB ALPR photo upload (multipart cap in apps/api/src/main.ts) plus form overhead; Caddy rejects bigger ones with 413 before the api sees them.
+	# Largest legitimate body is the largest photo upload (API_MULTIPART_MAX_BYTES in packages/shared/src/uploadLimits.ts) plus form overhead; Caddy rejects bigger ones with 413 before the api sees them. apps/api/src/csp/upload-walls.test.ts fails if this drops below it.
 	request_body {
 		max_size 5MB
 	}

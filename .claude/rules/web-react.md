@@ -13,6 +13,7 @@ paths:
   don't - new fields there are `.nullable().optional()`. A new offline-capable `/api/*` query goes into `lib/offline-cache.ts`.
 - **Third-party `<iframe>`: always `sandbox={EMBED_SANDBOX}` + `referrerPolicy`** (`lib/iframe-sandbox.ts`); `target="_blank"` links need `rel` (lint-enforced, use `ExternalLink`).
 - URLs live in `apps/web/src/lib/api.ts`.
+- File size: pre-check with `shrinkImage(file, UPLOAD_LIMITS.<kind>)` / `checkUploadSize` from `@carplates/shared`, no local byte constants.
 - Below-the-fold sections, new routes: see the `new-public-route` skill.
 - UI strings use "-" not an em dash.
 

@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-21',
-    version: 'v2.2065',
+    version: 'v2.2066',
     items: [
+      item(
+        'improved',
+        'Фото для пошуку, поширення й карток: надто мале або надто велике фото тепер відхиляється одразу в браузері з зрозумілим повідомленням, ще до завантаження',
+        'Фото для поиска, публикации и карточек: слишком маленькое или слишком большое фото теперь отклоняется сразу в браузере с понятным сообщением, ещё до загрузки',
+        'Photos for search, sharing and cards: a photo that is too small or too large is now refused right in the browser with a clear message, before anything is uploaded'
+      ),
       item(
         'improved',
         'Сторінка «Про проєкт»: короткий перелік усіх можливостей між вступом і джерелами, опис сайту історій з даних та нові джерела - Astro, Strapi, Cloudflare Pages і R2, Minfin',

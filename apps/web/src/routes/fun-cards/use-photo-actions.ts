@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { UPLOAD_LIMITS, checkUploadSize } from '@carplates/shared'
 
 import { deleteSavedPhoto, loadSavedPhoto, savePhoto } from './photo-db'
-import { decodeImage, imageToBlob, initialCrop, makePhotoCanvas, MAX_UPLOAD_BYTES } from './photo'
+import { decodeImage, imageToBlob, initialCrop, makePhotoCanvas } from './photo'
 import { DEFAULT_PHOTO_ADJUST, type CropRect, type PhotoAdjust } from './types'
 import { AVATARS, type Avatar } from './avatars/avatars'
 
@@ -122,7 +123,9 @@ export function usePhotoActions(grayscale: boolean, sharedAvatar?: string | null
     setAdjust: (patch: Partial<PhotoAdjust>): void => setAdjust(prev => ({ ...prev, ...patch })),
     upload: async (file: File): Promise<void> => {
       if (!file.type.startsWith('image/')) return setError('type')
-      if (file.size > MAX_UPLOAD_BYTES) return setError('size')
+      const size = checkUploadSize(file.size, UPLOAD_LIMITS.funCardPhoto)
+      if (size === 'too-large') return setError('size')
+      if (size === 'too-small') return setError('load')
       const url = URL.createObjectURL(file)
       try {
         await openImage(await decodeImage(url))

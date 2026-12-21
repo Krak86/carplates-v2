@@ -38,7 +38,7 @@ const config = (): Core.Config.Plugin => ({
     config: {
       // UPLOAD_PROVIDER=aws-s3 switches to Cloudflare R2 (prod); unset = Strapi's local provider (dev). Pure function, unit-tested.
       ...buildUploadProviderConfig(process.env),
-      // Same number as formidable.maxFileSize on strapi::body (config/middlewares.ts); Caddy's 100 MB is only the outer wall.
+      // Same number as formidable.maxFileSize on strapi::body (config/middlewares.ts); Caddy's 100 MB is only the outer wall (apps/api/src/csp/upload-walls.test.ts keeps it above this).
       sizeLimit: UPLOAD_SIZE_LIMIT_BYTES,
       security: {
         allowedTypes: allowedMediaTypes,

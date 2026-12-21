@@ -15,4 +15,5 @@ Plan: `docs/stack-expansion-plan.md` Phase 3 (read the section and its Handoff f
 - **Media never on the VPS disk** in prod (Cloudflare R2 via the S3 provider); the local provider is dev only.
 - **Public API is read-only**: the `public` role gets only `find` / `findOne` on published content; builds use an API token. No write permission on public. Drafts: every public route carries `global::published-only` (Strapi 5 serves `?status=draft` to anyone with `find`), public registration is turned off on boot. After touching routes, permissions or content types run `npm run check:api` in `apps/cms` (boots the app on :1338 against DB `strapi`, needs the dev Postgres, cleans up its own entries).
 - **Strapi's own MCP server** (`mcp.enabled` in `config/server.ts`, endpoint `/mcp`, admin-token auth) is dev-only: keep it off in prod config, never commit the token (register it with `claude mcp add --scope local`).
+- Media size limit is `UPLOAD_SIZE_LIMIT_BYTES` (`hardening-config.ts`, formidable + plugin); Caddy cms `max_size` must stay above it and <= 100 MB (`apps/api/src/csp/upload-walls.test.ts`).
 - UI strings in content/admin: use `-` not an em dash.

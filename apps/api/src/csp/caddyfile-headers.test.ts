@@ -120,10 +120,6 @@ describe('infra/Caddyfile security headers', () => {
     expect(caddyfile).toMatch(/^\s*-Server\s*$/m)
   })
 
-  it('caps request bodies just above the 4 MB upload limit (step 16)', () => {
-    expect(caddyfile).toMatch(/request_body\s*\{\s*max_size 5MB\s*\}/)
-  })
-
   it('writes a JSON access log to stdout and skips /healthz (step 16)', () => {
     expect(caddyfile).toMatch(/log\s*\{\s*output stdout\s*format json\s*\}/)
     expect(caddyfile).toMatch(/^\s*log_skip \/healthz\s*$/m)

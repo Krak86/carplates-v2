@@ -1360,7 +1360,6 @@ export {
   SHARE_LIMIT_REACHED,
   SHARE_MAX_ACTIVE,
   SHARE_MAX_ACTIVE_ADMIN,
-  SHARE_MAX_UPLOAD_BYTES,
   SHARE_NO_ORIGINAL,
   SHARE_NO_PLATE,
   SHARE_ORIGINAL_TTL_MINUTES,
@@ -1382,6 +1381,15 @@ export {
   shareSizeSchema,
   shareTokenSchema
 } from './shares.js'
+export {
+  API_MULTIPART_MAX_BYTES,
+  KIB,
+  MIB,
+  PHOTO_ENCODE_TARGET_BYTES,
+  UPLOAD_LIMITS,
+  checkUploadSize
+} from './uploadLimits.js'
+export type { ByteRange, UploadKind } from './uploadLimits.js'
 export type {
   CreateShareResponse,
   MyShare,

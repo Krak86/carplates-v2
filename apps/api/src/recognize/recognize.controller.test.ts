@@ -4,7 +4,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { ThrottlerModule } from '@nestjs/throttler'
 import { Test } from '@nestjs/testing'
 import multipart from '@fastify/multipart'
-import { parsePhotoStreamLine } from '@carplates/shared'
+import { API_MULTIPART_MAX_BYTES, UPLOAD_LIMITS, parsePhotoStreamLine } from '@carplates/shared'
 import type { PhotoServerStep, PhotoStreamEvent } from '@carplates/shared'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -14,15 +14,19 @@ import { ModelGuessService } from './model-guess.service.js'
 import { RecognizeController } from './recognize.controller.js'
 import { VinRecognizeService } from './vin-recognize.service.js'
 
-const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0])
+/** A JPEG header padded to `size` bytes (the upload must clear the 1 KiB floor). */
+const jpegOfSize = (size: number): Buffer =>
+  Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(size - 4)])
 const BOUNDARY = 'testboundary'
-const body = Buffer.concat([
-  Buffer.from(
-    `--${BOUNDARY}\r\nContent-Disposition: form-data; name="image"; filename="p.jpg"\r\nContent-Type: image/jpeg\r\n\r\n`
-  ),
-  JPEG,
-  Buffer.from(`\r\n--${BOUNDARY}--\r\n`)
-])
+const multipartBody = (file: Buffer): Buffer =>
+  Buffer.concat([
+    Buffer.from(
+      `--${BOUNDARY}\r\nContent-Disposition: form-data; name="image"; filename="p.jpg"\r\nContent-Type: image/jpeg\r\n\r\n`
+    ),
+    file,
+    Buffer.from(`\r\n--${BOUNDARY}--\r\n`)
+  ])
+const body = multipartBody(jpegOfSize(UPLOAD_LIMITS.recognizePhoto.minBytes))
 
 const RESULT = { candidates: [{ plate: 'АА1234ВВ', raw: 'AA1234BB', score: 0.9 }] }
 
@@ -58,7 +62,7 @@ describe('RecognizeController progress stream', () => {
       ]
     }).compile()
     app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter())
-    await app.register(multipart as never, { limits: { fileSize: 4 * 1024 * 1024, files: 1, fields: 4 } })
+    await app.register(multipart as never, { limits: { fileSize: API_MULTIPART_MAX_BYTES, files: 1, fields: 4 } })
     await app.init()
     await app.getHttpAdapter().getInstance().ready()
   })
@@ -67,12 +71,12 @@ describe('RecognizeController progress stream', () => {
     await app.close()
   })
 
-  const post = (url: string) =>
+  const post = (url: string, payload: Buffer = body) =>
     app.inject({
       method: 'POST',
       url,
       headers: { 'content-type': `multipart/form-data; boundary=${BOUNDARY}` },
-      payload: body
+      payload
     })
   const events = (text: string): PhotoStreamEvent[] =>
     text.split('\n').flatMap(line => parsePhotoStreamLine(line) ?? [])
@@ -115,6 +119,21 @@ describe('RecognizeController progress stream', () => {
       { type: 'step', step: 'compare' },
       { type: 'result', data: { cars: [] } }
     ])
+  })
+
+  it('answers 400 below the minimum size and 413 above the maximum, before any recognizer runs', async () => {
+    const calls = local.recognize.mock.calls.length
+    const tiny = await post(
+      '/api/recognize/plate/local',
+      multipartBody(jpegOfSize(UPLOAD_LIMITS.recognizePhoto.minBytes - 1))
+    )
+    expect(tiny.statusCode).toBe(400)
+    const huge = await post(
+      '/api/recognize/plate/local',
+      multipartBody(jpegOfSize(UPLOAD_LIMITS.recognizePhoto.maxBytes + 1))
+    )
+    expect(huge.statusCode).toBe(413)
+    expect(local.recognize.mock.calls.length).toBe(calls)
   })
 
   it('rejects a bad upload with a normal 400 before any stream starts', async () => {

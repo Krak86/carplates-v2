@@ -5,7 +5,6 @@ import { PHOTO_ASPECT, type CropRect, type PhotoAdjust } from './types'
 const OUTPUT_HEIGHT = 480
 /** Uploads are shrunk to this long side before they are kept: smaller storage, cheaper crop, and the re-encode drops EXIF / GPS. */
 const MAX_SIDE = 1600
-export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
 // Shape Detection API: Chromium behind a flag / on some platforms, not in the DOM lib types.
 type FaceDetectorLike = { detect: (image: CanvasImageSource) => Promise<{ boundingBox: DOMRectReadOnly }[]> }

@@ -1,4 +1,5 @@
 import { BadRequestException, PayloadTooLargeException } from '@nestjs/common'
+import { checkUploadSize, type ByteRange } from '@carplates/shared'
 import type { FastifyRequest } from 'fastify'
 
 import { sniffShareFormat } from '../shares/helpers.js'
@@ -33,8 +34,11 @@ function rejectedFormat(buf: Buffer): string | null {
   return null
 }
 
-/** The single `image` file of a multipart request (the size limit is `@fastify/multipart`'s, set in main.ts). */
-export async function readUpload(req: FastifyRequest): Promise<UploadedImage> {
+/**
+ * The single `image` file of a multipart request. `range` is the route's `UPLOAD_LIMITS` entry (never rely on the multipart cap alone:
+ * that one is the largest of all routes, `API_MULTIPART_MAX_BYTES` in main.ts).
+ */
+export async function readUpload(req: FastifyRequest, range: ByteRange): Promise<UploadedImage> {
   const part = await req.file()
   if (!part || part.fieldname !== UPLOAD_FIELD) {
     throw new BadRequestException(`Expected a multipart form with an "${UPLOAD_FIELD}" file field`)
@@ -45,7 +49,11 @@ export async function readUpload(req: FastifyRequest): Promise<UploadedImage> {
   } catch {
     throw new PayloadTooLargeException('Image is too large')
   }
-  if (buffer.byteLength === 0) throw new BadRequestException('Uploaded image is empty')
+  const size = checkUploadSize(buffer.byteLength, range)
+  if (size === 'too-large') throw new PayloadTooLargeException('Image is too large')
+  if (size === 'too-small') {
+    throw new BadRequestException(buffer.byteLength === 0 ? 'Uploaded image is empty' : 'Uploaded image is too small')
+  }
   const mimetype = sniffImageMime(buffer)
   if (!mimetype) {
     const format = rejectedFormat(buffer)
