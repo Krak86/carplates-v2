@@ -63,6 +63,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/ws": "8.18.2",
+    "fast-check": "catalog:",
     "tsc-alias": "1.9.12",
     "tsx": "^4.23.16",
     "typescript": "catalog:",

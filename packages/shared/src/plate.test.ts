@@ -27,6 +27,11 @@ describe('normalizePlate', () => {
     expect(normalizePlate('be/7116/aa')).toBe('ВЕ7116АА')
   })
 
+  it('strips invisible format characters left by copy-paste (zero-width space, direction mark, soft hyphen)', () => {
+    expect(normalizePlate('BE\u200B7116\u200FAA')).toBe('ВЕ7116АА')
+    expect(normalizePlate('\u00ADBE7116AA\u2060')).toBe('ВЕ7116АА')
+  })
+
   it('leaves an already-Cyrillic plate untouched', () => {
     expect(normalizePlate('ВЕ7116АА')).toBe('ВЕ7116АА')
   })
