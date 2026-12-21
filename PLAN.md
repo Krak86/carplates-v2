@@ -401,6 +401,7 @@ above once scoped, or dropped if research says no.
 
 - ✅ **Home blocks, brand line, quiz full screen (2026-10-31)** - see plan-done "Home blocks, brand line, quiz full screen".
 - ✅ **Upload size limits (2026-12-21)** - see plan-done "Upload size limits, one named range per solution".
+- ✅ **Property-based fuzz tests (2026-12-21)** - `fast-check` in shared + api, first finding fixed (invisible characters in a pasted plate); see plan-done "Property-based fuzz tests, immune memory". Open (optional): a weekly random-seed fuzz run in `security.yml`.
   - [ ] After deploy: `curl -F image=@tiny.jpg https://carsua.app/api/recognize/plate/local` (file under 1 KiB) answers 400 and a 4.5 MB file answers 413 (Caddy or api, either is fine); a normal photo search and a photo share still work.
 - ✅ **One import convention for every JS app (2026-12-21)** - see plan-done "Import convention". Migration is file by file, not a rewrite.
   - [ ] After deploy: the API build now runs `tsc-alias` (`apps/api` `build`); the first `deploy-api` run must build the image, boot and pass `/healthz` (a leftover `@/` in `dist/` would crash on start).

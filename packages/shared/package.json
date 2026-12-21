@@ -11,6 +11,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./fuzz": {
+      "types": "./dist/fuzz.d.ts",
+      "default": "./dist/fuzz.js"
+    },
     "./releases": {
       "types": "./dist/releases.d.ts",
       "default": "./dist/releases.js"
@@ -34,6 +38,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "fast-check": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

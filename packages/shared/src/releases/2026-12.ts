@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-21',
-    version: 'v2.2066',
+    version: 'v2.2068',
     items: [
+      item(
+        'improved',
+        'Пошук за номером: номер, скопійований із чату чи сайту разом з невидимими символами (наприклад, нульової ширини пробілом), тепер знаходиться так само, як і набраний вручну',
+        'Поиск по номеру: номер, скопированный из чата или сайта вместе с невидимыми символами (например, пробелом нулевой ширины), теперь находится так же, как и набранный вручную',
+        'Plate search: a plate copied from a chat or a web page together with invisible characters (such as a zero-width space) is now found just like one typed by hand'
+      ),
       item(
         'improved',
         'Фото для пошуку, поширення й карток: надто мале або надто велике фото тепер відхиляється одразу в браузері з зрозумілим повідомленням, ще до завантаження',

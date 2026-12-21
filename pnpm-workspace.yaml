@@ -16,6 +16,7 @@ catalog:
   '@apollo/client': 4.3.12
   vite: 8.4.4
   vitest: ^5.1.2 # every package's test runner; Angular's `ng test` (unit-test builder) uses it too
+  fast-check: 5.0.1 # property-based tests (`*.fuzz.test.ts` in shared + api); devDependency only, never imported by app code
 
 # Native postinstall builds we explicitly trust (pnpm 12 blocks all by default).
 allowBuilds:

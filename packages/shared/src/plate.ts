@@ -30,7 +30,9 @@ const CYRILLIC_TO_LATIN: Readonly<Record<string, string>> = Object.fromEntries(
   Object.entries(LATIN_TO_CYRILLIC).map(([latin, cyrillic]) => [cyrillic, latin])
 )
 
-const stripped = (input: string): string => input.replace(/[\s/]+/g, '').toUpperCase()
+// `\p{Cf}`: invisible format characters (zero-width space / joiner, direction marks, soft hyphen) that chat apps and web pages leave
+// in copied text. JS `\s` does not match them, so a pasted plate would get a key that no registry row has (found by plate.fuzz.test.ts).
+const stripped = (input: string): string => input.replace(/[\s/\p{Cf}]+/gu, '').toUpperCase()
 
 /** Latin (and mixed) plate input → canonical uppercase Cyrillic, no spaces or slashes. */
 export function normalizePlate(input: string): string {
