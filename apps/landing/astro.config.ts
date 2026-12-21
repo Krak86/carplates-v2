@@ -5,7 +5,9 @@ import { defineConfig } from 'astro/config'
 import { DEFAULT_LOCALE, HREFLANG, LOCALES } from './src/lib/locales.ts'
 import { env } from './src/env.ts'
 
-const CF_BEACON_URL = 'https://static.cloudflareinsights.com/beacon.min.js'
+// Host source, not the file path: the injected tag loads `beacon.min.js/v<hash>`, and a CSP path without a trailing
+// slash matches only that exact path, so `.../beacon.min.js` blocked it on prod (checked 2026-12-21).
+const CF_BEACON_URL = 'https://static.cloudflareinsights.com'
 
 // Static output (no adapter): Cloudflare Pages serves `dist/`. One React island (client:visible), see src/components.
 export default defineConfig({
