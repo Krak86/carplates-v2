@@ -301,6 +301,8 @@ const SOURCES: readonly Source[] = [
     url: 'https://www.cloudflare.com/application-services/products/turnstile/',
     tile: 'bg-orange-600'
   },
+  { key: 'astro', label: 'Astro', url: 'https://astro.build', tile: 'bg-slate-500' },
+  { key: 'strapi', label: 'Strapi', url: 'https://strapi.io', tile: 'bg-slate-500' },
   { key: 'resend', label: 'Resend', url: 'https://resend.com', tile: 'bg-slate-500' },
   { key: 'disqus', label: 'Disqus', url: 'https://disqus.com', tile: 'bg-slate-500' },
   {
@@ -484,7 +486,8 @@ const FEATURES = [
   'hero3d',
   'assistant',
   'funCards',
-  'insights'
+  'insights',
+  'dataStories'
 ] as const
 
 // Lazy-loaded (see App.tsx).

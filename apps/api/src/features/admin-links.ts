@@ -6,6 +6,11 @@ export const ADMIN_LINKS = [
   { label: 'Cloudflare - dashboard', href: 'https://dash.cloudflare.com/', icon: '☁️' },
   { label: 'Cloudflare - Turnstile widgets', href: 'https://dash.cloudflare.com/?to=/:account/turnstile', icon: '🛡️' },
   {
+    label: 'Cloudflare - Pages project (carsua-landing)',
+    href: 'https://dash.cloudflare.com/?to=/:account/pages/view/carsua-landing',
+    icon: '📄'
+  },
+  {
     label: 'Cloudflare - R2 backups bucket',
     href: 'https://dash.cloudflare.com/?to=/:account/r2/overview',
     icon: '🗄️'
