@@ -102,6 +102,7 @@ Sources: [Vitest Browser Mode vs Playwright](https://epicweb.dev/vitest-browser-
 
 - [ ] **7. Optional extras + docs** (smoke + docs done 2026-12-01; the rest is optional)
   - [x] Pre-switch smoke in `infra/vps/deploy-api.sh`: one plate API and one SPA meta URL on the new colour before stopping the old one. Done: node heredoc via `docker compose exec` (no curl in the image, script is piped so no sibling file), data-independent (`AA0000AA`: API 200/404, SPA 200 + `og:title`). Unobserved until the next deploy.
+  - [x] Property-based fuzz tests (2026-12-21): `fast-check` in `packages/shared` and `apps/api` (`*.fuzz.test.ts`: plate / VIN normalisation, SPA meta escaping, CSP report sink), pinned seed in CI, `FUZZ_RUNS=0` skips them. See `docs/features-reference.md` "Testing" and plan-done "Property-based fuzz tests". Optional next: a weekly random-seed run in `security.yml`; the same style for `apps/web` helpers and other Zod boundaries.
   - Vitest Browser Mode for a few components jsdom fakes badly (Timeline, share dialog, charts).
   - [ ] Streaming UI pattern (added 2026-12-09, built with AI chat B2): test the event reducer as a pure function, the SSE parser with frames split across chunk boundaries, and the drawer in Playwright with `page.route` fulfilling a chunked `text/event-stream` body (stream, tool row, stop, 429, disabled). No Gemini key in CI; the real-model check is the by-hand `pnpm ai:chat-eval` (`docs/ai-chat-plan.md` section 6b).
   - 2-3 visual snapshots of stable pages.

@@ -21,6 +21,7 @@ paths:
 - Imports carry `.js` (ESM), `@/` ones too (`@/common/cache.js`); new and edited files use `@/` for anything outside their own folder (`imports.md`).
 - A unique-constraint race surfaces as `23505`: map it to a 409, not a 500.
 - A new `/api/*` route: use the `new-endpoint` skill (throttle, cache headers, public API / MCP).
+- **Fuzz tests** (`spa/meta.fuzz.test.ts`, `csp/csp.fuzz.test.ts`): when you change `spa/meta.ts` escaping or the `csp/` parsers, keep them green; they import `@carplates/shared/fuzz` from `dist/`, so rebuild shared first. New user-influenced HTML / parser code gets a `*.fuzz.test.ts` next to it (`docs/features-reference.md` "Testing").
 
 ## Library skills (vendored, `docs/vendored-skills.md`) - these rules win
 

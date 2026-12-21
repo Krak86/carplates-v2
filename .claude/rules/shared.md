@@ -11,3 +11,4 @@ paths:
 - Editing `schemas.ts` discards saved offline data in the PWA; contracts in their own file (`vdb.ts`, `rdw.ts`, `account.ts`, `fx.ts`)
   don't - add new fields there as `.nullable().optional()`.
 - Release entries (`src/releases/<yyyy-mm>.ts`): see the `docs-after-feature` skill.
+- **Fuzz tests:** `plate.fuzz.test.ts`, `vin-read.fuzz.test.ts` (fast-check 5: `import * as fc`, always `await fc.assert`). Settings come from `readFuzzSettings(process.env)` (`fuzz.ts`, exported as `@carplates/shared/fuzz`). A counterexample is fixed in the source module (e.g. `stripped()` in `plate.ts`), never at call sites, and pinned in that property's `examples` in the same change. `FUZZ_RUNS=0` skips them. Details: `docs/features-reference.md` "Testing".
