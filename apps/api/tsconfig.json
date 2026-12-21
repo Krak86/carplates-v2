@@ -5,6 +5,8 @@
     "moduleResolution": "nodenext",
     "lib": ["ES2023"],
     "types": ["node"],
+    // `@/` = src. tsx and vitest resolve it; `tsc-alias` rewrites it in dist/ (see the build script).
+    "paths": { "@/*": ["./src/*"] },
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     // decorator metadata needs runtime value imports of injected types

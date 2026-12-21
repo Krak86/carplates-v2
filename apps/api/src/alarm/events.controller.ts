@@ -3,8 +3,8 @@ import { ApiTags } from '@nestjs/swagger'
 import { Throttle } from '@nestjs/throttler'
 import type { AlarmStatsResponse } from '@carplates/shared'
 
-import { ALARM_CACHE, lookupCacheInterceptor } from '../common/cache.js'
-import { ALARM_HISTORY_THROTTLE } from '../common/throttle.js'
+import { ALARM_CACHE, lookupCacheInterceptor } from '@/common/cache.js'
+import { ALARM_HISTORY_THROTTLE } from '@/common/throttle.js'
 
 import { AlarmEventsService } from './events.service.js'
 

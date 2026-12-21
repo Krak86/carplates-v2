@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content'
 
-import { env } from '../env'
+import { env } from '@/env'
 
 import { newestFirst, orderedFaqs, splitLandingBlocks } from './groups'
 import type { Locale } from './locales'

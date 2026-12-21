@@ -259,7 +259,7 @@ How `apps.yml` relates to deploys: it runs on `pull_request` only, in parallel w
 
 ### Phase 4 - Vue admin `apps/admin-vue` (content dashboard)
 
-1. `pnpm create vue@latest` → Vue 3.5, TS, Router, Pinia, Vitest, ESLint. `base: '/admin-vue/'`, proxy `/api` + `/cms`.
+1. `pnpm create vue@latest` → Vue 3.5, TS, Router, Pinia, Vitest, ESLint. `base: '/admin-vue/'`, proxy `/api` + `/cms`. Imports follow `.claude/rules/imports.md`: keep create-vue's `@/` alias (= `src`), and copy `import-x/order` + `no-restricted-imports` (`./*`, `../*`) from `apps/admin-ng/eslint.config.mjs`.
 2. Auth shell (same `/api/auth/me` check as Angular).
 3. TanStack Vue Query + a typed Strapi client (Zod schemas for Strapi responses).
 4. Page 1: drafts and publish queue (Strapi REST).

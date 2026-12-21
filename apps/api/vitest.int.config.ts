@@ -1,7 +1,10 @@
+import { fileURLToPath } from 'node:url'
+
 import { defineProject } from 'vitest/config'
 
 // Postgres integration project: `pnpm test:int` (needs `pnpm db:up`). Kept out of the default `pnpm test`.
 export default defineProject({
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {
     name: 'api-int',
     environment: 'node',

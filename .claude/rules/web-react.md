@@ -5,7 +5,7 @@ paths:
 
 # apps/web (React)
 
-- `apps/web` uses `@/` imports (no relative `.js`).
+- `apps/web` uses `@/` imports (no relative `.js`); import order and grouping: `imports.md`.
 - Statics → `feature/helpers.ts` + `feature/types.ts`; side effects / data fetching → a `use-[feature]-actions.ts` hook.
 - **i18n: per-language lazy packs** (`i18n/packs.ts`; read `docs/features-reference.md` "Language dictionaries" first; `packs.test.ts` enforces pack `owners`/`keep`). Routes load packs via `lazyWithPacks`; a language with gaps needs a `DELTAS` entry; tests `await i18nReady`, never `import '@/i18n'`.
 - **Zod `jitless`**: `@/lib/zod-config` stays the first import of `main.tsx`, own chunk (else CSP `eval`).
