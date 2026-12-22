@@ -16,3 +16,5 @@ export const SITE_ADMIN_URL = `${SITE_ORIGIN}/admin`
 export const CMS_ADMIN_URL = import.meta.env.DEV ? 'http://localhost:1337/admin' : 'https://cms.carsua.app/admin'
 /** The public Astro landing (Cloudflare Pages). In dev: `pnpm dev:landing`. */
 export const LANDING_URL = import.meta.env.DEV ? 'http://localhost:4321/' : 'https://data.carsua.app/'
+/** The public GraphQL endpoint (`makes` is public; the admin-only fields need the session cookie, which rides along on the same origin). */
+export const GRAPHQL_URL = `${API_BASE}/graphql`

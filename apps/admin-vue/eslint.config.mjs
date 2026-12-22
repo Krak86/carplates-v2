@@ -6,7 +6,7 @@ import vueA11y from 'eslint-plugin-vuejs-accessibility'
 
 // The root eslint config ignores apps/admin-vue (own toolchain); this one lints it: `pnpm --filter @carplates/admin-vue lint`.
 export default defineConfigWithVueTs(
-  { ignores: ['dist/**'] },
+  { ignores: ['dist/**', 'src/graphql/generated.ts', 'codegen.ts'] },
   eslint.configs.recommended,
   vue.configs['flat/recommended'],
   vueA11y.configs['flat/recommended'],

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { cmsEditUrl, cmsListEntrySchema, entryTitle, formatUpdated } from '@/lib/cms-entries'
+import { cmsCreateUrl, cmsEditUrl, cmsListEntrySchema, entryTitle, formatUpdated } from '@/lib/cms-entries'
 import { strapiEntryFixture } from '@/test/cms'
 
 const entry = (overrides: Record<string, unknown>) => cmsListEntrySchema.parse(strapiEntryFixture(overrides))
@@ -32,6 +32,22 @@ describe('cmsEditUrl', () => {
       /\/admin\/content-manager\/collection-types\/api::data-story\.data-story\/abc$/
     )
     expect(cmsEditUrl('faqs', 'a/b')).toMatch(/api::faq\.faq\/a%2Fb$/)
+  })
+})
+
+describe('cmsCreateUrl', () => {
+  it('points at the empty create form of the content type', () => {
+    expect(cmsCreateUrl('data-stories')).toMatch(
+      /\/admin\/content-manager\/collection-types\/api::data-story\.data-story\/create$/
+    )
+  })
+})
+
+describe('cmsListEntrySchema brandSlug', () => {
+  it('reads a brand slug, and accepts null or a missing field', () => {
+    expect(entry({ brandSlug: 'bmw' }).brandSlug).toBe('bmw')
+    expect(entry({ brandSlug: null }).brandSlug).toBeNull()
+    expect(entry({}).brandSlug).toBeUndefined()
   })
 })
 

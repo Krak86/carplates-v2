@@ -9,7 +9,7 @@ import { CMS_TYPE_LABELS } from '@/lib/cms-entries'
   <section>
     <h1>Cars UA content admin</h1>
     <p>
-      Content in the CMS. See the <RouterLink :to="{ name: 'drafts' }">drafts and publish queue</RouterLink>; content gaps and quick-create for data stories are coming next.
+      Content in the CMS. See the <RouterLink :to="{ name: 'drafts' }">drafts and publish queue</RouterLink> and the <RouterLink :to="{ name: 'content-gaps' }">content gaps</RouterLink> (makes without a data story); quick-create for data stories is coming next.
     </p>
     <div class="count-grid">
       <ContentCountCard

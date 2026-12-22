@@ -1,5 +1,5 @@
-import { adminCmsQuerySchema, strapiListSchema } from '@carplates/shared'
-import type { AdminCmsQueryInput, AdminCmsType, StrapiPagination } from '@carplates/shared'
+import { ADMIN_CMS_MAX_PAGE_SIZE, adminCmsQuerySchema, strapiListSchema } from '@carplates/shared'
+import type { AdminCmsQueryInput, AdminCmsStatus, AdminCmsType, StrapiPagination } from '@carplates/shared'
 import type { z } from 'zod'
 
 import { CMS_LIST_URL } from '@/lib/urls'
@@ -64,4 +64,25 @@ export async function fetchCmsList<S extends z.ZodType>(
   if (!parsed.success)
     throw new StrapiError('schema', 'The CMS answer does not match the expected shape', response.status)
   return parsed.data
+}
+
+/** A list read to the end never needs more pages than this (100 x 100 entries); it stops a pagination bug from looping. */
+const MAX_PAGES = 100
+
+/** Every entry of one content type and copy: page 1, then the other pages from `meta.pagination.pageCount`, in order. */
+export async function fetchAllCmsEntries<S extends z.ZodType>(
+  type: AdminCmsType,
+  entrySchema: S,
+  status: AdminCmsStatus,
+  signal?: AbortSignal
+): Promise<z.output<S>[]> {
+  const pageSize = ADMIN_CMS_MAX_PAGE_SIZE
+  const first = await fetchCmsList(type, entrySchema, { status, page: 1, pageSize }, signal)
+  const lastPage = Math.min(first.meta.pagination.pageCount, MAX_PAGES)
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, lastPage - 1) }, (_, index) =>
+      fetchCmsList(type, entrySchema, { status, page: index + 2, pageSize }, signal)
+    )
+  )
+  return [first, ...rest].flatMap(list => list.data)
 }

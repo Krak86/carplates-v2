@@ -71,6 +71,10 @@ h1 {
   color: var(--danger);
 }
 
+.muted {
+  color: var(--muted);
+}
+
 .notice h1 {
   display: flex;
   align-items: center;

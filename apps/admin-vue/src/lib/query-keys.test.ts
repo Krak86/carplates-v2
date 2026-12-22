@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { cmsKeys } from '@/lib/query-keys'
+import { catalogKeys, cmsKeys } from '@/lib/query-keys'
 
 describe('cmsKeys', () => {
   it('nests every key under the cms root so one invalidation reaches all CMS data', () => {
@@ -22,5 +22,12 @@ describe('cmsKeys', () => {
       { status: 'draft', page: 1 }
     ])
     expect(cmsKeys.list('data-stories', { page: 1 })).not.toEqual(cmsKeys.list('data-stories', { page: 2 }))
+  })
+})
+
+describe('story and catalog keys', () => {
+  it('sit under their own roots', () => {
+    expect(cmsKeys.brandSlugs()).toEqual(['cms', 'brand-slugs'])
+    expect(catalogKeys.makes()).toEqual(['catalog', 'makes'])
   })
 })

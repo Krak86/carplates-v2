@@ -8,7 +8,8 @@ const brandIcon = `${import.meta.env.BASE_URL}brand-icon.png`
 // Grows with the pages (4.4+); each entry is a named route.
 const nav = [
   { to: { name: 'home' }, label: 'Overview' },
-  { to: { name: 'drafts' }, label: 'Drafts' }
+  { to: { name: 'drafts' }, label: 'Drafts' },
+  { to: { name: 'content-gaps' }, label: 'Content gaps' }
 ] as const
 </script>
 

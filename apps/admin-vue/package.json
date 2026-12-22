@@ -9,11 +9,14 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint .",
-    "type-check": "vue-tsc --noEmit"
+    "type-check": "vue-tsc --noEmit",
+    "codegen": "graphql-codegen --config codegen.ts"
   },
   "dependencies": {
     "@carplates/shared": "workspace:*",
+    "@graphql-typed-document-node/core": "3.2.0",
     "@tanstack/vue-query": "5.108.9",
+    "graphql": "catalog:",
     "pinia": "4.1.1",
     "vue": "3.5.48",
     "vue-router": "5.7.6",
@@ -21,6 +24,9 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/typed-document-node": "8.0.0",
+    "@graphql-codegen/typescript-operations": "7.0.5",
     "@types/node": "24.19.5",
     "@vitejs/plugin-vue": "6.1.2",
     "@vue/eslint-config-typescript": "14.9.0",

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import ContentGapsView from '@/views/ContentGapsView.vue'
 import DraftsView from '@/views/DraftsView.vue'
 import HomeView from '@/views/HomeView.vue'
 
@@ -8,6 +9,7 @@ export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'home', component: HomeView },
-    { path: '/drafts', name: 'drafts', component: DraftsView }
+    { path: '/drafts', name: 'drafts', component: DraftsView },
+    { path: '/content-gaps', name: 'content-gaps', component: ContentGapsView }
   ]
 })

@@ -13,7 +13,9 @@ export const cmsListEntrySchema = strapiEntrySchema.extend({
   title: z.string().nullish(),
   question: z.string().nullish(),
   key: z.string().nullish(),
-  slug: z.string().nullish()
+  slug: z.string().nullish(),
+  /** Data stories only: the make a story is about (the make's URL slug, `bmw`). The content gaps page matches it with a make id. */
+  brandSlug: z.string().nullish()
 })
 export type CmsListEntry = z.infer<typeof cmsListEntrySchema>
 
@@ -37,9 +39,15 @@ const CONTENT_TYPE_UIDS: Record<AdminCmsType, string> = {
   'landing-blocks': 'api::landing-block.landing-block'
 }
 
+const contentManagerUrl = (type: AdminCmsType): string =>
+  `${CMS_ADMIN_URL}/content-manager/collection-types/${CONTENT_TYPE_UIDS[type]}`
+
 /** The edit page of a document in the Strapi admin (another host behind Cloudflare Access: it asks for the login first). */
 export const cmsEditUrl = (type: AdminCmsType, documentId: string): string =>
-  `${CMS_ADMIN_URL}/content-manager/collection-types/${CONTENT_TYPE_UIDS[type]}/${encodeURIComponent(documentId)}`
+  `${contentManagerUrl(type)}/${encodeURIComponent(documentId)}`
+
+/** The empty "create" form of a content type in the Strapi admin (a URL cannot prefill it; quick-create is 4.6). */
+export const cmsCreateUrl = (type: AdminCmsType): string => `${contentManagerUrl(type)}/create`
 
 const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
 

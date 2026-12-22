@@ -2,7 +2,7 @@ import { strapiEntrySchema } from '@carplates/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
-import { cmsListUrl, fetchCmsList, StrapiError } from '@/lib/strapi'
+import { cmsListUrl, fetchAllCmsEntries, fetchCmsList, StrapiError } from '@/lib/strapi'
 import { listBody, strapiEntryFixture, stubFetch } from '@/test/cms'
 import { jsonResponse } from '@/test/session'
 
@@ -102,5 +102,43 @@ describe('fetchCmsList', () => {
     stubFetch(() => jsonResponse(listBody(1)))
     const strict = strapiEntrySchema.extend({ title: z.number() })
     await expect(fetchCmsList('articles', strict)).rejects.toMatchObject({ kind: 'schema' })
+  })
+})
+
+describe('fetchAllCmsEntries', () => {
+  const pageOf = (url: string, pageCount: number) => {
+    const page = Number(new URL(url, 'http://localhost').searchParams.get('page'))
+    return jsonResponse({
+      data: [strapiEntryFixture({ id: page, documentId: `doc-${page}` })],
+      meta: { pagination: { page, pageSize: 100, pageCount, total: pageCount } }
+    })
+  }
+
+  it('reads every page named by pageCount, in order, 100 entries at a time', async () => {
+    const fetchMock = stubFetch(url => pageOf(url, 3))
+    const entries = await fetchAllCmsEntries('data-stories', strapiEntrySchema, 'published')
+    expect(entries.map(e => e.documentId)).toEqual(['doc-1', 'doc-2', 'doc-3'])
+    expect(fetchMock.mock.calls.map(c => c[0])).toEqual([
+      '/api/admin/cms/data-stories?status=published&page=1&pageSize=100',
+      '/api/admin/cms/data-stories?status=published&page=2&pageSize=100',
+      '/api/admin/cms/data-stories?status=published&page=3&pageSize=100'
+    ])
+  })
+
+  it('makes one request for a single page and none extra for an empty list', async () => {
+    const one = stubFetch(url => pageOf(url, 1))
+    await fetchAllCmsEntries('faqs', strapiEntrySchema, 'draft')
+    expect(one).toHaveBeenCalledTimes(1)
+
+    const none = stubFetch(() =>
+      jsonResponse({ data: [], meta: { pagination: { page: 1, pageSize: 100, pageCount: 0, total: 0 } } })
+    )
+    await expect(fetchAllCmsEntries('faqs', strapiEntrySchema, 'draft')).resolves.toEqual([])
+    expect(none).toHaveBeenCalledTimes(1)
+  })
+
+  it('fails when a later page fails', async () => {
+    stubFetch(url => (url.includes('page=2') ? jsonResponse({}, 502) : pageOf(url, 2)))
+    await expect(fetchAllCmsEntries('faqs', strapiEntrySchema, 'draft')).rejects.toMatchObject({ status: 502 })
   })
 })
