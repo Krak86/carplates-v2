@@ -88,6 +88,13 @@ export function createDb(
     idleTimeoutMillis: limits.idleTimeoutMillis,
     options: buildPgOptions(limits)
   })
+  // node-postgres emits 'error' on the pool when an IDLE client's connection breaks (Postgres restarted or recreated, a network blip).
+  // With no listener Node treats that as an uncaught exception and the whole process exits. The pool already discards the broken client
+  // and opens a fresh one for the next query, so logging is all that is needed.
+  pool.on('error', err => {
+    // eslint-disable-next-line console-rules/no-raw-console -- shared package without a logger; the API's process stderr is collected as container logs
+    console.error(`postgres pool: idle client lost (${err.message}); reconnecting on the next query`)
+  })
   const db = drizzle(pool, { schema })
   return { db, pool, close: () => pool.end() }
 }

@@ -1194,3 +1194,15 @@ Plan and design: [upfitters-plan.md](upfitters-plan.md). A converter re-register
 - **Islands**: one, `BrandChart.tsx` (`client:visible`); add another only for real interactivity, everything else stays static HTML.
 - **UI strings** are in `src/lib/ui.ts` (uk / ru / en, `-` not an em dash); CMS content is never translated there. Styles: plain CSS in `src/styles/global.css`, sRGB first then oklch.
 - **Checks**: `pnpm --filter @carplates/landing type-check | lint | test | build` (type-check and build need the network, except with `CONTENT_SOURCE=offline`: empty collections, no request; GitHub CI sets it because Cloudflare Bot Fight Mode answers 403 to runner IPs; Cloudflare Pages and local builds stay `live`). Lighthouse: serve the build with `preview` and audit it.
+
+## Local setup, sync and smoke (2026-12-22)
+
+Guide: `docs/local-setup.md`; code `scripts/src/setup-demo.ts`, `setup-real.ts`, `sync-real.ts`, `smoke-local.ts`, library `scripts/src/local/`.
+
+- **Cases:** `setup:demo` = demo plates + seed CSVs + light keyless feeds; `setup:real` = seed CSVs first, then `ingest-full.ts` (resumable via `registry.ingested_resources` and the cached ZIPs in `scripts/.data`); `sync:real` = add-on with groups `registry`, `feeds`, `external`, opt-in `scrape`. Both setups start every Docker service (`--skip cms,alpr,logs` for the optional groups) and create missing env files.
+- **Registry guard (`registry-guard.ts`):** `synthetic` = at most 5000 rows **and** no `ingested_resources` row. The demo seed runs only on an empty table, real data loads no seed CSV, and `setup:real` truncates only a table that is provably the demo seed (re-counted in the same call). A CSV load replaces seed tables, so it never runs over real data unless `--reload-csv`.
+- **Env files:** only created when missing (example + a local-services block), never read or edited when present. The landing file points at the local CMS and API.
+- **Failure policy:** Docker core, migrations, the demo seed and the registry ingest are fatal; everything else is a warning with the step name in the closing summary. Exit code 1 only for a fatal step.
+- **Manifest (`sources.ts`):** feeds reuse `JOBS` (command and time limit); every root `ingest:*` script is listed or in `NOT_SYNCED` with a reason (`sources.test.ts`). `local-setup-doc.test.ts` keeps the env / secret / source inventory in `docs/local-setup.md` complete.
+- **Smoke (`smoke-local.ts`):** every GET of `/api/docs-json` with sample values (`smoke-lib.ts` `SAMPLE_VALUES`); pass = below 500 or a typed JSON 503; fail = other 5xx, timeout, connection error. The keyless reference run (no env file) is 133 operations, 0 failed.
+- **Postgres restarts:** `createDb` (`packages/db/src/client.ts`) listens for the pool `error` event, so a restarted or recreated Postgres no longer kills a running API; the pool reconnects on the next query.
