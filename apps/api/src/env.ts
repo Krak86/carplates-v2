@@ -190,6 +190,13 @@ const envSchema = z.object({
    *  down at runtime = a typed "unavailable" answer, never a 5xx. */
   LOKI_URL: z.string().url().optional(),
 
+  /** Base URL of the internal Strapi (`http://cms:1337` in production, `http://localhost:1337` in dev) behind the Vue admin's drafts
+   *  proxy (`GET /api/admin/cms/:type`). Needs `CMS_DRAFTS_TOKEN` too; either unset = a typed 503. */
+  CMS_URL: z.string().url().optional(),
+  /** A **read-only** Strapi content API token (find on the four content types, nothing else); Strapi serves drafts only to a token.
+   *  Server-side only: never the `builds` token and never sent to a browser. */
+  CMS_DRAFTS_TOKEN: z.string().min(1).optional(),
+
   /** Swagger UI at /api/docs — off in production unless explicitly enabled. */
   ENABLE_SWAGGER: boolish,
 
@@ -254,6 +261,7 @@ export const sharesStorageConfigured = (env: Env): boolean =>
   Boolean(env.SHARES_R2_ENDPOINT && env.SHARES_R2_ACCESS_KEY_ID && env.SHARES_R2_SECRET_ACCESS_KEY)
 export const sharesEnabled = (env: Env): boolean => sharesStorageConfigured(env) && alprLocalEnabled(env)
 export const lokiEnabled = (env: Env): boolean => Boolean(env.LOKI_URL)
+export const cmsDraftsEnabled = (env: Env): boolean => Boolean(env.CMS_URL && env.CMS_DRAFTS_TOKEN)
 export const marketEnabled = (env: Env): boolean => Boolean(env.CARAPIS_API_KEY)
 /** Which model answers the chat: the dev fake wins when `AI_CHAT_FAKE` is set (never in production), else Gemini when a key exists. */
 export const aiChatProvider = (env: Env): 'fake' | 'gemini' | null => {

@@ -1,7 +1,8 @@
 import type { ExecutionContext } from '@nestjs/common'
 import type { ThrottlerModuleOptions, ThrottlerStorage } from '@nestjs/throttler'
 
-import { loadEnv, throttleDisabled } from '../env.js'
+import { loadEnv, throttleDisabled } from '@/env.js'
+
 import { sharedThrottlerStorage } from './throttle-storage.js'
 
 /** The shared Redis store (`REDIS_URL`), or `undefined` = Nest's per-process memory store. Same instance in every module. */
@@ -78,3 +79,5 @@ export const WIKI_RECOLOR_THROTTLE = { medium: { limit: 120, ttl: 60_000 } }
 export const CSP_REPORT_THROTTLE = { medium: { limit: 60, ttl: 60_000 } }
 /** Admin Logs tab: the live view polls every 5 s (12 a minute) plus filter changes; each call is one Loki query. */
 export const LOGS_ADMIN_THROTTLE = { medium: { limit: 60, ttl: 60_000 } }
+/** Admin CMS drafts proxy: the dashboard fires a few count queries per page view (2 per content type); each is one Strapi call. */
+export const CMS_ADMIN_THROTTLE = { medium: { limit: 60, ttl: 60_000 } }

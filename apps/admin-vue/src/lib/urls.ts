@@ -1,6 +1,10 @@
+import { ADMIN_CMS_PATH } from '@carplates/shared'
+
 // Every URL the admin talks to lives here (same origin; the dev proxies are in `vite.config.ts`).
 export const API_BASE = '/api'
 export const SESSION_URL = `${API_BASE}/auth/me`
+/** Read-only Strapi lists (drafts included) through the admin-only api proxy. The Strapi token stays on the server (Phase 4 step 3). */
+export const CMS_LIST_URL = ADMIN_CMS_PATH
 
 // The public site, where sign-in happens (the session cookie is shared on the same origin). In dev it runs on its own port (`pnpm dev`).
 const SITE_ORIGIN = import.meta.env.DEV ? 'http://localhost:5173' : ''

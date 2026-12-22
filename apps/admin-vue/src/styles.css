@@ -162,3 +162,47 @@ h1 {
 .content {
   padding: 1.5rem;
 }
+
+.count-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.count-card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.count-card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.count-stats {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.count-stats dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.count-stats dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.count-stats .count-value {
+  color: var(--primary-text);
+  font-size: 1.5rem;
+  font-weight: 600;
+}

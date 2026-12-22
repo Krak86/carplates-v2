@@ -57,6 +57,7 @@ import { SemanticSearchModule } from './semantic-search/semantic-search.module.j
 import { SpaModule } from './spa/spa.module.js'
 import { StatsModule } from './stats/stats.module.js'
 import { LogsModule } from './logs/logs.module.js'
+import { CmsModule } from './cms/cms.module.js'
 import { UsageModule } from './usage/usage.module.js'
 import { BrandsModule } from './brands/brands.module.js'
 import { CatalogModule } from './catalog/catalog.module.js'
@@ -86,6 +87,7 @@ import { WikispecsModule } from './wikispecs/wikispecs.module.js'
     SyncModule,
     SettingsModule,
     LogsModule,
+    CmsModule,
     UsageModule,
     PlateModule,
     RaceModule,

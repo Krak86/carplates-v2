@@ -4,12 +4,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import App from '@/App.vue'
 import { router } from '@/router'
+import { cmsCountsHandler } from '@/test/cms'
+import { queryPlugin } from '@/test/query'
 import { adminSession, anonymousSession, jsonResponse } from '@/test/session'
 
 async function mountShell() {
   await router.push('/')
   await router.isReady()
-  return mount(App, { global: { plugins: [createPinia(), router] } })
+  return mount(App, { global: { plugins: [createPinia(), router, queryPlugin()] } })
 }
 
 describe('App shell', () => {
@@ -45,7 +47,11 @@ describe('App shell', () => {
   })
 
   it('shows the layout (sidebar, header, page) to an admin', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(adminSession)))
+    const counts = cmsCountsHandler({ draft: 2, published: 1 })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => Promise.resolve(url === '/api/auth/me' ? jsonResponse(adminSession) : counts(url)))
+    )
     const wrapper = await mountShell()
     await flushPromises()
     expect(wrapper.get('nav[aria-label="Admin"]').text()).toContain('Overview')

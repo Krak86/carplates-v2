@@ -100,6 +100,7 @@ jobs:
           PHOTO_MODEL_GUESS: ${{ vars.PHOTO_MODEL_GUESS }}
           ALARM_API_KEY: ${{ secrets.ALARM_API_KEY }}
           CONSOLE_SERVICE_TOKEN: ${{ secrets.CONSOLE_SERVICE_TOKEN }}
+          CMS_DRAFTS_TOKEN: ${{ secrets.CMS_DRAFTS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_CHAT_MODEL: ${{ vars.GEMINI_CHAT_MODEL }}
           AI_DAILY_BUDGET: ${{ vars.AI_DAILY_BUDGET }}
