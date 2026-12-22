@@ -5,6 +5,7 @@ import { nextCookies } from 'better-auth/next-js'
 
 import { admitUser } from '@/lib/admission'
 import { checkAdmin } from '@/lib/admin-check'
+import { getApiConfig } from '@/lib/api'
 import { getEnv } from '@/lib/env'
 
 /** Session life, also the lifetime of the encrypted cookie: no refresh, so an admin signs in again (and is re-checked) every 8 hours. */
@@ -28,8 +29,7 @@ function createAuth() {
     account: { storeStateStrategy: 'cookie', storeAccountCookie: false },
     user: {
       // Runs in the OAuth callback before a user or session exists; a refusal redirects to the error URL with no session cookie.
-      validateUserInfo: ({ user }) =>
-        admitUser(user, email => checkAdmin(email, { apiUrl: env.API_URL, serviceToken: env.CONSOLE_SERVICE_TOKEN }))
+      validateUserInfo: ({ user }) => admitUser(user, email => checkAdmin(email, getApiConfig()))
     },
     plugins: [nextCookies()] // keep last: lets Server Actions set cookies
   })

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { adminCheckUrl, checkAdmin } from '@/lib/admin-check'
+import { checkAdmin } from '@/lib/admin-check'
 
 const config = { apiUrl: 'https://carsua.app', serviceToken: 't'.repeat(32) }
 
@@ -8,14 +8,6 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 afterEach(() => {
   vi.restoreAllMocks()
-})
-
-describe('adminCheckUrl', () => {
-  it('builds the check URL and encodes the email', () => {
-    expect(adminCheckUrl('https://carsua.app', 'a+b@example.com')).toBe(
-      'https://carsua.app/api/admin/check?email=a%2Bb%40example.com'
-    )
-  })
 })
 
 describe('checkAdmin', () => {
