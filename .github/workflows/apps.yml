@@ -2,7 +2,8 @@ name: Apps
 
 # PR checks for the stack-expansion apps (docs/stack-expansion-plan.md section 6). Each app has its own job, gated by a path filter, so a
 # one-line change in apps/admin-vue never runs the React/API suite (ci.yml keeps web/api/packages) and vice versa.
-# Skeleton (Phase 0): the app folders do not exist yet, so every filter is false and every job is skipped. Each phase fills in its job's steps.
+# Each phase fills in its job's steps; a job whose app folder has no changes is skipped. admin-ng and admin-vue also check that the committed
+# codegen output is current. `build` of admin-vue runs `vue-tsc --noEmit` first, so type errors fail it (there is no separate type-check step).
 # Deploys are not here: deploy.yml (VPS pieces), Cloudflare Pages (landing) and Vercel (console).
 
 on:
@@ -86,6 +87,10 @@ jobs:
           filter: '@carplates/admin-vue...'
       - run: pnpm --filter @carplates/shared build
       - run: pnpm --filter @carplates/admin-vue lint
+      - name: Typed documents are up to date (codegen)
+        run: |
+          pnpm --filter @carplates/admin-vue codegen
+          git diff --exit-code -- apps/admin-vue/src/graphql/generated.ts
       - run: pnpm --filter @carplates/admin-vue test
       - run: pnpm --filter @carplates/admin-vue build
 
