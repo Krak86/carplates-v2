@@ -290,7 +290,7 @@ How `apps.yml` relates to deploys: it runs on `pull_request` only, in parallel w
 
 ### Phase 6 - Next console `apps/console` (Vercel Hobby)
 
-0. Agent tooling (`new-technology`): add `next-devtools-mcp` (pinned exact; connects to the dev server's `/_next/mcp`) to `.mcp.json`; the `shadcn` MCP entry already there serves this phase.
+0. Agent tooling (`new-technology`): add `next-devtools-mcp` (pinned exact; connects to the dev server's `/_next/mcp`) to `.mcp.json`; the `shadcn` MCP entry already there serves this phase. **Done 2026-12-22** (`next-devtools-mcp@0.4.2`; verdicts in `docs/vendored-skills.md`; recheck for Next upgrade skills after `next` is installed in step 1).
 1. `create-next-app@16.5` (App Router, TS, Tailwind 4, Turbopack) + shadcn.
 2. Better Auth: Google provider, stateless session. The sign-in callback calls `GET /api/admin/check` with the service token, and non-admins are refused.
 3. `lib/api.ts`: server-only fetch to the API (service token + acting email header for audit) + Apollo Client 4 for RSC (`@apollo/client-integration-nextjs`, check the version in step 0.2).
