@@ -232,7 +232,7 @@ export default function RaceGameStage({
   // immersive = full screen + sound + auto drive + tilt steering in one tap; the bar at the top switches each off again
   const handleImmersive = async (): Promise<void> => {
     setSound(true)
-    onChange({ auto: true })
+    if (!match) onChange({ auto: true })
     await handleToggleTilt()
   }
 
@@ -250,8 +250,9 @@ export default function RaceGameStage({
         if (phase === 'playing' && !match) setPaused(on => !on)
       } else if (e.code === 'KeyF') toggleFullscreen()
       else if (e.code === 'KeyV') cycleView()
-      else if (e.code === 'KeyC') onChange({ auto: !config.auto })
-      else if (e.code === 'KeyR') handleRestart()
+      else if (e.code === 'KeyC') {
+        if (!match) onChange({ auto: !config.auto }) // a race is always driven by hand
+      } else if (e.code === 'KeyR') handleRestart()
       else if (e.code === 'KeyI') setShowHelp(on => !on)
       else if (e.code === 'KeyN') setShowMap(on => !on)
       else if (e.code === 'KeyB') toggleMusic()
@@ -406,7 +407,7 @@ export default function RaceGameStage({
               sound={{ on: sound, onToggle: () => setSound(on => !on) }}
               music={{ on: music, onToggle: toggleMusic }}
               tilt={{ on: tilt, onToggle: () => void handleToggleTilt() }}
-              auto={{ on: config.auto, onToggle: () => onChange({ auto: !config.auto }) }}
+              auto={match ? undefined : { on: config.auto, onToggle: () => onChange({ auto: !config.auto }) }}
               map={{ on: showMap, onToggle: () => setShowMap(on => !on) }}
               onView={cycleView}
               help={{ on: showHelp, onToggle: () => setShowHelp(on => !on) }}
@@ -599,7 +600,7 @@ export default function RaceGameStage({
 
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[var(--color-muted)]">
           <span className="min-w-0 basis-full sm:basis-auto">
-            {isTouch ? t('race.controlsTouch') : config.auto ? t('race.controlsAuto') : t('race.controls')}
+            {isTouch ? t('race.controlsTouch') : config.auto && !match ? t('race.controlsAuto') : t('race.controls')}
           </span>
           {hasSiren && (
             <button

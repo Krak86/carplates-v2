@@ -226,8 +226,14 @@ const GRID_X = 0.35
  * two cars driving side by side at the same speed each think the other one was behind - and nobody bumped.
  */
 const SIDE_Z = 100
+/**
+ * The furthest an opponent ahead can be and still touch our nose: the side band plus a car's contact depth.
+ * Without this upper bound a faster car trailing the opponent anywhere in view (up to ~167 m) counted a bump every 0.7 s
+ * without touching it, and 20 of them wrecked the car and lost the race.
+ */
+const REAR_Z = SIDE_Z + CAR_CONTACT_Z
 /** An opponent hit counts on our side only when the opponent is this close on our own screen (world units, road widths): the latency margin. */
-const HIT_CLOSE_Z = 1500
+const HIT_CLOSE_Z = REAR_Z * 3
 const HIT_CLOSE_X = 0.6
 /** A stale opponent state is extrapolated for at most this long (seconds). */
 const EXTRAPOLATE_MAX = 1
@@ -393,6 +399,8 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
   let destroyed = false
   let paused = false
 
+  /** Auto drive (cruise control) is off in a match: a race is driven by hand. The setting itself is kept for the next solo drive. */
+  const autoDrive = (): boolean => cfg.auto && matchSeed === null
   const seg = (i: number): Segment => segments[i] as Segment
   const findSegment = (z: number): Segment => seg(Math.floor(z / SEGMENT_LENGTH) % segments.length)
 
@@ -414,7 +422,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       last: lastLapTime == null ? null : formatTime(lastLapTime),
       best: bestLap == null ? null : formatTime(bestLap),
       record,
-      level: cfg.auto ? { current: cruiseSteps().indexOf(cruise), max: cruiseSteps().length - 1 } : null,
+      level: autoDrive() ? { current: cruiseSteps().indexOf(cruise), max: cruiseSteps().length - 1 } : null,
       gap: matchSeed !== null && opp ? Math.round((raceZ - opp.shownZ) / 360) : null, // metres, positive = ahead of the opponent
       oppBumps: matchSeed !== null && opp ? opp.bumps : null
     })
@@ -569,11 +577,13 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
   }
 
   /** We touched the opponent's car: the one behind is at fault (loses speed, counts), side by side counts for both. */
-  function touchOpponent(o: Opponent, playerW: number): void {
+  function touchOpponent(o: Opponent, playerW: number, dt: number): void {
     const carW = o.car.sprite.w * SPRITE_SCALE
     if (!overlap(playerX, playerW, o.car.offset, carW, 0.8)) return
     const gap = o.shownZ - raceZ // positive: they are ahead of us
-    const rear = gap > SIDE_Z
+    const gapBefore = gap + (speed - o.speed) * dt // the gap at the start of this step: swept, so a fast frame cannot jump over the car
+    if (gap > REAR_Z || gapBefore < -SIDE_Z) return // not close enough yet (or already past)
+    const rear = gap > SIDE_Z || gapBefore > REAR_Z // we came from behind
     if (gap < -SIDE_Z || (rear && speed <= o.speed)) return // they are behind us: their own game counts it
     const side = playerX < o.car.offset ? -1 : 1
     if (registerBump(side)) link?.hit({ id: ++hitSeq, side, rear })
@@ -670,7 +680,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
       // the car coasts to a halt and stays there; the wheel and pedals no longer answer
       speed = approachZero(speed, -BREAKING * 0.5 * dt)
       braking = false
-    } else if (cfg.auto) {
+    } else if (autoDrive()) {
       // the car rolls on by itself and settles at the chosen cruise speed; ↓ / ↑ presses change that speed
       const target = Math.min(cruise * 100, topSpeed())
       if (keySlower && cruise === 0 && speed <= 0) speed = Math.max(-REVERSE_MAX, speed - REVERSE_ACCEL * dt)
@@ -699,7 +709,7 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
     }
 
     // not through the segment's car list: a car 80 units ahead can stand in the next segment and would never be checked
-    if (opp?.segment) touchOpponent(opp, playerW)
+    if (opp?.segment) touchOpponent(opp, playerW, dt)
     for (const car of playerSegment.cars) {
       if (opp && car === opp.car) continue
       const carW = car.sprite.w * SPRITE_SCALE
@@ -1271,12 +1281,12 @@ export function createRacer(canvas: HTMLCanvasElement, initial: RacerConfig, onH
 
   function handleFaster(down: boolean, repeat: boolean): void {
     keyFaster = down
-    if (down && !repeat && cfg.auto) stepCruise(1)
+    if (down && !repeat && autoDrive()) stepCruise(1)
   }
 
   function handleSlower(down: boolean, repeat: boolean): void {
     keySlower = down
-    if (down && !repeat && cfg.auto) stepCruise(-1)
+    if (down && !repeat && autoDrive()) stepCruise(-1)
   }
 
   const KEY_ACTIONS: Readonly<Record<string, (down: boolean, repeat: boolean) => void>> = {

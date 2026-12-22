@@ -177,6 +177,31 @@ describe('racer match: bumping the opponent', () => {
     expect(hud.bumps).toBeGreaterThanOrEqual(1)
   })
 
+  it('trailing the opponent without touching it costs nothing: no bump, no hit, no forfeit', () => {
+    startMatch(0)
+    racer.setInput({ faster: true })
+    // the opponent crawls in our lane about 3000 units (8 m) ahead of us all the time; we are faster, and the old code bumped us every 0.7 s
+    for (let ms = 0; ms < 12_000; ms += 100) {
+      run(100)
+      const z = (link.state.mock.calls.at(-1)?.[0].z as number | undefined) ?? 0
+      racer.oppState({ z: z + 3000, x: -0.35, speed: 0 }, Date.now())
+    }
+    expect(hud.bumps).toBe(0)
+    expect(link.hit).not.toHaveBeenCalled()
+    expect(link.forfeit).not.toHaveBeenCalled()
+    expect(hud.wrecked).toBe(false)
+  })
+
+  it('the car behind does not bump while the opponent is still far ahead, only when it arrives', () => {
+    startMatch(0)
+    racer.oppState({ z: 4150, x: -0.35, speed: 0 }, Date.now())
+    racer.setInput({ faster: true })
+    run(500)
+    expect(hud.bumps).toBe(0)
+    run(2000)
+    expect(hud.bumps).toBeGreaterThanOrEqual(1)
+  })
+
   it('side by side at the same speed is a contact for both, even when the screens disagree by a few metres', () => {
     startMatch(0)
     // the opponent is 80 units ahead in our lane, same speed: the old 40 unit band called this "they are ahead and not slower" and ignored it,
@@ -264,6 +289,15 @@ describe('racer match: bumping the opponent', () => {
     expect(hud.bumps).toBe(0)
   })
 
+  it('a contact reported while the opponent is a few car lengths away on our screen is ignored too', () => {
+    startMatch(0)
+    racer.oppState({ z: 800, x: -0.35, speed: 0 }, Date.now())
+    run(400)
+    racer.oppHit({ id: 1, side: -1, rear: false })
+    run(100)
+    expect(hud.bumps).toBe(0)
+  })
+
   it('shows the damage the opponent reports, and sends ours', () => {
     startMatch(0)
     run(50)
@@ -291,6 +325,21 @@ describe('racer match: bumping the opponent', () => {
     run(500)
     expect(hud.gap).toBeLessThan(-90)
     expect(hud.gap).toBeGreaterThan(-110)
+  })
+})
+
+describe('racer match: manual driving', () => {
+  it('auto drive is off in a race and comes back for a solo drive', () => {
+    racer.destroy()
+    racer = createRacer(canvas, { ...CONFIG, auto: true }, h => (hud = h))
+    startMatch(0)
+    run(2000)
+    expect(hud.speed).toBe(0) // no cruise control: nobody holds the pedal
+    expect(hud.level).toBeNull()
+    racer.setMatch(null)
+    run(2000)
+    expect(hud.speed).toBeGreaterThan(0)
+    expect(hud.level).not.toBeNull()
   })
 })
 

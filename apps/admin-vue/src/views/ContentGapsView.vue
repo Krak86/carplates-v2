@@ -64,101 +64,60 @@ const errorText = computed(() => {
       brand slug equals the make's URL slug.
     </p>
 
-    <form
-      class="filters"
-      @submit.prevent
-    >
+    <form class="filters" @submit.prevent>
       <label for="gaps-limit">
         Show
-        <select
-          id="gaps-limit"
-          v-model.number="limit"
-        >
-          <option
-            v-for="n in LIMITS"
-            :key="n"
-            :value="n"
-          >Top {{ n }} gaps</option>
+        <select id="gaps-limit" v-model.number="limit">
+          <option v-for="n in LIMITS" :key="n" :value="n">Top {{ n }} gaps</option>
         </select>
       </label>
     </form>
 
-    <div
-      role="status"
-      class="created"
-    >
-      <p
-        v-for="story in created"
-        :key="story.documentId"
-      >
+    <div role="status" class="created">
+      <p v-for="story in created" :key="story.documentId">
         Draft created for {{ story.makeName }}.
-        <a
-          :href="cmsEditUrl('data-stories', story.documentId)"
-          target="_blank"
-          rel="noopener noreferrer"
-        >Finish {{ story.makeName }} in Strapi</a>
+        <a :href="cmsEditUrl('data-stories', story.documentId)" target="_blank" rel="noopener noreferrer"
+          >Finish {{ story.makeName }} in Strapi</a
+        >
       </p>
     </div>
-    <p
-      v-if="createError"
-      role="alert"
-      class="danger"
-    >
+    <p v-if="createError" role="alert" class="danger">
       {{ createError }}
     </p>
 
-    <p
-      v-if="errorText"
-      role="alert"
-      class="danger"
-    >
+    <p v-if="errorText" role="alert" class="danger">
       {{ errorText }}
     </p>
-    <p
-      v-else-if="isPending"
-      role="status"
-    >
-      Loading...
-    </p>
+    <p v-else-if="isPending" role="status">Loading...</p>
     <template v-else-if="result">
-      <p
-        v-if="result.gaps.length === 0"
-        role="status"
-      >
-        Every make has a data story.
-      </p>
-      <div
-        v-else
-        class="table-wrap"
-      >
+      <p v-if="result.gaps.length === 0" role="status">Every make has a data story.</p>
+      <div v-else class="table-wrap">
         <table class="entries">
           <caption>
-            {{ result.gaps.length }} of {{ result.total }} makes have no data story; the biggest {{ shown.length }} are listed.
+            {{
+              result.gaps.length
+            }}
+            of
+            {{
+              result.total
+            }}
+            makes have no data story; the biggest
+            {{
+              shown.length
+            }}
+            are listed.
           </caption>
           <thead>
             <tr>
-              <th scope="col">
-                Rank
-              </th>
-              <th scope="col">
-                Make
-              </th>
-              <th scope="col">
-                Cars
-              </th>
-              <th scope="col">
-                Models
-              </th>
-              <th scope="col">
-                Story
-              </th>
+              <th scope="col">Rank</th>
+              <th scope="col">Make</th>
+              <th scope="col">Cars</th>
+              <th scope="col">Models</th>
+              <th scope="col">Story</th>
             </tr>
           </thead>
           <tbody>
-            <tr
-              v-for="gap in shown"
-              :key="gap.make.id"
-            >
+            <tr v-for="gap in shown" :key="gap.make.id">
               <td>{{ gap.rank }}</td>
               <th scope="row">
                 {{ gap.make.name }} <small class="muted">{{ gap.make.id }}</small>
@@ -166,11 +125,7 @@ const errorText = computed(() => {
               <td>{{ numbers.format(gap.make.cars) }}</td>
               <td>{{ numbers.format(gap.make.modelCount) }}</td>
               <td>
-                <button
-                  type="button"
-                  :disabled="create.isPending.value"
-                  @click="createStory(gap.make)"
-                >
+                <button type="button" :disabled="create.isPending.value" @click="createStory(gap.make)">
                   {{
                     create.isPending.value && create.variables.value?.id === gap.make.id
                       ? 'Creating draft...'

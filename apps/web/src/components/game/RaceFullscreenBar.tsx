@@ -7,7 +7,8 @@ type Props = {
   sound: Toggle
   music: Toggle
   tilt: Toggle
-  auto: Toggle
+  /** Auto drive switch (omitted in a match: a race is always driven by hand). */
+  auto?: Toggle
   map: Toggle
   onView: () => void
   help: Toggle
@@ -62,7 +63,7 @@ export default function RaceFullscreenBar({
       />
       <BarButton icon="🎵" label={t('race.bar.music')} pressed={music.on} onClick={music.onToggle} />
       <BarButton icon="📱" label={t('race.bar.tilt')} pressed={tilt.on} onClick={tilt.onToggle} />
-      <BarButton icon="🏎" label={t('race.bar.auto')} pressed={auto.on} onClick={auto.onToggle} />
+      {auto && <BarButton icon="🏎" label={t('race.bar.auto')} pressed={auto.on} onClick={auto.onToggle} />}
       <BarButton icon="🗺" label={t('race.bar.map')} pressed={map.on} onClick={map.onToggle} />
       <BarButton icon="👁" label={t('race.view')} onClick={onView} />
       <BarButton icon="?" label={t('race.help.title')} pressed={help.on} onClick={help.onToggle} />
