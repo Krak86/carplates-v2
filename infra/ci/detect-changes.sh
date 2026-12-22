@@ -66,7 +66,7 @@ else
 
     # Per-component path lists (the same lists the four workflows had as push filters).
     grep -Eq '^(apps/api/|packages/shared/|packages/db/|packages/ai/|infra/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.github/actions/|\.github/workflows/deploy-api\.yml$)' <<<"$files" && api=true
-    grep -Eq '^(apps/web/|apps/admin-ng/|packages/graphql/|packages/shared/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.github/actions/|\.github/workflows/deploy-web\.yml$)' <<<"$files" && web=true
+    grep -Eq '^(apps/web/|apps/admin-ng/|apps/admin-vue/|packages/graphql/|packages/shared/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.github/actions/|\.github/workflows/deploy-web\.yml$)' <<<"$files" && web=true
     grep -Eq '^(scripts/|apps/web/src/i18n/(ua|ru|en)\.json$|packages/shared/|packages/db/|packages/ai/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|infra/vps/(run-ingest|run-queued-job|ingest-status|deploy-ingest|lib)\.sh$|infra/vps/ingest\.cron$|infra/ci/lib\.sh$|\.github/actions/|\.github/workflows/deploy-ingest\.yml$)' <<<"$ingest_files" && ingest=true
     grep -Eq '^(services/alpr/|infra/vps/(deploy-alpr|lib)\.sh$|\.github/actions/|\.github/workflows/deploy-alpr\.yml$)' <<<"$files" && alpr=true
     # The CMS image is apps/cms only (own npm lockfile, nothing from the pnpm workspace). The compose file is not listed (like alpr): a cms-only compose edit

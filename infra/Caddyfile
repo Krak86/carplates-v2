@@ -139,6 +139,21 @@ carsua.app {
 		file_server
 	}
 
+	# Vue admin (apps/admin-vue): same layout, Vite base /admin-vue/. The router is history mode, so a deep link (/admin-vue/drafts) has no file:
+	# `try_files {path} /index.html` answers it with the shell. Vite hashes every asset (assets/index-XXXX.js, .css), so the same two disjoint matchers.
+	handle /admin-vue {
+		redir * /admin-vue/ permanent
+	}
+	handle_path /admin-vue/* {
+		root * /srv/admin-vue/current
+		@hashed path_regexp -[A-Za-z0-9_-]+\.(js|css)$
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@unhashed not path_regexp -[A-Za-z0-9_-]+\.(js|css)$
+		header @unhashed Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
 	handle {
 		reverse_proxy api-blue:3000 api-green:3000 {
 			lb_policy first

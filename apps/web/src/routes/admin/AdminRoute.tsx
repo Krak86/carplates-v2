@@ -21,6 +21,7 @@ const DEFAULT_TAB: AdminTab = 'users'
 
 const ADMIN_APPS = [
   { id: 'ng', icon: '📊', href: '/admin-ng/' },
+  { id: 'vue', icon: '🧩', href: '/admin-vue/' },
   { id: 'cms', icon: '📝', href: CMS_ADMIN_URL },
   { id: 'landing', icon: '🌐', href: LANDING_URL }
 ] as const
@@ -44,9 +45,9 @@ export default function AdminRoute(): ReactNode {
       <AccountNav />
 
       <h1 className="mb-1 text-2xl font-bold">{t('admin.title')}</h1>
-      {/* Plain anchors on purpose: /admin-ng/ is a separate static app served by Caddy, not a route of this SPA. */}
+      {/* Plain anchors on purpose: /admin-ng/ and /admin-vue/ are separate static apps served by Caddy, not routes of this SPA. */}
       {/* The CMS is another host (Cloudflare Access asks for its own login on the first click); the landing is another host too (Cloudflare Pages). */}
-      <div className="mb-4 grid gap-2 sm:grid-cols-3">
+      <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {ADMIN_APPS.map(app => (
           <a
             key={app.id}

@@ -118,18 +118,19 @@ maintainer step; the translations ship in the seed CSVs).
 
 ## What runs where
 
-| Service                | Port       | URL                                                       | Group  | Needed for                                       |
-| ---------------------- | ---------- | --------------------------------------------------------- | ------ | ------------------------------------------------ |
-| Postgres 18 + pgvector | 5432       | `postgres://carplates:carplates@localhost:5432/carplates` | core   | everything                                       |
-| Redis                  | 6379       | `redis://localhost:6379`                                  | core   | shared throttler counters, mail queue (optional) |
-| Mailpit                | 1025, 8025 | http://localhost:8025                                     | core   | reading sign-in codes and mails                  |
-| Loki + Vector          | 3100       | http://localhost:3100                                     | `logs` | admin Logs tab                                   |
-| Strapi CMS             | 1337       | http://localhost:1337/admin                               | `cms`  | landing content, admin CMS pages                 |
-| ALPR                   | 8088       | http://localhost:8088                                     | `alpr` | photo recognition, VIN OCR, face blur            |
-| API (host)             | 3000       | http://localhost:3000                                     | -      | the app                                          |
-| Web (host)             | 5173       | http://localhost:5173                                     | -      | the app UI                                       |
-| Admin (host)           | 4200       | http://localhost:4200                                     | -      | Angular admin (proxies `/api` to 3000)           |
-| Landing (host)         | 4321       | http://localhost:4321                                     | -      | Astro site (reads the local CMS and API)         |
+| Service                | Port       | URL                                                       | Group  | Needed for                                                                       |
+| ---------------------- | ---------- | --------------------------------------------------------- | ------ | -------------------------------------------------------------------------------- |
+| Postgres 18 + pgvector | 5432       | `postgres://carplates:carplates@localhost:5432/carplates` | core   | everything                                                                       |
+| Redis                  | 6379       | `redis://localhost:6379`                                  | core   | shared throttler counters, mail queue (optional)                                 |
+| Mailpit                | 1025, 8025 | http://localhost:8025                                     | core   | reading sign-in codes and mails                                                  |
+| Loki + Vector          | 3100       | http://localhost:3100                                     | `logs` | admin Logs tab                                                                   |
+| Strapi CMS             | 1337       | http://localhost:1337/admin                               | `cms`  | landing content, admin CMS pages                                                 |
+| ALPR                   | 8088       | http://localhost:8088                                     | `alpr` | photo recognition, VIN OCR, face blur                                            |
+| API (host)             | 3000       | http://localhost:3000                                     | -      | the app                                                                          |
+| Web (host)             | 5173       | http://localhost:5173                                     | -      | the app UI                                                                       |
+| Admin (host)           | 4200       | http://localhost:4200                                     | -      | Angular admin (proxies `/api` to 3000)                                           |
+| Vue admin (host)       | 5174       | http://localhost:5173/admin-vue/ (or :5174/admin-vue/)    | -      | `pnpm dev:vue` (not in `dev:all`); the web dev server proxies `/admin-vue` to it |
+| Landing (host)         | 4321       | http://localhost:4321                                     | -      | Astro site (reads the local CMS and API)                                         |
 
 A first admin: sign in once with the email code (printed in the API log, or in Mailpit), then
 `UPDATE app.users SET role = 'admin' WHERE email = 'you@example.com';` (docs/logins.md). The local Strapi admin asks for its first admin on its first visit.

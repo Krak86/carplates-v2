@@ -32,8 +32,8 @@ grep -q '^REDIS_UID=' .env || echo "REDIS_UID=$(id -u)" >> .env
 # Same for Loki (../lokidata); Vector (root, to read Docker's log files) writes the daily archive into ../logs, which stays deploy-owned
 # so backup.sh logs can delete old files. docker-compose.prod.yml needs LOKI_UID to parse, so every deploy script seeds it here.
 mkdir -p ../lokidata ../logs
-# Caddy bind-mounts ../admin-ng (static Angular admin); a missing dir would be created by Docker as root.
-mkdir -p ../admin-ng/releases
+# Caddy bind-mounts ../admin-ng and ../admin-vue (static Angular / Vue admin); a missing dir would be created by Docker as root.
+mkdir -p ../admin-ng/releases ../admin-vue/releases
 grep -q '^LOKI_UID=' .env || echo "LOKI_UID=$(id -u)" >> .env
 
 # set_env KEY VALUE: replace (or add) one line in compose/.env, which holds the image tags and the colour tags.

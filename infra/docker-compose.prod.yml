@@ -49,6 +49,7 @@ services:
       - ./maintenance.html:/srv/maintenance.html:ro
       - ./flags:/flags:ro # `touch flags/MAINTENANCE` = planned maintenance page
       - ../admin-ng:/srv/admin-ng:ro # Angular admin static files: releases/<sha> + the `current` symlink (deploy-admin-ng.sh), served at /admin-ng/
+      - ../admin-vue:/srv/admin-vue:ro # Vue admin static files, same layout (deploy-admin-vue.sh), served at /admin-vue/
       - ../env/certs:/certs:ro # Cloudflare origin certificate: origin.pem + origin.key
       - caddy_data:/data
       - caddy_config:/config

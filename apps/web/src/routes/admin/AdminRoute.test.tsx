@@ -24,7 +24,7 @@ vi.mock(import('@/routes/admin/vectors/AdminVectorsTab'), () => ({ default: () =
 vi.mock(import('@/routes/admin/quality/AdminChatQualityTab'), () => ({ default: () => null }))
 
 describe('AdminRoute app links', () => {
-  it('links to the new admin, the CMS and the Astro landing', () => {
+  it('links to the new admins (Angular, Vue), the CMS and the Astro landing', () => {
     session.isAdmin = true
     render(
       <MemoryRouter initialEntries={['/admin']}>
@@ -32,6 +32,7 @@ describe('AdminRoute app links', () => {
       </MemoryRouter>
     )
     expect(screen.getByRole('link', { name: /New admin/ }).getAttribute('href')).toBe('/admin-ng/')
+    expect(screen.getByRole('link', { name: /Vue admin/ }).getAttribute('href')).toBe('/admin-vue/')
     expect(screen.getByRole('link', { name: /CMS/ }).getAttribute('href')).toBe(CMS_ADMIN_URL)
     expect(screen.getByRole('link', { name: /Landing/ }).getAttribute('href')).toBe(LANDING_URL)
   })

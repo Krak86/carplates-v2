@@ -32,7 +32,8 @@ const brandStrings = {
     'app.components.LeftMenu.navbrand.title': 'Cars UA',
     'app.components.LeftMenu.navbrand.workplace': 'CMS',
     'carsua.menu.site': 'Site',
-    'carsua.menu.mainAdmin': 'Site admin'
+    'carsua.menu.mainAdmin': 'Site admin',
+    'carsua.menu.vueAdmin': 'Vue admin'
   },
   uk: {
     'Auth.form.welcome.title': 'Cars UA CMS',
@@ -40,7 +41,8 @@ const brandStrings = {
     'app.components.LeftMenu.navbrand.title': 'Cars UA',
     'app.components.LeftMenu.navbrand.workplace': 'CMS',
     'carsua.menu.site': 'Сайт',
-    'carsua.menu.mainAdmin': 'Адмінка сайту'
+    'carsua.menu.mainAdmin': 'Адмінка сайту',
+    'carsua.menu.vueAdmin': 'Vue-адмінка'
   },
   ru: {
     'Auth.form.welcome.title': 'Cars UA CMS',
@@ -48,7 +50,8 @@ const brandStrings = {
     'app.components.LeftMenu.navbrand.title': 'Cars UA',
     'app.components.LeftMenu.navbrand.workplace': 'CMS',
     'carsua.menu.site': 'Сайт',
-    'carsua.menu.mainAdmin': 'Админка сайта'
+    'carsua.menu.mainAdmin': 'Админка сайта',
+    'carsua.menu.vueAdmin': 'Vue-админка'
   }
 }
 
@@ -58,6 +61,8 @@ const SITE_ORIGIN = ['localhost', '127.0.0.1'].includes(window.location.hostname
   : 'https://carsua.app'
 const SITE_URL = `${SITE_ORIGIN}/`
 const SITE_ADMIN_URL = `${SITE_ORIGIN}/admin`
+// The Vue content admin (apps/admin-vue); in local dev the site's Vite proxy forwards it to :5174.
+const VUE_ADMIN_URL = `${SITE_ORIGIN}/admin-vue/`
 
 // Own inline icons: `@strapi/icons` is not a declared dependency of this app (npm lockfile of its own), the nav accepts any component.
 const makeIcon = (path: string) => (props: Record<string, unknown>) =>
@@ -79,6 +84,7 @@ const SiteIcon = makeIcon(
   'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.300 6.300-3.800 9c-2.500-2.700-3.800-5.700-3.800-9s1.300-6.300 3.800-9'
 )
 const SiteAdminIcon = makeIcon('M7 17 17 7M8 7h9v9')
+const VueAdminIcon = makeIcon('M4 5h5l3 5 3-5h5L12 20 4 5Z')
 
 export default {
   register(app: StrapiApp) {
@@ -92,6 +98,12 @@ export default {
       to: SITE_ADMIN_URL,
       icon: SiteAdminIcon,
       intlLabel: { id: 'carsua.menu.mainAdmin', defaultMessage: 'Site admin' },
+      permissions: []
+    })
+    app.addMenuLink({
+      to: VUE_ADMIN_URL,
+      icon: VueAdminIcon,
+      intlLabel: { id: 'carsua.menu.vueAdmin', defaultMessage: 'Vue admin' },
       permissions: []
     })
   },
