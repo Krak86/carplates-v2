@@ -19,3 +19,19 @@ reason = "domutils 2.8.0 removeSubsets() CPU use on huge nested documents: only 
 id = "GHSA-67qx-9g9r-35qr"
 ignoreUntil = 2027-02-28
 reason = "domutils 2.8.0 getFeed() nested feed items: same build-time pretty-error path, no feed is ever parsed. Fix needs domutils 4, which renderkid's css-select 4 cannot use."
+
+# Same domutils 2.8.0 family, advisories published later (GHSA-qx47 starts at 3.1.0, so it does not apply here).
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+ignoreUntil = 2027-02-28
+reason = "domutils 2.8.0 text extraction stack overflow on deeply nested documents: same build-time pretty-error path, never sees request data. Fix needs domutils 4, which renderkid's css-select 4 cannot use."
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+ignoreUntil = 2027-02-28
+reason = "domutils 2.8.0 findOne()/existsOne()/getElementById() stack overflow on deeply nested documents: same build-time pretty-error path. Fix needs domutils 4, which renderkid's css-select 4 cannot use."
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+ignoreUntil = 2027-02-28
+reason = "domutils 2.8.0 compareDocumentPosition() quadratic time on deeply nested nodes: same build-time pretty-error path. Fix needs domutils 4, which renderkid's css-select 4 cannot use."

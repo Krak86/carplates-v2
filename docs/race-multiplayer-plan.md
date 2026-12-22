@@ -123,6 +123,7 @@ our car renders, our colours, our backdrops. No Mortal Kombat names, logo, drago
   - Each client applies the bump to its own car and sends `hit {id, side, rear}`; the opponent applies the matching bump when it arrives.
     The `id` prevents the same contact from being counted twice.
   - The car that hits from behind loses speed; the car in front only wobbles and gets a push; in a side contact both cars are shoved apart.
+  - A rear contact needs the opponent within `REAR_Z` (160 units) ahead, swept per step (2026-12-22: before, any faster car behind in view took a bump every 0.7 s without touching, and 20 wrecked it and lost the race). A race is always driven by hand: auto cruise is off in a match.
   - Only the car at fault (the rear one) gets a bump on its counter, and both cars only in a side contact. This stops a player wrecking the leader on purpose.
   - The server allows at most 1 `hit` per 0.5 s per player and checks that the two cars are close.
 - **Finish**: the first to `TEST_DRIVE_KM`. A wreck (20 bumps) or a disconnect longer than 10 s counts as a DNF.

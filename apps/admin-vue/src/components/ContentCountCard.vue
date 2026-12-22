@@ -20,23 +20,11 @@ const errorText = computed(() =>
 <template>
   <article class="count-card">
     <h2>{{ label }}</h2>
-    <p
-      v-if="isPending"
-      role="status"
-    >
-      Loading...
-    </p>
-    <p
-      v-else-if="isError"
-      role="alert"
-      class="danger"
-    >
+    <p v-if="isPending" role="status">Loading...</p>
+    <p v-else-if="isError" role="alert" class="danger">
       {{ errorText }}
     </p>
-    <dl
-      v-else-if="data"
-      class="count-stats"
-    >
+    <dl v-else-if="data" class="count-stats">
       <div>
         <dt>Never published</dt>
         <dd class="count-value">

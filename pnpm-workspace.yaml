@@ -83,10 +83,16 @@ audit:
     # (scripts parser tests fail), and no cheerio / svgo / html-to-text release moves to it yet. Our inputs are build-time and ingest-job pages.
     - GHSA-42h4-gpjh-8xhf
     - GHSA-67qx-9g9r-35qr
+    # Same domutils <= 4.0.2 family (deeply nested documents: quadratic find/findAll, stack overflow in text extraction / findOne, quadratic compareDocumentPosition).
+    - GHSA-qx47-vpjg-465w
+    - GHSA-f3vc-4w2g-4762
+    - GHSA-5pwf-qwq7-cwxj
+    - GHSA-pvqx-4ghw-x6gp
 
 # Security: patched floors for transitive deps (pnpm audit --prod); @nestjs/platform-fastify pins an older fastify.
 overrides:
   fastify: '>=5.12.5'
+  hono@<4.13.26: '^4.13.26' # GHSA-fchq-xxfc-3c5m (AWS Lambda adapter Host header); @hono/node-server / @modelcontextprotocol/sdk pull it transitively, so Dependabot cannot bump it
   brace-expansion@<5.0.12: '>=5.0.12'
   js-yaml@<5.4.1: '>=5.4.1'
   dompurify@<3.5.0: '>=3.5.0' # CVE-2026-144292 (HIGH, fixed in 3.5.0)

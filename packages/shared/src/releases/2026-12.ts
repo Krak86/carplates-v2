@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-22',
-    version: 'v2.2088',
+    version: 'v2.2100',
     items: [
+      item(
+        'fix',
+        'Гонка з другим гравцем: машина більше не отримує пошкоджень, коли просто їде за суперником і не торкається його, тож програш без причини зник; удар у зад суперника та бічний дотик рахуються, як і раніше. У гонці тепер завжди ручне керування, без автокруїзу',
+        'Гонка с другим игроком: машина больше не получает повреждений, когда просто едет за соперником и не касается его, так что проигрыш без причины исчез; удар в зад сопернику и боковое касание считаются, как раньше. В гонке теперь всегда ручное управление, без автокруиза',
+        'Racing another player: your car no longer takes damage just for driving behind the opponent without touching it, so losing for no reason is gone; ramming the car in front and side contact still count as before. A race is now always driven by hand, with no auto cruise'
+      ),
       item(
         'improved',
         'Сторінка «Про проєкт»: до джерел додано Vue (з Pinia, Vue Router і TanStack Query) для внутрішньої адмінки контенту та fast-check для тестів, що шукають збої на тисячах згенерованих номерів і VIN',

@@ -14,3 +14,24 @@ reason = "domutils removeSubsets() CPU use on huge nested documents: build-time 
 id = "GHSA-67qx-9g9r-35qr"
 ignoreUntil = 2027-02-28
 reason = "domutils getFeed() nested feed items: only the YouTube channel feed in an ingest job; fix needs domutils 4, which css-select 5/6 cannot use."
+
+# Same domutils family, advisories published later (affected: <= 4.0.2). Same exposure: build-time / ingest-job parsing, never a request body.
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+ignoreUntil = 2027-02-28
+reason = "domutils find()/findAll() quadratic time on deeply nested documents: build-time / ingest-job parsing only; fix needs domutils 4, which css-select 5/6 cannot use."
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+ignoreUntil = 2027-02-28
+reason = "domutils text extraction stack overflow on deeply nested documents: build-time / ingest-job parsing only; fix needs domutils 4, which css-select 5/6 cannot use."
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+ignoreUntil = 2027-02-28
+reason = "domutils findOne()/existsOne()/getElementById() stack overflow on deeply nested documents: build-time / ingest-job parsing only; fix needs domutils 4, which css-select 5/6 cannot use."
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+ignoreUntil = 2027-02-28
+reason = "domutils compareDocumentPosition() quadratic time on deeply nested nodes: build-time / ingest-job parsing only; fix needs domutils 4, which css-select 5/6 cannot use."

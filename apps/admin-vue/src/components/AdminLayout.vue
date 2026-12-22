@@ -15,29 +15,12 @@ const nav = [
 
 <template>
   <div class="layout">
-    <nav
-      class="sidebar"
-      aria-label="Admin"
-    >
-      <RouterLink
-        :to="{ name: 'home' }"
-        class="brand"
-      >
-        <img
-          :src="brandIcon"
-          width="28"
-          height="28"
-          alt=""
-          class="brand-icon"
-        >
+    <nav class="sidebar" aria-label="Admin">
+      <RouterLink :to="{ name: 'home' }" class="brand">
+        <img :src="brandIcon" width="28" height="28" alt="" class="brand-icon" />
         <span><strong>Cars UA</strong><small>content admin</small></span>
       </RouterLink>
-      <RouterLink
-        v-for="item in nav"
-        :key="item.label"
-        :to="item.to"
-        class="nav-link"
-      >{{ item.label }}</RouterLink>
+      <RouterLink v-for="item in nav" :key="item.label" :to="item.to" class="nav-link">{{ item.label }}</RouterLink>
       <div class="external">
         <a :href="SITE_ADMIN_URL">Classic admin</a>
         <a :href="CMS_ADMIN_URL">CMS (Strapi)</a>
