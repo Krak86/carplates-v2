@@ -292,7 +292,7 @@ How `apps.yml` relates to deploys: it runs on `pull_request` only, in parallel w
 
 0. Agent tooling (`new-technology`): add `next-devtools-mcp` (pinned exact; connects to the dev server's `/_next/mcp`) to `.mcp.json`; the `shadcn` MCP entry already there serves this phase. **Done 2026-12-22** (`next-devtools-mcp@0.4.2`; verdicts in `docs/vendored-skills.md`; recheck for Next upgrade skills after `next` is installed in step 1).
 1. `create-next-app@16.5` (App Router, TS, Tailwind 4, Turbopack) + shadcn. **Done 2026-12-22** (`next` 16.5.3, dev port 3200, package `@carplates/console`; details PLAN.md 6.1 and `.claude/rules/console-next.md`).
-2. Better Auth: Google provider, stateless session. The sign-in callback calls `GET /api/admin/check` with the service token, and non-admins are refused.
+2. Better Auth: Google provider, stateless session. The sign-in callback calls `GET /api/admin/check` with the service token, and non-admins are refused. **Done 2026-12-22** (`better-auth` 1.7.31; the gate is `user.validateUserInfo`, no API change was needed; details PLAN.md 6.2 and `.claude/rules/console-next.md`).
 3. `lib/api.ts`: server-only fetch to the API (service token + acting email header for audit) + Apollo Client 4 for RSC (`@apollo/client-integration-nextjs`, check the version in step 0.2).
 4. Page 1: dashboard via RSC + `use cache` + `cacheTag('stats')`.
 5. Page 2: curation queue (wiki image candidates approve/reject) via Server Actions → API admin endpoints → `revalidateTag`.
