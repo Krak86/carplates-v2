@@ -65,39 +65,27 @@ pnpm monorepo · Node 24 · React 19 + Vite 8 · NestJS 12 + Fastify · Drizzle 
 
 ## Quick start
 
-Prerequisites: **Node 24** (`>=24 <25`), **pnpm 12**, **Docker** (Postgres 18.6; the optional ALPR container and Mailpit also run in it).
-Real-data setup needs ~20 GB of free disk and, for the few commands that download ZIPs by hand (UK MOT), [7-Zip](https://www.7-zip.org).
-No Python is needed on the host (the ALPR service has its own image).
+Prerequisites: **Node 24** (`>=24 <25`), **pnpm 12**, **Docker** running with 8 GB or more of memory. Nothing else: no key, no Python on the host
+(the ALPR service has its own image), no env file to write by hand. Real data needs 40 GB or more of free disk.
 
 ```bash
 pnpm install
-cp apps/api/.env.example apps/api/.env      # optional: only needed for the API keys in "Environment reference" below
-cp apps/web/.env.example apps/web/.env      # optional: Maps embed key, telemetry, Disqus
-pnpm db:up            # postgres:18.6 in Docker (dev credentials carplates:carplates, port 5432)
-pnpm db:migrate
+pnpm setup:demo        # case 1: every Docker service + test data + all seed CSVs, minutes
+# or
+pnpm setup:real        # case 2: the same + the full real registry (20M+ plates), hours, safe to interrupt and re-run
+pnpm dev:all           # web :5173 · api :3000 · admin :4200 · landing :4321
+pnpm smoke:local       # checks that no route answers a 5xx (works without any key)
+pnpm sync:real         # later, after case 2: new months, live feeds, re-downloaded external datasets (--dry-run shows the plan)
 ```
 
-Everything works with an empty `.env`: plate/VIN search, stats, sign-in by email code (printed in the API log) and every
-seeded dataset need no key. Keys only switch on the extras listed under "Environment reference".
+Both setups start Postgres, Redis, Mailpit, Loki + Vector, the Strapi CMS and the ALPR container (each group can be left out with
+`--skip cms,alpr,logs`), create the missing env files, migrate and load the data. Plate/VIN search, stats, sign-in by email code (printed in the API log
+or in Mailpit) and every seeded dataset need no key; keys only switch on the extras listed under "Optional features" below. Details, flags,
+the env and GitHub-secrets inventory and troubleshooting: **[docs/local-setup.md](docs/local-setup.md)**.
 
-Then load data one of two ways — pick one, both work against the same schema:
+Search a seeded plate (`ВЕ7116АА` or its Latin spelling `BE7116AA`), a multi-registration plate (`КА0001АА`), or a real 17-char VIN.
 
-### Option A — test data (seconds)
-
-```bash
-pnpm db:seed          # ~1000 deterministic synthetic rows
-pnpm dev               # web http://localhost:5173 · api http://localhost:3000
-```
-
-Search a seeded plate (`ВЕ7116АА` or its Latin spelling `BE7116AA`), a
-multi-registration plate (`КА0001АА`), or a real 17-char VIN.
-
-### Option B — real data (hours, ~20 GB)
-
-```bash
-pnpm ingest:all        # RECOMMENDED: db:migrate + ingest:full + every committed seed CSV (below) + derived rollups
-pnpm dev
-```
+### What the data steps load
 
 `ingest:all` runs `ingest:full` (the registry, hours) and `ingest:ratings:csv` (all seed CSVs in `scripts/seed-data/`, minutes,
 no scraping) concurrently, then `db:refresh-derived`. The seed CSVs fill: Euro NCAP / JNCAP / C-NCAP / KNCAP / IIHS ratings,
@@ -109,7 +97,7 @@ road-safety tables. Per-command details: [docs/commands-reference.md](docs/comma
 
 Not seeded on purpose (live feeds, run on a schedule on the VPS, see [docs/SCHEDULE.md](docs/SCHEDULE.md)): `ingest:wanted` (National Police
 wanted vehicles), `ingest:wanted-plates` (Garpun), `ingest:auctions` (SETAM), `ingest:prozorro`, `ingest:auction-proceedings` (debtors register, reasons for SETAM lots), `ingest:news`, `ingest:social`,
-`ingest:dtp:patrol`, `ingest:rdw-recalls`, `ingest:ca-recalls`. Run any of them once by hand to fill its card locally.
+`ingest:dtp:patrol`, `ingest:rdw-recalls`, `ingest:ca-recalls`. `pnpm setup:demo` runs the light keyless ones once; `pnpm sync:real` runs all of them (and the external datasets), or run any by hand to fill its card locally.
 Also not seeded: `registry.missed_lookups` (user telemetry), `stats_*` (rebuilt by `db:refresh-derived`) and `app.*` (accounts).
 
 Manual alternative (the five rating loads only, no other seed data):
@@ -215,62 +203,7 @@ security checklist".
 
 ### Environment reference
 
-Every variable the app reads. API: validated in [apps/api/src/env.ts](apps/api/src/env.ts) (a bad value stops the boot).
-In production the same names are GitHub Environment `production` secrets / variables, written to the VPS by `deploy-api.yml` (list and
-setup order: [docs/deploy.md](docs/deploy.md) "Secrets and variables"). **Bold** = required in production.
-
-| Variable                                                                                           | Default                                           | Meaning                                                                                                                                                                                                                                                                           |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                                                                                         | `development`                                     | `production` turns on the boot checks below                                                                                                                                                                                                                                       |
-| `PORT`                                                                                             | `3000`                                            | API port                                                                                                                                                                                                                                                                          |
-| **`DATABASE_URL`**                                                                                 | dev Postgres                                      | Production refuses the dev credentials; CI builds it from `POSTGRES_PASSWORD`. Scripts read it too                                                                                                                                                                                |
-| `WEB_DIST_DIR`                                                                                     | unset                                             | Built web app the API serves (unset in dev: Vite serves it). `/web/current` on the VPS                                                                                                                                                                                            |
-| **`PUBLIC_SITE_URL`**                                                                              | `http://localhost:3000`                           | Public https origin: link previews, sitemap, robots, magic links. Not localhost in production                                                                                                                                                                                     |
-| `NHTSA_BASE_URL`, `NHTSA_SAFETY_RATINGS_BASE_URL`                                                  | NHTSA vPIC / `api.nhtsa.gov`                      | VIN decode and 5-star ratings (keyless, proxied)                                                                                                                                                                                                                                  |
-| `PLATE_RECOGNIZER_CLOUD_TOKEN`, `PLATE_RECOGNIZER_CLOUD_ENABLED`, `…_URL`, `…_MONTHLY_BUDGET`      | off, 2000 / month                                 | Paid cloud OCR fallback: needs the token **and** `ENABLED=true`                                                                                                                                                                                                                   |
-| `ALPR_LOCAL_URL`, `ALPR_API_KEY`                                                                   | unset                                             | Self-hosted ALPR container. Same `ALPR_API_KEY` on both sides (sent as `x-alpr-key`); the ALPR container exits without a key (the dev compose file opts out with `ALPR_ALLOW_NO_KEY=1`; the API refuses to boot in production without it)                                         |
-| `SHARES_R2_ENDPOINT`, `SHARES_R2_BUCKET`, `SHARES_R2_ACCESS_KEY_ID`, `SHARES_R2_SECRET_ACCESS_KEY` | bucket `carsua-shares`                            | Private R2 bucket for shared photo links; all three + `ALPR_LOCAL_URL` or `POST /api/shares` answers 503                                                                                                                                                                          |
-| `RIA_CHECK_ENABLED`, `RIA_CHECK_BASE_URL`                                                          | `false`, `https://auto.ria.com`                   | AUTO.RIA "check a car" fallback for plates missing from the registry                                                                                                                                                                                                              |
-| `PIXABAY_API_KEY`, `PIXABAY_BASE_URL`                                                              | unset                                             | "What it might look like" photos; unset = 503                                                                                                                                                                                                                                     |
-| `ALARM_API_KEY`, `ALARM_BASE_URL`, `ALARM_POLL_SECONDS`, `ALARM_MOCK`                              | unset, `https://api.ukrainealarm.com`, 40, off    | Air-raid alerts (Ukraine Alarm), polled server-side; no key = `/api/alarms` 503; `ALARM_MOCK=true` serves fake alerts in dev                                                                                                                                                      |
-| `CARAPIS_API_KEY`, `CARAPIS_BASE_URL`, `MARKET_UA_ENABLED`, `MARKET_SHOW_BUDGET`                   | unset, `https://api.carapis.com/apix/api`, on, on | "Cars for sale" listings (CarAPIS, 100 requests/day free); no key = block off                                                                                                                                                                                                     |
-| `WIKI_IMAGE_SOURCE`                                                                                | `commons`                                         | Hero image strategy: `commons` (year-aware) or `wiki` (article lead image)                                                                                                                                                                                                        |
-| `GOOGLE_CLIENT_ID`                                                                                 | unset                                             | Google sign-in (public, not a secret)                                                                                                                                                                                                                                             |
-| `TELEGRAM_BOT_TOKEN` (secret), `TELEGRAM_BOT_USERNAME`                                             | unset                                             | Telegram sign-in; BotFather `/setdomain` (https only)                                                                                                                                                                                                                             |
-| **`AUTH_SECRET`**                                                                                  | dev-only fallback                                 | ≥ 32 chars, keys the HMAC of email codes (`openssl rand -base64 48`)                                                                                                                                                                                                              |
-| **`MAIL_TRANSPORT`**                                                                               | `log`                                             | `log` (dev), `smtp` or `resend`; production refuses `log`                                                                                                                                                                                                                         |
-| `RESEND_API_KEY`, `SMTP_URL`                                                                       | unset, `smtp://localhost:1025`                    | Resend key (required for `resend`) / Mailpit or any SMTP provider                                                                                                                                                                                                                 |
-| `MAIL_FROM`, `MAIL_REPLY_TO`, `MAIL_FROM_NEWS`                                                     | `carsua.app <no-reply@localhost>`                 | Sender, reply-to mailbox, and the digest sender (its domain must be verified in Resend)                                                                                                                                                                                           |
-| `CONTACT_TO`                                                                                       | falls back to `MAIL_REPLY_TO`                     | Private inbox for the `/contact` form                                                                                                                                                                                                                                             |
-| `DIGEST_ENABLED`                                                                                   | `false`                                           | Monthly "what's new" mail on the 1st to opted-in users. Never turn on against dev/stage data                                                                                                                                                                                      |
-| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                                                       | unset                                             | Cloudflare Turnstile on "send code"; no secret = check skipped (dev only; required in production)                                                                                                                                                                                 |
-| `ACCOUNT_DELETION_GRACE_DAYS`, `SESSION_TTL_DAYS`                                                  | `14`, `30`                                        | Restore window of a deleted account; sliding session lifetime. Not passed by CI (defaults apply in production)                                                                                                                                                                    |
-| `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID`, `POSTHOG_API_HOST`                               | unset, unset, `https://eu.posthog.com`            | Admin Statistics tab (HogQL). Our project is on the **EU** cloud (project 348169, since 2026-11-13): production sets `https://eu.posthog.com` via the `POSTHOG_API_HOST` repository variable (CI passes it), the same as the code default. Not the ingest host `eu.i.posthog.com` |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID`                                                       | unset, unset                                      | Admin Statistics tab, Cloudflare card: daily requests, cache share and unique IPs (30 days). Unique visitors are by IP at the edge, so bots are counted; PostHog counts browsers                                                                                                  |
-| `SENTRY_ORG_SLUG`                                                                                  | unset                                             | Only builds the Sentry dashboard link on the admin Statistics tab                                                                                                                                                                                                                 |
-| `ENABLE_TELEMETRY`, `SENTRY_DSN`, `SENTRY_TRACES_SAMPLE_RATE`                                      | off, unset, `0.1`                                 | API Sentry is inert unless `NODE_ENV=production`, the flag **and** the DSN are set                                                                                                                                                                                                |
-| `TRUST_PROXY`                                                                                      | `false`                                           | `true` only behind Caddy/Cloudflare (per-IP limits read `X-Forwarded-For`)                                                                                                                                                                                                        |
-| `REDIS_URL`                                                                                        | unset                                             | `redis://[:password@]host:6379`: shared throttler counters (production: `redis` service, set by "Deploy API"). Unset = in-memory counters; Redis down = falls back to them. Dev: `docker compose -f infra/docker-compose.yml up -d redis`                                         |
-| `THROTTLE_DISABLED`, `ENABLE_SWAGGER`                                                              | `false`                                           | Load tests only (ignored in production); Swagger at `/api/docs` is on in dev, off in production unless enabled                                                                                                                                                                    |
-| `GIT_SHA`                                                                                          | unset                                             | Set per deploy by CI                                                                                                                                                                                                                                                              |
-
-Web build (`apps/web/.env`, read by Vite at dev/build start; **public**, bundled into the JS): `VITE_API_BASE` (leave empty: same origin),
-`VITE_GOOGLE_MAPS_EMBED_KEY` (restrict to your referrer in Google Cloud), `VITE_DISQUS_SHORT_NAME`, `VITE_ENABLE_TELEMETRY`,
-`VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`, `VITE_SENTRY_DSN`, `VITE_GIT_SHA` (set by CI).
-In GitHub these are **repository** variables (Settings → Secrets and variables → Actions → Variables), not Environment `production` ones: the web build job runs
-without the environment, so an Environment-scoped value arrives empty. Details: [docs/deploy.md](docs/deploy.md) "Environment vs repository scope".
-
-App version (footer, About, What's new): not an env var. `vite.config.ts` defines `__APP_VERSION__` as `v2.<commit count of origin/stage or stage>` at build time and falls back to plain `v2` when no git history is available. `deploy-web` checks out with `fetch-depth: 0` for this; a shallow clone gives `v2`.
-
-Scripts only (shell or `apps/api/.env`; none are needed for `pnpm ingest:all`): `GOOGLE_API_KEY` (YouTube Data API v3 for `ingest:youtube-videos`),
-`SKETCHFAB_TOKEN` (optional, raises the Sketchfab rate limit), `CLOUDFLARE_TUNNEL_TOKEN` (`pnpm tunnel --hostname`), `SHRINK_MAX` / `SHRINK_Q`
-(ALPR `eval.mjs --shrink`), `HC_PING_<JOB>` (healthchecks.io ping URLs for the VPS cron jobs, in `/opt/carsua/env/ingest.env`).
-
-CI-only GitHub secrets (never read by the app): `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `POSTGRES_PASSWORD`,
-`CF_ORIGIN_CERT`, `CF_ORIGIN_KEY`, `CF_API_TOKEN`, `CF_ZONE_ID`, `CF_ANALYTICS_TOKEN` (maps to the API's `CLOUDFLARE_API_TOKEN`), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`,
-`BACKUP_BUCKET`, `HC_PING_BACKUP` and the `HC_PING_*` list in docs/deploy.md.
-
-How env vars reach the VPS: CI writes them to `/opt/carsua/env/*.env` and compose only reads those files, so changing a GitHub secret does nothing until the matching workflow is re-run. A **new API env var** needs three edits: `apps/api/src/env.ts`, the `env:` block and the `emit` list in `.github/workflows/deploy-api.yml` (details and inspection commands in docs/deploy.md).
+Every variable the app reads (API, web build, landing, CMS, scripts), its default and what happens without it, plus every GitHub secret and variable with its scope: [docs/local-setup.md](docs/local-setup.md) "Env inventory". The API variables are validated in [apps/api/src/env.ts](apps/api/src/env.ts); a bad value stops the boot. Bold = required in production.
 
 ### Cloudflare analytics token (optional, admin card)
 
@@ -340,6 +273,7 @@ See [CLAUDE.md](CLAUDE.md) for conventions and [PLAN.md](PLAN.md) for the roadma
 
 ## Scripts
 
+`pnpm setup:demo · setup:real · sync:real · dev:all · smoke:local · local:down` (new machine, [docs/local-setup.md](docs/local-setup.md)) ·
 `pnpm dev · preview:prod · build · lint · type-check · test · test:int · test:coverage · pentest · pentest:zap · format` ·
 `pnpm db:up · db:down · db:reset · db:migrate · db:seed · db:refresh-stats · db:refresh-weight-stats · db:refresh-spec-stats · db:refresh-origin-stats · ingest · ingest:full` ·
 `pnpm ingest:euroncap · ingest:euroncap:csv · export:euroncap:csv` ·

@@ -4,7 +4,7 @@
 
 `carsua.app` v2 — Ukrainian vehicle lookup by plate or VIN (pnpm monorepo, Postgres, NHTSA). v1 is `../carplates/` (do not modify).
 
-Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, version pins, never `latest`) · `docs/plan-done.md` · `docs/features-reference.md` (**read the matching section before touching a feature**) · `docs/commands-reference.md` · `README.md` · other `docs/*.md` on request.
+Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, version pins, never `latest`) · `docs/plan-done.md` · `docs/features-reference.md` (**read the matching section before touching a feature**) · `docs/commands-reference.md` · `docs/local-setup.md` (new machine: `pnpm setup:demo|setup:real|sync:real`, env + GitHub secrets inventory) · `README.md` · other `docs/*.md` on request.
 
 ## Layout
 

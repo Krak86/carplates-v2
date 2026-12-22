@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { buildPgOptions } from './client.js'
+import { buildPgOptions, createDb } from './client.js'
 
 describe('buildPgOptions', () => {
   it('returns undefined when no server-side limit is set (ingest, scripts)', () => {
@@ -16,5 +16,17 @@ describe('buildPgOptions', () => {
 
   it('keeps an explicit 0 (disabled), distinct from unset', () => {
     expect(buildPgOptions({ statementTimeoutMs: 0 })).toBe('-c statement_timeout=0')
+  })
+})
+
+describe('createDb', () => {
+  it('survives an error on an idle pool client (Postgres restarted) instead of crashing the process', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const { pool, close } = createDb('postgres://u:p@127.0.0.1:1/none')
+    // Without a listener EventEmitter throws on 'error'; node-postgres emits it for a broken idle client.
+    expect(() => pool.emit('error', new Error('terminating connection due to administrator command'))).not.toThrow()
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('terminating connection due to administrator command'))
+    await close()
+    log.mockRestore()
   })
 })

@@ -2258,3 +2258,14 @@ Code done, summary in `docs/plan-done.md` ("Rules / skills compliance audit"); d
 
 - [ ] Manual checks (owner): OPUS memory stays flat over two translations (item 1); `pnpm preview:prod` reloads exactly once after a rebuild (item 3); smoke fx / stocks / alarms / market / losses / admin usage+logs / a plate photo after the `fetchJson` move (item 6)
 - [ ] After deploy (item 5): watch the next `deploy-api` log, the smoke step must print `smoke ok healthz db /healthz -> 200` before `api-<colour> is live`; the new `/healthz` check also needs the VPS to pick up the new `deploy-api.sh` (it is piped from the workflow, so the first deploy after merge already runs it)
+
+## One-command local setup, real-data sync, env inventory, keyless smoke (2026-12-22)
+
+Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + seed CSVs + light live feeds), `pnpm setup:real` (case 2: seed CSVs, then the full registry, resumable, no scraping), `pnpm sync:real` (add-on: registry, feeds, external, opt-in scrape; `--dry-run`, `--export`, `--history`), `pnpm dev:all`, `pnpm local:down`, `pnpm smoke:local`; `docs/local-setup.md` (env + GitHub secrets inventory, guarded by `local-setup-doc.test.ts`); skills/rules updated; the API no longer exits when Postgres restarts (`createDb` pool `error` handler). Details: `docs/plan-done.md`.
+
+- [x] Keyless check (2026-12-22): `pnpm smoke:local` against an API started with no env file: 133 operations, 0 failures (typed 503: photos, alarms, ria-check)
+- [x] `setup:demo --no-live --no-ai` on this machine (real data, 24.7M rows): nothing seeded, no CSV loaded, row count unchanged, migrations up to date
+- [ ] Owner: a true fresh run on a clean machine or worktree (`pnpm install && pnpm setup:demo`, then `pnpm dev:all` + `pnpm smoke:local`); not done here because it needs the same ports as the running local stack, and a partial `pnpm setup:real` (interrupt the registry step, run again, it resumes)
+- [ ] `pnpm dev:all` was not run as a whole (admin-ng `dev:ng` never started in the check; landing and the keyless API were run alone): start it once and look at :4200
+- [ ] Run `pnpm smoke:local` in CI against a throwaway keyless API (needs Postgres service container + migrations + `ingest:ratings:csv` or `db:seed`)
+- [ ] `packages/db` has no vitest config and is not in the root `vitest.config.ts` projects, so `src/client.test.ts` (incl. the new pool-error test) never runs in `pnpm test` / CI: add a project entry

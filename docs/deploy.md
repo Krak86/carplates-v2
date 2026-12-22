@@ -209,8 +209,8 @@ live bundle: `curl -s https://carsua.app/assets/DiscussRoute-<hash>.js | grep -c
 Env vars the api reads that `deploy-api.yml` does **not** pass (so production uses the default; to change one, add it to the `env:` block of
 `deploy-api.yml` and to this page): `PORT`, `ENABLE_SWAGGER`, `WIKI_IMAGE_SOURCE`, `ACCOUNT_DELETION_GRACE_DAYS`, `SESSION_TTL_DAYS`,
 `SENTRY_TRACES_SAMPLE_RATE`, `PLATE_RECOGNIZER_CLOUD_URL` / `PLATE_RECOGNIZER_MONTHLY_BUDGET`, `NHTSA_*_BASE_URL`, `PIXABAY_BASE_URL`,
-`RIA_CHECK_BASE_URL`. The full list with defaults is the "Environment reference" in
-the [README](../README.md). The `production` Environment as set up 2026-11-02 holds exactly the names above (secrets: `ALPR_API_KEY` … `VPS_SSH_KEY`;
+`RIA_CHECK_BASE_URL`. The full list with defaults is the "Env inventory" in
+[local-setup.md](local-setup.md). The `production` Environment as set up 2026-11-02 holds exactly the names above (secrets: `ALPR_API_KEY` … `VPS_SSH_KEY`;
 variables: `BACKUP_BUCKET` … `VPS_USER`); `VITE_API_BASE` is optional and not set. The six `VITE_*` values (all but `VITE_API_BASE`) are **repository** variables since 2026-12-04 (see "Environment vs repository scope"). `VITE_GOOGLE_MAPS_EMBED_KEY` is a key restricted to the Maps Embed API and the `carsua.app` referrers; without it the keyless embed is used.
 
 ## First-time setup (in this order)
@@ -369,7 +369,7 @@ On with no target, a non-https URL or half a Next pair fails the boot with the n
 | Variables              | `NODE_VERSION` = the root `.nvmrc` (24.21.0); `SITE_URL` = `https://data.carsua.app`; **Secret** `CMS_API_TOKEN` = the `builds` token (optional); `APP_URL` (default `https://carsua.app`), `CMS_URL`, `CARSUA_API_URL`, `BRANDS_LIMIT` only to override the defaults (`src/env.ts`)                            |
 | Custom domain          | `data.carsua.app` (Pages > Custom domains); `public/robots.txt` names the sitemap on that host, edit it if the domain differs                                                                                                                                                                                   |
 
-Local: `pnpm dev:landing` (needs the network: the loaders read production), `pnpm --filter @carplates/landing build` then `preview`; a git-ignored `apps/landing/.env.local` may set the same names (the agent never reads it). A build is ~40 s, mostly the paced brand calls (1.1 s apart, the catalog throttle is 60 / min, and Cloudflare's per-IP rule `api-lookup-limit` covers `cms.carsua.app/api/*`).
+Local: `pnpm dev:landing` (`pnpm setup:demo` / `setup:real` write `apps/landing/.env.local` so the loaders read the local CMS and API; without that file they read production and need the network), `pnpm --filter @carplates/landing build` then `preview`; a git-ignored `apps/landing/.env.local` may set the same names (the agent never reads it). A build is ~40 s, mostly the paced brand calls (1.1 s apart, the catalog throttle is 60 / min, and Cloudflare's per-IP rule `api-lookup-limit` covers `cms.carsua.app/api/*`).
 
 **Failure mode:** an unreachable CMS or API, or an answer that fails its Zod schema (including a draft with no `publishedAt`), fails the build, so the previous deployment stays live. A CMS with nothing published builds fine: the home page shows empty states, stories / articles list pages and nav links appear only for a locale that has content.
 

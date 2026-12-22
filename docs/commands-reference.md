@@ -231,9 +231,18 @@ pnpm load-test --plates plates.txt              # stepped run (5/20/50/100 users
 
 Run it against a **local** api started with `THROTTLE_DISABLED=true` (ignored in production). On the VPS: bundle with esbuild and run the `.mjs` in a `node:24-alpine` container against a throwaway api (`--base-url http://loadtest-api:3100 --allow-remote`). Procedure and measured results: `docs/deploy.md` "Load testing".
 
+## New machine: one-command setup, real data, sync, smoke
+
+Full guide, flags and the env inventory: [local-setup.md](local-setup.md). The commands (all Node/tsx, Docker for the services, no Python):
+
+- `pnpm setup:demo [--skip cms,alpr,logs] [--no-live] [--no-ai] [--reload-csv]`: case 1. Checks the host, starts Postgres, Redis, Mailpit, Loki + Vector, Strapi and ALPR, creates missing env files (never touches an existing one), migrates, seeds ~1000 demo plates only into an empty registry, loads every seed CSV, the light keyless live feeds and the AI index. Real data present = nothing seeded, no CSV loaded.
+- `pnpm setup:real [--skip …] [--no-ai] [--reload-csv]`: case 2, no scraping. Same services and env files, seed CSVs first, then `ingest:full` (hours, resumable), `db:refresh-derived`, AI index. Empties the registry only when it is provably the demo seed.
+- `pnpm sync:real [--dry-run] [--only registry,feeds,external,scrape] [--all] [--history] [--export] [--no-ai]`: add-on to case 2; manifest `scripts/src/local/sources.ts` (a new root `ingest:*` script must be in it or in its `NOT_SYNCED` list).
+- `pnpm dev:all` (web + api + admin + landing), `pnpm local:down` (stops the Docker services, keeps data), `pnpm smoke:local [--api url]` (every GET of the API's OpenAPI doc + service pings; fails on any 5xx except a typed 503).
+
 ## First-time setup with real data
 
-Recommended: `pnpm install && pnpm db:up && pnpm ingest:all && pnpm dev` (hours, ~20 GB; `ingest:all` runs `db:migrate` itself). It loads the
+Recommended: `pnpm install && pnpm setup:real && pnpm dev:all` (it wraps `db:up`, `db:migrate`, the seed CSVs and `ingest:full`). Without the wrapper: `pnpm install && pnpm db:up && pnpm ingest:all && pnpm dev` (hours, ~20 GB; `ingest:all` runs `db:migrate` itself). It loads the
 registry plus **every** committed seed CSV (`ingest:ratings:csv`: ratings, fuel, reviews, videos, 3D/360, VehiclesDB, RDW, recalls, MOT,
 generations, brand origin, WMI, model plants, news/social, wanted history, DTP, recall translations) and rebuilds the derived rollups. Each ingest
 writes a disjoint table; the run only shrinks wall-clock once `scripts/.data/*.zip` is cached (a fresh clone is bottlenecked on the ~20 GB CKAN download).
@@ -242,7 +251,7 @@ Minimal variant (registry + the five crash-test sources only):
 
 Afterwards, once by hand and optional, the live feeds that have no seed (the VPS cron runs them daily/monthly, see SCHEDULE.md):
 `pnpm ingest:wanted`, `ingest:wanted-plates`, `ingest:auctions --all`, `ingest:prozorro`, `ingest:auction-proceedings [--dry-run --file x.zip]`, `ingest:news`, `ingest:social`, `ingest:dtp:patrol`,
-`ingest:rdw-recalls`, `ingest:ca-recalls`. Env variables and API keys: README "Environment reference".
+`ingest:rdw-recalls`, `ingest:ca-recalls`. Env variables and API keys: [local-setup.md](local-setup.md) "Env inventory".
 
 ## Quality / coverage
 
