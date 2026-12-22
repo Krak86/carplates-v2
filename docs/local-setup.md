@@ -257,7 +257,7 @@ Read on the server only (no `NEXT_PUBLIC_`), parsed on first use so `next build`
 | `CONSOLE_SERVICE_TOKEN`                    | **sensitive**        | yes      | >= 32 chars, **the same value** as the API's `CONSOLE_SERVICE_TOKEN` (GitHub secret above); sent as `x-service-token`                          |
 | `CMS_URL`, `CMS_PREVIEW_TOKEN`             | plain, **sensitive** | no       | Strapi origin and a Read-only content API token named `console-preview`; unset = `/preview` says "not configured"                              |
 
-Vercel also needs `ENABLE_EXPERIMENTAL_COREPACK=1` (plain, Production) so it honors `packageManager: pnpm@12.3.4`; it is a Vercel setting, not read by the app.
+Vercel also needs `ENABLE_EXPERIMENTAL_COREPACK=1` (plain, Production) so it honors `packageManager: pnpm@12.30.1`; it is a Vercel setting, not read by the app.
 
 ### GitHub secrets and variables
 

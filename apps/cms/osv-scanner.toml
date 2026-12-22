@@ -1,6 +1,7 @@
 # Accepted advisories for apps/cms (read by osv-scanner for apps/cms/package-lock.json AND by infra/ci/npm-audit-gate.mjs for the
-# `npm audit` step in apps.yml, so there is one list). The one entry below is transitive in Strapi 5.67.0 (the latest release, 2026-12-19) and
-# cannot be fixed from this repo without breaking the admin: an `overrides` bump is a major (zod 3 -> 4) in packages Strapi pins.
+# `npm audit` step in apps.yml, so there is one list). The entries below are transitive in Strapi 5.67.0 (the latest release, 2026-12-19) and
+# cannot be fixed from this repo without breaking the admin: an `overrides` bump is a major in packages Strapi pins (zod 3 -> 4; domutils 2 -> 4,
+# which css-select 4 cannot use).
 # (react-router 6 -> 7 and css-what 6 -> 8 are overridden in package.json instead, see PLAN.md.)
 # Each entry expires: when ignoreUntil passes, the gate fails until someone re-checks for a Strapi release that fixes it.
 
@@ -8,3 +9,13 @@
 id = "GHSA-mrhx-c7xc-m3w5"
 ignoreUntil = 2027-02-28
 reason = "zod 3.25.x (koa-body, koa-session) memory exhaustion on oversized constrained collections: those packages use zod for their own options, not for request data; Strapi's own zod 4.6.7 is already past the fix. Fix needs koa-body / koa-session to move to zod 4."
+
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+ignoreUntil = 2027-02-28
+reason = "domutils 2.8.0 removeSubsets() CPU use on huge nested documents: only via html-webpack-plugin > pretty-error > renderkid, which formats webpack build errors for the admin build; never sees request data. Fix needs domutils 4, which renderkid's css-select 4 cannot use."
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+ignoreUntil = 2027-02-28
+reason = "domutils 2.8.0 getFeed() nested feed items: same build-time pretty-error path, no feed is ever parsed. Fix needs domutils 4, which renderkid's css-select 4 cannot use."

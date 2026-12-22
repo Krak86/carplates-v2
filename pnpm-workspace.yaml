@@ -75,6 +75,15 @@ peerDependencyRules:
 # yanked first (Shai-Hulud, chalk/debug 2025). Override a single urgent fix with minimumReleaseAgeExclude.
 minimumReleaseAge: 1440
 
+# Accepted advisories, mirrored in the root osv-scanner.toml (which expires them; pnpm has no expiry, so re-check both together).
+audit:
+  ignore:
+    # domutils 3.2.2 (cheerio, htmlparser2 10, css-select 5/6 -> scripts, landing svgo build, api email text): CPU exhaustion on huge nested documents
+    # (removeSubsets) and nested feed items (getFeed). The fix is domutils 4.1.0, but css-select 5/6 call adapter.isTag, which domutils 4 dropped
+    # (scripts parser tests fail), and no cheerio / svgo / html-to-text release moves to it yet. Our inputs are build-time and ingest-job pages.
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
+
 # Security: patched floors for transitive deps (pnpm audit --prod); @nestjs/platform-fastify pins an older fastify.
 overrides:
   fastify: '>=5.12.5'

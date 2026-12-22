@@ -1,0 +1,16 @@
+# Accepted advisories for the pnpm workspace (pnpm-lock.yaml), read by osv-scanner; pnpm-workspace.yaml `auditConfig.ignoreGhsas` lists
+# the same ids for `pnpm audit`. (apps/cms has its own osv-scanner.toml for its own lockfile.)
+# Each entry expires: when ignoreUntil passes, the gate fails until someone re-checks for a cheerio / svgo / html-to-text release on domutils 4.
+
+# domutils 3.2.2 (cheerio, htmlparser2 10, css-select 5/6 -> scripts, landing svgo build, api email text): CPU exhaustion on huge nested documents
+# and nested feed items. The fix is domutils 4.1.0, but css-select 5/6 call adapter.isTag, which domutils 4 dropped (scripts parser tests fail),
+# and no cheerio / svgo / html-to-text release moves to it yet. Our inputs are build-time and ingest-job pages, never a request body.
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+ignoreUntil = 2027-02-28
+reason = "domutils removeSubsets() CPU use on huge nested documents: build-time / ingest-job parsing only; fix needs domutils 4, which css-select 5/6 cannot use."
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+ignoreUntil = 2027-02-28
+reason = "domutils getFeed() nested feed items: only the YouTube channel feed in an ingest job; fix needs domutils 4, which css-select 5/6 cannot use."
