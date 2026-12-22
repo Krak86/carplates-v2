@@ -6,7 +6,7 @@ import { queryPlugin } from '@/test/query'
 import { jsonResponse } from '@/test/session'
 import HomeView from '@/views/HomeView.vue'
 
-const mountHome = () => mount(HomeView, { global: { plugins: [queryPlugin()] } })
+const mountHome = () => mount(HomeView, { global: { plugins: [queryPlugin()], stubs: { RouterLink: true } } })
 
 afterEach(() => {
   vi.unstubAllGlobals()
