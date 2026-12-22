@@ -22,15 +22,15 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@eslint/js": "10.0.1",
-    "@types/node": "^24.19.5",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "eslint": "10.17.0",
+    "@eslint/js": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
     "eslint-plugin-astro": "3.2.3",
-    "globals": "^17.15.0",
+    "globals": "catalog:",
     "typescript": "catalog:",
-    "typescript-eslint": "8.76.0",
+    "typescript-eslint": "catalog:",
     "vitest": "catalog:"
   }
 }

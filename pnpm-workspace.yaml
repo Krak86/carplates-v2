@@ -17,6 +17,34 @@ catalog:
   vite: 8.4.4
   vitest: ^5.1.2 # every package's test runner; Angular's `ng test` (unit-test builder) uses it too
   fast-check: 5.0.1 # property-based tests (`*.fuzz.test.ts` in shared + api); devDependency only, never imported by app code
+  # Tailwind: the core and its bundler plugins must stay on one version (web: vite, admin-ng: postcss, console: turbopack).
+  tailwindcss: 4.3.5
+  '@tailwindcss/vite': 4.3.5
+  '@tailwindcss/postcss': 4.3.5
+  '@tailwindcss/turbopack': 4.3.5
+  # Type packages: the same resolved version in every package (apps/cms is outside the workspace, keeps React 18 / Node 22 types).
+  '@types/react': ^19.3.4
+  '@types/react-dom': ^19.3.0
+  '@types/node': ^24.19.5
+  # Database: api, db and scripts share one drizzle-orm / pg instance (a second copy breaks types).
+  drizzle-orm: 0.45.4
+  pg: ^8.23.1
+  '@types/pg': ^8.23.1
+  # Tooling and runtime libs used by 2+ packages.
+  tsx: ^4.23.16
+  sharp: ^0.35.6
+  '@huggingface/transformers': 4.3.2 # web, packages/ai, scripts: one model runtime
+  rxjs: 7.8.2 # api + admin-ng (Angular)
+  # Lint stack, shared by the root and the lint-configured apps.
+  eslint: 10.17.0
+  '@eslint/js': 10.0.1
+  typescript-eslint: 8.76.0
+  eslint-plugin-import-x: 4.20.3
+  globals: 17.15.0
+  # GraphQL codegen: admin-ng and admin-vue.
+  '@graphql-codegen/cli': 8.0.0
+  '@graphql-codegen/typed-document-node': 8.0.0
+  '@graphql-codegen/typescript-operations': 7.0.5
 
 # Native postinstall builds we explicitly trust (pnpm 12 blocks all by default).
 allowBuilds:
