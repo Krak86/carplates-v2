@@ -2,12 +2,14 @@ import eslint from '@eslint/js'
 import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
 import importX from 'eslint-plugin-import-x'
 import vue from 'eslint-plugin-vue'
+import vueA11y from 'eslint-plugin-vuejs-accessibility'
 
 // The root eslint config ignores apps/admin-vue (own toolchain); this one lints it: `pnpm --filter @carplates/admin-vue lint`.
 export default defineConfigWithVueTs(
   { ignores: ['dist/**'] },
   eslint.configs.recommended,
   vue.configs['flat/recommended'],
+  vueA11y.configs['flat/recommended'],
   vueTsConfigs.strictTypeChecked,
   {
     languageOptions: { parserOptions: { tsconfigRootDir: import.meta.dirname } },
