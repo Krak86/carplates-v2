@@ -46,9 +46,6 @@ const contentManagerUrl = (type: AdminCmsType): string =>
 export const cmsEditUrl = (type: AdminCmsType, documentId: string): string =>
   `${contentManagerUrl(type)}/${encodeURIComponent(documentId)}`
 
-/** The empty "create" form of a content type in the Strapi admin (a URL cannot prefill it; quick-create is 4.6). */
-export const cmsCreateUrl = (type: AdminCmsType): string => `${contentManagerUrl(type)}/create`
-
 const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
 
 /** "22 Dec 2026, 14:05", or "-" for a value that is not a date. */

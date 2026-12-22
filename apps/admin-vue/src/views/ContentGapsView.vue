@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
+import { useCreateStoryDraft } from '@/composables/useCreateStoryDraft'
 import { useMakes } from '@/composables/useMakes'
 import { useStoryBrandSlugs } from '@/composables/useStoryBrandSlugs'
-import { cmsCreateUrl } from '@/lib/cms-entries'
+import { cmsEditUrl } from '@/lib/cms-entries'
 import { findContentGaps } from '@/lib/content-gaps'
 import { GraphqlError } from '@/lib/graphql'
+import type { Make } from '@/lib/makes'
 import { StrapiError } from '@/lib/strapi'
+import { storyDraftErrorText } from '@/lib/story-draft'
 
 const LIMITS = [10, 25, 50, 100] as const
 const DEFAULT_LIMIT = 25
@@ -20,8 +23,24 @@ const result = computed(() =>
   makes.data.value && slugs.data.value ? findContentGaps(makes.data.value, slugs.data.value) : null
 )
 const shown = computed(() => result.value?.gaps.slice(0, limit.value) ?? [])
-const createUrl = cmsCreateUrl('data-stories')
 const numbers = new Intl.NumberFormat('en-GB')
+
+const create = useCreateStoryDraft()
+/** Drafts made in this visit: the row leaves the table once the story exists, so the link to the draft lives here. */
+const created = ref<{ makeName: string; documentId: string }[]>([])
+const createError = computed(() =>
+  create.isError.value
+    ? `${create.variables.value?.name ?? 'the make'}: ${storyDraftErrorText(create.error.value)}`
+    : null
+)
+
+function createStory(make: Make): void {
+  create.mutate(make, {
+    onSuccess: ({ documentId }) => {
+      created.value.push({ makeName: make.name, documentId })
+    }
+  })
+}
 
 const isPending = computed(() => makes.isPending.value || slugs.isPending.value)
 const errorText = computed(() => {
@@ -63,6 +82,30 @@ const errorText = computed(() => {
         </select>
       </label>
     </form>
+
+    <div
+      role="status"
+      class="created"
+    >
+      <p
+        v-for="story in created"
+        :key="story.documentId"
+      >
+        Draft created for {{ story.makeName }}.
+        <a
+          :href="cmsEditUrl('data-stories', story.documentId)"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Finish {{ story.makeName }} in Strapi</a>
+      </p>
+    </div>
+    <p
+      v-if="createError"
+      role="alert"
+      class="danger"
+    >
+      {{ createError }}
+    </p>
 
     <p
       v-if="errorText"
@@ -123,14 +166,25 @@ const errorText = computed(() => {
               <td>{{ numbers.format(gap.make.cars) }}</td>
               <td>{{ numbers.format(gap.make.modelCount) }}</td>
               <td>
-                <a :href="createUrl">Create story for {{ gap.make.name }}</a>
+                <button
+                  type="button"
+                  :disabled="create.isPending.value"
+                  @click="createStory(gap.make)"
+                >
+                  {{
+                    create.isPending.value && create.variables.value?.id === gap.make.id
+                      ? 'Creating draft...'
+                      : `Create draft for ${gap.make.name}`
+                  }}
+                </button>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
       <p class="muted">
-        The link opens an empty form in Strapi: set the brand slug to the slug shown beside the make.
+        The button creates an unpublished draft in Strapi (Ukrainian, with the make's brand slug, a summary and two
+        figures from the registry). Finish and publish it there.
       </p>
     </template>
   </section>

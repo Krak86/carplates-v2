@@ -101,6 +101,7 @@ jobs:
           ALARM_API_KEY: ${{ secrets.ALARM_API_KEY }}
           CONSOLE_SERVICE_TOKEN: ${{ secrets.CONSOLE_SERVICE_TOKEN }}
           CMS_DRAFTS_TOKEN: ${{ secrets.CMS_DRAFTS_TOKEN }}
+          CMS_STORY_CREATE_TOKEN: ${{ secrets.CMS_STORY_CREATE_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_CHAT_MODEL: ${{ vars.GEMINI_CHAT_MODEL }}
           AI_DAILY_BUDGET: ${{ vars.AI_DAILY_BUDGET }}

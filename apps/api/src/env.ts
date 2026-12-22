@@ -196,6 +196,9 @@ const envSchema = z.object({
   /** A **read-only** Strapi content API token (find on the four content types, nothing else); Strapi serves drafts only to a token.
    *  Server-side only: never the `builds` token and never sent to a browser. */
   CMS_DRAFTS_TOKEN: z.string().min(1).optional(),
+  /** A Strapi **Custom** token with only `create` on Data stories (no find / update / delete / publish), behind the Vue admin's story
+   *  quick-create (`POST /api/admin/cms/data-stories`). Needs `CMS_URL` too; either unset = a typed 503. Never the read-only drafts token. */
+  CMS_STORY_CREATE_TOKEN: z.string().min(1).optional(),
 
   /** Swagger UI at /api/docs — off in production unless explicitly enabled. */
   ENABLE_SWAGGER: boolish,
@@ -262,6 +265,7 @@ export const sharesStorageConfigured = (env: Env): boolean =>
 export const sharesEnabled = (env: Env): boolean => sharesStorageConfigured(env) && alprLocalEnabled(env)
 export const lokiEnabled = (env: Env): boolean => Boolean(env.LOKI_URL)
 export const cmsDraftsEnabled = (env: Env): boolean => Boolean(env.CMS_URL && env.CMS_DRAFTS_TOKEN)
+export const cmsStoryCreateEnabled = (env: Env): boolean => Boolean(env.CMS_URL && env.CMS_STORY_CREATE_TOKEN)
 export const marketEnabled = (env: Env): boolean => Boolean(env.CARAPIS_API_KEY)
 /** Which model answers the chat: the dev fake wins when `AI_CHAT_FAKE` is set (never in production), else Gemini when a key exists. */
 export const aiChatProvider = (env: Env): 'fake' | 'gemini' | null => {

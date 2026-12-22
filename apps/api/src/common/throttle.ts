@@ -81,3 +81,5 @@ export const CSP_REPORT_THROTTLE = { medium: { limit: 60, ttl: 60_000 } }
 export const LOGS_ADMIN_THROTTLE = { medium: { limit: 60, ttl: 60_000 } }
 /** Admin CMS drafts proxy: the dashboard fires a few count queries per page view (2 per content type); each is one Strapi call. */
 export const CMS_ADMIN_THROTTLE = { medium: { limit: 60, ttl: 60_000 } }
+/** Admin story quick-create: one Strapi write per click, so a low ceiling (a runaway client cannot flood the CMS with drafts). */
+export const CMS_STORY_CREATE_THROTTLE = { medium: { limit: 10, ttl: 60_000 } }

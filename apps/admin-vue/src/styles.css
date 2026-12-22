@@ -227,7 +227,8 @@ h1 {
 }
 
 .filters select,
-.pager button {
+.pager button,
+.entries button {
   padding: 0.375rem 0.625rem;
   border: 1px solid var(--border);
   border-radius: 0.375rem;
@@ -236,8 +237,13 @@ h1 {
   font: inherit;
 }
 
-.pager button:disabled {
+.pager button:disabled,
+.entries button:disabled {
   opacity: 0.55;
+}
+
+.created p {
+  margin: 0 0 0.5rem;
 }
 
 .table-wrap {
