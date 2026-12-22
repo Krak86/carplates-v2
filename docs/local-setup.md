@@ -143,14 +143,15 @@ Nothing below is required to run locally. "Required" means required to **deploy*
 
 ### Local files
 
-| File                       | Created by       | Required | What it holds                                                                                               | Without it                                   |
-| -------------------------- | ---------------- | -------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `apps/api/.env`            | `setup:*` (once) | no       | API variables below; read by `pnpm dev` at process start (restart after editing)                            | defaults; every keyed feature is off         |
-| `apps/web/.env`            | `setup:*` (once) | no       | `VITE_*` (public, bundled into the JS); read by Vite at dev/build start                                     | no Maps embed key, telemetry, Disqus         |
-| `apps/landing/.env.local`  | `setup:*` (once) | no       | `CMS_URL`, `CARSUA_API_URL` (+ the landing names below)                                                     | landing reads production (needs the network) |
-| `infra/docker-compose.yml` | in the repo      | -        | dev credentials and placeholder secrets of the containers (Postgres `carplates:carplates`, Strapi dev keys) | -                                            |
-| `scripts/.data`, `.cache`  | ingest runs      | -        | downloaded ZIPs, HTML caches, embedding model; git-ignored, safe to delete (re-downloads)                   | -                                            |
-| `secrets/`                 | by hand          | no       | local-only material, git-ignored; never commit                                                              | -                                            |
+| File                       | Created by       | Required | What it holds                                                                                               | Without it                                      |
+| -------------------------- | ---------------- | -------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `apps/api/.env`            | `setup:*` (once) | no       | API variables below; read by `pnpm dev` at process start (restart after editing)                            | defaults; every keyed feature is off            |
+| `apps/web/.env`            | `setup:*` (once) | no       | `VITE_*` (public, bundled into the JS); read by Vite at dev/build start                                     | no Maps embed key, telemetry, Disqus            |
+| `apps/landing/.env.local`  | `setup:*` (once) | no       | `CMS_URL`, `CARSUA_API_URL` (+ the landing names below)                                                     | landing reads production (needs the network)    |
+| `apps/console/.env.local`  | by hand          | no       | the console variables below ("Next console"); read by `pnpm dev:console` at start                           | sign-in and every page fail with a config error |
+| `infra/docker-compose.yml` | in the repo      | -        | dev credentials and placeholder secrets of the containers (Postgres `carplates:carplates`, Strapi dev keys) | -                                               |
+| `scripts/.data`, `.cache`  | ingest runs      | -        | downloaded ZIPs, HTML caches, embedding model; git-ignored, safe to delete (re-downloads)                   | -                                               |
+| `secrets/`                 | by hand          | no       | local-only material, git-ignored; never commit                                                              | -                                               |
 
 The setup never edits an existing env file. To use the local services with a file you already have, add the lines yourself:
 `REDIS_URL=redis://localhost:6379`, `LOKI_URL=http://localhost:3100`, `ALPR_LOCAL_URL=http://localhost:8088`, `MAIL_TRANSPORT=smtp`,
@@ -242,6 +243,21 @@ In Docker the dev values are fixed in `infra/docker-compose.yml`. Variables the 
 `DATABASE_HOST` / `DATABASE_PORT` / `DATABASE_NAME` / `DATABASE_USERNAME` / `DATABASE_PASSWORD` / `DATABASE_SCHEMA`, `DATABASE_SSL*`,
 `DATABASE_POOL_MIN` / `DATABASE_POOL_MAX` / `DATABASE_CONNECTION_TIMEOUT`, `IS_PROXIED`, `WEBHOOKS_POPULATE_RELATIONS`, `CMS_CHECK_PORT`.
 Production values come from the `STRAPI_*` and `CMS_R2_*` GitHub secrets below; media on Cloudflare R2 is configured by `deploy-cms.yml`.
+
+### Next console (`apps/console/src/lib/env.ts`)
+
+Read on the server only (no `NEXT_PUBLIC_`), parsed on first use so `next build` needs none of them. Locally in a git-ignored `apps/console/.env.local` (created by hand; `setup:*` does not write it). In production they are **Vercel project env vars, scope Production only**, not GitHub secrets; setup in [deploy.md](deploy.md) "Next console on Vercel".
+
+| Variable                                   | Kind (Vercel)        | Required | Meaning                                                                                                                                        |
+| ------------------------------------------ | -------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BETTER_AUTH_URL`                          | plain                | yes      | the console origin (`https://console.carsua.app`; locally `http://localhost:3200`); the Google redirect URI is `<it>/api/auth/callback/google` |
+| `BETTER_AUTH_SECRET`                       | **sensitive**        | yes      | >= 32 chars (`openssl rand -base64 32`); encrypts the session cookie, changing it signs everybody out                                          |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | **sensitive**        | yes      | the console's own Google OAuth client (not the site's `GOOGLE_CLIENT_ID` from the API table)                                                   |
+| `API_URL`                                  | plain                | yes      | origin of `apps/api` (`https://carsua.app`; locally `http://localhost:3000`)                                                                   |
+| `CONSOLE_SERVICE_TOKEN`                    | **sensitive**        | yes      | >= 32 chars, **the same value** as the API's `CONSOLE_SERVICE_TOKEN` (GitHub secret above); sent as `x-service-token`                          |
+| `CMS_URL`, `CMS_PREVIEW_TOKEN`             | plain, **sensitive** | no       | Strapi origin and a Read-only content API token named `console-preview`; unset = `/preview` says "not configured"                              |
+
+Vercel also needs `ENABLE_EXPERIMENTAL_COREPACK=1` (plain, Production) so it honors `packageManager: pnpm@12.3.4`; it is a Vercel setting, not read by the app.
 
 ### GitHub secrets and variables
 

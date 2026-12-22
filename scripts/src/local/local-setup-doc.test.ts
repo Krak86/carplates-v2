@@ -47,6 +47,12 @@ describe('docs/local-setup.md inventory', () => {
     expect(missing(names)).toEqual([])
   })
 
+  it('lists every console env variable (apps/console/src/lib/env.ts)', () => {
+    const names = [...read('apps/console/src/lib/env.ts').matchAll(/^ {2}([A-Z][A-Z0-9_]+):/gm)].map(m => m[1] ?? '')
+    expect(names.length).toBeGreaterThan(6)
+    expect(missing(names)).toEqual([])
+  })
+
   it('lists every VITE_ variable the web app reads', () => {
     const names: string[] = []
     for (const f of walk(join(ROOT_DIR, 'apps/web/src')).filter(p => /\.(ts|tsx)$/.test(p) && !/\.test\./.test(p)))

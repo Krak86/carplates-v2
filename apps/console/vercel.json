@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "pnpm install --frozen-lockfile --filter @carplates/console...",
+  "buildCommand": "pnpm --filter @carplates/shared build && pnpm build",
+  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != \"main\" ] || { cd \"$(git rev-parse --show-toplevel)\" && git diff --quiet HEAD^ HEAD -- apps/console packages/shared packages/graphql pnpm-lock.yaml pnpm-workspace.yaml; }"
+}
