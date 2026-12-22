@@ -107,7 +107,7 @@ maintainer step; the translations ship in the seed CSVs).
 ## Run and check
 
 - `pnpm dev:all`: web http://localhost:5173, API http://localhost:3000 (Swagger at `/api/docs`), admin http://localhost:4200,
-  landing http://localhost:4321. The pieces alone: `pnpm dev` (web + api), `pnpm dev:ng`, `pnpm dev:landing`.
+  landing http://localhost:4321. The pieces alone: `pnpm dev` (web + api), `pnpm dev:ng`, `pnpm dev:landing`, `pnpm dev:console` (:3200).
 - `pnpm smoke:local` (API must be running; `--api <url>`, `--timeout <s>`, `--concurrency <n>`): GETs every operation of the API's own OpenAPI
   document with sample values and pings web, admin, landing, CMS, ALPR and Mailpit. **Pass** = any answer below 500 or a typed JSON 503.
   **Fail** = any other 5xx, a timeout or a connection error. For a complete run without 429s start the API with `THROTTLE_DISABLED=true`.
@@ -131,6 +131,7 @@ maintainer step; the translations ship in the seed CSVs).
 | Admin (host)           | 4200       | http://localhost:4200                                     | -      | Angular admin (proxies `/api` to 3000)                                           |
 | Vue admin (host)       | 5174       | http://localhost:5173/admin-vue/ (or :5174/admin-vue/)    | -      | `pnpm dev:vue` (not in `dev:all`); the web dev server proxies `/admin-vue` to it |
 | Landing (host)         | 4321       | http://localhost:4321                                     | -      | Astro site (reads the local CMS and API)                                         |
+| Console (host)         | 3200       | http://localhost:3200                                     | -      | Next console (`pnpm dev:console`, not in `dev:all`; 3100 is local Loki)          |
 
 A first admin: sign in once with the email code (printed in the API log, or in Mailpit), then
 `UPDATE app.users SET role = 'admin' WHERE email = 'you@example.com';` (docs/logins.md). The local Strapi admin asks for its first admin on its first visit.

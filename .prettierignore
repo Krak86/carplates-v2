@@ -1,6 +1,8 @@
 node_modules
 dist
 apps/*/dist
+apps/console/.next
+apps/console/next-env.d.ts
 apps/web/dist
 coverage
 .cache
@@ -26,6 +28,7 @@ packages/graphql/schema.graphql
 .claude/skills/docker-destructive-guardrails
 .claude/skills/vercel-react-best-practices
 .claude/skills/vercel-composition-patterns
+.claude/skills/vercel-next-best-practices
 .claude/skills/react-router
 .claude/skills/transformers-js
 .claude/skills/apollo-client
