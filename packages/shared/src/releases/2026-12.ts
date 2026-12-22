@@ -4,6 +4,18 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-22',
+    version: 'v2.2088',
+    items: [
+      item(
+        'improved',
+        'Сторінка «Про проєкт»: до джерел додано Vue (з Pinia, Vue Router і TanStack Query) для внутрішньої адмінки контенту та fast-check для тестів, що шукають збої на тисячах згенерованих номерів і VIN',
+        'Страница «О проекте»: к источникам добавлены Vue (с Pinia, Vue Router и TanStack Query) для внутренней админки контента и fast-check для тестов, которые ищут сбои на тысячах сгенерированных номеров и VIN',
+        'The About page: the sources now list Vue (with Pinia, Vue Router and TanStack Query) for the internal content admin, and fast-check for tests that hunt for failures on thousands of generated plates and VINs'
+      )
+    ]
+  },
+  {
     date: '2026-12-21',
     version: 'v2.2068',
     items: [

@@ -1195,6 +1195,15 @@ Plan and design: [upfitters-plan.md](upfitters-plan.md). A converter re-register
 - **UI strings** are in `src/lib/ui.ts` (uk / ru / en, `-` not an em dash); CMS content is never translated there. Styles: plain CSS in `src/styles/global.css`, sRGB first then oklch.
 - **Checks**: `pnpm --filter @carplates/landing type-check | lint | test | build` (type-check and build need the network, except with `CONTENT_SOURCE=offline`: empty collections, no request; GitHub CI sets it because Cloudflare Bot Fight Mode answers 403 to runner IPs; Cloudflare Pages and local builds stay `live`). Lighthouse: serve the build with `preview` and audit it.
 
+## Vue content admin (`apps/admin-vue`, `/admin-vue/`; Phase 4, 2026-12-22)
+
+- **What it is**: an admin-only static SPA (Vue 3.5, Pinia, Vue Router, TanStack Vue Query) for the content team: counts per Strapi type, a drafts / published queue, a "content gaps" page (top makes with no data story) and a one-click draft for a data story. Conventions and decisions: `.claude/rules/admin-vue.md`; deploy: `docs/deploy.md` "Vue admin".
+- **Pages**: `/` (4 count cards), `/drafts` (type + Drafts / Published select, paging), `/content-gaps` (public GraphQL `makes` minus stories whose `brandSlug` equals the make id; "Create draft for <make>").
+- **Auth**: `App.vue` gates on `GET /api/auth/me` (non-admin sees "Sign in on carsua.app"); no router guard.
+- **CMS access is only through the api**: `GET /api/admin/cms/:type` (`AdminGuard`, read-only `CMS_DRAFTS_TOKEN`) and the one write `POST /api/admin/cms/data-stories` (`CMS_STORY_CREATE_TOKEN`, Custom token with only `create` on Data stories). A browser never holds a Strapi token. The Strapi side: `global::draft-create-only` policy refuses anything but an explicit `status=draft` create (a Strapi 5 create without `status` publishes); `apps/cms/scripts/api-check.mjs` proves create-only, draft-only and least privilege with a throwaway token.
+- **Typed GraphQL**: `pnpm --filter @carplates/admin-vue codegen` writes the committed `src/graphql/generated.ts`; CI fails on drift.
+- **Not user-facing**: no release note; the About page lists Vue and its libraries as a source.
+
 ## Local setup, sync and smoke (2026-12-22)
 
 Guide: `docs/local-setup.md`; code `scripts/src/setup-demo.ts`, `setup-real.ts`, `sync-real.ts`, `smoke-local.ts`, library `scripts/src/local/`.
