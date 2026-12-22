@@ -42,17 +42,42 @@ export type GraphqlQuery<S extends z.ZodType> = {
   actingEmail?: string
 }
 
+export type GraphqlMutation<S extends z.ZodType> = Omit<GraphqlQuery<S>, 'query' | 'actingEmail'> & {
+  mutation: DocumentNode
+  /** Required: a write is always audited with the admin behind it (session email, read inside the Server Action). */
+  actingEmail: string
+}
+
 /** Runs one query and returns `data` parsed by `schema`. Throws `ApiError` on a transport or GraphQL error, or a body that fails the schema. */
 export async function runQuery<S extends z.ZodType>(
   client: ApolloClient,
   { query, schema, variables, actingEmail }: GraphqlQuery<S>
 ): Promise<z.output<S>> {
   const context = actingEmail === undefined ? undefined : { headers: actingHeaders(actingEmail) }
-  let data: unknown
-  try {
+  return settle(async () => {
     const result = await client.query({ query, variables, context })
     if (result.error) throw result.error
-    data = result.data
+    return result.data
+  }, schema)
+}
+
+/** Runs one mutation (never cached, never retried) and returns `data` parsed by `schema`; errors as `runQuery`. */
+export async function runMutation<S extends z.ZodType>(
+  client: ApolloClient,
+  { mutation, schema, variables, actingEmail }: GraphqlMutation<S>
+): Promise<z.output<S>> {
+  const context = { headers: actingHeaders(actingEmail) }
+  return settle(async () => {
+    const result = await client.mutate({ mutation, variables, context })
+    if (result.error) throw result.error
+    return result.data
+  }, schema)
+}
+
+async function settle<S extends z.ZodType>(call: () => Promise<unknown>, schema: S): Promise<z.output<S>> {
+  let data: unknown
+  try {
+    data = await call()
   } catch (error) {
     throw new ApiError(
       error instanceof Error && error.name === 'TimeoutError' ? 'request timed out' : 'GraphQL request failed'

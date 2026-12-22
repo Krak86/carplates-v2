@@ -32,6 +32,8 @@ function makeDeps() {
     plate: [] as string[],
     jobRuns: [] as { job: string | null; limit: number }[],
     requests: [] as { job: string; by: string }[],
+    queueLimits: [] as number[],
+    reviews: [] as { key: { brand: string; model: string; title: string }; decision: string; by: string }[],
     /** The fake queue holds one active request at a time, like the partial unique index. */
     active: false
   }
@@ -124,6 +126,32 @@ function makeDeps() {
         })
       },
       jobRequests: () => Promise.resolve([]),
+      wikiCandidateQueue: limit => {
+        calls.queueLimits.push(limit)
+        return Promise.resolve({
+          pending: 5,
+          candidates: [
+            {
+              brand: 'bmw',
+              model: 'x5',
+              title: 'File:BMW X5.jpg',
+              imageUrl: 'https://upload.wikimedia.org/x.jpg',
+              imageWidth: 1600,
+              imageHeight: 900,
+              photoYear: 2015,
+              attrAuthor: 'A',
+              attrLicense: 'CC BY-SA 4.0',
+              attrLicenseUrl: null,
+              bucket: 'black',
+              quality: 1.5
+            }
+          ]
+        })
+      },
+      reviewWikiCandidate: (key, decision, by) => {
+        calls.reviews.push({ key, decision, by })
+        return Promise.resolve(key.title === 'File:BMW X5.jpg' ? { ...key, decision, reviewedBy: by } : null)
+      },
       jobRuns: (job, limit) => {
         calls.jobRuns.push({ job, limit })
         return Promise.resolve([
@@ -177,6 +205,7 @@ let app: FastifyInstance | null = null
 let server: ApolloServer<GraphqlContext> | null = null
 
 let admin = false
+let actingEmail: string | null = null
 
 async function start(deps: SchemaDeps = makeDeps().deps, limits = true): Promise<FastifyInstance> {
   server = new ApolloServer<GraphqlContext>({
@@ -189,7 +218,7 @@ async function start(deps: SchemaDeps = makeDeps().deps, limits = true): Promise
   const fastify = Fastify()
   const route = (req: Parameters<typeof handleGraphql>[1], reply: Parameters<typeof handleGraphql>[2]) =>
     handleGraphql(server!, req, reply, () =>
-      Promise.resolve({ sessionUser: null, loaders: createLoaders(deps), isAdmin: admin })
+      Promise.resolve({ sessionUser: null, loaders: createLoaders(deps), isAdmin: admin, actingEmail })
     )
   fastify.get('/api/graphql', route)
   fastify.post('/api/graphql', route)
@@ -200,6 +229,7 @@ async function start(deps: SchemaDeps = makeDeps().deps, limits = true): Promise
 
 afterEach(async () => {
   admin = false
+  actingEmail = null
   await app?.close()
   await server?.stop()
   app = null
@@ -421,5 +451,83 @@ describe('refreshDerived', () => {
     })
     expect(res.statusCode).toBe(400)
     expect(calls.requests).toEqual([])
+  })
+})
+
+describe('wikiCandidateQueue', () => {
+  const queue = '{ wikiCandidateQueue(limit: 500) { pending candidates { brand model title imageUrl quality } } }'
+
+  it('refuses a visitor', async () => {
+    const { deps, calls } = makeDeps()
+    const fastify = await start(deps)
+    const body = await query<unknown>(fastify, queue)
+    expect(JSON.stringify(body.errors)).toContain('FORBIDDEN')
+    expect(calls.queueLimits).toEqual([])
+  })
+
+  it('lists the pending candidates for an admin, with the limit capped at 100', async () => {
+    admin = true
+    const { deps, calls } = makeDeps()
+    const fastify = await start(deps)
+    const body = await query<{ wikiCandidateQueue: { pending: number; candidates: { title: string }[] } }>(
+      fastify,
+      queue
+    )
+    expect(body.errors).toBeUndefined()
+    expect(body.data.wikiCandidateQueue.pending).toBe(5)
+    expect(body.data.wikiCandidateQueue.candidates[0]?.title).toBe('File:BMW X5.jpg')
+    expect(calls.queueLimits).toEqual([100])
+  })
+})
+
+describe('reviewWikiCandidate', () => {
+  const mutation = (title: string, decision = 'REJECTED') =>
+    `mutation { reviewWikiCandidate(brand: "bmw", model: "x5", title: "${title}", decision: ${decision}) { decision reviewedBy } }`
+
+  it('refuses a visitor without storing anything', async () => {
+    const { deps, calls } = makeDeps()
+    const fastify = await start(deps)
+    const body = await query<unknown>(fastify, mutation('File:BMW X5.jpg'))
+    expect(JSON.stringify(body.errors)).toContain('FORBIDDEN')
+    expect(calls.reviews).toEqual([])
+  })
+
+  it('stores the decision for an admin, labelled with the acting email, else the service token', async () => {
+    admin = true
+    actingEmail = 'owner@example.com'
+    const { deps, calls } = makeDeps()
+    const fastify = await start(deps)
+    const first = await query<{ reviewWikiCandidate: { decision: string; reviewedBy: string } }>(
+      fastify,
+      mutation('File:BMW X5.jpg')
+    )
+    expect(first.errors).toBeUndefined()
+    expect(first.data.reviewWikiCandidate).toEqual({ decision: 'REJECTED', reviewedBy: 'owner@example.com' })
+    actingEmail = null
+    await query<unknown>(fastify, mutation('File:BMW X5.jpg', 'APPROVED'))
+    expect(calls.reviews.map(r => [r.decision, r.by])).toEqual([
+      ['rejected', 'owner@example.com'],
+      ['approved', 'service-token']
+    ])
+  })
+
+  it('answers NOT_FOUND for a key that is not a candidate', async () => {
+    admin = true
+    const fastify = await start()
+    const body = await query<unknown>(fastify, mutation('File:Nope.jpg'))
+    expect(JSON.stringify(body.errors)).toContain('NOT_FOUND')
+  })
+
+  it('accepts only the two decisions', async () => {
+    admin = true
+    const { deps, calls } = makeDeps()
+    const fastify = await start(deps)
+    const res = await fastify.inject({
+      method: 'POST',
+      url: '/api/graphql',
+      payload: { query: mutation('File:BMW X5.jpg', 'DELETED') }
+    })
+    expect(res.statusCode).toBe(400)
+    expect(calls.reviews).toEqual([])
   })
 })

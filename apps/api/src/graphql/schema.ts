@@ -12,6 +12,8 @@ import type {
   RegionBrandStatsResponse,
   SessionUser
 } from '@carplates/shared'
+import { WIKI_REVIEW_DECISIONS } from '@carplates/db'
+import type { WikiPendingPage, WikiReview, WikiReviewDecision } from '@carplates/db'
 import { normalizePlate, REQUESTABLE_JOBS } from '@carplates/shared'
 import type { RequestableJob } from '@carplates/shared'
 import { GraphQLError } from 'graphql'
@@ -21,10 +23,24 @@ import type { JobRequestRow } from './job-requests.js'
 import type { Loaders } from './loaders.js'
 
 /**
- * Per-request GraphQL context: the signed-in user (cookie session) or null, the request-scoped loaders, and `isAdmin` (session
- * role `admin`, or a valid `x-service-token` for the Next console).
+ * Per-request GraphQL context: the signed-in user (cookie session) or null, the request-scoped loaders, `isAdmin` (session
+ * role `admin`, or a valid `x-service-token` for the Next console) and `actingEmail` (the admin the console acts for, read from
+ * `x-acting-email` only when the service token was valid; audit label, grants nothing).
  */
-export type GraphqlContext = { sessionUser: SessionUser | null; loaders: Loaders; isAdmin: boolean }
+export type GraphqlContext = {
+  sessionUser: SessionUser | null
+  loaders: Loaders
+  isAdmin: boolean
+  actingEmail: string | null
+}
+
+/** Who to record for an admin write: the session user, else the console's acting admin, else the bare service token. */
+export function auditLabel(ctx: Pick<GraphqlContext, 'sessionUser' | 'actingEmail'>): string {
+  return ctx.sessionUser?.email ?? ctx.actingEmail ?? 'service-token'
+}
+
+/** The admin-view key of a candidate photo (the table's primary key). */
+export type WikiCandidateKey = { brand: string; model: string; title: string }
 
 /** One row of `registry.job_runs`, the scheduled-ingest run log. */
 export type JobRunRow = {
@@ -55,6 +71,14 @@ export type SchemaDeps = {
     /** Queues a manual run; `null` = that job is already queued or running. `requestedBy` is the audit label. */
     requestJob: (job: RequestableJob, requestedBy: string) => Promise<JobRequestRow | null>
     jobRequests: (limit: number) => Promise<JobRequestRow[]>
+    /** The wiki photo candidates still waiting for a decision (`ok`, no review row), best first, and how many wait in all. */
+    wikiCandidateQueue: (limit: number) => Promise<WikiPendingPage>
+    /** Stores or changes one decision; `null` = that key is not an `ok` candidate. `reviewedBy` is the audit label. */
+    reviewWikiCandidate: (
+      key: WikiCandidateKey,
+      decision: WikiReviewDecision,
+      reviewedBy: string
+    ) => Promise<WikiReview | null>
   }
   recalls: { recalls: (brand: string, model: string) => Promise<CaRecallsResponse> }
 }
@@ -197,6 +221,59 @@ export function buildSchema(deps: SchemaDeps): GraphQLSchema {
     })
   })
 
+  const WikiCandidateRef = builder.objectRef<WikiPendingPage['candidates'][number]>('WikiCandidate')
+  WikiCandidateRef.implement({
+    description:
+      'A Wikimedia Commons photo of a model that the scan accepted and no admin has reviewed yet. The key is (brand, model, title): brand and model are lower-cased registry names, title is the Commons file title.',
+    fields: t => ({
+      brand: t.exposeString('brand'),
+      model: t.exposeString('model'),
+      title: t.exposeString('title'),
+      imageUrl: t.exposeString('imageUrl'),
+      imageWidth: t.exposeInt('imageWidth'),
+      imageHeight: t.exposeInt('imageHeight'),
+      photoYear: t.exposeInt('photoYear', { nullable: true, description: 'Year read from the file title, if any.' }),
+      attrAuthor: t.exposeString('attrAuthor', { nullable: true }),
+      attrLicense: t.exposeString('attrLicense', { nullable: true }),
+      attrLicenseUrl: t.exposeString('attrLicenseUrl', { nullable: true }),
+      bucket: t.exposeString('bucket', {
+        nullable: true,
+        description: 'The photographed paint colour bucket, if detected.'
+      }),
+      quality: t.exposeFloat('quality', { description: 'Ranks photos of one colour (higher = better).' })
+    })
+  })
+
+  const WikiCandidateQueueRef = builder.objectRef<WikiPendingPage>('WikiCandidateQueue')
+  WikiCandidateQueueRef.implement({
+    description: 'The review queue of wiki photo candidates.',
+    fields: t => ({
+      pending: t.exposeInt('pending', { description: 'How many candidates wait for a decision in all.' }),
+      candidates: t.field({ type: [WikiCandidateRef], resolve: q => q.candidates })
+    })
+  })
+
+  const WikiReviewDecisionEnum = builder.enumType('WikiReviewDecision', {
+    description:
+      'An admin decision on a wiki photo candidate. REJECTED hides the photo from the site; APPROVED only marks it reviewed.',
+    values: Object.fromEntries(WIKI_REVIEW_DECISIONS.map(d => [d.toUpperCase(), { value: d }])) as Record<
+      string,
+      { value: WikiReviewDecision }
+    >
+  })
+
+  const WikiReviewRef = builder.objectRef<WikiReview>('WikiReview')
+  WikiReviewRef.implement({
+    description: 'A stored decision on a wiki photo candidate.',
+    fields: t => ({
+      brand: t.exposeString('brand'),
+      model: t.exposeString('model'),
+      title: t.exposeString('title'),
+      decision: t.field({ type: WikiReviewDecisionEnum, resolve: r => r.decision }),
+      reviewedBy: t.exposeString('reviewedBy')
+    })
+  })
+
   const JobStatusRef = builder.objectRef<DataStatusResponse['jobs'][number]>('JobStatus')
   JobStatusRef.implement({
     fields: t => ({
@@ -308,6 +385,14 @@ export function buildSchema(deps: SchemaDeps): GraphQLSchema {
         args: { limit: t.arg.int({ defaultValue: 20, description: '1 to 100.' }) },
         resolve: (_root, { limit }) => deps.admin.jobRequests(Math.min(Math.max(limit ?? 20, 1), 100))
       }),
+      wikiCandidateQueue: t.field({
+        type: WikiCandidateQueueRef,
+        authScopes: { admin: true },
+        nullable: true,
+        description: 'Admin. The wiki photo candidates waiting for a decision, grouped by model, best first.',
+        args: { limit: t.arg.int({ defaultValue: 24, description: '1 to 100.' }) },
+        resolve: (_root, { limit }) => deps.admin.wikiCandidateQueue(Math.min(Math.max(limit ?? 24, 1), 100))
+      }),
       dataStatus: t.field({
         type: DataStatusRef,
         authScopes: { admin: true },
@@ -361,10 +446,27 @@ export function buildSchema(deps: SchemaDeps): GraphQLSchema {
           'Admin. Queues a manual run of a job (only inserts a request row; the VPS worker runs it within a minute). Fails with ALREADY_QUEUED while the job is queued or running.',
         args: { job: t.arg({ type: JobNameEnum, required: true }) },
         resolve: async (_root, { job }, ctx) => {
-          const row = await deps.admin.requestJob(job, ctx.sessionUser?.email ?? 'service-token')
+          const row = await deps.admin.requestJob(job, auditLabel(ctx))
           if (!row) {
             throw new GraphQLError(`${job} is already queued or running`, { extensions: { code: 'ALREADY_QUEUED' } })
           }
+          return row
+        }
+      }),
+      reviewWikiCandidate: t.field({
+        type: WikiReviewRef,
+        authScopes: { admin: true },
+        description:
+          'Admin. Records (or changes) the decision on a wiki photo candidate. Fails with NOT_FOUND when the key is not a scanned candidate.',
+        args: {
+          brand: t.arg.string({ required: true }),
+          model: t.arg.string({ required: true }),
+          title: t.arg.string({ required: true }),
+          decision: t.arg({ type: WikiReviewDecisionEnum, required: true })
+        },
+        resolve: async (_root, { brand, model, title, decision }, ctx) => {
+          const row = await deps.admin.reviewWikiCandidate({ brand, model, title }, decision, auditLabel(ctx))
+          if (!row) throw new GraphQLError('No such candidate', { extensions: { code: 'NOT_FOUND' } })
           return row
         }
       })

@@ -1,9 +1,8 @@
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 
-import { signOut } from '@/app/actions'
+import { ConsoleHeader } from '@/components/console-header'
 import { DashboardError, DashboardSkeleton, DashboardView } from '@/components/dashboard'
-import { Button } from '@/components/ui/button'
 import type { Dashboard } from '@/lib/dashboard'
 import { getDashboard } from '@/lib/dashboard-data'
 import { getSessionUser } from '@/lib/session'
@@ -27,17 +26,7 @@ async function Console() {
   if (!user) redirect('/sign-in')
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Cars UA console</h1>
-        <form action={signOut} className="flex items-center gap-3">
-          <p className="text-sm">
-            Signed in as <span className="font-medium">{user.email}</span>
-          </p>
-          <Button type="submit" variant="outline" size="sm">
-            Sign out
-          </Button>
-        </form>
-      </header>
+      <ConsoleHeader email={user.email} current="dashboard" />
       <Suspense fallback={<DashboardSkeleton />}>
         <Dashboard />
       </Suspense>

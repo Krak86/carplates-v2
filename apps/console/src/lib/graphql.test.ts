@@ -2,7 +2,7 @@ import { gql } from '@apollo/client'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
-import { createApolloClient, runQuery } from '@/lib/graphql'
+import { createApolloClient, runMutation, runQuery } from '@/lib/graphql'
 
 const config = { apiUrl: 'https://carsua.app', serviceToken: 't'.repeat(32) }
 const query = gql`
@@ -79,5 +79,51 @@ describe('createApolloClient + runQuery', () => {
     })
     const error = await runQuery(client, { query, schema }).catch(e => e)
     expect(error).toMatchObject({ name: 'ApiError', message: 'GraphQL request failed' })
+  })
+})
+
+describe('runMutation', () => {
+  const mutation = gql`
+    mutation Review($title: String!) {
+      reviewWikiCandidate(title: $title) {
+        decision
+      }
+    }
+  `
+  const mutationSchema = z.object({ reviewWikiCandidate: z.object({ decision: z.string() }) })
+  const ok = () => gqlResponse({ data: { reviewWikiCandidate: { decision: 'REJECTED' } } })
+
+  it('POSTs the mutation with the token and the acting email, and returns Zod-parsed data', async () => {
+    const { fetchMock, client } = setup(ok)
+    const data = await runMutation(client, {
+      mutation,
+      schema: mutationSchema,
+      variables: { title: 'File:A.jpg' },
+      actingEmail: 'admin@example.com'
+    })
+    expect(data).toEqual({ reviewWikiCandidate: { decision: 'REJECTED' } })
+    const { init, headers } = lastCall(fetchMock)
+    expect(headers.get('x-service-token')).toBe(config.serviceToken)
+    expect(headers.get('x-acting-email')).toBe('admin@example.com')
+    expect(JSON.parse(String(init.body))).toMatchObject({ variables: { title: 'File:A.jpg' } })
+  })
+
+  it('refuses a malformed acting email before any request', async () => {
+    const { fetchMock, client } = setup(ok)
+    await expect(runMutation(client, { mutation, schema: mutationSchema, actingEmail: 'nope' })).rejects.toThrow()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('throws ApiError on a GraphQL error or a body that fails the schema', async () => {
+    const cases = [
+      () => gqlResponse({ errors: [{ message: 'No such candidate' }], data: null }),
+      () => gqlResponse({ data: { reviewWikiCandidate: { decision: 1 } } })
+    ]
+    for (const respond of cases) {
+      const { client } = setup(respond)
+      await expect(
+        runMutation(client, { mutation, schema: mutationSchema, actingEmail: 'admin@example.com' })
+      ).rejects.toMatchObject({ name: 'ApiError' })
+    }
   })
 })

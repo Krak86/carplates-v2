@@ -40,6 +40,7 @@ export {
   wikiImagePaint,
   wikiImageCandidate,
   wikiImageCandidateScan,
+  wikiImageCandidateReview,
   pressReviews,
   newsItems,
   socialPosts,
@@ -291,5 +292,15 @@ export {
 export { runMigrations } from './migrate.js'
 export { findWikiImage, upsertWikiImages } from './wikiImage.js'
 export { findWikiPaint, findWikiPaintMask, wikiPaintMaskId, type WikiPaintInfo } from './wikiImagePaint.js'
-export { findWikiCandidates, type WikiCandidateInfo } from './wikiImageCandidate.js'
+export {
+  findWikiCandidates,
+  listPendingWikiCandidates,
+  reviewWikiCandidate,
+  WIKI_REVIEW_DECISIONS,
+  type WikiCandidateInfo,
+  type WikiPendingCandidate,
+  type WikiPendingPage,
+  type WikiReview,
+  type WikiReviewDecision
+} from './wikiImageCandidate.js'
 export { recallTextHash } from './recallText.js'
