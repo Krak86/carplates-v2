@@ -226,6 +226,8 @@ export default defineConfig({
           /^\/robots\.txt$/,
           // The Angular admin is a separate static app (Caddy, base href /admin-ng/): never answer it with this SPA's index.html.
           /^\/admin-ng(\/|$)/,
+          // Same for the Vue admin (base /admin-vue/).
+          /^\/admin-vue(\/|$)/,
           // No `$`: Workbox matches path + query, and the frame URL carries `?bot=…&lang=…`.
           /^\/telegram-frame\.html/
         ],
@@ -341,7 +343,9 @@ export default defineConfig({
       '/sitemap.xml': { target: 'http://localhost:3000', changeOrigin: true },
       '/robots.txt': { target: 'http://localhost:3000', changeOrigin: true },
       // dev: the Angular admin (`pnpm dev:ng`, base href /admin-ng/) runs separately on :4200; lets the admin page's link work on :5173
-      '/admin-ng': { target: 'http://localhost:4200', changeOrigin: true }
+      '/admin-ng': { target: 'http://localhost:4200', changeOrigin: true },
+      // dev: the Vue admin (`pnpm dev:vue`, base /admin-vue/) runs separately on :5174
+      '/admin-vue': { target: 'http://localhost:5174', changeOrigin: true }
     },
     allowedHosts: true // or ['.ngrok-free.app'] to be specific
   }

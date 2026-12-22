@@ -1,0 +1,296 @@
+/* Plain CSS (no Tailwind): the shell is small. Same design tokens as apps/admin-ng (`src/styles.css`); no theme switch, dark follows the OS. */
+:root {
+  color-scheme: light dark;
+  --bg: hsl(0 0% 100%);
+  --surface: hsl(220 20% 98%);
+  --border: hsl(220 13% 88%);
+  --fg: hsl(222 47% 11%);
+  --muted: hsl(220 9% 40%);
+  --primary: hsl(222 89% 55%);
+  --primary-text: hsl(222 89% 42%);
+  --danger: hsl(0 72% 40%);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: hsl(222 30% 9%);
+    --surface: hsl(222 25% 13%);
+    --border: hsl(222 15% 24%);
+    --fg: hsl(210 20% 96%);
+    --muted: hsl(220 12% 68%);
+    --primary: hsl(217 91% 65%);
+    --primary-text: hsl(217 91% 72%);
+    --danger: hsl(0 85% 70%);
+  }
+}
+
+/* Wide gamut: same hues with chroma sRGB cannot show; other displays keep the sRGB values above. */
+@media (color-gamut: p3) {
+  :root {
+    --primary: oklch(0.56 0.26 264);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --primary: oklch(0.7 0.2 258);
+    }
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--primary-text);
+  text-underline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.notice {
+  max-width: 32rem;
+  margin: 4rem auto 0;
+  padding: 2rem;
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.notice h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand-icon {
+  border-radius: 0.375rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sidebar a {
+  text-decoration: none;
+}
+
+.sidebar a:hover {
+  text-decoration: underline;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--fg);
+}
+
+.brand span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brand strong {
+  font-size: 1.125rem;
+}
+
+.brand small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.nav-link {
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.375rem;
+  color: var(--fg);
+}
+
+.nav-link.router-link-exact-active {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+.external {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.content {
+  padding: 1.5rem;
+}
+
+.count-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.count-card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.count-card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.count-stats {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.count-stats dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.count-stats dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.count-stats .count-value {
+  color: var(--primary-text);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.filters select,
+.pager button,
+.entries button {
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+}
+
+.pager button:disabled,
+.entries button:disabled {
+  opacity: 0.55;
+}
+
+.created p {
+  margin: 0 0 0.5rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table-wrap[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.entries {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.entries caption {
+  padding-bottom: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.entries th,
+.entries td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.entries thead th {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.entries tbody th {
+  font-weight: 500;
+}
+
+.entries td {
+  font-variant-numeric: tabular-nums;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}

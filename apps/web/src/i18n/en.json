@@ -3238,6 +3238,8 @@
   "admin.title": "Admin",
   "admin.ngTitle": "New admin",
   "admin.ngHint": "Angular: data status, imports, API playground",
+  "admin.vueTitle": "Vue admin",
+  "admin.vueHint": "Vue: drafts, content gaps, quick-create",
   "admin.cmsTitle": "CMS",
   "admin.cmsHint": "Strapi: articles, FAQ, landing, media",
   "admin.landingTitle": "Landing",

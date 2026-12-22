@@ -3728,6 +3728,8 @@
   "admin.title": "Админ",
   "admin.ngTitle": "Новая админка",
   "admin.ngHint": "Angular: состояние данных, импорт, API playground",
+  "admin.vueTitle": "Vue-админка",
+  "admin.vueHint": "Vue: черновики, пробелы контента, быстрое создание",
   "admin.cmsTitle": "CMS",
   "admin.cmsHint": "Strapi: статьи, FAQ, лендинг, медиа",
   "admin.landingTitle": "Лендинг",

@@ -1,0 +1,47 @@
+{
+  "name": "@carplates/admin-vue",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "type-check": "vue-tsc --noEmit",
+    "codegen": "graphql-codegen --config codegen.ts"
+  },
+  "dependencies": {
+    "@carplates/shared": "workspace:*",
+    "@graphql-typed-document-node/core": "3.2.0",
+    "@tanstack/vue-query": "5.108.9",
+    "graphql": "catalog:",
+    "pinia": "4.1.1",
+    "vue": "3.5.48",
+    "vue-router": "5.7.6",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/typed-document-node": "8.0.0",
+    "@graphql-codegen/typescript-operations": "7.0.5",
+    "@types/node": "24.19.5",
+    "@vitejs/plugin-vue": "6.1.2",
+    "@vue/eslint-config-typescript": "14.9.0",
+    "@vue/test-utils": "2.6.0",
+    "@vue/tsconfig": "0.9.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-import-x": "4.20.3",
+    "eslint-plugin-vue": "10.13.0",
+    "eslint-plugin-vuejs-accessibility": "2.6.3",
+    "globals": "17.15.0",
+    "jsdom": "31.3.0",
+    "typescript": "catalog:",
+    "typescript-eslint": "8.76.0",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue-tsc": "3.4.4"
+  }
+}

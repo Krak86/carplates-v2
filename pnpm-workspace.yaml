@@ -32,6 +32,7 @@ allowBuilds:
   '@apollo/protobufjs': false # @apollo/server dep; same optional version-check postinstall as protobufjs
   '@parcel/watcher': false # @angular/build dep; native file watcher, falls back to polling/chokidar
   lmdb: false # @angular/build dep; optional native build cache, falls back to no persistent cache
+  vue-demi: false # @tanstack/vue-query dep; postinstall only switches the Vue 2 builds, and the shipped default lib/ is already the Vue 3 build (checked identical to lib/v3)
 
 # assets-generator 1.x pins sharp 0.33, and two libvips copies in one Vite process crash the icon build;
 # 2.x shares vite-imagetools' sharp 0.35 and works with vite-plugin-pwa 1.3 despite its ^1 peer range.

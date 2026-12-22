@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0 # full history: the app version is the commit count
       - uses: ./.github/actions/setup-node-pnpm
         with:
-          filter: '@carplates/web... @carplates/admin-ng...'
+          filter: '@carplates/web... @carplates/admin-ng... @carplates/admin-vue...'
       - run: pnpm --filter @carplates/shared build
 
       - name: Fetch ZAKON font
@@ -57,6 +57,17 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+      # The Vue admin (apps/admin-vue): static files behind Caddy at /admin-vue/ (docs/stack-expansion-plan.md Phase 4 step 4.8).
+      - name: Build admin-vue
+        run: pnpm --filter @carplates/admin-vue build
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: admin-vue-dist
+          path: apps/admin-vue/dist
+          if-no-files-found: error
+          retention-days: 3
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web-dist
@@ -80,6 +91,10 @@ jobs:
         with:
           name: admin-ng-dist
           path: apps/admin-ng/dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: admin-vue-dist
+          path: apps/admin-vue/dist
       - uses: ./.github/actions/ssh-setup
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -97,6 +112,8 @@ jobs:
           # --mkpath creates releases/ on the first deploy: the CI key's forced command (carsua-ci-gate) rejects a plain `ssh vps mkdir`.
           rsync -az --mkpath --delete apps/admin-ng/dist/ "vps:/opt/carsua/admin-ng/releases/$GITHUB_SHA/"
           ssh vps bash -s -- "$GITHUB_SHA" < infra/vps/deploy-admin-ng.sh
+          rsync -az --mkpath --delete apps/admin-vue/dist/ "vps:/opt/carsua/admin-vue/releases/$GITHUB_SHA/"
+          ssh vps bash -s -- "$GITHUB_SHA" < infra/vps/deploy-admin-vue.sh
 
       - name: Purge Cloudflare cache for the entry files
         uses: ./.github/actions/cf-purge
