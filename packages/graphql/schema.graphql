@@ -92,6 +92,11 @@ type Mutation {
   Admin. Queues a manual run of a job (only inserts a request row; the VPS worker runs it within a minute). Fails with ALREADY_QUEUED while the job is queued or running.
   """
   refreshDerived(job: JobName!): JobRequest!
+
+  """
+  Admin. Records (or changes) the decision on a wiki photo candidate. Fails with NOT_FOUND when the key is not a scanned candidate.
+  """
+  reviewWikiCandidate(brand: String!, decision: WikiReviewDecision!, model: String!, title: String!): WikiReview!
 }
 
 """
@@ -148,6 +153,14 @@ type Query {
     """Only this region (the name the stats use)."""
     region: String
   ): [RegionStats!]!
+
+  """
+  Admin. The wiki photo candidates waiting for a decision, grouped by model, best first.
+  """
+  wikiCandidateQueue(
+    """1 to 100."""
+    limit: Int = 24
+  ): WikiCandidateQueue
 }
 
 """The mail queue: counts plus the latest failures."""
@@ -203,4 +216,53 @@ type SourceStatus {
   gaps: Int!
   id: String!
   latest: String
+}
+
+"""
+A Wikimedia Commons photo of a model that the scan accepted and no admin has reviewed yet. The key is (brand, model, title): brand and model are lower-cased registry names, title is the Commons file title.
+"""
+type WikiCandidate {
+  attrAuthor: String
+  attrLicense: String
+  attrLicenseUrl: String
+  brand: String!
+
+  """The photographed paint colour bucket, if detected."""
+  bucket: String
+  imageHeight: Int!
+  imageUrl: String!
+  imageWidth: Int!
+  model: String!
+
+  """Year read from the file title, if any."""
+  photoYear: Int
+
+  """Ranks photos of one colour (higher = better)."""
+  quality: Float!
+  title: String!
+}
+
+"""The review queue of wiki photo candidates."""
+type WikiCandidateQueue {
+  candidates: [WikiCandidate!]!
+
+  """How many candidates wait for a decision in all."""
+  pending: Int!
+}
+
+"""A stored decision on a wiki photo candidate."""
+type WikiReview {
+  brand: String!
+  decision: WikiReviewDecision!
+  model: String!
+  reviewedBy: String!
+  title: String!
+}
+
+"""
+An admin decision on a wiki photo candidate. REJECTED hides the photo from the site; APPROVED only marks it reviewed.
+"""
+enum WikiReviewDecision {
+  APPROVED
+  REJECTED
 }

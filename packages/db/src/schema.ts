@@ -639,6 +639,24 @@ export const wikiImageCandidate = registry.table(
 export type WikiImageCandidateRow = typeof wikiImageCandidate.$inferSelect
 export type WikiImageCandidateInsert = typeof wikiImageCandidate.$inferInsert
 
+/**
+ * An admin's review of a candidate photo (no row = pending), keyed like `wikiImageCandidate` but with no FK: a rescan replaces the
+ * candidate rows and the decision must survive it. `rejected` hides the photo. See migrations/0122_wiki_image_candidate_review.sql.
+ */
+export const wikiImageCandidateReview = registry.table(
+  'wiki_image_candidate_review',
+  {
+    brand: text('brand').notNull(),
+    model: text('model').notNull(),
+    title: text('title').notNull(),
+    decision: text('decision').notNull(),
+    reviewedBy: text('reviewed_by').notNull(),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }).notNull().defaultNow()
+  },
+  t => [primaryKey({ columns: [t.brand, t.model, t.title] })]
+)
+export type WikiImageCandidateReviewRow = typeof wikiImageCandidateReview.$inferSelect
+
 /** A model was searched for candidates (also when nothing qualified), so the scan resumes. */
 export const wikiImageCandidateScan = registry.table(
   'wiki_image_candidate_scan',

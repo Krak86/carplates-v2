@@ -12,6 +12,10 @@
       "command": "npx",
       "args": ["next-devtools-mcp@0.4.2"]
     },
+    "better-auth-docs": {
+      "type": "http",
+      "url": "https://mcp.better-auth.com/mcp"
+    },
     "astro-docs": {
       "type": "http",
       "url": "https://mcp.docs.astro.build/mcp"

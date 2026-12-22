@@ -4,12 +4,13 @@ import { HttpAdapterHost } from '@nestjs/core'
 import { ThrottlerStorage } from '@nestjs/throttler'
 import { ApolloServer } from '@apollo/server'
 import { ApolloServerPluginLandingPageDisabled } from '@apollo/server/plugin/disabled'
-import { jobRuns } from '@carplates/db'
+import { jobRuns, listPendingWikiCandidates, reviewWikiCandidate } from '@carplates/db'
 import { desc, eq } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { AuthService } from '../auth/auth.service.js'
 import { readSessionCookie } from '../auth/session-cookie.js'
+import { readActingEmail } from '../common/acting-email.js'
 import { CaRecallsService } from '../ca-recalls/ca-recalls.service.js'
 import { CatalogService } from '../catalog/catalog.service.js'
 import { GRAPHQL_THROTTLE } from '../common/throttle.js'
@@ -110,7 +111,16 @@ export class GraphqlService implements OnModuleInit, OnModuleDestroy {
           this.log.log(`job request: ${job} by ${requestedBy} -> ${row ? `#${String(row.id)}` : 'already active'}`)
           return row
         },
-        jobRequests: limit => listJobRequests(this.db.db, limit)
+        jobRequests: limit => listJobRequests(this.db.db, limit),
+        wikiCandidateQueue: limit => listPendingWikiCandidates(this.db.db, limit),
+        reviewWikiCandidate: async (key, decision, reviewedBy) => {
+          const row = await reviewWikiCandidate(this.db.db, key, decision, reviewedBy)
+          // Audit line: who decided what, and when (the row has the time too).
+          this.log.log(
+            `wiki review: ${decision} ${key.brand}/${key.model}/${key.title} by ${reviewedBy} -> ${row ? 'stored' : 'unknown candidate'}`
+          )
+          return row
+        }
       }
     }
   }
@@ -119,9 +129,9 @@ export class GraphqlService implements OnModuleInit, OnModuleDestroy {
     const token = readSessionCookie(req.headers.cookie)
     const session = token ? await this.auth.resolveSession(token) : null
     const sessionUser = session?.user ?? null
-    const isAdmin =
-      sessionUser?.role === 'admin' ||
-      serviceTokenMatches(req.headers['x-service-token'], loadEnv().CONSOLE_SERVICE_TOKEN)
-    return { sessionUser, loaders: createLoaders(this.deps()), isAdmin }
+    const viaServiceToken = serviceTokenMatches(req.headers['x-service-token'], loadEnv().CONSOLE_SERVICE_TOKEN)
+    const isAdmin = sessionUser?.role === 'admin' || viaServiceToken
+    const actingEmail = readActingEmail(req.headers['x-acting-email'], viaServiceToken)
+    return { sessionUser, loaders: createLoaders(this.deps()), isAdmin, actingEmail }
   }
 }
