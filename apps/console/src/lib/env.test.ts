@@ -31,6 +31,16 @@ describe('parseEnv', () => {
     expect(attempt).not.toThrow(/too-short-secret/)
   })
 
+  it('treats the CMS preview variables as optional and trims the CMS url', () => {
+    const without = parseEnv(valid)
+    expect(without.CMS_URL).toBeUndefined()
+    expect(without.CMS_PREVIEW_TOKEN).toBeUndefined()
+    const withCms = parseEnv({ ...valid, CMS_URL: 'https://cms.carsua.app/', CMS_PREVIEW_TOKEN: 'token' })
+    expect(withCms.CMS_URL).toBe('https://cms.carsua.app')
+    expect(withCms.CMS_PREVIEW_TOKEN).toBe('token')
+    expect(() => parseEnv({ ...valid, CMS_URL: 'cms.carsua.app' })).toThrow(/CMS_URL/)
+  })
+
   it('rejects a token or secret under 32 characters and a non-URL origin', () => {
     expect(() => parseEnv({ ...valid, CONSOLE_SERVICE_TOKEN: 'short' })).toThrow(/CONSOLE_SERVICE_TOKEN/)
     expect(() => parseEnv({ ...valid, API_URL: 'carsua.app' })).toThrow(/API_URL/)

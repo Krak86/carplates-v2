@@ -6,7 +6,8 @@ import { cn } from '@/lib/utils'
 
 const PAGES = [
   { id: 'dashboard', href: '/', label: 'Dashboard' },
-  { id: 'curation', href: '/curation', label: 'Curation' }
+  { id: 'curation', href: '/curation', label: 'Curation' },
+  { id: 'preview', href: '/preview', label: 'Story preview' }
 ] as const
 
 export type ConsolePage = (typeof PAGES)[number]['id']

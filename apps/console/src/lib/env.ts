@@ -13,7 +13,11 @@ export const envSchema = z.object({
   /** Origin of apps/api (`https://carsua.app` in production). */
   API_URL: z.url().transform(noTrailingSlash),
   /** Same value as `CONSOLE_SERVICE_TOKEN` in apps/api (sent as `x-service-token`). */
-  CONSOLE_SERVICE_TOKEN: z.string().min(32)
+  CONSOLE_SERVICE_TOKEN: z.string().min(32),
+  /** Origin of the Strapi CMS (`https://cms.carsua.app`). Optional with the token: unset = the story preview page says it is not configured. */
+  CMS_URL: z.url().transform(noTrailingSlash).optional(),
+  /** A read-only Strapi content API token (find on data-stories), used only server-side by `lib/strapi.ts` to read drafts. */
+  CMS_PREVIEW_TOKEN: z.string().min(1).optional()
 })
 
 export type Env = z.infer<typeof envSchema>
