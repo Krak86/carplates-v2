@@ -7,6 +7,8 @@
 //   - published entries of the 4 public types come back from find / findOne, drafts and unpublished edits do not
 //   - ?locale=uk|ru|en picks the right translation, the default locale is uk
 //   - POST / PUT / PATCH / DELETE are refused (404 / 403 / 405) and change nothing
+//   - the one write route, data-story `create` (Vue admin quick-create): a throwaway Custom token with only `create` makes a uk draft
+//     (never published), is refused without ?status and with ?status=published, cannot read, update or delete; the token is revoked
 // Only the entries it created are removed afterwards (marker `__api-check__` in the title field), also those a crashed
 // earlier run left behind. Row counts per type are compared before and after.
 //
@@ -94,11 +96,15 @@ const check = (name, ok, detail = '') => {
 }
 
 const base = `http://127.0.0.1:${PORT}/api`
-const http = async (method, path, body) => {
+const http = async (method, path, body, token) => {
+  const headers = {
+    ...(body ? { 'content-type': 'application/json' } : {}),
+    ...(token ? { authorization: `Bearer ${token}` } : {})
+  }
   const res = await fetch(base + path, {
     method,
     redirect: 'manual',
-    headers: body ? { 'content-type': 'application/json' } : undefined,
+    headers: Object.keys(headers).length ? headers : undefined,
     body: body ? JSON.stringify({ data: body }) : undefined
   })
   const raw = await res.text()
@@ -114,6 +120,109 @@ const rows = res => (Array.isArray(res.json?.data) ? res.json.data : [])
 
 const schemaOf = type =>
   JSON.parse(readFileSync(join(appDir, 'src', 'api', type, 'content-types', type, 'schema.json'), 'utf8'))
+
+// The data-story `create` route: token-only and draft-only (src/utils/published-only.ts, policy global::draft-create-only).
+const checkTokenCreate = async (app, run, { markerRows, uidOf }) => {
+  const tokens = app.service('admin::api-token')
+  const token = await tokens.create({
+    name: `${run} create-only`,
+    description: 'api-check, removed by the script',
+    type: 'custom',
+    lifespan: null,
+    permissions: ['api::data-story.data-story.create']
+  })
+  try {
+    const stat = { __component: 'blocks.stat', label: 'Registered cars', value: '12 345' }
+    const body = (kind, extra = {}) => ({
+      title: `${run} token ${kind}`,
+      slug: `${run}-token-${kind}`,
+      brandSlug: 'api-check',
+      blocks: [stat],
+      ...extra
+    })
+    const titleRows = async kind => (await markerRows('data-story')).filter(row => row.title === `${run} token ${kind}`)
+
+    const plain = await http('POST', '/data-stories?locale=uk&status=draft', body('plain'), token.accessKey)
+    check(
+      'data-story: a create-only token creates a draft (?locale=uk&status=draft)',
+      [200, 201].includes(plain.status),
+      `${plain.status} ${JSON.stringify(plain.json?.error ?? {})}`
+    )
+    check(
+      'data-story: the answer carries the document id',
+      typeof plain.json?.data?.documentId === 'string' && plain.json.data.documentId.length > 0
+    )
+    const rows = await titleRows('plain')
+    check(
+      'data-story: the created entry is a uk draft with its blocks, never published',
+      rows.length === 1 && rows[0].publishedAt === null && rows[0].locale === 'uk',
+      JSON.stringify(rows.map(r => [r.locale, r.publishedAt]))
+    )
+    const stored = await app
+      .documents(uidOf('data-story'))
+      .findOne({ documentId: plain.json?.data?.documentId, locale: 'uk', status: 'draft', populate: { blocks: true } })
+    check(
+      'data-story: brandSlug and the stat block were stored',
+      stored?.brandSlug === 'api-check' &&
+        stored?.blocks?.[0]?.__component === 'blocks.stat' &&
+        stored.blocks[0].value === '12 345',
+      JSON.stringify(stored?.blocks)
+    )
+    const live = await app
+      .documents(uidOf('data-story'))
+      .findOne({ documentId: plain.json?.data?.documentId, locale: 'uk', status: 'published' })
+    check('data-story: there is no published copy of the new story', live === null, JSON.stringify(live?.title))
+
+    const noStatus = await http('POST', '/data-stories?locale=uk', body('nostatus'), token.accessKey)
+    check(
+      'data-story: a create with no ?status is refused (Strapi 5 would publish it) and creates nothing',
+      noStatus.status === 403 && (await titleRows('nostatus')).length === 0,
+      String(noStatus.status)
+    )
+
+    const published = await http('POST', '/data-stories?locale=uk&status=published', body('published'), token.accessKey)
+    check('data-story: ?status=published is refused for the token', published.status === 403, String(published.status))
+    check('data-story: the refused publish created nothing', (await titleRows('published')).length === 0)
+
+    const anonymous = await http('POST', '/data-stories?locale=uk&status=draft', body('anon'))
+    check(
+      'data-story: the same POST without a token is refused',
+      REFUSED.includes(anonymous.status) && (await titleRows('anon')).length === 0,
+      String(anonymous.status)
+    )
+
+    const id = plain.json?.data?.documentId
+    for (const [method, path, payload] of [
+      ['GET', '/data-stories?status=draft', undefined],
+      ['GET', `/data-stories/${id}`, undefined],
+      ['PUT', `/data-stories/${id}`, { title: `${run} token CHANGED` }],
+      ['DELETE', `/data-stories/${id}`, undefined]
+    ]) {
+      const res = await http(method, path, payload, token.accessKey)
+      check(
+        `data-story: the create-only token cannot ${method} ${path.replace(String(id), ':id')}`,
+        [401, ...REFUSED].includes(res.status),
+        String(res.status)
+      )
+    }
+    check('data-story: the token changed and deleted nothing', (await titleRows('plain')).length === 1)
+    const other = await http(
+      'POST',
+      '/articles?locale=uk',
+      { title: `${run} token article`, slug: `${run}-token-article`, body: text('x') },
+      token.accessKey
+    )
+    check(
+      'article: the data-story token cannot create anywhere else',
+      REFUSED.includes(other.status) || other.status === 401,
+      String(other.status)
+    )
+  } finally {
+    await tokens.revoke(token.id)
+    const left = await app.db.query('admin::api-token').count({ where: { name: { $startsWith: MARKER } } })
+    check('cleanup: the throwaway API token is revoked', left === 0, String(left))
+  }
+}
 
 const main = async () => {
   const { compileStrapi, createStrapi } = require('@strapi/strapi')
@@ -272,6 +381,8 @@ const main = async () => {
         !after.some(row => row[field]?.includes('FORGED')) && new Set(after.map(row => row.documentId)).size === 2
       )
     }
+
+    await checkTokenCreate(app, run, { markerRows, uidOf })
 
     // The register body is deliberately invalid: if registration were open this answers a validation error, never creates a user
     const REGISTER_OFF = 'Register action is currently disabled'

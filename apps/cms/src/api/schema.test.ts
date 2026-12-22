@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { PUBLIC_TYPES } from '../bootstrap/permissions'
-import { PUBLISHED_ONLY_ROUTE } from '../utils/published-only'
+import { DRAFT_CREATE_ROUTE, PUBLISHED_ONLY_ROUTE } from '../utils/published-only'
 
 // Replaces the Strapi router factory with one that records its arguments: the real one needs a booted `strapi` global.
 vi.mock(import('@strapi/strapi'), () => ({
@@ -29,6 +29,11 @@ type Schema = {
 }
 
 const apiDir = join(import.meta.dirname)
+// Reads are public everywhere; the data story also has the token-only draft `create` of the Vue admin quick-create.
+const READ_ACTIONS = ['find', 'findOne']
+const WRITE_ROUTES: Record<string, { actions: string[]; config: Record<string, unknown> }> = {
+  'data-story': { actions: ['create'], config: { create: DRAFT_CREATE_ROUTE } }
+}
 const types = readdirSync(apiDir, { withFileTypes: true })
   .filter(entry => entry.isDirectory())
   .map(entry => entry.name)
@@ -65,21 +70,25 @@ describe('content types', () => {
       expect(schema.info.singularName).toBe(type)
     })
 
-    it('has a router that exposes only find and findOne', async () => {
+    it('has a router that exposes find and findOne, plus only the write routes listed above', async () => {
       const router = (await import(`./${type}/routes/${type}.ts`)).default as {
         uid: string
         config?: { only?: string[]; except?: string[]; config?: Record<string, unknown> }
       }
       expect(router.uid).toBe(`api::${type}.${type}`)
-      expect(router.config?.only).toEqual(['find', 'findOne'])
+      expect(router.config?.only).toEqual([...READ_ACTIONS, ...(WRITE_ROUTES[type]?.actions ?? [])])
       expect(router.config?.except).toBeUndefined()
     })
 
-    it('guards both routes with the published-only policy', async () => {
+    it('guards the reads with the published-only policy and a write with the draft-create policy', async () => {
       const router = (await import(`./${type}/routes/${type}.ts`)).default as {
         config?: { config?: Record<string, unknown> }
       }
-      expect(router.config?.config).toEqual({ find: PUBLISHED_ONLY_ROUTE, findOne: PUBLISHED_ONLY_ROUTE })
+      expect(router.config?.config).toEqual({
+        find: PUBLISHED_ONLY_ROUTE,
+        findOne: PUBLISHED_ONLY_ROUTE,
+        ...WRITE_ROUTES[type]?.config
+      })
     })
   })
 })
