@@ -303,6 +303,8 @@ const SOURCES: readonly Source[] = [
   },
   { key: 'astro', label: 'Astro', url: 'https://astro.build', tile: 'bg-slate-500' },
   { key: 'strapi', label: 'Strapi', url: 'https://strapi.io', tile: 'bg-slate-500' },
+  { key: 'vue', label: 'Vue', url: 'https://vuejs.org', tile: 'bg-emerald-700' },
+  { key: 'fastCheck', label: 'fast-check', url: 'https://fast-check.dev', tile: 'bg-slate-500' },
   { key: 'resend', label: 'Resend', url: 'https://resend.com', tile: 'bg-slate-500' },
   { key: 'disqus', label: 'Disqus', url: 'https://disqus.com', tile: 'bg-slate-500' },
   {

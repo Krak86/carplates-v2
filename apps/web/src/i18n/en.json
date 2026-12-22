@@ -6101,6 +6101,8 @@
   "about.source.minfin": "Minfin (minfin.com.ua) - average Ukrainian fuel prices (A-95, diesel, LPG) used as the defaults of the real-world fuel cost calculator; updated by hand about twice a year.",
   "about.source.astro": "Astro - the framework that builds the data stories site (data.carsua.app) into fast static pages.",
   "about.source.strapi": "Strapi - the content management system where the data stories and articles are written; the site shows published entries only.",
+  "about.source.vue": "Vue, Pinia, Vue Router and TanStack Query - the framework behind the internal content admin, where the team reviews drafts and finds content gaps. Not shown to visitors.",
+  "about.source.fastCheck": "fast-check - property-based testing: thousands of generated inputs try to break plate and VIN reading, and every failure is kept as a permanent test case.",
   "about.source.dataovozidlech": "dataovozidlech.cz (Czech Ministry of Transport) - official Czech vehicle register lookup for EU-bought cars with a Czech VIN (link-out).",
   "about.source.obfcm": "European Commission, Joint Research Centre (JRC) - \"OBFCM real-world data from M1 vehicles, 2025\", doi:10.2905/JRC.HYDCCWG (CC BY 4.0): real-world fuel consumption from the on-board meters of new EU cars, and its gap to the official figure.",
   "fuelReal.fuel.petrol": "Petrol",

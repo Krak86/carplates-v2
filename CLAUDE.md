@@ -4,15 +4,15 @@
 
 `carsua.app` v2 — Ukrainian vehicle lookup by plate or VIN (pnpm monorepo, Postgres, NHTSA). v1 is `../carplates/` (do not modify).
 
-Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, version pins, never `latest`) · `docs/plan-done.md` · `docs/features-reference.md` (**read the matching section before touching a feature**) · `docs/commands-reference.md` · `docs/local-setup.md` (new machine: `pnpm setup:demo|setup:real|sync:real`, env + GitHub secrets inventory) · `README.md` · other `docs/*.md` on request.
+Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, version pins, never `latest`) · `docs/plan-done.md` · `docs/features-reference.md` (**read the matching section before touching a feature**) · `docs/commands-reference.md` · `docs/local-setup.md` (new machine, env + GitHub secrets) · `README.md` · other `docs/*.md` on request.
 
 ## Layout
 
-`packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**; normalization runs at every layer) · `apps/api` (`src/<feature>/`) · `apps/web` · `apps/admin-ng` · `apps/admin-vue` · `apps/cms` (Strapi) · `apps/landing` (Astro) · `packages/db` (migrations) · `scripts/` (ingest/export CLIs) · `services/alpr` (Python) · `secrets/` (local-only, git-ignored; never commit).
+`packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**) · `apps/{api,web,admin-ng,admin-vue,cms,landing}` · `packages/db` (migrations) · `scripts/` (ingest/export CLIs) · `services/alpr` (Python) · `secrets/` (local-only, never commit).
 
 ## Rules and skills
 
-Area conventions load by path (`.claude/rules/`). Task checklists are skills: invoke the matching one before the change (`new-endpoint`, `new-public-route`, `deploy-change`, `docs-after-feature`, `new-technology`). In vendored library skills (`docs/vendored-skills.md`) **our rules and CLAUDE.md win**; never hand-edit the upstream body.
+Area conventions load by path (`.claude/rules/`). Task checklists are skills (`new-endpoint`, `new-public-route`, `deploy-change`, `docs-after-feature`, `new-technology`): invoke the matching one before the change. In vendored library skills **our rules and CLAUDE.md win**; never hand-edit the upstream body.
 
 ## Always
 
