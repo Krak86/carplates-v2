@@ -262,6 +262,7 @@ npm ci && npm run php:install   # JS + PHP dev tools
 npm run check                   # JS/SCSS lint, build, PHPCS, PHPStan, PHPUnit (PHP 8.1)
 npm run playground              # WordPress 7.2 on http://127.0.0.1:9400/carsua-check/ (run `npm run build` first)
 npm run i18n                    # .pot, update .po, compile .l10n.php
+npm run php:audit               # composer audit (High/Critical fail); CI also runs the npm audit gate
 ```
 
 `npm run playground` mounts `tests/playground/` as mu-plugins: every request to carsua.app is answered by a stub (demo page `/carsua-regions/`; `?carsua_stub=down` / `up` on any page imitates an outage).

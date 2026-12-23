@@ -15,6 +15,7 @@
     "php:lint": "node bin/docker.mjs composer vendor/bin/phpcs",
     "php:stan": "node bin/docker.mjs composer vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
     "php:test": "node bin/docker.mjs floor vendor/bin/phpunit",
+    "php:audit": "node bin/docker.mjs composer composer audit --locked --ignore-severity=low --ignore-severity=medium --abandoned=report",
     "i18n": "npm run i18n:pot && npm run i18n:po && npm run i18n:php",
     "i18n:pot": "node bin/docker.mjs wpcli wp i18n make-pot . languages/carsua.pot --domain=carsua --exclude=build,node_modules,tests,vendor",
     "i18n:po": "node bin/docker.mjs wpcli wp i18n update-po languages/carsua.pot languages",

@@ -1,5 +1,6 @@
 // Runs PHP tooling in a pinned image: this repo needs no local PHP or Composer.
 // Usage: node bin/docker.mjs <composer|floor|wpcli> <command...>
+//        node bin/docker.mjs image <composer|floor|wpcli>  (prints the image reference, CI pulls it first)
 import { spawnSync } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
 import process from 'node:process'
@@ -13,6 +14,10 @@ const IMAGES = {
 }
 
 const [key, ...command] = process.argv.slice(2)
+if (key === 'image' && IMAGES[command[0]]) {
+  process.stdout.write(`${IMAGES[command[0]]}\n`)
+  process.exit(0)
+}
 const image = IMAGES[key]
 if (!image || command.length === 0) {
   process.stderr.write(`Usage: node bin/docker.mjs <${Object.keys(IMAGES).join('|')}> <command...>\n`)
