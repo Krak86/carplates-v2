@@ -2093,7 +2093,16 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
     - [ ] 6.9.5 Before merging (owner), GitHub **Environment `production` secrets**: `CONSOLE_BETTER_AUTH_SECRET` (a new `openssl rand -base64 32` is fine, nobody has a session yet), `CONSOLE_GOOGLE_CLIENT_ID`, `CONSOLE_GOOGLE_CLIENT_SECRET`, `CONSOLE_CMS_PREVIEW_TOKEN` (from the password manager: Vercel's Sensitive values cannot be read back; if lost, make a new Google secret / Strapi token). `CONSOLE_SERVICE_TOKEN` already exists. Google redirect URIs and the Strapi token type stay as they are.
     - [ ] 6.9.6 Switch over (owner), in this order: (1) merge, Deploy runs `console`; on the VPS the container is healthy; (2) Vercel > project > Settings > Git > **Disconnect**, so pushes stop building there; (3) Cloudflare DNS: replace the `console` CNAME with an `A` record to the VPS IP, **proxied**; (4) `https://console.carsua.app/sign-in` answers (a `server: cloudflare` header, no Vercel headers), then run 6.8 (its checks are the same; `/api/draft` without a session still redirects).
     - [ ] 6.9.7 Clean up after 6.8 passes: owner deletes the Vercel project and removes Vercel's GitHub App access to `carplates-v2`; agent removes `apps/console/vercel.json` and the Vercel wording (`docs/deploy.md`, rules, About / sources if they name Vercel for the console). Rollback before this step: reconnect Git, restore the CNAME `c3ac97c064cfb086.vercel-dns-017.com` (DNS only); it only works with Bot Fight Mode off.
-- [ ] Phase 7: WordPress partner plugin `apps/wp-carsua` + demo site on the VPS (Playground for dev/CI, WP MCP for AI)
+- [ ] Phase 7: WordPress partner plugin `apps/wp-carsua` + demo site on the VPS (Playground for dev/CI, WP MCP for AI). WordPress 7.2 (no LTS exists), no headless. Each box is one session; details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phase 7"
+  - [x] 7.0 Docs, version pins, vendored WordPress agent skills, `.claude/rules/wp-plugin.md` (2026-12-23)
+  - [ ] 7.1 Plugin v1: scaffold, check block + shortcode, settings page, uk / ru / en, PHPUnit + PHPCS + PHPStan
+  - [ ] 7.2 Plugin v1: region stats block over the public `/api/stats/region-brands`
+  - [ ] 7.3 CI: PHP checks, JS build, Playground e2e, plugin zip artifact, Dependabot + osv-scanner
+  - [ ] 7.4 Demo site `wp.carsua.app` on the VPS (`deploy-change`, after 6.9)
+  - [ ] 7.5 Backups of the demo site + Healthchecks ping
+  - [ ] 7.6 MCP Adapter + ability `carsua/insert-check-block` (own Access rule, Editor user)
+  - [ ] 7.7 (optional) In-editor AI with the official `ai` plugin
+  - [ ] ⏳ 7.8 Plugin v2: the embed widget (blocked by `docs/assistant-plan.md`)
 - [ ] Phase 9 (plan 2026-12-19): polyglot prep, no new host. Each box is one session (<= ~150k tokens); details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phases 9-12"
   - [ ] 9.1 `pnpm export:contracts`: JSON Schemas from the shared Zod schemas into `contracts/schemas/`, CI freshness check
   - [ ] 9.2 `.claude/rules/java-spring.md` + `dotnet.md`, `new-technology` verdicts for Spring and .NET

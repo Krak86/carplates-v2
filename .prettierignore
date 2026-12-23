@@ -45,6 +45,12 @@ packages/graphql/schema.graphql
 .claude/skills/strapi-version-upgrade
 .claude/skills/playwright-cli
 .claude/skills/mcp-builder
+.claude/skills/wp-plugin-development
+.claude/skills/wp-block-development
+.claude/skills/wp-phpstan
+.claude/skills/wp-playground
+.claude/skills/blueprint
+.claude/skills/wp-abilities-api
 docs/vendored-skills-licenses
 .angular
 apps/admin-ng/public/graphiql
