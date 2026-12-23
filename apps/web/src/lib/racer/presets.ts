@@ -36,7 +36,7 @@ export const CAR_PRESETS: Readonly<Record<CarBody, readonly CarPreset[]>> = {
   ],
   van: [
     { label: 'Mercedes-Benz Sprinter (2016)', color: '#f2f2f2' },
-    { label: 'Ford Transit (2018)', color: '#d9dde1' },
+    { label: 'Ford Transit (2018)', color: '#c4161c' },
     { label: 'Volkswagen Transporter (2015)', color: '#2f5fb3' }
   ],
   moto: [
