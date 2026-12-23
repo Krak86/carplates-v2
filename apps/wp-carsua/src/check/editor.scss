@@ -1,0 +1,11 @@
+// The view script does not run in the editor: show the form there, not the no-JS link.
+.wp-block-carsua-check {
+
+  .carsua-check__form[hidden] {
+    display: block !important;
+  }
+
+  .carsua-check__fallback {
+    display: none;
+  }
+}

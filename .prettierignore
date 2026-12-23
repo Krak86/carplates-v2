@@ -54,3 +54,6 @@ packages/graphql/schema.graphql
 docs/vendored-skills-licenses
 .angular
 apps/admin-ng/public/graphiql
+apps/wp-carsua/build
+apps/wp-carsua/vendor
+apps/wp-carsua/.phpunit.cache

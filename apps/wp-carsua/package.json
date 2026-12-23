@@ -1,0 +1,33 @@
+{
+  "name": "wp-carsua",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-2.0-or-later",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "lint:js": "wp-scripts lint-js src bin",
+    "lint:css": "wp-scripts lint-style \"src/**/*.scss\"",
+    "php:install": "node bin/docker.mjs composer composer install --no-interaction --no-progress",
+    "php:lint": "node bin/docker.mjs composer vendor/bin/phpcs",
+    "php:stan": "node bin/docker.mjs composer vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
+    "php:test": "node bin/docker.mjs floor vendor/bin/phpunit",
+    "i18n": "npm run i18n:pot && npm run i18n:po && npm run i18n:php",
+    "i18n:pot": "node bin/docker.mjs wpcli wp i18n make-pot . languages/carsua.pot --domain=carsua --exclude=build,node_modules,tests,vendor",
+    "i18n:po": "node bin/docker.mjs wpcli wp i18n update-po languages/carsua.pot languages",
+    "i18n:php": "node bin/docker.mjs wpcli wp i18n make-php languages",
+    "check": "npm run lint:js && npm run lint:css && npm run build && npm run php:lint && npm run php:stan && npm run php:test",
+    "playground": "wp-playground-cli server --wp=7.2 --php=8.3 --port=9400 --mount-dir . /wordpress/wp-content/plugins/carsua --blueprint=blueprint.json"
+  },
+  "devDependencies": {
+    "@wordpress/block-editor": "20.3.1",
+    "@wordpress/blocks": "17.4.1",
+    "@wordpress/components": "45.2.1",
+    "@wordpress/scripts": "38.0.1",
+    "@wordpress/server-side-render": "7.4.1",
+    "@wp-playground/cli": "3.1.72"
+  }
+}

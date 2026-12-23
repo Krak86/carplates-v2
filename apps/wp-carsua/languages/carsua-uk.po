@@ -1,0 +1,113 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Carsua vehicle check 0.1.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: uk\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Domain: carsua\n"
+
+#. Plugin Name of the plugin
+#: carsua.php
+#: includes/settings.php:17
+msgid "Carsua vehicle check"
+msgstr "Перевірка авто Carsua"
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: carsua.php
+msgid "https://carsua.app"
+msgstr "https://carsua.app"
+
+#. Description of the plugin
+#: carsua.php
+msgid "Lets visitors check a Ukrainian vehicle by plate number or VIN on carsua.app: a block and a shortcode."
+msgstr "Дає відвідувачам перевірити українське авто за номерним знаком або VIN на carsua.app: блок і шорткод."
+
+#. Author of the plugin
+#: carsua.php
+msgid "carsua.app"
+msgstr "carsua.app"
+
+#: includes/render.php:43
+msgid "Check a vehicle by plate number or VIN"
+msgstr "Перевірка авто за номером або VIN"
+
+#: includes/render.php:45
+msgid "Enter a plate number or VIN"
+msgstr "Введіть номерний знак або VIN"
+
+#: includes/render.php:46
+msgid "Check"
+msgstr "Перевірити"
+
+#: includes/render.php:48
+msgid "The result opens on carsua.app in a new tab."
+msgstr "Результат відкриється на carsua.app у новій вкладці."
+
+#: includes/render.php:51
+msgid "Check a vehicle on carsua.app (opens in a new tab)"
+msgstr "Перевірити авто на carsua.app (відкриється в новій вкладці)"
+
+#: includes/settings.php:43
+msgid "Result language"
+msgstr "Мова результату"
+
+#: includes/settings.php:51
+msgid "Colors"
+msgstr "Кольори"
+
+#: includes/settings.php:59
+#: includes/settings.php:127
+msgid "Enabled blocks"
+msgstr "Увімкнені блоки"
+
+#: includes/settings.php:94
+msgid "Same as the site language"
+msgstr "Як мова сайту"
+
+#: includes/settings.php:102
+msgid "The language of the result page on carsua.app. The block itself follows the site language."
+msgstr "Мова сторінки результату на carsua.app. Сам блок показується мовою сайту."
+
+#: includes/settings.php:113
+msgid "Match the site"
+msgstr "Як на сайті"
+
+#: includes/settings.php:114
+msgid "Light"
+msgstr "Світлі"
+
+#: includes/settings.php:115
+msgid "Dark"
+msgstr "Темні"
+
+#: includes/settings.php:124
+msgid "Vehicle check (block and shortcode [carsua_check])"
+msgstr "Перевірка авто (блок і шорткод [carsua_check])"
+
+#: src/check/block.json
+msgctxt "block title"
+msgid "Carsua vehicle check"
+msgstr "Перевірка авто Carsua"
+
+#: src/check/block.json
+msgctxt "block description"
+msgid "Check a Ukrainian vehicle by plate number or VIN on carsua.app."
+msgstr "Перевірка українського авто за номерним знаком або VIN на carsua.app."
+
+#: src/check/block.json
+msgctxt "block keyword"
+msgid "carsua"
+msgstr "carsua"
+
+#: src/check/block.json
+msgctxt "block keyword"
+msgid "vin"
+msgstr "vin"
+
+#: src/check/block.json
+msgctxt "block keyword"
+msgid "plate"
+msgstr "номер"

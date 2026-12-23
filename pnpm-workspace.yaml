@@ -4,6 +4,7 @@ packages:
   - 'scripts'
   - 'e2e'
   - '!apps/cms' # Strapi: own npm lockfile, outside the workspace (docs/stack-expansion-plan.md)
+  - '!apps/wp-carsua' # WordPress plugin: own npm and composer lockfiles
 
 # One TypeScript for every package (typescript-eslint 8.76 allows <6.1; TS 6.1+/7 stay out, see PLAN.md Version pins).
 catalog:
