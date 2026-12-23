@@ -264,6 +264,8 @@ npm run playground              # WordPress 7.2 on http://127.0.0.1:9400/carsua-
 npm run i18n                    # .pot, update .po, compile .l10n.php
 ```
 
+`npm run playground` mounts `tests/playground/` as mu-plugins: every request to carsua.app is answered by a stub (demo page `/carsua-regions/`; `?carsua_stub=down` / `up` on any page imitates an outage).
+
 ## Quality / coverage
 
 ```bash

@@ -20,7 +20,7 @@
     "i18n:po": "node bin/docker.mjs wpcli wp i18n update-po languages/carsua.pot languages",
     "i18n:php": "node bin/docker.mjs wpcli wp i18n make-php languages",
     "check": "npm run lint:js && npm run lint:css && npm run build && npm run php:lint && npm run php:stan && npm run php:test",
-    "playground": "wp-playground-cli server --wp=7.2 --php=8.3 --port=9400 --mount-dir . /wordpress/wp-content/plugins/carsua --blueprint=blueprint.json"
+    "playground": "wp-playground-cli server --wp=7.2 --php=8.3 --port=9400 --mount-dir . /wordpress/wp-content/plugins/carsua --mount-dir ./tests/playground /wordpress/wp-content/mu-plugins --blueprint=blueprint.json"
   },
   "devDependencies": {
     "@wordpress/block-editor": "20.3.1",

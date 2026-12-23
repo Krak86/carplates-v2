@@ -23,7 +23,7 @@ final class OptionsTest extends TestCase {
 		$input = array(
 			'language' => 'ua',
 			'theme'    => 'dark',
-			'blocks'   => array( 'check' ),
+			'blocks'   => array( 'check', 'region-stats' ),
 		);
 
 		$this->assertSame( $input, sanitize_settings( $input ) );

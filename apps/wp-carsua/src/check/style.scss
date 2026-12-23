@@ -1,3 +1,5 @@
+@use '../shared/theme';
+
 // Inherits the partner theme's font and colours; light / dark paint their own surface.
 .wp-block-carsua-check {
   box-sizing: border-box;
@@ -45,29 +47,5 @@
     margin: 0;
   }
 
-  &.carsua-theme-light,
-  &.carsua-theme-dark {
-    padding: 1em;
-    border-radius: 8px;
-
-    a {
-      color: inherit;
-    }
-  }
-
-  &.carsua-theme-light {
-    color-scheme: light;
-    background: #f5f7fa;
-    background: oklch(97.6% 0.005 258);
-    color: #101828;
-    color: oklch(21% 0.034 265);
-  }
-
-  &.carsua-theme-dark {
-    color-scheme: dark;
-    background: #101828;
-    background: oklch(21% 0.034 265);
-    color: #f9fafb;
-    color: oklch(98.5% 0.002 248);
-  }
+  @include theme.surfaces;
 }

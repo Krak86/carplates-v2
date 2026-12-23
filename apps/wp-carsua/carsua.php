@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Carsua vehicle check
  * Plugin URI:        https://carsua.app
- * Description:       Lets visitors check a Ukrainian vehicle by plate number or VIN on carsua.app: a block and a shortcode.
+ * Description:       Lets visitors check a Ukrainian vehicle by plate number or VIN on carsua.app (a block and a shortcode) and shows car brands by region.
  * Version:           0.1.0
  * Requires at least: 6.9
  * Requires PHP:      8.1
@@ -25,6 +25,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/includes/options.php';
 require_once __DIR__ . '/includes/url.php';
 require_once __DIR__ . '/includes/render.php';
+require_once __DIR__ . '/includes/regions.php';
+require_once __DIR__ . '/includes/region-stats.php';
+require_once __DIR__ . '/includes/render-region-stats.php';
 require_once __DIR__ . '/includes/block.php';
 require_once __DIR__ . '/includes/shortcode.php';
 require_once __DIR__ . '/includes/settings.php';

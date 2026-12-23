@@ -13,7 +13,10 @@ const OPTION = 'carsua_settings';
 const LANGUAGES = array( 'auto', 'ua', 'ru', 'en' );
 // 'auto' keeps the partner theme's colours.
 const THEMES = array( 'auto', 'light', 'dark' );
-const BLOCKS = array( 'check' );
+const BLOCKS = array( 'check', 'region-stats' );
+
+// Cached answer of carsua.app; uninstall.php removes it.
+const REGION_STATS_TRANSIENT = 'carsua_region_stats';
 
 const DEFAULT_LANGUAGE = 'auto';
 const DEFAULT_THEME    = 'auto';

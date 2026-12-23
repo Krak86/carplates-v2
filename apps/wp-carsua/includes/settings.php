@@ -121,13 +121,16 @@ function render_theme_field(): void {
  * One checkbox per block.
  */
 function render_blocks_field(): void {
-	$labels = array( 'check' => __( 'Vehicle check (block and shortcode [carsua_check])', 'carsua' ) );
+	$labels = array(
+		'check'        => __( 'Vehicle check (block and shortcode [carsua_check])', 'carsua' ),
+		'region-stats' => __( 'Brands by region (block)', 'carsua' ),
+	);
 
 	echo '<fieldset>';
 	printf( '<legend class="screen-reader-text">%s</legend>', esc_html__( 'Enabled blocks', 'carsua' ) );
 	foreach ( BLOCKS as $block ) {
 		printf(
-			'<label><input type="checkbox" name="%s" value="%s"%s> %s</label>',
+			'<label><input type="checkbox" name="%s" value="%s"%s> %s</label><br>',
 			esc_attr( OPTION . '[blocks][]' ),
 			esc_attr( $block ),
 			checked( is_block_enabled( $block ), true, false ),

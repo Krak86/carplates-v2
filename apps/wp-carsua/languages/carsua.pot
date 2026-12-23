@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T20:43:36+00:00\n"
+"POT-Creation-Date: 2026-12-23T21:51:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: carsua\n"
@@ -28,12 +28,165 @@ msgstr ""
 
 #. Description of the plugin
 #: carsua.php
-msgid "Lets visitors check a Ukrainian vehicle by plate number or VIN on carsua.app: a block and a shortcode."
+msgid "Lets visitors check a Ukrainian vehicle by plate number or VIN on carsua.app (a block and a shortcode) and shows car brands by region."
 msgstr ""
 
 #. Author of the plugin
 #: carsua.php
 msgid "carsua.app"
+msgstr ""
+
+#: includes/block.php:50
+msgid "Settings"
+msgstr ""
+
+#: includes/block.php:51
+#: includes/render-region-stats.php:42
+msgid "Region"
+msgstr ""
+
+#: includes/block.php:52
+msgid "All regions"
+msgstr ""
+
+#: includes/regions.php:20
+msgid "Kyiv"
+msgstr ""
+
+#: includes/regions.php:21
+msgid "Sevastopol"
+msgstr ""
+
+#: includes/regions.php:22
+msgid "Crimea"
+msgstr ""
+
+#: includes/regions.php:23
+msgid "Vinnytsia Oblast"
+msgstr ""
+
+#: includes/regions.php:24
+msgid "Volyn Oblast"
+msgstr ""
+
+#: includes/regions.php:25
+msgid "Dnipropetrovsk Oblast"
+msgstr ""
+
+#: includes/regions.php:26
+msgid "Donetsk Oblast"
+msgstr ""
+
+#: includes/regions.php:27
+msgid "Zhytomyr Oblast"
+msgstr ""
+
+#: includes/regions.php:28
+msgid "Zakarpattia Oblast"
+msgstr ""
+
+#: includes/regions.php:29
+msgid "Zaporizhzhia Oblast"
+msgstr ""
+
+#: includes/regions.php:30
+msgid "Ivano-Frankivsk Oblast"
+msgstr ""
+
+#: includes/regions.php:31
+msgid "Kyiv Oblast"
+msgstr ""
+
+#: includes/regions.php:32
+msgid "Kirovohrad Oblast"
+msgstr ""
+
+#: includes/regions.php:33
+msgid "Luhansk Oblast"
+msgstr ""
+
+#: includes/regions.php:34
+msgid "Lviv Oblast"
+msgstr ""
+
+#: includes/regions.php:35
+msgid "Mykolaiv Oblast"
+msgstr ""
+
+#: includes/regions.php:36
+msgid "Odesa Oblast"
+msgstr ""
+
+#: includes/regions.php:37
+msgid "Poltava Oblast"
+msgstr ""
+
+#: includes/regions.php:38
+msgid "Rivne Oblast"
+msgstr ""
+
+#: includes/regions.php:39
+msgid "Sumy Oblast"
+msgstr ""
+
+#: includes/regions.php:40
+msgid "Ternopil Oblast"
+msgstr ""
+
+#: includes/regions.php:41
+msgid "Kharkiv Oblast"
+msgstr ""
+
+#: includes/regions.php:42
+msgid "Kherson Oblast"
+msgstr ""
+
+#: includes/regions.php:43
+msgid "Khmelnytskyi Oblast"
+msgstr ""
+
+#: includes/regions.php:44
+msgid "Cherkasy Oblast"
+msgstr ""
+
+#: includes/regions.php:45
+msgid "Chernivtsi Oblast"
+msgstr ""
+
+#: includes/regions.php:46
+msgid "Chernihiv Oblast"
+msgstr ""
+
+#: includes/render-region-stats.php:41
+msgid "The most common passenger car brand in each region"
+msgstr ""
+
+#: includes/render-region-stats.php:42
+#: includes/render-region-stats.php:59
+msgid "Brand"
+msgstr ""
+
+#: includes/render-region-stats.php:42
+#: includes/render-region-stats.php:59
+msgid "Share"
+msgstr ""
+
+#. translators: %s: region name.
+#: includes/render-region-stats.php:58
+#, php-format
+msgid "The most common passenger car brands: %s"
+msgstr ""
+
+#: includes/render-region-stats.php:59
+msgid "Cars"
+msgstr ""
+
+#: includes/render-region-stats.php:82
+msgid "Statistics are not available right now."
+msgstr ""
+
+#: includes/render-region-stats.php:106
+msgid "Registry statistics on carsua.app (opens in a new tab)"
 msgstr ""
 
 #: includes/render.php:43
@@ -65,7 +218,7 @@ msgid "Colors"
 msgstr ""
 
 #: includes/settings.php:59
-#: includes/settings.php:127
+#: includes/settings.php:130
 msgid "Enabled blocks"
 msgstr ""
 
@@ -89,8 +242,12 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: includes/settings.php:124
+#: includes/settings.php:125
 msgid "Vehicle check (block and shortcode [carsua_check])"
+msgstr ""
+
+#: includes/settings.php:126
+msgid "Brands by region (block)"
 msgstr ""
 
 #: src/check/block.json
@@ -104,6 +261,7 @@ msgid "Check a Ukrainian vehicle by plate number or VIN on carsua.app."
 msgstr ""
 
 #: src/check/block.json
+#: src/region-stats/block.json
 msgctxt "block keyword"
 msgid "carsua"
 msgstr ""
@@ -116,4 +274,24 @@ msgstr ""
 #: src/check/block.json
 msgctxt "block keyword"
 msgid "plate"
+msgstr ""
+
+#: src/region-stats/block.json
+msgctxt "block title"
+msgid "Carsua brands by region"
+msgstr ""
+
+#: src/region-stats/block.json
+msgctxt "block description"
+msgid "The most common passenger car brands in the regions of Ukraine, from carsua.app."
+msgstr ""
+
+#: src/region-stats/block.json
+msgctxt "block keyword"
+msgid "statistics"
+msgstr ""
+
+#: src/region-stats/block.json
+msgctxt "block keyword"
+msgid "region"
 msgstr ""

@@ -17,4 +17,5 @@ Plan: `docs/stack-expansion-plan.md` Phase 7 and PLAN.md "Phase 7" boxes 7.0-7.8
 - carsua data only from the **public** API list (`PUBLIC_API_PATH_PREFIXES`, `apps/api/src/openapi/public-doc.ts`), aggregates only, server-side `wp_remote_get`, shape checked, cached in a transient. carsua being down must never break a partner's page.
 - Sanitize input, escape output late, nonce **and** capability check on every write. `uninstall.php` removes our options and transients, nothing else.
 - UI strings: uk / ru / en, `-` not an em dash. Styles inherit the partner's theme.
-- Tests never call production: stub the carsua API (a mu-plugin in Playground).
+- Tests never call production: stub the carsua API (`tests/playground/stub-carsua-api.php`, mounted by `npm run playground`).
+- **Never use "Delete plugin" in Playground**: the plugin folder is the mounted working tree, so it deletes the source. Try `uninstall.php` from a temporary mu-plugin.
