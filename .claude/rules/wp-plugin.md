@@ -18,4 +18,5 @@ Plan: `docs/stack-expansion-plan.md` Phase 7 and PLAN.md "Phase 7" boxes 7.0-7.8
 - Sanitize input, escape output late, nonce **and** capability check on every write. `uninstall.php` removes our options and transients, nothing else.
 - UI strings: uk / ru / en, `-` not an em dash. Styles inherit the partner's theme.
 - Tests never call production: stub the carsua API (`tests/playground/stub-carsua-api.php`, mounted by `npm run playground`).
+- The shipped zip is an allowlist (`bin/zip.mjs`): a new top-level file or folder the plugin needs goes into `SHIPPED`. The e2e (`tests/e2e/`) runs the unpacked zip, so rebuild and re-zip before `npm run test:e2e`.
 - **Never use "Delete plugin" in Playground**: the plugin folder is the mounted working tree, so it deletes the source. Try `uninstall.php` from a temporary mu-plugin.

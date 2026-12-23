@@ -9,7 +9,7 @@
   "scripts": {
     "build": "wp-scripts build",
     "start": "wp-scripts start",
-    "lint:js": "wp-scripts lint-js src bin",
+    "lint:js": "wp-scripts lint-js src bin tests/e2e playwright.config.mjs",
     "lint:css": "wp-scripts lint-style \"src/**/*.scss\"",
     "php:install": "node bin/docker.mjs composer composer install --no-interaction --no-progress",
     "php:lint": "node bin/docker.mjs composer vendor/bin/phpcs",
@@ -17,18 +17,22 @@
     "php:test": "node bin/docker.mjs floor vendor/bin/phpunit",
     "php:audit": "node bin/docker.mjs composer composer audit --locked --ignore-severity=low --ignore-severity=medium --abandoned=report",
     "i18n": "npm run i18n:pot && npm run i18n:po && npm run i18n:php",
-    "i18n:pot": "node bin/docker.mjs wpcli wp i18n make-pot . languages/carsua.pot --domain=carsua --exclude=build,node_modules,tests,vendor",
+    "i18n:pot": "node bin/docker.mjs wpcli wp i18n make-pot . languages/carsua.pot --domain=carsua --exclude=build,dist,node_modules,tests,vendor",
     "i18n:po": "node bin/docker.mjs wpcli wp i18n update-po languages/carsua.pot languages",
     "i18n:php": "node bin/docker.mjs wpcli wp i18n make-php languages",
     "check": "npm run lint:js && npm run lint:css && npm run build && npm run php:lint && npm run php:stan && npm run php:test",
+    "zip": "node bin/zip.mjs",
+    "test:e2e": "playwright test",
     "playground": "wp-playground-cli server --wp=7.2 --php=8.3 --port=9400 --mount-dir . /wordpress/wp-content/plugins/carsua --mount-dir ./tests/playground /wordpress/wp-content/mu-plugins --blueprint=blueprint.json"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@wordpress/block-editor": "20.3.1",
     "@wordpress/blocks": "17.4.1",
     "@wordpress/components": "45.2.1",
     "@wordpress/scripts": "38.0.1",
     "@wordpress/server-side-render": "7.4.1",
-    "@wp-playground/cli": "3.1.72"
+    "@wp-playground/cli": "3.1.72",
+    "adm-zip": "0.6.1"
   }
 }

@@ -9,6 +9,14 @@
  * @package Carsua
  */
 
+// Lets the e2e make sure the stub is mounted before it renders anything.
+add_action(
+	'send_headers',
+	function () {
+		header( 'X-Carsua-Stub: 1' );
+	}
+);
+
 add_action(
 	'init',
 	function () {

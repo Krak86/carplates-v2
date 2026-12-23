@@ -2097,7 +2097,8 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 7.0 Docs, version pins, vendored WordPress agent skills, `.claude/rules/wp-plugin.md` (2026-12-23)
   - [x] 7.1 Plugin v1: scaffold, check block + shortcode, settings page, uk / ru / en, PHPUnit + PHPCS + PHPStan (built and closed 2026-12-23, see the Phase 7 handoff)
   - [x] 7.2 Plugin v1: region stats block over the public `/api/stats/region-brands` (2026-12-23)
-  - [ ] 7.3 CI: PHP checks, JS build, Playground e2e, plugin zip artifact, Dependabot + osv-scanner (first half built 2026-12-24: PHP + JS jobs, Dependabot, osv-scanner; left: e2e + zip, see the Phase 7 handoff)
+  - [x] 7.3 CI: PHP checks, JS build, Playground e2e, plugin zip artifact, Dependabot + osv-scanner (built 2026-12-24, verified locally; see the Phase 7 handoffs)
+    - [ ] First GitHub Actions run of `wp-carsua-php` / `-js` / `-e2e` (on the PR to `main`): all green, `carsua.zip` among the artifacts
   - [ ] 7.4 Demo site `wp.carsua.app` on the VPS (`deploy-change`, after 6.9)
   - [ ] 7.5 Backups of the demo site + Healthchecks ping
   - [ ] 7.6 MCP Adapter + ability `carsua/insert-check-block` (own Access rule, Editor user)
