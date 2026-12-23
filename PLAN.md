@@ -2095,7 +2095,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
     - [ ] 6.9.7 Clean up after 6.8 passes: owner deletes the Vercel project and removes Vercel's GitHub App access to `carplates-v2`; agent removes `apps/console/vercel.json` and the Vercel wording (`docs/deploy.md`, rules, About / sources if they name Vercel for the console). Rollback before this step: reconnect Git, restore the CNAME `c3ac97c064cfb086.vercel-dns-017.com` (DNS only); it only works with Bot Fight Mode off.
 - [ ] Phase 7: WordPress partner plugin `apps/wp-carsua` + demo site on the VPS (Playground for dev/CI, WP MCP for AI). WordPress 7.2 (no LTS exists), no headless. Each box is one session; details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phase 7"
   - [x] 7.0 Docs, version pins, vendored WordPress agent skills, `.claude/rules/wp-plugin.md` (2026-12-23)
-  - [ ] 7.1 Plugin v1: scaffold, check block + shortcode, settings page, uk / ru / en, PHPUnit + PHPCS + PHPStan (built 2026-12-23; left: `pnpm format:check` + `pnpm lint`, see the Phase 7 handoff)
+  - [x] 7.1 Plugin v1: scaffold, check block + shortcode, settings page, uk / ru / en, PHPUnit + PHPCS + PHPStan (built and closed 2026-12-23, see the Phase 7 handoff)
   - [ ] 7.2 Plugin v1: region stats block over the public `/api/stats/region-brands`
   - [ ] 7.3 CI: PHP checks, JS build, Playground e2e, plugin zip artifact, Dependabot + osv-scanner
   - [ ] 7.4 Demo site `wp.carsua.app` on the VPS (`deploy-change`, after 6.9)
