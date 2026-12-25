@@ -8,6 +8,24 @@ vulnerabilities:
       react-router 6.x ReDoS (same advisory as GHSA-x8j4-g9rr-8j87 accepted in apps/cms/osv-scanner.toml, keep the dates in step).
       Transitive in Strapi 5.67.0 (admin SPA, client side, behind Cloudflare Access); the fix is react-router 7 / 8, a Strapi major.
       Expires so the gate fails again once someone should re-check for a Strapi release that fixes it.
+  - id: CVE-2026-145164
+    paths:
+      - pnpm-lock.yaml
+      - apps/cms/package-lock.json
+    expired_at: 2027-02-28
+    statement: >-
+      domutils DoS on huge nested documents (same family accepted in osv-scanner.toml, apps/cms/osv-scanner.toml and pnpm-workspace.yaml,
+      keep the dates in step). Only build-time and ingest-job parsing, never a request body. The fix is domutils 4.1.0, which css-select
+      4 / 5 / 6 cannot use.
+  - id: CVE-2026-145165
+    paths:
+      - pnpm-lock.yaml
+      - apps/cms/package-lock.json
+    expired_at: 2027-02-28
+    statement: >-
+      domutils DoS on huge nested documents (same family accepted in osv-scanner.toml, apps/cms/osv-scanner.toml and pnpm-workspace.yaml,
+      keep the dates in step). Only build-time and ingest-job parsing, never a request body. The fix is domutils 4.1.0, which css-select
+      4 / 5 / 6 cannot use.
 misconfigurations:
   - id: DS-0002
     paths:

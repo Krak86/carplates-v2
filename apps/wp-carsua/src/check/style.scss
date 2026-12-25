@@ -1,0 +1,51 @@
+@use '../shared/theme';
+
+// Inherits the partner theme's font and colours; light / dark paint their own surface.
+.wp-block-carsua-check {
+  box-sizing: border-box;
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .carsua-check__label {
+    display: block;
+    margin-block-end: 0.4em;
+    font-weight: 600;
+  }
+
+  .carsua-check__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+  }
+
+  .carsua-check__input {
+    box-sizing: border-box;
+    flex: 1 1 12em;
+    min-width: 0;
+    padding: 0.5em 0.75em;
+    border: 1px solid currentcolor;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-transform: uppercase;
+  }
+
+  .carsua-check__button {
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .carsua-check__hint {
+    margin-block: 0.4em 0;
+    font-size: 0.85em;
+  }
+
+  .carsua-check__fallback {
+    margin: 0;
+  }
+
+  @include theme.surfaces;
+}

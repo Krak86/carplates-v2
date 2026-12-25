@@ -1,0 +1,14 @@
+# Accepted advisories for apps/wp-carsua (read by osv-scanner for package-lock.json AND by infra/ci/npm-audit-gate.mjs for the npm audit step in
+# apps.yml). Both are build-time only: @wordpress/scripts 38.0.1 > svgo > css-select 5 > domutils 3.2.2 optimizes our own SVG / CSS, and no
+# node_modules ships to a site. The fix is domutils 4, a major that css-select 5 does not accept.
+# Each entry expires: when ignoreUntil passes, the gate fails until someone re-checks for a @wordpress/scripts release that fixes it.
+
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+ignoreUntil = 2027-02-28
+reason = "domutils removeSubsets() CPU use on huge nested documents: build-time only, never sees request data."
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+ignoreUntil = 2027-02-28
+reason = "domutils getFeed() nested feed items: build-time only, no feed is ever parsed."

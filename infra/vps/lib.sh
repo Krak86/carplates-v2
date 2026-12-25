@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared helpers for the VPS deploy scripts (deploy-api.sh, deploy-ingest.sh, deploy-alpr.sh, deploy-cms.sh). Not run directly:
+# Shared helpers for the VPS deploy scripts (deploy-api.sh, deploy-ingest.sh, deploy-alpr.sh, deploy-cms.sh, deploy-console.sh). Not run directly:
 #   . /opt/carsua/compose/lib.sh
 # The deploy workflows rsync it into /opt/carsua/compose/ before the script that sources it runs. The scripts themselves are piped
 # into `bash -s`, so they cannot source a sibling file by relative path; hence the absolute path.
@@ -24,7 +24,7 @@ export COMPOSE_FILE=docker-compose.prod.yml
 touch .env
 # docker-compose.prod.yml has no `latest` fallback and needs every tag to parse, so a tag that was never deployed gets a placeholder
 # (an image tagged `unset` never exists: starting that service fails loudly instead of pulling whatever `latest` is).
-for _k in API_TAG_BLUE API_TAG_GREEN ALPR_TAG INGEST_TAG CMS_TAG; do grep -q "^${_k}=" .env || echo "${_k}=unset" >> .env; done
+for _k in API_TAG_BLUE API_TAG_GREEN ALPR_TAG INGEST_TAG CMS_TAG CONSOLE_TAG; do grep -q "^${_k}=" .env || echo "${_k}=unset" >> .env; done
 unset _k
 # Redis runs as the deploy user so it can write the bind-mounted ../redisdata (created here, owned by deploy, never root).
 mkdir -p ../redisdata

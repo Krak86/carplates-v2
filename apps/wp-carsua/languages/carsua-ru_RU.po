@@ -1,0 +1,296 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Carsua vehicle check 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-23T21:51:04+00:00\n"
+"PO-Revision-Date: 2026-12-23T21:51:04+00:00\n"
+"Language: ru_RU\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Domain: carsua\n"
+
+#. Plugin Name of the plugin
+#: carsua.php
+#: includes/settings.php:17
+msgid "Carsua vehicle check"
+msgstr "Проверка авто Carsua"
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: carsua.php
+msgid "https://carsua.app"
+msgstr "https://carsua.app"
+
+#. Author of the plugin
+#: carsua.php
+msgid "carsua.app"
+msgstr "carsua.app"
+
+#: includes/render.php:43
+msgid "Check a vehicle by plate number or VIN"
+msgstr "Проверка авто по номеру или VIN"
+
+#: includes/render.php:45
+msgid "Enter a plate number or VIN"
+msgstr "Введите номерной знак или VIN"
+
+#: includes/render.php:46
+msgid "Check"
+msgstr "Проверить"
+
+#: includes/render.php:48
+msgid "The result opens on carsua.app in a new tab."
+msgstr "Результат откроется на carsua.app в новой вкладке."
+
+#: includes/render.php:51
+msgid "Check a vehicle on carsua.app (opens in a new tab)"
+msgstr "Проверить авто на carsua.app (откроется в новой вкладке)"
+
+#: includes/settings.php:43
+msgid "Result language"
+msgstr "Язык результата"
+
+#: includes/settings.php:51
+msgid "Colors"
+msgstr "Цвета"
+
+#: includes/settings.php:59
+#: includes/settings.php:130
+msgid "Enabled blocks"
+msgstr "Включённые блоки"
+
+#: includes/settings.php:94
+msgid "Same as the site language"
+msgstr "Как язык сайта"
+
+#: includes/settings.php:102
+msgid "The language of the result page on carsua.app. The block itself follows the site language."
+msgstr "Язык страницы результата на carsua.app. Сам блок показывается на языке сайта."
+
+#: includes/settings.php:113
+msgid "Match the site"
+msgstr "Как на сайте"
+
+#: includes/settings.php:114
+msgid "Light"
+msgstr "Светлые"
+
+#: includes/settings.php:115
+msgid "Dark"
+msgstr "Тёмные"
+
+#: includes/settings.php:125
+msgid "Vehicle check (block and shortcode [carsua_check])"
+msgstr "Проверка авто (блок и шорткод [carsua_check])"
+
+#: src/check/block.json
+msgctxt "block title"
+msgid "Carsua vehicle check"
+msgstr "Проверка авто Carsua"
+
+#: src/check/block.json
+msgctxt "block description"
+msgid "Check a Ukrainian vehicle by plate number or VIN on carsua.app."
+msgstr "Проверка украинского авто по номерному знаку или VIN на carsua.app."
+
+#: src/check/block.json
+#: src/region-stats/block.json
+msgctxt "block keyword"
+msgid "carsua"
+msgstr "carsua"
+
+#: src/check/block.json
+msgctxt "block keyword"
+msgid "vin"
+msgstr "vin"
+
+#: src/check/block.json
+msgctxt "block keyword"
+msgid "plate"
+msgstr "номер"
+
+#. Description of the plugin
+#: carsua.php
+msgid "Lets visitors check a Ukrainian vehicle by plate number or VIN on carsua.app (a block and a shortcode) and shows car brands by region."
+msgstr "Позволяет посетителям проверить украинский автомобиль по номерному знаку или VIN на carsua.app (блок и шорткод) и показывает марки авто по регионам."
+
+#: includes/block.php:50
+msgid "Settings"
+msgstr "Настройки"
+
+#: includes/block.php:51
+#: includes/render-region-stats.php:42
+msgid "Region"
+msgstr "Регион"
+
+#: includes/block.php:52
+msgid "All regions"
+msgstr "Все регионы"
+
+#: includes/regions.php:20
+msgid "Kyiv"
+msgstr "Киев"
+
+#: includes/regions.php:21
+msgid "Sevastopol"
+msgstr "Севастополь"
+
+#: includes/regions.php:22
+msgid "Crimea"
+msgstr "АР Крым"
+
+#: includes/regions.php:23
+msgid "Vinnytsia Oblast"
+msgstr "Винницкая область"
+
+#: includes/regions.php:24
+msgid "Volyn Oblast"
+msgstr "Волынская область"
+
+#: includes/regions.php:25
+msgid "Dnipropetrovsk Oblast"
+msgstr "Днепропетровская область"
+
+#: includes/regions.php:26
+msgid "Donetsk Oblast"
+msgstr "Донецкая область"
+
+#: includes/regions.php:27
+msgid "Zhytomyr Oblast"
+msgstr "Житомирская область"
+
+#: includes/regions.php:28
+msgid "Zakarpattia Oblast"
+msgstr "Закарпатская область"
+
+#: includes/regions.php:29
+msgid "Zaporizhzhia Oblast"
+msgstr "Запорожская область"
+
+#: includes/regions.php:30
+msgid "Ivano-Frankivsk Oblast"
+msgstr "Ивано-Франковская область"
+
+#: includes/regions.php:31
+msgid "Kyiv Oblast"
+msgstr "Киевская область"
+
+#: includes/regions.php:32
+msgid "Kirovohrad Oblast"
+msgstr "Кировоградская область"
+
+#: includes/regions.php:33
+msgid "Luhansk Oblast"
+msgstr "Луганская область"
+
+#: includes/regions.php:34
+msgid "Lviv Oblast"
+msgstr "Львовская область"
+
+#: includes/regions.php:35
+msgid "Mykolaiv Oblast"
+msgstr "Николаевская область"
+
+#: includes/regions.php:36
+msgid "Odesa Oblast"
+msgstr "Одесская область"
+
+#: includes/regions.php:37
+msgid "Poltava Oblast"
+msgstr "Полтавская область"
+
+#: includes/regions.php:38
+msgid "Rivne Oblast"
+msgstr "Ровенская область"
+
+#: includes/regions.php:39
+msgid "Sumy Oblast"
+msgstr "Сумская область"
+
+#: includes/regions.php:40
+msgid "Ternopil Oblast"
+msgstr "Тернопольская область"
+
+#: includes/regions.php:41
+msgid "Kharkiv Oblast"
+msgstr "Харьковская область"
+
+#: includes/regions.php:42
+msgid "Kherson Oblast"
+msgstr "Херсонская область"
+
+#: includes/regions.php:43
+msgid "Khmelnytskyi Oblast"
+msgstr "Хмельницкая область"
+
+#: includes/regions.php:44
+msgid "Cherkasy Oblast"
+msgstr "Черкасская область"
+
+#: includes/regions.php:45
+msgid "Chernivtsi Oblast"
+msgstr "Черновицкая область"
+
+#: includes/regions.php:46
+msgid "Chernihiv Oblast"
+msgstr "Черниговская область"
+
+#: includes/render-region-stats.php:41
+msgid "The most common passenger car brand in each region"
+msgstr "Самая распространённая марка легковых авто в каждом регионе"
+
+#: includes/render-region-stats.php:42
+#: includes/render-region-stats.php:59
+msgid "Brand"
+msgstr "Марка"
+
+#: includes/render-region-stats.php:42
+#: includes/render-region-stats.php:59
+msgid "Share"
+msgstr "Доля"
+
+#. translators: %s: region name.
+#: includes/render-region-stats.php:58
+#, php-format
+msgid "The most common passenger car brands: %s"
+msgstr "Самые распространённые марки легковых авто: %s"
+
+#: includes/render-region-stats.php:59
+msgid "Cars"
+msgstr "Авто"
+
+#: includes/render-region-stats.php:82
+msgid "Statistics are not available right now."
+msgstr "Статистика сейчас недоступна."
+
+#: includes/render-region-stats.php:106
+msgid "Registry statistics on carsua.app (opens in a new tab)"
+msgstr "Статистика реестра на carsua.app (откроется в новой вкладке)"
+
+#: includes/settings.php:126
+msgid "Brands by region (block)"
+msgstr "Марки по регионам (блок)"
+
+#: src/region-stats/block.json
+msgctxt "block title"
+msgid "Carsua brands by region"
+msgstr "Марки авто по регионам (Carsua)"
+
+#: src/region-stats/block.json
+msgctxt "block description"
+msgid "The most common passenger car brands in the regions of Ukraine, from carsua.app."
+msgstr "Самые распространённые марки легковых авто в регионах Украины по данным carsua.app."
+
+#: src/region-stats/block.json
+msgctxt "block keyword"
+msgid "statistics"
+msgstr "статистика"
+
+#: src/region-stats/block.json
+msgctxt "block keyword"
+msgid "region"
+msgstr "регион"

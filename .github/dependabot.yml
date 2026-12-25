@@ -91,8 +91,49 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: vitest
         update-types: [version-update:semver-major]
+  - package-ecosystem: npm
+    # apps/wp-carsua (WordPress plugin) is outside the pnpm workspace with its own package-lock.json.
+    directory: /apps/wp-carsua
+    target-branch: stage
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    commit-message: { prefix: 'chore(deps)' }
+    # Same cooldown as the root entry.
+    cooldown:
+      default-days: 3
+      semver-major-days: 14
+      semver-minor-days: 5
+      semver-patch-days: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: composer
+    # Dev tools only (nothing here ships to sites).
+    directory: /apps/wp-carsua
+    target-branch: stage
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    commit-message: { prefix: 'chore(deps)' }
+    cooldown:
+      default-days: 3
+      semver-major-days: 14
+      semver-minor-days: 5
+      semver-patch-days: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # The stubs match the plugin's `Requires at least` (6.9): a newer series would hide calls that do not exist there.
+      - dependency-name: php-stubs/wordpress-stubs
+        update-types: [version-update:semver-minor, version-update:semver-major]
+      # Tests run on the plugin's PHP floor (8.1): PHPUnit 11 needs 8.2.
+      - dependency-name: phpunit/phpunit
+        update-types: [version-update:semver-major]
+      # WPCS 3 does not support PHP_CodeSniffer 4.
+      - dependency-name: squizlabs/php_codesniffer
+        update-types: [version-update:semver-major]
   - package-ecosystem: docker
-    directories: ['/apps/api', '/services/alpr', '/scripts']
+    directories: ['/apps/api', '/apps/console', '/services/alpr', '/scripts']
     target-branch: stage
     schedule: { interval: weekly }
     commit-message: { prefix: 'chore(deps)' }

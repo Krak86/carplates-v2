@@ -253,6 +253,23 @@ Afterwards, once by hand and optional, the live feeds that have no seed (the VPS
 `pnpm ingest:wanted`, `ingest:wanted-plates`, `ingest:auctions --all`, `ingest:prozorro`, `ingest:auction-proceedings [--dry-run --file x.zip]`, `ingest:news`, `ingest:social`, `ingest:dtp:patrol`,
 `ingest:rdw-recalls`, `ingest:ca-recalls`. Env variables and API keys: [local-setup.md](local-setup.md) "Env inventory".
 
+## WordPress plugin (`apps/wp-carsua`)
+
+Own npm and Composer lockfiles, outside the pnpm workspace. Needs Node and Docker; no local PHP or Composer. Run inside `apps/wp-carsua`:
+
+```bash
+npm ci && npm run php:install   # JS + PHP dev tools
+npm run check                   # JS/SCSS lint, build, PHPCS, PHPStan, PHPUnit (PHP 8.1)
+npm run playground              # WordPress 7.2 on http://127.0.0.1:9400/carsua-check/ (run `npm run build` first)
+npm run build && npm run zip    # dist/carsua.zip (what ships), unpacked to dist/unpacked/
+npx playwright install chromium # once
+npm run test:e2e                # Playground on :9401 with the unpacked zip and the carsua stub (after build + zip)
+npm run i18n                    # .pot, update .po, compile .l10n.php
+npm run php:audit               # composer audit (High/Critical fail); CI also runs the npm audit gate
+```
+
+`npm run playground` mounts `tests/playground/` as mu-plugins: every request to carsua.app is answered by a stub (demo page `/carsua-regions/`; `?carsua_stub=down` / `up` on any page imitates an outage).
+
 ## Quality / coverage
 
 ```bash

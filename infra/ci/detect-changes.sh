@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Deploy planner: decides which components (api, web, ingest, alpr, cms) this run has to build and deploy.
+# Deploy planner: decides which components (api, web, ingest, alpr, cms, console) this run has to build and deploy.
 # Run by the `changes` job of .github/workflows/deploy.yml on the GitHub runner, after a full-depth checkout:
 #   bash infra/ci/detect-changes.sh
 #
 # Inputs (environment):
 #   IMAGE_TAG    api rollback: an earlier image tag. Non-empty = plan the api switch only.
-#   COMPONENTS   manual run: auto | all | api | web | ingest | alpr | cms. Empty or `auto` = diff against the last good deploy.
+#   COMPONENTS   manual run: auto | all | api | web | ingest | alpr | cms | console. Empty or `auto` = diff against the last good deploy.
 #   GH_TOKEN     token for `gh api` (needs `actions: read`).
 #   GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY   set by GitHub Actions.
 #
 # Outputs (appended to $GITHUB_OUTPUT, read by the later jobs as needs.changes.outputs.*):
-#   api, web, ingest, alpr, cms   "true" | "false"
+#   api, web, ingest, alpr, cms, console   "true" | "false"
 #   any                      "true" when at least one component is planned (otherwise CI and every build/deploy job are skipped)
 # Also writes a "Deploy plan" table to the run summary.
 
@@ -19,7 +19,7 @@ set -euo pipefail
 IMAGE_TAG="${IMAGE_TAG:-}"
 COMPONENTS="${COMPONENTS:-}"
 
-api=false web=false ingest=false alpr=false cms=false
+api=false web=false ingest=false alpr=false cms=false console=false
 
 # --- 1. Pick the mode -------------------------------------------------------------------------------------------------------------
 
@@ -32,12 +32,13 @@ elif [ -n "$COMPONENTS" ] && [ "$COMPONENTS" != auto ]; then
   # Manual "Run workflow" with an explicit choice.
   echo "mode: manual ($COMPONENTS)"
   case "$COMPONENTS" in
-    all) api=true web=true ingest=true alpr=true cms=true ;;
+    all) api=true web=true ingest=true alpr=true cms=true console=true ;;
     api) api=true ;;
     web) web=true ;;
     ingest) ingest=true ;;
     alpr) alpr=true ;;
     cms) cms=true ;;
+    console) console=true ;;
     *) echo "::error::unknown components value '$COMPONENTS'"; exit 1 ;;
   esac
 
@@ -50,7 +51,7 @@ else
 
   if [ -z "$base" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
     echo "mode: auto, no usable base (last successful push run: '${base:-none}'): deploying everything"
-    api=true web=true ingest=true alpr=true cms=true
+    api=true web=true ingest=true alpr=true cms=true console=true
   else
     echo "mode: auto, diff ${base:0:8}..${GITHUB_SHA:0:8}"
     files=$(git diff --name-only "$base" "$GITHUB_SHA")
@@ -61,7 +62,7 @@ else
 
     # Editing the orchestrator itself redeploys everything.
     if grep -Eq '^\.github/workflows/deploy\.yml$' <<<"$files"; then
-      api=true web=true ingest=true alpr=true cms=true
+      api=true web=true ingest=true alpr=true cms=true console=true
     fi
 
     # Per-component path lists (the same lists the four workflows had as push filters).
@@ -72,21 +73,23 @@ else
     # The CMS image is apps/cms only (own npm lockfile, nothing from the pnpm workspace). The compose file is not listed (like alpr): a cms-only compose edit
     # needs a manual run with components=cms. init-strapi.sh is the SQL deploy-cms.sh runs.
     grep -Eq '^(apps/cms/|infra/vps/(deploy-cms|lib)\.sh$|infra/postgres/init-strapi\.sh$|infra/ci/(sync-cms-env|lib)\.sh$|\.github/actions/|\.github/workflows/deploy-cms\.yml$)' <<<"$files" && cms=true
+    # The console image: apps/console + the shared packages from the pnpm workspace. As for alpr and cms, a compose-only edit needs a manual run.
+    grep -Eq '^(apps/console/|packages/shared/|packages/graphql/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|infra/vps/(deploy-console|lib)\.sh$|infra/ci/(sync-console-env|lib)\.sh$|\.github/actions/|\.github/workflows/deploy-console\.yml$)' <<<"$files" && console=true
   fi
 fi
 
 # --- 2. Publish the plan ----------------------------------------------------------------------------------------------------------
 
 any=false
-if [ "$api" = true ] || [ "$web" = true ] || [ "$ingest" = true ] || [ "$alpr" = true ] || [ "$cms" = true ]; then any=true; fi
+if [ "$api" = true ] || [ "$web" = true ] || [ "$ingest" = true ] || [ "$alpr" = true ] || [ "$cms" = true ] || [ "$console" = true ]; then any=true; fi
 
 {
-  echo "api=$api"; echo "web=$web"; echo "ingest=$ingest"; echo "alpr=$alpr"; echo "cms=$cms"; echo "any=$any"
+  echo "api=$api"; echo "web=$web"; echo "ingest=$ingest"; echo "alpr=$alpr"; echo "cms=$cms"; echo "console=$console"; echo "any=$any"
 } >> "$GITHUB_OUTPUT"
 
 {
   echo "### Deploy plan"
-  echo "| api | web | ingest | alpr | cms |"
-  echo "| --- | --- | --- | --- | --- |"
-  echo "| $api | $web | $ingest | $alpr | $cms |"
+  echo "| api | web | ingest | alpr | cms | console |"
+  echo "| --- | --- | --- | --- | --- | --- |"
+  echo "| $api | $web | $ingest | $alpr | $cms | $console |"
 } >> "$GITHUB_STEP_SUMMARY"

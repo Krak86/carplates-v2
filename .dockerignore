@@ -1,5 +1,6 @@
 **/node_modules
 **/dist
+**/.next
 **/.env
 **/.env.*
 !**/.env.example
@@ -17,6 +18,7 @@ scripts/seed-data/*
 !scripts/seed-data/fuel-real-world.csv.gz
 !scripts/seed-data/ai-corpus
 services
+apps/wp-carsua
 docs
 infra
 *.md

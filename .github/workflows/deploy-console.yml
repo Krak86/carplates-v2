@@ -1,0 +1,65 @@
+name: Deploy Console
+
+# Reusable: called only by deploy.yml, which orders every component (build all, then deploy api -> ingest -> alpr -> web -> cms -> console).
+# No triggers and no concurrency group of its own: deploy.yml holds the single `deploy-production` lock.
+# The console goes last on purpose: nothing depends on it, so a console failure (a missing secret, or the first run while the GHCR
+# package is still private) never keeps another component from shipping.
+on:
+  workflow_call:
+    inputs:
+      phase:
+        description: 'build = push the image to GHCR; deploy = write the env file and roll the container on the VPS'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ inputs.phase == 'build' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/build-image
+        with:
+          image: carsua-console
+          file: apps/console/Dockerfile
+          token: ${{ secrets.GITHUB_TOKEN }}
+          dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  deploy:
+    if: ${{ inputs.phase == 'deploy' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production # the CONSOLE_* secrets are Environment-scoped
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/ssh-setup
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          user: ${{ vars.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          known-hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
+      - name: Sync compose file and helpers
+        # The compose file too: a manual `console` run after a compose edit must not use a stale copy.
+        run: rsync -az --inplace infra/docker-compose.prod.yml infra/vps/lib.sh vps:/opt/carsua/compose/
+      - name: Write the console env file
+        env:
+          CONSOLE_BETTER_AUTH_SECRET: ${{ secrets.CONSOLE_BETTER_AUTH_SECRET }}
+          CONSOLE_GOOGLE_CLIENT_ID: ${{ secrets.CONSOLE_GOOGLE_CLIENT_ID }}
+          CONSOLE_GOOGLE_CLIENT_SECRET: ${{ secrets.CONSOLE_GOOGLE_CLIENT_SECRET }}
+          # The same secret deploy-api.yml writes into api.env.
+          CONSOLE_SERVICE_TOKEN: ${{ secrets.CONSOLE_SERVICE_TOKEN }}
+          # Optional: empty keeps the story preview page at "not configured".
+          CONSOLE_CMS_PREVIEW_TOKEN: ${{ secrets.CONSOLE_CMS_PREVIEW_TOKEN }}
+        run: bash infra/ci/sync-console-env.sh
+      - name: Roll the container
+        run: ssh vps bash -s -- "$GITHUB_SHA" < infra/vps/deploy-console.sh

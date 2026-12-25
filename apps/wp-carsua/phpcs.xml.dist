@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<ruleset name="carsua">
+	<description>WordPress Coding Standards for the Carsua plugin.</description>
+
+	<file>carsua.php</file>
+	<file>uninstall.php</file>
+	<file>includes</file>
+	<file>src</file>
+
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="6.9"/>
+
+	<rule ref="WordPress"/>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="carsua"/>
+				<element value="Carsua"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="carsua"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

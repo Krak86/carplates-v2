@@ -16,9 +16,13 @@ type Props = {
   onRandom: () => void
 }
 
-const TILES = CAR_BODIES.flatMap(body => CAR_PRESETS[body].map(preset => ({ body, preset })))
+// Examples of one body in the same paint look identical: one tile per look.
+const TILES = CAR_BODIES.flatMap(body =>
+  CAR_PRESETS[body]
+    .filter((preset, i, list) => list.findIndex(x => x.color === preset.color) === i)
+    .map(preset => ({ body, preset }))
+)
 
-/** Examples of one body in the same paint look identical, so a car marks only the first of them. */
 const firstMatch = (a: { body: CarBody; color: string }): number => TILES.findIndex(x => same(a, x.body, x.preset))
 
 const same = (a: { body: CarBody; color: string }, body: CarBody, preset: CarPreset): boolean =>

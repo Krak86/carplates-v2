@@ -1,0 +1,14 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "preferredVersions": { "wp": "7.2", "php": "8.3" },
+  "landingPage": "/carsua-check/",
+  "login": true,
+  "steps": [
+    { "step": "setSiteOptions", "options": { "permalink_structure": "/%postname%/" } },
+    { "step": "activatePlugin", "pluginPath": "carsua/carsua.php" },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Carsua check', 'post_name' => 'carsua-check', 'post_content' => \"<!-- wp:carsua/check /-->\\n\\n<!-- wp:shortcode -->\\n[carsua_check]\\n<!-- /wp:shortcode -->\" ) ); wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Carsua regions', 'post_name' => 'carsua-regions', 'post_content' => \"<!-- wp:carsua/region-stats /-->\\n\\n<!-- wp:carsua/region-stats {\\\"region\\\":\\\"Львівська область\\\"} /-->\" ) ); flush_rewrite_rules();"
+    }
+  ]
+}

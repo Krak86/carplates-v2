@@ -142,7 +142,7 @@ describe('infra/Caddyfile Angular admin (/admin-ng/)', () => {
   it('serves the static build with an index.html fallback, before the api catch-all', () => {
     const admin = caddyfile.indexOf('handle_path /admin-ng/*')
     expect(admin).toBeGreaterThan(-1)
-    expect(admin).toBeLessThan(caddyfile.indexOf('reverse_proxy api-blue'))
+    expect(admin).toBeLessThan(caddyfile.indexOf('import api_upstream'))
     expect(caddyfile).toContain('root * /srv/admin-ng/current')
     expect(caddyfile).toMatch(/try_files \{path\} \/index\.html/)
   })
@@ -176,7 +176,7 @@ describe('infra/Caddyfile Vue admin (/admin-vue/)', () => {
 
   it('serves the static build before the api catch-all, with an index.html fallback for the history-mode router', () => {
     expect(start).toBeGreaterThan(-1)
-    expect(start).toBeLessThan(caddyfile.indexOf('reverse_proxy api-blue'))
+    expect(start).toBeLessThan(caddyfile.indexOf('import api_upstream'))
     expect(block).toContain('root * /srv/admin-vue/current')
     // Deep links (/admin-vue/drafts) have no file: without this a reload is answered by the api (the SPA catch-all would be the wrong app).
     expect(block).toMatch(/try_files \{path\} \/index\.html/)
@@ -217,7 +217,7 @@ describe('infra/Caddyfile CMS vhost (cms.carsua.app, Phase 3 step 3.8)', () => {
     const snippet = caddyfile.slice(caddyfile.indexOf('(origin_tls) {'), caddyfile.indexOf('www.carsua.app {'))
     expect(snippet).toContain('tls /certs/origin.pem /certs/origin.key')
     expect(snippet).toContain('mode require_and_verify')
-    for (const name of ['www.carsua.app', 'carsua.app', 'cms.carsua.app'])
+    for (const name of ['www.carsua.app', 'carsua.app', 'cms.carsua.app', 'console.carsua.app'])
       expect(vhost(name), name).toMatch(/^\s*import origin_tls$/m)
     // No vhost may carry its own tls line: a copy that drifts could drop the client-certificate check.
     expect(caddyfile.match(/^\s*tls\s/gm)).toHaveLength(1)
@@ -253,5 +253,31 @@ describe('infra/Caddyfile CMS vhost (cms.carsua.app, Phase 3 step 3.8)', () => {
 
   it('keeps the health probe out of the access log', () => {
     expect(cms).toMatch(/^\s*log_skip \/_health$/m)
+  })
+})
+
+describe('infra/Caddyfile console (console.carsua.app + the internal api listener, PLAN.md 6.9.2)', () => {
+  const compose = readFileSync(join(root, 'infra/docker-compose.prod.yml'), 'utf8')
+  const block = (opening: string): string => {
+    const start = caddyfile.search(new RegExp(`^${opening.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{$`, 'm'))
+    expect(start, `${opening} block`).toBeGreaterThan(-1)
+    return caddyfile.slice(start, caddyfile.indexOf('\n}', start))
+  }
+
+  it('the internal listener proxies the two console routes to the shared blue/green upstream and 404s the rest', () => {
+    const internal = block('http://:8081')
+    expect(internal).toMatch(/^\s*@console path \/api\/admin\/check \/api\/graphql$/m)
+    expect(internal).toMatch(/handle @console \{\s*import api_upstream\s*\}/)
+    expect(internal).toMatch(/handle \{\s*respond 404\s*\}/)
+    expect(block('(api_upstream)')).toMatch(/reverse_proxy api-blue:3000 api-green:3000 \{[\s\S]*health_uri \/healthz/)
+  })
+
+  it('port 8081 is never published: compose publishes only 443', () => {
+    expect([...compose.matchAll(/^\s*ports:\s*(.*)$/gm)].map(m => m[1])).toEqual(["['443:443']"])
+  })
+
+  it('the console calls the api through the internal listener', () => {
+    expect(compose).toMatch(/^\s*API_URL: http:\/\/caddy:8081$/m)
+    expect(block('console.carsua.app')).toMatch(/reverse_proxy console:3200\b/)
   })
 })

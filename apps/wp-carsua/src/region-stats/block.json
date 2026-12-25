@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "carsua/region-stats",
+  "version": "0.1.0",
+  "title": "Carsua brands by region",
+  "description": "The most common passenger car brands in the regions of Ukraine, from carsua.app.",
+  "category": "widgets",
+  "icon": "chart-bar",
+  "keywords": ["carsua", "statistics", "region"],
+  "textdomain": "carsua",
+  "attributes": {
+    "region": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": ["wide", "full"],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "example": {},
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php"
+}

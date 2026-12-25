@@ -153,12 +153,91 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  # Phase 7 fills this in: composer + phpcs + PHPStan, wp-scripts build, Playground e2e.
-  wp-carsua:
+  # WordPress plugin: outside the pnpm workspace (own npm and Composer lockfiles). PHP runs only in the pinned images of bin/docker.mjs.
+  wp-carsua-php:
     needs: changes
     if: needs.changes.outputs.wp-carsua == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/wp-carsua
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: echo "wp-carsua checks arrive in Phase 7"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false # the npm scripts only start bin/docker.mjs: nothing to install
+      # Mirror first: Docker Hub rate-limits shared runner IPs. The tags come from bin/docker.mjs, so they are written once.
+      - name: Pull the PHP images
+        run: |
+          source ../../infra/ci/retry.sh
+          for key in composer floor; do
+            image=$(node bin/docker.mjs image "$key")
+            pull_image "$image" "public.ecr.aws/docker/library/$image"
+          done
+      - run: npm run php:install
+      - run: npm run php:lint
+      - run: npm run php:stan
+      - run: npm run php:test
+      - run: npm run php:audit
+
+  wp-carsua-js:
+    needs: changes
+    if: needs.changes.outputs.wp-carsua == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/wp-carsua
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/wp-carsua/package-lock.json
+      - run: npm ci
+      # Same gate as the cms job: High / Critical block, unless accepted with an expiry date in apps/wp-carsua/osv-scanner.toml.
+      - run: |
+          npm audit --json > audit.json || [ $? -eq 1 ]
+          node ../../infra/ci/npm-audit-gate.mjs audit.json osv-scanner.toml
+      - run: npm run lint:js
+      - run: npm run lint:css
+      - run: npm run build
+
+  # WordPress from the plugin's blueprint.json (@wp-playground/cli, no Docker), with the unpacked plugin zip and a stub for carsua.app.
+  # The zip is published only after the tests passed on its contents.
+  wp-carsua-e2e:
+    needs: changes
+    if: needs.changes.outputs.wp-carsua == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/wp-carsua
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/wp-carsua/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run zip
+      - run: bash ../../infra/ci/install-playwright.sh npx --no-install playwright
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: apps/wp-carsua/dist/carsua.zip
+          archive: false # already a zip; the artifact takes the file's name
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: wp-carsua-playwright-report
+          path: |
+            apps/wp-carsua/playwright-report
+            apps/wp-carsua/test-results
+          retention-days: 7
