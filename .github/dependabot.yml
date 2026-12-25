@@ -133,7 +133,7 @@ updates:
       - dependency-name: squizlabs/php_codesniffer
         update-types: [version-update:semver-major]
   - package-ecosystem: docker
-    directories: ['/apps/api', '/services/alpr', '/scripts']
+    directories: ['/apps/api', '/apps/console', '/services/alpr', '/scripts']
     target-branch: stage
     schedule: { interval: weekly }
     commit-message: { prefix: 'chore(deps)' }
