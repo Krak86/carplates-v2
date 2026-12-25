@@ -1,11 +1,11 @@
 name: Deploy
 
 # One ordered production deploy (docs/deploy.md "Deploy order"):
-#   changes -> ci (once) -> build every changed image/bundle in parallel -> deploy api -> ingest -> alpr -> web -> cms, stopping at the first failure.
+#   changes -> ci (once) -> build every changed image/bundle in parallel -> deploy api -> ingest -> alpr -> web -> cms -> console, stopping at the first failure.
 # Nothing reaches the VPS unless every build passed, and the web goes last so it never goes live in front of an api that failed to deploy.
 # Each step is still atomic on its own (api blue/green, web symlink swap); forward-only: no automatic rollback, so api/db/ingest changes
 # must stay backward compatible with the previous release (expand/contract migrations, additive API changes).
-# The component workflows (deploy-api / -ingest / -alpr / -web / -cms .yml) are reusable and run with a `phase` input: build, then deploy.
+# The component workflows (deploy-api / -ingest / -alpr / -web / -cms / -console .yml) are reusable and run with a `phase` input: build, then deploy.
 on:
   push:
     branches: [main]
@@ -15,6 +15,7 @@ on:
       - 'apps/admin-ng/**'
       - 'apps/admin-vue/**'
       - 'apps/cms/**'
+      - 'apps/console/**'
       - 'packages/graphql/**'
       - 'packages/shared/**'
       - 'packages/db/**'
@@ -31,7 +32,7 @@ on:
       components:
         description: 'What to deploy. auto = whatever changed since the last successful push deploy; all = everything'
         type: choice
-        options: [auto, all, api, web, ingest, alpr, cms]
+        options: [auto, all, api, web, ingest, alpr, cms, console]
         default: auto
       sync_only:
         description: 'First setup: copy compose files + secrets and start only Postgres (restore the DB dump, then run again without this). Api only'
@@ -64,6 +65,7 @@ jobs:
       ingest: ${{ steps.detect.outputs.ingest }}
       alpr: ${{ steps.detect.outputs.alpr }}
       cms: ${{ steps.detect.outputs.cms }}
+      console: ${{ steps.detect.outputs.console }}
       any: ${{ steps.detect.outputs.any }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -142,13 +144,26 @@ jobs:
       phase: build
     secrets: inherit
 
-  # Phase 2: deploy in dependency order (the CMS last: nothing depends on it, so its failure never holds the others back). Each job lists every earlier job in `needs`, so one failure anywhere upstream skips the rest
+  build-console:
+    needs: [changes, ci]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.console == 'true' }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/deploy-console.yml
+    with:
+      phase: build
+    secrets: inherit
+
+  # Phase 2: deploy in dependency order (the CMS and then the console last: nothing depends on them, so their failure never holds the others back). Each job lists every earlier job in `needs`, so one failure anywhere upstream skips the rest
   # (a skipped component, one that did not change, does not block the chain).
   # The deploy callers carry `packages: write` + `id-token: write` + `attestations: write` too (build provenance and SBOM attestations): GitHub checks every nested job's permissions against the caller before the run starts,
   # even a job that `if:` skips, and the called workflows' `build` jobs need it. The `deploy` jobs themselves stay at `contents: read`
   # (the called workflows' top-level permissions).
   deploy-api:
-    needs: [changes, build-api, build-ingest, build-alpr, build-web, build-cms]
+    needs: [changes, build-api, build-ingest, build-alpr, build-web, build-cms, build-console]
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.api == 'true' }}
     permissions:
       contents: read
@@ -163,7 +178,7 @@ jobs:
     secrets: inherit
 
   deploy-ingest:
-    needs: [changes, build-api, build-ingest, build-alpr, build-web, build-cms, deploy-api]
+    needs: [changes, build-api, build-ingest, build-alpr, build-web, build-cms, build-console, deploy-api]
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.ingest == 'true' }}
     permissions:
       contents: read
@@ -176,7 +191,8 @@ jobs:
     secrets: inherit
 
   deploy-alpr:
-    needs: [changes, build-api, build-ingest, build-alpr, build-web, build-cms, deploy-api, deploy-ingest]
+    needs:
+      [changes, build-api, build-ingest, build-alpr, build-web, build-cms, build-console, deploy-api, deploy-ingest]
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.alpr == 'true' }}
     permissions:
       contents: read
@@ -189,7 +205,19 @@ jobs:
     secrets: inherit
 
   deploy-web:
-    needs: [changes, build-api, build-ingest, build-alpr, build-web, build-cms, deploy-api, deploy-ingest, deploy-alpr]
+    needs:
+      [
+        changes,
+        build-api,
+        build-ingest,
+        build-alpr,
+        build-web,
+        build-cms,
+        build-console,
+        deploy-api,
+        deploy-ingest,
+        deploy-alpr
+      ]
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.web == 'true' }}
     uses: ./.github/workflows/deploy-web.yml
     with:
@@ -205,6 +233,7 @@ jobs:
         build-alpr,
         build-web,
         build-cms,
+        build-console,
         deploy-api,
         deploy-ingest,
         deploy-alpr,
@@ -217,6 +246,33 @@ jobs:
       id-token: write
       attestations: write
     uses: ./.github/workflows/deploy-cms.yml
+    with:
+      phase: deploy
+    secrets: inherit
+
+  deploy-console:
+    needs:
+      [
+        changes,
+        build-api,
+        build-ingest,
+        build-alpr,
+        build-web,
+        build-cms,
+        build-console,
+        deploy-api,
+        deploy-ingest,
+        deploy-alpr,
+        deploy-web,
+        deploy-cms
+      ]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.console == 'true' }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/deploy-console.yml
     with:
       phase: deploy
     secrets: inherit
