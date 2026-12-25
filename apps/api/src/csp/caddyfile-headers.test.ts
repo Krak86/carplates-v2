@@ -259,7 +259,7 @@ describe('infra/Caddyfile CMS vhost (cms.carsua.app, Phase 3 step 3.8)', () => {
 describe('infra/Caddyfile console (console.carsua.app + the internal api listener, PLAN.md 6.9.2)', () => {
   const compose = readFileSync(join(root, 'infra/docker-compose.prod.yml'), 'utf8')
   const block = (opening: string): string => {
-    const start = caddyfile.search(new RegExp(`^${opening.replace(/[.()]/g, '\\$&')} \\{$`, 'm'))
+    const start = caddyfile.search(new RegExp(`^${opening.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{$`, 'm'))
     expect(start, `${opening} block`).toBeGreaterThan(-1)
     return caddyfile.slice(start, caddyfile.indexOf('\n}', start))
   }
