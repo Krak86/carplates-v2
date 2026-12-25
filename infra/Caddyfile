@@ -8,6 +8,20 @@
 	}
 }
 
+# The blue/green api upstream, shared by the public site and the internal listener for the console (bottom of the file), so the two cannot drift.
+(api_upstream) {
+	reverse_proxy api-blue:3000 api-green:3000 {
+		lb_policy first
+		lb_try_duration 15s
+		lb_try_interval 250ms
+		health_uri /healthz
+		health_interval 2s
+		health_timeout 2s
+		# Cloudflare appends to XFF and the client can pre-set it; only the verified IP goes upstream.
+		header_up X-Forwarded-For {client_ip}
+	}
+}
+
 # Origin TLS shared by every vhost: the Cloudflare origin certificate (covers carsua.app and *.carsua.app) + Authenticated Origin Pulls.
 (origin_tls) {
 	tls /certs/origin.pem /certs/origin.key {
@@ -155,16 +169,7 @@ carsua.app {
 	}
 
 	handle {
-		reverse_proxy api-blue:3000 api-green:3000 {
-			lb_policy first
-			lb_try_duration 15s
-			lb_try_interval 250ms
-			health_uri /healthz
-			health_interval 2s
-			health_timeout 2s
-			# Cloudflare appends to XFF and the client can pre-set it; only the verified IP goes upstream.
-			header_up X-Forwarded-For {client_ip}
-		}
+		import api_upstream
 	}
 
 	# API unreachable (deploy gap, crash, maintenance flag): pages get a self-refreshing notice, /api gets JSON
@@ -223,5 +228,60 @@ cms.carsua.app {
 		header Cache-Control "no-store"
 		header Retry-After 30
 		respond "CMS is starting or restarting, retry in a minute." 503
+	}
+}
+
+# Admin console (apps/console, Next.js; docs/stack-expansion-plan.md Phase 6). Its own auth: Google sign-in + the admin allowlist. Next sends no security
+# headers of its own, so they are all set here (HSTS comes from the apex's includeSubDomains). No CSP yet. No `encode` (Cloudflare compresses) and no
+# Cache-Control: Next already marks /_next/static immutable and everything session-bound private / no-store.
+console.carsua.app {
+	import origin_tls
+	header {
+		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+		# Google sign-in is a full-page redirect, not a popup, so the strict value is safe.
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-site"
+		Origin-Agent-Cluster "?1"
+		X-Permitted-Cross-Domain-Policies "none"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+		-X-Powered-By
+	}
+	# Same JSON access log as the other vhosts, minus the OAuth code and state in the Google callback URL.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					replace code REDACTED
+					replace state REDACTED
+				}
+			}
+		}
+	}
+	# Server Actions compare Origin with Host / X-Forwarded-Host: reverse_proxy passes Host through and sets X-Forwarded-Host, so no header_up for them.
+	reverse_proxy console:3200 {
+		header_up X-Forwarded-For {client_ip}
+	}
+	handle_errors 502 503 504 {
+		header Cache-Control "no-store"
+		header Retry-After 30
+		respond "Console is starting or restarting, retry in a minute." 503
+	}
+}
+
+# Internal only: port 8081 is not published by compose. The console calls the api here (API_URL=http://caddy:8081) so it keeps following blue/green
+# without leaving the compose network: the public vhost needs Cloudflare's client certificate, and Bot Fight Mode challenges server-side callers.
+# Only the two routes it uses; the api still checks the service token.
+http://:8081 {
+	@console path /api/admin/check /api/graphql
+	handle @console {
+		import api_upstream
+	}
+	handle {
+		respond 404
 	}
 }
