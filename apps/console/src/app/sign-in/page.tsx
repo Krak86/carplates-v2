@@ -5,7 +5,7 @@ import { signInWithGoogle } from '@/app/actions'
 import { Button } from '@/components/ui/button'
 import { signInErrorMessage } from '@/lib/admission'
 
-export const metadata: Metadata = { title: 'Sign in - Cars UA console' }
+export const metadata: Metadata = { title: 'Sign in' }
 
 export default function SignInPage({ searchParams }: PageProps<'/sign-in'>) {
   return (

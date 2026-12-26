@@ -3,8 +3,9 @@ import './globals.css'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Cars UA console',
-  description: 'Admin console for carsua.app',
+  title: { default: 'Cars UA console', template: '%s - Cars UA console' },
+  description: 'Cars UA admin console: data status and ingest jobs, photo curation and story preview for carsua.app.',
+  applicationName: 'Cars UA console',
   robots: { index: false, follow: false }
 }
 

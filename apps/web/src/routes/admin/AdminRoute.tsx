@@ -5,7 +5,7 @@ import { Navigate, useSearchParams } from 'react-router'
 import AccountNav from '@/components/auth/AccountNav'
 import { useSession } from '@/components/auth/use-session'
 import Spinner from '@/components/ui/Spinner'
-import { CMS_ADMIN_URL, LANDING_URL } from '@/lib/api'
+import { CMS_ADMIN_URL, CONSOLE_URL, LANDING_URL } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import AdminLinksTab from '@/routes/admin/AdminLinksTab'
 import AdminLogsTab from '@/routes/admin/logs/AdminLogsTab'
@@ -22,6 +22,7 @@ const DEFAULT_TAB: AdminTab = 'users'
 const ADMIN_APPS = [
   { id: 'ng', icon: '📊', href: '/admin-ng/' },
   { id: 'vue', icon: '🧩', href: '/admin-vue/' },
+  { id: 'console', icon: '🗂️', href: CONSOLE_URL },
   { id: 'cms', icon: '📝', href: CMS_ADMIN_URL },
   { id: 'landing', icon: '🌐', href: LANDING_URL }
 ] as const
@@ -46,8 +47,8 @@ export default function AdminRoute(): ReactNode {
 
       <h1 className="mb-1 text-2xl font-bold">{t('admin.title')}</h1>
       {/* Plain anchors on purpose: /admin-ng/ and /admin-vue/ are separate static apps served by Caddy, not routes of this SPA. */}
-      {/* The CMS is another host (Cloudflare Access asks for its own login on the first click); the landing is another host too (Cloudflare Pages). */}
-      <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      {/* The CMS is another host (Cloudflare Access asks for its own login on the first click); the landing (Cloudflare Pages) and the console (own sign-in) are other hosts too. */}
+      <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {ADMIN_APPS.map(app => (
           <a
             key={app.id}

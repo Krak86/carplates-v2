@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 
@@ -6,6 +7,8 @@ import { DashboardError, DashboardSkeleton, DashboardView } from '@/components/d
 import type { Dashboard } from '@/lib/dashboard'
 import { getDashboard } from '@/lib/dashboard-data'
 import { getSessionUser } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Dashboard' }
 
 export default function HomePage() {
   return (
