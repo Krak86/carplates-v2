@@ -8,7 +8,7 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, v
 
 ## Layout
 
-`packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**) · `apps/{api,web,admin-ng,admin-vue,cms,landing}` · `packages/db` (migrations) · `scripts/` (ingest/export CLIs) · `services/alpr` (Python) · `secrets/` (local-only, never commit).
+`packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**) · `apps/{api,web,admin-ng,admin-vue,cms,landing,console}` · `packages/db` (migrations) · `scripts/` (ingest/export CLIs) · `services/alpr` (Python) · `secrets/` (local-only, never commit).
 
 ## Rules and skills
 

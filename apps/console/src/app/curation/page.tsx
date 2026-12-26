@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 
@@ -6,6 +7,8 @@ import { CurationError, CurationSkeleton, CurationView } from '@/components/cura
 import type { CurationQueue } from '@/lib/curation'
 import { getCurationQueue } from '@/lib/curation-data'
 import { getSessionUser } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Curation' }
 
 export default function CurationPage() {
   return (

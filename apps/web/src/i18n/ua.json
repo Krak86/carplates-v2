@@ -3730,6 +3730,8 @@
   "admin.ngHint": "Angular: стан даних, імпорт, API playground",
   "admin.vueTitle": "Vue-адмінка",
   "admin.vueHint": "Vue: чернетки, прогалини контенту, швидке створення",
+  "admin.consoleTitle": "Консоль",
+  "admin.consoleHint": "Next.js: дашборд, курування фото, перегляд чернеток",
   "admin.cmsTitle": "CMS",
   "admin.cmsHint": "Strapi: статті, FAQ, лендінг, медіа",
   "admin.landingTitle": "Лендінг",

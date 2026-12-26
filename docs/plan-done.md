@@ -5583,3 +5583,9 @@ A static Astro 7.5.2 site for Cloudflare Pages: data stories and brand / region 
 - **Fix:** `REAR_Z` window + a swept gap check, `HIT_CLOSE_Z` 1500 -> `REAR_Z * 3`; damage between cars is kept (decided by the owner), only real contact counts. A race (and bot practice) ignores auto drive (`autoDrive()`), the stage hides the C key / auto button there.
 - **Tests:** `engine.match.test.ts` (trailing 3000 units behind for 12 s = 0 bumps / hits / forfeit, no bump until the car arrives, a reported hit 800 units away ignored, auto config off in a match and back after). They fail when `REAR_Z` is made unbounded.
 - **Not checked:** two real browsers / the e2e (see PLAN.md "After deploy").
+
+## Console moved from Vercel to the VPS, Phase 6.9 (2026-12-25 to 2026-12-26)
+
+- **Why:** Cloudflare Bot Fight Mode challenged the console's server calls from Vercel, and the Free plan cannot skip it per host.
+- **Done:** standalone Docker image, internal Caddy listener `:8081`, `console.carsua.app` vhost, `deploy-console.yml`; DNS is a proxied `A` record and Vercel's Git link is off. Cross-links between `/admin` and the console, the site's icons and per-page titles.
+- **Checked:** anonymous requests on prod, and the owner's admin sign-in with the curation queue. **Not checked:** see PLAN.md 6.8.

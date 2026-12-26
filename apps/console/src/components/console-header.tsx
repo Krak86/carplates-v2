@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { signOut } from '@/app/actions'
 import { Button } from '@/components/ui/button'
+import { SITE_ADMIN_URL } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
 const PAGES = [
@@ -32,6 +33,10 @@ export function ConsoleHeader({ email, current }: { email: string; current: Cons
               {page.label}
             </Link>
           ))}
+          {/* Another app on another host, so a plain anchor. */}
+          <a href={SITE_ADMIN_URL} className="text-muted-foreground underline-offset-4 hover:underline">
+            Site admin ↗
+          </a>
         </nav>
       </div>
       <form action={signOut} className="flex items-center gap-3">
