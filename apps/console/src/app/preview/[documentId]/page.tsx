@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
@@ -11,6 +12,8 @@ import type { Story } from '@/lib/stories'
 import { fetchDraftStory, getCmsConfig } from '@/lib/strapi'
 
 type Props = PageProps<'/preview/[documentId]'>
+
+export const metadata: Metadata = { title: 'Draft' }
 
 export default function StoryPreviewPage({ params, searchParams }: Props) {
   return (

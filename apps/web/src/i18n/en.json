@@ -3240,6 +3240,8 @@
   "admin.ngHint": "Angular: data status, imports, API playground",
   "admin.vueTitle": "Vue admin",
   "admin.vueHint": "Vue: drafts, content gaps, quick-create",
+  "admin.consoleTitle": "Console",
+  "admin.consoleHint": "Next.js: dashboard, photo curation, draft preview",
   "admin.cmsTitle": "CMS",
   "admin.cmsHint": "Strapi: articles, FAQ, landing, media",
   "admin.landingTitle": "Landing",

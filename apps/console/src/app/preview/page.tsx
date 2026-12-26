@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 
@@ -7,6 +8,8 @@ import { getSessionUser } from '@/lib/session'
 import { localeSchema } from '@/lib/stories'
 import { fetchStoryListing, getCmsConfig } from '@/lib/strapi'
 import type { StoryListing } from '@/lib/strapi'
+
+export const metadata: Metadata = { title: 'Story preview' }
 
 export default function PreviewPage({ searchParams }: PageProps<'/preview'>) {
   return (
