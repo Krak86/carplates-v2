@@ -13,7 +13,7 @@
   "dependencies": {
     "@carplates/shared": "workspace:*",
     "@huggingface/transformers": "catalog:",
-    "@sentry/react": "11.28.0",
+    "@sentry/react": "11.29.0",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-query-persist-client": "^5.108.9",
     "@tanstack/react-table": "^9.3.5",
@@ -30,7 +30,7 @@
     "leaflet": "1.9.4",
     "onnxruntime-web": "^1.31.1",
     "onnxruntime-web-dev": "npm:onnxruntime-web@1.31.0-dev.20260914-8d85527a0",
-    "posthog-js": "1.467.3",
+    "posthog-js": "1.467.8",
     "prop-types": "^15.8.1",
     "react": "catalog:",
     "react-dom": "catalog:",
