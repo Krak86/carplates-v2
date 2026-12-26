@@ -24,7 +24,7 @@
     "@carplates/shared": "workspace:*",
     "@graphiql/toolkit": "1.1.0",
     "apollo-angular": "14.2.0",
-    "graphiql": "6.1.1",
+    "graphiql": "6.1.2",
     "graphql": "catalog:",
     "monaco-editor": "0.58.0",
     "monaco-graphql": "2.0.1",
