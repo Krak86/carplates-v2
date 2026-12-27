@@ -2109,6 +2109,11 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 7.3 CI: PHP checks, JS build, Playground e2e, plugin zip artifact, Dependabot + osv-scanner (built 2026-12-24, verified locally; see the Phase 7 handoffs)
     - [x] First GitHub Actions run of `wp-carsua-php` / `-js` / `-e2e` (on the PR to `main`): all green, `carsua.zip` among the artifacts (PR #415, checked 2026-12-26)
   - [ ] 7.4 Demo site `wp.carsua.app` on the VPS (`deploy-change`, after 6.9)
+    - [x] Owner: Environment `production` secrets `WP_DB_PASSWORD`, `WP_DB_ROOT_PASSWORD` (2026-12-27)
+    - [ ] Owner, before merging: Cloudflare Access app for `wp.carsua.app/wp-admin*` and `wp.carsua.app/wp-login.php` (same `owner` policy as Strapi)
+    - [ ] Owner, before merging: DNS `A wp` → VPS IP, proxied
+    - [ ] After deploy: install wizard through Access (password in the password manager only), run Deploy again to activate the plugin
+  - [ ] Partner hosts and Bot Fight Mode: a partner server may be challenged on `/api/stats/region-brands` (block shows its empty state); the Free plan cannot skip BFM with custom rules. Check with a real partner host before promoting the plugin
   - [ ] 7.5 Backups of the demo site + Healthchecks ping
   - [ ] 7.6 MCP Adapter + ability `carsua/insert-check-block` (own Access rule, Editor user)
   - [ ] 7.7 (optional) In-editor AI with the official `ai` plugin
