@@ -38,6 +38,9 @@ updates:
       # @tanstack/react-table v9 is a rewrite; the stats table is built on the v8 API.
       - dependency-name: '@tanstack/react-table'
         update-types: [version-update:semver-major]
+      # monaco-editor stays 0.57.0 (pnpm override): monaco-graphql 2.0.1 peers <0.58 (PLAN.md "Version pins").
+      - dependency-name: monaco-editor
+        update-types: [version-update:semver-minor, version-update:semver-major]
       # Majors of the toolchain are deliberate migrations (lint rules, compiler, test runner).
       - dependency-name: react
         update-types: [version-update:semver-major]
