@@ -34,7 +34,7 @@
     "@vue/tsconfig": "0.9.1",
     "eslint": "catalog:",
     "eslint-plugin-import-x": "catalog:",
-    "eslint-plugin-vue": "10.13.0",
+    "eslint-plugin-vue": "10.14.0",
     "eslint-plugin-vuejs-accessibility": "2.6.3",
     "globals": "catalog:",
     "jsdom": "31.3.0",

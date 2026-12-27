@@ -15,7 +15,7 @@ catalog:
   zod: ^4.6.6
   graphql: 17.1.0
   '@apollo/client': 4.3.12
-  vite: 8.4.4
+  vite: 8.4.5
   vitest: ^5.1.2 # every package's test runner; Angular's `ng test` (unit-test builder) uses it too
   fast-check: 5.0.1 # property-based tests (`*.fuzz.test.ts` in shared + api); devDependency only, never imported by app code
   # Tailwind: the core and its bundler plugins must stay on one version (web: vite, admin-ng: postcss, console: turbopack).
@@ -40,8 +40,8 @@ catalog:
   eslint: 10.17.0
   '@eslint/js': 10.0.1
   typescript-eslint: 8.76.0
-  eslint-plugin-import-x: 4.20.3
-  globals: 17.15.0
+  eslint-plugin-import-x: 4.20.4
+  globals: 17.15.1
   # GraphQL codegen: admin-ng and admin-vue.
   '@graphql-codegen/cli': 8.0.0
   '@graphql-codegen/typed-document-node': 8.0.0

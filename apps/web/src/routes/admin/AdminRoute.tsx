@@ -48,7 +48,7 @@ export default function AdminRoute(): ReactNode {
       <h1 className="mb-1 text-2xl font-bold">{t('admin.title')}</h1>
       {/* Plain anchors on purpose: /admin-ng/ and /admin-vue/ are separate static apps served by Caddy, not routes of this SPA. */}
       {/* The CMS is another host (Cloudflare Access asks for its own login on the first click); the landing (Cloudflare Pages) and the console (own sign-in) are other hosts too. */}
-      <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {ADMIN_APPS.map(app => (
           <a
             key={app.id}

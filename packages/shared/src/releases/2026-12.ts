@@ -4,6 +4,18 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-27',
+    version: 'v2.2118',
+    items: [
+      item(
+        'fix',
+        'Для адміністраторів: сторінка /admin більше не прокручується вбік на телефоні',
+        'Для администраторов: страница /admin больше не прокручивается вбок на телефоне',
+        'For administrators: the /admin page no longer scrolls sideways on a phone'
+      )
+    ]
+  },
+  {
     date: '2026-12-26',
     version: 'v2.2115',
     items: [
