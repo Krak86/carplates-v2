@@ -5594,3 +5594,12 @@ A static Astro 7.5.2 site for Cloudflare Pages: data stories and brand / region 
 
 - **Done:** a WordPress card on `carsua.app/admin` and a "Site admin ↗" item in the demo's admin bar (`infra/wp-mu-plugins/`, not part of the partner plugin), copied and planned by the deploy.
 - **Checked:** web and CSP tests, type checks, shellcheck, `php -l` in the WordPress image. **Not checked:** the admin bar item on a running site (see PLAN.md 7.4 "After deploy").
+
+## Chat reply time and chat mode deploy tests (2026-12-28)
+
+- Each finished chat answer shows how long it took (browser-side, kept with the saved chat).
+- Tests for `AI_CHAT_MODE` on the VPS: `scripts/src/deploy-llm.test.ts` runs the local model step of `deploy-api.sh` in bash with stubbed docker / curl and checks that workflow, env sync, compose and speed-check script agree; `chat.module.test.ts`, `chat-fixed-reply.test.ts` and more routing cases.
+
+## Logos on the /admin app cards (2026-12-28)
+
+- The six cards on `carsua.app/admin` show the Angular, Vue, Next.js, Strapi, Astro and WordPress marks (`apps/web/public/icons/apps/`, taken from each project's own site or repo) instead of emojis.

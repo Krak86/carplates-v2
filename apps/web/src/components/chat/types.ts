@@ -25,6 +25,8 @@ export type ChatTurn = {
   sources: ChatSource[]
   /** Trace row id from the `done` event; the feedback target. Absent on user turns, old kept chats and when tracing is off. */
   answerId?: string
+  /** From sending the question to the finished answer, as this device saw it. Absent on user turns, unfinished answers and old kept chats. */
+  ms?: number
   /** The visitor's thumb on this answer (kept on this device so a reopened chat shows it). */
   rating?: ChatRating
   reason?: ChatRatingReason
@@ -42,7 +44,8 @@ export type ChatState = {
 
 /** Server events plus the local ones. `cooldown_end` lifts the input lock after a `rate` error. */
 export type ChatAction =
-  | ChatEvent
+  | Exclude<ChatEvent, { type: 'done' }>
+  | (Extract<ChatEvent, { type: 'done' }> & { ms?: number })
   | { type: 'send'; text: string }
   | { type: 'abort' }
   | { type: 'retry' }

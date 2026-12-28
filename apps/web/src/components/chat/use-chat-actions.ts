@@ -69,6 +69,7 @@ export function useChatActions(initialTurns: ChatTurn[]): Result {
     const controller = new AbortController()
     controllerRef.current = controller
     let finished = false
+    const started = performance.now()
     const parser = createParser({
       onEvent(message) {
         let json: unknown
@@ -81,6 +82,7 @@ export function useChatActions(initialTurns: ChatTurn[]): Result {
         if (!parsed.success) return
         if (parsed.data.type === 'done' || parsed.data.type === 'error') finished = true
         if (parsed.data.type === 'error' && parsed.data.code === 'rate') fail('rate')
+        else if (parsed.data.type === 'done') dispatch({ ...parsed.data, ms: Math.round(performance.now() - started) })
         else dispatch(parsed.data)
       }
     })

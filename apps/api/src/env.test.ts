@@ -53,3 +53,21 @@ describe('aiChatProvider', () => {
     if (kind !== 'fake') expect(warned).toBe(warns)
   })
 })
+
+describe('local chat model settings', () => {
+  beforeEach(() => vi.resetModules())
+
+  it('defaults to a 15 s wait and the LM Studio address', async () => {
+    const env = await load({})
+    expect(env.AI_CHAT_LOCAL_TIMEOUT_MS).toBe(15_000)
+    expect(env.LOCAL_LLM_URL).toBe('http://localhost:1234')
+  })
+
+  it.each(['1000', '60000'])('accepts a wait of %s ms', async value => {
+    expect((await load({ AI_CHAT_LOCAL_TIMEOUT_MS: value })).AI_CHAT_LOCAL_TIMEOUT_MS).toBe(Number(value))
+  })
+
+  it.each(['999', '60001', '15s'])('rejects a wait of %s', async value => {
+    await expect(load({ AI_CHAT_LOCAL_TIMEOUT_MS: value })).rejects.toThrow(/AI_CHAT_LOCAL_TIMEOUT_MS/)
+  })
+})

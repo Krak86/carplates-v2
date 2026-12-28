@@ -5738,6 +5738,7 @@
   "chat.send": "Send",
   "chat.stop": "Stop",
   "chat.retry": "Retry",
+  "chat.answerTime": "Answered in {{seconds}} s",
   "chat.stopped": "Stopped",
   "chat.typing": "typing...",
   "chat.model.local": "Local",

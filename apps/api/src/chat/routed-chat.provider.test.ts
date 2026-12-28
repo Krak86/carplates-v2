@@ -166,6 +166,21 @@ describe('local', () => {
     expect(text(await done)).toBe('')
     expect(port.calls[0]?.aborted).toBe(true)
   })
+
+  it('drops a waiting question whose visitor left, and still answers the next one', async () => {
+    const port = localPort('hang', ['ok'])
+    const routed = provider(port)
+    const [first, second] = [new AbortController(), new AbortController()]
+    const running = collect(routed, HELP, first.signal)
+    await vi.waitFor(() => expect(port.calls).toHaveLength(1))
+    const waiting = collect(routed, HELP, second.signal)
+    second.abort()
+    expect(text(await waiting)).toBe('')
+    first.abort()
+    await running
+    expect(text(await collect(routed, HELP))).toBe('ok')
+    expect(port.calls).toHaveLength(2)
+  })
 })
 
 describe('gemini_first', () => {
@@ -202,6 +217,21 @@ describe('gemini_first', () => {
     const events = await collect(provider(cloudStub('budget'), port), PLATE)
     expect(events.map(e => e.type)).toEqual(['model', 'fixed_reply', 'token', 'sources'])
     expect(port.calls).toHaveLength(0)
+  })
+
+  it.each([
+    ['has no answer', 'NO_ANSWER'],
+    ['finds nothing to say', '**NO_ANSWER**']
+  ])('leaves links when Gemini fails and our model %s', async (_name, answer) => {
+    const events = await collect(provider(cloudStub('rate'), localPort([answer])), HELP)
+    expect(events.map(e => e.type)).toEqual(['model', 'model', 'fixed_reply', 'token', 'sources'])
+    expect(links(events)).toEqual(['/stats', '/auctions'])
+  })
+
+  it('fails as unavailable when both models are down', async () => {
+    await expect(collect(provider(cloudStub('rate'), localPort('down')), HELP)).rejects.toMatchObject({
+      code: 'unavailable'
+    })
   })
 })
 
@@ -269,6 +299,53 @@ describe('local_first', () => {
     ])
     expect(port.calls).toHaveLength(3)
     time = LOCAL_BREAKER_MS
+    expect(text(await collect(routed, HELP))).toBe('Yes.')
+  })
+
+  it('links to the plate when Gemini cannot look it up', async () => {
+    const events = await collect(provider(cloudStub('budget'), local(localPort(['no']))), PLATE)
+    expect(events.map(e => e.type)).toEqual(['model', 'fixed_reply', 'token', 'sources'])
+    expect(links(events)).toEqual([`/${encodeURIComponent('ВЕ7116АА')}`])
+  })
+
+  it('does not switch when our model breaks after the first word', async () => {
+    const cloud = cloudStub('no')
+    const port: LocalLlmPort = {
+      async *stream() {
+        yield 'Yes, '
+        throw new ChatUpstreamError('unavailable')
+      }
+    }
+    const events: ChatEvent[] = []
+    const read = async () => {
+      for await (const event of provider(cloud, local(port)).stream(ask(HELP), new AbortController().signal))
+        events.push(event)
+    }
+    await expect(read()).rejects.toMatchObject({ code: 'unavailable' })
+    expect(text(events)).toBe('Yes, ')
+    expect(cloud.stream).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['an answer', ['Yes.']],
+    ['NO_ANSWER', ['NO_ANSWER']]
+  ])('counts failures only in a row: %s resets the count', async (_name, between) => {
+    const port = localPort('down', 'down', between, 'down', 'down', ['Yes.'])
+    const routed = provider(cloudStub('Hi'), local(port))
+    for (let i = 0; i < 5; i++) await collect(routed, HELP)
+    expect(text(await collect(routed, HELP))).toBe('Yes.')
+    expect(port.calls).toHaveLength(6)
+  })
+
+  it('does not count a busy model as a failure', async () => {
+    const port = localPort('hang', ['Yes.'])
+    const routed = provider(cloudStub('Hi'), local(port))
+    const controller = new AbortController()
+    const first = collect(routed, HELP, controller.signal)
+    await vi.waitFor(() => expect(port.calls).toHaveLength(1))
+    for (let i = 0; i < 3; i++) await collect(routed, HELP)
+    controller.abort()
+    await first
     expect(text(await collect(routed, HELP))).toBe('Yes.')
   })
 })

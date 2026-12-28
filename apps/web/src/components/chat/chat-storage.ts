@@ -28,6 +28,7 @@ const turnsSchema = z
       sources: z.array(chatSourceSchema).max(5),
       // Feedback state of an answer (ids and enums only): a reopened chat shows the thumb, and the id lets a late citation click reach the same trace row.
       answerId: z.string().uuid().optional(),
+      ms: z.number().int().nonnegative().optional(),
       rating: z.enum(CHAT_RATINGS).optional(),
       reason: z.enum(CHAT_RATING_REASONS).optional(),
       // Who answered, so a reopened chat shows the same chip and handover.
@@ -62,11 +63,12 @@ function write(list: readonly StoredChat[]): void {
       const plain = list.map(({ id, updatedAt, turns }) => ({
         id,
         updatedAt,
-        turns: turns.map(({ role, text, sources, answerId, rating, reason, model, asked }) => ({
+        turns: turns.map(({ role, text, sources, answerId, ms, rating, reason, model, asked }) => ({
           role,
           text,
           sources,
           answerId,
+          ms,
           rating,
           reason,
           model,
