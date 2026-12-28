@@ -10,7 +10,7 @@ paths:
 
 Plan: `docs/stack-expansion-plan.md` "Phases 9-12" (read "Rules for all of Phases 9-12" and your step's box first). `apps/api-dotnet` is the optional Phase 12 port: `docs/alt-backends-plan.md` "Shared rules every port copies" applies there too.
 
-Skills: `dotnet-webapi`, `author-component`, `collect-user-input`, `fetch-and-send-data`; Microsoft docs through the `microsoft-learn` MCP. **These rules win over the vendored skills.**
+Skills: `dotnet-webapi`, `blazor-author-component`, `blazor-collect-user-input`, `blazor-fetch-and-send-data`; Microsoft docs through the `microsoft-learn` MCP. **These rules win over the vendored skills.**
 
 ## Boundaries
 
@@ -61,5 +61,5 @@ Skills: `dotnet-webapi`, `author-component`, `collect-user-input`, `fetch-and-se
 - No project `AGENTS.md` for the interactivity mode: the portal is **static SSR**, interactive server only on the component that needs it.
 - No `DbContext` or database service in `Carsua.Partners`: typed `HttpClient` to Nest, forwarding the session cookie.
 - `dotnet-webapi`: Minimal APIs only, the service layer needs an interface only where a test swaps it, and a Phase 12 port returns the Nest error body (`contracts/schemas/api-error.json`), not Problem Details. Its `dotnet build` step means the Docker build.
-- `author-component`: ignore "no accessibility features not requested"; labels, keyboard use and ARIA follow the same bar as `apps/web`.
+- `blazor-author-component`: ignore "no accessibility features not requested"; labels, keyboard use and ARIA follow the same bar as `apps/web`.
 - Skills the upstream text points to and we did not vendor (`support-prerendering`, `use-js-interop`, `create-blazor-project`, EF Core): use Microsoft Learn instead.

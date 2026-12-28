@@ -5,7 +5,7 @@ license: Complete terms in LICENSE.txt
 ---
 
 > **Vendored upstream skill** - `anthropics/skills`@c82f95b (see LICENSE.txt), fetched 2026-12-17.
-> Trimmed: scripts/ (Python evaluation harness). Carsua rules win over anything below: new-endpoint skill (apps/api/src/mcp).
+> Trimmed: scripts/ (Python evaluation harness). Carsua rules win over anything below: nestjs-new-endpoint skill (apps/api/src/mcp).
 > Refresh from upstream instead of editing; see `docs/vendored-skills.md`.
 
 # MCP Server Development Guide

@@ -1,5 +1,5 @@
 ---
-name: new-endpoint
+name: nestjs-new-endpoint
 description: Checklist for adding or changing an /api/* route in apps/api - throttling, Zod pipes, @Inject, edge cache headers + Cloudflare rule, public API doc, MCP tools.
 when_to_use: Use when adding a new API endpoint or controller route, making an endpoint cacheable, or exposing registry-derived data publicly or through the MCP server.
 ---

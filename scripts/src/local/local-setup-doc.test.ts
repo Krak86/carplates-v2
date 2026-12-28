@@ -8,7 +8,7 @@ import { HISTORY_STEPS, NOT_SYNCED, SOURCES } from './sources.js'
 
 /**
  * `docs/local-setup.md` is the one inventory of every env variable, GitHub secret / variable and sync source. These tests fail when a new one is added
- * without a line in that page (the `deploy-change` skill says where it goes).
+ * without a line in that page (the `vps-deploy-change` skill says where it goes).
  */
 
 const read = (rel: string): string => readFileSync(join(ROOT_DIR, rel), 'utf8')

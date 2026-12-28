@@ -16,10 +16,10 @@ Each step is one session (aim < 150k tokens). Start a session with: "continue do
       Done: 86.2% of СКС passenger cars mapped (TR4 RAV4, TPR Prado, TLC78, PG301, RLN Logan, RSD Sandero added by cc / kW evidence). `catalogSlugs` only returns
       an upfitter hit for all-Latin codes (the АП code `РДСАП` stays unpaged: no Latin slug).
 - [x] **3. API + SPA** - `catalog.ts` contract `base` (`.nullable().optional()`), `catalog.service.ts`, `catalog-text.ts` / `spa.controller.ts` seo block +
-      JSON-LD sentence, `spa-text.ts` plate description. Tests. Read `new-endpoint` skill only if a route changes (none planned).
+      JSON-LD sentence, `spa-text.ts` plate description. Tests. Read `nestjs-new-endpoint` skill only if a route changes (none planned).
 - [x] **4. Web cards** - `specIdentity` in `ResultCard.tsx` / `VinResult.tsx` model-level sections, `UpfitterBaseChip.tsx`, i18n ua/ru/en (no em dash), tests.
 - [x] **5. Catalog page, docs, deploy notes** - `CatalogModelRoute` / `ModelSections` base line, logo fallback for `sks`, `docs/features-reference.md` section,
-      release entry + app version (`docs-after-feature`), PLAN.md "After deploy" boxes (`deploy-change`: ingest image, `run-ingest.sh catalog`, purge `/cars` + `/api/catalog/`).
+      release entry + app version (`docs-after-feature`), PLAN.md "After deploy" boxes (`vps-deploy-change`: ingest image, `run-ingest.sh catalog`, purge `/cars` + `/api/catalog/`).
       Local `pnpm db:refresh-catalog` (15-25 min) and browser check of `/KA8072HH`, `/cars/sks/rds`.
       Code, docs and the local refresh + browser check done (2026-12-17).
 
@@ -39,7 +39,7 @@ Each step is one session (aim < 150k tokens). Start a session with: "continue do
   user and db `carplates` (24.7M rows; read-only queries only, never `db:seed`).
 - **Step 3 (done):** `catalog.ts` contract (not `schemas.ts`): `base: { make, model, name } | null` as `.nullable().optional()`; `CatalogService` computes it from `upfitterBase(topBrand, topModel)` +
   `catalogSlugs(base)`. SPA: `catalogSeoBlock` gets the same "на базі" line with a plain link (facts identical to the page); `catalogCarJsonLd` keeps brand = СКС and adds the sentence to its
-  description only; `spa-text.ts` plate description appends "на базі <Base>" when mapped. No new route, so no `new-endpoint` / `new-public-route` skill.
+  description only; `spa-text.ts` plate description appends "на базі <Base>" when mapped. No new route, so no `nestjs-new-endpoint` / `react-new-public-route` skill.
 - **Step 4:** `const spec = specIdentity(c.brand, c.model)` once in `ResultCard.tsx` (and `VinResult.tsx`); `UpfitterBaseChip.tsx` next to the make/model line ("на базі Hyundai i30", link via
   `useCatalogPath(base)`, plain text when no page; tooltip names ТОВ «Спец-Ком-Сервіс» + site). i18n ua/ru/en, "-" not em dash in UI text. Check `VinResult` for `Y69SKS` VINs.
 - **Step 5:** `CatalogModelRoute` + `ModelSections` feed sections with `specOf(topBrand, topModel)` (`apps/web/src/lib/spec-identity.ts`, the null-safe `specIdentity` from step 4) and show the base line; `BrandLogo` / make hub must fall back to text for `sks` (no logo

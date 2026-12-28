@@ -1144,7 +1144,7 @@ One named `{ minBytes, maxBytes }` per upload solution in `packages/shared/src/u
 | CMS media library                                        | Strapi admin                                                                                                                                   | `UPLOAD_SIZE_LIMIT_BYTES` 25 MiB (`apps/cms/src/utils/hardening-config.ts`, outside the workspace: cannot import shared) | Caddy cms `max_size 100MB` = Cloudflare free-plan cap                                                             |
 | JSON bodies (not files)                                  | -                                                                                                                                              | Fastify `bodyLimit` 1 MiB (main.ts); upstream JSON `maxBytes` via `fetchJson`                                            | -                                                                                                                 |
 
-New upload: add an `UPLOAD_LIMITS` entry, pass it to `readUpload` / `shrinkImage`, keep `API_MULTIPART_MAX_BYTES` and the walls above it, add a row here (`new-endpoint` skill, "File uploads"). `apps/admin-ng` and `apps/landing` have no uploads.
+New upload: add an `UPLOAD_LIMITS` entry, pass it to `readUpload` / `shrinkImage`, keep `API_MULTIPART_MAX_BYTES` and the walls above it, add a row here (`nestjs-new-endpoint` skill, "File uploads"). `apps/admin-ng` and `apps/landing` have no uploads.
 
 ## Cache layers
 

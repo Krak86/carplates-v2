@@ -5,7 +5,7 @@ paths:
 
 # apps/web (React)
 
-- `apps/web` uses `@/` imports (no relative `.js`); import order and grouping: `imports.md`.
+- `apps/web` uses `@/` imports (no relative `.js`); import order and grouping: `ts-imports.md`.
 - Statics → `feature/helpers.ts` + `feature/types.ts`; side effects / data fetching → a `use-[feature]-actions.ts` hook.
 - **i18n: per-language lazy packs** (`i18n/packs.ts`; read `docs/features-reference.md` "Language dictionaries" first; `packs.test.ts` enforces pack `owners`/`keep`). Routes load packs via `lazyWithPacks`; a language with gaps needs a `DELTAS` entry; tests `await i18nReady`, never `import '@/i18n'`.
 - **Zod `jitless`**: `@/lib/zod-config` stays the first import of `main.tsx`, own chunk (else CSP `eval`).
@@ -14,7 +14,7 @@ paths:
 - **Third-party `<iframe>`: always `sandbox={EMBED_SANDBOX}` + `referrerPolicy`** (`lib/iframe-sandbox.ts`); `target="_blank"` links need `rel` (lint-enforced, use `ExternalLink`).
 - URLs live in `apps/web/src/lib/api.ts`.
 - File size: pre-check with `shrinkImage(file, UPLOAD_LIMITS.<kind>)` / `checkUploadSize` from `@carplates/shared`, no local byte constants.
-- Below-the-fold sections, new routes: see the `new-public-route` skill.
+- Below-the-fold sections, new routes: see the `react-new-public-route` skill.
 - UI strings use "-" not an em dash.
 
 ## Performance (React Compiler)
@@ -28,7 +28,7 @@ paths:
 
 ## Library skills (vendored, `docs/vendored-skills.md`) - these rules win
 
-- `vercel-react-best-practices` (waterfalls, bundle size, rendering, JS micro-rules; Next/RSC and manual-memo rules removed) and `vercel-composition-patterns`. **React Compiler wins on memoization**; use `React.lazy` / `lazyWithPacks`, not `next/dynamic`.
+- `vercel-react-best-practices` (waterfalls, bundle size, rendering, JS micro-rules; Next/RSC and manual-memo rules removed) and `vercel-react-composition-patterns`. **React Compiler wins on memoization**; use `React.lazy` / `lazyWithPacks`, not `next/dynamic`.
 - `react-router`: apps/web is **Declarative mode** (`<BrowserRouter>` in `main.tsx`); do not apply Framework/Data-mode patterns (loaders, actions, `createBrowserRouter`). The skill reads the docs shipped in `node_modules/react-router/docs`.
 - `transformers-js` skill (`apps/web` OPUS-MT translation + Depth Anything: `lib/local-translate.ts`, `lib/hero-depth.worker.ts`; `packages/ai` embedder): web models download on-device into Cache Storage `transformers-cache` (`lib/local-models.ts` flags and clear path must stay in sync); the API embedder is `localOnly` (read-only container, no Hugging Face access: keep `env.allowRemoteModels = false`). Never add the skill's CDN `<script type="module">` import (CSP, pins); call `dispose()` on pipelines you create.
 - TanStack Table 9 ships its own version-pinned skills: read `node_modules/@tanstack/react-table/skills/*/SKILL.md` before changing a table. Do not run `@tanstack/intent install` (it installs hooks and edits CLAUDE.md).

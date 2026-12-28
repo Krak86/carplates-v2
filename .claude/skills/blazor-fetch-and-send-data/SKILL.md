@@ -1,10 +1,10 @@
 ---
 license: MIT
-name: fetch-and-send-data
+name: blazor-fetch-and-send-data
 description: >-
   Implement API calls and async request lifecycles in Blazor components.
   DO NOT USE FOR: EditForm field validation, ValidationMessageStore, or showing
-  and clearing field errors such as duplicate email (use collect-user-input),
+  and clearing field errors such as duplicate email (use blazor-collect-user-input),
   even when an existing API or submission handler supplies the error.
   USE FOR: fetching or submitting data when the request itself needs work,
   cancellation, loading and retry states, HttpClient registration, and shared

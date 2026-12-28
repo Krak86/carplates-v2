@@ -1,5 +1,5 @@
 ---
-name: deploy-change
+name: vps-deploy-change
 description: Checklist for deploy-affecting changes - migrations, compose image tags, new stateful service or VPS image, new env var, new VPS deploy step, CI Docker pulls, new ingest job.
 when_to_use: Use when changing docker compose files, deploy workflows, infra/vps or infra/ci scripts, adding an env var, a service, a migration that deploys, or an ingest job; and before merging to main.
 ---
@@ -11,9 +11,9 @@ when_to_use: Use when changing docker compose files, deploy workflows, infra/vps
 - New env var ⇒ `env.ts` + `deploy-api.yml` + `docs/deploy.md` + the inventory in `docs/local-setup.md` (`scripts/src/local/local-setup-doc.test.ts` fails when a workflow secret/variable, an API / landing env key or a `VITE_*` name is missing there; state its scope and kind in that table).
 - New VPS deploy step ⇒ a script in `infra/vps/` that sources `/opt/carsua/compose/lib.sh` (`set_env`, `wait_healthy`); rsync `lib.sh` first and add the script to the workflow `paths`. Shared CI bits: `.github/actions/` (`ssh-setup`, `build-image`, `cf-purge`, `setup-node-pnpm` = pnpm + Node + install, the only place those action pins live), `infra/ci/lib.sh` (`emit`, `push_env`).
 - Workflow step ⇒ inline `run:` only for ~15 lines of plain glue; longer, branching or reused logic goes to `infra/ci/<name>.sh` (`bash infra/ci/<name>.sh`, inputs via `env:`, `#!/usr/bin/env bash` + `set -euo pipefail`), which `ci.yml` shellchecks. Never put `${{ }}` inside the script.
-- New GitHub secret/variable ⇒ when telling the user to add it, name the scope (**Repository** vs **Environment**) and the kind (secret vs variable), and check whether the consuming job declares `environment:` (see `ci-infra` rule).
+- New GitHub secret/variable ⇒ when telling the user to add it, name the scope (**Repository** vs **Environment**) and the kind (secret vs variable), and check whether the consuming job declares `environment:` (see `ci-docker-vps` rule).
 - New Docker image pulled in CI ⇒ never a bare `docker pull` or `services:` (Docker Hub 429s shared runner IPs): use `pull_image <ref> [mirror-ref]` from `infra/ci/retry.sh` (mirror `public.ecr.aws/docker/library/<name>` for official images), and pass `DOCKERHUB_*` into any new `build-image` caller (`dockerhub-username` / `dockerhub-token`). The secrets are repository-level, not environment-level. Details: `docs/deploy.md` (infra/ci).
 - New ingest job ⇒ `scripts/src/jobs.ts` + `run-ingest.sh` + `infra/vps/ingest.cron` + a `/data-status` row (`datasets.ts`, `data-status.service.ts`) + an entry in `scripts/src/local/sources.ts` (group, `demo` flag if it is light and keyless) so `pnpm sync:real` runs it; `sources.test.ts` fails for a root `ingest:*` script that is neither listed nor in `NOT_SYNCED` with a reason.
 - New service in `infra/docker-compose*.yml` (local stack) ⇒ a row in `scripts/src/local/services.ts` (`SERVICES` + its start step), the env lines in `local/env-files.ts` if the api needs a URL, and the "What runs where" table in `docs/local-setup.md`. The setup CLIs (`pnpm setup:demo` / `setup:real`) must still work with no key and no existing env file.
 
-Library skills (vendored, rules win): `docker-build-strategies` for Dockerfile edits, `docker-compose-patterns` for compose, `docker-destructive-guardrails` before any prune/rm/`down -v`. Overrides in `.claude/rules/ci-infra.md`.
+Library skills (vendored, rules win): `docker-build-strategies` for Dockerfile edits, `docker-compose-patterns` for compose, `docker-destructive-guardrails` before any prune/rm/`down -v`. Overrides in `.claude/rules/ci-docker-vps.md`.

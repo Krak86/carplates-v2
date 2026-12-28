@@ -57,7 +57,7 @@ calls `dispose()` (`web-react.md` transformers-js rule). ONNX/WASM memory grows 
 ### 2. Telegram first-login race → 500
 
 `apps/api/src/auth/auth.service.ts` (Telegram upsert, ~L280-305) selects the identity, then inserts `users` + `auth_identities` with no
-lock. Two concurrent first logins (double tap) hit the PK `(provider, subject)` → 23505 → 500 (`db-sql.md`: atomic in SQL, 23505 ≠ 500).
+lock. Two concurrent first logins (double tap) hit the PK `(provider, subject)` → 23505 → 500 (`db-postgres.md`: atomic in SQL, 23505 ≠ 500).
 
 - [x] First statement in the transaction: `pg_advisory_xact_lock(hashtext('tg:' || subject))` (pattern: `shares.repository.ts` `insertUnderCap`).
 - [x] Int test: two parallel first logins for one subject → both succeed, one `users` row.
@@ -94,7 +94,7 @@ the old colour even when the new image has a broken DB config (`nestjs-productio
       heredoc of `deploy-api.sh` (same `docker compose exec` into the new colour, failure keeps the old colour and exits 1), instead of a
       second exec.
 - [x] `pnpm lint:sh` (29 files OK).
-- [x] Follow the `deploy-change` skill; "After deploy" check added to `PLAN.md` (watch the next deploy log).
+- [x] Follow the `vps-deploy-change` skill; "After deploy" check added to `PLAN.md` (watch the next deploy log).
 
 ### 6. `fetchJson` rule mostly unadopted: ~16 upstream calls have no body cap
 
