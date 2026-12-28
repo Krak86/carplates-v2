@@ -2,7 +2,15 @@ import * as fc from 'fast-check'
 import { describe, it, expect } from 'vitest'
 
 import { readFuzzSettings } from './fuzz.js'
-import { classifyQuery, denormalizePlate, isUaPlate, isVin, normalizePlate, repairOcrPlate } from './plate.js'
+import {
+  classifyQuery,
+  denormalizePlate,
+  findPlateOrVin,
+  isUaPlate,
+  isVin,
+  normalizePlate,
+  repairOcrPlate
+} from './plate.js'
 
 // Property-based tests (fast-check). They sit beside plate.test.ts, which documents the intended examples; these state what
 // must hold for ANY input. A counterexample found here is fixed in plate.ts and then pinned in `examples` (see fuzz.ts).
@@ -144,6 +152,27 @@ describe.skipIf(!FUZZ.enabled)('repairOcrPlate (fuzz)', () => {
     await fc.assert(
       fc.property(fc.stringMatching(/^[A-Z0-9]{8}$/), read => {
         expect(repairOcrPlate(read)).toHaveLength(8)
+      }),
+      run
+    )
+  })
+})
+
+describe('findPlateOrVin (fuzz)', () => {
+  it('only ever returns a complete plate or VIN, whatever surrounds it', async () => {
+    await fc.assert(
+      fc.property(fc.string({ unit: 'grapheme' }), text => {
+        const found = findPlateOrVin(text)
+        if (found) expect(found.kind === 'vin' ? isVin(found.value) : isUaPlate(found.value)).toBe(true)
+      }),
+      run
+    )
+  })
+
+  it('finds a plate standing in a sentence', async () => {
+    await fc.assert(
+      fc.property(canonicalPlate, plate => {
+        expect(findPlateOrVin(`що це за авто ${plate}?`)).toEqual({ kind: 'plate', value: plate })
       }),
       run
     )

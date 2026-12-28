@@ -136,6 +136,34 @@ export function isVin(input: string): boolean {
   return VIN_RE.test(input.replace(/\s+/g, '').toUpperCase())
 }
 
+export type PlateOrVin = { kind: 'plate' | 'vin'; value: string }
+
+const NOT_WORD_BEFORE = '(?<![\\p{L}\\p{N}])'
+const NOT_WORD_AFTER = '(?![\\p{L}\\p{N}])'
+const VIN_IN_TEXT_RE = new RegExp(`${NOT_WORD_BEFORE}[A-Za-z0-9]{17}${NOT_WORD_AFTER}`, 'gu')
+// Written together in any case, or with separators only in capitals: "топ 10 на 2019" must not read as the plate "10НА2019".
+const PLATE_IN_TEXT_RES = [
+  '\\p{L}{2}\\d{4}\\p{L}{2}|\\d{2}\\p{L}{2}\\d{4}|\\p{L}{4}\\d{4}',
+  '\\p{Lu}{2}[ -]?\\d{4}[ -]?\\p{Lu}{2}|\\d{2}[ -]?\\p{Lu}{2}[ -]?\\d{4}'
+].map(shape => new RegExp(`${NOT_WORD_BEFORE}(?:${shape})${NOT_WORD_AFTER}`, 'gu'))
+
+/**
+ * The first VIN, else UA plate, written inside free text (a chat question), normalized. Only the 8-char plate shapes:
+ * the Soviet and short series would also match ordinary words with numbers ("2000 км").
+ */
+export function findPlateOrVin(text: string): PlateOrVin | null {
+  for (const [match] of text.matchAll(VIN_IN_TEXT_RE)) {
+    if (/\d/.test(match) && isVin(match)) return { kind: 'vin', value: match.toUpperCase() }
+  }
+  for (const re of PLATE_IN_TEXT_RES) {
+    for (const [match] of text.matchAll(re)) {
+      const plate = normalizePlate(match.replaceAll('-', ''))
+      if (isUaPlate(plate)) return { kind: 'plate', value: plate }
+    }
+  }
+  return null
+}
+
 /** Classify a raw search box / URL value. */
 export function classifyQuery(input: string): 'vin' | 'plate' {
   return isVin(input) ? 'vin' : 'plate'

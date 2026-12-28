@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AdminChatDownvoted, AdminChatQualityDay, AdminChatQualityError } from '@carplates/shared'
+import type {
+  AdminChatDownvoted,
+  AdminChatQualityDay,
+  AdminChatQualityError,
+  AdminChatQualityFallback,
+  AdminChatQualityProvider
+} from '@carplates/shared'
 
 import CopyButton from '@/components/CopyButton'
 import { cn } from '@/lib/cn'
@@ -68,6 +74,51 @@ export function ErrorsTable({ rows }: { rows: AdminChatQualityError[] }): ReactN
                 {row.day}
               </th>
               <td className={cn(TD, 'font-mono')}>{row.code}</td>
+              <td className={TD}>{row.count}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export function ProvidersTable({ rows }: { rows: AdminChatQualityProvider[] }): ReactNode {
+  const { t } = useTranslation()
+  return (
+    <div className={WRAP}>
+      <table className="w-full text-sm">
+        <caption className="sr-only">{t('admin.quality.byProvider')}</caption>
+        <Head keys={['provider', 'answers', 'medianFirst']} />
+        <tbody>
+          {rows.map(row => (
+            <tr key={row.provider ?? 'none'} className="border-t border-[var(--color-border)] tabular-nums">
+              <th scope="row" className={cn(TD, 'text-left font-normal')}>
+                {t(`admin.quality.provider.${row.provider ?? 'none'}`)}
+              </th>
+              <td className={TD}>{row.answers}</td>
+              <td className={TD}>{formatMs(row.p50FirstToken)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export function FallbacksTable({ rows }: { rows: AdminChatQualityFallback[] }): ReactNode {
+  const { t } = useTranslation()
+  return (
+    <div className={WRAP}>
+      <table className="w-full text-sm">
+        <caption className="sr-only">{t('admin.quality.fallbacks')}</caption>
+        <Head keys={['fallback', 'count']} />
+        <tbody>
+          {rows.map(row => (
+            <tr key={row.reason} className="border-t border-[var(--color-border)] tabular-nums">
+              <th scope="row" className={cn(TD, 'text-left font-normal')}>
+                {t(`admin.quality.fallback.${row.reason}`)}
+              </th>
               <td className={TD}>{row.count}</td>
             </tr>
           ))}

@@ -34,11 +34,12 @@ export class ChatTraceService implements ChatTraceSink, OnModuleInit, OnModuleDe
     try {
       await this.dbService.db.execute(
         sql`INSERT INTO app.chat_traces (id, lang, chunk_ids, distances, tools, gemini_calls, tokens_in, tokens_out,
-              error_code, ms_first_token, ms_done)
+              error_code, ms_first_token, ms_done, provider, model, fallback_reason)
             VALUES (${id}, ${t.lang}, ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(t.chunkIds)}::jsonb)),
               ARRAY(SELECT x::real FROM jsonb_array_elements_text(${JSON.stringify(t.distances)}::jsonb) x),
               ${JSON.stringify(t.tools)}::jsonb, ${t.geminiCalls}, ${t.tokensIn}, ${t.tokensOut},
-              ${t.errorCode}, ${t.msFirstToken}, ${t.msDone})`
+              ${t.errorCode}, ${t.msFirstToken}, ${t.msDone},
+              ${t.provider}, ${t.model}, ${t.fallbackReason})`
       )
     } catch (error) {
       this.logger.warn(`chat trace failed: ${error instanceof Error ? error.message : 'unknown'}`)

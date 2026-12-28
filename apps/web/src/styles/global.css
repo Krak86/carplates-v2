@@ -1275,6 +1275,22 @@ body:has(dialog[open]) {
   }
 }
 
+/* AI chat: the colleague who joins an answer slides in shortly after the "asking a colleague" line. */
+.chat-join {
+  animation: chat-join 320ms cubic-bezier(0.22, 1, 0.36, 1) 600ms both;
+}
+@keyframes chat-join {
+  from {
+    opacity: 0;
+    translate: -12px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-join {
+    animation: none;
+  }
+}
+
 /* AI chat: three bouncing dots while the assistant has not written any text yet (static under reduced motion). */
 .chat-typing i {
   width: 6px;

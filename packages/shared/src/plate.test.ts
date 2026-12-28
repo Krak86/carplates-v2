@@ -9,7 +9,8 @@ import {
   repairOcrPlate,
   isUaPlate,
   isLegacyUaPlate,
-  isSovietPlate
+  isSovietPlate,
+  findPlateOrVin
 } from './plate.js'
 
 describe('normalizePlate', () => {
@@ -167,5 +168,29 @@ describe('isShortSeriesPlate', () => {
     expect(isShortSeriesPlate('24320ВА')).toBe(false)
     expect(isShortSeriesPlate('hello')).toBe(false)
     expect(isShortSeriesPlate('12345')).toBe(false)
+  })
+})
+
+describe('findPlateOrVin', () => {
+  it.each([
+    ['Що за авто ве7116аа?', 'ВЕ7116АА'],
+    ['Who owns BE 7116 AA', 'ВЕ7116АА'],
+    ['номер 11-АА-1234, перевірте', '11АА1234']
+  ])('finds the plate in "%s"', (question, value) => {
+    expect(findPlateOrVin(question)).toEqual({ kind: 'plate', value })
+  })
+
+  it('finds a VIN', () => {
+    expect(findPlateOrVin('check wvwzzz1jzxw000001 please')).toEqual({ kind: 'vin', value: 'WVWZZZ1JZXW000001' })
+  })
+
+  it.each([
+    'топ 10 на 2019 рік',
+    'який пробіг у 2000 км?',
+    'Ford Focus 2019 fuel consumption',
+    'how do I keep my plate',
+    'internationalising'
+  ])('finds nothing in "%s"', question => {
+    expect(findPlateOrVin(question)).toBeNull()
   })
 })

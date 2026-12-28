@@ -105,6 +105,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_CHAT_MODEL: ${{ vars.GEMINI_CHAT_MODEL }}
           AI_DAILY_BUDGET: ${{ vars.AI_DAILY_BUDGET }}
+          AI_CHAT_MODE: ${{ vars.AI_CHAT_MODE }}
+          AI_CHAT_LOCAL_TIMEOUT_MS: ${{ vars.AI_CHAT_LOCAL_TIMEOUT_MS }}
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
           POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
           POSTHOG_API_HOST: ${{ vars.POSTHOG_API_HOST }}
@@ -152,7 +154,7 @@ jobs:
           {
             echo '### Blue/green switch'
             echo '```'
-            grep -E '^(deploy |smoke |api-[a-z]+ is live)' "$RUNNER_TEMP/deploy-api.log" || echo 'no deploy lines (the switch step did not start)'
+            grep -E '^(deploy |smoke |llm: |api-[a-z]+ is live)' "$RUNNER_TEMP/deploy-api.log" || echo 'no deploy lines (the switch step did not start)'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 

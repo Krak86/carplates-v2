@@ -2674,7 +2674,10 @@ export const chatTraces = app.table(
     msDone: integer('ms_done'),
     rating: text('rating'),
     reason: text('reason'),
-    citedClick: boolean('cited_click').notNull().default(false)
+    citedClick: boolean('cited_click').notNull().default(false),
+    provider: text('provider').$type<'local' | 'cloud'>(),
+    model: text('model'),
+    fallbackReason: text('fallback_reason')
   },
   t => [index('ix_chat_traces_day').on(t.day)]
 )

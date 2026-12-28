@@ -192,6 +192,8 @@ updates:
       # MariaDB stays on the 12.3 LTS line (12.4+ are short-term releases). Demo site, PLAN.md 7.4.
       - dependency-name: mariadb
         update-types: [version-update:semver-minor]
+      # The local chat model's server: a new build needs the VPS speed check again (infra/vps/llm-bench.sh). Bump by hand (PLAN.md "Version pins").
+      - dependency-name: '*llama.cpp'
   - package-ecosystem: pip
     # Reads requirements.in and regenerates the hash-pinned requirements.txt.
     directory: /services/alpr

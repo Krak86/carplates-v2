@@ -5,7 +5,8 @@
 # No `latest` fallback: compose needs every tag to parse the file, so lib.sh seeds a missing one with the placeholder `unset`
 # (never pulled by a deploy script: each pulls only the service whose tag it just set).
 # Networks (security-wiki step 13): `edge` = caddy + api + cms + console + wp; `wp_net` = wp + wp-db, `internal: true`; `backend` = api, cms, postgres, redis, ingest, loki, vector; `alpr_net` = api + alpr and is
-# `internal: true` (no route out), so alpr, which parses untrusted images, can reach neither Postgres nor Redis nor the internet.
+# `internal: true` (no route out), so alpr, which parses untrusted images, can reach neither Postgres nor Redis nor the internet; `llm_net` = api + llm,
+# `internal: true` as well (the local chat model only answers the api).
 # Images are pinned by tag AND digest (step 15): `tag@sha256:...`. Dependabot (docker-compose, /infra) bumps both together.
 name: carsua
 
@@ -22,6 +23,7 @@ x-api: &api
     TRUST_PROXY: 'true'
     WEB_DIST_DIR: /web/current
     ALPR_LOCAL_URL: http://alpr:8088
+    LOCAL_LLM_URL: http://llm:8080 # unused while AI_CHAT_MODE is `gemini` (the llm service is then stopped)
   volumes:
     - ../web:/web:ro
   depends_on:
@@ -34,7 +36,7 @@ x-api: &api
   pids_limit: 512
   read_only: true # nothing writes to the image; the safety-video cache and uploads use /tmp
   tmpfs: ['/tmp']
-  networks: [edge, backend, alpr_net]
+  networks: [edge, backend, alpr_net, llm_net]
   logging: *logging
 
 # Shared by `wp` and `wp-cli`: the official image reads these at run time (wp-config.php holds no database settings). WORDPRESS_DB_PASSWORD
@@ -97,6 +99,52 @@ services:
     pids_limit: 256
     networks: [alpr_net]
     cpus: 3 # of 6 (Cloud VPS 6); ONNX Runtime sizes its thread pool from the host cores, so a low quota throttles it
+    logging: *logging
+
+  # Local model of the AI chat (docs/local-llm-plan.md): llama.cpp server with Gemma 4 E2B. Never started by a plain `up`: deploy-api.sh starts
+  # it when AI_CHAT_MODE is not `gemini` (after downloading the model file to ../models and checking its sha256) and stops it otherwise.
+  # CPU, memory and server flags are the ones of the speed check (infra/vps/llm-bench.sh): re-run it before changing them or the image.
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server-b13741@sha256:f4f011fbe563d864a1cac994d9f12962c58ce6b2cc62eaf75da758a85e2fb6b2 # exact pin (PLAN.md "Version pins"); bump by hand
+    profiles: [llm]
+    restart: unless-stopped
+    command:
+      - --model
+      - /models/gemma-4-E2B_q4_0-it.gguf
+      - --ctx-size
+      - '4096'
+      - --parallel
+      - '1'
+      - --threads
+      - '4'
+      - --threads-batch
+      - '4'
+      - --load-mode
+      - none
+      - --cache-ram
+      - '0'
+      - --offline
+      - --no-ui
+    volumes:
+      - ../models:/models:ro
+    user: '10001:10001' # the model file is world-readable
+    read_only: true
+    tmpfs: ['/tmp']
+    healthcheck:
+      # 503 while the model loads, so `healthy` means it can answer.
+      test: ['CMD', 'curl', '-sf', '-o', '/dev/null', 'http://127.0.0.1:8080/health']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
+    stop_grace_period: 30s
+    mem_limit: 5g
+    memswap_limit: 5g # no swap: a swapped model answers too slowly to be useful
+    cpus: 4 # of 6
+    pids_limit: 256
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    networks: [llm_net]
     logging: *logging
 
   # Strapi CMS (apps/cms, Phase 3 step 3.8): https://cms.carsua.app, /admin sits behind Cloudflare Access. Own database `strapi` + role `strapi`
@@ -400,6 +448,8 @@ networks:
   edge:
   backend:
   alpr_net:
+    internal: true
+  llm_net: # api + llm: no route out
     internal: true
   wp_net: # wp + wp-db (+ wp-cli): the database has no route out and no other service reaches it
     internal: true

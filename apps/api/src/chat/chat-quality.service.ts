@@ -5,11 +5,14 @@ import {
   adminChatDownvotedSchema,
   adminChatQualityDaySchema,
   adminChatQualityErrorSchema,
+  adminChatQualityFallbackSchema,
+  adminChatQualityProviderSchema,
   adminChatQualityTotalsSchema
 } from '@carplates/shared'
 import type { AdminChatQualityQuery, AdminChatQualityResponse } from '@carplates/shared'
 
 import { DbService } from '../db/db.service.js'
+import { aiChatProvider, loadEnv } from '../env.js'
 
 type Row = Record<string, unknown>
 
@@ -27,7 +30,7 @@ export class ChatQualityService {
     // `days` = today plus the previous days - 1, so 7 shows a calendar week of rows.
     const since = sql`CURRENT_DATE - (${query.days}::int - 1)`
 
-    const [totals, byDay, errors, downvoted, tools] = await Promise.all([
+    const [totals, byDay, errors, downvoted, tools, providers, fallbacks] = await Promise.all([
       db.execute<Row>(sql`
         SELECT count(*)::int AS answers,
           count(rating)::int AS rated,
@@ -61,13 +64,23 @@ export class ChatQualityService {
       db.execute<Row>(sql`
         SELECT count(*)::int AS calls, (count(*) FILTER (WHERE (tool ->> 'ok') = 'false'))::int AS errors
         FROM app.chat_traces t CROSS JOIN LATERAL jsonb_array_elements(t.tools) AS tool
-        WHERE t.day >= ${since}`)
+        WHERE t.day >= ${since}`),
+      db.execute<Row>(sql`
+        SELECT provider, count(*)::int AS answers,
+          percentile_cont(0.5) WITHIN GROUP (ORDER BY ms_first_token) AS "p50FirstToken"
+        FROM app.chat_traces WHERE day >= ${since}
+        GROUP BY provider ORDER BY answers DESC, provider`),
+      db.execute<Row>(sql`
+        SELECT fallback_reason AS reason, count(*)::int AS count
+        FROM app.chat_traces WHERE day >= ${since} AND fallback_reason IS NOT NULL
+        GROUP BY fallback_reason ORDER BY count DESC, fallback_reason`)
     ])
 
     const total = totals.rows[0] ?? {}
     const tool = tools.rows[0] ?? {}
     return {
       days: query.days,
+      mode: aiChatProvider(loadEnv()),
       totals: adminChatQualityTotalsSchema.parse({
         answers: total.answers ?? 0,
         rated: total.rated ?? 0,
@@ -85,7 +98,11 @@ export class ChatQualityService {
       }),
       byDay: byDay.rows.map(row => adminChatQualityDaySchema.parse(row)),
       errorsByDay: errors.rows.map(row => adminChatQualityErrorSchema.parse(row)),
-      downvoted: downvoted.rows.map(row => adminChatDownvotedSchema.parse(row))
+      downvoted: downvoted.rows.map(row => adminChatDownvotedSchema.parse(row)),
+      byProvider: providers.rows.map(row =>
+        adminChatQualityProviderSchema.parse({ ...row, p50FirstToken: roundMs(row.p50FirstToken) })
+      ),
+      fallbacks: fallbacks.rows.map(row => adminChatQualityFallbackSchema.parse(row))
     }
   }
 }

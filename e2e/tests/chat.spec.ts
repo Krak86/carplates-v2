@@ -48,6 +48,34 @@ test('streams an answer with a tool row and a source chip, axe clean', async ({ 
   await expect(dialog).toBeHidden()
 })
 
+test('shows a colleague joining; "?" opens inside the dialog and Escape closes only it', async ({ page }) => {
+  const events = [
+    { type: 'model', kind: 'local', name: 'Gemma 4 E2B' },
+    { type: 'model', kind: 'cloud', name: 'gemini-x', fallback: 'slow' },
+    { type: 'token', text: 'From the colleague' },
+    { type: 'done' }
+  ]
+  await mockStatus(page, { enabled: true })
+  await page.route('**/api/chat', route =>
+    route.fulfill({ status: 200, contentType: 'text/event-stream', body: events.map(frame).join('') })
+  )
+  await page.goto('/')
+  await ask(page, 'hi')
+  const dialog = page.getByRole('dialog')
+  const helper = dialog.getByTestId('chat-handover')
+  await expect(helper.getByText('From the colleague')).toBeVisible()
+  const results = await new AxeBuilder({ page }).include('dialog[open]').analyze()
+  expect(results.violations.filter(v => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
+  await helper.getByRole('button', { name: /About the model|Про модель|О модели/ }).click()
+  // Playwright's click fails on a panel behind the inert page, so this also proves it renders inside the dialog.
+  const panel = dialog.getByRole('tooltip')
+  await expect(panel).toBeInViewport({ ratio: 1 })
+  await panel.getByText('gemini-x').click()
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(dialog).toBeVisible()
+})
+
 test('Stop keeps the partial answer and offers Retry', async ({ page }) => {
   await mockStatus(page, { enabled: true })
   await page.route('**/api/chat', () => new Promise<void>(() => {})) // never answers: the stream stays open

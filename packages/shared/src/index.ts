@@ -113,12 +113,16 @@ export {
   adminChatDownvotedSchema,
   adminChatQualityDaySchema,
   adminChatQualityErrorSchema,
+  adminChatQualityFallbackSchema,
+  adminChatQualityProviderSchema,
   adminChatQualityQuerySchema,
   adminChatQualityResponseSchema,
   adminChatQualityTotalsSchema,
   type AdminChatDownvoted,
   type AdminChatQualityDay,
   type AdminChatQualityError,
+  type AdminChatQualityFallback,
+  type AdminChatQualityProvider,
   type AdminChatQualityQuery,
   type AdminChatQualityResponse,
   type AdminChatQualityTotals
@@ -187,7 +191,9 @@ export {
   isUaPlate,
   isLegacyUaPlate,
   isShortSeriesPlate,
-  isSovietPlate
+  isSovietPlate,
+  findPlateOrVin,
+  type PlateOrVin
 } from './plate.js'
 export { maskEmail, maskIpv4, maskIpv6, maskPlate, maskVin, redactLogText, redactLogValue } from './log-redact.js'
 export { formatCompareRef, parseCompareRef, type CompareRef } from './compareRef.js'
@@ -1473,6 +1479,9 @@ export {
   CHAT_BLOCKED_COUNTRIES,
   CHAT_DISABLED_REASONS,
   CHAT_ERROR_CODES,
+  CHAT_FALLBACK_REASONS,
+  CHAT_MODEL_KINDS,
+  CHAT_MODES,
   CHAT_MAX_MESSAGES,
   CHAT_MAX_MESSAGE_CHARS,
   CHAT_RATINGS,
@@ -1487,7 +1496,10 @@ export {
   type ChatDisabledReason,
   type ChatErrorCode,
   type ChatEvent,
+  type ChatFallbackReason,
   type ChatFeedback,
+  type ChatModelKind,
+  type ChatMode,
   type ChatMessage,
   type ChatRating,
   type ChatRatingReason,

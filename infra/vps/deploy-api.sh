@@ -82,5 +82,53 @@ sleep 6
 # Pick up Caddyfile / maintenance.html changes (the files were rsynced with --inplace so the bind mounts see them).
 docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile >/dev/null </dev/null
 
+# Local chat model (docs/local-llm-plan.md): runs in every AI_CHAT_MODE except `gemini`. After the switch, so a slow download never
+# delays the api, and every failure only warns: the api answers without it (Gemini, or `unavailable` in `local` mode).
+# The pin is the one of llm-bench.sh (the speed check); the file name is also in docker-compose.prod.yml.
+LLM_REPO=google/gemma-4-E2B-it-qat-q4_0-gguf
+LLM_REV=675cff42a74c774d6cb76f76d8eacb49b48c9b93
+LLM_FILE=gemma-4-E2B_q4_0-it.gguf
+LLM_SHA=fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634
+
+llm_model() {
+  local path="../models/$LLM_FILE"
+  chmod 755 ../models || return 1
+  if [ -f "$path" ] && ! echo "$LLM_SHA  $path" | sha256sum -c --status -; then
+    echo "llm: wrong checksum, downloading again" >&2
+    rm -f "$path" || return 1
+  fi
+  if [ ! -f "$path" ]; then
+    echo "llm: downloading $LLM_FILE (about 3.4 GB, resumes on the next deploy if interrupted)"
+    curl -fsSL --retry 3 --max-time 900 -C - -o "$path.part" "https://huggingface.co/$LLM_REPO/resolve/$LLM_REV/$LLM_FILE" </dev/null || return 1
+    echo "$LLM_SHA  $path.part" | sha256sum -c --status - || { rm -f "$path.part"; echo "llm: wrong checksum after the download" >&2; return 1; }
+    mv "$path.part" "$path" || return 1
+  fi
+  chmod 644 "$path" # the container runs as another user
+}
+
+start_llm() {
+  llm_model || return 1
+  pull_image llm || return 1
+  docker compose up -d --no-deps llm </dev/null || return 1
+  wait_healthy llm 120
+}
+
+# The same values the api accepts (apps/api/src/env.ts); unset or anything else means `gemini`.
+chat_mode="$(sed -n 's/^AI_CHAT_MODE=//p' ../env/api.env | tr -d '[:space:]')"
+case "$chat_mode" in
+  local | gemini_first | local_first)
+    if start_llm; then
+      echo "llm: healthy (AI_CHAT_MODE=$chat_mode)"
+    else
+      echo "llm: warn: not running (status=${HEALTH_STATUS:-none}), the api answers without the local model" >&2
+      docker compose logs --tail 40 llm </dev/null >&2 || true
+    fi
+    ;;
+  *)
+    docker compose stop llm </dev/null || echo "llm: warn: could not stop it" >&2
+    echo "llm: off (AI_CHAT_MODE is gemini)"
+    ;;
+esac
+
 prune_images
 echo "api-$NEW is live ($TAG)"

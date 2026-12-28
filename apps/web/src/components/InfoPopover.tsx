@@ -24,13 +24,13 @@ const PANEL_WIDTH = 320 // w-80
 const PANEL_MAX_HEIGHT = 320 // max-h-80
 const VIEWPORT_MARGIN = 16
 
-type Placement = { left: number; top?: number; bottom?: number; maxHeight: number }
+type Placement = { left: number; top?: number; bottom?: number; maxHeight: number; host: HTMLElement }
 
 /**
  * "?" button that opens a static explanatory panel on hover or click/tap — a
  * content-agnostic sibling of FieldInfoButton (which is stats-query-driven).
  *
- * The panel is portaled to `document.body` and positioned with `fixed` coordinates
+ * The panel is portaled to `document.body` (inside a modal `<dialog>`: to that dialog, the rest of the page is inert) and positioned with `fixed` coordinates
  * computed from the button's own bounding rect, clamped to the viewport — rendering
  * it inline (`absolute` inside the trigger) let any ancestor's `overflow: hidden`
  * (e.g. ResultCard's clipped watermark layer) truncate it before you could scroll
@@ -122,6 +122,7 @@ export default function InfoPopover({
 
     setPlacement({
       left,
+      host: buttonRef.current.closest('dialog') ?? document.body,
       maxHeight: Math.min(PANEL_MAX_HEIGHT, openAbove ? spaceAbove : spaceBelow),
       ...(openAbove ? { bottom: window.innerHeight - rect.top + 4 } : { top: rect.bottom + 4 })
     })
@@ -139,16 +140,23 @@ export default function InfoPopover({
       handleClose()
     }
     // Escape dismisses a hover/focus-opened panel too (WCAG 1.4.13), not only a pinned one.
+    // Inside a dialog the same key would also close the dialog, so it is consumed here (capture phase, before anyone else).
     function handleKeyDown(e: KeyboardEvent): void {
-      if (e.key === 'Escape') handleClose()
+      if (e.key !== 'Escape') return
+      if (buttonRef.current?.closest('dialog')) {
+        e.preventDefault()
+        e.stopPropagation()
+        if (panelRef.current?.contains(document.activeElement)) focusTriggerQuietly()
+      }
+      handleClose()
     }
     window.addEventListener('scroll', handleScroll, true)
     window.addEventListener('resize', handleClose)
-    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('keydown', handleKeyDown, true)
     return (): void => {
       window.removeEventListener('scroll', handleScroll, true)
       window.removeEventListener('resize', handleClose)
-      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keydown', handleKeyDown, true)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleClose is stable enough for this listener's lifetime
   }, [visible])
@@ -295,7 +303,7 @@ export default function InfoPopover({
               <div className="px-1.5">{children}</div>
             </div>
           </div>,
-          document.body
+          placement.host
         )}
     </>
   )

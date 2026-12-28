@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { CHAT_MODES } from '@carplates/shared'
+import type { ChatMode } from '@carplates/shared'
 
 const boolish = z
   .enum(['true', 'false', '1', '0', ''])
@@ -101,6 +103,12 @@ const envSchema = z.object({
   GEMINI_API_KEY: z.string().min(1).optional(),
   /** Verified against models.list on 2026-12-10 (docs/ai-chat-plan.md "Phase B decisions"). */
   GEMINI_CHAT_MODEL: z.string().min(1).default('gemini-3.5-flash-lite'),
+  /** Who answers the chat (docs/local-llm-plan.md): `gemini` | `local` | `gemini_first` | `local_first`. A string, so a typo cannot stop the API (see `aiChatProvider`). */
+  AI_CHAT_MODE: z.string().default('gemini'),
+  /** Root of the local model server, without `/v1` (llama-server; LM Studio in dev). Used in every mode except `gemini`. */
+  LOCAL_LLM_URL: z.string().url().default('http://localhost:1234'),
+  /** `local_first`: how long to wait for the local model's first word before Gemini takes over. */
+  AI_CHAT_LOCAL_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60_000).default(15_000),
   /** Gemini calls per day (a tool question costs 2), counted per America/Los_Angeles day like Google's quota (free tier: 500 RPD). */
   AI_DAILY_BUDGET: z.coerce.number().int().min(1).max(100_000).default(400),
 
@@ -267,9 +275,28 @@ export const lokiEnabled = (env: Env): boolean => Boolean(env.LOKI_URL)
 export const cmsDraftsEnabled = (env: Env): boolean => Boolean(env.CMS_URL && env.CMS_DRAFTS_TOKEN)
 export const cmsStoryCreateEnabled = (env: Env): boolean => Boolean(env.CMS_URL && env.CMS_STORY_CREATE_TOKEN)
 export const marketEnabled = (env: Env): boolean => Boolean(env.CARAPIS_API_KEY)
-/** Which model answers the chat: the dev fake wins when `AI_CHAT_FAKE` is set (never in production), else Gemini when a key exists. */
-export const aiChatProvider = (env: Env): 'fake' | 'gemini' | null => {
+export const DEFAULT_CHAT_MODE: ChatMode = 'gemini'
+
+const knownChatMode = (value: string): ChatMode | undefined => CHAT_MODES.find(m => m === value.trim())
+
+/**
+ * Who answers the chat: the dev fake wins when `AI_CHAT_FAKE` is set (never in production), else `AI_CHAT_MODE`.
+ * Without a Gemini key, `gemini` means the chat is off (null) and the other modes act as `local`.
+ */
+export const aiChatProvider = (env: Env): 'fake' | ChatMode | null => {
   if (env.AI_CHAT_FAKE && env.NODE_ENV !== 'production') return 'fake'
-  return env.GEMINI_API_KEY ? 'gemini' : null
+  const mode = knownChatMode(env.AI_CHAT_MODE) ?? DEFAULT_CHAT_MODE
+  if (env.GEMINI_API_KEY) return mode
+  return mode === 'gemini' ? null : 'local'
+}
+
+/** What to log at boot when `AI_CHAT_MODE` is not followed as written. */
+export const aiChatModeWarning = (env: Env): string | null => {
+  if (!env.AI_CHAT_MODE.trim()) return null
+  const mode = knownChatMode(env.AI_CHAT_MODE)
+  if (!mode) return `unknown AI_CHAT_MODE, using ${DEFAULT_CHAT_MODE}`
+  if ((mode === 'gemini_first' || mode === 'local_first') && !env.GEMINI_API_KEY)
+    return `AI_CHAT_MODE=${mode} without GEMINI_API_KEY acts as local`
+  return null
 }
 export const pixabayEnabled = (env: Env): boolean => Boolean(env.PIXABAY_API_KEY)

@@ -12,7 +12,7 @@ function serviceWith(results: Array<Array<Record<string, unknown>>>): ChatQualit
 
 describe('ChatQualityService', () => {
   it('maps an empty window to zeros and null percentiles', async () => {
-    const res = await serviceWith([[{}], [], [], [], [{}]]).quality({ days: 30 })
+    const res = await serviceWith([[{}], [], [], [], [{}], [], []]).quality({ days: 30 })
     expect(res.days).toBe(30)
     expect(res.totals).toMatchObject({
       answers: 0,
@@ -57,7 +57,9 @@ describe('ChatQualityService', () => {
           msDone: 5
         }
       ],
-      [{ calls: 5, errors: 2 }]
+      [{ calls: 5, errors: 2 }],
+      [{ provider: 'local', answers: 3, p50FirstToken: 3500.5 }],
+      [{ reason: 'live_data', count: 1 }]
     ]).quality({ days: 7 })
     expect(res.totals).toMatchObject({
       p50FirstToken: 413,
@@ -67,6 +69,8 @@ describe('ChatQualityService', () => {
       toolErrors: 2,
       withSources: 3
     })
+    expect(res.byProvider).toEqual([{ provider: 'local', answers: 3, p50FirstToken: 3501 }])
+    expect(res.fallbacks).toEqual([{ reason: 'live_data', count: 1 }])
     expect(res.errorsByDay).toEqual([{ day: '2026-12-11', code: 'unavailable', count: 1 }])
     expect(res.downvoted[0]).toMatchObject({ id: 'a', reason: null, tools: [{ name: 'plate', ms: 10, ok: false }] })
   })

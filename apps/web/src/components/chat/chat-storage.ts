@@ -1,4 +1,10 @@
-import { CHAT_RATING_REASONS, CHAT_RATINGS, chatSourceSchema } from '@carplates/shared'
+import {
+  CHAT_FALLBACK_REASONS,
+  CHAT_MODEL_KINDS,
+  CHAT_RATING_REASONS,
+  CHAT_RATINGS,
+  chatSourceSchema
+} from '@carplates/shared'
 import { z } from 'zod'
 
 import { CHAT_STORED_CONVERSATIONS, CHAT_STORED_TURNS } from './helpers'
@@ -7,6 +13,12 @@ import type { ChatTurn } from './types'
 const KEY = 'carplates.chat.conversations'
 /** The single kept conversation of the first version; moved into the list on the first read. */
 const LEGACY_KEY = 'carplates.chat.history'
+
+const modelSchema = z.object({
+  kind: z.enum(CHAT_MODEL_KINDS),
+  name: z.string().max(100),
+  fallback: z.enum(CHAT_FALLBACK_REASONS).optional()
+})
 
 const turnsSchema = z
   .array(
@@ -17,7 +29,10 @@ const turnsSchema = z
       // Feedback state of an answer (ids and enums only): a reopened chat shows the thumb, and the id lets a late citation click reach the same trace row.
       answerId: z.string().uuid().optional(),
       rating: z.enum(CHAT_RATINGS).optional(),
-      reason: z.enum(CHAT_RATING_REASONS).optional()
+      reason: z.enum(CHAT_RATING_REASONS).optional(),
+      // Who answered, so a reopened chat shows the same chip and handover.
+      model: modelSchema.optional(),
+      asked: modelSchema.optional()
     })
   )
   .max(CHAT_STORED_TURNS)
@@ -47,13 +62,15 @@ function write(list: readonly StoredChat[]): void {
       const plain = list.map(({ id, updatedAt, turns }) => ({
         id,
         updatedAt,
-        turns: turns.map(({ role, text, sources, answerId, rating, reason }) => ({
+        turns: turns.map(({ role, text, sources, answerId, rating, reason, model, asked }) => ({
           role,
           text,
           sources,
           answerId,
           rating,
-          reason
+          reason,
+          model,
+          asked
         }))
       }))
       localStorage.setItem(KEY, JSON.stringify(plain))
