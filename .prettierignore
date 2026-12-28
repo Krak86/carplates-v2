@@ -54,6 +54,10 @@ contracts/schemas
 .claude/skills/blueprint
 .claude/skills/wp-abilities-api
 .claude/skills/wp-wpcli-and-ops
+.claude/skills/dotnet-webapi
+.claude/skills/author-component
+.claude/skills/collect-user-input
+.claude/skills/fetch-and-send-data
 docs/vendored-skills-licenses
 .angular
 apps/admin-ng/public/graphiql

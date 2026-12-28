@@ -2142,7 +2142,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [ ] ⏳ 7.8 Plugin v2: the embed widget (blocked by `docs/assistant-plan.md`)
 - [ ] Phase 9 (plan 2026-12-19): polyglot prep, no new host. Each box is one session (<= ~150k tokens); details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phases 9-12"
   - [x] 9.1 `pnpm export:contracts`: JSON Schemas from the shared Zod schemas into `contracts/schemas/`, CI freshness check
-  - [ ] 9.2 `.claude/rules/java-spring.md` + `dotnet.md`, `new-technology` verdicts for Spring and .NET
+  - [x] 9.2 `.claude/rules/java-spring.md` + `dotnet.md`, `new-technology` verdicts for Spring and .NET
   - [ ] 9.3 Exact pins (Boot 4.2.x, Java 25, .NET 10, Gradle, NuGet, image digests) in "Version pins", `apps.yml` jobs `spring` / `dotnet`, Dependabot
 - [ ] Phase 10 (plan 2026-12-19): Spring Boot 4.2 on Java 25 `services/spring`, one image `carsua-spring`, profiles `render` + `console`
   - [ ] 10.1 Skeleton: Gradle, Modulith, config + JSON logs, Dockerfile with `test` stage, local compose, healthy

@@ -8,6 +8,7 @@
 
 ## Decisions log
 
+- 2026-12-28: **Agent tooling for Spring and .NET (step 9.2).** Adopted: the `microsoft-learn` docs MCP (open, read-only) and four skills from `dotnet/skills` @ 33c0c74 (`dotnet-webapi`, `author-component`, `collect-user-input`, `fetch-and-send-data`). Spring: **nothing official** (no skills repo, docs MCP or `llms.txt`), so `.claude/rules/java-spring.md` + docs.spring.io; Gradle has `llms.txt` only. Rejected: the `dotnet-test` skills (they trigger for any language) and the NuGet MCP (needs a .NET SDK on the host). Deferred to 11.3: the Testcontainers for .NET skill. Full list: `docs/vendored-skills.md`.
 - 2026-12-23: **WordPress 7.2, the latest stable; no LTS exists** (wordpress.org maintains only the newest series). The plugin itself supports 6.9+ and PHP 8.1+, because partner sites lag behind.
 - 2026-12-23: **No headless WordPress** (owner). Strapi + Astro already do that job on `data.carsua.app`, and the plugin must be shown on a normal themed page, the way partners will use it. WPGraphQL is not installed.
 - 2026-12-23: **WordPress AI: the open-source parts only** (agent skills, MCP Adapter, optionally the `ai` plugin). WordPress Agent and the hosted WordPress.com MCP are tied to WordPress.com or Jetpack. Phase 7 may run while Phase 6 is open; only its VPS boxes (7.4+) wait for 6.9.
@@ -377,7 +378,11 @@ Why: the learning playground has Node, React, Angular, Vue and PHP; this adds th
 - [x] 9.1 `scripts/src/export-contracts.ts` + `pnpm export:contracts`: `z.toJSONSchema` of the shared schemas the new services use (starts with the ones from 10.2 / 11.5, grows later) into `contracts/schemas/*.json`, committed, CI fails when stale (like the codegen check). Moved here from alt-backends step 1.2. Done 2026-12-28: the 10.2 / 11.5 schemas do not exist yet, so it exports the 1.2 slice (12 files); the freshness check is `scripts/src/export-contracts.test.ts` (runs in `pnpm test`, so in CI).
 
   **Handoff (2026-12-28, end of 9.1):** nothing but the freshness test reads `contracts/` yet. Next = 9.2, docs and rules only: write the two rule files from "Rules for all of Phases 9-12", run the `new-technology` skill for Spring and .NET (verdicts in the decisions log and `docs/vendored-skills.md`).
-- [ ] 9.2 `.claude/rules/java-spring.md` and `.claude/rules/dotnet.md` (path-scoped, like `alpr-python.md`): the Docker-only rules above, naming, test layout, no `latest`. `new-technology` verdicts for Spring and .NET (vendor agent skills, Microsoft Learn MCP, docs MCP, llms.txt) recorded in the decisions log.
+
+- [x] 9.2 `.claude/rules/java-spring.md` and `.claude/rules/dotnet.md` (path-scoped, like `alpr-python.md`): the Docker-only rules above, naming, test layout, no `latest`. `new-technology` verdicts for Spring and .NET (vendor agent skills, Microsoft Learn MCP, docs MCP, llms.txt) recorded in the decisions log. Done 2026-12-28.
+
+  **Handoff (2026-12-28, end of 9.2):** docs, rules and agent tooling only; `services/spring` and `services/dotnet` do not exist. Next = 9.3. Settle there: Testcontainers needs a Docker daemon, which a Dockerfile `test` stage run by `docker build` does not have, so the `spring` / `dotnet` jobs need a second step for those tests (both rule files keep build-time tests daemon-free). Also: look versions up at the source (Maven Central, `services.gradle.org/versions/current`, the NuGet API, registry digests; the NuGet MCP was rejected), and check what Dependabot does with a `directory` that does not exist yet before adding the `gradle` / `nuget` entries.
+
 - [ ] 9.3 Exact pins looked up (Maven Central, Gradle, NuGet, image digests; the "not checked yet" rows of the JVM / .NET table) into PLAN.md "Version pins"; `apps.yml` jobs `spring` (`services/spring/**`, `contracts/**`) and `dotnet` (`services/dotnet/**`, `contracts/**`), skipped until the folders exist; Dependabot ecosystems `gradle`, `nuget` and the new Dockerfiles; image scan with the same severity gate as `apps/api`.
 
 #### Phase 10 - Spring Boot `services/spring` (image `carsua-spring`, profiles `render` and `console`)
