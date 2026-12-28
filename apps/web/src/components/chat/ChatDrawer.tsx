@@ -23,7 +23,7 @@ import {
   saveConversation
 } from './chat-storage'
 import type { StoredChat } from './chat-storage'
-import { applyRating, chatPersonaIndex, chatShareUrl, isChatBusy, prefillFromParam } from './helpers'
+import { applyRating, chatHelperIndex, chatPersonaIndex, chatShareUrl, isChatBusy, prefillFromParam } from './helpers'
 import { useChatActions } from './use-chat-actions'
 import { useChatResize } from './use-chat-resize'
 import { useVisualViewport } from './use-visual-viewport'
@@ -60,6 +60,7 @@ export default function ChatDrawer(): ReactNode {
   const { user } = useSession()
   const chatUser = user ? { avatarUrl: user.avatarUrl, label: user.name ?? user.email ?? null } : null
   const personaIndex = chatPersonaIndex(turns[0]?.text ?? '')
+  const helperIndex = chatHelperIndex(turns[0]?.text ?? '')
   const busy = isChatBusy(phase)
   const locked = phase === 'error' && error === 'rate'
   const canRetry = (phase === 'error' && error === 'unavailable') || phase === 'cancelled'
@@ -96,6 +97,13 @@ export default function ChatDrawer(): ReactNode {
     if (phase === 'streaming' && !wasBusy) announce(t('chat.live.started'))
     else if (phase === 'done') announce(t('chat.live.finished'))
   }, [phase, t])
+
+  // One extra announcement when a colleague joins the answer being written.
+  const helperJoined = busy && !!turns[lastIndex]?.model?.fallback
+  const helperName = t(`chat.persona.${helperIndex}`)
+  useEffect(() => {
+    if (helperJoined) announce(t('chat.live.joined', { name: helperName }))
+  }, [helperJoined, helperName, t])
 
   // Every finished (or stopped / failed) answer is kept on this device, so closing, a link click or a reload loses nothing.
   // Saving is an external-system sync (localStorage); a running answer is saved when it ends.
@@ -338,6 +346,7 @@ export default function ChatDrawer(): ReactNode {
                         key={i}
                         turn={turn}
                         personaIndex={personaIndex}
+                        helperIndex={helperIndex}
                         user={chatUser}
                         onNavigate={keepAndLeave}
                         onRate={answerId ? (rating, reason): void => rateAnswer(answerId, rating, reason) : undefined}

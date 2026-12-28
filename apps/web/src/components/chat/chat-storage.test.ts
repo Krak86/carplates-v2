@@ -24,6 +24,13 @@ describe('chat-storage', () => {
     expect(loadConversations()[0]?.turns[1]).toMatchObject({ answerId: id, rating: 'down', reason: 'wrong' })
   })
 
+  it('keeps who answered, so a reopened chat shows the same handover', () => {
+    const model = { kind: 'cloud', name: 'gemini-x', fallback: 'slow' } as const
+    const asked = { kind: 'local', name: 'Gemma 4 E2B' } as const
+    saveConversation('a', [turn('q'), { ...turn('a', 'assistant'), model, asked }])
+    expect(loadConversations()[0]?.turns[1]).toMatchObject({ model, asked })
+  })
+
   it('reads a conversation saved before ratings existed', () => {
     localStorage.setItem(
       'carplates.chat.conversations',

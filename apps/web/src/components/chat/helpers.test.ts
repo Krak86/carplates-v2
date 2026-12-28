@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import {
   CHAT_WIDTH_MIN,
+  CHAT_PERSONAS,
+  chatHelperIndex,
+  chatPersonaIndex,
   applyRating,
   chatShareUrl,
   clampChatWidth,
@@ -224,5 +227,33 @@ describe('drawer width and share link', () => {
     expect(prefillFromParam(null)).toBe('')
     expect(prefillFromParam('x'.repeat(5000))).toHaveLength(1000)
     expect(prefillFromParam('check AA1234BB please')).not.toContain('AA1234BB')
+  })
+})
+
+describe('reduceChat model events', () => {
+  const local = { type: 'model', kind: 'local', name: 'Gemma 4 E2B' } as const
+  const cloud = { type: 'model', kind: 'cloud', name: 'gemini-x' } as const
+  const last = (actions: ChatAction[]) => run(actions, asked()).turns[1]
+
+  it('names the model, then keeps the first one when a colleague joins', () => {
+    expect(last([local])).toMatchObject({ model: { kind: 'local' }, asked: undefined })
+    expect(last([local, { ...cloud, fallback: 'slow' }])).toMatchObject({
+      model: { kind: 'cloud', fallback: 'slow' },
+      asked: { kind: 'local' }
+    })
+  })
+
+  it('has no first model on a direct handover', () => {
+    expect(last([{ ...cloud, fallback: 'live_data' }])?.asked).toBeUndefined()
+  })
+
+  it('drops the chip and the colleague on a fixed reply', () => {
+    const turn = last([local, { ...cloud, fallback: 'slow' }, { type: 'fixed_reply' }, { type: 'token', text: 'x' }])
+    expect([turn?.model, turn?.asked, turn?.text]).toEqual([undefined, undefined, 'x'])
+  })
+
+  it('picks the next persona as the helper', () => {
+    for (const seed of ['', 'a', 'b', 'c', 'd'])
+      expect(chatHelperIndex(seed)).toBe((chatPersonaIndex(seed) + 1) % CHAT_PERSONAS.length)
   })
 })

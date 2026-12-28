@@ -109,6 +109,20 @@ export function reduceChat(state: ChatState, action: ChatAction): ChatState {
   if (!isChatBusy(state.phase)) return state
 
   switch (action.type) {
+    case 'model': {
+      const { kind, name, fallback } = action
+      return {
+        ...state,
+        turns: patchLast(state.turns, t => ({
+          ...t,
+          model: { kind, name, fallback },
+          asked: fallback ? t.model : undefined
+        }))
+      }
+    }
+    // No model wrote the text that follows: no chip, and nobody joined.
+    case 'fixed_reply':
+      return { ...state, turns: patchLast(state.turns, t => ({ ...t, model: undefined, asked: undefined })) }
     case 'abort':
       return { ...state, phase: 'cancelled' }
     case 'fail':
@@ -179,4 +193,9 @@ export function chatPersonaIndex(seed: string): number {
   let h = 0
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0
   return h % CHAT_PERSONAS.length
+}
+
+/** The colleague who joins at a switch: the persona after the conversation's main one. */
+export function chatHelperIndex(seed: string): number {
+  return (chatPersonaIndex(seed) + 1) % CHAT_PERSONAS.length
 }

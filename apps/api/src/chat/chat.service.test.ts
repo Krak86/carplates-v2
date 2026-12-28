@@ -38,7 +38,7 @@ describe('ChatService.stream', () => {
 
   it('streams tokens and ends with done', async () => {
     const events = await run(service, 'hello')
-    expect(events[0]).toMatchObject({ type: 'token' })
+    expect(events.slice(0, 2)).toMatchObject([{ type: 'model', kind: 'cloud' }, { type: 'token' }])
     expect(events.at(-1)).toEqual({ type: 'done' })
     expect(
       events
@@ -77,9 +77,19 @@ describe('ChatService.stream', () => {
 
   it('shows a tool round and a source chip for !tool', async () => {
     const types = (await run(service, '!tool')).map(e => e.type)
-    expect(types.slice(0, 2)).toEqual(['tool_start', 'tool_end'])
+    expect(types.slice(0, 3)).toEqual(['model', 'tool_start', 'tool_end'])
     expect(types).toContain('sources')
   })
+
+  it('switches to a colleague for the magic questions, and replies with no model for !fixed', async () => {
+    const [slow, live, fixed] = await Promise.all(['!slow', '!live', '!fixed'].map(q => run(service, q)))
+    expect(slow?.filter(e => e.type === 'model')).toMatchObject([
+      { kind: 'local' },
+      { kind: 'cloud', fallback: 'slow' }
+    ])
+    expect(live?.filter(e => e.type === 'model')).toMatchObject([{ kind: 'cloud', fallback: 'live_data' }])
+    expect(fixed?.slice(0, 3).map(e => e.type)).toEqual(['model', 'fixed_reply', 'token'])
+  }, 15_000)
 
   it('saves one trace per answer and puts its id in done', async () => {
     const saved: { id: string; trace: ChatTrace }[] = []

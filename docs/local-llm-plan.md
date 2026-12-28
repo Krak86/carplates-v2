@@ -77,7 +77,7 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 - [x] 3. API groundwork
 - [x] 4. Provider and modes
 - [x] 5. Record who answered
-- [ ] 5b. Model chip and colleague handover
+- [x] 5b. Model chip and colleague handover
 - [ ] 6. VPS container and deploy
 - [ ] 7. Texts, docs, switch on
 - [ ] 8. Local tool calls (optional) - cancelled, 1b failed
@@ -183,6 +183,7 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 - Reuse `InfoPopover` for `?`. It renders into `document.body`, which is inert behind the chat's modal `<dialog>`: render into the closest `dialog` when there is one, check its position and that Escape closes only the popover.
 - `FakeChatProvider` sends the events too, including a delayed switch, so chip and handover can be checked without any model.
 - Tests: reducer, storage, drawer (axe), one e2e handover.
+- **Done 2026-12-28:** `ChatModelBadge.tsx` (chip and `?`), `ChatHandover.tsx`, `model` / `asked` on a kept turn. `InfoPopover` now renders into the enclosing `<dialog>` and consumes Escape there. `FakeChatProvider` magic first words: `!local`, `!slow`, `!notfound`, `!live`, `!down`, `!limit`, `!fixed`. Unit tests, chat e2e and a browser check (desktop, phone width, reduced motion, English only) pass; not tried with a real screen reader or a real model.
 
 ### 6. VPS container and deploy (about 60-80k)
 
@@ -192,6 +193,8 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 - **From session 4:** not wired yet, so production runs on the `gemini` default. Set `LOCAL_LLM_URL` to the `llm` service (the default is `localhost:1234`, for dev). Write no empty `LOCAL_LLM_URL` or `AI_CHAT_LOCAL_TIMEOUT_MS` line: the API would refuse to boot (an empty `AI_CHAT_MODE` is fine).
 - Register the new runtime and model where resources are listed: the llama.cpp image (tag + digest) and the model file (repo, revision, sha256) in `PLAN.md` "Version pins"; in `docs/deploy.md` the service, its memory and CPU in the sizing section, `/opt/carsua/models` (not backed up, downloaded again) and `AI_CHAT_MODE` among the variables.
 - Check: does `security-images.yml` scan the new image; do the container logs (Vector reads them) stay free of question and answer text; pull with `pull_image` (the first pull in session 2 failed once with `connection reset by peer`).
+- **From session 5b:** `gemini` mode also sends a `model` event, so after the next deploy every Gemini answer shows a **Cloud** chip with a `?` (model id, where it runs). That is the one visible change to expect in "works as before". No new env var, migration or dependency.
+- Read: `infra/docker-compose.prod.yml`, `infra/vps/deploy-api.sh` and `llm-bench.sh`, `infra/ci/sync-env.sh`, `.github/workflows/deploy-api.yml` and `security-images.yml`; grep headings in `docs/deploy.md` and `PLAN.md`; in `apps/api/src/env.ts` only the three chat variables.
 - **You:** deploy with mode `gemini`, confirm the chat works as before.
 
 ### 7. Texts, docs, switch on (about 60-80k)
@@ -200,6 +203,7 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 - `docs-after-feature` skill; "After deploy" boxes in `PLAN.md`.
 - About page (`SOURCES` in `apps/web/src/routes/AboutRoute.tsx` + `about.source.*`, ua / ru / en): a card for the model (Gemma 4 E2B, Google, Apache-2.0; Google's QAT GGUF) and one for llama.cpp (MIT), next to `gemini` and `e5`. Name the model that was actually pinned.
 - `README.md` (the chat can answer from a local model), `docs/features-reference.md` chat section (modes, chip, handover), release entry. Include what session 5 added to the admin Chat quality tab.
+- **From session 5b:** chip and handover are built; the **Cloud** chip goes live with the first deploy, before this session, so the release entry covers it. The About and features texts may describe the chip and handover as they are in `ChatModelBadge.tsx` / `ChatHandover.tsx`. The ua / ru handover texts were not looked at on screen: check them in the browser (dev, `AI_CHAT_FAKE=true`, first word `!slow`).
 - **You:** set `gemini_first` (local is used only when Gemini cannot answer), re-run "Deploy API", ask in ua / ru / en, watch the admin numbers and `docker stats` for a week, then try `local_first`. **Rollback = `gemini`.**
 
 ### 8. Local tool calls (optional, about 70-90k)

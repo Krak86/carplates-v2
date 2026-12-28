@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { i18nReady } from '@/i18n'
+import { useAnnouncerStore } from '@/store/announcer-store'
 import { useUiStore } from '@/store/ui-store'
 import { expectNoA11yViolations } from '@/test/axe'
 
@@ -236,6 +237,47 @@ describe('ChatDrawer', () => {
       'true'
     )
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('shows a colleague joining, with the reason and the model behind "?", and Escape closes only that', async () => {
+    const encoder = new TextEncoder()
+    let stream!: ReadableStreamDefaultController<Uint8Array>
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        stream = controller
+      }
+    })
+    const push = (event: object): void => stream.enqueue(encoder.encode(frame(event)))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body, { status: 200 })))
+    const { baseElement } = renderDrawer()
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'hello' } })
+    fireEvent.click(screen.getByRole('button', { name: /Надіслати|Send/ }))
+
+    push({ type: 'model', kind: 'local', name: 'Gemma 4 E2B' })
+    expect(await screen.findByText(/^(Local|Локальна)$/)).toBeInTheDocument()
+    expect(screen.queryByTestId('chat-handover')).not.toBeInTheDocument()
+
+    push({ type: 'model', kind: 'cloud', name: 'gemini-x', fallback: 'slow' })
+    expect(await screen.findByTestId('chat-handover')).toBeInTheDocument()
+    expect(screen.getByText(/Asking a colleague|Прошу допомоги/)).toBeInTheDocument()
+    expect(useAnnouncerStore.getState().text).toMatch(/joined to help|На допомогу долучається/)
+    push({ type: 'token', text: 'From the colleague' })
+    push({ type: 'done' })
+    stream.close()
+    expect(await screen.findByText('From the colleague')).toBeInTheDocument()
+    expect(screen.getByText(/^(Cloud|Хмарна)$/)).toBeInTheDocument()
+    await expectNoA11yViolations(baseElement)
+
+    const why = screen.getByRole('button', { name: /Why a colleague|Чому допомагає/ })
+    fireEvent.click(why)
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/too slow|надто повільно/)
+    expect(screen.getAllByRole('dialog')[0]).toContainElement(screen.getByRole('tooltip'))
+    expect(fireEvent.keyDown(why, { key: 'Escape' })).toBe(false)
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /About the model|Про модель/ }))
+    expect(screen.getByRole('tooltip')).toHaveTextContent('gemini-x')
+    await waitFor(() => expect(localStorage.getItem('carplates.chat.conversations')).toContain('"fallback":"slow"'))
   })
 
   it('shows a friendly message and locks the input on 429', async () => {
