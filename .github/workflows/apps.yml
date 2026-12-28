@@ -4,6 +4,7 @@ name: Apps
 # one-line change in apps/admin-vue never runs the React/API suite (ci.yml keeps web/api/packages) and vice versa.
 # Each phase fills in its job's steps; a job whose app folder has no changes is skipped. admin-ng and admin-vue also check that the committed
 # codegen output is current. `build` of admin-vue runs `vue-tsc --noEmit` first, so type errors fail it (there is no separate type-check step).
+# spring and dotnet test, build and scan their images through Docker (infra/ci/service-test.sh) and stay skipped while their folder is missing.
 # Deploys are not here: deploy.yml (VPS pieces), Cloudflare Pages (landing) and Vercel (console).
 
 on:
@@ -11,6 +12,11 @@ on:
 
 permissions:
   contents: read
+
+# Keep in sync with security.yml and security-images.yml.
+env:
+  TRIVY_VERSION: 0.76.2
+  TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
 
 concurrency:
   group: apps-${{ github.ref }}
@@ -30,6 +36,9 @@ jobs:
       landing: ${{ steps.filter.outputs.landing }}
       console: ${{ steps.filter.outputs.console }}
       wp-carsua: ${{ steps.filter.outputs.wp-carsua }}
+      # `contracts/**` matches before the service exists, so these two also need the folder.
+      spring: ${{ steps.filter.outputs.spring == 'true' && steps.exists.outputs.spring == 'true' }}
+      dotnet: ${{ steps.filter.outputs.dotnet == 'true' && steps.exists.outputs.dotnet == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -55,6 +64,19 @@ jobs:
               - 'packages/shared/**'
             wp-carsua:
               - 'apps/wp-carsua/**'
+            spring:
+              - 'services/spring/**'
+              - 'contracts/**'
+              - 'packages/db/migrations/**'
+            dotnet:
+              - 'services/dotnet/**'
+              - 'contracts/**'
+              - 'packages/db/migrations/**'
+      - id: exists
+        run: |
+          for service in spring dotnet; do
+            if [ -d "services/$service" ]; then echo "$service=true"; else echo "$service=false"; fi >> "$GITHUB_OUTPUT"
+          done
 
   admin-ng:
     needs: changes
@@ -127,6 +149,43 @@ jobs:
       - run: pnpm --filter @carplates/console lint
       - run: pnpm --filter @carplates/console test
       - run: pnpm --filter @carplates/console build
+
+  spring:
+    needs: changes
+    if: needs.changes.outputs.spring == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Base images and Testcontainers' Postgres base come from Docker Hub. Skipped quietly where secrets are absent (fork PRs, Dependabot).
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        continue-on-error: true
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - run: bash infra/ci/install-trivy.sh
+      - run: bash infra/ci/service-test.sh carsua-spring services/spring services/spring/Dockerfile
+
+  dotnet:
+    name: dotnet (${{ matrix.app }})
+    needs: changes
+    if: needs.changes.outputs.dotnet == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [valuation, partners]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Base images and Testcontainers' Postgres base come from Docker Hub. Skipped quietly where secrets are absent (fork PRs, Dependabot).
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        continue-on-error: true
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - run: bash infra/ci/install-trivy.sh
+      - run: bash infra/ci/service-test.sh carsua-${{ matrix.app }} services/dotnet services/dotnet/${{ matrix.app }}.Dockerfile
 
   # Strapi is outside the pnpm workspace (own npm lockfile), so no setup-node-pnpm.
   cms:

@@ -3,6 +3,7 @@ paths:
   - 'services/dotnet/**'
   - 'apps/api-dotnet/**'
   - 'infra/vps/deploy-dotnet.sh'
+  - 'infra/ci/service-test.sh'
 ---
 
 # .NET 10 (`services/dotnet`, images `carsua-valuation` and `carsua-partners`)
@@ -22,10 +23,18 @@ Skills: `dotnet-webapi`, `author-component`, `collect-user-input`, `fetch-and-se
 ## Docker only
 
 - No .NET SDK on the dev machine: never run `dotnet` on the host, and do not install one (`setup-local-sdk` and the NuGet MCP are not used). Build, test and run through the Dockerfiles and compose.
-- Dockerfile stages: `build` (SDK), `test` (CI runs it), chiseled `aspnet` runtime. Testcontainers needs a Docker daemon, which `docker build` does not give: keep build-time tests daemon-free; how CI runs the rest is settled at step 9.3.
+- Dockerfile stages: `build` (SDK), `test`, chiseled `aspnet` runtime (`-chiseled-extra` for `Carsua.Partners`: ua / ru / en need ICU). `docker build` has no Docker daemon, so tests run in two steps (CI contract below).
 - Runtime: non-root, `read_only` + tmpfs, exec-form `ENTRYPOINT`, `HEALTHCHECK` (chiseled has no shell or curl: the app probes itself), `mem_limit`, `stop_grace_period`, `HostOptions.ShutdownTimeout`.
 - Config from env only: options + `ValidateOnStart`, fail fast. DB timeouts use the same `DB_*` names as `apps/api/src/env.ts`.
 - JSON console logs with the redaction of `apps/api/src/common/redacting-logger.ts` (plates, VINs, emails, IPs), unit-tested.
+
+## CI contract (decided at 9.3; `apps.yml` + `infra/ci/service-test.sh`)
+
+- Two files, `services/dotnet/valuation.Dockerfile` and `partners.Dockerfile` (context = `services/dotnet`). The last stage is the runtime and must not depend on `test`.
+- `test` stage: `RUN` runs the daemon-free tests. Its `WORKDIR` holds `integration-test.sh`, which CI runs with `docker run … sh integration-test.sh` and the Docker socket mounted (Testcontainers starts sibling containers; the stage stays root so it can open the socket).
+- Restore dependencies into **image layers**, not `RUN --mount=type=cache`, or that run downloads them again.
+- Tests read `contracts/` and the migrations from named build contexts: `COPY --from=contracts`, `COPY --from=migrations` (locally: compose `additional_contexts`).
+- Postgres image name comes from `CARSUA_POSTGRES_IMAGE` (default `carsua-postgres:ci`, built from `infra/postgres`), never a literal.
 
 ## Pins (no `latest`)
 
@@ -43,7 +52,8 @@ Skills: `dotnet-webapi`, `author-component`, `collect-user-input`, `fetch-and-se
 ## Tests
 
 - `tests/<Project>.Tests`, one per source project, mirroring its folders.
-- xUnit, bUnit for components. Testcontainers tests carry `[Trait("Category", "Integration")]` so the build stage can filter them out.
+- xUnit v3 on Microsoft.Testing.Platform (`global.json` `test.runner`), bUnit for components. Testcontainers tests carry `[Trait("Category", "Integration")]`: the `test` stage's `RUN` filters them out (`dotnet test --filter-not-trait Category=Integration`), `integration-test.sh` runs only them (`--filter-trait`).
+- Use `Testcontainers.PostgreSql` with `IAsyncLifetime`; not `Testcontainers.XunitV3` (built against xUnit 3.2, we are on 4.x).
 - Synthetic data only, never a real plate or VIN from the registry; never call production.
 
 ## Overrides of the vendored skills

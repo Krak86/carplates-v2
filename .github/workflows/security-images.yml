@@ -2,7 +2,7 @@ name: Security images
 
 # Split from security.yml so the image scan can be run alone from the Actions tab ("Run workflow").
 # Scans the newest SHA-tagged image in GHCR (no `:latest` is pushed any more; packages are public, docs/deploy.md): OS-package CVEs that a rebuild would fix.
-# Weekly + on demand. Keep TRIVY_VERSION / TRIVY_SHA256 in sync with security.yml.
+# Weekly + on demand. Keep TRIVY_VERSION / TRIVY_SHA256 in sync with security.yml and apps.yml.
 
 on:
   schedule:

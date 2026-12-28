@@ -74,6 +74,13 @@ by re-reading this section before bumping. `.github/dependabot.yml` `ignore` mir
   per-package `tsc` its `.tsbuildinfo` lived outside `dist/`, so `rm -rf dist`
   left a stale cache and tsc silently emitted nothing.
 
+- **Spring / .NET (pinned 2026-12-28, step 9.3; no service uses them yet, so no Dependabot job either).** Re-check at 10.1 / 11.1 and copy from here.
+  - JVM: Spring Boot `4.2.1`, Spring Modulith `2.2.0`, Gradle `9.9.4` (wrapper `distributionSha256Sum=b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b`). From the Boot BOM, no version of our own: Spring Framework 7.1.1, Security 7.2.1, Thymeleaf 3.1.7, JUnit Jupiter 6.1.3, Testcontainers 2.0.5, PostgreSQL JDBC 42.7.15. PDF libraries: step 10.3.
+  - Java images: `eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:4b8048a40721206a8880e8cd3a6a699fb3d94be4afb5c8ff587bbd8b303149a1` (build, test), `eclipse-temurin:25.0.5.1_2-jre-noble@sha256:e1f573688f5faf6da5726c0edc3a52bfd8b160f512532ba3aa5a37a79d5c9ffb` (runtime); `gradle:9.9.4-jdk25-noble@sha256:54f0395d71dc22fdead6084b929a7ef5d1f355bd2c0837e544ecced86daa3341` only to generate the wrapper once.
+  - .NET SDK `10.0.405` (`global.json`), runtime 10.0.16. Images: `mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60`, `mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled@sha256:b0d2fb5222beaf8dd6501192a8cafbef42a04fcfcc72602ecd4c4e756aacc2fb` (valuation), `mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled-extra@sha256:d423e62cc92855b5bfcd0ddde7d03d11731d5e689ec82f7e93a1756302a400a8` (partners: ICU).
+  - NuGet: `Microsoft.ML` + `Microsoft.ML.FastTree` `6.0.0`, `Npgsql` `10.0.4`, `Dapper` `2.1.100`, `Microsoft.AspNetCore.OpenApi` + `Microsoft.AspNetCore.Mvc.Testing` `10.0.16`, `xunit.v3` `4.0.4`, `Testcontainers.PostgreSql` `4.17.0`, `bunit` `2.15.2`.
+  - Held back: **Java 25** and **.NET 10** (LTS lines), `Npgsql` 10.x (11 comes with .NET 11).
+
 Everything else (React 19.3, React Router 8.4, Vite 8.3, vitest 5, Tailwind 4.3, TanStack
 Query 5, Zustand 5, i18next 26, `@sentry/*` 11, `posthog-js`, `drizzle-kit`
 0.31, `pg` 8, `fastify` 5, `csv-parse` 7, `unzipper`, `iconv-lite`, `tsx`,
@@ -2140,10 +2147,10 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [ ] 7.6 MCP Adapter + ability `carsua/insert-check-block` (own Access rule, Editor user)
   - [ ] 7.7 (optional) In-editor AI with the official `ai` plugin
   - [ ] ⏳ 7.8 Plugin v2: the embed widget (blocked by `docs/assistant-plan.md`)
-- [ ] Phase 9 (plan 2026-12-19): polyglot prep, no new host. Each box is one session (<= ~150k tokens); details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phases 9-12"
+- [x] Phase 9 (plan 2026-12-19): polyglot prep, no new host. Each box is one session (<= ~150k tokens); details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phases 9-12"
   - [x] 9.1 `pnpm export:contracts`: JSON Schemas from the shared Zod schemas into `contracts/schemas/`, CI freshness check
   - [x] 9.2 `.claude/rules/java-spring.md` + `dotnet.md`, `new-technology` verdicts for Spring and .NET
-  - [ ] 9.3 Exact pins (Boot 4.2.x, Java 25, .NET 10, Gradle, NuGet, image digests) in "Version pins", `apps.yml` jobs `spring` / `dotnet`, Dependabot
+  - [x] 9.3 Exact pins (Boot 4.2.x, Java 25, .NET 10, Gradle, NuGet, image digests) in "Version pins", `apps.yml` jobs `spring` / `dotnet`, Dependabot
 - [ ] Phase 10 (plan 2026-12-19): Spring Boot 4.2 on Java 25 `services/spring`, one image `carsua-spring`, profiles `render` + `console`
   - [ ] 10.1 Skeleton: Gradle, Modulith, config + JSON logs, Dockerfile with `test` stage, local compose, healthy
   - [ ] 10.2 `vehicleReportSchema` in shared + Nest `ReportsService` (no route yet)

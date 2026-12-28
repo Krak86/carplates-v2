@@ -3,6 +3,7 @@ paths:
   - 'services/spring/**'
   - 'apps/api-spring/**'
   - 'infra/vps/deploy-spring.sh'
+  - 'infra/ci/service-test.sh'
 ---
 
 # Spring Boot (`services/spring`, image `carsua-spring`)
@@ -20,10 +21,18 @@ Plan: `docs/stack-expansion-plan.md` "Phases 9-12" (read "Rules for all of Phase
 ## Docker only
 
 - No JDK or Gradle on the dev machine: never run `gradle`, `./gradlew` or `java` on the host. Build, test and run through the Dockerfile and compose.
-- Dockerfile stages: `build`, `test` (CI runs it), JRE runtime. Testcontainers needs a Docker daemon, which `docker build` does not give: keep build-time tests daemon-free; how CI runs the rest is settled at step 9.3.
+- Dockerfile stages: `build`, `test`, JRE runtime. `docker build` has no Docker daemon, so tests run in two steps (CI contract below).
 - Runtime: non-root, `read_only` + tmpfs, exec-form `ENTRYPOINT`, `HEALTHCHECK` on `/healthz`, `mem_limit`, `stop_grace_period`, `server.shutdown=graceful`.
 - Config from env only: `@ConfigurationProperties` + `@Validated`, fail fast. DB timeouts use the same `DB_*` names as `apps/api/src/env.ts`.
 - JSON logs with the redaction of `apps/api/src/common/redacting-logger.ts` (plates, VINs, emails, IPs), unit-tested.
+
+## CI contract (decided at 9.3; `apps.yml` + `infra/ci/service-test.sh`)
+
+- One `services/spring/Dockerfile`. The last stage is the runtime and must not depend on `test`.
+- `test` stage: `RUN` runs the daemon-free tests. Its `WORKDIR` holds `integration-test.sh`, which CI runs with `docker run … sh integration-test.sh` and the Docker socket mounted (Testcontainers starts sibling containers; the stage stays root so it can open the socket).
+- Restore dependencies into **image layers**, not `RUN --mount=type=cache`, or that run downloads them again.
+- Tests read `contracts/` and the migrations from named build contexts: `COPY --from=contracts`, `COPY --from=migrations` (locally: compose `additional_contexts`).
+- Postgres image name comes from `CARSUA_POSTGRES_IMAGE` (default `carsua-postgres:ci`, built from `infra/postgres`), never a literal.
 
 ## Pins (no `latest`)
 
@@ -43,7 +52,8 @@ Plan: `docs/stack-expansion-plan.md` "Phases 9-12" (read "Rules for all of Phase
 ## Tests
 
 - `src/test/java` mirrors the main packages; resources in `src/test/resources`.
-- JUnit 5. `*Test` = no Docker, no network; `*IT` = Testcontainers (Postgres image as in compose).
+- JUnit Jupiter (6.x, from the Boot BOM). `*Test` = no Docker, no network, run in the `test` stage's `RUN`; `*IT` = Testcontainers, run by `integration-test.sh`.
+- Testcontainers 2.x artifact names: `testcontainers-junit-jupiter`, `testcontainers-postgresql`.
 - Synthetic data only, never a real plate or VIN from the registry; never call production.
 - An `ApplicationModules.verify()` test guards the module boundaries.
 
