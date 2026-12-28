@@ -4,6 +4,8 @@ updates:
     directory: /
     # Bump PRs land on stage first (security PRs always target the default branch, GitHub limitation).
     target-branch: stage
+    # Both apps have their own npm lockfile and entry below. Without this the root entry bumps their package.json only and `npm ci` fails.
+    exclude-paths: ['apps/cms/**', 'apps/wp-carsua/**']
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
     commit-message: { prefix: 'chore(deps)' }

@@ -34,7 +34,7 @@
     "prop-types": "^15.8.1",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-easy-crop": "6.2.5",
+    "react-easy-crop": "6.3.0",
     "react-i18next": "^17.1.9",
     "react-router": "^8.5.5",
     "react-simple-maps": "^5.1.0",
