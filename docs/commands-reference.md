@@ -277,6 +277,8 @@ npm run php:audit               # composer audit (High/Critical fail); CI also r
 
 ## Quality / coverage
 
+`pnpm export:contracts` rewrites `contracts/schemas/*.json` (JSON Schemas from the shared Zod schemas, list in `scripts/src/export-contracts.ts`). Run it after changing one of those schemas and commit the result; `pnpm test` fails when they are stale.
+
 ```bash
 pnpm test:coverage   # all Vitest projects with v8 coverage; writes coverage/lcov.info (git-ignored) and prints a summary
 pnpm test:int        # api Postgres integration project (*.int.test.ts); needs `pnpm db:up`, uses the dedicated DB carplates_test (TEST_DATABASE_URL overrides)

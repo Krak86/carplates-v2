@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds infra/postgres (official Postgres + pgvector) and starts it on localhost:5432 for the integration / a11y jobs.
 # A `services:` container cannot be built from a Dockerfile, so the jobs call this as their first step.
+# `--build-only` stops after the image build (service-test.sh: Testcontainers starts its own container from it).
 # POSTGRES_USER is a superuser, so the specs can CREATE DATABASE carplates_test and the migration can CREATE EXTENSION vector.
 set -euo pipefail
 # shellcheck source=infra/ci/retry.sh
@@ -16,6 +17,7 @@ if ! docker build --tag "$IMAGE" --file "$DOCKERFILE" infra/postgres; then
   echo "mirror build failed; falling back to Docker Hub" >&2
   retry docker build --tag "$IMAGE" infra/postgres
 fi
+if [ "${1:-}" = "--build-only" ]; then exit 0; fi
 docker run --detach --name ci-postgres \
   --env POSTGRES_USER=carplates --env POSTGRES_PASSWORD=carplates \
   --publish 5432:5432 "$IMAGE"

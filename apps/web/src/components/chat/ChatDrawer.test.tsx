@@ -269,7 +269,7 @@ describe('ChatDrawer', () => {
     fireEvent.click(screen.getByRole('button', { name: /Надіслати|Send/ }))
 
     push({ type: 'model', kind: 'local', name: 'Gemma 4 E2B' })
-    expect(await screen.findByText(/^(Local|Локальна)$/)).toBeInTheDocument()
+    expect(await screen.findByText(/^(Local help|Локальна допомога)$/)).toBeInTheDocument()
     expect(screen.queryByTestId('chat-handover')).not.toBeInTheDocument()
 
     push({ type: 'model', kind: 'cloud', name: 'gemini-x', fallback: 'slow' })
@@ -280,7 +280,7 @@ describe('ChatDrawer', () => {
     push({ type: 'done' })
     stream.close()
     expect(await screen.findByText('From the colleague')).toBeInTheDocument()
-    expect(screen.getByText(/^(Cloud|Хмарна)$/)).toBeInTheDocument()
+    expect(screen.getByText(/^(Cloud help|Хмарна допомога)$/)).toBeInTheDocument()
     await expectNoA11yViolations(baseElement)
 
     const why = screen.getByRole('button', { name: /Why a colleague|Чому допомагає/ })

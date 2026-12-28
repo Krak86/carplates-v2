@@ -36,6 +36,10 @@
       "command": "pnpm",
       "args": ["--dir", "apps/admin-ng", "exec", "ng", "mcp", "--read-only"]
     },
+    "microsoft-learn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp"
+    },
     "cloudflare-docs": {
       "type": "http",
       "url": "https://docs.mcp.cloudflare.com/mcp"
