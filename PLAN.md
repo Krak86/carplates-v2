@@ -2102,6 +2102,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [ ] "Security images" fails for `api`, `ingest`, `cms` (2026-12-26): the workflow does not pass `.trivyignore.yaml` (its paths are lockfiles, not image paths) for the accepted domutils CVEs; `cms` also has Go 1.23 `stdlib` findings (1 critical).
   - [ ] Dependabot (2026-12-26): the `apps/cms` and `apps/wp-carsua` npm entries fail ("Updating workspaces from inside a workspace subdirectory is not supported").
   - [x] Dependabot root group failing on `monaco-editor` (`apps/admin-ng` said 0.58.0, the override forced 0.57.0): back to 0.57.0, minor/major ignored (2026-12-27).
+  - [x] Dependabot security jobs `security_update_not_possible` (2026-12-28): npm overrides for `axios` 1.22.0 (`apps/cms`) and `css-what`, `qs`, `js-yaml`, `minimatch`, `smol-toml`, `katex` (`apps/wp-carsua`); drop each once the parent package allows the fix. `domutils` stays accepted in `osv-scanner.toml` (expiry 2027-02-28).
 - [ ] Phase 7: WordPress partner plugin `apps/wp-carsua` + demo site on the VPS (Playground for dev/CI, WP MCP for AI). WordPress 7.2 (no LTS exists), no headless. Each box is one session; details: [docs/stack-expansion-plan.md](docs/stack-expansion-plan.md) "Phase 7"
   - [x] 7.0 Docs, version pins, vendored WordPress agent skills, `.claude/rules/wp-plugin.md` (2026-12-23)
   - [x] 7.1 Plugin v1: scaffold, check block + shortcode, settings page, uk / ru / en, PHPUnit + PHPCS + PHPStan (built and closed 2026-12-23, see the Phase 7 handoff)
