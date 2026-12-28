@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# WordPress demo site (wp.carsua.app) deploy, run on the VPS by .github/workflows/deploy-wp.yml:  bash deploy-wp.sh
+# WordPress demo site (wp.carsua.app) deploy, run on the VPS by .github/workflows/deploy-wp.yml:  bash deploy-wp.sh <git-sha> (the sha is not used)
 # Starts `wp-db` and `wp` (no-ops while their compose definition is unchanged) and installs the partner plugin from the zip the workflow copied.
 # The image tags are pinned in docker-compose.prod.yml, so there is no tag argument.
 # Until somebody has run the install wizard (behind Cloudflare Access) there is no site to install a plugin into: the script then stops after the

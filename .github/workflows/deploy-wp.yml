@@ -69,4 +69,5 @@ jobs:
           WP_DB_ROOT_PASSWORD: ${{ secrets.WP_DB_ROOT_PASSWORD }}
         run: bash infra/ci/sync-wp-env.sh
       - name: Start the containers and install the plugin
-        run: ssh vps bash -s < infra/vps/deploy-wp.sh
+        # The `--` is required: the CI key's forced command (carsua-ci-gate) only lets `bash -s -- …` through.
+        run: ssh vps bash -s -- "$GITHUB_SHA" < infra/vps/deploy-wp.sh
