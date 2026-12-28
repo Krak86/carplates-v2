@@ -226,7 +226,7 @@
   },
   "devDependencies": {
     "@eslint/js": "catalog:",
-    "@tanstack/eslint-plugin-query": "^5.108.9",
+    "@tanstack/eslint-plugin-query": "^5.108.10",
     "@vitest/coverage-v8": "5.1.2",
     "concurrently": "^10.1.0",
     "eslint": "catalog:",
