@@ -329,6 +329,15 @@ Why: partner sites (dealers, forums, insurance blogs, see `docs/assistant-plan.m
 
 Submitting to the wordpress.org directory (review + SVN account) is a later, optional decision.
 
+**Handoff (2026-12-28, 7.4 built and verified locally, not deployed):** `wp`, `wp-db`, `wp-cli` (profile `tools`) in the prod compose file, vhost `wp.carsua.app`, `deploy-wp.yml` + `sync-wp-env.sh` + `deploy-wp.sh`, component `wp` last in `deploy.yml`, WP-CLI skill vendored, docs/deploy.md "WordPress demo site".
+
+- **Verified** with the real compose file in a throwaway project (Caddy first, then `wp-db`, `wp`): start on empty and on filled volumes, clean stop, wizard state detected, plugin install twice, blocked paths, visitor IP and HTTPS in PHP, both blocks in the editor with **no CSP violation**, about 80 MiB `wp` and 100 MiB `wp-db` idle. The whole production Caddyfile passes `caddy validate`. **Not verified:** the workflows on GitHub, the SSH and rsync steps, `lib.sh` on the host, Access, WP-Cron loopback through Cloudflare.
+- **Capabilities** (measured): `wp` needs `CHOWN SETUID SETGID FOWNER DAC_OVERRIDE KILL` (without `KILL` a stop hangs 30 s), `wp-db` `CHOWN SETUID SETGID DAC_READ_SEARCH`.
+- **Pitfall:** Caddy regexps are RE2; a lookahead passed the JS unit test and crash-looped Caddy locally. The test now rejects lookarounds; CI still does not run `caddy validate`.
+- **Differs from the research:** `wp` also redeploys on prod compose edits (the image pins live only there); MariaDB minors are ignored by Dependabot (12.3 LTS); the MariaDB docs MCP is **not** in `.mcp.json` (it has a `sendFeedback` tool: owner's call).
+- **Open:** `wp` sits on `edge` as decided, so a compromised WordPress could reach `api-*:3000` and `cms:1337` directly, past Cloudflare and Access; a separate `caddy` + `wp` network would close that.
+- Next = owner Access app + DNS, merge, the "After deploy" boxes in PLAN.md, then 7.5.
+
 **Handoff (2026-12-27, 7.4 researched, nothing built):** the owner added the Environment `production` secrets `WP_DB_PASSWORD` and `WP_DB_ROOT_PASSWORD` (two `openssl rand -hex 24` values; no new variables; reuse `VPS_*`). Measured on the VPS: 7905 MB available; the stats API answered 200 to the VPS with a WordPress user agent, so the region block needs no workaround there.
 
 - **Decided:** build the plugin zip on `main` inside a new `deploy-wp.yml` (not the PR artifact). New `wp` component in `deploy.yml` + `detect-changes.sh` (editing `deploy.yml` redeploys everything). `wp-db` on its own `internal: true` network with `wp` only; `wp` also on `edge`; the WordPress volume read-only in Caddy (recreates Caddy once). The owner runs the install wizard behind Access, then the deploy runs again to activate the plugin. No mail (password reset = WP-CLI).

@@ -51,6 +51,7 @@ packages/graphql/schema.graphql
 .claude/skills/wp-playground
 .claude/skills/blueprint
 .claude/skills/wp-abilities-api
+.claude/skills/wp-wpcli-and-ops
 docs/vendored-skills-licenses
 .angular
 apps/admin-ng/public/graphiql

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared helpers for the VPS deploy scripts (deploy-api.sh, deploy-ingest.sh, deploy-alpr.sh, deploy-cms.sh, deploy-console.sh). Not run directly:
+# Shared helpers for the VPS deploy scripts (deploy-api.sh, deploy-ingest.sh, deploy-alpr.sh, deploy-cms.sh, deploy-console.sh, deploy-wp.sh). Not run directly:
 #   . /opt/carsua/compose/lib.sh
 # The deploy workflows rsync it into /opt/carsua/compose/ before the script that sources it runs. The scripts themselves are piped
 # into `bash -s`, so they cannot source a sibling file by relative path; hence the absolute path.
@@ -34,6 +34,8 @@ grep -q '^REDIS_UID=' .env || echo "REDIS_UID=$(id -u)" >> .env
 mkdir -p ../lokidata ../logs
 # Caddy bind-mounts ../admin-ng and ../admin-vue (static Angular / Vue admin); a missing dir would be created by Docker as root.
 mkdir -p ../admin-ng/releases ../admin-vue/releases
+# The wp-cli service bind-mounts ../wp-plugin (the plugin zip deploy-wp.yml copies there); same reason.
+mkdir -p ../wp-plugin
 grep -q '^LOKI_UID=' .env || echo "LOKI_UID=$(id -u)" >> .env
 
 # set_env KEY VALUE: replace (or add) one line in compose/.env, which holds the image tags and the colour tags.

@@ -612,11 +612,11 @@ importers:
         specifier: 12.7.6
         version: 12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@pothos/core':
-        specifier: 4.18.1
-        version: 4.18.1(graphql@17.1.0)
+        specifier: 4.18.2
+        version: 4.18.2(graphql@17.1.0)
       '@pothos/plugin-scope-auth':
         specifier: 4.6.0
-        version: 4.6.0(@pothos/core@4.18.1(graphql@17.1.0))(graphql@17.1.0)
+        version: 4.6.0(@pothos/core@4.18.2(graphql@17.1.0))(graphql@17.1.0)
       '@react-email/components':
         specifier: ^1.0.12
         version: 1.0.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -4606,8 +4606,8 @@ packages:
   '@posthog/types@1.430.2':
     resolution: {integrity: sha512-lArG9BNKELOS0nf2POs5muxeouUjc8ZkLx/Dy5dVk0dLoL5v8UygaySyGfMdTlw9GsbLRspNVw+0Ctz86rYwCA==}
 
-  '@pothos/core@4.18.1':
-    resolution: {integrity: sha512-BkrVQ9e50jL+hRiR7bF5LVhJ62uzgpMATM4wANsiLQXPCpBCOSw5OTT3cEJYob1j8YaZYJe/gm+2K9O0tPHOEw==}
+  '@pothos/core@4.18.2':
+    resolution: {integrity: sha512-eju80E+NDbCBlN6jW9rcaKWqSerqT0ahg+GRaMlEU5Mxe/7qRQB/fUUt8kFLD/XEMPpOZxxKNr5p5asyn/iaYw==}
     peerDependencies:
       graphql: ^16.10.0 || ^17.0.0
 
@@ -16460,13 +16460,13 @@ snapshots:
 
   '@posthog/types@1.430.2': {}
 
-  '@pothos/core@4.18.1(graphql@17.1.0)':
+  '@pothos/core@4.18.2(graphql@17.1.0)':
     dependencies:
       graphql: 17.1.0
 
-  '@pothos/plugin-scope-auth@4.6.0(@pothos/core@4.18.1(graphql@17.1.0))(graphql@17.1.0)':
+  '@pothos/plugin-scope-auth@4.6.0(@pothos/core@4.18.2(graphql@17.1.0))(graphql@17.1.0)':
     dependencies:
-      '@pothos/core': 4.18.1(graphql@17.1.0)
+      '@pothos/core': 4.18.2(graphql@17.1.0)
       graphql: 17.1.0
 
   '@protobufjs/aspromise@1.1.2': {}

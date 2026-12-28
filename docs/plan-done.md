@@ -5589,3 +5589,8 @@ A static Astro 7.5.2 site for Cloudflare Pages: data stories and brand / region 
 - **Why:** Cloudflare Bot Fight Mode challenged the console's server calls from Vercel, and the Free plan cannot skip it per host.
 - **Done:** standalone Docker image, internal Caddy listener `:8081`, `console.carsua.app` vhost, `deploy-console.yml`; DNS is a proxied `A` record and Vercel's Git link is off. Cross-links between `/admin` and the console, the site's icons and per-page titles.
 - **Checked:** anonymous requests on prod, and the owner's admin sign-in with the curation queue. **Not checked:** see PLAN.md 6.8.
+
+## Cross-links between /admin and the WordPress demo (2026-12-28)
+
+- **Done:** a WordPress card on `carsua.app/admin` and a "Site admin ↗" item in the demo's admin bar (`infra/wp-mu-plugins/`, not part of the partner plugin), copied and planned by the deploy.
+- **Checked:** web and CSP tests, type checks, shellcheck, `php -l` in the WordPress image. **Not checked:** the admin bar item on a running site (see PLAN.md 7.4 "After deploy").

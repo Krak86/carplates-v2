@@ -19,7 +19,7 @@ const caddyMaxSizes = [...read('infra/Caddyfile').matchAll(/request_body\s*\{\s*
 
 describe('upload size walls sit above the inner limits', () => {
   it('Caddy: the api site body cap covers the largest api upload plus form overhead', () => {
-    expect(caddyMaxSizes).toHaveLength(2) // [api, cms], in file order
+    expect(caddyMaxSizes).toHaveLength(3) // [api, cms, wp], in file order
     expect(caddyMaxSizes[0]).toBeGreaterThanOrEqual(API_MULTIPART_MAX_BYTES + FORM_OVERHEAD_BYTES)
   })
 
@@ -31,6 +31,10 @@ describe('upload size walls sit above the inner limits', () => {
     const cmsBytes = Number(cmsLimit?.[1]) * MIB
     expect(caddyMaxSizes[1]).toBeGreaterThanOrEqual(cmsBytes + FORM_OVERHEAD_BYTES)
     expect(caddyMaxSizes[1]).toBeLessThanOrEqual(CLOUDFLARE_BODY_CAP_BYTES)
+  })
+
+  it("Caddy: the WordPress cap is not below the image's post_max_size (8M)", () => {
+    expect(caddyMaxSizes[2]).toBeGreaterThanOrEqual(8 * MIB)
   })
 
   it('ALPR sidecar: MAX_UPLOAD_BYTES is not below the largest photo the api forwards to it', () => {

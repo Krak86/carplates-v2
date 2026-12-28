@@ -52,8 +52,8 @@ describe('infra/Caddyfile trusted_proxies (security-wiki step 18)', () => {
 })
 
 describe('infra/Caddyfile security headers', () => {
-  it('defines the site, Telegram-frame and GraphQL CSP headers independently', () => {
-    expect(cspHeaders).toHaveLength(3)
+  it('defines the site, Telegram-frame, GraphQL and the two WordPress CSP headers independently', () => {
+    expect(cspHeaders).toHaveLength(5)
   })
 
   it('the site policy skips /api/graphql, which gets default-src none and no framing', () => {
@@ -217,7 +217,7 @@ describe('infra/Caddyfile CMS vhost (cms.carsua.app, Phase 3 step 3.8)', () => {
     const snippet = caddyfile.slice(caddyfile.indexOf('(origin_tls) {'), caddyfile.indexOf('www.carsua.app {'))
     expect(snippet).toContain('tls /certs/origin.pem /certs/origin.key')
     expect(snippet).toContain('mode require_and_verify')
-    for (const name of ['www.carsua.app', 'carsua.app', 'cms.carsua.app', 'console.carsua.app'])
+    for (const name of ['www.carsua.app', 'carsua.app', 'cms.carsua.app', 'console.carsua.app', 'wp.carsua.app'])
       expect(vhost(name), name).toMatch(/^\s*import origin_tls$/m)
     // No vhost may carry its own tls line: a copy that drifts could drop the client-certificate check.
     expect(caddyfile.match(/^\s*tls\s/gm)).toHaveLength(1)
@@ -279,5 +279,70 @@ describe('infra/Caddyfile console (console.carsua.app + the internal api listene
   it('the console calls the api through the internal listener', () => {
     expect(compose).toMatch(/^\s*API_URL: http:\/\/caddy:8081$/m)
     expect(block('console.carsua.app')).toMatch(/reverse_proxy console:3200\b/)
+  })
+})
+
+describe('infra/Caddyfile WordPress demo site (wp.carsua.app, PLAN.md 7.4)', () => {
+  const compose = readFileSync(join(root, 'infra/docker-compose.prod.yml'), 'utf8')
+  const start = caddyfile.search(/^wp\.carsua\.app \{$/m)
+  const block = caddyfile.slice(start, caddyfile.indexOf('\n}', start))
+  const csp = (matcher: string): string =>
+    new RegExp(`header @${matcher} \\{\\s*Content-Security-Policy "([^"]*)"`).exec(block)?.[1] ?? ''
+
+  it('speaks FastCGI to wp with the verified visitor IP, over files mounted at the same path in both containers', () => {
+    expect(start).toBeGreaterThan(-1)
+    expect(block).toMatch(/php_fastcgi wp:9000 \{[^}]*env REMOTE_ADDR \{client_ip\}/)
+    expect(block).toMatch(/^\s*root \* \/var\/www\/html$/m)
+    expect(compose).toContain('wp_files:/var/www/html:ro')
+    expect(compose).toContain('wp_files:/var/www/html\n')
+  })
+
+  it('blocks XML-RPC, config and backup files and PHP under uploads', () => {
+    expect(block).toMatch(/^\s*@blocked_path path \/xmlrpc\.php\* \/wp-config\*/m)
+    expect(block).toMatch(/^\s*respond @blocked_path 404$/m)
+    expect(block).toMatch(/^\s*respond @blocked_file 404$/m)
+    const source = /@blocked_file \{\s*path_regexp (.+)$/m.exec(block)?.[1] ?? ''
+    expect(block).toMatch(/^\s*not path \/\.well-known\/\*$/m)
+    const blocked = new RegExp(source.replace('(?i)', ''), 'i')
+    for (const path of [
+      '/.env',
+      '/.git/config',
+      '/wp-config.php.bak',
+      '/dump.sql',
+      '/index.php~',
+      '/wp-content/debug.log',
+      '/wp-content/uploads/2026/12/shell.php',
+      '/wp-content/uploads/a.PHTML',
+      '/wp-content/uploads/a.php/x'
+    ])
+      expect(blocked.test(path), path).toBe(true)
+    for (const path of [
+      '/',
+      '/index.php',
+      '/wp-login.php',
+      '/wp-admin/load-scripts.php',
+      '/wp-content/uploads/2026/12/a.jpg',
+      '/wp-includes/js/dist/block-editor.min.js'
+    ])
+      expect(blocked.test(path), path).toBe(false)
+  })
+
+  // Caddy compiles regexps with Go's RE2: a lookaround is a startup error, which takes every site on this Caddy down.
+  it('no path_regexp in the whole Caddyfile uses a lookaround', () => {
+    for (const [line] of caddyfile.matchAll(/path_regexp .+$/gm)) expect(line).not.toMatch(/\(\?<?[=!]/)
+  })
+
+  it('only the admin and the login page may eval', () => {
+    expect(csp('public')).toContain("default-src 'self'")
+    expect(csp('public')).not.toContain('unsafe-eval')
+    expect(csp('admin')).toContain("'unsafe-eval'")
+    expect(block).toMatch(/^\s*@public not path \/wp-admin\* \/wp-login\.php$/m)
+    expect(block).toMatch(/^\s*@admin path \/wp-admin\* \/wp-login\.php$/m)
+  })
+
+  it('the database sits on an internal network with WordPress only', () => {
+    const db = compose.slice(compose.indexOf('\n  wp-db:'), compose.indexOf('\n  wp-cli:'))
+    expect(db).toMatch(/^\s*networks: \[wp_net\]$/m)
+    expect(compose).toMatch(/^ {2}wp_net:.*\n {4}internal: true$/m)
   })
 })

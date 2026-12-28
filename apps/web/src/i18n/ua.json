@@ -3736,6 +3736,8 @@
   "admin.cmsHint": "Strapi: статті, FAQ, лендінг, медіа",
   "admin.landingTitle": "Лендінг",
   "admin.landingHint": "Astro: публічні історії з даних, марки, області",
+  "admin.wpTitle": "WordPress",
+  "admin.wpHint": "демосайт партнерського плагіна",
   "admin.tabs.users": "Запити на функції",
   "admin.tabs.stats": "Статистика",
   "admin.tabs.links": "Дашборди",

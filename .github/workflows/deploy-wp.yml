@@ -1,0 +1,72 @@
+name: Deploy WordPress
+
+# Reusable: called only by deploy.yml, which orders every component (build all, then deploy api -> ingest -> alpr -> web -> cms -> console -> wp).
+# No triggers and no concurrency group of its own: deploy.yml holds the single `deploy-production` lock.
+# The demo site goes last on purpose: nothing depends on it. It has no image of ours: the build is the plugin zip, the containers run
+# the upstream images pinned in docker-compose.prod.yml. The plugin's checks and e2e run on the PR (apps.yml `wp-carsua-*`).
+on:
+  workflow_call:
+    inputs:
+      phase:
+        description: 'build = pack the plugin zip; deploy = write the env files, start the containers and install the plugin on the VPS'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ inputs.phase == 'build' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/wp-carsua
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/wp-carsua/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wp-carsua-plugin
+          path: apps/wp-carsua/dist/carsua.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    if: ${{ inputs.phase == 'deploy' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production # the WP_DB_* secrets are Environment-scoped
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wp-carsua-plugin
+          path: plugin
+      - uses: ./.github/actions/ssh-setup
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          user: ${{ vars.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          known-hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
+      - name: Sync compose file, helpers and the plugin zip
+        # The compose file too: a manual `wp` run after a compose edit must not use a stale copy.
+        run: |
+          rsync -az --inplace infra/docker-compose.prod.yml infra/vps/lib.sh vps:/opt/carsua/compose/
+          rsync -az --chmod=D755,F644 plugin/carsua.zip vps:/opt/carsua/wp-plugin/
+          rsync -az --delete --chmod=D755,F644 infra/wp-mu-plugins/ vps:/opt/carsua/compose/wp-mu-plugins/
+      - name: Write the WordPress env files
+        env:
+          WP_DB_PASSWORD: ${{ secrets.WP_DB_PASSWORD }}
+          WP_DB_ROOT_PASSWORD: ${{ secrets.WP_DB_ROOT_PASSWORD }}
+        run: bash infra/ci/sync-wp-env.sh
+      - name: Start the containers and install the plugin
+        run: ssh vps bash -s < infra/vps/deploy-wp.sh
