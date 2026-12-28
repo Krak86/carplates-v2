@@ -11,7 +11,7 @@ type Props = {
   details?: boolean
 }
 
-/** The **Local** / **Cloud** chip on an answer. */
+/** The **Local help** / **Cloud help** chip on an answer. */
 export default function ChatModelBadge({ model, details = false }: Props): ReactNode {
   const { t } = useTranslation()
   const kind = t(`chat.model.${model.kind}`)
