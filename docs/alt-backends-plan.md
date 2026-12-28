@@ -80,7 +80,7 @@ in PLAN.md "Version pins".
 ### 1. Contract and conformance (TS side, done once)
 
 - [ ] 1.1 Move the inline `normalizePlate` / `isVin` / `isUaPlate` cases of `packages/shared/src/plate.test.ts` into `contracts/vectors/plate.json`; `plate.test.ts` reads that file (TS stays authoritative).
-- [ ] 1.2 `scripts/src/export-contracts.ts` + `pnpm export:contracts`: `z.toJSONSchema` for the slice schemas (`plateLookupResponseSchema`, `plateHistoryResponseSchema`, `vinDecodeResponseSchema`, `statsResponseSchema`, `statsFieldResponseSchema`, `dataVersionResponseSchema`, `searchResponseSchema` + suggestion schemas, `apiErrorSchema`) → `contracts/schemas/*.json`.
+- [x] 1.2 `scripts/src/export-contracts.ts` + `pnpm export:contracts`: `z.toJSONSchema` for the slice schemas (`plateLookupResponseSchema`, `plateHistoryResponseSchema`, `vinDecodeResponseSchema`, `statsResponseSchema`, `statsFieldResponseSchema`, `dataVersionResponseSchema`, `searchResponseSchema` + suggestion schemas, `apiErrorSchema`) → `contracts/schemas/*.json`.
 - [ ] 1.3 `tests/conformance` workspace package (vitest + fetch, `--base-url`): cases from `plate.int.test.ts` / `vin.int.test.ts`, plus stats, search (filters, paging, sort, 10 000 cap), error shapes (400/404/501), headers, `/healthz`, a 429 burst. Each response is checked against its JSON Schema **and** deep-compared to `contracts/golden/*.json`.
 - [ ] 1.4 `pnpm conformance:record` records goldens from NestJS on the synthetic seed; VIN case uses an NHTSA URL that fails by rule (private host), so the registry-only path is deterministic.
 - [ ] 1.5 NestJS: unknown `/api/*` already 404s; decide whether it also answers 501 for parity, or the 501 case is skipped for `api`.

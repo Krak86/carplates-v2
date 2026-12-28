@@ -374,7 +374,9 @@ Why: the learning playground has Node, React, Angular, Vue and PHP; this adds th
 
 #### Phase 9 - Polyglot prep (no new host)
 
-- [ ] 9.1 `scripts/src/export-contracts.ts` + `pnpm export:contracts`: `z.toJSONSchema` of the shared schemas the new services use (starts with the ones from 10.2 / 11.5, grows later) into `contracts/schemas/*.json`, committed, CI fails when stale (like the codegen check). Moved here from alt-backends step 1.2.
+- [x] 9.1 `scripts/src/export-contracts.ts` + `pnpm export:contracts`: `z.toJSONSchema` of the shared schemas the new services use (starts with the ones from 10.2 / 11.5, grows later) into `contracts/schemas/*.json`, committed, CI fails when stale (like the codegen check). Moved here from alt-backends step 1.2. Done 2026-12-28: the 10.2 / 11.5 schemas do not exist yet, so it exports the 1.2 slice (12 files); the freshness check is `scripts/src/export-contracts.test.ts` (runs in `pnpm test`, so in CI).
+
+  **Handoff (2026-12-28, end of 9.1):** nothing but the freshness test reads `contracts/` yet. Next = 9.2, docs and rules only: write the two rule files from "Rules for all of Phases 9-12", run the `new-technology` skill for Spring and .NET (verdicts in the decisions log and `docs/vendored-skills.md`).
 - [ ] 9.2 `.claude/rules/java-spring.md` and `.claude/rules/dotnet.md` (path-scoped, like `alpr-python.md`): the Docker-only rules above, naming, test layout, no `latest`. `new-technology` verdicts for Spring and .NET (vendor agent skills, Microsoft Learn MCP, docs MCP, llms.txt) recorded in the decisions log.
 - [ ] 9.3 Exact pins looked up (Maven Central, Gradle, NuGet, image digests; the "not checked yet" rows of the JVM / .NET table) into PLAN.md "Version pins"; `apps.yml` jobs `spring` (`services/spring/**`, `contracts/**`) and `dotnet` (`services/dotnet/**`, `contracts/**`), skipped until the folders exist; Dependabot ecosystems `gradle`, `nuget` and the new Dockerfiles; image scan with the same severity gate as `apps/api`.
 

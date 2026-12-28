@@ -33,6 +33,7 @@
     "ingest:iihs:csv": "tsx src/iihs.ts --from-csv seed-data/iihs-ratings.csv.gz",
     "export:model-families:csv": "tsx src/model-families.ts",
     "report:upfitters": "tsx src/upfitter-report.ts",
+    "export:contracts": "tsx src/export-contracts.ts",
     "export:model-labels": "tsx src/export-model-labels.ts",
     "export:iihs:csv": "tsx src/iihs.ts --export-csv seed-data/iihs-ratings.csv.gz",
     "ingest:infocar": "tsx src/infocar.ts",
