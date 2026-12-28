@@ -408,6 +408,7 @@ The partner plugin ([apps/wp-carsua](../apps/wp-carsua)) on a real WordPress. Co
 - **First deploy:** run the install wizard at `https://wp.carsua.app/wp-admin/install.php` (the password goes into the password manager only), then Actions > Deploy with `components = wp` to activate the plugin.
 - **WP-CLI** (on the VPS): `cd /opt/carsua/compose && export COMPOSE_FILE=docker-compose.prod.yml`, then `docker compose run --rm wp-cli wp …`. No mail, so a lost password is reset with `wp user reset-password <login> --skip-email --show-password`.
 - **Updates:** the image copies WordPress into `wp_files` only while it is empty, so a new image tag updates PHP and **not** WordPress. Minor versions come by WordPress auto-update; a major one by hand after the image bump: `docker compose run --rm wp-cli wp core update --version=<x.y>`, then `wp core update-db`.
+- **Local copy:** `pnpm local:wp` (http://localhost:9410, [local-setup.md](local-setup.md) "Demo WordPress").
 - **Check:** `https://wp.carsua.app/` answers with `server: cloudflare`, `/wp-login.php` shows the Access screen, `/xmlrpc.php` is 404, `docker ps` shows `wp` and `wp-db` healthy (`wp` health = FPM listens).
 - **Rollback:** re-run an earlier successful Deploy run (older plugin). Backups: PLAN.md 7.5, not built yet.
 

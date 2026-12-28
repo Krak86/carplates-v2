@@ -1,0 +1,11 @@
+# Web server of the local demo WordPress (profile `wp` in docker-compose.yml). Plain HTTP, localhost only; production is ./Caddyfile.
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	root * /var/www/html
+	php_fastcgi wp:9000
+	file_server
+}

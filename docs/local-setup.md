@@ -132,6 +132,7 @@ maintainer step; the translations ship in the seed CSVs).
 | Vue admin (host)       | 5174       | http://localhost:5173/admin-vue/ (or :5174/admin-vue/)    | -      | `pnpm dev:vue` (not in `dev:all`); the web dev server proxies `/admin-vue` to it |
 | Landing (host)         | 4321       | http://localhost:4321                                     | -      | Astro site (reads the local CMS and API)                                         |
 | Console (host)         | 3200       | http://localhost:3200                                     | -      | Next console (`pnpm dev:console`, not in `dev:all`; 3100 is local Loki)          |
+| Demo WordPress         | 9410       | http://localhost:9410                                     | `wp`   | `pnpm local:wp` only (`wp-web`, `wp`, `wp-db`)                                   |
 
 A first admin: sign in once with the email code (printed in the API log, or in Mailpit), then
 `UPDATE app.users SET role = 'admin' WHERE email = 'you@example.com';` (docs/logins.md). The local Strapi admin asks for its first admin on its first visit.
@@ -314,6 +315,20 @@ A changed secret does nothing until the workflow that writes it is re-run.
 | `LOKI_URL`                                       | admin Logs tab: "logs are not configured"                                                           |
 | `REDIS_URL`                                      | in-memory throttle counters; Redis down at runtime degrades to them, never to a 5xx                 |
 | Postgres restarted while the API runs            | the API logs `postgres pool: idle client lost` and reconnects on the next query                     |
+
+## Demo WordPress (`pnpm local:wp`, on demand)
+
+A local copy of wp.carsua.app on http://localhost:9410, not part of any setup (compose profile `wp`). Needs Node and Docker only.
+It builds `apps/wp-carsua` into `dist/carsua.zip`, starts `wp-db`, `wp` and `wp-web` (the production images plus a small Caddy,
+`infra/wp-local.Caddyfile`), installs WordPress if needed, then installs and activates the plugin. `infra/wp-mu-plugins` is mounted
+read-only, so an edit there shows on the next request; after a plugin code change run the command again.
+
+- Login: `admin` / `carsua-local` at http://localhost:9410/wp-admin/ (throwaway, localhost only, no Cloudflare Access).
+- WP-CLI: `docker compose -f infra/docker-compose.yml --profile wp run --rm wp-cli wp …` (in Git Bash set `MSYS_NO_PATHCONV=1`).
+- Stop: `pnpm local:down`. Start over (deletes only the local WordPress): `docker compose -f infra/docker-compose.yml --profile wp rm -sf wp-web wp wp-db`,
+  then `docker volume rm carplates-v2_wp_files carplates-v2_wp_db`. Do **not** use `down -v`: it also deletes the Postgres volume.
+- A new image tag updates PHP, not WordPress: core stays in the `wp_files` volume (as on the VPS).
+- Differences from production: no TLS, CSP or blocked paths from `infra/Caddyfile`; WordPress cannot call itself, so Site Health reports loopback errors and WP-Cron does not run. The favicon from carsua.app does not load (its `Cross-Origin-Resource-Policy: same-site`), though its tags are in the page.
 
 ## Reset and troubleshooting
 

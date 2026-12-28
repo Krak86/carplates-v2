@@ -341,8 +341,8 @@ export const CMS_ADMIN_URL = import.meta.env.DEV ? 'http://localhost:1337/admin'
 /** The Next admin console (apps/console, its own Google sign-in); linked from the /admin page, same tab. In dev: `pnpm --filter @carplates/console dev` (port 3200). */
 export const CONSOLE_URL = import.meta.env.DEV ? 'http://localhost:3200/' : 'https://console.carsua.app/'
 
-/** The admin of the WordPress demo site (partner plugin, behind Cloudflare Access); linked from the /admin page, same tab. In dev: the Playground (`npm run playground` in apps/wp-carsua, port 9400). */
-export const WP_ADMIN_URL = import.meta.env.DEV ? 'http://localhost:9400/wp-admin/' : 'https://wp.carsua.app/wp-admin/'
+/** The admin of the WordPress demo site (partner plugin, behind Cloudflare Access); linked from the /admin page, same tab. In dev: the local demo WordPress (`pnpm local:wp`, port 9410). */
+export const WP_ADMIN_URL = import.meta.env.DEV ? 'http://localhost:9410/wp-admin/' : 'https://wp.carsua.app/wp-admin/'
 
 /** The Astro landing (apps/landing, Cloudflare Pages); linked from the /admin page, same tab. In dev: `pnpm dev:landing` (port 4321). */
 export const LANDING_URL = import.meta.env.DEV ? 'http://localhost:4321/' : 'https://data.carsua.app/'

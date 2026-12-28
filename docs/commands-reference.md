@@ -256,6 +256,8 @@ Afterwards, once by hand and optional, the live feeds that have no seed (the VPS
 
 ## WordPress plugin (`apps/wp-carsua`)
 
+`pnpm local:wp` (repo root) builds the zip and runs it on a local copy of the demo site, http://localhost:9410 ([local-setup.md](local-setup.md) "Demo WordPress").
+
 Own npm and Composer lockfiles, outside the pnpm workspace. Needs Node and Docker; no local PHP or Composer. Run inside `apps/wp-carsua`:
 
 ```bash
