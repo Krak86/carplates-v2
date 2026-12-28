@@ -1830,6 +1830,7 @@ Remote MCP endpoint (`/api/mcp`, Streamable HTTP, anonymous, per-IP limits) so C
 In-app chat that answers from a vector index (app help + Ukrainian registration law), the current plate / VIN and registry tools (Gemini function-calling), streamed over SSE. Supersedes the in-app chat of the assistant plan above (the embed widget stays rule-based). Plan: [docs/ai-chat-plan.md](docs/ai-chat-plan.md).
 
 - ✅ **Reply time under each answer** (2026-12-28), see `docs/plan-done.md`.
+- ✅ **Logos on the /admin app cards** (2026-12-28), see `docs/plan-done.md`.
 
 Reordered 2026-11-18: **Phase A (no LLM, local embeddings, semantic search UI) first**, then Phase B (Gemini + SSE chat). Embeddings are local (`multilingual-e5-small`, 384 dims); Gemini only generates.
 
