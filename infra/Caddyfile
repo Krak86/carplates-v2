@@ -273,6 +273,71 @@ console.carsua.app {
 	}
 }
 
+# WordPress demo site of the partner plugin (apps/wp-carsua, PLAN.md 7.4). /wp-admin and /wp-login.php are additionally gated by Cloudflare Access
+# (app on wp.carsua.app, enforced at Cloudflare's edge: this vhost only accepts requests that came through Cloudflare). `wp` is PHP-FPM; the
+# files come from the shared volume, mounted at the same path in both containers. No `encode` (Cloudflare compresses). WordPress prints inline
+# scripts and styles, so both CSPs allow them; only the admin and the login page may eval (the media library's templates).
+wp.carsua.app {
+	import origin_tls
+	header {
+		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-site"
+		Origin-Agent-Cluster "?1"
+		X-Permitted-Cross-Domain-Policies "none"
+		X-Content-Type-Options "nosniff"
+		# SAMEORIGIN, not DENY: the block editor and the media dialogs frame their own pages.
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+		-X-Powered-By
+	}
+	@public not path /wp-admin* /wp-login.php
+	header @public {
+		Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; img-src 'self' data: blob: https:; media-src 'self' https:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'"
+	}
+	@admin path /wp-admin* /wp-login.php
+	header @admin {
+		Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self'; frame-src 'self' blob:"
+	}
+	# PHP's own limit is lower (post_max_size 8M, upload_max_filesize 2M in the image).
+	request_body {
+		max_size 10MB
+	}
+	# Same JSON access log as the other vhosts, minus the password reset key in the wp-login.php URL.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					replace key REDACTED
+				}
+			}
+		}
+	}
+	root * /var/www/html
+	# XML-RPC (password guessing, pingback abuse), config, backup, log and hidden files, and any PHP under uploads.
+	@blocked_path path /xmlrpc.php* /wp-config* /readme.html /license.txt
+	respond @blocked_path 404
+	# RE2: no lookarounds (Caddy refuses to start), hence the separate `not` for /.well-known/.
+	@blocked_file {
+		path_regexp (?i)(/\.|\.(bak|old|orig|save|swp|sql|log|ini|sh|dist)$|~$|^/wp-content/uploads/.*\.(php[0-9]?|phtml|phar)(/|$))
+		not path /.well-known/*
+	}
+	respond @blocked_file 404
+	php_fastcgi wp:9000 {
+		# The peer is a Cloudflare address: give WordPress the verified visitor IP.
+		env REMOTE_ADDR {client_ip}
+	}
+	file_server
+	handle_errors 502 503 504 {
+		header Cache-Control "no-store"
+		header Retry-After 30
+		respond "The demo site is starting or restarting, retry in a minute." 503
+	}
+}
+
 # Internal only: port 8081 is not published by compose. The console calls the api here (API_URL=http://caddy:8081) so it keeps following blue/green
 # without leaving the compose network: the public vhost needs Cloudflare's client certificate, and Bot Fight Mode challenges server-side callers.
 # Only the two routes it uses; the api still checks the service token.

@@ -4,7 +4,7 @@
 # Colour tags come from /opt/carsua/compose/.env (written by the deploy): API_TAG_BLUE, API_TAG_GREEN, ALPR_TAG, INGEST_TAG, CMS_TAG, CONSOLE_TAG, GH_OWNER, REDIS_UID, LOKI_UID.
 # No `latest` fallback: compose needs every tag to parse the file, so lib.sh seeds a missing one with the placeholder `unset`
 # (never pulled by a deploy script: each pulls only the service whose tag it just set).
-# Networks (security-wiki step 13): `edge` = caddy + api + cms + console; `backend` = api, cms, postgres, redis, ingest, loki, vector; `alpr_net` = api + alpr and is
+# Networks (security-wiki step 13): `edge` = caddy + api + cms + console + wp; `wp_net` = wp + wp-db, `internal: true`; `backend` = api, cms, postgres, redis, ingest, loki, vector; `alpr_net` = api + alpr and is
 # `internal: true` (no route out), so alpr, which parses untrusted images, can reach neither Postgres nor Redis nor the internet.
 # Images are pinned by tag AND digest (step 15): `tag@sha256:...`. Dependabot (docker-compose, /infra) bumps both together.
 name: carsua
@@ -37,6 +37,17 @@ x-api: &api
   networks: [edge, backend, alpr_net]
   logging: *logging
 
+# Shared by `wp` and `wp-cli`: the official image reads these at run time (wp-config.php holds no database settings). WORDPRESS_DB_PASSWORD
+# comes from ../env/wp.env. WORDPRESS_CONFIG_EXTRA is PHP evaluated by wp-config.php.
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: wp-db
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_CONFIG_EXTRA: |
+    define( 'WP_HOME', 'https://wp.carsua.app' );
+    define( 'WP_SITEURL', 'https://wp.carsua.app' );
+    define( 'DISALLOW_FILE_EDIT', true );
+
 services:
   caddy:
     image: caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7 # exact pin (PLAN.md "Version pins"); bump on purpose, never `caddy:2`
@@ -51,6 +62,7 @@ services:
       - ../admin-ng:/srv/admin-ng:ro # Angular admin static files: releases/<sha> + the `current` symlink (deploy-admin-ng.sh), served at /admin-ng/
       - ../admin-vue:/srv/admin-vue:ro # Vue admin static files, same layout (deploy-admin-vue.sh), served at /admin-vue/
       - ../env/certs:/certs:ro # Cloudflare origin certificate: origin.pem + origin.key
+      - wp_files:/var/www/html:ro # WordPress core, plugins and uploads of wp.carsua.app: Caddy serves the static files, `wp` runs the PHP (same path in both)
       - caddy_data:/data
       - caddy_config:/config
     # NET_BIND_SERVICE: binds 443 inside the container. DAC_READ_SEARCH: root without DAC_OVERRIDE cannot read ../env/certs
@@ -145,6 +157,83 @@ services:
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
     networks: [edge]
+    logging: *logging
+
+  # WordPress demo site of the partner plugin (apps/wp-carsua, PLAN.md 7.4): https://wp.carsua.app, /wp-admin and /wp-login.php sit behind
+  # Cloudflare Access. PHP-FPM only: Caddy serves the files from the shared volume and speaks FastCGI to port 9000. Its own database `wp-db`
+  # (never the carsua Postgres). Core is copied into an EMPTY volume only, so a new image tag updates PHP but not WordPress (docs/deploy.md).
+  # Started by deploy-wp.sh, never by the api deploy.
+  wp:
+    image: wordpress:7.2.0-php8.4-fpm@sha256:28c1a0c9f1cb75cd584f10d6cfea73bce96fcdcd806612e05a142735eee84482 # exact pin (PLAN.md "Version pins")
+    restart: unless-stopped
+    env_file: [{ path: ../env/wp.env, required: false }] # WORDPRESS_DB_PASSWORD
+    environment: *wp-env
+    volumes:
+      - wp_files:/var/www/html
+    healthcheck:
+      # The image has no FastCGI client: this proves FPM listens, not that WordPress answers.
+      test: ['CMD', 'php', '-r', 'exit(@fsockopen("127.0.0.1", 9000) ? 0 : 1);']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    stop_grace_period: 30s
+    mem_limit: 384m
+    pids_limit: 256
+    # The entrypoint starts as root, unpacks core into the www-data folder (FOWNER: tar sets modes; DAC_OVERRIDE: it writes wp-config.php there)
+    # and FPM drops its workers to www-data. KILL: the root master signals them, without it every stop hangs until SIGKILL (tested 2026-12-28).
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, FOWNER, DAC_OVERRIDE, KILL]
+    security_opt: ['no-new-privileges:true']
+    networks: [edge, wp_net]
+    logging: *logging
+
+  wp-db:
+    image: mariadb:12.3.4@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021 # LTS, exact pin (PLAN.md "Version pins")
+    restart: unless-stopped
+    env_file: [{ path: ../env/wp-db.env, required: false }] # MARIADB_PASSWORD, MARIADB_ROOT_PASSWORD (applied on an empty volume only)
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_AUTO_UPGRADE: '1' # runs mariadb-upgrade after an image bump
+    command: ['--innodb-buffer-pool-size=64M', '--max-connections=30']
+    volumes:
+      - wp_db:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    stop_grace_period: 30s
+    mem_limit: 256m
+    pids_limit: 256
+    # The entrypoint starts as root, chowns the data dir and drops to `mysql` (gosu). DAC_READ_SEARCH: the health check runs as root and reads
+    # a mysql-owned credentials file (tested 2026-12-28).
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, DAC_READ_SEARCH]
+    security_opt: ['no-new-privileges:true']
+    networks: [wp_net]
+    logging: *logging
+
+  # WP-CLI, run by hand or by deploy-wp.sh: `docker compose run --rm wp-cli wp …`, never started by `up`. User 33:33 is www-data of the
+  # `wp` image (this Alpine image numbers it 82), which owns the files.
+  wp-cli:
+    image: wordpress:cli-2.12.0-php8.4@sha256:df224f633697444bbd1d2ca54b357b4f86834f82a74881b3e1acfbcc761025bb
+    profiles: [tools]
+    user: '33:33'
+    env_file: [{ path: ../env/wp.env, required: false }]
+    environment:
+      <<: *wp-env
+      HOME: /tmp # uid 33 has no home here; WP-CLI keeps its cache under it
+    volumes:
+      - wp_files:/var/www/html
+      - ../wp-plugin:/plugin:ro # carsua.zip, built and copied by deploy-wp.yml
+    mem_limit: 256m
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    networks: [edge, wp_net] # edge = internet for core and translation downloads
     logging: *logging
 
   # Scheduled ingest jobs: never started by `up`; the deploy user's crontab runs `docker compose run --rm ingest …` via infra/vps/run-ingest.sh.
@@ -310,8 +399,12 @@ networks:
   backend:
   alpr_net:
     internal: true
+  wp_net: # wp + wp-db (+ wp-cli): the database has no route out and no other service reaches it
+    internal: true
 
 volumes:
   caddy_data:
   caddy_config:
   vector_data:
+  wp_files:
+  wp_db:

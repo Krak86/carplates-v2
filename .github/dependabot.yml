@@ -185,6 +185,9 @@ updates:
         update-types: [version-update:semver-major]
       # Built on the host from infra/postgres/Dockerfile, not on any registry: Dependabot's Docker Hub lookup fails with private_source_authentication_failure and fails the whole job.
       - dependency-name: carsua-postgres
+      # MariaDB stays on the 12.3 LTS line (12.4+ are short-term releases). Demo site, PLAN.md 7.4.
+      - dependency-name: mariadb
+        update-types: [version-update:semver-minor]
   - package-ecosystem: pip
     # Reads requirements.in and regenerates the hash-pinned requirements.txt.
     directory: /services/alpr
