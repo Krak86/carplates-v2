@@ -170,6 +170,7 @@ pnpm ai:index   # embed help / catalog / recall / mot docs into app.ai_chunks (p
 pnpm ai:golden   # 34 golden semantic-search queries against the dev DB (scripts/src/ai-golden-set.ts)
 pnpm ai:golden:export   # misses promoted in the admin Vectors triage queue, printed as paste-ready GOLDEN entries (read-only, never writes ai-golden-set.ts)
 pnpm ai:bakeoff   # local chat model (LM Studio :1234) vs Gemini on 30 questions, needs pnpm dev; writes scripts/.cache/ai-chat-bakeoff/ (docs/local-llm-plan.md)
+pnpm ai:bakeoff --tools # tool-calling test of the local model only (no Gemini), needs pnpm dev and LM Studio; writes <model>-tools.md there
 pnpm ingest:mot-reasons:translate   # UK MOT reasons without a hand-written label -> packages/shared/src/motReasonLabels.generated.ts. --import . builds it from the owner-reviewed scripts/mot-reasons-{en,ru,uk}.tsv (no model, no DB); --export-en f.tsv writes the English side; with no flag it translates the missing codes with local NLLB (weak for Ukrainian), --dump f.md --limit N previews. Then pnpm format + build shared, reindex with ai:index
 pnpm ingest:rdw-recalls:translate   # local-model (NLLB, GPU) translation of recall texts -> rdw_recall_texts; resumable, --max-minutes N / --limit N --offset N / --make --model / --langs / --dump f.md. See DATASETS_PLAN "Stage D follow-up 2"
 pnpm ingest --skip-refresh | --backfill-plates --if-pending   # load only (no current_registration/stats/derived refresh) | backfill only while a load left scripts/.data/backfill-pending.

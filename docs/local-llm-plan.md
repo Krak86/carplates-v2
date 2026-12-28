@@ -80,7 +80,7 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 - [ ] 5b. Model chip and colleague handover
 - [ ] 6. VPS container and deploy
 - [ ] 7. Texts, docs, switch on
-- [ ] 8. Local tool calls (optional)
+- [ ] 8. Local tool calls (optional) - cancelled, 1b failed
 
 ## Sessions
 
@@ -102,13 +102,20 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 - Read: `chat-tools.ts` (the declarations) and its test, `scripts/src/ai-chat-bakeoff.ts`, `packages/ai/src/local-chat-prompt.ts` and `index.ts`.
 - **You:** load E2B in LM Studio, run it.
 - **Pass:** right tool and arguments in 18 of 20, no plate or VIN altered, no needless tool calls. A fail only cancels session 8.
-- **State 2026-12-28: code done, test not run yet.** Run `pnpm ai:bakeoff --tools` (needs `pnpm dev` and LM Studio; no Gemini). It writes `<model>-tools.md` and `tool-prompts.jsonl` in `scripts/.cache/ai-chat-bakeoff/`, and leaves session 1's files alone. Declarations are now in `packages/ai/src/chat-tool-declarations.ts`; questions and scoring in `scripts/src/ai-chat-bakeoff-tools.ts`; tool rules (`TOOL_RULES`) in `local-chat-prompt.ts`, text-only `RULES` unchanged.
-- **After the run:** read `<model>-tools.md`, judge the failures (model, prompt or a wrong scoring rule), tick 1b only on a pass, and note here what session 2 (replay `tool-prompts.jsonl` too?) and session 8 need, including whether the server accepted the `$ref` in `compare_cars`. `stats_top` matches a region only by its Ukrainian name, but the declaration just says "Region name": check the two region questions.
+- **Run of 2026-12-28** (`google/gemma-4-e2b`): **FAIL, box stays open, session 8 is cancelled.** Right tool and arguments 12 of 20 (pass 18); no needless calls on 10 text questions; `NO_ANSWER` on live numbers without tools 8 of 9.
+  - Plates (1-7) and VINs (8-10) all right, as were 15 (auctions) and 20 (compare by plates). Seven of the 8 failures made no call (statistics, auctions by region, fuel consumption, compare by make and model): the model asked back, said it had nothing, or replied `NO_ANSWER`. The eighth sent a Russian region name (`Львовская область`), which `stats_top` cannot match: a real failure, not a scoring error.
+  - A stricter `TOOL_RULES` listing each tool was replayed once from the saved prompts (not committed): worse, 9 of 20. So no quick prompt fix.
+  - The server accepted the `$ref` in `compare_cars`, and the one call of it had correct nested arguments.
+  - Question 20 sent Latin `AA` for the visitor's Cyrillic `АА`. The test counts that as unaltered (`normalizePlate`); any future local tool code must compare plates the same way, not as raw text.
+  - For session 4: asked without tools, question 38 (ua, fuel consumption) answered "no information" instead of `NO_ANSWER`, so `local_first` would show that and not switch to Gemini.
+- **Running it again:** `pnpm ai:bakeoff --tools` (needs `pnpm dev` and LM Studio; no Gemini). It writes `<model>-tools.md` and `tool-prompts.jsonl` in `scripts/.cache/ai-chat-bakeoff/`, and leaves session 1's files alone. Declarations are now in `packages/ai/src/chat-tool-declarations.ts`; questions and scoring in `scripts/src/ai-chat-bakeoff-tools.ts`; tool rules (`TOOL_RULES`) in `local-chat-prompt.ts`, text-only `RULES` unchanged.
 
 ### 2. Speed check on the VPS (about 40-60k)
 
 - `infra/vps/llm-bench.sh`: temporary container with CPU and memory caps, no published port, replays the saved prompts; prints time to first word, tokens/s, free memory, `/healthz` latency; removes the container. Production config untouched.
-- Also replay the two-pass tool prompts from 1b, reported separately (input of session 8).
+- Session 1 may still be unjudged (check its box). The script does not depend on it, but if E2B fails there, the model to pin is the one that passes (MamayLM 4B is next), so ask before pinning.
+- `prompts.jsonl` is gitignored and only on the PC: the run instructions must include copying it to the VPS.
+- Replay only session 1's `prompts.jsonl`. `tool-prompts.jsonl` is not needed: 1b failed, so session 8 is cancelled.
 - Choose and pin the llama.cpp image and the model file (revision + sha256). `new-technology` skill check.
 - **You:** run it over SSH off-peak and in the daytime, paste the output.
 - **Pass (text answers):** median first word <= 10 s, 95 % <= 15 s, at least 2 GB memory still available, site not visibly slower.
@@ -156,6 +163,7 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 
 ### 8. Local tool calls (optional, about 70-90k)
 
+- **Cancelled 2026-12-28: 1b failed.** Live data stays with Gemini or the fixed reply. Reopen only if another model passes 1b.
 - Only after 1b and 2 pass.
 - Same `ChatTools.run`, at most one tool round, validated arguments; a plate or VIN must appear in the visitor's messages.
 
