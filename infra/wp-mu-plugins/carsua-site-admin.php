@@ -18,7 +18,8 @@ add_action(
 			array(
 				'id'    => 'carsua-site-admin',
 				'title' => 'Site admin ↗',
-				'href'  => 'https://carsua.app/admin',
+				// The local demo (infra/docker-compose.yml) points this at the dev web app.
+				'href'  => defined( 'CARSUA_SITE_ADMIN_URL' ) ? CARSUA_SITE_ADMIN_URL : 'https://carsua.app/admin',
 			)
 		);
 	},

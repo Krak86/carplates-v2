@@ -15,6 +15,7 @@ x-wp-env: &wp-env
   WORDPRESS_CONFIG_EXTRA: |
     define( 'WP_HOME', 'http://localhost:9410' );
     define( 'WP_SITEURL', 'http://localhost:9410' );
+    define( 'CARSUA_SITE_ADMIN_URL', 'http://localhost:5173/admin' );
     define( 'DISALLOW_FILE_EDIT', true );
     define( 'WPMU_PLUGIN_DIR', '/usr/local/share/carsua-mu' );
 

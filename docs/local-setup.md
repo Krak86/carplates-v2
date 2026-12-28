@@ -322,6 +322,7 @@ A local copy of wp.carsua.app on http://localhost:9410, not part of any setup (c
 It builds `apps/wp-carsua` into `dist/carsua.zip`, starts `wp-db`, `wp` and `wp-web` (the production images plus a small Caddy,
 `infra/wp-local.Caddyfile`), installs WordPress if needed, then installs and activates the plugin. `infra/wp-mu-plugins` is mounted
 read-only, so an edit there shows on the next request; after a plugin code change run the command again.
+The "Site admin" link in the admin bar opens the local web app (http://localhost:5173/admin, needs `pnpm dev`).
 
 - Login: `admin` / `carsua-local` at http://localhost:9410/wp-admin/ (throwaway, localhost only, no Cloudflare Access).
 - WP-CLI: `docker compose -f infra/docker-compose.yml --profile wp run --rm wp-cli wp …` (in Git Bash set `MSYS_NO_PATHCONV=1`).
