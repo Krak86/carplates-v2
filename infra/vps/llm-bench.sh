@@ -2,8 +2,9 @@
 # Speed check of the local chat model on the VPS (docs/local-llm-plan.md, session 2). Run by hand, not by any deploy:
 #
 #   bash llm-bench.sh prompts.jsonl           # the file of `pnpm ai:bakeoff` (one /v1/chat/completions body per line, stream: true)
-#   MODEL=qat bash llm-bench.sh prompts.jsonl # Google's QAT file instead (its answers have not been judged)
+#   MODEL=q4km bash llm-bench.sh prompts.jsonl # the older Q4_K_M file, for comparison
 #   CPUS=3 MEM=5g bash llm-bench.sh prompts.jsonl
+#   RAW=raw.sse bash llm-bench.sh one.jsonl   # also append the server's unparsed stream to a file (to debug an answer)
 #
 # Starts a temporary llama.cpp container with CPU and memory caps and no network at all (requests go through `docker exec`), replays
 # the prompts one at a time, prints time to first word, tokens/s, available memory and the api's /healthz latency, then removes it.
@@ -17,22 +18,23 @@ BENCH_HOME="${BENCH_HOME:-/opt/carsua}"
 CPUS="${CPUS:-4}"
 MEM="${MEM:-5g}"
 
-case "${MODEL:-tested}" in
-  # The file the quality run used in LM Studio.
-  tested)
-    REPO=lmstudio-community/gemma-4-E2B-it-GGUF
-    REV=eed445ccfb8aef2e279df1a97e133baf06e443b4
-    FILE=gemma-4-E2B-it-Q4_K_M.gguf
-    SHA=71e6e8cb64a76da1a734fb8f6ba389d2784950d9902f5e87244fca0a15190c94
-    ;;
+case "${MODEL:-qat}" in
+  # The pinned model: Google's quantization-aware build.
   qat)
     REPO=google/gemma-4-E2B-it-qat-q4_0-gguf
     REV=675cff42a74c774d6cb76f76d8eacb49b48c9b93
     FILE=gemma-4-E2B_q4_0-it.gguf
     SHA=fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634
     ;;
+  # Not pinned: on this server it dropped the space after a comma in 2 of 30 answers (qat: 0).
+  q4km)
+    REPO=lmstudio-community/gemma-4-E2B-it-GGUF
+    REV=eed445ccfb8aef2e279df1a97e133baf06e443b4
+    FILE=gemma-4-E2B-it-Q4_K_M.gguf
+    SHA=71e6e8cb64a76da1a734fb8f6ba389d2784950d9902f5e87244fca0a15190c94
+    ;;
   *)
-    echo "MODEL must be 'tested' or 'qat'" >&2
+    echo "MODEL must be 'qat' or 'q4km'" >&2
     exit 2
     ;;
 esac
@@ -134,7 +136,9 @@ word_re='"content":"[^"]'
 thought_re='"reasoning_content":"[^"]'
 tps_re='"predicted_per_second":([0-9.]+)'
 prompt_re='"prompt_n":([0-9]+)'
-count=0 errors=0 thought=0 cut=0
+count=0 errors=0 thought=0 cut=0 glued=0
+# A comma with a letter right after it: the model sometimes picks the token without the space.
+glued_re=',[[:alpha:]]'
 
 # ask BODY: sets FIRST and TOTAL (seconds), TPS, PROMPT_N, TEXT (as JSON-escaped) and FLAGS.
 ask() {
@@ -152,7 +156,7 @@ ask() {
     [[ $line =~ $prompt_re ]] && PROMPT_N="${BASH_REMATCH[1]}"
     [[ $line == 'data: [DONE]'* ]] && done_seen=1
   done < <(docker exec -i "$NAME" curl -sSN --max-time 180 -H 'Content-Type: application/json' --data-binary @- \
-    http://127.0.0.1:8080/v1/chat/completions <<<"$1")
+    http://127.0.0.1:8080/v1/chat/completions <<<"$1" | tee -a "${RAW:-/dev/null}")
   TOTAL="$(awk -v a="$start" -v b="$EPOCHREALTIME" 'BEGIN { printf "%.1f", b - a }')"
   FIRST="$([ -z "$first" ] || awk -v a="$start" -v b="$first" 'BEGIN { printf "%.1f", b - a }')"
   [ -n "$done_seen" ] && [ -n "$first" ] || FLAGS+=' ERROR'
@@ -170,6 +174,7 @@ while IFS= read -r body <&3 || [ -n "$body" ]; do
   [[ $FLAGS == *ERROR* ]] && errors=$((errors + 1))
   [[ $FLAGS == *THOUGHT* ]] && thought=$((thought + 1))
   [[ $FLAGS == *CUT* ]] && cut=$((cut + 1))
+  [[ $TEXT =~ $glued_re ]] && glued=$((glued + 1))
   [ -z "$FIRST" ] || echo "$FIRST" >>"$WORK/first"
   [ -z "$TPS" ] || echo "$TPS" >>"$WORK/tps"
   # A few answers, to see that the server's chat template gives sensible text.
@@ -201,6 +206,7 @@ cat <<EOF
 prompts                 $count, errors $errors, with thinking $thought, cut off $cut (errors and thinking must be 0)
 first word median       $median s  (<= 10)  $(verdict "$median" '<=' 10)
 first word 95 %         $p95 s  (<= 15)  $(verdict "$p95" '<=' 15)
+missing space           $glued of $count answers have a comma with no space after it
 tokens/s median         $(percentile 0.5 "$WORK/tps")
 memory available        before $MEM_BEFORE MB, lowest during $mem_min MB  (>= 2048)  $(verdict "$mem_min" '>=' 2048)
 container memory        $container_mem

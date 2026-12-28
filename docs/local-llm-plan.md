@@ -73,7 +73,7 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 
 - [ ] 1. Quality check on your PC
 - [ ] 1b. Tool-calling test on your PC
-- [ ] 2. Speed check on the VPS (GO / NO-GO)
+- [x] 2. Speed check on the VPS (GO / NO-GO) - GO 2026-12-28
 - [ ] 3. API groundwork
 - [ ] 4. Provider and modes
 - [ ] 5. Record who answered
@@ -91,7 +91,7 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 - Read: `chat-prompt.ts`, `scripts/src/ai-golden-set.ts`, `packages/shared/src/semanticSearch.ts`.
 - **You:** load E2B in LM Studio, start its server, judge the answers.
 - **Pass:** 27 of 30 acceptable, no invented facts, no mixed-language words. Fail = same run with MamayLM 4B.
-- **Run of 2026-12-28** (`google/gemma-4-e2b`): `NO_ANSWER` in 8 of 9 cases that expect it, 0 of 21 wrong refusals, question 30 answered when it should not. Box stays open until you have judged the texts.
+- **Run of 2026-12-28** (`google/gemma-4-e2b`): `NO_ANSWER` in 8 of 9 cases that expect it, 0 of 21 wrong refusals, question 30 answered when it should not. Box stays open until you have judged the texts. **That run used `Q4_K_M`; session 2 pinned Google's QAT file**, so run it again with the QAT file (`pnpm ai:bakeoff --model <id>`) and judge those answers.
 - **Notes:** `pnpm ai:bakeoff` writes to `scripts/.cache/ai-chat-bakeoff/` (gitignored, this PC only). `prompts.jsonl` there = one full `/v1/chat/completions` body per line (`stream: true`), the input of session 2. Gemma thinks by default on long prompts and uses up `max_tokens`: LM Studio needs `reasoning_effort: 'none'` (in `LOCAL_CHAT_PARAMS`); on llama-server verify that it is honoured (else `chat_template_kwargs` or the server flag) and check for `reasoning_content`. `packages/ai` must not import `@carplates/shared` (the API Dockerfile builds it first). The search returns 220-character snippets and the prompt drops the unfinished last sentence, so local answers are short and can miss the second half of a fact; sessions 3-4 should consider giving the local model the whole chunk (`LOCAL_CHAT_PARAMS` / `SNIPPET_CHARS` allow 400).
 
 ### 1b. Tool-calling test on your PC (about 50-70k)
@@ -120,7 +120,10 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 - **You:** run it over SSH off-peak and in the daytime, paste the output.
 - **Pass (text answers):** median first word <= 10 s, 95 % <= 15 s, at least 2 GB memory still available, site not visibly slower.
 - **GO / NO-GO. Fail = stop here**, record the numbers, keep Gemini. Sessions 3-8 are not started.
-- **Written 2026-12-28, not yet run on the VPS (box stays open).** Image `ghcr.io/ggml-org/llama.cpp:server-b13741` (digest in the script). Model `gemma-4-E2B-it-Q4_K_M.gguf` from `lmstudio-community`, the file the quality run used in LM Studio. It is **not** the QAT build named under Decisions: `MODEL=qat` benches Google's `q4_0` QAT file, but pinning that one means judging its answers first.
+- **GO, 2026-12-28.** Pinned in `infra/vps/llm-bench.sh`: image `ghcr.io/ggml-org/llama.cpp:server-b13741` (by digest) and Google's QAT file `gemma-4-E2B_q4_0-it.gguf` (repo revision + sha256), the build named under Decisions.
+- **Final run, QAT** (16:40 UTC, `cpus=4`, `memory=5g`, 30 prompts, 0 errors): first word median 3.5 s, 95 % 7.3 s; 9.4 tokens/s; memory lowest 4603 MB; container 3.3 GiB; `/healthz` 95 % 32 → 49 ms, no failures. All runs were late afternoon or early evening in Kyiv, none off-peak (accepted: a quieter hour is the easier case).
+- **Why not Q4_K_M** (the file of the quality run, three passing speed runs): on the server 2 of 30 answers had no space after a comma (`Yes,the`), QAT 0 of 30. Not a llama.cpp fault: the model itself picks the token without the space, and LM Studio does too sometimes.
+- **So the judged answers are not from the pinned model:** run the quality check with the QAT file in LM Studio and judge those before session 7.
 
 **Run** (PowerShell, repo root; `<VPS_IP>` = the server). Not while a deploy is running, and do not push to `main` during a run:
 
@@ -130,14 +133,14 @@ scp infra/vps/llm-bench.sh scripts/.cache/ai-chat-bakeoff/prompts.jsonl deploy@<
 ssh deploy@<VPS_IP> "cd /opt/carsua/bench && bash llm-bench.sh prompts.jsonl 2>&1 | tee -a result.txt"
 ```
 
-Run the third command once off-peak and once in the daytime, open carsua.app during a run, and paste both outputs. Afterwards `/opt/carsua/models` keeps the 3.4 GB file for session 6; on NO-GO delete it and `/opt/carsua/bench`.
+Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB file for session 6; on NO-GO delete it and `/opt/carsua/bench`.
 
 ### 3. API groundwork (about 70-90k)
 
 - Move `retrieve`, `search`, `sources` from `gemini.provider.ts` to `chat-retrieval.ts`; no behaviour change, existing tests stay green.
 - `local-llm-client.ts` + tests: streaming `fetch` to llama-server, Zod-parsed chunks, thinking off, abort. No new npm dependency.
 - Read: `gemini.provider.ts` and its test, `gemini-client.ts`.
-- **From session 2:** start only after a GO. Server flags and the request are as in `infra/vps/llm-bench.sh` (`--ctx-size 4096 --parallel 1 --load-mode none`; the body carries `reasoning_effort: 'none'`). In the stream, the first chunk has `content: null`, text is in `delta.content`, thinking would be in `delta.reasoning_content`, the end is `data: [DONE]`.
+- **From session 2 (GO):** Server flags and the request are as in `infra/vps/llm-bench.sh` (`--ctx-size 4096 --parallel 1 --load-mode none`; the body carries `reasoning_effort: 'none'`). In the stream, the first chunk has `content: null`, text is in `delta.content`, thinking would be in `delta.reasoning_content`, the end is `data: [DONE]`.
 
 ### 4. Provider and modes (about 90-110k)
 
@@ -146,6 +149,7 @@ Run the third command once off-peak and once in the daytime, open carsua.app dur
 - It emits the `model` events, so their schema is added here (`packages/shared/src/chat.ts`): `{ type: 'model', kind: 'local' | 'cloud', name, fallback? }`, sent when a model starts on the question and again, with `fallback` (the reason), at a switch. A direct handover sends only the second kind. Older open tabs drop unknown events, so they keep working.
 - `env.ts` (`AI_CHAT_MODE`, `LOCAL_LLM_URL`, `AI_CHAT_LOCAL_TIMEOUT_MS`); `aiChatProvider` and `chat.module.ts` follow the mode. `AI_CHAT_FAKE` still wins in dev.
 - Check in dev against LM Studio: help question = local, plate question = Gemini, server stopped = Gemini.
+- Docs: `docs/local-setup.md` gets the LM Studio setup for a local model (which model to load, `LOCAL_LLM_URL`, `AI_CHAT_MODE`); the three variables go into its env table with their defaults.
 
 ### 5. Record who answered (about 60-80k)
 
@@ -165,12 +169,16 @@ Run the third command once off-peak and once in the daytime, open carsua.app dur
 - `deploy-change` skill. Service `llm` in `infra/docker-compose.prod.yml` under a profile: own `internal: true` network shared only with the api, no ports, read-only, `cap_drop: [ALL]`, healthcheck, limits from session 2.
 - `deploy-api.sh`: any mode except `gemini` = download the model once to `/opt/carsua/models` (sha256 checked), start `llm`; a failure only warns. Mode `gemini` = stop it and free the memory.
 - Pass the variables through `deploy-api.yml` and `sync-env.sh`; document in `docs/deploy.md`.
+- Register the new runtime and model where resources are listed: the llama.cpp image (tag + digest) and the model file (repo, revision, sha256) in `PLAN.md` "Version pins"; in `docs/deploy.md` the service, its memory and CPU in the sizing section, `/opt/carsua/models` (not backed up, downloaded again) and `AI_CHAT_MODE` among the variables.
+- Check: does `security-images.yml` scan the new image; do the container logs (Vector reads them) stay free of question and answer text; pull with `pull_image` (the first pull in session 2 failed once with `connection reset by peer`).
 - **You:** deploy with mode `gemini`, confirm the chat works as before.
 
 ### 7. Texts, docs, switch on (about 60-80k)
 
 - `en/ua/ru.json` (`chat.privacy`, `legal.privacy.assistant.p`, `about.source.gemini`): answers come from our own server or Google Gemini. Must be true in all 4 modes; the personal-data warning stays.
 - `docs-after-feature` skill; "After deploy" boxes in `PLAN.md`.
+- About page (`SOURCES` in `apps/web/src/routes/AboutRoute.tsx` + `about.source.*`, ua / ru / en): a card for the model (Gemma 4 E2B, Google, Apache-2.0; Google's QAT GGUF) and one for llama.cpp (MIT), next to `gemini` and `e5`. Name the model that was actually pinned.
+- `README.md` (the chat can answer from a local model), `docs/features-reference.md` chat section (modes, chip, handover), release entry.
 - **You:** set `gemini_first` (local is used only when Gemini cannot answer), re-run "Deploy API", ask in ua / ru / en, watch the admin numbers and `docker stats` for a week, then try `local_first`. **Rollback = `gemini`.**
 
 ### 8. Local tool calls (optional, about 70-90k)
