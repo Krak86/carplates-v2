@@ -8,6 +8,8 @@ coverage
 .cache
 .vite
 pnpm-lock.yaml
+# NuGet writes these; reformatting would churn them on every restore
+services/dotnet/**/packages.lock.json
 infra/db/migrations
 *.log
 CHANGELOG.md

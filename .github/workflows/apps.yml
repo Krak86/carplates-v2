@@ -72,6 +72,7 @@ jobs:
               - 'services/dotnet/**'
               - 'contracts/**'
               - 'packages/db/migrations/**'
+              - 'packages/shared/src/__fixtures__/**'
       - id: exists
         run: |
           for service in spring dotnet; do

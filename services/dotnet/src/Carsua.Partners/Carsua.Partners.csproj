@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <!-- Without it the SDK adds the Blazor script package only when it sees .razor files, so the Dockerfile's
+         project-file-only restore layer would disagree with packages.lock.json. -->
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Carsua.Shared/Carsua.Shared.csproj" />
+  </ItemGroup>
+</Project>

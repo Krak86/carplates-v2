@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "Microsoft.AspNetCore.App.Internal.Assets": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "DPMkjlJejSekXu0ytgotw4WJIEY4hfBAoFuj/sGHTRCEKLwAs/vLKx0KXyP7Id4f2Bek7hbOmdzDgyNiEQbR2A=="
+      },
+      "carsua.shared": {
+        "type": "Project",
+        "dependencies": {
+          "Npgsql": "[10.0.4, )"
+        }
+      },
+      "Npgsql": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.4, )",
+        "resolved": "10.0.4",
+        "contentHash": "m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw=="
+      }
+    }
+  }
+}

@@ -133,6 +133,8 @@ maintainer step; the translations ship in the seed CSVs).
 | Landing (host)         | 4321       | http://localhost:4321                                     | -      | Astro site (reads the local CMS and API)                                         |
 | Console (host)         | 3200       | http://localhost:3200                                     | -      | Next console (`pnpm dev:console`, not in `dev:all`; 3100 is local Loki)          |
 | Demo WordPress         | 9410       | http://localhost:9410                                     | `wp`   | `pnpm local:wp` only (`wp-web`, `wp`, `wp-db`)                                   |
+| .NET valuation         | 8091       | http://localhost:8091/healthz                             | `dotnet` | `pnpm dotnet:docker` only (`services/dotnet`)                                  |
+| .NET partner portal    | 8092       | http://localhost:8092/partners                            | `dotnet` | `pnpm dotnet:docker` only                                                      |
 
 A first admin: sign in once with the email code (printed in the API log, or in Mailpit), then
 `UPDATE app.users SET role = 'admin' WHERE email = 'you@example.com';` (docs/logins.md). The local Strapi admin asks for its first admin on its first visit.

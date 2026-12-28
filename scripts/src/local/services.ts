@@ -10,8 +10,8 @@ export type OptionalGroup = (typeof OPTIONAL_GROUPS)[number]
 
 export type ServiceDef = {
   id: string
-  /** `wp` is started only by `pnpm local:wp`, never by a setup. */
-  group: 'core' | OptionalGroup | 'wp'
+  /** `wp` (`pnpm local:wp`) and `dotnet` (`pnpm dotnet:docker`) are started on demand, never by a setup. */
+  group: 'core' | OptionalGroup | 'wp' | 'dotnet'
   /** Host port the container publishes (checked before it starts). */
   port?: number
   /** Where to find it (shown in the summary). */
@@ -45,6 +45,20 @@ export const SERVICES = [
     port: 8088,
     url: 'http://localhost:8088',
     what: 'plate / VIN photo recognition, face blur'
+  },
+  {
+    id: 'valuation',
+    group: 'dotnet',
+    port: 8091,
+    url: 'http://localhost:8091/healthz',
+    what: '.NET valuation service, `pnpm dotnet:docker`'
+  },
+  {
+    id: 'partners',
+    group: 'dotnet',
+    port: 8092,
+    url: 'http://localhost:8092/partners',
+    what: '.NET partner portal, `pnpm dotnet:docker`'
   },
   { id: 'wp-db', group: 'wp', url: '(no port)', what: 'demo WordPress database, `pnpm local:wp`' },
   { id: 'wp', group: 'wp', url: '(no port)', what: 'demo WordPress PHP, `pnpm local:wp`' },

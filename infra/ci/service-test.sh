@@ -8,8 +8,13 @@
 set -euo pipefail
 
 image=$1 context=$2 dockerfile=$3
-# Tests read the contracts and migrations from outside the build context: `COPY --from=contracts` / `COPY --from=migrations`.
-contexts=(--build-context contracts=contracts --build-context migrations=packages/db/migrations)
+# Tests read the contracts, migrations and shared fixtures from outside the build context: `COPY --from=contracts` /
+# `--from=migrations` / `--from=fixtures`.
+contexts=(
+  --build-context contracts=contracts
+  --build-context migrations=packages/db/migrations
+  --build-context fixtures=packages/shared/src/__fixtures__
+)
 
 # Testcontainers starts our own Postgres (infra/postgres), built here so that it pulls nothing.
 bash infra/ci/start-postgres.sh --build-only

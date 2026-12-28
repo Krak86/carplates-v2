@@ -140,8 +140,8 @@ updates:
       - dependency-name: squizlabs/php_codesniffer
         update-types: [version-update:semver-major]
   - package-ecosystem: docker
-    # Add '/services/spring' at 10.1 and '/services/dotnet' at 11.1, with the gradle / nuget blocks at the end of this file.
-    directories: ['/apps/api', '/apps/console', '/services/alpr', '/scripts']
+    # Add '/services/spring' at 10.1, with the gradle block near the end of this file.
+    directories: ['/apps/api', '/apps/console', '/services/alpr', '/services/dotnet', '/scripts']
     target-branch: stage
     schedule: { interval: weekly }
     commit-message: { prefix: 'chore(deps)' }
@@ -214,8 +214,8 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
 
-  # Spring / .NET, ready but off until the manifests exist: Dependabot fails the update job of a directory with no manifest.
-  # Uncomment gradle at 10.1 and nuget at 11.1 (and add the directory to the docker entry above).
+  # Spring, ready but off until the manifest exists: Dependabot fails the update job of a directory with no manifest.
+  # Uncomment gradle at 10.1 (and add the directory to the docker entry above).
   # - package-ecosystem: gradle
   #   directory: /services/spring
   #   target-branch: stage
@@ -234,25 +234,25 @@ updates:
   #     # Spring Boot majors are deliberate migrations (PLAN.md "Version pins").
   #     - dependency-name: 'org.springframework.boot*'
   #       update-types: [version-update:semver-major]
-  # - package-ecosystem: nuget
-  #   directory: /services/dotnet
-  #   target-branch: stage
-  #   schedule: { interval: weekly }
-  #   open-pull-requests-limit: 3
-  #   commit-message: { prefix: 'chore(deps)' }
-  #   cooldown:
-  #     default-days: 3
-  #     semver-major-days: 14
-  #     semver-minor-days: 5
-  #     semver-patch-days: 3
-  #   groups:
-  #     minor-and-patch:
-  #       update-types: [minor, patch]
-  #   ignore:
-  #     # Stay on the .NET 10 LTS line: 11.x packages of Microsoft.* and Npgsql come with .NET 11.
-  #     - dependency-name: 'Microsoft.AspNetCore.*'
-  #       update-types: [version-update:semver-major]
-  #     - dependency-name: 'Microsoft.Extensions.*'
-  #       update-types: [version-update:semver-major]
-  #     - dependency-name: Npgsql
-  #       update-types: [version-update:semver-major]
+  - package-ecosystem: nuget
+    directory: /services/dotnet
+    target-branch: stage
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    commit-message: { prefix: 'chore(deps)' }
+    cooldown:
+      default-days: 3
+      semver-major-days: 14
+      semver-minor-days: 5
+      semver-patch-days: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Stay on the .NET 10 LTS line: 11.x packages of Microsoft.* and Npgsql come with .NET 11.
+      - dependency-name: 'Microsoft.AspNetCore.*'
+        update-types: [version-update:semver-major]
+      - dependency-name: 'Microsoft.Extensions.*'
+        update-types: [version-update:semver-major]
+      - dependency-name: Npgsql
+        update-types: [version-update:semver-major]

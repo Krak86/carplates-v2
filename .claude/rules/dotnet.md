@@ -33,7 +33,7 @@ Skills: `dotnet-webapi`, `blazor-author-component`, `blazor-collect-user-input`,
 - Two files, `services/dotnet/valuation.Dockerfile` and `partners.Dockerfile` (context = `services/dotnet`). The last stage is the runtime and must not depend on `test`.
 - `test` stage: `RUN` runs the daemon-free tests. Its `WORKDIR` holds `integration-test.sh`, which CI runs with `docker run … sh integration-test.sh` and the Docker socket mounted (Testcontainers starts sibling containers; the stage stays root so it can open the socket).
 - Restore dependencies into **image layers**, not `RUN --mount=type=cache`, or that run downloads them again.
-- Tests read `contracts/` and the migrations from named build contexts: `COPY --from=contracts`, `COPY --from=migrations` (locally: compose `additional_contexts`).
+- Tests read `contracts/`, the migrations and the shared fixtures from named build contexts: `COPY --from=contracts`, `COPY --from=migrations`, `COPY --from=fixtures` (`packages/shared/src/__fixtures__`; locally: compose `additional_contexts`). `LogRedactor` is checked against `log-lines.txt`, so a change to `log-redact.ts` changes it too.
 - Postgres image name comes from `CARSUA_POSTGRES_IMAGE` (default `carsua-postgres:ci`, built from `infra/postgres`), never a literal.
 
 ## Pins (no `latest`)

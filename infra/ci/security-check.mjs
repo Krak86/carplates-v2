@@ -60,6 +60,18 @@ const [, osvArgs] = docker(OSV, [
   'pnpm-lock.yaml',
   '-L',
   'services/alpr/requirements.txt',
+  '-L',
+  'services/dotnet/src/Carsua.Partners/packages.lock.json',
+  '-L',
+  'services/dotnet/src/Carsua.Shared/packages.lock.json',
+  '-L',
+  'services/dotnet/src/Carsua.Valuation/packages.lock.json',
+  '-L',
+  'services/dotnet/tests/Carsua.Partners.Tests/packages.lock.json',
+  '-L',
+  'services/dotnet/tests/Carsua.Shared.Tests/packages.lock.json',
+  '-L',
+  'services/dotnet/tests/Carsua.Valuation.Tests/packages.lock.json',
   '--format',
   'json'
 ])
