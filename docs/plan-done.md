@@ -5603,3 +5603,9 @@ A static Astro 7.5.2 site for Cloudflare Pages: data stories and brand / region 
 ## Logos on the /admin app cards (2026-12-28)
 
 - The six cards on `carsua.app/admin` show the Angular, Vue, Next.js, Strapi, Astro and WordPress marks (`apps/web/public/icons/apps/`, taken from each project's own site or repo) instead of emojis.
+
+## Chat refusals written as a sentence (2026-12-28)
+
+- Production, `local_first`: the local model answered "Немає інформації про відкликання авто у наданих документах." instead of `NO_ANSWER`, so Gemini was not asked.
+- `isNoAnswer` (`packages/ai`) now also matches refusals in the first sentence (opens with "no information", or speaks of the documents); the first sentence, up to 200 characters, is held back until it is checked. Local answers therefore appear one sentence later.
+- Help corpus `data-sources` (ua, en) got a short "what a vehicle recall is" section; needs `ai-index`.

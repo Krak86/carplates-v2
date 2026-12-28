@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-28',
-    version: 'v2.2151',
+    version: 'v2.2152',
     items: [
+      item(
+        'fix',
+        'ШІ-чат: коли локальна модель відповідає, що не має інформації, запитання переходить далі; у довідці пояснено, що таке відкликання авто',
+        'ИИ-чат: когда локальная модель отвечает, что у неё нет информации, вопрос передаётся дальше; в справке объяснено, что такое отзыв авто',
+        'AI chat: when the local model replies that it has no information, the question is now passed on; the help explains what a vehicle recall is'
+      ),
       item(
         'fix',
         'ШІ-чат: коли відповідає лише наша власна модель, чат більше не пише, що ваш текст отримує Google',

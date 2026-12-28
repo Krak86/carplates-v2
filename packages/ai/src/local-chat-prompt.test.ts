@@ -59,4 +59,24 @@ describe('isNoAnswer', () => {
     expect(isNoAnswer('Нет ответа')).toBe(true)
     expect(isNoAnswer('Немає відповіді від реєстру: спробуйте пізніше.')).toBe(false)
   })
+
+  it.each([
+    'Немає інформації про відкликання авто у наданих документах.',
+    'На жаль, у мене немає інформації про це.',
+    'Документи не містять відповіді на це питання.',
+    'Нет информации о штрафах.',
+    "I don't have information about fines.",
+    'The provided documents do not mention recalls. Try the search page.'
+  ])('finds a refusal written as a sentence: %s', reply => {
+    expect(isNoAnswer(reply)).toBe(true)
+  })
+
+  it.each([
+    'Які документи потрібні, залежить від операції.',
+    'Ні, застосунок не показує інформацію про власника.',
+    'Yes. There is no information about owners.',
+    'A recall is a campaign to fix a defect.'
+  ])('keeps a real answer: %s', reply => {
+    expect(isNoAnswer(reply)).toBe(false)
+  })
 })

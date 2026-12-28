@@ -411,6 +411,7 @@ above once scoped, or dropped if research says no.
 - [ ] **Image scan fix (2026-12-28: CMS esbuild 0.28.2, domutils waiver passed to `security-images.yml`).** After deploy: the CMS admin opens and saves an entry; run "Security images" from the Actions tab, all five jobs green.
 - [x] (2026-12-28, GO: QAT file, first word median 3.5 s, 95 % 7.3 s) **Local chat model, speed check (`docs/local-llm-plan.md` session 2).** VPS step: `infra/vps/llm-bench.sh`.
 - [ ] **Translated `NO_ANSWER` and the chat notice (2026-12-28).** After deploy with `AI_CHAT_MODE=local_first` (owner): "Що таке відкликання (recall) авто?" shows no "Немаї відповіді"; Gemini takes over when the local model has no answer.
+- [ ] **Refusals in a sentence + recall help text (2026-12-28).** After deploy (owner): on the VPS `bash /opt/carsua/compose/run-ingest.sh ai-index` (after the ingest image with the new help text is deployed); then "Що таке відкликання (recall) авто?" in the chat gets the explanation, and a question the help does not cover goes to Gemini.
 - [ ] **Local chat model, container and deploy (`docs/local-llm-plan.md` session 6, built 2026-12-28, not deployed).** Ships with the mode at `gemini`.
   - [ ] After deploy (owner): "Deploy API" summary shows `llm: off (AI_CHAT_MODE is gemini)`; `/opt/carsua/compose` `ps llm` shows nothing running.
   - [ ] After deploy (owner): the chat answers as before in ua / ru / en; each answer now has a **Cloud** chip with a `?` (model id, where it runs).

@@ -13,6 +13,10 @@ url: /data-status
 - Ukrainian auctions: SETAM (seized property) and Prozorro.Sale.
 - Exchange rates for customs and value estimates: the National Bank of Ukraine.
 
+## What a vehicle recall is
+
+A recall is a manufacturer's campaign to fix a safety defect or a breach of the standards. The repair is usually free. An official dealer can check by VIN whether it has been done on a given car.
+
 ## Freshness
 
 Each source has its own update schedule: some daily, some monthly, some twice a year. The data status page shows the period each registry covers, when each source was last updated, how many records the app holds per source and what is stale. The newest registry operations may be missing because the registry is published with a delay.

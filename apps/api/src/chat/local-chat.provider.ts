@@ -105,6 +105,7 @@ export class LocalChatProvider implements ChatProvider {
         held += piece
         if (held.includes(LOCAL_NO_ANSWER)) throw new LocalChatError('not_found')
         if (mayBeNoAnswer(held)) continue
+        if (isNoAnswer(held)) throw new LocalChatError('not_found')
         open = true
         yield { type: 'token', text: held }
       }
