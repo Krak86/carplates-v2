@@ -1,7 +1,7 @@
 # Self-hosted ALPR (own model, no token, no per-lookup billing) — see PLAN.md's
 # "Own ALPR model" section. CPU-only ONNX Runtime, sized for the Phase 4 VPS
 # (no GPU there — see PLAN.md's VPS sizing table).
-FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 WORKDIR /app
 
