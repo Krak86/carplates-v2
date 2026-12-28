@@ -3246,6 +3246,8 @@
   "admin.cmsHint": "Strapi: articles, FAQ, landing, media",
   "admin.landingTitle": "Landing",
   "admin.landingHint": "Astro: public data stories, brands, regions",
+  "admin.wpTitle": "WordPress",
+  "admin.wpHint": "demo site of the partner plugin",
   "admin.tabs.users": "Feature requests",
   "admin.tabs.stats": "Statistics",
   "admin.tabs.links": "Dashboards",

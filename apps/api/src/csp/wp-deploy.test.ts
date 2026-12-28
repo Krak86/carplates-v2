@@ -38,6 +38,14 @@ describe('WordPress demo deploy workflow and scripts (PLAN.md 7.4)', () => {
     }
   })
 
+  it('the demo-only must-use plugin is mounted outside the core volume, copied to the VPS, and is not part of the partner plugin', () => {
+    expect(service('wp')).toContain('- ./wp-mu-plugins:/usr/local/share/carsua-mu:ro')
+    expect(compose).toContain("define( 'WPMU_PLUGIN_DIR', '/usr/local/share/carsua-mu' );")
+    expect(workflow).toContain('infra/wp-mu-plugins/ vps:/opt/carsua/compose/wp-mu-plugins/')
+    expect(read('infra/ci/detect-changes.sh')).toContain('|infra/wp-mu-plugins/|')
+    expect(read('infra/wp-mu-plugins/carsua-site-admin.php')).toContain('https://carsua.app/admin')
+  })
+
   it('wp keeps KILL, or the root FPM master cannot stop its www-data workers', () => {
     expect(service('wp')).toMatch(/cap_add: \[[^\]]*\bKILL\b/)
   })

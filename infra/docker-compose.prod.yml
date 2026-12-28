@@ -47,6 +47,7 @@ x-wp-env: &wp-env
     define( 'WP_HOME', 'https://wp.carsua.app' );
     define( 'WP_SITEURL', 'https://wp.carsua.app' );
     define( 'DISALLOW_FILE_EDIT', true );
+    define( 'WPMU_PLUGIN_DIR', '/usr/local/share/carsua-mu' );
 
 services:
   caddy:
@@ -170,6 +171,7 @@ services:
     environment: *wp-env
     volumes:
       - wp_files:/var/www/html
+      - ./wp-mu-plugins:/usr/local/share/carsua-mu:ro # demo-only must-use plugins (infra/wp-mu-plugins, copied by deploy-wp.yml)
     healthcheck:
       # The image has no FastCGI client: this proves FPM listens, not that WordPress answers.
       test: ['CMD', 'php', '-r', 'exit(@fsockopen("127.0.0.1", 9000) ? 0 : 1);']

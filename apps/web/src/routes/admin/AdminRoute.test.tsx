@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 
 import { i18nReady } from '@/i18n'
-import { CMS_ADMIN_URL, CONSOLE_URL, LANDING_URL } from '@/lib/api'
+import { CMS_ADMIN_URL, CONSOLE_URL, LANDING_URL, WP_ADMIN_URL } from '@/lib/api'
 import AdminRoute from './AdminRoute'
 
 await i18nReady
@@ -24,7 +24,7 @@ vi.mock(import('@/routes/admin/vectors/AdminVectorsTab'), () => ({ default: () =
 vi.mock(import('@/routes/admin/quality/AdminChatQualityTab'), () => ({ default: () => null }))
 
 describe('AdminRoute app links', () => {
-  it('links to the new admins (Angular, Vue), the console, the CMS and the Astro landing', () => {
+  it('links to the new admins (Angular, Vue), the console, the CMS, the Astro landing and the WordPress demo', () => {
     session.isAdmin = true
     render(
       <MemoryRouter initialEntries={['/admin']}>
@@ -36,6 +36,7 @@ describe('AdminRoute app links', () => {
     expect(screen.getByRole('link', { name: /Console/ }).getAttribute('href')).toBe(CONSOLE_URL)
     expect(screen.getByRole('link', { name: /CMS/ }).getAttribute('href')).toBe(CMS_ADMIN_URL)
     expect(screen.getByRole('link', { name: /Landing/ }).getAttribute('href')).toBe(LANDING_URL)
+    expect(screen.getByRole('link', { name: /WordPress/ }).getAttribute('href')).toBe(WP_ADMIN_URL)
   })
 
   it('points the landing at the local Astro dev server in dev and at the Pages host in production', () => {

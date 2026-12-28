@@ -1,6 +1,7 @@
 ---
 paths:
   - 'apps/wp-carsua/**'
+  - 'infra/wp-mu-plugins/**'
   - 'infra/vps/deploy-wp.sh'
   - 'infra/ci/sync-wp-env.sh'
   - '.github/workflows/deploy-wp.yml'
@@ -27,5 +28,6 @@ Plan: `docs/stack-expansion-plan.md` Phase 7 and PLAN.md "Phase 7" boxes 7.0-7.8
 ## Demo site `wp.carsua.app` (`docs/deploy.md` "WordPress demo site")
 
 - Services `wp`, `wp-db`, `wp-cli` in `infra/docker-compose.prod.yml`; vhost in `infra/Caddyfile`. It is production: no experiments there.
+- Demo-only code (e.g. the "Site admin" admin bar link to carsua.app/admin) goes to `infra/wp-mu-plugins/` (must-use, mounted outside `wp_files`), never into the partner plugin.
 - A new image tag updates PHP, **not** WordPress (core lives in the `wp_files` volume): minor versions by auto-update, a major by `wp core update`.
 - Caddy regexps are RE2 (no lookarounds): a bad one stops Caddy, and with it every carsua host. Validate with `caddy validate`.

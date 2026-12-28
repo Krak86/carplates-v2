@@ -77,7 +77,7 @@ else
     # The console image: apps/console + the shared packages from the pnpm workspace. As for alpr and cms, a compose-only edit needs a manual run.
     grep -Eq '^(apps/console/|packages/shared/|packages/graphql/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|infra/vps/(deploy-console|lib)\.sh$|infra/ci/(sync-console-env|lib)\.sh$|\.github/actions/|\.github/workflows/deploy-console\.yml$)' <<<"$files" && console=true
     # The WordPress demo: the plugin, and the compose file too (unlike the others: the wordpress / mariadb pins live only there, so an image bump applies itself).
-    grep -Eq '^(apps/wp-carsua/|infra/docker-compose\.prod\.yml$|infra/vps/(deploy-wp|lib)\.sh$|infra/ci/(sync-wp-env|lib)\.sh$|\.github/actions/|\.github/workflows/deploy-wp\.yml$)' <<<"$files" && wp=true
+    grep -Eq '^(apps/wp-carsua/|infra/docker-compose\.prod\.yml$|infra/wp-mu-plugins/|infra/vps/(deploy-wp|lib)\.sh$|infra/ci/(sync-wp-env|lib)\.sh$|\.github/actions/|\.github/workflows/deploy-wp\.yml$)' <<<"$files" && wp=true
   fi
 fi
 

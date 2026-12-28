@@ -2118,6 +2118,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
     - [ ] After deploy: install wizard through Access (password in the password manager only), run Deploy again (`components = wp`) to activate the plugin
     - [ ] After deploy: every Deploy job is green (editing `deploy.yml` redeploys everything; Caddy is recreated once), `carsua.app`, `cms` and `console` answer as before
     - [ ] After deploy: `/wp-login.php` shows the Access screen, `/xmlrpc.php` is 404, `wp` and `wp-db` healthy, `free -m` still shows headroom
+    - [ ] After deploy: the WordPress card on `/admin` opens the demo's admin, and its admin bar shows "Site admin ↗" leading back
     - [ ] After deploy: Tools > Site Health reports no loopback / scheduled-event errors (minor core auto-updates depend on WP-Cron; not testable locally)
   - [ ] Partner hosts and Bot Fight Mode: a partner server may be challenged on `/api/stats/region-brands` (block shows its empty state); the Free plan cannot skip BFM with custom rules. Check with a real partner host before promoting the plugin
   - [ ] 7.5 Backups of the demo site + Healthchecks ping
