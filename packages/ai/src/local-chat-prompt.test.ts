@@ -18,6 +18,14 @@ describe('buildLocalChatMessages', () => {
     expect(b!.content).toContain('use Ukrainian')
   })
 
+  it('uses the tool rules only when the model has tools', () => {
+    const [plain] = buildLocalChatMessages([user('q')], 'en', [])
+    const [withTools] = buildLocalChatMessages([user('q')], 'en', [], { tools: true })
+    expect(plain!.content).not.toContain('Call a tool')
+    expect(withTools!.content).toContain('Call a tool')
+    expect(withTools!.content).toContain(LOCAL_NO_ANSWER)
+  })
+
   it('takes at most 3 snippets', () => {
     const [system] = buildLocalChatMessages([user('q')], 'en', [1, 2, 3, 4].map(snippet))
     expect(system!.content).toContain('[3] Doc 3')

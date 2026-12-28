@@ -1,27 +1,27 @@
 import { HttpException, Inject, Injectable } from '@nestjs/common'
 import { z } from 'zod'
+import {
+  AUCTION_TOP_DIMENSIONS,
+  CHAT_HISTORY_ROWS,
+  CHAT_TOOL_DECLARATIONS,
+  CHAT_TOOL_ROWS,
+  STATS_TOP_DIMENSIONS
+} from '@carplates/ai'
 import { formatCompareRef, isUaPlate, isVin, normalizePlate, slugify } from '@carplates/shared'
 import type { ChatSource, CompareRef, PlateHistoryResponse, Registration, StatsFieldDimension } from '@carplates/shared'
 
-import { AuctionsStatsService } from '../auctions/auctions-stats.service.js'
-import { RealWorldStatsService } from '../fuel/real-world-stats.service.js'
-import { PlateService } from '../plate/plate.service.js'
-import { StatsService } from '../stats/stats.service.js'
-import { VinService } from '../vin/vin.service.js'
-
-/** The model's view of one tool: JSON-schema parameters (Gemini `parametersJsonSchema`) and a short description. */
-export type ChatToolDeclaration = { name: string; description: string; parametersJsonSchema: Record<string, unknown> }
+import { AuctionsStatsService } from '@/auctions/auctions-stats.service.js'
+import { RealWorldStatsService } from '@/fuel/real-world-stats.service.js'
+import { PlateService } from '@/plate/plate.service.js'
+import { StatsService } from '@/stats/stats.service.js'
+import { VinService } from '@/vin/vin.service.js'
 
 /** `data` goes back to the model; `source` (an internal link) becomes a chip under the answer. */
 export type ChatToolResult = { data: unknown; source?: ChatSource }
 
 export const CHAT_TOOL_TIMEOUT_MS = 8000
-const ROWS = 10
-const HISTORY_ROWS = 15
 
-export const STATS_TOP_DIMENSIONS = ['brand', 'model', 'color', 'region', 'fuel', 'year', 'body', 'kind'] as const
 type StatsTopDimension = (typeof STATS_TOP_DIMENSIONS)[number]
-export const AUCTION_TOP_DIMENSIONS = ['make', 'region', 'year', 'month'] as const
 
 const plateArgs = z.object({ plate: z.string().min(1).max(20) })
 const vinArgs = z.object({ vin: z.string().min(1).max(30) })
@@ -56,95 +56,6 @@ function compareRef(slot: CompareSlot): CompareRef | null {
   return null
 }
 
-export const CHAT_TOOL_DECLARATIONS: ChatToolDeclaration[] = [
-  {
-    name: 'lookup_plate',
-    description:
-      'Current registration of a Ukrainian licence plate from the open state registry: make, model, year, colour, fuel, region, last operation, number of owners.',
-    parametersJsonSchema: {
-      type: 'object',
-      properties: { plate: { type: 'string', description: 'Plate as the user wrote it, e.g. AA1234BB' } },
-      required: ['plate']
-    }
-  },
-  {
-    name: 'plate_history',
-    description: `Registration history of a plate, newest first (at most ${HISTORY_ROWS} operations): date, operation, make, model, year.`,
-    parametersJsonSchema: {
-      type: 'object',
-      properties: { plate: { type: 'string', description: 'Plate as the user wrote it' } },
-      required: ['plate']
-    }
-  },
-  {
-    name: 'decode_vin',
-    description: 'Decodes a 17-character VIN (NHTSA) and adds our registry data for it when we have any.',
-    parametersJsonSchema: {
-      type: 'object',
-      properties: { vin: { type: 'string', description: '17-character VIN' } },
-      required: ['vin']
-    }
-  },
-  {
-    name: 'stats_top',
-    description: `Top ${ROWS} of the Ukrainian vehicle registry by number of distinct plates, for one dimension. With dimension "brand" and a region name it gives the top brands of that region.`,
-    parametersJsonSchema: {
-      type: 'object',
-      properties: {
-        dimension: { type: 'string', enum: [...STATS_TOP_DIMENSIONS] },
-        region: { type: 'string', description: 'Region name, only with dimension "brand"' }
-      },
-      required: ['dimension']
-    }
-  },
-  {
-    name: 'auction_top',
-    description: `Top ${ROWS} of the Ukrainian state auction lots (Setam and Prozorro) by lot count, with sold lots and median sale price in UAH.`,
-    parametersJsonSchema: {
-      type: 'object',
-      properties: { dimension: { type: 'string', enum: [...AUCTION_TOP_DIMENSIONS] } },
-      required: ['dimension']
-    }
-  },
-  {
-    name: 'real_world_fuel',
-    description:
-      'Real-world fuel consumption of a car model from EU on-board meters (OBFCM, 2021-2023 cars), per registration year: real l/100 km (kWh/100 km), the official figure, the gap in percent and the number of cars. Plug-in hybrids carry the electric share instead of a gap. Give the make and model in Latin letters, e.g. Toyota, Corolla.',
-    parametersJsonSchema: {
-      type: 'object',
-      properties: {
-        make: { type: 'string', description: 'e.g. Toyota' },
-        model: { type: 'string', description: 'e.g. Corolla' }
-      },
-      required: ['make', 'model']
-    }
-  },
-  {
-    name: 'compare_cars',
-    description:
-      'Side-by-side comparison page of two vehicles on carsua (/compare). Call it when the user wants to compare cars. Give each car as a plate, a VIN, or make + model + year (Latin make and model names, e.g. Kia, Sportage; the year is required for a model). Omit a car you cannot describe: the user then picks it on the page.',
-    parametersJsonSchema: {
-      type: 'object',
-      properties: {
-        a: { $ref: '#/$defs/slot' },
-        b: { $ref: '#/$defs/slot' }
-      },
-      $defs: {
-        slot: {
-          type: 'object',
-          properties: {
-            plate: { type: 'string' },
-            vin: { type: 'string' },
-            make: { type: 'string', description: 'e.g. Kia' },
-            model: { type: 'string', description: 'e.g. Sportage' },
-            year: { type: 'integer', description: 'Model year, required with make and model' }
-          }
-        }
-      }
-    }
-  }
-]
-
 /** Only the fields the model needs (no owner type, address or department): keeps the prompt small and the data minimal. */
 function compactRegistration(r: Registration): Record<string, unknown> {
   return {
@@ -167,7 +78,7 @@ function compactRegistration(r: Registration): Record<string, unknown> {
 const plateSource = (plate: string): ChatSource => ({ title: plate, url: `/${encodeURIComponent(plate)}` })
 
 function compactHistory(history: PlateHistoryResponse): Record<string, unknown> {
-  const actions = history.actions.slice(0, HISTORY_ROWS)
+  const actions = history.actions.slice(0, CHAT_HISTORY_ROWS)
   return {
     plate: history.plate,
     region: history.region,
@@ -288,7 +199,7 @@ export class ChatTools {
             ? {
                 plate: r.registry.plate,
                 total: r.registry.actions.length,
-                actions: r.registry.actions.slice(0, HISTORY_ROWS).map(a => ({
+                actions: r.registry.actions.slice(0, CHAT_HISTORY_ROWS).map(a => ({
                   date: a.dReg,
                   operation: a.operName,
                   brand: a.brand,
@@ -343,7 +254,7 @@ export class ChatTools {
       region: found.region,
       fleet: found.fleet,
       unit: 'passenger cars',
-      rows: found.brands.slice(0, ROWS).map(b => ({ value: b.brand, count: b.n }))
+      rows: found.brands.slice(0, CHAT_TOOL_ROWS).map(b => ({ value: b.brand, count: b.n }))
     }
   }
 
@@ -353,7 +264,7 @@ export class ChatTools {
       return rows
         .filter(r => r.value !== null)
         .sort((a, b) => b.distinctPlates - a.distinctPlates)
-        .slice(0, ROWS)
+        .slice(0, CHAT_TOOL_ROWS)
         .map(r => ({ value: r.value, plates: r.distinctPlates }))
     }
     const top = await this.stats.top()
@@ -409,7 +320,7 @@ export class ChatTools {
         summary: { lots: stats.summary.lots, sold: stats.summary.sold, medianSaleUah: stats.summary.medianSale },
         rows: [...rows]
           .sort((a, b) => b.lots - a.lots)
-          .slice(0, ROWS)
+          .slice(0, CHAT_TOOL_ROWS)
           .map(r => ({ value: r.label, lots: r.lots, sold: r.sold, medianSaleUah: r.medianSale }))
       },
       source: { title: 'Auctions', url: '/auctions' }

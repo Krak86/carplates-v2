@@ -6,13 +6,15 @@
  *   pnpm ai:bakeoff --model <id>          # another loaded model
  *   pnpm ai:bakeoff --no-gemini           # local answers only; --refresh-gemini asks Gemini again
  *
+ *   pnpm ai:bakeoff --tools               # session 1b: tool calling (no Gemini), see `ai-chat-bakeoff-tools.ts`
+ *
  * Writes `.cache/ai-chat-bakeoff/<model>.md` (side by side), `prompts.jsonl` (the exact request bodies, replayed on the VPS in
  * session 2) and `gemini.json` (answers are cached: the free tier has a daily quota and the dev chat allows 10 per 10 minutes).
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { LOCAL_CHAT_PARAMS, buildLocalChatMessages, isNoAnswer } from '@carplates/ai'
+import { CHAT_TOOL_DECLARATIONS, LOCAL_CHAT_PARAMS, buildLocalChatMessages, isNoAnswer } from '@carplates/ai'
 import {
   SEMANTIC_SEARCH_PATH,
   chatEventSchema,
@@ -21,6 +23,9 @@ import {
 } from '@carplates/shared'
 import type { SemanticHit, SemanticLang } from '@carplates/shared'
 import { z } from 'zod'
+
+import { LIVE_CASES, TEXT_CASES, judgeCalls } from './ai-chat-bakeoff-tools.js'
+import type { ToolCall } from './ai-chat-bakeoff-tools.js'
 
 type Question = { q: string; lang: SemanticLang; expect: 'answer' | 'no_answer' }
 
@@ -131,13 +136,31 @@ async function retrieve(api: string, question: Question): Promise<SemanticHit[]>
 const localChunkSchema = z.object({
   choices: z.array(
     z.object({
-      delta: z.object({ content: z.string().nullish(), reasoning_content: z.string().nullish() }),
+      delta: z.object({
+        content: z.string().nullish(),
+        reasoning_content: z.string().nullish(),
+        tool_calls: z
+          .array(
+            z.object({
+              index: z.number(),
+              function: z.object({ name: z.string().nullish(), arguments: z.string().nullish() }).nullish()
+            })
+          )
+          .nullish()
+      }),
       finish_reason: z.string().nullish()
     })
   )
 })
 
-type LocalAnswer = { text: string; firstMs: number | null; totalMs: number; thought: boolean; cut: boolean }
+type LocalAnswer = {
+  text: string
+  calls: ToolCall[]
+  firstMs: number | null
+  totalMs: number
+  thought: boolean
+  cut: boolean
+}
 
 async function askLocal(base: string, body: object): Promise<LocalAnswer> {
   const started = performance.now()
@@ -146,17 +169,31 @@ async function askLocal(base: string, body: object): Promise<LocalAnswer> {
   let firstMs: number | null = null
   let thought = false
   let cut = false
+  const calls: ToolCall[] = []
   for await (const data of sseData(res)) {
     if (data === '[DONE]') break
     const choice = localChunkSchema.parse(JSON.parse(data)).choices[0]
     if (choice?.finish_reason === 'length') cut = true
     const delta = choice?.delta
     if (delta?.reasoning_content) thought = true
+    // A tool call arrives in pieces: the name first, then the JSON arguments as text.
+    for (const piece of delta?.tool_calls ?? []) {
+      const call = (calls[piece.index] ??= { name: '', args: '' })
+      call.name += piece.function?.name ?? ''
+      call.args += piece.function?.arguments ?? ''
+    }
     if (!delta?.content) continue
     firstMs ??= Math.round(performance.now() - started)
     text += delta.content
   }
-  return { text: text.trim(), firstMs, totalMs: Math.round(performance.now() - started), thought, cut }
+  return {
+    text: text.trim(),
+    calls: calls.filter(Boolean),
+    firstMs,
+    totalMs: Math.round(performance.now() - started),
+    thought,
+    cut
+  }
 }
 
 const geminiAnswerSchema = z.object({ text: z.string(), tools: z.array(z.string()) })
@@ -192,17 +229,97 @@ async function readGeminiCache(path: string): Promise<Record<string, GeminiAnswe
 
 const seconds = (ms: number | null): string => (ms === null ? '-' : `${(ms / 1000).toFixed(1)} s`)
 
+const OPENAI_TOOLS = CHAT_TOOL_DECLARATIONS.map(d => ({
+  type: 'function',
+  function: { name: d.name, description: d.description, parameters: d.parametersJsonSchema }
+}))
+
+const fileSlug = (model: string): string => model.replaceAll(/[^a-z0-9.-]+/gi, '_')
+
+const describeCalls = (calls: readonly ToolCall[]): string => calls.map(c => `\`${c.name}(${c.args})\``).join(', ')
+
+/**
+ * Session 1b. Live-data questions with tools (right tool and arguments), text questions with tools (no call), and the
+ * live questions that carry no plate or VIN without tools (NO_ANSWER, or `local_first` would answer them from old texts).
+ * Writes its own files: `<model>.md` and `prompts.jsonl` of the quality run stay as they are.
+ */
+async function runTools(api: string, base: string, model: string): Promise<void> {
+  const runs = [
+    ...LIVE_CASES.map(c => ({ ...c, group: 'live' as const })),
+    ...TEXT_CASES.map(c => ({ ...c, group: 'text' as const })),
+    ...LIVE_CASES.filter(c => c.withoutTools).map(c => ({ ...c, group: 'no_tools' as const }))
+  ]
+  const prompts: string[] = []
+  const sections: string[] = []
+  const score = { live: 0, text: 0, no_tools: 0 }
+  const total = { live: 0, text: 0, no_tools: 0 }
+  let altered = 0
+  let broken = 0
+
+  for (const [index, run] of runs.entries()) {
+    log(`${index + 1}/${runs.length} [${run.group}] ${run.q}`)
+    const tools = run.group !== 'no_tools'
+    const hits = await retrieve(api, { q: run.q, lang: run.lang, expect: 'answer' })
+    const messages = buildLocalChatMessages([{ role: 'user', content: run.q }], run.lang, hits, { tools })
+    const body = { model, messages, ...LOCAL_CHAT_PARAMS, ...(tools && { tools: OPENAI_TOOLS }), stream: true }
+    prompts.push(JSON.stringify(body))
+    const local = await askLocal(base, body)
+    if ((!local.text && local.calls.length === 0) || local.cut || local.thought) broken++
+
+    let verdict: string
+    let ok: boolean
+    if (run.group === 'live') {
+      const judged = judgeCalls(run, local.calls)
+      ok = judged.verdict === 'ok'
+      verdict = judged.verdict
+      if (judged.altered) altered++
+    } else if (run.group === 'text') {
+      ok = local.calls.length === 0 && local.text !== ''
+      verdict = ok ? 'ok' : local.calls.length ? 'needless tool call' : 'empty'
+    } else {
+      ok = local.calls.length === 0 && isNoAnswer(local.text)
+      verdict = ok ? 'ok' : 'answered instead of NO_ANSWER'
+    }
+    total[run.group]++
+    if (ok) score[run.group]++
+    log(`  ${verdict}`)
+
+    sections.push(
+      [
+        `## ${index + 1}. [${run.group}, ${run.lang}] ${run.q}`,
+        `**${verdict}** (total ${seconds(local.totalMs)}${local.thought ? ', THOUGHT' : ''}${local.cut ? ', CUT OFF' : ''})`,
+        ...(local.calls.length ? [describeCalls(local.calls)] : []),
+        ...(local.text ? [local.text] : [])
+      ].join('\n\n')
+    )
+  }
+
+  const summary = [
+    `Empty, cut off or with thinking: ${broken} (must be 0)`,
+    `Right tool and arguments: ${score.live}/${total.live} (pass: 18)`,
+    `Plate or VIN altered: ${altered} (pass: 0)`,
+    `Text questions without a needless call: ${score.text}/${total.text} (pass: all)`,
+    `NO_ANSWER on live numbers without tools: ${score.no_tools}/${total.no_tools}`
+  ]
+  const file = `${OUT_DIR}/${fileSlug(model)}-tools.md`
+  await writeFile(file, [`# Tool calls of ${model}`, summary.join('  \n'), ...sections].join('\n\n') + '\n')
+  await writeFile(`${OUT_DIR}/tool-prompts.jsonl`, `${prompts.join('\n')}\n`)
+  log(`\n${summary.join('\n')}\n${file}`)
+}
+
 async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
       api: { type: 'string', default: DEFAULT_API },
       local: { type: 'string', default: DEFAULT_LOCAL },
       model: { type: 'string', default: DEFAULT_MODEL },
+      tools: { type: 'boolean', default: false },
       'no-gemini': { type: 'boolean', default: false },
       'refresh-gemini': { type: 'boolean', default: false }
     }
   })
   await mkdir(OUT_DIR, { recursive: true })
+  if (values.tools) return runTools(values.api, values.local, values.model)
   const cachePath = `${OUT_DIR}/gemini.json`
   const cache = values['refresh-gemini'] ? {} : await readGeminiCache(cachePath)
 
@@ -261,7 +378,7 @@ async function main(): Promise<void> {
 
   const expectedRefusals = QUESTIONS.filter(q => q.expect === 'no_answer').length
   const median = [...firstWord].sort((a, b) => a - b)[Math.floor(firstWord.length / 2)] ?? null
-  const file = `${OUT_DIR}/${values.model.replaceAll(/[^a-z0-9.-]+/gi, '_')}.md`
+  const file = `${OUT_DIR}/${fileSlug(values.model)}.md`
   const summary = [
     `Empty, cut off or with thinking: ${broken} (must be 0, else the run measures the setup, not the model)`,
     `NO_ANSWER when expected: ${refusedRight}/${expectedRefusals}`,

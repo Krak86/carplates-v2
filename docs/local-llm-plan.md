@@ -102,6 +102,8 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 - Read: `chat-tools.ts` (the declarations) and its test, `scripts/src/ai-chat-bakeoff.ts`, `packages/ai/src/local-chat-prompt.ts` and `index.ts`.
 - **You:** load E2B in LM Studio, run it.
 - **Pass:** right tool and arguments in 18 of 20, no plate or VIN altered, no needless tool calls. A fail only cancels session 8.
+- **State 2026-12-28: code done, test not run yet.** Run `pnpm ai:bakeoff --tools` (needs `pnpm dev` and LM Studio; no Gemini). It writes `<model>-tools.md` and `tool-prompts.jsonl` in `scripts/.cache/ai-chat-bakeoff/`, and leaves session 1's files alone. Declarations are now in `packages/ai/src/chat-tool-declarations.ts`; questions and scoring in `scripts/src/ai-chat-bakeoff-tools.ts`; tool rules (`TOOL_RULES`) in `local-chat-prompt.ts`, text-only `RULES` unchanged.
+- **After the run:** read `<model>-tools.md`, judge the failures (model, prompt or a wrong scoring rule), tick 1b only on a pass, and note here what session 2 (replay `tool-prompts.jsonl` too?) and session 8 need, including whether the server accepted the `$ref` in `compare_cars`. `stats_top` matches a region only by its Ukrainian name, but the declaration just says "Region name": check the two region questions.
 
 ### 2. Speed check on the VPS (about 40-60k)
 
