@@ -26,15 +26,15 @@ The script needs `trivy` on PATH. It mounts the Docker socket into the `test` im
 
 ## Environment (`Carsua.Valuation`)
 
-| Variable                                      | Default                  |
-| --------------------------------------------- | ------------------------ |
-| `DATABASE_URL`                                | required (`postgres://`) |
-| `DB_POOL_MAX`                                 | 10                       |
-| `DB_CONNECT_TIMEOUT_MS`                       | 5000                     |
-| `DB_IDLE_TIMEOUT_MS`                          | 30000                    |
-| `DB_STATEMENT_TIMEOUT_MS`                     | 30000                    |
-| `DB_IDLE_IN_TX_TIMEOUT_MS`                    | 30000                    |
-| `DB_LOCK_TIMEOUT_MS`                          | 5000                     |
+| Variable                   | Default                  |
+| -------------------------- | ------------------------ |
+| `DATABASE_URL`             | required (`postgres://`) |
+| `DB_POOL_MAX`              | 10                       |
+| `DB_CONNECT_TIMEOUT_MS`    | 5000                     |
+| `DB_IDLE_TIMEOUT_MS`       | 30000                    |
+| `DB_STATEMENT_TIMEOUT_MS`  | 30000                    |
+| `DB_IDLE_IN_TX_TIMEOUT_MS` | 30000                    |
+| `DB_LOCK_TIMEOUT_MS`       | 5000                     |
 
 A timeout of 0 disables that limit. `/healthz` answers 200 with `"db": "down"` when the database is unreachable.
 

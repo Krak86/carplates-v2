@@ -2164,7 +2164,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [ ] 10.10 Console: unmapped brand / model page (alias insert + queue `derived-refresh`)
   - [ ] 10.11 Prod (console): compose, Caddy `/data-console/*`, headers test, admin links
 - [ ] Phase 11 (plan 2026-12-19): .NET 10 LTS `services/dotnet`, images `carsua-valuation` + `carsua-partners`
-  - [ ] 11.1 Skeleton: solution, Minimal API + empty Blazor Web App, Dockerfiles (chiseled `aspnet`), local compose, healthy
+  - [x] 11.1 Skeleton: solution, Minimal API + empty Blazor Web App, Dockerfiles (chiseled `aspnet`), local compose, healthy
   - [ ] 11.2 Data spike: usable auction lots per catalog slug, go / no-go (no-go drops 11.3-11.7)
   - [ ] 11.3 Train job: ML.NET FastTree, holdout, `registry.valuation_models`, model file
   - [ ] 11.4 Inference API `GET /valuate` with lot gate + MAE ceiling
