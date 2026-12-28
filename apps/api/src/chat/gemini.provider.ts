@@ -1,26 +1,20 @@
 import { Logger } from '@nestjs/common'
 import type { Content, Part } from '@google/genai'
-import { SEMANTIC_LANGS, semanticSearchQuerySchema } from '@carplates/shared'
-import type { ChatEvent, ChatRequest, ChatSource, SemanticHit, SemanticSearchResponse } from '@carplates/shared'
+import type { ChatEvent, ChatRequest, ChatSource } from '@carplates/shared'
 
 import { buildSystemPrompt, toContents } from './chat-prompt.js'
 import { ChatUpstreamError } from './chat-provider.js'
 import type { ChatProvider } from './chat-provider.js'
+import { retrieve, sources } from './chat-retrieval.js'
+import type { ChatRetrieval } from './chat-retrieval.js'
 import type { ChatTrace } from './chat-trace.js'
 import type { ChatToolResult } from './chat-tools.js'
 import type { GeminiPort } from './gemini-client.js'
 import type { ChatUsage } from './chat-budget.service.js'
 
-export const CHAT_RETRIEVAL_LIMIT = 4
 export const CHAT_MAX_TOOL_ROUNDS = 3
-export const CHAT_MOT_HITS = 2
-const MAX_RETRIEVED_SOURCES = 3
-const MAX_SOURCES = 5
 
 /** What the provider needs from the rest of the app; the Nest services satisfy these structurally. */
-export type ChatRetrieval = {
-  search(query: ReturnType<typeof semanticSearchQuerySchema.parse>): Promise<SemanticSearchResponse>
-}
 export type ChatToolbox = {
   declarations: { name: string; description: string; parametersJsonSchema: Record<string, unknown> }[]
   run(name: string, args: unknown): Promise<ChatToolResult>
@@ -57,7 +51,7 @@ export class GeminiChatProvider implements ChatProvider {
   }
 
   private async *run(request: ChatRequest, signal: AbortSignal, trace?: ChatTrace): AsyncGenerator<ChatEvent> {
-    const hits = await this.retrieve(request)
+    const hits = await retrieve(this.retrieval, request, this.logger)
     if (trace) {
       trace.chunkIds = hits.map(h => h.docId)
       trace.distances = hits.map(h => h.distance)
@@ -106,8 +100,8 @@ export class GeminiChatProvider implements ChatProvider {
     }
 
     await this.budget.record({ toolCalls })
-    const sources = this.sources(hits, toolSources)
-    if (sources.length > 0) yield { type: 'sources', sources }
+    const links = sources(hits, toolSources)
+    if (links.length > 0) yield { type: 'sources', sources: links }
   }
 
   /** A failed or slow tool is reported to the model as an error, so it can still answer; only the model call itself can fail the stream. */
@@ -123,49 +117,5 @@ export class GeminiChatProvider implements ChatProvider {
     } finally {
       trace?.tools.push({ name, ms: Math.round(performance.now() - started), ok })
     }
-  }
-
-  /**
-   * Top chunks of the last question: the general sources plus, in parallel, the UK MOT common-faults search (`source: 'mot'`),
-   * which only answers when the text names a known model, so a fault question about a model reaches its fault document.
-   * MOT hits go first (at most `CHAT_MOT_HITS`), the rest is filled from the general hits. A weak result (`miss`) is dropped;
-   * a failing search must not stop the chat.
-   */
-  private async retrieve(request: ChatRequest): Promise<SemanticHit[]> {
-    const question = request.messages[request.messages.length - 1]?.content ?? ''
-    const lang = SEMANTIC_LANGS.find(l => l === request.lang) ?? 'en'
-    const [general, mot] = await Promise.all([
-      this.search({ q: question, lang, limit: CHAT_RETRIEVAL_LIMIT }),
-      this.search({ q: question, lang, limit: CHAT_MOT_HITS, source: 'mot' })
-    ])
-    const out = mot.slice(0, CHAT_MOT_HITS)
-    for (const hit of general) {
-      if (out.length >= CHAT_RETRIEVAL_LIMIT) break
-      if (!out.some(h => h.docId === hit.docId)) out.push(hit)
-    }
-    return out
-  }
-
-  private async search(query: unknown): Promise<SemanticHit[]> {
-    try {
-      const result = await this.retrieval.search(semanticSearchQuerySchema.parse(query))
-      return result.miss ? [] : result.hits
-    } catch (error) {
-      this.logger.warn(`retrieval failed: ${error instanceof Error ? error.message : 'unknown'}`)
-      return []
-    }
-  }
-
-  /** Tool links first (the record the answer is about), then the retrieved pages in retrieval order; internal links only, no duplicates. */
-  private sources(hits: readonly SemanticHit[], fromTools: readonly ChatSource[]): ChatSource[] {
-    const out: ChatSource[] = [...fromTools]
-    let retrieved = 0
-    for (const hit of hits) {
-      if (retrieved >= MAX_RETRIEVED_SOURCES) break
-      if (!hit.url?.startsWith('/') || out.some(s => s.url === hit.url)) continue
-      out.push({ title: hit.title.slice(0, 200), url: hit.url })
-      retrieved++
-    }
-    return out.slice(0, MAX_SOURCES)
   }
 }

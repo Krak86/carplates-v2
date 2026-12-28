@@ -74,7 +74,7 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 - [ ] 1. Quality check on your PC
 - [ ] 1b. Tool-calling test on your PC
 - [x] 2. Speed check on the VPS (GO / NO-GO) - GO 2026-12-28
-- [ ] 3. API groundwork
+- [x] 3. API groundwork
 - [ ] 4. Provider and modes
 - [ ] 5. Record who answered
 - [ ] 5b. Model chip and colleague handover
@@ -141,6 +141,7 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 - `local-llm-client.ts` + tests: streaming `fetch` to llama-server, Zod-parsed chunks, thinking off, abort. No new npm dependency.
 - Read: `gemini.provider.ts` and its test, `gemini-client.ts`.
 - **From session 2 (GO):** Server flags and the request are as in `infra/vps/llm-bench.sh` (`--ctx-size 4096 --parallel 1 --load-mode none`; the body carries `reasoning_effort: 'none'`). In the stream, the first chunk has `content: null`, text is in `delta.content`, thinking would be in `delta.reasoning_content`, the end is `data: [DONE]`.
+- **Done 2026-12-28:** `chat-retrieval.ts` (`retrieve`, `sources`; `search` is now inside `retrieve`) and `local-llm-client.ts`, checked once against LM Studio. Nothing calls the local client yet.
 
 ### 4. Provider and modes (about 90-110k)
 
@@ -150,6 +151,14 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 - `env.ts` (`AI_CHAT_MODE`, `LOCAL_LLM_URL`, `AI_CHAT_LOCAL_TIMEOUT_MS`); `aiChatProvider` and `chat.module.ts` follow the mode. `AI_CHAT_FAKE` still wins in dev.
 - Check in dev against LM Studio: help question = local, plate question = Gemini, server stopped = Gemini.
 - Docs: `docs/local-setup.md` gets the LM Studio setup for a local model (which model to load, `LOCAL_LLM_URL`, `AI_CHAT_MODE`); the three variables go into its env table with their defaults.
+- Read: in `apps/api/src/chat/` `chat.module.ts`, `chat-provider.ts`, `gemini.provider.ts`, `local-llm-client.ts`, `chat-retrieval.ts`, `chat-trace.ts`, `fake-chat.provider.ts`; `aiChatProvider` in `env.ts`; `packages/shared/src/chat.ts`; `packages/ai/src/local-chat-prompt.ts`.
+- Known gap (session 1b): asked about fuel consumption without tools, the model can say "no information" instead of `NO_ANSWER`, so `local_first` shows that and does not switch.
+- **From session 3:**
+  - `createLocalLlmPort(url).stream({ messages, signal })` yields text pieces only; `messages` comes from `buildLocalChatMessages`. `LOCAL_LLM_URL` is the server root without `/v1` (LM Studio: `http://localhost:1234`).
+  - Every failure is `ChatUpstreamError('unavailable')`. An abort through `signal` ends the stream **quietly**, so for the 15 s / 45 s wait the provider uses its own `AbortController` (combined with the visitor's signal) and checks whether its timer fired. The client's own hard stop is 180 s.
+  - No model name is sent: LM Studio answered without one; load only the model under test.
+  - One local answer at a time is the provider's job: the client does not limit it.
+  - `retrieve(retrieval, request, logger)` and `sources(hits, fromTools)` are shared (`[]` for a local answer). The local prompt still gets 220-character snippets, as in the quality run (see session 1's notes); changing that means a new quality run.
 
 ### 5. Record who answered (about 60-80k)
 
