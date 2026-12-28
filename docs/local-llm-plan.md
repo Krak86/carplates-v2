@@ -78,7 +78,7 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 - [x] 4. Provider and modes
 - [x] 5. Record who answered
 - [x] 5b. Model chip and colleague handover
-- [ ] 6. VPS container and deploy
+- [x] 6. VPS container and deploy (built 2026-12-28; the deploy check is the owner's, see PLAN.md)
 - [ ] 7. Texts, docs, switch on
 - [ ] 8. Local tool calls (optional) - cancelled, 1b failed
 
@@ -197,6 +197,8 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 - Read: `infra/docker-compose.prod.yml`, `infra/vps/deploy-api.sh` and `llm-bench.sh`, `infra/ci/sync-env.sh`, `.github/workflows/deploy-api.yml` and `security-images.yml`; grep headings in `docs/deploy.md` and `PLAN.md`; in `apps/api/src/env.ts` only the three chat variables.
 - **You:** deploy with mode `gemini`, confirm the chat works as before.
 
+- **Built 2026-12-28.** Service `llm` + network `llm_net`, `deploy-api.sh` downloads / starts / stops it, `AI_CHAT_MODE` and `AI_CHAT_LOCAL_TIMEOUT_MS` are GitHub variables, `LOCAL_LLM_URL` is fixed in the compose file. Not scanned by `security-images.yml` (PLAN.md "Version pins"). Tried locally with a tiny stand-in model: healthy, reachable only over its network, no text in the logs after a normal request. **Not tried:** the real model in this service, and the download on the VPS.
+
 ### 7. Texts, docs, switch on (about 60-80k)
 
 - `en/ua/ru.json` (`chat.privacy`, `legal.privacy.assistant.p`, `about.source.gemini`): answers come from our own server or Google Gemini. Must be true in all 4 modes; the personal-data warning stays.
@@ -204,6 +206,7 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 - About page (`SOURCES` in `apps/web/src/routes/AboutRoute.tsx` + `about.source.*`, ua / ru / en): a card for the model (Gemma 4 E2B, Google, Apache-2.0; Google's QAT GGUF) and one for llama.cpp (MIT), next to `gemini` and `e5`. Name the model that was actually pinned.
 - `README.md` (the chat can answer from a local model), `docs/features-reference.md` chat section (modes, chip, handover), release entry. Include what session 5 added to the admin Chat quality tab.
 - **From session 5b:** chip and handover are built; the **Cloud** chip goes live with the first deploy, before this session, so the release entry covers it. The About and features texts may describe the chip and handover as they are in `ChatModelBadge.tsx` / `ChatHandover.tsx`. The ua / ru handover texts were not looked at on screen: check them in the browser (dev, `AI_CHAT_FAKE=true`, first word `!slow`).
+- **From session 6:** after setting the variable and re-running "Deploy API", the run summary must say `llm: healthy (AI_CHAT_MODE=…)`; `llm: warn` means the api answers without the model (details in the step log). The first switch also checks the real model in this container. Setting and checking: `docs/deploy.md` "Local chat model". The variable may be Repository or Environment `production` (the deploy job sees both); the inventory lists it as Environment `production`, like `GEMINI_CHAT_MODEL`. Still before the switch: judge the quality answers from the QAT file (session 1's box).
 - **You:** set `gemini_first` (local is used only when Gemini cannot answer), re-run "Deploy API", ask in ua / ru / en, watch the admin numbers and `docker stats` for a week, then try `local_first`. **Rollback = `gemini`.**
 
 ### 8. Local tool calls (optional, about 70-90k)

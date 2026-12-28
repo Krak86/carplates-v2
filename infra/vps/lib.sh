@@ -36,6 +36,8 @@ mkdir -p ../lokidata ../logs
 mkdir -p ../admin-ng/releases ../admin-vue/releases
 # The wp-cli service bind-mounts ../wp-plugin (the plugin zip deploy-wp.yml copies there); same reason.
 mkdir -p ../wp-plugin
+# The llm service bind-mounts ../models (the local chat model, downloaded by deploy-api.sh); same reason.
+mkdir -p ../models
 grep -q '^LOKI_UID=' .env || echo "LOKI_UID=$(id -u)" >> .env
 
 # set_env KEY VALUE: replace (or add) one line in compose/.env, which holds the image tags and the colour tags.
