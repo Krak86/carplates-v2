@@ -2163,14 +2163,10 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [ ] 10.9 Console: missed-lookups page
   - [ ] 10.10 Console: unmapped brand / model page (alias insert + queue `derived-refresh`)
   - [ ] 10.11 Prod (console): compose, Caddy `/data-console/*`, headers test, admin links
-- [ ] Phase 11 (plan 2026-12-19): .NET 10 LTS `services/dotnet`, images `carsua-valuation` + `carsua-partners`
+- [ ] Phase 11 (plan 2026-12-19): .NET 10 LTS `services/dotnet`, image `carsua-partners` (valuation dropped 2026-12-29)
   - [x] 11.1 Skeleton: solution, Minimal API + empty Blazor Web App, Dockerfiles (chiseled `aspnet`), local compose, healthy
-  - [ ] 11.2 Data spike: usable auction lots per catalog slug, go / no-go (no-go drops 11.3-11.7)
-  - [ ] 11.3 Train job: ML.NET FastTree, holdout, `registry.valuation_models`, model file
-  - [ ] 11.4 Inference API `GET /valuate` with lot gate + MAE ceiling
-  - [ ] 11.5 Nest `GET /api/valuation` (shared schema, internal network, throttle)
-  - [ ] 11.6 Web: auction-model line in "Estimated value" + caveat
-  - [ ] 11.7 Prod (valuation): compose, weekly train one-shot, `deploy-dotnet.sh`, `VALUATION_API_KEY`
+  - [x] 11.2 Data spike: usable auction lots per catalog slug: NO-GO, 11.3-11.7 dropped (2026-12-29)
+  - [ ] 11.2a Remove the `valuation` skeleton (tests move to partners first), drop it from the CI matrix
   - [ ] 11.8 Nest partner keys: tables, `GET/POST/DELETE /api/partners/keys`
   - [ ] 11.9 Nest key tier on the public API + MCP, usage counters, `GET /api/partners/usage`
   - [ ] 11.10 Portal shell: Blazor static SSR, cookie -> `/api/auth/me`

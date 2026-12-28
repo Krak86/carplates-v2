@@ -18,7 +18,8 @@ Skills: `dotnet-webapi`, `blazor-author-component`, `blazor-collect-user-input`,
 - **No plate, VIN or region logic**: Nest sends finished data. Phase 12 is the only exception, tested against `contracts/vectors/`.
 - **TypeScript owns the contract**: `contracts/schemas/*.json` comes from `pnpm export:contracts`. Read it in tests, never hand-edit it.
 - **Nest + `packages/db/migrations` own the schema**: no EF Core, no EF migrations, no seeding. Plain SQL through Npgsql + Dapper.
-- `Carsua.Valuation`: `internal: true` network, Nest's API key only. `Carsua.Partners`: **no database access at all**, it calls Nest.
+- **The valuation was dropped (2026-12-29, plan 11.2):** add nothing to `Carsua.Valuation`; step 11.2a removes the skeleton.
+- `Carsua.Partners`: **no database access at all**, it calls Nest.
 
 ## Docker only
 
@@ -44,7 +45,7 @@ Skills: `dotnet-webapi`, `blazor-author-component`, `blazor-collect-user-input`,
 
 ## Layout and naming
 
-- One solution in `services/dotnet`: `src/Carsua.Shared`, `src/Carsua.Valuation`, `src/Carsua.Valuation.Train`, `src/Carsua.Partners`.
+- One solution in `services/dotnet`: `src/Carsua.Shared`, `src/Carsua.Valuation` (until 11.2a), `src/Carsua.Partners`.
 - File-scoped namespaces matching folders, one public type per file, nullable reference types on, warnings as errors.
 - `PascalCase` types and members, `_camelCase` private fields, `I*` interfaces, `Async` suffix on async methods, `CancellationToken` passed through.
 - UI strings in ua / ru / en from resources, `-` not an em dash; web color tokens.
