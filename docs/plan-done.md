@@ -5609,3 +5609,30 @@ A static Astro 7.5.2 site for Cloudflare Pages: data stories and brand / region 
 - Production, `local_first`: the local model answered "Немає інформації про відкликання авто у наданих документах." instead of `NO_ANSWER`, so Gemini was not asked.
 - `isNoAnswer` (`packages/ai`) now also matches refusals in the first sentence (opens with "no information", or speaks of the documents); the first sentence, up to 200 characters, is held back until it is checked. Local answers therefore appear one sentence later.
 - Help corpus `data-sources` (ua, en) got a short "what a vehicle recall is" section; needs `ai-index`.
+
+## Race car picker without identical tiles (2026-12-23)
+
+- Tiles with the same body and paint (taxi, police) are hidden; the Ford Transit is red so it differs from the other white van.
+
+## WordPress plugin and demo site, Phase 7 steps 7.0-7.4a (2026-12-23 to 2026-12-28)
+
+- **Plugin `apps/wp-carsua`:** `carsua/check` block + `[carsua_check]` shortcode, `carsua/region-stats` block (server-side `/api/stats/region-brands`, cached), settings page, uk / ru / en; PHPUnit, WPCS, PHPStan, Playground e2e and a `carsua.zip` artifact in CI.
+- **Demo `wp.carsua.app`:** WordPress + MariaDB containers, Caddy vhost, `deploy-wp.yml`; `wp-admin` behind Cloudflare Access; favicon and link preview from a demo-only must-use plugin; `pnpm local:wp` runs it locally.
+- **Fix:** `deploy-wp.yml` passes an argument to `bash -s`, which the VPS CI key gate requires.
+- **Checked 2026-12-28:** the site answers 200, `/wp-admin/` redirects. The other "After deploy" boxes of PLAN.md 7.4 are still open.
+
+## Local chat model, sessions 1-6 (2026-12-28)
+
+- Plan and results: `docs/local-llm-plan.md`. Gemma 4 E2B (QAT) on llama.cpp as the `llm` compose service; `AI_CHAT_MODE` routes between it and Gemini.
+- Tool calling failed the local test (12/20, pass 18), so live data stays on Gemini.
+- The chat shows a Local / Cloud chip, a second assistant on handover and the reply time; `app.chat_traces` records provider, model and fallback reason (migration 0123).
+
+## Admin page width, dependency and CI fixes (2026-12-27 to 2026-12-28)
+
+- `/admin` no longer scrolls sideways on phones. Vulnerable transitive deps overridden (`apps/cms`, `apps/wp-carsua`), Strapi 5.68.0 (security release), image scan passes for api, ingest and cms.
+
+## Docs sync, release notes and About (2026-12-28)
+
+- **About:** new feature `wordpress` (brief + detail), sources `gemma`, `llamaCpp`, `nextjs`, `wordpress` (plain tiles); the assistant and Gemini texts mention the local model. ua / ru / en.
+- **Release notes:** 2026-12-28 (v2.2153): local chat model and colleague handover, WordPress plugin, About.
+- **`CLAUDE.md`:** TypeScript-only conventions moved to `.claude/rules/ts-code.md` (loads with `apps/`, `packages/`, `scripts/`, `e2e/`).

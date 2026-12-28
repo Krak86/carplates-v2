@@ -2125,7 +2125,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 7.2 Plugin v1: region stats block over the public `/api/stats/region-brands` (2026-12-23)
   - [x] 7.3 CI: PHP checks, JS build, Playground e2e, plugin zip artifact, Dependabot + osv-scanner (built 2026-12-24, verified locally; see the Phase 7 handoffs)
     - [x] First GitHub Actions run of `wp-carsua-php` / `-js` / `-e2e` (on the PR to `main`): all green, `carsua.zip` among the artifacts (PR #415, checked 2026-12-26)
-  - [ ] 7.4 Demo site `wp.carsua.app` on the VPS (`deploy-change`, after 6.9). **Built and verified locally 2026-12-28**, not deployed (handoff in `docs/stack-expansion-plan.md` Phase 7)
+  - [ ] 7.4 Demo site `wp.carsua.app` on the VPS (`deploy-change`, after 6.9). **Built and verified locally 2026-12-28**; the site answers on prod (checked 2026-12-28), the boxes below are still open (handoff in `docs/stack-expansion-plan.md` Phase 7)
     - [x] Owner: Environment `production` secrets `WP_DB_PASSWORD`, `WP_DB_ROOT_PASSWORD` (2026-12-27)
     - [x] Owner, before merging: Cloudflare Access app for `wp.carsua.app/wp-admin*` and `wp.carsua.app/wp-login.php` (same `owner` policy as Strapi) (2026-12-28, checked: `wp-admin`, `install.php`, `wp-login.php` answer 302 to Access)
     - [x] Owner, before merging: DNS `A wp` → VPS IP, proxied (2026-12-28)

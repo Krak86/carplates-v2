@@ -8,7 +8,7 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, v
 
 ## Layout
 
-`packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**) · `apps/{api,web,admin-ng,admin-vue,cms,landing,console}` · `packages/db` (migrations) · `scripts/` (ingest/export CLIs) · `services/alpr` (Python) · `secrets/` (local-only, never commit).
+`packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**) · `apps/{api,web,admin-ng,admin-vue,cms,landing,console,wp-carsua}` · `packages/db` (migrations) · `scripts/` (ingest/export CLIs) · `services/alpr` (Python) · `secrets/` (local-only, never commit).
 
 ## Rules and skills
 
@@ -20,10 +20,7 @@ Area conventions load by path (`.claude/rules/`). Task checklists are skills (`n
   or `registry.ingested_resources`, run `SELECT count(*) FROM registry.registrations` — thousands = synthetic, millions = real → ask.
 - **No Python on this machine** — for bulk edits use Edit (`replace_all`) or a Node/`tsx` one-off, never `python`; don't announce it.
 - **VPS: no passwords anywhere** (SSH key-only): never suggest `sudo …`; root-on-host recipe is in `ci-infra`.
-- **A literal union + its runtime list: derive one** (`as const` array + `(typeof XS)[number]`). **`DEFAULT_*` stay explicit, never `LIST[0]`.**
-- URLs / env vars live in one module (`apps/web/src/lib/api.ts`, `apps/api/src/env.ts`). Remove unused code.
-- Zod for **all** cross-boundary data (API responses, env, CSV rows, route params); `?.` / `??` for anything that crossed one.
-- `pnpm format` first (not `scripts/src/fixtures`). Tests: colocated `*.test.ts(x)`; Vitest 5 (`vi.*`, never Jest APIs; `vitest run`, not watch).
+- `pnpm format` first (not `scripts/src/fixtures`). Code and test conventions: `.claude/rules/ts-code.md`.
 
 ## Workflow
 

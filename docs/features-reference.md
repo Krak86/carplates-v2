@@ -1220,3 +1220,24 @@ Guide: `docs/local-setup.md`; code `scripts/src/setup-demo.ts`, `setup-real.ts`,
 - **Manifest (`sources.ts`):** feeds reuse `JOBS` (command and time limit); every root `ingest:*` script is listed or in `NOT_SYNCED` with a reason (`sources.test.ts`). `local-setup-doc.test.ts` keeps the env / secret / source inventory in `docs/local-setup.md` complete.
 - **Smoke (`smoke-local.ts`):** every GET of `/api/docs-json` with sample values (`smoke-lib.ts` `SAMPLE_VALUES`); pass = below 500 or a typed JSON 503; fail = other 5xx, timeout, connection error. The keyless reference run (no env file) is 133 operations, 0 failed.
 - **Postgres restarts:** `createDb` (`packages/db/src/client.ts`) listens for the pool `error` event, so a restarted or recreated Postgres no longer kills a running API; the pool reconnects on the next query.
+
+## Chat model routing (`AI_CHAT_MODE`, local model; 2026-12-28)
+
+Plan, decisions and measurements: `docs/local-llm-plan.md`. Deploy: `docs/deploy.md` "Local chat model".
+
+- **Modes:** `gemini` (default), `local`, `gemini_first`, `local_first`. `LOCAL_LLM_URL` points at llama-server (VPS compose service `llm`; LM Studio in dev), `AI_CHAT_LOCAL_TIMEOUT_MS` limits the wait.
+- **Routing:** switches only before the first word; after 3 failures the local model is skipped for 5 minutes. The local model answers from our texts only: `NO_ANSWER` (and translated or sentence-form refusals, `isNoAnswer` in `packages/ai`) passes the question on; a live-data question that cannot be looked up gets a fixed ua / ru / en reply with links.
+- **UI and traces:** `model` / `fixed_reply` stream events drive the Local / Cloud chip and the joining colleague; `app.chat_traces` keeps provider, model and fallback reason, shown on the admin Chat quality tab.
+
+## WordPress plugin and demo site (`apps/wp-carsua`, Phase 7; 2026-12-28)
+
+Conventions: `.claude/rules/wp-plugin.md`; handoffs: `docs/stack-expansion-plan.md` Phase 7.
+
+- Blocks `carsua/check` (+ `[carsua_check]`) and `carsua/region-stats`; only the second calls carsua.app (`/api/stats/region-brands`, so keep that response shape stable for installed partner sites).
+- Demo `wp.carsua.app` (live): demo-only code goes into `infra/wp-mu-plugins/`, never into the plugin. Local copy: `pnpm local:wp` (http://localhost:9410).
+
+## Next admin console (`apps/console`, `console.carsua.app`; Phase 6, 2026-12-26)
+
+Conventions: `.claude/rules/console-next.md`; write-ups: `docs/plan-done.md`, `docs/stack-expansion-plan.md`.
+
+- Pages: dashboard, wiki photo curation, data-story draft preview. Better Auth with Google, admin check against the API; server-only calls over the internal Caddy listener `:8081`. Runs on the VPS, not Vercel.

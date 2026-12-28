@@ -5,8 +5,26 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-28',
-    version: 'v2.2152',
+    version: 'v2.2153',
     items: [
+      item(
+        'new',
+        'ШІ-чат: частину запитань тепер обробляє наша власна модель на нашому сервері. Під відповіддю видно, хто відповів («локальна» чи «хмара»), а коли розмову передано далі, у чаті з’являється другий помічник',
+        'ИИ-чат: часть вопросов теперь обрабатывает наша собственная модель на нашем сервере. Под ответом видно, кто ответил («локальная» или «облако»), а когда разговор передан дальше, в чате появляется второй помощник',
+        'AI chat: some questions are now handled by our own model on our server. Each answer shows who replied (Local or Cloud), and when the conversation is passed on, a second assistant joins the chat'
+      ),
+      item(
+        'new',
+        'Плагін Carsua для WordPress: перевірка за номером чи VIN і марки авто за областями для сайтів партнерів - демо на wp.carsua.app',
+        'Плагин Carsua для WordPress: проверка по номеру или VIN и марки авто по областям для сайтов партнёров - демо на wp.carsua.app',
+        'Carsua plugin for WordPress: a plate or VIN check and car brands by region for partner sites - demo at wp.carsua.app'
+      ),
+      item(
+        'improved',
+        'Сторінка «Про проєкт»: додано плагін WordPress і нові джерела - Gemma, llama.cpp, Next.js та WordPress',
+        'Страница «О проекте»: добавлены плагин WordPress и новые источники - Gemma, llama.cpp, Next.js и WordPress',
+        'The About page: the WordPress plugin and new sources - Gemma, llama.cpp, Next.js and WordPress'
+      ),
       item(
         'fix',
         'ШІ-чат: коли локальна модель відповідає, що не має інформації, запитання переходить далі; у довідці пояснено, що таке відкликання авто',
