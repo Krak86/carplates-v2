@@ -2113,8 +2113,8 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
     - [x] First GitHub Actions run of `wp-carsua-php` / `-js` / `-e2e` (on the PR to `main`): all green, `carsua.zip` among the artifacts (PR #415, checked 2026-12-26)
   - [ ] 7.4 Demo site `wp.carsua.app` on the VPS (`deploy-change`, after 6.9). **Built and verified locally 2026-12-28**, not deployed (handoff in `docs/stack-expansion-plan.md` Phase 7)
     - [x] Owner: Environment `production` secrets `WP_DB_PASSWORD`, `WP_DB_ROOT_PASSWORD` (2026-12-27)
-    - [ ] Owner, before merging: Cloudflare Access app for `wp.carsua.app/wp-admin*` and `wp.carsua.app/wp-login.php` (same `owner` policy as Strapi)
-    - [ ] Owner, before merging: DNS `A wp` → VPS IP, proxied
+    - [x] Owner, before merging: Cloudflare Access app for `wp.carsua.app/wp-admin*` and `wp.carsua.app/wp-login.php` (same `owner` policy as Strapi) (2026-12-28, checked: `wp-admin`, `install.php`, `wp-login.php` answer 302 to Access)
+    - [x] Owner, before merging: DNS `A wp` → VPS IP, proxied (2026-12-28)
     - [ ] After deploy: install wizard through Access (password in the password manager only), run Deploy again (`components = wp`) to activate the plugin
     - [ ] After deploy: every Deploy job is green (editing `deploy.yml` redeploys everything; Caddy is recreated once), `carsua.app`, `cms` and `console` answer as before
     - [ ] After deploy: `/wp-login.php` shows the Access screen, `/xmlrpc.php` is 404, `wp` and `wp-db` healthy, `free -m` still shows headroom
