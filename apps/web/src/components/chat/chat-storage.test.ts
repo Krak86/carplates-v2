@@ -31,6 +31,11 @@ describe('chat-storage', () => {
     expect(loadConversations()[0]?.turns[1]).toMatchObject({ model, asked })
   })
 
+  it('keeps how long an answer took', () => {
+    saveConversation('a', [turn('q'), { ...turn('a', 'assistant'), ms: 3200 }])
+    expect(loadConversations()[0]?.turns[1]?.ms).toBe(3200)
+  })
+
   it('reads a conversation saved before ratings existed', () => {
     localStorage.setItem(
       'carplates.chat.conversations',

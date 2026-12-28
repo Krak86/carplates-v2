@@ -4,6 +4,18 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-28',
+    version: 'v2.2149',
+    items: [
+      item(
+        'improved',
+        'ШІ-чат: під кожною відповіддю асистента видно, за скільки секунд її отримано',
+        'ИИ-чат: под каждым ответом ассистента видно, за сколько секунд он получен',
+        'AI chat: each answer from the assistant now shows how many seconds it took'
+      )
+    ]
+  },
+  {
     date: '2026-12-27',
     version: 'v2.2118',
     items: [

@@ -6254,6 +6254,7 @@
   "chat.send": "Отправить",
   "chat.stop": "Остановить",
   "chat.retry": "Повторить",
+  "chat.answerTime": "Ответ за {{seconds}} с",
   "chat.stopped": "Остановлено",
   "chat.typing": "печатает...",
   "chat.model.local": "Локальная",

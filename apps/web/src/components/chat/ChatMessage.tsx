@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { cn } from '@/lib/cn'
+import { formatSeconds } from '@/lib/intl'
+import { useUiStore } from '@/store/ui-store'
 
 import ChatAvatar from './ChatAvatar'
 import ChatFeedback from './ChatFeedback'
@@ -44,6 +46,7 @@ export default function ChatMessage({
   onCite
 }: Props): ReactNode {
   const { t } = useTranslation()
+  const lang = useUiStore(s => s.lang)
   const isUser = turn.role === 'user'
   const persona = CHAT_PERSONAS.find(p => p.id === personaIndex) ?? { id: 0, avatar: null }
   const personaName = t(`chat.persona.${persona.id}`)
@@ -93,6 +96,11 @@ export default function ChatMessage({
       {stopped && <span className="text-xs text-[var(--color-muted)] italic">{t('chat.stopped')}</span>}
       {!isUser && !streaming && !stopped && turn.answerId && turn.text && onRate && (
         <ChatFeedback rating={turn.rating} reason={turn.reason} onRate={onRate} />
+      )}
+      {!isUser && turn.ms !== undefined && (
+        <span className="text-xs text-[var(--color-muted)]">
+          {t('chat.answerTime', { seconds: formatSeconds(turn.ms, lang) })}
+        </span>
       )}
       {sources.length > 0 && (
         <nav aria-label={t('chat.sources')} className="flex max-w-[92%] flex-col gap-1">

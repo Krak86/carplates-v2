@@ -129,12 +129,10 @@ export function reduceChat(state: ChatState, action: ChatAction): ChatState {
       return { ...state, phase: 'error', error: action.code }
     case 'error':
       return { ...state, phase: 'error', error: action.code }
-    case 'done':
-      return {
-        ...state,
-        phase: 'done',
-        turns: action.answerId ? patchLast(state.turns, t => ({ ...t, answerId: action.answerId })) : state.turns
-      }
+    case 'done': {
+      const { answerId, ms } = action
+      return { ...state, phase: 'done', turns: patchLast(state.turns, t => ({ ...t, answerId, ms })) }
+    }
     case 'token':
       return {
         ...state,

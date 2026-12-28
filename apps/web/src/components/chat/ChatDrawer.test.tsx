@@ -196,6 +196,7 @@ describe('ChatDrawer', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'hello' } })
     fireEvent.click(screen.getByRole('button', { name: /Надіслати|Send/ }))
     await screen.findByText('Hello')
+    expect(await screen.findByText(/(Відповідь за|Answered in) \d+[.,]\d/)).toBeInTheDocument()
 
     const down = await screen.findByRole('button', { name: /Некорисна|Not helpful/ })
     expect(down).toHaveAttribute('aria-pressed', 'false')
@@ -214,6 +215,7 @@ describe('ChatDrawer', () => {
     const stored = localStorage.getItem('carplates.chat.conversations') ?? ''
     expect(stored).toContain('"rating":"down"')
     expect(stored).toContain('"reason":"outdated"')
+    expect(stored).toMatch(/"ms":\d+/)
 
     fireEvent.click(screen.getByRole('link', { name: 'Golf' }))
     const cites = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PATCH').map(([, i]) => String(i?.body))

@@ -24,3 +24,10 @@ export function guessTextLang(text: string): string | undefined {
   if (/[a-z]{3}/i.test(text) && !/[\u0400-\u04FF]/.test(text)) return 'en'
   return undefined
 }
+
+/** Milliseconds as seconds with one decimal in the app language's notation ("3,2"); never "0,0". */
+export function formatSeconds(ms: number, lang: string): string {
+  return new Intl.NumberFormat(toIntlLocale(lang), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+    Math.max(ms, 100) / 1000
+  )
+}

@@ -153,6 +153,17 @@ describe('feedback state', () => {
     expect(run([{ type: 'token', text: 'ok' }, { type: 'done' }], asked()).turns[1]?.answerId).toBeUndefined()
   })
 
+  it('done keeps how long the answer took, with or without an answer id', () => {
+    const s = run(
+      [
+        { type: 'token', text: 'ok' },
+        { type: 'done', ms: 3200 }
+      ],
+      asked()
+    )
+    expect(s.turns[1]?.ms).toBe(3200)
+  })
+
   it('rate sets the thumb on that answer only, and a new thumb replaces the old reason', () => {
     const down = reduceChat(answered(), { type: 'rate', answerId: ID, rating: 'down', reason: 'wrong' })
     expect(down.turns[1]).toMatchObject({ rating: 'down', reason: 'wrong' })

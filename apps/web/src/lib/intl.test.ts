@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { guessTextLang, htmlLang } from '@/lib/intl'
+import { guessTextLang, htmlLang, formatSeconds } from '@/lib/intl'
 
 describe('htmlLang', () => {
   it('maps the app codes to BCP 47', () => {
@@ -23,5 +23,16 @@ describe('guessTextLang', () => {
   it('leaves ambiguous Cyrillic and numbers undefined', () => {
     expect(guessTextLang('Нова батарея')).toBeUndefined()
     expect(guessTextLang('2018')).toBeUndefined()
+  })
+})
+
+describe('formatSeconds', () => {
+  it.each([
+    [3240, 'ua', '3,2'],
+    [3240, 'en', '3.2'],
+    [12000, 'ru', '12,0'],
+    [3, 'en', '0.1']
+  ])('writes %i ms in %s as %s', (ms, lang, out) => {
+    expect(formatSeconds(ms, lang)).toBe(out)
   })
 })
