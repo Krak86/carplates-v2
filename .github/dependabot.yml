@@ -56,6 +56,7 @@ updates:
         update-types: [version-update:semver-major]
   - package-ecosystem: npm
     # apps/cms (Strapi) is outside the pnpm workspace with its own package-lock.json, so the root entry never sees it.
+    # Its package.json must keep `packageManager: npm@…`: without it Dependabot sees the root pnpm-lock.yaml and treats the folder as pnpm.
     directory: /apps/cms
     target-branch: stage
     schedule: { interval: weekly }
@@ -96,6 +97,7 @@ updates:
         update-types: [version-update:semver-major]
   - package-ecosystem: npm
     # apps/wp-carsua (WordPress plugin) is outside the pnpm workspace with its own package-lock.json.
+    # Keep `packageManager: npm@…` in its package.json (see the apps/cms entry).
     directory: /apps/wp-carsua
     target-branch: stage
     schedule: { interval: weekly }
@@ -185,6 +187,8 @@ updates:
         update-types: [version-update:semver-major]
       # Built on the host from infra/postgres/Dockerfile, not on any registry: Dependabot's Docker Hub lookup fails with private_source_authentication_failure and fails the whole job.
       - dependency-name: carsua-postgres
+      # `wp` and `wp-cli` share the image name with different tag shapes (7.2.0-…-fpm, cli-2.12.0-…); Dependabot's Docker version parser crashes on that and fails the job. Bump both by hand (PLAN.md "Version pins").
+      - dependency-name: wordpress
       # MariaDB stays on the 12.3 LTS line (12.4+ are short-term releases). Demo site, PLAN.md 7.4.
       - dependency-name: mariadb
         update-types: [version-update:semver-minor]

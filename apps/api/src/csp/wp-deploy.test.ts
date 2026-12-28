@@ -24,6 +24,11 @@ describe('WordPress demo deploy workflow and scripts (PLAN.md 7.4)', () => {
       expect(job).toContain(`${name}: \${{ secrets.${name} }}`)
   })
 
+  it('runs the VPS script in the form the CI key forced command lets through', () => {
+    expect(read('infra/vps/bootstrap.sh')).toContain('"bash -s -- "*)')
+    expect(workflow).toMatch(/run: ssh vps bash -s -- .*< infra\/vps\/deploy-wp\.sh/)
+  })
+
   it('WordPress never receives the database root password', () => {
     expect(envWriter.match(/MARIADB_ROOT_PASSWORD=/g)).toHaveLength(1)
     expect(service('wp')).not.toContain('wp-db.env')
