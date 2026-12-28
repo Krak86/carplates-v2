@@ -1,6 +1,7 @@
-import './globals.css'
-
+import 'server-only'
 import type { Metadata } from 'next'
+
+import './globals.css'
 
 export const metadata: Metadata = {
   title: { default: 'Cars UA console', template: '%s - Cars UA console' },

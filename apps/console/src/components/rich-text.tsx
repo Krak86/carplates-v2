@@ -1,3 +1,4 @@
+import 'server-only'
 import { Fragment } from 'react'
 
 import { safeHref } from '@/lib/stories'

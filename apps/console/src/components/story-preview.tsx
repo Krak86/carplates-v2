@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { exitPreview } from '@/app/actions'
 import { LocaleNav } from '@/components/locale-nav'
 import { RichText } from '@/components/rich-text'

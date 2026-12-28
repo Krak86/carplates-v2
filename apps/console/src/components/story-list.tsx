@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { LocaleNav } from '@/components/locale-nav'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'

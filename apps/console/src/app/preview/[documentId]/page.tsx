@@ -1,3 +1,4 @@
+import 'server-only'
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
