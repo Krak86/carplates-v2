@@ -31,6 +31,12 @@ jobs:
       matrix:
         image: [carsua-api, carsua-alpr, carsua-ingest, carsua-cms, carsua-console]
     steps:
+      # Only for .trivyignore.yaml (the scoped waivers shared with security.yml).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .trivyignore.yaml
+          sparse-checkout-cone-mode: false
       - name: Install trivy
         run: |
           curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 20 -o trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
@@ -52,6 +58,6 @@ jobs:
           done
           [ -n "${TAG}" ] || { echo "no SHA-tagged version of ${IMAGE} found" >&2; exit 1; }
           echo "Scanning ${IMAGE}:${TAG}"
-          trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "ghcr.io/${OWNER}/${IMAGE}:${TAG}"
+          trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --ignorefile .trivyignore.yaml "ghcr.io/${OWNER}/${IMAGE}:${TAG}"
           # Reached only when the scan found nothing fixable at HIGH/CRITICAL (a finding exits the step above).
           printf '| image | commit | result |\n| --- | --- | --- |\n| `%s` | `%s` | no fixable HIGH/CRITICAL |\n' "${IMAGE}" "${TAG::12}" >> "$GITHUB_STEP_SUMMARY"

@@ -1,34 +1,86 @@
-# Local model for the AI chat, Gemini as fallback (7 small sessions)
+# Local model for the AI chat beside Gemini, 4 modes (10 small sessions)
 
 ## Context
 
-The chat (`apps/api/src/chat/`) sends every question to Gemini free tier (500 calls/day, Google may read the text). Goal: answer from our own pgvector texts with a small model on the Contabo VPS (6 shared vCPUs, 12 GB, no GPU), keep Gemini as fallback, control it with a flag.
+The chat (`apps/api/src/chat/`) sends every question to Gemini free tier (500 calls/day, Google may read the text). Goal: also answer from our own pgvector texts with a small model on the Contabo VPS (6 shared vCPUs, 12 GB, no GPU), choose who answers with one of 4 modes, and show the visitor which model wrote each answer and when a second one stepped in.
 
 ## Decisions
 
 - **Model: Gemma 4 E2B**, 4-bit QAT, about 3-4 GB, Apache 2.0, **thinking off**. Backup: `INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0-GGUF` Q4_K_M (check licence and Russian first).
-- **Flag `AI_CHAT_LOCAL_ENABLED`, default off** = Gemini exactly as now. On = local first. GitHub variable; switching = change it and re-run "Deploy API".
-- **Local answers texts only.** To Gemini go: a plate or VIN in the question, no matching text (`miss`), or the model replying `NO_ANSWER`. The 7 live tools stay on Gemini.
-- **Max wait 15 s to the first word**, then Gemini (`AI_CHAT_LOCAL_TIMEOUT_MS`).
-- **EEA / UK / CH block unchanged.** It exists because Google's free tier may not be offered there. Opening the chat to them with local-only answers is a possible later task.
 - **Runtime:** `llama.cpp` server container, pinned tag + digest.
+- **EEA / UK / CH block unchanged in all modes.** It exists because Google's free tier may not be offered there. Opening the chat to them in `local` mode is a possible later task.
+
+### Modes (`AI_CHAT_MODE`)
+
+GitHub variable; to switch, change it and re-run "Deploy API".
+
+| Mode               | Who answers               | When it switches                                                                                              |
+| ------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `gemini` (default) | Gemini, exactly as now    | never                                                                                                         |
+| `local`            | ours, Google never called | never                                                                                                         |
+| `gemini_first`     | Gemini                    | to local: our daily budget is used up, Google answers 429, or Gemini is down                                  |
+| `local_first`      | ours                      | to Gemini: no first word in 15 s, down, busy, no matching text, `NO_ANSWER`, or a plate / VIN in the question |
+
+- A switch happens only before the first word or tool step is shown. After that, an error is shown as now.
+- Unknown value = `gemini` plus a log warning, so a typo cannot stop the API.
+- No Gemini key: `gemini` = chat disabled as now; the other three act as `local`, with a warning.
+- `local` has nobody to fall back to, so it waits longer (45 s, also when busy), then shows `unavailable`. The same wait applies after a switch in `gemini_first`.
+- The 15 s is `AI_CHAT_LOCAL_TIMEOUT_MS`.
+- The model container runs in every mode except `gemini`.
+
+### Live data and tool calls
+
+- Gemma 4 can call tools, but each such question needs two passes on a shared CPU, and a wrong argument means a wrong car. So **Gemini handles live data** (plate, VIN, statistics, auctions, comparison) in every mode that may call it.
+- When Gemini may not or cannot be used, a live-data question gets a fixed reply in ua / ru / en ("I cannot look this up right now") with a link: `/<plate>` or `/<vin>` when present, else `/stats` and `/auctions`. No model writes this text, so it has no chip.
+- Local tools are built (session 8) only if both the quality test (1b) and the speed test (2) pass.
+
+### Chip on each answer: **Local** / **Cloud**
+
+- "Cloud" rather than "paid" or "internet": we use Google's free tier, and both answers arrive over the internet. ua `Локальна` / `Хмарна`, ru `Локальная` / `Облачная`.
+- Beside the chip, a `?` with details: the model name (`Gemma 4 E2B` or the Gemini id in use) and where it runs.
+- Local text: "written on our own server, without Google". If Gemini was tried first (429 or down), it says that instead, because the question did reach Google.
+
+### A switch is shown as a colleague joining, not a replacement
+
+The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per conversation. In `gemini_first` / `local_first`, when the other model takes over, the first assistant stays and a second one joins below:
+
+```
+(O) Olena · assistant  [Local]
+    Asking a colleague to help: Taras  (?)      <- ? = why: "Our own model was too slow"
+     |
+     +-(T) Taras · joined to help  [Cloud] (?)  <- ? = model name, where it runs
+           The registry shows a 2019 Skoda...
+           [page links]  [thumbs]
+```
+
+- **Timing:** the "asking a colleague" line appears at the moment of the switch, so the visitor sees progress during the wait. Then the colleague slides in with typing dots, then the answer. No motion under reduced motion.
+- **Who helps:** always the same colleague within a conversation (the next persona after the main one, computed, not stored). The next question starts with the main assistant again.
+- **Direct handover:** a plate question in `local_first` skips the local model but looks the same, with the reason "needs live registry data". The main assistant used no model, so its line has no chip.
+- **Reasons behind `?`:** too slow, unavailable or busy, not found in our texts, live data needed, daily limit reached.
+- **No switch** (also the `gemini` / `local` modes): one assistant as now, plus the chip and its `?`. The fixed reply also stays with the first assistant: nobody joined.
+- The handover line is interface text: never part of the answer, not sent back as history. Names stay in the base form ("colleague: Taras"), so ua / ru need no declension.
+- Still one answer: one set of thumbs, one trace row. A reopened chat shows the same handover.
+- Screen readers hear one extra announcement: "Taras joined to help".
 
 ## Session rules
 
 - One session = one new chat, one commit. Target **under 100k tokens**, hard limit 150k. These are estimates: if a session passes about 110k, stop at a working state, note what is left in the doc, continue in a new chat.
 - Start each with: _"Do session N of docs/local-llm-plan.md"_. Read only that session's files; grep headings in large docs, limit long outputs, no subagents.
 - End each by ticking its box in `docs/local-llm-plan.md`, noting anything the next session needs, and giving a commit message.
-- Everything before session 7 ships with the flag off, so any session can be deployed safely.
+- Everything before session 7 ships with the mode at `gemini`, so any session can be deployed safely.
 
 ## Progress
 
 - [ ] 1. Quality check on your PC
+- [ ] 1b. Tool-calling test on your PC
 - [ ] 2. Speed check on the VPS (GO / NO-GO)
 - [ ] 3. API groundwork
-- [ ] 4. Local-first provider and flag
+- [ ] 4. Provider and modes
 - [ ] 5. Record who answered
+- [ ] 5b. Model chip and colleague handover
 - [ ] 6. VPS container and deploy
 - [ ] 7. Texts, docs, switch on
+- [ ] 8. Local tool calls (optional)
 
 ## Sessions
 
@@ -39,14 +91,26 @@ The chat (`apps/api/src/chat/`) sends every question to Gemini free tier (500 ca
 - Read: `chat-prompt.ts`, `scripts/src/ai-golden-set.ts`, `packages/shared/src/semanticSearch.ts`.
 - **You:** load E2B in LM Studio, start its server, judge the answers.
 - **Pass:** 27 of 30 acceptable, no invented facts, no mixed-language words. Fail = same run with MamayLM 4B.
+- **Run of 2026-12-28** (`google/gemma-4-e2b`): `NO_ANSWER` in 8 of 9 cases that expect it, 0 of 21 wrong refusals, question 30 answered when it should not. Box stays open until you have judged the texts.
+- **Notes:** `pnpm ai:bakeoff` writes to `scripts/.cache/ai-chat-bakeoff/` (gitignored, this PC only). `prompts.jsonl` there = one full `/v1/chat/completions` body per line (`stream: true`), the input of session 2. Gemma thinks by default on long prompts and uses up `max_tokens`: LM Studio needs `reasoning_effort: 'none'` (in `LOCAL_CHAT_PARAMS`); on llama-server verify that it is honoured (else `chat_template_kwargs` or the server flag) and check for `reasoning_content`. `packages/ai` must not import `@carplates/shared` (the API Dockerfile builds it first). The search returns 220-character snippets and the prompt drops the unfinished last sentence, so local answers are short and can miss the second half of a fact; sessions 3-4 should consider giving the local model the whole chunk (`LOCAL_CHAT_PARAMS` / `SNIPPET_CHARS` allow 400).
+
+### 1b. Tool-calling test on your PC (about 50-70k)
+
+- Move `CHAT_TOOL_DECLARATIONS` and its constants from `apps/api/src/chat/chat-tools.ts` to `packages/ai`, so the script and the API share them.
+- Extend `scripts/src/ai-chat-bakeoff.ts` with about 20 live-data questions in 3 languages plus some text questions that need no tool. Check that the server accepts the `$ref` in `compare_cars`.
+- Also ask live-number questions **without** tools: the answer must be `NO_ANSWER`, or `local_first` would answer them from old texts.
+- Read: `chat-tools.ts` (the declarations) and its test, `scripts/src/ai-chat-bakeoff.ts`, `packages/ai/src/local-chat-prompt.ts` and `index.ts`.
+- **You:** load E2B in LM Studio, run it.
+- **Pass:** right tool and arguments in 18 of 20, no plate or VIN altered, no needless tool calls. A fail only cancels session 8.
 
 ### 2. Speed check on the VPS (about 40-60k)
 
 - `infra/vps/llm-bench.sh`: temporary container with CPU and memory caps, no published port, replays the saved prompts; prints time to first word, tokens/s, free memory, `/healthz` latency; removes the container. Production config untouched.
+- Also replay the two-pass tool prompts from 1b, reported separately (input of session 8).
 - Choose and pin the llama.cpp image and the model file (revision + sha256). `new-technology` skill check.
 - **You:** run it over SSH off-peak and in the daytime, paste the output.
-- **Pass:** median first word <= 10 s, 95 % <= 15 s, at least 2 GB memory still available, site not visibly slower.
-- **GO / NO-GO. Fail = stop here**, record the numbers, keep Gemini. Sessions 3-7 are not started.
+- **Pass (text answers):** median first word <= 10 s, 95 % <= 15 s, at least 2 GB memory still available, site not visibly slower.
+- **GO / NO-GO. Fail = stop here**, record the numbers, keep Gemini. Sessions 3-8 are not started.
 
 ### 3. API groundwork (about 70-90k)
 
@@ -54,30 +118,45 @@ The chat (`apps/api/src/chat/`) sends every question to Gemini free tier (500 ca
 - `local-llm-client.ts` + tests: streaming `fetch` to llama-server, Zod-parsed chunks, thinking off, abort. No new npm dependency.
 - Read: `gemini.provider.ts` and its test, `gemini-client.ts`.
 
-### 4. Local-first provider and flag (about 80-100k)
+### 4. Provider and modes (about 90-110k)
 
-- `local-first.provider.ts` + tests, wrapping the unchanged `GeminiChatProvider`: routing as decided; falls back on timeout, down or busy (one answer at a time), only before the first word; holds back first tokens until they cannot be `NO_ANSWER`; after 3 failures in a row skips local for 5 minutes; visitor disconnect aborts the call; no Gemini key = `unavailable`.
-- `env.ts` (`AI_CHAT_LOCAL_ENABLED`, `LOCAL_LLM_URL`, `AI_CHAT_LOCAL_TIMEOUT_MS`), `chat.module.ts`. `AI_CHAT_FAKE` still wins in dev.
+- `routed-chat.provider.ts` + tests: a wrapper over the unchanged `GeminiChatProvider` and a new `LocalChatProvider`, one test per row of the mode table. Switches only before the first word; holds back the first tokens until they cannot be `NO_ANSWER`; one local answer at a time; after 3 local failures in a row skips local for 5 minutes; a visitor disconnect aborts the call.
+- The fixed live-data reply.
+- It emits the `model` events, so their schema is added here (`packages/shared/src/chat.ts`): `{ type: 'model', kind: 'local' | 'cloud', name, fallback? }`, sent when a model starts on the question and again, with `fallback` (the reason), at a switch. A direct handover sends only the second kind. Older open tabs drop unknown events, so they keep working.
+- `env.ts` (`AI_CHAT_MODE`, `LOCAL_LLM_URL`, `AI_CHAT_LOCAL_TIMEOUT_MS`); `aiChatProvider` and `chat.module.ts` follow the mode. `AI_CHAT_FAKE` still wins in dev.
 - Check in dev against LM Studio: help question = local, plate question = Gemini, server stopped = Gemini.
 
 ### 5. Record who answered (about 60-80k)
 
-- Migration (next free number): nullable `provider` and `fallback_reason` on `app.chat_traces`; fill them in `chat-trace.ts` / `chat-trace.service.ts`. Local answers do not use `AI_DAILY_BUDGET`.
-- Admin Chat quality tab: answers per provider, fallback reasons, median time to first word (`chat-quality.service.ts`, `packages/shared/src/adminChatQuality.ts`, new fields nullable + optional).
+- Migration (next free number): nullable `provider`, `model` and `fallback_reason` on `app.chat_traces`; fill them in `chat-trace.ts` / `chat-trace.service.ts`. Local answers do not use `AI_DAILY_BUDGET`.
+- Admin Chat quality tab: the current mode (read-only), answers per provider, fallback reasons, median time to first word (`chat-quality.service.ts`, `packages/shared/src/adminChatQuality.ts`, new fields nullable + optional).
+
+### 5b. Model chip and colleague handover (about 80-100k)
+
+- Web: `types.ts`, `helpers.ts` (`reduceChat`), `chat-storage.ts` (optional fields, so kept chats still load), `ChatMessage.tsx` (chip in the name line), new `ChatHandover.tsx` (the line plus the second assistant), `chatHelperIndex` beside `chatPersonaIndex`, `chat` language pack.
+- A `model` event with `fallback` = a colleague joins.
+- Reuse `InfoPopover` for `?`. It renders into `document.body`, which is inert behind the chat's modal `<dialog>`: render into the closest `dialog` when there is one, check its position and that Escape closes only the popover.
+- `FakeChatProvider` sends the events too, including a delayed switch, so chip and handover can be checked without any model.
+- Tests: reducer, storage, drawer (axe), one e2e handover.
 
 ### 6. VPS container and deploy (about 60-80k)
 
 - `deploy-change` skill. Service `llm` in `infra/docker-compose.prod.yml` under a profile: own `internal: true` network shared only with the api, no ports, read-only, `cap_drop: [ALL]`, healthcheck, limits from session 2.
-- `deploy-api.sh`: flag on = download the model once to `/opt/carsua/models` (sha256 checked), start `llm`; a failure only warns. Flag off = stop it and free the memory.
+- `deploy-api.sh`: any mode except `gemini` = download the model once to `/opt/carsua/models` (sha256 checked), start `llm`; a failure only warns. Mode `gemini` = stop it and free the memory.
 - Pass the variables through `deploy-api.yml` and `sync-env.sh`; document in `docs/deploy.md`.
-- **You:** deploy with the flag **off**, confirm the chat works as before.
+- **You:** deploy with mode `gemini`, confirm the chat works as before.
 
 ### 7. Texts, docs, switch on (about 60-80k)
 
-- `en/ua/ru.json` (`chat.privacy`, `legal.privacy.assistant.p`, `about.source.gemini`): answers come from our own server or Google Gemini. Must be true with the flag on and off; the personal-data warning stays.
+- `en/ua/ru.json` (`chat.privacy`, `legal.privacy.assistant.p`, `about.source.gemini`): answers come from our own server or Google Gemini. Must be true in all 4 modes; the personal-data warning stays.
 - `docs-after-feature` skill; "After deploy" boxes in `PLAN.md`.
-- **You:** set the flag on, re-run "Deploy API", ask in ua / ru / en, watch the admin numbers and `docker stats` for a week. **Rollback = flag off.**
+- **You:** set `gemini_first` (local is used only when Gemini cannot answer), re-run "Deploy API", ask in ua / ru / en, watch the admin numbers and `docker stats` for a week, then try `local_first`. **Rollback = `gemini`.**
+
+### 8. Local tool calls (optional, about 70-90k)
+
+- Only after 1b and 2 pass.
+- Same `ChatTools.run`, at most one tool round, validated arguments; a plate or VIN must appear in the visitor's messages.
 
 ## Verification
 
-Every code session: `pnpm format`, type-check, lint and tests of the touched packages (web tests with `NODE_ENV=test`). Sessions 4 and 7 also run `e2e/tests/chat.spec.ts`. The end-to-end checks are in sessions 4, 6 and 7.
+Every code session: `pnpm format`, type-check, lint and tests of the touched packages (web tests with `NODE_ENV=test`). Sessions 5b and 7 also run `e2e/tests/chat.spec.ts`. The end-to-end checks are in sessions 4, 5b, 6 and 7.

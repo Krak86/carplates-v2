@@ -6,6 +6,19 @@ x-logging: &logging
   driver: json-file
   options: { max-size: '10m', max-file: '3', tag: '{{.Name}}' }
 
+# Shared by `wp` and `wp-cli` (profile `wp`), like x-wp-env in docker-compose.prod.yml. Dev-only password, bound to nothing outside Docker.
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: wp-db
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_DB_PASSWORD: wordpress
+  WORDPRESS_CONFIG_EXTRA: |
+    define( 'WP_HOME', 'http://localhost:9410' );
+    define( 'WP_SITEURL', 'http://localhost:9410' );
+    define( 'CARSUA_SITE_ADMIN_URL', 'http://localhost:5173/admin' );
+    define( 'DISALLOW_FILE_EDIT', true );
+    define( 'WPMU_PLUGIN_DIR', '/usr/local/share/carsua-mu' );
+
 services:
   postgres:
     # Official Postgres + pgvector (infra/postgres/Dockerfile); `pnpm db:up` rebuilds it when the Dockerfile changes.
@@ -122,7 +135,78 @@ services:
     user: '0:0'
     logging: *logging
 
+  # Optional, profile `wp`: a local copy of the demo site wp.carsua.app on http://localhost:9410, started only by `pnpm local:wp`
+  # (scripts/src/local-wp.ts: builds the plugin zip, then installs WordPress and the plugin). Same pinned images as docker-compose.prod.yml
+  # (scripts/src/local/wp-images.test.ts fails when they drift). Core is copied into an EMPTY `wp_files` volume only.
+  wp-db:
+    image: mariadb:12.3.4@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    profiles: [wp]
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+      MARIADB_ROOT_PASSWORD: wordpress-root
+      MARIADB_AUTO_UPGRADE: '1'
+    command: ['--innodb-buffer-pool-size=64M', '--max-connections=30']
+    volumes:
+      - wp_db:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    logging: *logging
+
+  wp:
+    image: wordpress:7.2.0-php8.4-fpm@sha256:28c1a0c9f1cb75cd584f10d6cfea73bce96fcdcd806612e05a142735eee84482
+    profiles: [wp]
+    restart: unless-stopped
+    depends_on:
+      wp-db: { condition: service_healthy }
+    environment: *wp-env
+    volumes:
+      - wp_files:/var/www/html
+      - ./wp-mu-plugins:/usr/local/share/carsua-mu:ro
+    healthcheck:
+      test: ['CMD', 'php', '-r', 'exit(@fsockopen("127.0.0.1", 9000) ? 0 : 1);']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    logging: *logging
+
+  # `wp` is PHP-FPM only: this Caddy serves the files and speaks FastCGI to it (production does that in infra/Caddyfile).
+  wp-web:
+    image: caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+    profiles: [wp]
+    restart: unless-stopped
+    depends_on:
+      wp: { condition: service_healthy }
+    ports:
+      - '127.0.0.1:9410:80'
+    volumes:
+      - ./wp-local.Caddyfile:/etc/caddy/Caddyfile:ro
+      - wp_files:/var/www/html:ro
+    logging: *logging
+
+  # WP-CLI: `docker compose -f infra/docker-compose.yml --profile wp run --rm wp-cli wp …`, never started by `up`.
+  wp-cli:
+    image: wordpress:cli-2.12.0-php8.4@sha256:df224f633697444bbd1d2ca54b357b4f86834f82a74881b3e1acfbcc761025bb
+    profiles: [tools]
+    user: '33:33' # www-data of the `wp` image, which owns the files
+    environment:
+      <<: *wp-env
+      HOME: /tmp
+    volumes:
+      - wp_files:/var/www/html
+      - ../apps/wp-carsua/dist:/plugin:ro # carsua.zip
+    logging: *logging
+
 volumes:
+  wp_files:
+  wp_db:
   pgdata:
   redisdata:
   lokidata:

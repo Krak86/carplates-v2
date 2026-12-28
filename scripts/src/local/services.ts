@@ -10,7 +10,8 @@ export type OptionalGroup = (typeof OPTIONAL_GROUPS)[number]
 
 export type ServiceDef = {
   id: string
-  group: 'core' | OptionalGroup
+  /** `wp` is started only by `pnpm local:wp`, never by a setup. */
+  group: 'core' | OptionalGroup | 'wp'
   /** Host port the container publishes (checked before it starts). */
   port?: number
   /** Where to find it (shown in the summary). */
@@ -44,7 +45,10 @@ export const SERVICES = [
     port: 8088,
     url: 'http://localhost:8088',
     what: 'plate / VIN photo recognition, face blur'
-  }
+  },
+  { id: 'wp-db', group: 'wp', url: '(no port)', what: 'demo WordPress database, `pnpm local:wp`' },
+  { id: 'wp', group: 'wp', url: '(no port)', what: 'demo WordPress PHP, `pnpm local:wp`' },
+  { id: 'wp-web', group: 'wp', port: 9410, url: 'http://localhost:9410', what: 'demo WordPress site, `pnpm local:wp`' }
 ] as const satisfies readonly ServiceDef[]
 
 export type ServiceId = (typeof SERVICES)[number]['id']
@@ -141,6 +145,46 @@ export async function startServices(run: Run, skip: ReadonlySet<OptionalGroup>):
     if (alprOk) mark('alpr')
   }
   return up
+}
+
+export const WP_URL = 'http://localhost:9410'
+/** Local-only throwaway login of the demo WordPress: the site listens on localhost and holds no real data. */
+export const WP_LOGIN = { user: 'admin', password: 'carsua-local' } as const
+
+/**
+ * The on-demand demo WordPress (`pnpm local:wp`), the local twin of infra/vps/deploy-wp.sh plus the install wizard. Every step is
+ * fatal and safe to repeat; `dist/carsua.zip` must exist. No MSYS path conversion: the shell is cmd / sh started by Node.
+ */
+export async function startWordPress(run: Run): Promise<void> {
+  const wp = (rest: string): string => compose(COMPOSE_DEV, `--profile wp ${rest}`)
+  const cli = (rest: string): string => wp(`run --rm --no-deps -T wp-cli wp ${rest}`)
+
+  await warnAboutBusyPorts(run, 'wp')
+  run.step({
+    name: 'Docker: wp-db, wp, wp-web',
+    command: wp('up -d --wait --wait-timeout 300 wp-db wp wp-web'),
+    cwd: ROOT_DIR,
+    fatal: true,
+    hint: `\`${wp('logs wp-db wp wp-web')}\` shows why.`
+  })
+  // nosemgrep: javascript.lang.security.audit.spawn-shell-true - constant command line of this repo
+  const installed = spawnSync(cli('core is-installed'), { cwd: ROOT_DIR, shell: true, stdio: 'inherit' }).status === 0
+  if (installed) run.skip('WordPress install', 'already installed')
+  else
+    run.step({
+      name: 'WordPress install',
+      command: cli(
+        `core install --url=${WP_URL} --title="carsua demo" --admin_user=${WP_LOGIN.user} --admin_password=${WP_LOGIN.password} --admin_email=admin@example.com --skip-email`
+      ),
+      cwd: ROOT_DIR,
+      fatal: true
+    })
+  run.step({
+    name: 'carsua plugin: install and activate',
+    command: cli('plugin install /plugin/carsua.zip --force --activate'),
+    cwd: ROOT_DIR,
+    fatal: true
+  })
 }
 
 /** The "what runs where" table printed at the end. */
