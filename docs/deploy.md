@@ -318,7 +318,7 @@ web stays on the old one (see "Deploy order"). There is no staging VPS and one P
 
 ## Strapi CMS media on R2 and the build API token (2026-12-19, Phase 3 step 3.6; the production service and deploy are in "Deploying the CMS" below)
 
-`apps/cms` stores uploads in a **separate R2 bucket** (not `carsua-shares`, not the backup bucket) through `@strapi/provider-upload-aws-s3` (pinned 5.67.0, same as every `@strapi/*`), so media never lands on the VPS disk. Code: `apps/cms/src/utils/upload-config.ts` (pure, unit-tested), used by `config/plugins.ts` (provider) and `config/middlewares.ts` (CSP `img-src` / `media-src` gets the R2 public origin, nothing else is widened).
+`apps/cms` stores uploads in a **separate R2 bucket** (not `carsua-shares`, not the backup bucket) through `@strapi/provider-upload-aws-s3` (pinned 5.68.0, same as every `@strapi/*`), so media never lands on the VPS disk. Code: `apps/cms/src/utils/upload-config.ts` (pure, unit-tested), used by `config/plugins.ts` (provider) and `config/middlewares.ts` (CSP `img-src` / `media-src` gets the R2 public origin, nothing else is widened).
 
 | Name in the `cms` container (compose / `env/cms.env`) | Value                                                                                                                | GitHub name and scope (read by the future `deploy-cms.yml` deploy job, which declares `environment: production`)                          |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
