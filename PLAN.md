@@ -2123,6 +2123,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
     - [ ] After deploy: `/wp-login.php` shows the Access screen, `/xmlrpc.php` is 404, `wp` and `wp-db` healthy, `free -m` still shows headroom
     - [ ] After deploy: the WordPress card on `/admin` opens the demo's admin, and its admin bar shows "Site admin ↗" leading back
     - [ ] After deploy: Tools > Site Health reports no loopback / scheduled-event errors (minor core auto-updates depend on WP-Cron; not testable locally)
+  - [ ] 7.4a Local demo WordPress in Docker, on demand (asked 2026-12-28): one command builds `carsua.zip` and does what `deploy-wp` does on the VPS (same pinned `wordpress` FPM / `mariadb` / `wp-cli` images, demo must-use plugins, plugin installed and activated), with an automatic local install; opt-in `wp` compose profile, never part of the default stack; update `scripts/src/local/services.ts`, `docs/local-setup.md`, `docs/commands-reference.md`
   - [ ] Partner hosts and Bot Fight Mode: a partner server may be challenged on `/api/stats/region-brands` (block shows its empty state); the Free plan cannot skip BFM with custom rules. Check with a real partner host before promoting the plugin
   - [ ] 7.5 Backups of the demo site + Healthchecks ping
   - [ ] 7.6 MCP Adapter + ability `carsua/insert-check-block` (own Access rule, Editor user)
