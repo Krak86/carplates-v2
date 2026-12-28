@@ -2,6 +2,7 @@
   "name": "cms",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "npm@11.16.0",
   "description": "A Strapi application",
   "scripts": {
     "build": "strapi build",
