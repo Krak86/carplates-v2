@@ -120,12 +120,24 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 - **You:** run it over SSH off-peak and in the daytime, paste the output.
 - **Pass (text answers):** median first word <= 10 s, 95 % <= 15 s, at least 2 GB memory still available, site not visibly slower.
 - **GO / NO-GO. Fail = stop here**, record the numbers, keep Gemini. Sessions 3-8 are not started.
+- **Written 2026-12-28, not yet run on the VPS (box stays open).** Image `ghcr.io/ggml-org/llama.cpp:server-b13741` (digest in the script). Model `gemma-4-E2B-it-Q4_K_M.gguf` from `lmstudio-community`, the file the quality run used in LM Studio. It is **not** the QAT build named under Decisions: `MODEL=qat` benches Google's `q4_0` QAT file, but pinning that one means judging its answers first.
+
+**Run** (PowerShell, repo root; `<VPS_IP>` = the server). Not while a deploy is running, and do not push to `main` during a run:
+
+```powershell
+ssh deploy@<VPS_IP> "mkdir -p /opt/carsua/bench"
+scp infra/vps/llm-bench.sh scripts/.cache/ai-chat-bakeoff/prompts.jsonl deploy@<VPS_IP>:/opt/carsua/bench/
+ssh deploy@<VPS_IP> "cd /opt/carsua/bench && bash llm-bench.sh prompts.jsonl 2>&1 | tee -a result.txt"
+```
+
+Run the third command once off-peak and once in the daytime, open carsua.app during a run, and paste both outputs. Afterwards `/opt/carsua/models` keeps the 3.4 GB file for session 6; on NO-GO delete it and `/opt/carsua/bench`.
 
 ### 3. API groundwork (about 70-90k)
 
 - Move `retrieve`, `search`, `sources` from `gemini.provider.ts` to `chat-retrieval.ts`; no behaviour change, existing tests stay green.
 - `local-llm-client.ts` + tests: streaming `fetch` to llama-server, Zod-parsed chunks, thinking off, abort. No new npm dependency.
 - Read: `gemini.provider.ts` and its test, `gemini-client.ts`.
+- **From session 2:** start only after a GO. Server flags and the request are as in `infra/vps/llm-bench.sh` (`--ctx-size 4096 --parallel 1 --load-mode none`; the body carries `reasoning_effort: 'none'`). In the stream, the first chunk has `content: null`, text is in `delta.content`, thinking would be in `delta.reasoning_content`, the end is `data: [DONE]`.
 
 ### 4. Provider and modes (about 90-110k)
 
