@@ -106,7 +106,8 @@ describe('local', () => {
 
   it.each([
     ['split into pieces', ['NO', '_ANS', 'WER']],
-    ['in markdown', ['**', 'NO_ANSWER', '**']]
+    ['in markdown', ['**', 'NO_ANSWER', '**']],
+    ['translated', ['Нем', 'аї відпо', 'віді']]
   ])('never shows NO_ANSWER %s', async (_name, pieces) => {
     const events = await collect(provider(localPort(pieces)), HELP)
     expect(text(events)).not.toContain('NO')
@@ -115,6 +116,13 @@ describe('local', () => {
 
   it('shows a text that only starts like NO_ANSWER', async () => {
     expect(text(await collect(provider(localPort(['NO', ', you cannot.'])), HELP))).toBe('NO, you cannot.')
+  })
+
+  it('never shows a refusal written as a sentence', async () => {
+    const port = localPort(['Немає інформації про це', ' у наданих документах. ', 'Шукайте далі.'])
+    const events = await collect(provider(port), HELP)
+    expect(text(events)).not.toContain('інформації')
+    expect(links(events)).toEqual(['/stats', '/auctions'])
   })
 
   it('does not call the model without a matching text', async () => {
@@ -308,11 +316,11 @@ describe('local_first', () => {
     expect(links(events)).toEqual([`/${encodeURIComponent('ВЕ7116АА')}`])
   })
 
-  it('does not switch when our model breaks after the first word', async () => {
+  it('does not switch when our model breaks after a shown sentence', async () => {
     const cloud = cloudStub('no')
     const port: LocalLlmPort = {
       async *stream() {
-        yield 'Yes, '
+        yield 'Yes. '
         throw new ChatUpstreamError('unavailable')
       }
     }
@@ -322,8 +330,20 @@ describe('local_first', () => {
         events.push(event)
     }
     await expect(read()).rejects.toMatchObject({ code: 'unavailable' })
-    expect(text(events)).toBe('Yes, ')
+    expect(text(events)).toBe('Yes. ')
     expect(cloud.stream).not.toHaveBeenCalled()
+  })
+
+  it('switches when our model breaks inside the first sentence, which is not shown yet', async () => {
+    const port: LocalLlmPort = {
+      async *stream() {
+        yield 'Yes, '
+        throw new ChatUpstreamError('unavailable')
+      }
+    }
+    const events = await collect(provider(cloudStub('Hi'), local(port)), HELP)
+    expect(models(events)).toEqual(localCloud('unavailable'))
+    expect(text(events)).toBe('Hi')
   })
 
   it.each([

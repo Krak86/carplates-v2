@@ -1,5 +1,6 @@
 import { CHAT_MAX_MESSAGE_CHARS, detectPersonalData, personalDataKinds, redactPersonalData } from '@carplates/shared'
 import type { ChatRating, ChatRatingReason, PersonalDataKind } from '@carplates/shared'
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent, KeyboardEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +8,7 @@ import { useSearchParams } from 'react-router'
 
 import { useSession } from '@/components/auth/use-session'
 import Modal from '@/components/ui/Modal'
+import { chatStatusQuery } from '@/lib/queries'
 import { announce } from '@/store/announcer-store'
 import { useUiStore } from '@/store/ui-store'
 
@@ -58,6 +60,8 @@ export default function ChatDrawer(): ReactNode {
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const { turns, phase, error } = state
   const { user } = useSession()
+  // Unknown (still loading, failed) counts as Google: the notice never promises more privacy than there is.
+  const localOnly = useQuery(chatStatusQuery()).data?.google === false
   const chatUser = user ? { avatarUrl: user.avatarUrl, label: user.name ?? user.email ?? null } : null
   const personaIndex = chatPersonaIndex(turns[0]?.text ?? '')
   const helperIndex = chatHelperIndex(turns[0]?.text ?? '')
@@ -301,7 +305,7 @@ export default function ChatDrawer(): ReactNode {
           </header>
 
           <p className="border-b border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-muted)]">
-            {t('chat.privacy')}
+            {t(localOnly ? 'chat.privacyLocal' : 'chat.privacy')}
           </p>
 
           <div ref={listRef} className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-3">
@@ -420,6 +424,7 @@ export default function ChatDrawer(): ReactNode {
       {pending && (
         <ChatPersonalDataDialog
           kinds={pending.kinds}
+          localOnly={localOnly}
           onSendMasked={() => sendPending(true)}
           onSendAsIs={() => sendPending(false)}
           onEdit={() => setPending(null)}

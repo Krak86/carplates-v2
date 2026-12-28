@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common'
-import { buildLocalChatMessages, isNoAnswer, LOCAL_NO_ANSWER } from '@carplates/ai'
+import { buildLocalChatMessages, isNoAnswer, LOCAL_NO_ANSWER, mayBeNoAnswer } from '@carplates/ai'
 import type { ChatEvent, ChatRequest } from '@carplates/shared'
 
 import { ChatUpstreamError } from './chat-provider.js'
@@ -59,9 +59,6 @@ class Gate {
   }
 }
 
-/** True while the text so far may still turn into `NO_ANSWER` (quotes or `**` around it included). */
-const mayBeNoAnswer = (text: string): boolean => LOCAL_NO_ANSWER.startsWith(text.replace(/^[^\p{L}]+/u, ''))
-
 /** Answers from the site's own texts with the small model on our server: no tools, no Google, no daily budget. */
 export class LocalChatProvider implements ChatProvider {
   private readonly logger = new Logger(LocalChatProvider.name)
@@ -106,8 +103,9 @@ export class LocalChatProvider implements ChatProvider {
           continue
         }
         held += piece
-        if (isNoAnswer(held)) throw new LocalChatError('not_found')
+        if (held.includes(LOCAL_NO_ANSWER)) throw new LocalChatError('not_found')
         if (mayBeNoAnswer(held)) continue
+        if (isNoAnswer(held)) throw new LocalChatError('not_found')
         open = true
         yield { type: 'token', text: held }
       }
@@ -116,6 +114,7 @@ export class LocalChatProvider implements ChatProvider {
       if (!open) {
         if (deadline.signal.aborted) throw new LocalChatError('slow')
         if (!held.trim()) throw new LocalChatError('unavailable')
+        if (isNoAnswer(held)) throw new LocalChatError('not_found')
         yield { type: 'token', text: held }
       }
     } catch (error) {

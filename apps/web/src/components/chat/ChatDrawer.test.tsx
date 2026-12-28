@@ -1,8 +1,10 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { i18nReady } from '@/i18n'
+import { chatStatusQuery } from '@/lib/queries'
 import { useAnnouncerStore } from '@/store/announcer-store'
 import { useUiStore } from '@/store/ui-store'
 import { expectNoA11yViolations } from '@/test/axe'
@@ -30,11 +32,16 @@ function sseResponse(chunks: string[], status = 200): Response {
   return new Response(body, { status, headers: { 'content-type': 'text/event-stream' } })
 }
 
-function renderDrawer(url = '/') {
+// The status is seeded (the launcher has loaded it in the app), so the drawer adds no request of its own.
+function renderDrawer(url = '/', status: { enabled: boolean; google?: boolean } = { enabled: true }) {
+  const client = new QueryClient()
+  client.setQueryData(chatStatusQuery().queryKey, status)
   return render(
-    <MemoryRouter initialEntries={[url]}>
-      <ChatDrawer />
-    </MemoryRouter>
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[url]}>
+        <ChatDrawer />
+      </MemoryRouter>
+    </QueryClientProvider>
   )
 }
 
@@ -50,6 +57,12 @@ describe('ChatDrawer', () => {
     expect(screen.getByRole('dialog', { name: /carsua/i })).toBeInTheDocument()
     expect(screen.getByText(/Google/)).toBeInTheDocument()
     await expectNoA11yViolations(baseElement)
+  })
+
+  it('does not mention Google receiving the text when only our own model answers', () => {
+    renderDrawer('/', { enabled: true, google: false })
+    expect(screen.getByText(/не надсилається до Google|not sent to Google/)).toBeInTheDocument()
+    expect(screen.queryByText(/Google Gemini/)).not.toBeInTheDocument()
   })
 
   it('prefills the input from ?q= (masked) and offers a link to a new chat', () => {

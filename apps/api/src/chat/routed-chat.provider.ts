@@ -49,6 +49,11 @@ export class RoutedChatProvider implements ChatProvider {
 
   constructor(private readonly options: RoutedChatOptions) {}
 
+  /** Whether a question can reach Google in this mode (the chat's privacy notice depends on it). */
+  get usesGoogle(): boolean {
+    return this.options.mode !== 'local'
+  }
+
   async *stream(request: ChatRequest, signal: AbortSignal, trace?: ChatTrace): AsyncGenerator<ChatEvent> {
     const turn = { request, signal, trace }
     const options = this.options

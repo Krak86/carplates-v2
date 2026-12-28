@@ -410,6 +410,8 @@ above once scoped, or dropped if research says no.
   - [ ] After deploy: `curl -F image=@tiny.jpg https://carsua.app/api/recognize/plate/local` (file under 1 KiB) answers 400 and a 4.5 MB file answers 413 (Caddy or api, either is fine); a normal photo search and a photo share still work.
 - [ ] **Image scan fix (2026-12-28: CMS esbuild 0.28.2, domutils waiver passed to `security-images.yml`).** After deploy: the CMS admin opens and saves an entry; run "Security images" from the Actions tab, all five jobs green.
 - [x] (2026-12-28, GO: QAT file, first word median 3.5 s, 95 % 7.3 s) **Local chat model, speed check (`docs/local-llm-plan.md` session 2).** VPS step: `infra/vps/llm-bench.sh`.
+- [ ] **Translated `NO_ANSWER` and the chat notice (2026-12-28).** After deploy with `AI_CHAT_MODE=local_first` (owner): "Що таке відкликання (recall) авто?" shows no "Немаї відповіді"; Gemini takes over when the local model has no answer.
+- [ ] **Refusals in a sentence + recall help text (2026-12-28).** After deploy (owner): on the VPS `bash /opt/carsua/compose/run-ingest.sh ai-index` (after the ingest image with the new help text is deployed); then "Що таке відкликання (recall) авто?" in the chat gets the explanation, and a question the help does not cover goes to Gemini.
 - [ ] **Local chat model, container and deploy (`docs/local-llm-plan.md` session 6, built 2026-12-28, not deployed).** Ships with the mode at `gemini`.
   - [ ] After deploy (owner): "Deploy API" summary shows `llm: off (AI_CHAT_MODE is gemini)`; `/opt/carsua/compose` `ps llm` shows nothing running.
   - [ ] After deploy (owner): the chat answers as before in ua / ru / en; each answer now has a **Cloud** chip with a `?` (model id, where it runs).
@@ -2123,7 +2125,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 7.2 Plugin v1: region stats block over the public `/api/stats/region-brands` (2026-12-23)
   - [x] 7.3 CI: PHP checks, JS build, Playground e2e, plugin zip artifact, Dependabot + osv-scanner (built 2026-12-24, verified locally; see the Phase 7 handoffs)
     - [x] First GitHub Actions run of `wp-carsua-php` / `-js` / `-e2e` (on the PR to `main`): all green, `carsua.zip` among the artifacts (PR #415, checked 2026-12-26)
-  - [ ] 7.4 Demo site `wp.carsua.app` on the VPS (`deploy-change`, after 6.9). **Built and verified locally 2026-12-28**, not deployed (handoff in `docs/stack-expansion-plan.md` Phase 7)
+  - [ ] 7.4 Demo site `wp.carsua.app` on the VPS (`deploy-change`, after 6.9). **Built and verified locally 2026-12-28**; the site answers on prod (checked 2026-12-28), the boxes below are still open (handoff in `docs/stack-expansion-plan.md` Phase 7)
     - [x] Owner: Environment `production` secrets `WP_DB_PASSWORD`, `WP_DB_ROOT_PASSWORD` (2026-12-27)
     - [x] Owner, before merging: Cloudflare Access app for `wp.carsua.app/wp-admin*` and `wp.carsua.app/wp-login.php` (same `owner` policy as Strapi) (2026-12-28, checked: `wp-admin`, `install.php`, `wp-login.php` answer 302 to Access)
     - [x] Owner, before merging: DNS `A wp` → VPS IP, proxied (2026-12-28)

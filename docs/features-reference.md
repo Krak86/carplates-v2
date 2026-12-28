@@ -1011,6 +1011,7 @@ Plan: `docs/ai-chat-plan.md` section 6b. Decisions: **no message text in the sto
 
 ## AI chat drawer (web, B2, 2026-12-10)
 
+- **Privacy notice follows the chat mode** (2026-12-28): `GET /api/chat/status` adds `google: false` when `AI_CHAT_MODE=local`; only then do the drawer notice and the personal-data dialog drop the Google wording (`chat.privacyLocal`, `chat.pii.bodyLocal`). Absent or unknown = the Google text.
 - **Reply time** (2026-12-28): a finished answer shows the seconds from sending the question to `done`, measured in the browser (`ChatTurn.ms`, `formatSeconds` in `lib/intl.ts`), so it includes a handover to a second model. Kept with the saved chat; none on stopped or failed answers. The server's own timing stays in `app.chat_traces.ms_done`.
 - **UX additions (2026-12-10):** `?chat=1` (+ `?q=` masked prefill, never auto-sent) opens the drawer, the header link button copies `/?chat=1`; drawer width is draggable / keyboard resizable (`use-chat-resize.ts`, `localStorage` `carplates.chat.width`); closing never asks: every finished answer is autosaved (**2026-12-11**) into a list of up to 20 conversations (12 turns each) in `localStorage` `carplates.chat.conversations` (`chat-storage.ts`: `{ id, updatedAt, turns }`, Zod-validated; the old single `carplates.chat.history` is moved in on the first read); the newest one is restored on open; the 🕘 header button opens `ChatHistory` (list, open to continue, delete one / "Delete all", each behind `ChatDeleteDialog`, the only confirmation; "New chat" keeps the old one in the list); the first open shows a `ChatLoading` pill while the chunk + pack load.
 
@@ -1219,3 +1220,24 @@ Guide: `docs/local-setup.md`; code `scripts/src/setup-demo.ts`, `setup-real.ts`,
 - **Manifest (`sources.ts`):** feeds reuse `JOBS` (command and time limit); every root `ingest:*` script is listed or in `NOT_SYNCED` with a reason (`sources.test.ts`). `local-setup-doc.test.ts` keeps the env / secret / source inventory in `docs/local-setup.md` complete.
 - **Smoke (`smoke-local.ts`):** every GET of `/api/docs-json` with sample values (`smoke-lib.ts` `SAMPLE_VALUES`); pass = below 500 or a typed JSON 503; fail = other 5xx, timeout, connection error. The keyless reference run (no env file) is 133 operations, 0 failed.
 - **Postgres restarts:** `createDb` (`packages/db/src/client.ts`) listens for the pool `error` event, so a restarted or recreated Postgres no longer kills a running API; the pool reconnects on the next query.
+
+## Chat model routing (`AI_CHAT_MODE`, local model; 2026-12-28)
+
+Plan, decisions and measurements: `docs/local-llm-plan.md`. Deploy: `docs/deploy.md` "Local chat model".
+
+- **Modes:** `gemini` (default), `local`, `gemini_first`, `local_first`. `LOCAL_LLM_URL` points at llama-server (VPS compose service `llm`; LM Studio in dev), `AI_CHAT_LOCAL_TIMEOUT_MS` limits the wait.
+- **Routing:** switches only before the first word; after 3 failures the local model is skipped for 5 minutes. The local model answers from our texts only: `NO_ANSWER` (and translated or sentence-form refusals, `isNoAnswer` in `packages/ai`) passes the question on; a live-data question that cannot be looked up gets a fixed ua / ru / en reply with links.
+- **UI and traces:** `model` / `fixed_reply` stream events drive the Local / Cloud chip and the joining colleague; `app.chat_traces` keeps provider, model and fallback reason, shown on the admin Chat quality tab.
+
+## WordPress plugin and demo site (`apps/wp-carsua`, Phase 7; 2026-12-28)
+
+Conventions: `.claude/rules/wp-plugin.md`; handoffs: `docs/stack-expansion-plan.md` Phase 7.
+
+- Blocks `carsua/check` (+ `[carsua_check]`) and `carsua/region-stats`; only the second calls carsua.app (`/api/stats/region-brands`, so keep that response shape stable for installed partner sites).
+- Demo `wp.carsua.app` (live): demo-only code goes into `infra/wp-mu-plugins/`, never into the plugin. Local copy: `pnpm local:wp` (http://localhost:9410).
+
+## Next admin console (`apps/console`, `console.carsua.app`; Phase 6, 2026-12-26)
+
+Conventions: `.claude/rules/console-next.md`; write-ups: `docs/plan-done.md`, `docs/stack-expansion-plan.md`.
+
+- Pages: dashboard, wiki photo curation, data-story draft preview. Better Auth with Google, admin check against the API; server-only calls over the internal Caddy listener `:8081`. Runs on the VPS, not Vercel.

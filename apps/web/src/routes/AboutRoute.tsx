@@ -305,6 +305,10 @@ const SOURCES: readonly Source[] = [
   { key: 'strapi', label: 'Strapi', url: 'https://strapi.io', tile: 'bg-slate-500' },
   { key: 'vue', label: 'Vue', url: 'https://vuejs.org', tile: 'bg-emerald-700' },
   { key: 'fastCheck', label: 'fast-check', url: 'https://fast-check.dev', tile: 'bg-slate-500' },
+  { key: 'gemma', label: 'Google Gemma', url: 'https://ai.google.dev/gemma', tile: 'bg-blue-700' },
+  { key: 'llamaCpp', label: 'llama.cpp', url: 'https://github.com/ggml-org/llama.cpp', tile: 'bg-slate-500' },
+  { key: 'nextjs', label: 'Next.js', url: 'https://nextjs.org', tile: 'bg-slate-700' },
+  { key: 'wordpress', label: 'WordPress', url: 'https://wordpress.org', tile: 'bg-sky-700' },
   { key: 'resend', label: 'Resend', url: 'https://resend.com', tile: 'bg-slate-500' },
   { key: 'disqus', label: 'Disqus', url: 'https://disqus.com', tile: 'bg-slate-500' },
   {
@@ -489,7 +493,8 @@ const FEATURES = [
   'assistant',
   'funCards',
   'insights',
-  'dataStories'
+  'dataStories',
+  'wordpress'
 ] as const
 
 // Lazy-loaded (see App.tsx).

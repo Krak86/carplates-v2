@@ -28,7 +28,8 @@ export class ChatService {
   /** The region is checked first: a blocked visitor never learns whether the chat is configured. */
   status(country: string | undefined): ChatStatus {
     if (isChatRegionBlocked(country)) return { enabled: false, reason: 'region' }
-    return this.provider ? { enabled: true } : { enabled: false, reason: 'disabled' }
+    if (!this.provider) return { enabled: false, reason: 'disabled' }
+    return this.provider.usesGoogle === false ? { enabled: true, google: false } : { enabled: true }
   }
 
   /**

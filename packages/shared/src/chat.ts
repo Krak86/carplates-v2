@@ -60,7 +60,9 @@ export type ChatDisabledReason = (typeof CHAT_DISABLED_REASONS)[number]
 /** `GET /api/chat/status`: the launcher shows only when `enabled`. Never edge-cached (it depends on the visitor's country). */
 export const chatStatusSchema = z.object({
   enabled: z.boolean(),
-  reason: z.enum(CHAT_DISABLED_REASONS).optional()
+  reason: z.enum(CHAT_DISABLED_REASONS).optional(),
+  /** `false` = no question reaches Google (`AI_CHAT_MODE=local`); absent = it may, so the notice must say so. */
+  google: z.boolean().optional()
 })
 export type ChatStatus = z.infer<typeof chatStatusSchema>
 
