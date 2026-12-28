@@ -106,7 +106,8 @@ describe('local', () => {
 
   it.each([
     ['split into pieces', ['NO', '_ANS', 'WER']],
-    ['in markdown', ['**', 'NO_ANSWER', '**']]
+    ['in markdown', ['**', 'NO_ANSWER', '**']],
+    ['translated', ['Нем', 'аї відпо', 'віді']]
   ])('never shows NO_ANSWER %s', async (_name, pieces) => {
     const events = await collect(provider(localPort(pieces)), HELP)
     expect(text(events)).not.toContain('NO')

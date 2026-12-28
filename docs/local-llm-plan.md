@@ -153,6 +153,7 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 - Docs: `docs/local-setup.md` gets the LM Studio setup for a local model (which model to load, `LOCAL_LLM_URL`, `AI_CHAT_MODE`); the three variables go into its env table with their defaults.
 - Read: in `apps/api/src/chat/` `chat.module.ts`, `chat-provider.ts`, `gemini.provider.ts`, `local-llm-client.ts`, `chat-retrieval.ts`, `chat-trace.ts`, `fake-chat.provider.ts`; `aiChatProvider` in `env.ts`; `packages/shared/src/chat.ts`; `packages/ai/src/local-chat-prompt.ts`.
 - Known gap (session 1b): asked about fuel consumption without tools, the model can say "no information" instead of `NO_ANSWER`, so `local_first` shows that and does not switch.
+- Fixed 2026-12-28: the model translated the marker ("Немаї відповіді"), which was shown as an answer. A reply that is only a known translation of `NO_ANSWER` now counts as one (`isNoAnswer` in `packages/ai`); add new forms there.
 - **From session 3:**
   - `createLocalLlmPort(url).stream({ messages, signal })` yields text pieces only; `messages` comes from `buildLocalChatMessages`. `LOCAL_LLM_URL` is the server root without `/v1` (LM Studio: `http://localhost:1234`).
   - Every failure is `ChatUpstreamError('unavailable')`. An abort through `signal` ends the stream **quietly**, so for the 15 s / 45 s wait the provider uses its own `AbortController` (combined with the visitor's signal) and checks whether its timer fired. The client's own hard stop is 180 s.

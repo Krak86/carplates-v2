@@ -52,4 +52,11 @@ describe('isNoAnswer', () => {
     expect(isNoAnswer('I think NO_ANSWER')).toBe(true)
     expect(isNoAnswer('No, the app is free.')).toBe(false)
   })
+
+  it('finds a translated marker only as the whole reply', () => {
+    expect(isNoAnswer('Немаї відповіді')).toBe(true)
+    expect(isNoAnswer('**Немає відповіді.**')).toBe(true)
+    expect(isNoAnswer('Нет ответа')).toBe(true)
+    expect(isNoAnswer('Немає відповіді від реєстру: спробуйте пізніше.')).toBe(false)
+  })
 })

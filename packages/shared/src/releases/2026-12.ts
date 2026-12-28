@@ -5,8 +5,20 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-28',
-    version: 'v2.2150',
+    version: 'v2.2151',
     items: [
+      item(
+        'fix',
+        'ШІ-чат: коли відповідає лише наша власна модель, чат більше не пише, що ваш текст отримує Google',
+        'ИИ-чат: когда отвечает только наша собственная модель, чат больше не пишет, что ваш текст получает Google',
+        'AI chat: when only our own model answers, the chat no longer says that Google receives your text'
+      ),
+      item(
+        'fix',
+        'ШІ-чат: локальна модель більше не показує «Немаї відповіді», коли не знає відповіді - такі запитання переходять далі, як і задумано',
+        'ИИ-чат: локальная модель больше не показывает «Немаї відповіді», когда не знает ответа - такие вопросы передаются дальше, как и задумано',
+        'AI chat: the local model no longer shows a broken "no answer" text when it does not know - such questions are now passed on as intended'
+      ),
       item(
         'improved',
         'Для адміністраторів: на сторінці /admin замість емодзі тепер логотипи технологій',
