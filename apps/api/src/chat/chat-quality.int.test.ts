@@ -23,6 +23,8 @@ type Seed = {
   rating?: 'up' | 'down' | null
   reason?: string | null
   citedClick?: boolean
+  provider?: 'local' | 'cloud' | null
+  fallbackReason?: string | null
 }
 
 describe('chat quality (Postgres)', () => {
@@ -35,11 +37,12 @@ describe('chat quality (Postgres)', () => {
     const id = randomUUID()
     const chunks = JSON.stringify(s.chunkIds ?? [])
     await db.execute(sql`
-      INSERT INTO app.chat_traces (id, day, lang, chunk_ids, tools, error_code, ms_first_token, ms_done, rating, reason, cited_click)
+      INSERT INTO app.chat_traces (id, day, lang, chunk_ids, tools, error_code, ms_first_token, ms_done, rating, reason, cited_click,
+        provider, fallback_reason)
       VALUES (${id}, CURRENT_DATE - ${s.daysAgo ?? 0}::int, ${s.lang ?? 'ua'},
         ARRAY(SELECT jsonb_array_elements_text(${chunks}::jsonb)), ${JSON.stringify(s.tools ?? [])}::jsonb,
         ${s.errorCode ?? null}, ${s.msFirstToken ?? null}, ${s.msDone ?? null}, ${s.rating ?? null}, ${s.reason ?? null},
-        ${s.citedClick ?? false})`)
+        ${s.citedClick ?? false}, ${s.provider ?? null}, ${s.fallbackReason ?? null})`)
     return id
   }
 
@@ -72,9 +75,18 @@ describe('chat quality (Postgres)', () => {
       msFirstToken: 100,
       msDone: 1000,
       rating: 'down',
-      reason: 'wrong'
+      reason: 'wrong',
+      provider: 'local'
     })
-    await seed({ chunkIds: ['help/a'], msFirstToken: 300, msDone: 2000, rating: 'up', citedClick: true })
+    await seed({
+      chunkIds: ['help/a'],
+      msFirstToken: 300,
+      msDone: 2000,
+      rating: 'up',
+      citedClick: true,
+      provider: 'cloud',
+      fallbackReason: 'slow'
+    })
     await seed({ msFirstToken: 500, msDone: 3000, errorCode: 'unavailable' })
     await seed({ daysAgo: 1, errorCode: 'unavailable', rating: 'down' })
     await seed({ daysAgo: 40, rating: 'down', msFirstToken: 99999 })
@@ -114,6 +126,13 @@ describe('chat quality (Postgres)', () => {
         { name: 'vin', ms: 90, ok: false }
       ]
     })
+
+    expect(res.byProvider).toEqual([
+      { provider: null, answers: 2, p50FirstToken: 500 },
+      { provider: 'cloud', answers: 1, p50FirstToken: 300 },
+      { provider: 'local', answers: 1, p50FirstToken: 100 }
+    ])
+    expect(res.fallbacks).toEqual([{ reason: 'slow', count: 1 }])
 
     const week = await service.quality({ days: 1 })
     expect(week.totals.answers).toBe(3)

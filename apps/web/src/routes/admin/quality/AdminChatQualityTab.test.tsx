@@ -55,6 +55,9 @@ const answer = (over: Partial<AdminChatQualityResponse> = {}): AdminChatQualityR
       msDone: null
     }
   ],
+  mode: 'local_first',
+  byProvider: [{ provider: 'local', answers: 10, p50FirstToken: 3500 }],
+  fallbacks: [{ reason: 'live_data', count: 4 }],
   ...over
 })
 
@@ -86,6 +89,9 @@ describe('AdminChatQualityTab', () => {
     expect(screen.getByText('25%')).toBeTruthy() // clicks 2 of 8
     expect(screen.getByRole('table', { name: /^by day$/i })).toBeTruthy()
     expect(within(screen.getByRole('table', { name: /errors by day/i })).getByText('unavailable')).toBeTruthy()
+    expect(screen.getByText('Current mode: Local, then Gemini')).toBeTruthy()
+    expect(within(screen.getByRole('table', { name: /answers by model/i })).getByText('3500 ms')).toBeTruthy()
+    expect(within(screen.getByRole('table', { name: /fallback reasons/i })).getByText('Live data needed')).toBeTruthy()
     const down = screen.getByRole('table', { name: /down-voted/i })
     expect(within(down).getByText(/3f1c2a9e/)).toBeTruthy()
     expect(within(down).getByText('Incorrect')).toBeTruthy()

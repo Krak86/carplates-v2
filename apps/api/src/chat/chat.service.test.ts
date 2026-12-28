@@ -106,6 +106,28 @@ describe('ChatService.stream', () => {
     expect(saved[0]?.errorCode).toBe('budget')
   })
 
+  it('traces who answered: the last model event wins, and a fixed reply means no model', async () => {
+    const saved: ChatTrace[] = []
+    const sink: ChatTraceSink = { save: async (_id, trace) => void saved.push(trace), feedback: async () => true }
+    const emitting = (events: ChatEvent[]): ChatService =>
+      new ChatService(
+        {
+          async *stream() {
+            yield* events
+          }
+        },
+        sink
+      )
+    const local: ChatEvent = { type: 'model', kind: 'local', name: 'small' }
+    const cloud: ChatEvent = { type: 'model', kind: 'cloud', name: 'big', fallback: 'slow' }
+
+    await run(emitting([local, cloud, { type: 'token', text: 'a' }]), 'x')
+    expect(saved[0]).toMatchObject({ provider: 'cloud', model: 'big', fallbackReason: 'slow', geminiCalls: 0 })
+
+    await run(emitting([cloud, { type: 'fixed_reply' }, { type: 'token', text: 'a' }]), 'x')
+    expect(saved[1]).toMatchObject({ provider: null, model: null, fallbackReason: 'slow' })
+  })
+
   it('does not trace an aborted answer', async () => {
     const saved: ChatTrace[] = []
     const traced = new ChatService(new FakeChatProvider(), {

@@ -76,7 +76,7 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 - [x] 2. Speed check on the VPS (GO / NO-GO) - GO 2026-12-28
 - [x] 3. API groundwork
 - [x] 4. Provider and modes
-- [ ] 5. Record who answered
+- [x] 5. Record who answered
 - [ ] 5b. Model chip and colleague handover
 - [ ] 6. VPS container and deploy
 - [ ] 7. Texts, docs, switch on
@@ -171,11 +171,14 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 - Read: in `apps/api/src/chat/` `chat.service.ts`, `chat-trace.ts`, `chat-trace.service.ts`, `chat-quality.service.ts`, `chat-quality.controller.ts` and their tests; `packages/db/migrations/0113_chat_traces.sql` and the chat traces table in `packages/db/src/schema.ts`; `packages/shared/src/adminChatQuality.ts`; `apps/web/src/routes/admin/quality/`; `aiChatProvider` in `apps/api/src/env.ts` (the current mode).
 - **From session 4:** the `model` events carry all three values (the last one wins; `fallback_reason` = its `fallback`: `slow` | `unavailable` | `not_found` | `live_data` | `budget`). A `fixed_reply` event means `provider` and `model` are null. `ChatService.stream` sees every event, so it can fill the trace there without touching the providers. `geminiCalls` stays 0 for a local answer.
 - Admin Chat quality tab: the current mode (read-only), answers per provider, fallback reasons, median time to first word (`chat-quality.service.ts`, `packages/shared/src/adminChatQuality.ts`, new fields nullable + optional).
+- **Done 2026-12-28:** migration `0123_chat_traces_model.sql`; `recordModel` in `chat-trace.ts`, called by `ChatService.stream`; the tab shows the mode in use, answers and median first word per model side, and fallback reasons. `CHAT_MODES` / `ChatMode` moved from `env.ts` to `packages/shared/src/chat.ts`. Unit and chat integration tests pass; checked in dev (help = local, plate = cloud `live_data`, unreachable model server = cloud `unavailable`, `local` plate = fixed reply with no provider). The admin tab itself was not opened in a browser.
 
 ### 5b. Model chip and colleague handover (about 80-100k)
 
 - Web: `types.ts`, `helpers.ts` (`reduceChat`), `chat-storage.ts` (optional fields, so kept chats still load), `ChatMessage.tsx` (chip in the name line), new `ChatHandover.tsx` (the line plus the second assistant), `chatHelperIndex` beside `chatPersonaIndex`, `chat` language pack.
 - A `model` event with `fallback` = a colleague joins.
+- Paths: in `apps/web/src/components/` `chat/` (`types.ts`, `helpers.ts`, `chat-storage.ts`, `ChatMessage.tsx`, `ChatDrawer.tsx`, their tests) and `InfoPopover.tsx`; `apps/api/src/chat/fake-chat.provider.ts`; `e2e/tests/chat.spec.ts`; `chat` keys in `apps/web/src/i18n/{ua,ru,en}.json` (flat keys; no em dash in the text).
+- **From session 5:** nothing new from the API, the web gets it all from the stream. `FakeChatProvider` sends no `model` events yet, so dev traces from it have no provider; adding them for 5b fills those too. Traces are not read back into a reopened chat: the handover is restored from `chat-storage.ts` only. Kind values come from `CHAT_MODEL_KINDS`, reasons from `CHAT_FALLBACK_REASONS` (the admin labels `admin.quality.fallback.*` in the language packs are admin wording, the visitor reasons go in the `chat` pack).
 - **From session 4:** `fixed_reply` removes the chip and the joined colleague for that answer. In `gemini_first` a failed plate question sends `model` (cloud) then `fixed_reply`. A `fallback` of `unavailable` on a local model means the question did reach Google; `budget` means it did not. `reduceChat` ignores both events today.
 - Reuse `InfoPopover` for `?`. It renders into `document.body`, which is inert behind the chat's modal `<dialog>`: render into the closest `dialog` when there is one, check its position and that Escape closes only the popover.
 - `FakeChatProvider` sends the events too, including a delayed switch, so chip and handover can be checked without any model.
@@ -196,7 +199,7 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 - `en/ua/ru.json` (`chat.privacy`, `legal.privacy.assistant.p`, `about.source.gemini`): answers come from our own server or Google Gemini. Must be true in all 4 modes; the personal-data warning stays.
 - `docs-after-feature` skill; "After deploy" boxes in `PLAN.md`.
 - About page (`SOURCES` in `apps/web/src/routes/AboutRoute.tsx` + `about.source.*`, ua / ru / en): a card for the model (Gemma 4 E2B, Google, Apache-2.0; Google's QAT GGUF) and one for llama.cpp (MIT), next to `gemini` and `e5`. Name the model that was actually pinned.
-- `README.md` (the chat can answer from a local model), `docs/features-reference.md` chat section (modes, chip, handover), release entry.
+- `README.md` (the chat can answer from a local model), `docs/features-reference.md` chat section (modes, chip, handover), release entry. Include what session 5 added to the admin Chat quality tab.
 - **You:** set `gemini_first` (local is used only when Gemini cannot answer), re-run "Deploy API", ask in ua / ru / en, watch the admin numbers and `docker stats` for a week, then try `local_first`. **Rollback = `gemini`.**
 
 ### 8. Local tool calls (optional, about 70-90k)

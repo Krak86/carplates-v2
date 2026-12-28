@@ -116,6 +116,10 @@ export const chatFeedbackSchema = z
   .refine(b => b.reason === undefined || b.rating === 'down', 'A reason needs rating "down"')
 export type ChatFeedback = z.infer<typeof chatFeedbackSchema>
 
+/** Who the API lets answer (`AI_CHAT_MODE`, docs/local-llm-plan.md "Modes"). */
+export const CHAT_MODES = ['gemini', 'local', 'gemini_first', 'local_first'] as const
+export type ChatMode = (typeof CHAT_MODES)[number]
+
 export const CHAT_MODEL_KINDS = ['local', 'cloud'] as const
 export type ChatModelKind = (typeof CHAT_MODEL_KINDS)[number]
 

@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { CHAT_MODES } from '@carplates/shared'
+import type { ChatMode } from '@carplates/shared'
 
 const boolish = z
   .enum(['true', 'false', '1', '0', ''])
@@ -273,8 +275,6 @@ export const lokiEnabled = (env: Env): boolean => Boolean(env.LOKI_URL)
 export const cmsDraftsEnabled = (env: Env): boolean => Boolean(env.CMS_URL && env.CMS_DRAFTS_TOKEN)
 export const cmsStoryCreateEnabled = (env: Env): boolean => Boolean(env.CMS_URL && env.CMS_STORY_CREATE_TOKEN)
 export const marketEnabled = (env: Env): boolean => Boolean(env.CARAPIS_API_KEY)
-export const CHAT_MODES = ['gemini', 'local', 'gemini_first', 'local_first'] as const
-export type ChatMode = (typeof CHAT_MODES)[number]
 export const DEFAULT_CHAT_MODE: ChatMode = 'gemini'
 
 const knownChatMode = (value: string): ChatMode | undefined => CHAT_MODES.find(m => m === value.trim())

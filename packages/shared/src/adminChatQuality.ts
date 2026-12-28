@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { CHAT_RATING_REASONS } from './chat.js'
+import { CHAT_FALLBACK_REASONS, CHAT_MODEL_KINDS, CHAT_MODES, CHAT_RATING_REASONS } from './chat.js'
 import { SEMANTIC_LANGS } from './semanticSearch.js'
 
 /**
@@ -69,16 +69,34 @@ export const adminChatDownvotedSchema = z.object({
   msDone: ms
 })
 
+export const adminChatQualityProviderSchema = z.object({
+  /** Null = no model recorded: a fixed reply, the dev fake, or a row from before the columns existed. */
+  provider: z.enum(CHAT_MODEL_KINDS).nullable(),
+  answers: count,
+  p50FirstToken: ms
+})
+
+export const adminChatQualityFallbackSchema = z.object({ reason: z.enum(CHAT_FALLBACK_REASONS), count })
+
 export const adminChatQualityResponseSchema = z.object({
   days: z.number().int(),
   totals: adminChatQualityTotalsSchema,
   byDay: z.array(adminChatQualityDaySchema),
   errorsByDay: z.array(adminChatQualityErrorSchema),
-  downvoted: z.array(adminChatDownvotedSchema)
+  downvoted: z.array(adminChatDownvotedSchema),
+  /** The mode in use now (not per answer): `fake` in dev, null when the chat is off. */
+  mode: z
+    .enum([...CHAT_MODES, 'fake'])
+    .nullable()
+    .optional(),
+  byProvider: z.array(adminChatQualityProviderSchema).nullable().optional(),
+  fallbacks: z.array(adminChatQualityFallbackSchema).nullable().optional()
 })
 
 export type AdminChatQualityTotals = z.infer<typeof adminChatQualityTotalsSchema>
 export type AdminChatQualityDay = z.infer<typeof adminChatQualityDaySchema>
 export type AdminChatQualityError = z.infer<typeof adminChatQualityErrorSchema>
+export type AdminChatQualityProvider = z.infer<typeof adminChatQualityProviderSchema>
+export type AdminChatQualityFallback = z.infer<typeof adminChatQualityFallbackSchema>
 export type AdminChatDownvoted = z.infer<typeof adminChatDownvotedSchema>
 export type AdminChatQualityResponse = z.infer<typeof adminChatQualityResponseSchema>

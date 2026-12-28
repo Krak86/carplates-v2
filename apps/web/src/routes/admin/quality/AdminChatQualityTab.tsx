@@ -7,7 +7,7 @@ import Card from '@/components/ui/Card'
 import Spinner from '@/components/ui/Spinner'
 import AiUsageSection from './AiUsageSection'
 import { formatMs, formatPercent, qualityRates } from './helpers'
-import { ByDayTable, DownvotedTable, ErrorsTable } from './QualityTables'
+import { ByDayTable, DownvotedTable, ErrorsTable, FallbacksTable, ProvidersTable } from './QualityTables'
 import { useChatQualityActions } from './use-chat-quality-actions'
 
 const CONTROL = 'rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-1.5 text-sm'
@@ -76,6 +76,20 @@ function Report({ data }: { data: AdminChatQualityResponse }): ReactNode {
           hint={t('admin.quality.clickHint', { clicks: totals.citedClicks, answers: totals.withSources })}
         />
       </dl>
+      {data.byProvider && (
+        <Section title={t('admin.quality.byProvider')} empty="" isEmpty={false}>
+          <ProvidersTable rows={data.byProvider} />
+        </Section>
+      )}
+      {data.fallbacks && (
+        <Section
+          title={t('admin.quality.fallbacks')}
+          empty={t('admin.quality.noFallbacks')}
+          isEmpty={data.fallbacks.length === 0}
+        >
+          <FallbacksTable rows={data.fallbacks} />
+        </Section>
+      )}
       <Section title={t('admin.quality.byDay')} empty="" isEmpty={false}>
         <ByDayTable rows={data.byDay} />
       </Section>
@@ -129,6 +143,11 @@ export default function AdminChatQualityTab(): ReactNode {
             ))}
           </select>
         </div>
+        {quality.data && quality.data.mode !== undefined && (
+          <p className="text-sm">
+            {t('admin.quality.mode', { mode: t(`admin.quality.modeName.${quality.data.mode ?? 'off'}`) })}
+          </p>
+        )}
         <p className="text-xs text-[var(--color-muted)]">{t('admin.quality.privacy')}</p>
       </Card>
       <Card>

@@ -31,7 +31,10 @@ describe('ChatTraceService (Postgres)', () => {
       tokensIn: 40,
       tokensOut: 7,
       msFirstToken: 300,
-      msDone: 900
+      msDone: 900,
+      provider: 'cloud',
+      model: 'gemini-x',
+      fallbackReason: 'slow'
     })
     const { rows } = await db.execute<Record<string, unknown>>(sql`SELECT * FROM app.chat_traces WHERE id = ${id}`)
     expect(rows[0]).toMatchObject({
@@ -40,6 +43,9 @@ describe('ChatTraceService (Postgres)', () => {
       tools: [{ name: 'lookup_plate', ms: 12, ok: true }],
       gemini_calls: 2,
       ms_done: 900,
+      provider: 'cloud',
+      model: 'gemini-x',
+      fallback_reason: 'slow',
       rating: null,
       cited_click: false
     })
