@@ -39,6 +39,7 @@ The chat (`apps/api/src/chat/`) sends every question to Gemini free tier (500 ca
 - Read: `chat-prompt.ts`, `scripts/src/ai-golden-set.ts`, `packages/shared/src/semanticSearch.ts`.
 - **You:** load E2B in LM Studio, start its server, judge the answers.
 - **Pass:** 27 of 30 acceptable, no invented facts, no mixed-language words. Fail = same run with MamayLM 4B.
+- **Notes:** `pnpm ai:bakeoff` writes to `scripts/.cache/ai-chat-bakeoff/` (gitignored, this PC only). `prompts.jsonl` there = one full `/v1/chat/completions` body per line (`stream: true`), the input of session 2. Gemma thinks by default on long prompts and uses up `max_tokens`: LM Studio needs `reasoning_effort: 'none'` (in `LOCAL_CHAT_PARAMS`); on llama-server verify that it is honoured (else `chat_template_kwargs` or the server flag) and check for `reasoning_content`. `packages/ai` must not import `@carplates/shared` (the API Dockerfile builds it first). The search returns 220-character snippets and the prompt drops the unfinished last sentence, so local answers are short and can miss the second half of a fact; sessions 3-4 should consider giving the local model the whole chunk (`LOCAL_CHAT_PARAMS` / `SNIPPET_CHARS` allow 400).
 
 ### 2. Speed check on the VPS (about 40-60k)
 

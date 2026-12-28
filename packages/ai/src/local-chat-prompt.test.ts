@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+
+import { LOCAL_NO_ANSWER, buildLocalChatMessages, isNoAnswer } from './local-chat-prompt.js'
+import type { LocalChatTurn } from './local-chat-prompt.js'
+
+const snippet = (n: number) => ({ title: `Doc ${n}`, snippet: `text ${n}` })
+const user = (content: string): LocalChatTurn => ({ role: 'user', content })
+const assistant = (content: string): LocalChatTurn => ({ role: 'assistant', content })
+
+describe('buildLocalChatMessages', () => {
+  it('keeps the same start whatever the language and documents are', () => {
+    const [a] = buildLocalChatMessages([user('q')], 'en', [snippet(1)])
+    const [b] = buildLocalChatMessages([user('q')], 'ua', [snippet(2)])
+    const cut = a!.content.indexOf('If the language')
+    expect(cut).toBeGreaterThan(0)
+    expect(b!.content.slice(0, cut)).toBe(a!.content.slice(0, cut))
+    expect(a!.content).toContain(LOCAL_NO_ANSWER)
+    expect(b!.content).toContain('use Ukrainian')
+  })
+
+  it('takes at most 3 snippets', () => {
+    const [system] = buildLocalChatMessages([user('q')], 'en', [1, 2, 3, 4].map(snippet))
+    expect(system!.content).toContain('[3] Doc 3')
+    expect(system!.content).not.toContain('Doc 4')
+  })
+
+  it('drops the unfinished sentence of a cut snippet', () => {
+    const cut = [{ title: 'T', snippet: 'Free to use. The data is published with a...' }]
+    const [system] = buildLocalChatMessages([user('q')], 'en', cut)
+    expect(system!.content).toContain('[1] T\nFree to use.\n</documents>')
+  })
+
+  it('keeps the last turns and starts them with a user one', () => {
+    const history = [user('1'), assistant('2'), user('3'), assistant('4'), user('5')]
+    const [system, ...turns] = buildLocalChatMessages(history, 'en', [])
+    expect(system!.role).toBe('system')
+    expect(turns).toEqual([user('3'), assistant('4'), user('5')])
+  })
+})
+
+describe('isNoAnswer', () => {
+  it('finds the marker, also with text around it', () => {
+    expect(isNoAnswer(' NO_ANSWER\n')).toBe(true)
+    expect(isNoAnswer('I think NO_ANSWER')).toBe(true)
+    expect(isNoAnswer('No, the app is free.')).toBe(false)
+  })
+})
