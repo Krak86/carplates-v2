@@ -116,7 +116,23 @@ export const chatFeedbackSchema = z
   .refine(b => b.reason === undefined || b.rating === 'down', 'A reason needs rating "down"')
 export type ChatFeedback = z.infer<typeof chatFeedbackSchema>
 
+export const CHAT_MODEL_KINDS = ['local', 'cloud'] as const
+export type ChatModelKind = (typeof CHAT_MODEL_KINDS)[number]
+
+/** Why a second model (or, for a direct handover, the only one) took the question over. */
+export const CHAT_FALLBACK_REASONS = ['slow', 'unavailable', 'not_found', 'live_data', 'budget'] as const
+export type ChatFallbackReason = (typeof CHAT_FALLBACK_REASONS)[number]
+
 export const chatEventSchema = z.discriminatedUnion('type', [
+  /** Sent when a model starts on the question, and again with `fallback` at a switch (a direct handover sends only that). */
+  z.object({
+    type: z.literal('model'),
+    kind: z.enum(CHAT_MODEL_KINDS),
+    name: z.string().max(100),
+    fallback: z.enum(CHAT_FALLBACK_REASONS).optional()
+  }),
+  /** The text that follows was written by no model: no chip, and it stays with the first assistant. */
+  z.object({ type: z.literal('fixed_reply') }),
   z.object({ type: z.literal('token'), text: z.string() }),
   z.object({ type: z.literal('tool_start'), name: z.string() }),
   z.object({ type: z.literal('tool_end'), name: z.string() }),

@@ -75,7 +75,7 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 - [ ] 1b. Tool-calling test on your PC
 - [x] 2. Speed check on the VPS (GO / NO-GO) - GO 2026-12-28
 - [x] 3. API groundwork
-- [ ] 4. Provider and modes
+- [x] 4. Provider and modes
 - [ ] 5. Record who answered
 - [ ] 5b. Model chip and colleague handover
 - [ ] 6. VPS container and deploy
@@ -159,16 +159,24 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
   - No model name is sent: LM Studio answered without one; load only the model under test.
   - One local answer at a time is the provider's job: the client does not limit it.
   - `retrieve(retrieval, request, logger)` and `sources(hits, fromTools)` are shared (`[]` for a local answer). The local prompt still gets 220-character snippets, as in the quality run (see session 1's notes); changing that means a new quality run.
+- **Done 2026-12-28:** `routed-chat.provider.ts` (all four modes, `gemini` included), `local-chat.provider.ts`, `chat-fixed-reply.ts`, `findPlateOrVin` in shared. Checked in dev (`local_first`: help = local, plate = Gemini, unreachable server = Gemini; `local`: plate = fixed reply). "Unreachable" was a `LOCAL_LLM_URL` nothing listens on; LM Studio was not stopped.
+  - **Added to the plan:** a `{ type: 'fixed_reply' }` event before the fixed text. A `model` event can come first (a model started, then found nothing), so without it the chip would be on a text no model wrote.
+  - `NO_ANSWER` or no matching text with no Gemini to ask (`local`, or Gemini failed) also gives the fixed reply, with the `/stats` and `/auctions` links.
+  - Plate detection reads only the last message, and only the 8-character shapes (with spaces only in capitals). A plate it misses goes to the local model, which should answer `NO_ANSWER`.
+  - The 5-minute skip applies to `local_first` only; in `local` and after a switch in `gemini_first` there is nobody to skip to.
 
 ### 5. Record who answered (about 60-80k)
 
 - Migration (next free number): nullable `provider`, `model` and `fallback_reason` on `app.chat_traces`; fill them in `chat-trace.ts` / `chat-trace.service.ts`. Local answers do not use `AI_DAILY_BUDGET`.
+- Read: in `apps/api/src/chat/` `chat.service.ts`, `chat-trace.ts`, `chat-trace.service.ts`, `chat-quality.service.ts`, `chat-quality.controller.ts` and their tests; `packages/db/migrations/0113_chat_traces.sql` and the chat traces table in `packages/db/src/schema.ts`; `packages/shared/src/adminChatQuality.ts`; `apps/web/src/routes/admin/quality/`; `aiChatProvider` in `apps/api/src/env.ts` (the current mode).
+- **From session 4:** the `model` events carry all three values (the last one wins; `fallback_reason` = its `fallback`: `slow` | `unavailable` | `not_found` | `live_data` | `budget`). A `fixed_reply` event means `provider` and `model` are null. `ChatService.stream` sees every event, so it can fill the trace there without touching the providers. `geminiCalls` stays 0 for a local answer.
 - Admin Chat quality tab: the current mode (read-only), answers per provider, fallback reasons, median time to first word (`chat-quality.service.ts`, `packages/shared/src/adminChatQuality.ts`, new fields nullable + optional).
 
 ### 5b. Model chip and colleague handover (about 80-100k)
 
 - Web: `types.ts`, `helpers.ts` (`reduceChat`), `chat-storage.ts` (optional fields, so kept chats still load), `ChatMessage.tsx` (chip in the name line), new `ChatHandover.tsx` (the line plus the second assistant), `chatHelperIndex` beside `chatPersonaIndex`, `chat` language pack.
 - A `model` event with `fallback` = a colleague joins.
+- **From session 4:** `fixed_reply` removes the chip and the joined colleague for that answer. In `gemini_first` a failed plate question sends `model` (cloud) then `fixed_reply`. A `fallback` of `unavailable` on a local model means the question did reach Google; `budget` means it did not. `reduceChat` ignores both events today.
 - Reuse `InfoPopover` for `?`. It renders into `document.body`, which is inert behind the chat's modal `<dialog>`: render into the closest `dialog` when there is one, check its position and that Escape closes only the popover.
 - `FakeChatProvider` sends the events too, including a delayed switch, so chip and handover can be checked without any model.
 - Tests: reducer, storage, drawer (axe), one e2e handover.
@@ -178,6 +186,7 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 - `deploy-change` skill. Service `llm` in `infra/docker-compose.prod.yml` under a profile: own `internal: true` network shared only with the api, no ports, read-only, `cap_drop: [ALL]`, healthcheck, limits from session 2.
 - `deploy-api.sh`: any mode except `gemini` = download the model once to `/opt/carsua/models` (sha256 checked), start `llm`; a failure only warns. Mode `gemini` = stop it and free the memory.
 - Pass the variables through `deploy-api.yml` and `sync-env.sh`; document in `docs/deploy.md`.
+- **From session 4:** not wired yet, so production runs on the `gemini` default. Set `LOCAL_LLM_URL` to the `llm` service (the default is `localhost:1234`, for dev). Write no empty `LOCAL_LLM_URL` or `AI_CHAT_LOCAL_TIMEOUT_MS` line: the API would refuse to boot (an empty `AI_CHAT_MODE` is fine).
 - Register the new runtime and model where resources are listed: the llama.cpp image (tag + digest) and the model file (repo, revision, sha256) in `PLAN.md` "Version pins"; in `docs/deploy.md` the service, its memory and CPU in the sizing section, `/opt/carsua/models` (not backed up, downloaded again) and `AI_CHAT_MODE` among the variables.
 - Check: does `security-images.yml` scan the new image; do the container logs (Vector reads them) stay free of question and answer text; pull with `pull_image` (the first pull in session 2 failed once with `connection reset by peer`).
 - **You:** deploy with mode `gemini`, confirm the chat works as before.

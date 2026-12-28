@@ -138,6 +138,17 @@ A first admin: sign in once with the email code (printed in the API log, or in M
 `UPDATE app.users SET role = 'admin' WHERE email = 'you@example.com';` (docs/logins.md). The local Strapi admin asks for its first admin on its first visit.
 The dev CMS secrets are placeholders in `infra/docker-compose.yml`; never reuse them.
 
+## Local chat model (LM Studio, optional)
+
+The AI chat can answer from the site's own texts with a small model on your machine instead of, or beside, Gemini.
+
+1. In LM Studio download Google's QAT file of Gemma 4 E2B (`gemma-4-E2B_q4_0-it.gguf`, the one production pins).
+2. Load **only** that model (the API sends no model name) and start the server (port 1234).
+3. In `apps/api/.env` set `AI_CHAT_MODE` (`local`, `local_first` or `gemini_first`), set `LOCAL_LLM_URL` only if the server
+   is not on `http://localhost:1234`, and remove `AI_CHAT_FAKE=true` (the fake wins over every mode). The modes that call Gemini
+   also need `GEMINI_API_KEY`.
+4. Restart `pnpm dev`. The chat needs the search index (`pnpm ai:index`): with no matching text the local model is not asked.
+
 ## Env inventory
 
 Nothing below is required to run locally. "Required" means required to **deploy** (production) unless a column says otherwise.
@@ -200,6 +211,9 @@ setup order: [docs/deploy.md](deploy.md) "Secrets and variables"). **Bold** = re
 | `REDIS_URL`                                                                                        | unset                                             | `redis://[:password@]host:6379`: shared throttler counters (production: `redis` service, set by "Deploy API"). Unset = in-memory counters; Redis down = falls back to them. Dev: `docker compose -f infra/docker-compose.yml up -d redis`                                                                                                                                                                                                                  |
 | `THROTTLE_DISABLED`, `ENABLE_SWAGGER`                                                              | `false`                                           | Load tests only (ignored in production); Swagger at `/api/docs` is on in dev, off in production unless enabled                                                                                                                                                                                                                                                                                                                                             |
 | `GIT_SHA`                                                                                          | unset                                             | Set per deploy by CI                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `AI_CHAT_MODE`                                                                                     | `gemini`                                          | Who answers the AI chat: `gemini`, `local`, `gemini_first`, `local_first` ([local-llm-plan.md](local-llm-plan.md) "Modes"). An unknown value acts as `gemini`; without `GEMINI_API_KEY` the last two act as `local`.                                                                                                                                                                                                                                       |
+| `LOCAL_LLM_URL`                                                                                    | `http://localhost:1234`                           | Root of the local model server, without `/v1` (LM Studio in dev, llama-server in production). Unused when the mode is `gemini`.                                                                                                                                                                                                                                                                                                                            |
+| `AI_CHAT_LOCAL_TIMEOUT_MS`                                                                         | `15000`                                           | `local_first`: how long to wait for the local model's first word before Gemini answers (1000-60000).                                                                                                                                                                                                                                                                                                                                                       |
 
 Web build (`apps/web/.env`, read by Vite at dev/build start; **public**, bundled into the JS): `VITE_API_BASE` (leave empty: same origin),
 `VITE_GOOGLE_MAPS_EMBED_KEY` (restrict to your referrer in Google Cloud), `VITE_DISQUS_SHORT_NAME`, `VITE_ENABLE_TELEMETRY`,
