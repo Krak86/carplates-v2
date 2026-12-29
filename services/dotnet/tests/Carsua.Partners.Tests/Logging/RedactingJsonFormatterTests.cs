@@ -1,10 +1,10 @@
 using System.Text.Json;
-using Carsua.Shared.Logging;
+using Carsua.Partners.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
-namespace Carsua.Shared.Tests.Logging;
+namespace Carsua.Partners.Tests.Logging;
 
 public sealed class RedactingJsonFormatterTests
 {

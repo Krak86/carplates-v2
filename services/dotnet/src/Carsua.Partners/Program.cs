@@ -1,10 +1,10 @@
 using Carsua.Partners.Api;
 using Carsua.Partners.Components;
 using Carsua.Partners.Configuration;
+using Carsua.Partners.Hosting;
 using Carsua.Partners.Localization;
+using Carsua.Partners.Logging;
 using Carsua.Partners.Security;
-using Carsua.Shared.Hosting;
-using Carsua.Shared.Logging;
 using Microsoft.Extensions.Options;
 
 if (args is [HealthProbe.Argument])

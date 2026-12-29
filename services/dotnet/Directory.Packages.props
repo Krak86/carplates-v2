@@ -9,8 +9,6 @@
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
     <!-- Transitive only (bUnit asks for 10.0.13, GHSA-rqwp-67g9-2w53): drop once bUnit needs 10.0.16 or later. -->
     <PackageVersion Include="Microsoft.Extensions.Validation" Version="10.0.16" />
-    <PackageVersion Include="Npgsql" Version="10.0.4" />
-    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 </Project>

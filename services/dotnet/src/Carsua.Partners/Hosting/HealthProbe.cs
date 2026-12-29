@@ -1,4 +1,4 @@
-namespace Carsua.Shared.Hosting;
+namespace Carsua.Partners.Hosting;
 
 /// <summary>
 /// The image's <c>HEALTHCHECK</c>: chiseled images have no shell or curl, so the app runs itself with

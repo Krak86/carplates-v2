@@ -78,8 +78,8 @@ by re-reading this section before bumping. `.github/dependabot.yml` `ignore` mir
   - JVM: Spring Boot `4.2.1`, Spring Modulith `2.2.0`, Gradle `9.9.4` (wrapper `distributionSha256Sum=b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b`). From the Boot BOM, no version of our own: Spring Framework 7.1.1, Security 7.2.1, Thymeleaf 3.1.7, JUnit Jupiter 6.1.3, Testcontainers 2.0.5, PostgreSQL JDBC 42.7.15. PDF libraries: step 10.3.
   - Java images: `eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:4b8048a40721206a8880e8cd3a6a699fb3d94be4afb5c8ff587bbd8b303149a1` (build, test), `eclipse-temurin:25.0.5.1_2-jre-noble@sha256:e1f573688f5faf6da5726c0edc3a52bfd8b160f512532ba3aa5a37a79d5c9ffb` (runtime); `gradle:9.9.4-jdk25-noble@sha256:54f0395d71dc22fdead6084b929a7ef5d1f355bd2c0837e544ecced86daa3341` only to generate the wrapper once.
   - .NET SDK `10.0.405` (`global.json`), runtime 10.0.16. Images: `mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60`, `mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled-extra@sha256:d423e62cc92855b5bfcd0ddde7d03d11731d5e689ec82f7e93a1756302a400a8` (partners: ICU).
-  - NuGet: `Npgsql` `10.0.4`, `Dapper` `2.1.100`, `Microsoft.AspNetCore.OpenApi` + `Microsoft.AspNetCore.Mvc.Testing` `10.0.16`, `xunit.v3` `4.0.4`, `Testcontainers.PostgreSql` `4.17.0`, `bunit` `2.15.2`.
-  - Held back: **Java 25** and **.NET 10** (LTS lines), `Npgsql` 10.x (11 comes with .NET 11).
+  - NuGet: `Microsoft.AspNetCore.Mvc.Testing` `10.0.16`, `xunit.v3` `4.0.4`, `bunit` `2.15.2`. A Phase 12 port picks `Npgsql` (10.x), `Dapper` and `Testcontainers.PostgreSql` again.
+  - Held back: **Java 25** and **.NET 10** (LTS lines).
 
 Everything else (React 19.3, React Router 8.4, Vite 8.3, vitest 5, Tailwind 4.3, TanStack
 Query 5, Zustand 5, i18next 26, `@sentry/*` 11, `posthog-js`, `drizzle-kit`
@@ -2175,6 +2175,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [ ] After deploy (11.9b): `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/usage` prints `401`; an hour after the deploy `docker compose logs api-blue api-green | grep -c 'Partner usage flush failed'` prints `0`
   - [x] 11.10 Portal shell: Blazor static SSR, cookie -> `/api/auth/me`, overview in ua / ru / en, 2026-12-29
   - [x] 11.11 Portal: keys + docs pages, 2026-12-29
+  - [x] 11.11a One project: `Carsua.Shared` merged into `Carsua.Partners`, unused database code removed (2026-12-29)
   - [ ] 11.12 Portal: usage page (interactive chart island)
   - [ ] 11.13 Prod (portal): compose, Caddy `/partners/*` with Blazor CSP / WebSocket, headers test
 - [ ] Phase 12 (optional, plan 2026-12-19): core API rewrite in Spring / .NET / FastAPI, folded in from [docs/alt-backends-plan.md](docs/alt-backends-plan.md); prod stays NestJS

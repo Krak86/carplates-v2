@@ -63,11 +63,7 @@ const [, osvArgs] = docker(OSV, [
   '-L',
   'services/dotnet/src/Carsua.Partners/packages.lock.json',
   '-L',
-  'services/dotnet/src/Carsua.Shared/packages.lock.json',
-  '-L',
   'services/dotnet/tests/Carsua.Partners.Tests/packages.lock.json',
-  '-L',
-  'services/dotnet/tests/Carsua.Shared.Tests/packages.lock.json',
   '--format',
   'json'
 ])

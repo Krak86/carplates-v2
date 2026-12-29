@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Carsua.Shared.Logging;
+namespace Carsua.Partners.Logging;
 
 /// <summary>
 /// Partial masking of personal data in log text. A copy of <c>packages/shared/src/log-redact.ts</c> (the source of

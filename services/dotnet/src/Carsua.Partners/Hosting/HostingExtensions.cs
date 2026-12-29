@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace Carsua.Shared.Hosting;
+namespace Carsua.Partners.Hosting;
 
 public static class HostingExtensions
 {

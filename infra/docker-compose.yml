@@ -212,7 +212,6 @@ services:
       dockerfile: partners.Dockerfile
       additional_contexts:
         contracts: ../contracts
-        migrations: ../packages/db/migrations
         fixtures: ../packages/shared/src/__fixtures__
     image: carsua-partners:dev
     profiles: [dotnet]

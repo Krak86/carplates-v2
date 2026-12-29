@@ -1,7 +1,7 @@
-using Carsua.Shared.Logging;
+using Carsua.Partners.Logging;
 using Xunit;
 
-namespace Carsua.Shared.Tests.Logging;
+namespace Carsua.Partners.Tests.Logging;
 
 public sealed class LogRedactorTests
 {

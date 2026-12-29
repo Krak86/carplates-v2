@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
 
-namespace Carsua.Shared.Logging;
+namespace Carsua.Partners.Logging;
 
 public static class LoggingExtensions
 {

@@ -4,7 +4,4 @@
          project-file-only restore layer would disagree with packages.lock.json. -->
     <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
   </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="../Carsua.Shared/Carsua.Shared.csproj" />
-  </ItemGroup>
 </Project>

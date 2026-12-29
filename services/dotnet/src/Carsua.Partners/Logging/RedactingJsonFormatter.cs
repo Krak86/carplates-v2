@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Console;
 
-namespace Carsua.Shared.Logging;
+namespace Carsua.Partners.Logging;
 
 /// <summary>
 /// One JSON object per line, masked by <see cref="LogRedactor"/>. Structured state and scopes are left out on purpose:

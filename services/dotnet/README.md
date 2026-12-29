@@ -2,10 +2,9 @@
 
 Optional .NET 10 service (plan: `docs/stack-expansion-plan.md` "Phase 11", rules: `.claude/rules/dotnet.md`). Nothing in `apps/web` or `apps/api` depends on it, and it is not deployed yet.
 
-| Project           | What                                                               | Image             | Local                          |
-| ----------------- | ------------------------------------------------------------------ | ----------------- | ------------------------------ |
-| `Carsua.Shared`   | DB options + Npgsql data source, masked JSON logs, container probe | -                 | -                              |
-| `Carsua.Partners` | Blazor Web App, static SSR; overview, keys, docs; no database      | `carsua-partners` | http://localhost:8092/partners |
+| Project           | What                                                          | Image             | Local                          |
+| ----------------- | ------------------------------------------------------------- | ----------------- | ------------------------------ |
+| `Carsua.Partners` | Blazor Web App, static SSR; overview, keys, docs; no database | `carsua-partners` | http://localhost:8092/partners |
 
 ## Run (Docker only, no SDK on the host)
 
@@ -20,9 +19,9 @@ pnpm dotnet:down
 bash infra/ci/service-test.sh carsua-partners services/dotnet services/dotnet/partners.Dockerfile
 ```
 
-The script needs `trivy` on PATH. It mounts the Docker socket into the `test` image for the Testcontainers tests, so run it only on a machine where that is acceptable.
+The script needs `trivy` on PATH. The portal has no Testcontainers tests, so nothing mounts the Docker socket.
 
-Without the socket, the daemon-free tests alone (from the repo root):
+The tests alone, without `trivy` (from the repo root):
 
 ```sh
 docker build --target test -f services/dotnet/partners.Dockerfile --build-context contracts=contracts \
@@ -52,11 +51,11 @@ Sign in with a fresh `@example.com` address (a repeat for the same one may send 
 
 The pages need the API and, for signing in, the web on the host (`pnpm dev`): the `carsua_sid` cookie set on `localhost` is shared across ports.
 
-`Carsua.Partners` has no database. The `DB_*` options of `Carsua.Shared` (`Data/DatabaseOptions.cs`) have no running consumer; only the Testcontainers tests in `Carsua.Partners.Tests` use them.
+`Carsua.Partners` has no database: all data comes from the API.
 
 ## Changing packages
 
-Versions live in `Directory.Packages.props`. Restore runs in locked mode, so regenerate the lock files after a change (Git Bash, from this folder; use the SDK image pinned in the Dockerfiles):
+Versions live in `Directory.Packages.props`. Restore runs in locked mode, so regenerate the lock files after a change (Git Bash, from this folder; use the SDK image pinned in the Dockerfile):
 
 ```sh
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/src" -w /src <sdk image> \

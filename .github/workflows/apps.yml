@@ -71,7 +71,6 @@ jobs:
             dotnet:
               - 'services/dotnet/**'
               - 'contracts/**'
-              - 'packages/db/migrations/**'
               - 'packages/shared/src/__fixtures__/**'
       - id: exists
         run: |
