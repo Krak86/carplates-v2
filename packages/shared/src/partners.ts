@@ -9,6 +9,26 @@ export const PARTNER_KEY_NAME_MAX = 60
 /** Error message of the 409 when a user already holds `PARTNER_KEYS_MAX_ACTIVE` keys. */
 export const PARTNER_KEY_LIMIT_REACHED = 'PARTNER_KEY_LIMIT_REACHED'
 
+/** Header a partner sends on the public API and MCP. */
+export const PARTNER_KEY_HEADER = 'x-api-key'
+/** Marks a carsua key, so one pasted into a repository or a log is recognisable (`log-redact.ts` masks by it). */
+export const PARTNER_KEY_SCHEME = 'cua_'
+/**
+ * Limits of a keyed request, **per route and per key** (like the anonymous limits per IP): names match the throttlers of
+ * `GLOBAL_THROTTLE`. Twice the anonymous global cap; it replaces the tighter per-route caps too. `apps/api/src/partners/`.
+ */
+export const PARTNER_KEY_TIER = {
+  short: { ttl: 1_000, limit: 30 },
+  medium: { ttl: 60_000, limit: 300 },
+  long: { ttl: 3_600_000, limit: 3_000 }
+} as const
+/** Keyed requests one IP may send a minute, counted before the key is looked up (bounds guessing and database reads). */
+export const PARTNER_KEY_IP_LIMIT = { ttl: 60_000, limit: 600 } as const
+/** 401: unknown or revoked key, or its owner's account is scheduled for deletion (not told apart). */
+export const PARTNER_KEY_INVALID = 'PARTNER_KEY_INVALID'
+/** 429: the key spent its `dailyQuota`; it resets at 00:00 UTC (`Retry-After`). */
+export const PARTNER_KEY_QUOTA_EXCEEDED = 'PARTNER_KEY_QUOTA_EXCEEDED'
+
 export const partnerKeyIdSchema = z.uuid()
 
 export const partnerKeyCreateRequestSchema = z.object({

@@ -82,6 +82,8 @@ const LETTER = String.raw`\p{L}`
 const SECRET_HEADER_RE = /\b(authorization|set-cookie|cookie)(["']?\s*[:=]\s*["']?)[^\r\n"'}]*/gi
 const SECRET_PARAM_RE =
   /(^|[?&;\s"'])((?:access_|refresh_|id_)?token|code|password|secret|api_?key|sig|signature)=[^&\s"'#]*/gi
+/** A partner API key anywhere in a line, header name or not (`PARTNER_KEY_SCHEME` + base64url). */
+const PARTNER_KEY_RE = /\bcua_[\w-]{20,}/g
 const SHARE_PATH_RE = /(\/api\/shares\/)[\w-]{20,}/g
 /** Routes whose first segment is a plate or a VIN. A segment must hold a digit (the `history` in `/plate/AA1234BB/history` has none). */
 const ID_PATH_RE = /(\/(?:api\/(?:plate|vin|card|ria-check)|og)\/)([^/?#\s"'\\]*\d[^/?#\s"'\\]*)/g
@@ -106,6 +108,7 @@ export function redactLogText(text: string): string {
   return text
     .replace(SECRET_HEADER_RE, (_m, name: string, sep: string) => `${name}${sep}${REDACTED}`)
     .replace(SECRET_PARAM_RE, (_m, lead: string, name: string) => `${lead}${name}=${REDACTED}`)
+    .replace(PARTNER_KEY_RE, REDACTED)
     .replace(SHARE_PATH_RE, `$1${REDACTED}`)
     .replace(ID_PATH_RE, (m, lead: string, segment: string) =>
       segment.includes('*') ? m : `${lead}${maskAnyIdentifier(segment)}`

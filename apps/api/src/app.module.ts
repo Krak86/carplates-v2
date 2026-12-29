@@ -4,7 +4,6 @@ import { ThrottlerModule } from '@nestjs/throttler'
 import { SentryModule } from '@sentry/nestjs/setup'
 import { ZodValidationPipe } from 'nestjs-zod'
 
-import { AppThrottlerGuard } from './common/app-throttler.guard.js'
 import { AuthModule } from './auth/auth.module.js'
 import { AllExceptionsFilter } from './common/all-exceptions.filter.js'
 import { OriginGuard } from './common/origin.guard.js'
@@ -39,6 +38,7 @@ import { NhtsaModule } from './nhtsa/nhtsa.module.js'
 import { RdwModule } from './rdw/rdw.module.js'
 import { VdbModule } from './vdb/vdb.module.js'
 import { HealthController } from './health/health.controller.js'
+import { PartnerThrottlerGuard } from './partners/partner-throttler.guard.js'
 import { PartnersModule } from './partners/partners.module.js'
 import { PhotosModule } from './photos/photos.module.js'
 import { RaceModule } from './race/race.module.js'
@@ -141,7 +141,7 @@ import { WikispecsModule } from './wikispecs/wikispecs.module.js'
   controllers: [HealthController],
   providers: [
     { provide: APP_GUARD, useClass: OriginGuard },
-    { provide: APP_GUARD, useClass: AppThrottlerGuard },
+    { provide: APP_GUARD, useClass: PartnerThrottlerGuard },
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     { provide: APP_FILTER, useClass: AllExceptionsFilter }
   ]

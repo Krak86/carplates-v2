@@ -13,11 +13,12 @@ import {
   Res
 } from '@nestjs/common'
 import { ApiExcludeController } from '@nestjs/swagger'
+import { PARTNER_KEY_HEADER } from '@carplates/shared'
 import { Throttle } from '@nestjs/throttler'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 
-import { MCP_THROTTLE } from '../common/throttle.js'
-import { loadEnv } from '../env.js'
+import { MCP_THROTTLE } from '@/common/throttle.js'
+import { loadEnv } from '@/env.js'
 import { McpService } from './mcp.service.js'
 
 /**
@@ -65,7 +66,8 @@ export class McpController {
 function toWebHeaders(headers: Record<string, string | string[] | undefined>): Headers {
   const out = new Headers()
   for (const [key, value] of Object.entries(headers)) {
-    if (value === undefined) continue
+    // The partner key is the guard's business; the MCP SDK never sees it.
+    if (value === undefined || key === PARTNER_KEY_HEADER) continue
     out.set(key, Array.isArray(value) ? value.join(', ') : value)
   }
   return out

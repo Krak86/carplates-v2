@@ -108,9 +108,14 @@ let shared: ThrottlerStorage | undefined
  */
 export const sharedThrottlerStorage = (redisUrl: string | undefined): ThrottlerStorage | undefined => {
   if (!redisUrl) return undefined
-  shared ??= new RedisThrottlerStorage(createRedis(redisUrl))
+  shared ??= new RedisThrottlerStorage(sharedRedis(redisUrl))
   return shared
 }
+
+let client: Redis | undefined
+
+/** The one fail-fast client of the request path: the throttler store and the partner quota counters. */
+export const sharedRedis = (url: string): Redis => (client ??= createRedis(url))
 
 const createRedis = (url: string): Redis => {
   const redis = new Redis(url, {

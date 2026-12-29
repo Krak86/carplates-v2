@@ -1,4 +1,5 @@
 import type { OpenAPIObject } from '@nestjs/swagger'
+import { PARTNER_KEY_HEADER, PARTNER_KEY_TIER } from '@carplates/shared'
 
 /**
  * Public, read-only endpoints advertised to agents via `/.well-known/ard.json`. Only data derived from the open
@@ -19,6 +20,15 @@ export const PUBLIC_API_PATH_PREFIXES = [
 
 const isPublicPath = (path: string): boolean =>
   PUBLIC_API_PATH_PREFIXES.some(prefix => path === prefix || path.startsWith(`${prefix}/`))
+
+const PARTNER_KEY_SECURITY = 'partnerKey'
+
+const PARTNER_KEY_NOTE =
+  `No key is needed. An optional partner key in the \`${PARTNER_KEY_HEADER}\` header raises the limits to ` +
+  `${PARTNER_KEY_TIER.medium.limit} requests a minute and ${PARTNER_KEY_TIER.long.limit} an hour per endpoint, ` +
+  'here and on the MCP endpoint `/api/mcp`, within a daily quota per key (10 000 by default, resets at 00:00 UTC). ' +
+  'Responses served from the CDN cache do not count. 401 `PARTNER_KEY_INVALID`: unknown or revoked key. ' +
+  '429 `PARTNER_KEY_QUOTA_EXCEEDED`: quota spent (`Retry-After` in seconds).'
 
 const SCHEMA_REF = /^#\/components\/schemas\/(.+)$/
 
@@ -51,8 +61,14 @@ export function publicOpenApiDoc(doc: OpenAPIObject): OpenAPIObject {
   const schemas = Object.fromEntries(Object.entries(allSchemas).filter(([name]) => used.has(name)))
   return {
     ...doc,
+    info: { ...doc.info, description: [doc.info.description, PARTNER_KEY_NOTE].filter(Boolean).join('\n\n') },
     paths,
-    components: { schemas: schemas as NonNullable<OpenAPIObject['components']>['schemas'] },
+    components: {
+      schemas: schemas as NonNullable<OpenAPIObject['components']>['schemas'],
+      securitySchemes: { [PARTNER_KEY_SECURITY]: { type: 'apiKey', in: 'header', name: PARTNER_KEY_HEADER } }
+    },
+    // The empty requirement keeps the key optional.
+    security: [{}, { [PARTNER_KEY_SECURITY]: [] }],
     tags: []
   }
 }

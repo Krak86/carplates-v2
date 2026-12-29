@@ -47,3 +47,17 @@ describe('scrubApiEvent', () => {
     expect(event.request?.headers?.Accept).toBe('application/json')
   })
 })
+
+describe('scrubApiEvent and partner keys', () => {
+  it('drops x-api-key from headers and span attributes', () => {
+    const attributes = () => ({ 'http.request.header.x_api_key': 'k', 'http.request.header.x-api-key': 'k', keep: 1 })
+    const event = scrubApiEvent({
+      request: { headers: { 'X-Api-Key': 'k', 'x-api-key': 'k', Accept: '*/*' } },
+      contexts: { trace: { data: attributes() } },
+      spans: [{ data: attributes() }]
+    })
+    expect(event.request.headers).toEqual({ Accept: '*/*' })
+    expect(event.contexts.trace.data).toEqual({ keep: 1 })
+    expect(event.spans[0]?.data).toEqual({ keep: 1 })
+  })
+})

@@ -236,8 +236,18 @@ tombstones (`deleted: true`, 30-day TTL), conflicts = newest `date` wins per `ki
 **Partner API keys** (`apps/api/src/partners/`, contract `shared/src/partners.ts`, tables `app.partner_api_keys` + `app.api_key_usage`,
 migration 0124): `GET / POST / DELETE /api/partners/keys` for the signed-in user. The key (`cua_…`) is in the create response only;
 the DB keeps its SHA-256 and a 12-character prefix. ≤ 5 active keys (cap held by `pg_advisory_xact_lock`), revoke is soft, every query
-is scoped by `userId` (another user's id = 404). Nothing accepts the key yet: the `x-api-key` tier and usage counters are step 11.9 of
-`docs/stack-expansion-plan.md`.
+is scoped by `userId` (another user's id = 404).
+
+**Partner key tier** (11.9a, `partners/partner-throttler.guard.ts`, the global `APP_GUARD`): an `x-api-key` header counts **only** on the
+public API prefixes (`PUBLIC_API_PATH_PREFIXES`, matched on the route pattern) and `/api/mcp`; everywhere else (plate / VIN lookups,
+GraphQL) it is ignored and the anonymous limits apply. Order: per-IP cap 600 / min on keyed requests → lookup by hash (401
+`PARTNER_KEY_INVALID` for unknown, malformed, revoked, or an owner scheduled for deletion; read every time, so a revoke is immediate)
+→ rate limit **per key and per route** 30 / s, 300 / min, 3 000 / h (`PARTNER_KEY_TIER`, replaces the route's own caps) → daily quota
+(`daily_quota`, across all routes, UTC day; 429 `PARTNER_KEY_QUOTA_EXCEEDED` + `Retry-After`). Only rate-admitted requests are counted,
+including ones that then fail (400 / 404 / 500). Edge-cached answers never reach the API, so they are neither counted nor checked.
+Counter: Redis `pkq:<keyId>:<yyyy-mm-dd>`, 3-day TTL (`quota-store.ts`); without Redis or during an outage it is per process (fails
+open). The 11.9b flush to `app.api_key_usage` is not built. The key is masked in logs (`cua_…` rule in `log-redact.ts` + Vector),
+deleted from Caddy's logs and from Sentry events.
 
 **Settings** (`/settings`, tabs; `apps/api/src/settings/`, `store/settings-store.ts`, `use-user-settings-actions.ts`): one JSON
 document per user in `app.user_settings` (migration 0036), schema `userSettingsSchema` in `account.ts` — new tabs add fields there.
@@ -410,7 +420,8 @@ Static page text (`STATIC_PAGES`): title ≤ 65, description ≤ 200 characters,
 - **Public OpenAPI** (`/.well-known/openapi.json`): `main.ts` builds the full document and `publicOpenApiDoc` (`apps/api/src/openapi/public-doc.ts`) narrows it
   to `PUBLIC_API_PATH_PREFIXES` (`/api/stats*`, `/api/wanted/stats`, `/api/catalog`) and prunes unreferenced schemas; JSON only, always on, independent of `ENABLE_SWAGGER`.
   **Only registry-derived, non-enumerable, read-only endpoints**; never per-vehicle lookups, admin / auth / account routes, or anything built on scraped
-  third-party sources (`docs/legal-and-monetization.md`). Widen one prefix at a time and extend `public-doc.test.ts`.
+  third-party sources (`docs/legal-and-monetization.md`). Widen one prefix at a time and extend `public-doc.test.ts`. The document also
+  declares the optional `x-api-key` scheme and describes the partner limits ("Partner key tier"); a new public prefix gets the key tier too.
 - **MCP (phase 1 built 2026-12-11, `apps/api/src/mcp/`):** remote MCP endpoint `POST /api/mcp` for external agents: a normal Nest controller around the SDK's `WebStandardStreamableHTTPServerTransport` (stateless, JSON replies, one `McpServer` per request; so the global throttle and origin guards apply), GET/DELETE = 405, `MCP_ENABLED=false` = 404, `MCP_THROTTLE` = semantic-search cap. No Gemini: `search_knowledge` uses the local embedder, the caller's model reasons. Tools (names, descriptions, Zod shapes in `tools.ts`; handlers re-parse with the shared schemas): `search_knowledge`, `similar_models`, `registry_stats` (topic: overview, top, brands, monthly, ev, imports, origin, regions; overview drops `byBrandYear` / `byRegionYear`), `wanted_stats` (aggregates only: `recentStolen`, `recentFound`, `plates.recent` are stripped), `auction_stats`, `catalog_makes`, `catalog_model`. Services are called directly, every result carries an absolute carsua.app URL (`helpers.ts`). Same data rule as the public OpenAPI: no per-vehicle or scraped-source data until the phase 2 plate / VIN decision. Discovery: `ard.json` + `ai-catalog.json` entry, `llms.txt`, `/about` note. Human guide: route `/mcp` (`routes/mcp/`, pack `mcp`, copy-ready snippets per client in `helpers.ts`, in the sidebar misc group, sitemap, footer links, `STATIC_PAGES`); a new tool also needs its line in `mcp.tool.*` (ua/ru/en), `MCP_TOOLS` and `MCP_EXAMPLE_COUNT` there. Plan: `docs/mcp-plan.md`.
 - **Edge cache**: a new cacheable `/api/*` endpoint sends `ROLLUP_CACHE` (`@Header`, global rollups; `/api/stats/*` use the longer `STATS_CACHE`, 6 h at the edge, purged per api deploy: add a new stats path to the purge list in `deploy-api.yml`) or `lookupCacheInterceptor(LOOKUP_CACHE | RECALLS_CACHE)`
   (per-model, `no-store` on `refresh=true`) from `common/cache.ts`, **and its path must be added to the matching Cloudflare Cache Rule expression**

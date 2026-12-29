@@ -6,6 +6,15 @@
 		import /etc/caddy/cloudflare-ips.caddy
 		client_ip_headers CF-Connecting-IP
 	}
+	# Error and proxy warnings carry the request headers and go to the default logger: drop the partner API key there too.
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request>headers>X-Api-Key delete
+			}
+		}
+	}
 }
 
 # The blue/green api upstream, shared by the public site and the internal listener for the console (bottom of the file), so the two cannot drift.
@@ -68,9 +77,15 @@ carsua.app {
 
 	# JSON access log on stdout: the json-file driver rotates it (10m x 5) and Vector masks plates / VINs / IPs before Loki, so there is no file to roll.
 	# Caddy already redacts Cookie / Authorization. /healthz (uptime probes, deploy checks) is skipped to keep the noise out.
+	# Caddy does not redact the partner API key (X-Api-Key) by itself, so it is deleted here (and in the global default logger).
 	log {
 		output stdout
-		format json
+		format filter {
+			wrap json
+			fields {
+				request>headers>X-Api-Key delete
+			}
+		}
 	}
 	log_skip /healthz
 

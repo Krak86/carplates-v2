@@ -28,7 +28,18 @@ export function scrubApiUrl(url: string): string {
   return `${origin}${path}`
 }
 
+/** Credentials: a session cookie, a bearer token, a partner API key. */
+const SECRET_HEADERS = ['cookie', 'authorization', 'x-api-key']
+/** The same headers as span attributes (`http.request.header.x_api_key`, `...x-api-key`). */
+const SECRET_SPAN_ATTRIBUTE = /^http\.request\.header\.(cookie|authorization|x[-_]api[-_]key)\b/i
+
+const dropSecretAttributes = (data: Record<string, unknown> | undefined): void => {
+  for (const name of Object.keys(data ?? {})) if (SECRET_SPAN_ATTRIBUTE.test(name)) delete data?.[name]
+}
+
 type SentryLike = {
+  contexts?: { trace?: { data?: Record<string, unknown> } }
+  spans?: { data?: Record<string, unknown> }[]
   request?: {
     url?: string
     data?: unknown
@@ -40,7 +51,7 @@ type SentryLike = {
   breadcrumbs?: { data?: Record<string, unknown>; message?: string }[]
 }
 
-/** Sentry `beforeSend` / `beforeSendTransaction`: body, query string, cookies and the path / Referer / transaction / breadcrumb URLs. */
+/** Sentry `beforeSend` / `beforeSendTransaction`: body, query string, credential headers and the path / Referer / transaction / breadcrumb URLs. */
 export function scrubApiEvent<T extends SentryLike>(event: T): T {
   const request = event.request
   if (request) {
@@ -53,10 +64,12 @@ export function scrubApiEvent<T extends SentryLike>(event: T): T {
       for (const name of Object.keys(headers)) {
         const lower = name.toLowerCase()
         if (lower === 'referer' || lower === 'origin') headers[name] = scrubApiUrl(headers[name] ?? '')
-        else if (lower === 'cookie' || lower === 'authorization') delete headers[name]
+        else if (SECRET_HEADERS.includes(lower)) delete headers[name]
       }
     }
   }
+  dropSecretAttributes(event.contexts?.trace?.data)
+  for (const span of event.spans ?? []) dropSecretAttributes(span.data)
   // Transaction names are `GET /path` (or a bare path).
   const named = /^([A-Z]+ )?(\/.*)$/.exec(event.transaction ?? '')
   if (named) event.transaction = `${named[1] ?? ''}${scrubApiUrl(named[2] ?? '')}`

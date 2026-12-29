@@ -2169,7 +2169,8 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 11.2a Remove the `valuation` skeleton (tests move to partners first), drop it from the CI matrix
   - [x] 11.8 Nest partner keys: tables, `GET/POST/DELETE /api/partners/keys` (5 per user, 10 000 / day default), 2026-12-29
   - [ ] After deploy (11.8): the `deploy-api` log shows migration `0124` applied; `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/keys` prints `401`
-  - [ ] 11.9a Nest key tier: `x-api-key` check, higher throttle tier on the public API + MCP, daily quota
+  - [x] 11.9a Nest key tier: `x-api-key` check, 300 / min + 3 000 / h per key on the public API + MCP, 10 000 / day quota in Redis, 2026-12-29
+  - [ ] After deploy (11.9a): the deploy's `caddy reload` passed; `docker compose restart vector` once (the deploy does not reload `vector.yaml`); from a non-browser client `curl -si -H 'x-api-key: cua_'$(printf 'a%.0s' $(seq 43)) https://carsua.app/api/stats?probe=1` is `401 PARTNER_KEY_INVALID` (a challenge page instead = Bot Fight Mode blocks partner servers, decide before 11.13); `docker compose logs caddy api-blue api-green | grep -c cua_aaaa` prints `0`
   - [ ] 11.9b Nest usage counters, daily flush, `GET /api/partners/usage`
   - [ ] 11.10 Portal shell: Blazor static SSR, cookie -> `/api/auth/me`
   - [ ] 11.11 Portal: keys + docs pages

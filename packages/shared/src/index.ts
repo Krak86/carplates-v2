@@ -1696,7 +1696,13 @@ export {
   partnerKeyCreatedResponseSchema,
   partnerKeyIdSchema,
   partnerKeyListResponseSchema,
-  partnerKeySchema
+  partnerKeySchema,
+  PARTNER_KEY_HEADER,
+  PARTNER_KEY_SCHEME,
+  PARTNER_KEY_TIER,
+  PARTNER_KEY_IP_LIMIT,
+  PARTNER_KEY_INVALID,
+  PARTNER_KEY_QUOTA_EXCEEDED
 } from './partners.js'
 export type {
   PartnerKey,

@@ -5642,3 +5642,10 @@ A static Astro 7.5.2 site for Cloudflare Pages: data stories and brand / region 
 - Migration `0124`: `app.partner_api_keys` and `app.api_key_usage` (both cascade with the account).
 - `GET / POST / DELETE /api/partners/keys` for a signed-in user; the key is shown once, only its hash is stored; 5 active keys per user, 10 000 requests a day default (not enforced until 11.9).
 - Unit and Postgres integration tests. No web UI and no release entry: the portal is 11.10-11.13.
+
+## Partner key tier, stack expansion 11.9a (2026-12-29)
+
+An `x-api-key` now raises the limits on the public API and MCP (30 / s, 300 / min, 3 000 / h per key and route) within the key's daily quota
+(10 000, UTC day, Redis counter); unknown, revoked and deletion-scheduled owners' keys get 401. The key is masked in logs, dropped from
+Caddy's logs and Sentry, and the public OpenAPI document declares it. Conventions: `docs/features-reference.md` "Partner key tier";
+choices: `docs/stack-expansion-plan.md` 11.9a. Usage flush and `GET /api/partners/usage` are 11.9b. No release entry: users reach keys at 11.13.
