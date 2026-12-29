@@ -307,8 +307,8 @@ importers:
         specifier: 'catalog:'
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))
       '@tanstack/eslint-plugin-query':
-        specifier: ^5.108.9
-        version: 5.108.9(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+        specifier: ^5.108.10
+        version: 5.108.10(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       '@vitest/coverage-v8':
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(jsdom@30.0.1(@noble/hashes@2.5.1))(vite@8.4.6(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
@@ -485,8 +485,8 @@ importers:
         specifier: 3.3.0
         version: 3.3.0(graphql@17.1.0)
       '@tanstack/vue-query':
-        specifier: 5.108.9
-        version: 5.108.9(vue@3.5.48(typescript@6.0.3))
+        specifier: 5.108.10
+        version: 5.108.10(vue@3.5.48(typescript@6.0.3))
       graphql:
         specifier: 'catalog:'
         version: 17.1.0
@@ -561,8 +561,8 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.5.1))(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
       vue-tsc:
-        specifier: 3.4.4
-        version: 3.4.4(typescript@6.0.3)
+        specifier: 3.4.5
+        version: 3.4.5(typescript@6.0.3)
 
   apps/api:
     dependencies:
@@ -870,11 +870,11 @@ importers:
         specifier: 11.29.0
         version: 11.29.0(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
-        specifier: ^5.108.9
-        version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
+        specifier: ^5.108.10
+        version: 5.108.10(@types/react@19.3.4)(react@19.3.1)
       '@tanstack/react-query-persist-client':
-        specifier: ^5.108.9
-        version: 5.108.9(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)
+        specifier: ^5.108.10
+        version: 5.108.10(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)
       '@tanstack/react-table':
         specifier: ^9.3.8
         version: 9.3.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -891,8 +891,8 @@ importers:
         specifier: ^1.1.7
         version: 1.1.7(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       docx:
-        specifier: 9.19.0
-        version: 9.19.0
+        specifier: 9.20.0
+        version: 9.20.0
       eventsource-parser:
         specifier: 4.1.3
         version: 4.1.3
@@ -6087,8 +6087,8 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tanstack/eslint-plugin-query@5.108.9':
-    resolution: {integrity: sha512-rrujhkb+jY5GO1ugGNXBvLokbSQLu9nswvz9bJFmNsseu2ii7fTSDL/tHwPuHZKP4B3567vqomLRo1WjVSYb+Q==}
+  '@tanstack/eslint-plugin-query@5.108.10':
+    resolution: {integrity: sha512-cmBc5Bi5Urqc7WQE84+b7o8X3McDrp9JesDZ8nxRJ9+B00Pl9/lSNUHBwQci4y8iIZMe42WM+9tllGt3BI2/Qg==}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: ^5.6.0 || ^6.0.0 || ^7.0.0
@@ -6100,24 +6100,24 @@ packages:
     resolution: {integrity: sha512-DIpUSOhPfQ7u/qfUi/Wgm0wBO56MyBYXGvnlI0NcauDRPqdBUlAZZjW2Dxm92m+k1UWVhKw8YJ4f47+75Aujyw==}
     engines: {node: '>=20'}
 
-  '@tanstack/query-core@5.108.9':
-    resolution: {integrity: sha512-ymbA7PTXmWQPAxCnw6FyOzsQuUQih6RbA0SE3hUIVitjIbgR0uni2RBg/hmCs5TiPJlQTidtDfwK6DRUrb7zRw==}
+  '@tanstack/query-core@5.108.10':
+    resolution: {integrity: sha512-/zvNRtTcdAwooC1zwUYbKBGS+/hEb2cBDqYK7fNjVIa4MiNlURN6LL4Eagb3ZQexJoIGcgSq8j2rW4SyFMFGEg==}
 
-  '@tanstack/query-persist-client-core@5.108.9':
-    resolution: {integrity: sha512-Jisf2JSieMTdghHZzDa1oopvp64GQxbEQWZG3t0x3yQsl0SjcdtwaUVl/LL0Dqqf7styLDrHjur4g6++F3Ma4g==}
+  '@tanstack/query-persist-client-core@5.108.10':
+    resolution: {integrity: sha512-5eJITusKAbLCZoL2cxMtbMXB+S8Lu3SmarKf2JFexV6P9dXqE8C42Z8mF7AorfyBcjA6Hok7Q07jS3HvaJ+CuA==}
 
-  '@tanstack/react-query-persist-client@5.108.9':
-    resolution: {integrity: sha512-rwemiMTfwpojkgYEzWct8ApzdR6asla+L+t8Ui/ZBARWPk5Yf5Mvkfqsp7FBC2lqGsBUrmRufAMTSe2YyoATbg==}
+  '@tanstack/react-query-persist-client@5.108.10':
+    resolution: {integrity: sha512-lfjsg7VdzVoJRROSjVjKWngmAzAftYyXFOk6ZEjOA/T0TDCdzh2MziyrBZKUGxz1L7x6/CEgKlNtalblG9QCJg==}
     peerDependencies:
-      '@tanstack/react-query': ^5.108.9
+      '@tanstack/react-query': ^5.108.10
       '@types/react': ^18 || ^19
       react: ^18 || ^19
     peerDependenciesMeta:
       '@types/react':
         optional: true
 
-  '@tanstack/react-query@5.108.9':
-    resolution: {integrity: sha512-YXyY8FDAJhBCoHvvHjbNCHsjIOgUMNMMmzrV+SMGzkMrLtxFOgPP7C0bvtEOQhYFmNqWVQa07xf93IbaX8aiww==}
+  '@tanstack/react-query@5.108.10':
+    resolution: {integrity: sha512-HkZpBMJxoi8ueAC2Zyz3QjcOIB6I0S6F2fkF07tH4M0SigD84rr+5VrIcavhfXgP9ihm67RE8WOiP53EpgzM6w==}
     peerDependencies:
       '@types/react': ^18 || ^19
       react: ^18 || ^19
@@ -6157,8 +6157,8 @@ packages:
   '@tanstack/virtual-core@3.22.2':
     resolution: {integrity: sha512-z/4l0ofpCPSTQPOlKp7BEzCr0ojvKwjJ1RYadtgILUqhTM15hsRPJ5nCKCWRiphZzqT9tBJjBD+Ol81FgK+PCg==}
 
-  '@tanstack/vue-query@5.108.9':
-    resolution: {integrity: sha512-6waIEFRcj09qv88CiU0W2HVI+w2YVxDxFnHDi4Hamaep40AWFvZj+/7/33TITBhZVpqscdfhK3KlllIoKetm+w==}
+  '@tanstack/vue-query@5.108.10':
+    resolution: {integrity: sha512-QoURWI3/X9bmPoROpIT8eoGxKUG4CanUA9jWynSnqmXirGkwfH2I476+RFKBxvTv41DDxNFWnr+Zc2Be1L7cQg==}
     peerDependencies:
       '@vue/composition-api': ^1.1.2
       vue: ^2.6.0 || ^3.3.0
@@ -6636,8 +6636,8 @@ packages:
   '@volar/language-core@2.4.34':
     resolution: {integrity: sha512-Em1hlNRBcOVei+aVKP0YA6XFDxdLItzhfPnGsGKVSqH1ReGzWxhRYbSHkwyFY9fXwU5YVGquVxclkaRnG+Z5Uw==}
 
-  '@volar/language-core@2.4.35':
-    resolution: {integrity: sha512-mhwxnhBiDawIGKqb6jV2fuE51LdkzqKzfztXKhjpN8KmE1foHa7zi5yRGK/lpFXiXXKgIcUdKC/Jp8ze1g9qZw==}
+  '@volar/language-core@2.5.0-alpha.3':
+    resolution: {integrity: sha512-c7sWPtwX2cPdTqRrfp6mVZD/LJIevtzuqGia6FW8IZtQ1rL2nfbhCO47oUVbaIkdDxIH3dL3B2yjfuRyQdMHyg==}
 
   '@volar/language-server@2.4.34':
     resolution: {integrity: sha512-/ELeo3N843nZdy+wW4vcrwuWgss7+AiMmiurw+eY1L+7zlclgLcRzY3YVifa3dgbIQ31IlfTYo3bkWkNOyQzuw==}
@@ -6655,8 +6655,8 @@ packages:
       typescript:
         optional: true
 
-  '@volar/language-service@2.4.35':
-    resolution: {integrity: sha512-1fX84XlyaS0FJIf38/Q8MLnaFk3Xcn2EYjwRJvTHpEtRsfY51zJRbmMLbcZARaY3ggsrkBeOJthuOvdylJspwQ==}
+  '@volar/language-service@2.5.0-alpha.3':
+    resolution: {integrity: sha512-/i0OtvSNecop7RT7LEvm/YFjWotxizIZ+k5jvzjHZAh/4eoofnl6TE2pMCMpXW2b9w4GtfowIUYfHAWT6xUfrA==}
     peerDependencies:
       typescript: <7
     peerDependenciesMeta:
@@ -6666,8 +6666,8 @@ packages:
   '@volar/source-map@2.4.34':
     resolution: {integrity: sha512-UA2cdY/GcxSBxSHNKKKRRTxnMbjuLUdn0L5PIYEptWX+kJasHxxirnZa61UMuKINH4dWMP7JbdvrBaHehO0ZRw==}
 
-  '@volar/source-map@2.4.35':
-    resolution: {integrity: sha512-nu5HHN/pgQQfYAi7pKanGHva9Tp/k/uKSsHF5iMM1Z2NZLd6jUrZvqbYqoph7EHn4Tp/IENDDB++gGicyPxXiA==}
+  '@volar/source-map@2.5.0-alpha.3':
+    resolution: {integrity: sha512-mygjWzsByJmlXUGYZeURQ6R1keyOyTY/M9y9M/Wkfp7nxtvgyct04OGBi3qyocpV3PxSa5JQD+IHJJvbj6CunQ==}
 
   '@volar/typescript@2.4.34':
     resolution: {integrity: sha512-Hl+iIEZERRbDT0ijHujUj8Q0D8puGTFACD7zNvcRkMGtLB/Qdm7I9gCUEUsjbQmu8lskHAV20ok9LpLV0Qt9vQ==}
@@ -6677,8 +6677,8 @@ packages:
       typescript:
         optional: true
 
-  '@volar/typescript@2.4.35':
-    resolution: {integrity: sha512-vwGTiK/ZEh72+VryIUj7MWJKFmktfsscRGJmLAT9OgymS3v5GSmsv8EkKwypRENed1KVY6VblhiQhSixm2sV1Q==}
+  '@volar/typescript@2.5.0-alpha.3':
+    resolution: {integrity: sha512-/BtXpLaYieNaJkoPy3yIzYrr3t+kJHYIEb5TzT3OZjxUyA/NCRfYsfU9Vnrd4pnot46S8hNJNTbUsVrl2BtqvQ==}
     peerDependencies:
       typescript: <7
     peerDependenciesMeta:
@@ -6727,8 +6727,8 @@ packages:
       typescript:
         optional: true
 
-  '@vue/language-core@3.4.4':
-    resolution: {integrity: sha512-FOsM2fR/K2twyC29ZfMvAf2ldW7w5N+GX7pL7n4oyi9bJDvMC7HKLSBUq8CdKUPtcBnqlS4jC9dD1MPa0oGB2Q==}
+  '@vue/language-core@3.4.5':
+    resolution: {integrity: sha512-ct2Oil8j2jnVMcCvUPx2bfPMIl9HucOTsjGPHfR66AVUfQybFQPP+0mDgcp3/IPI7PbWyzj2glBY9oVEpldR2w==}
 
   '@vue/reactivity@3.5.48':
     resolution: {integrity: sha512-WRxdFLPq8nEx7/jMx69G36OE42K5eTqTYu/2j0Bq+CnaCnMWluWRrFTLCKzu5hVC/tTBwVvAElhR2weLnViY/g==}
@@ -7841,8 +7841,8 @@ packages:
     resolution: {integrity: sha512-35mSku4ZXK0vfCuHEDAwt55dg2jNajHZ1odvF+8SSr82EsZY4QmXfuWso8oEd8zRhVObSN18aM0CjSdoBX7zIw==}
     engines: {node: '>=0.10.0'}
 
-  docx@9.19.0:
-    resolution: {integrity: sha512-tv1RhWPobDAlXqEM+zM1d1APfp30Z43q861EWkUsCdaB1nnfL03aRO4k4oDeFsoCVYTutL9KsQhdOzj/P0obYg==}
+  docx@9.20.0:
+    resolution: {integrity: sha512-TQiRiUtE806cqq/T7PiRM7rFJzU51a2VMreI6jK8b5KnBJ3/qUc0wanG323+56QjkChAaSX0tKdlCxJsUzll0A==}
     engines: {node: '>=16'}
 
   dom-accessibility-api@0.5.16:
@@ -12306,8 +12306,8 @@ packages:
       vite:
         optional: true
 
-  vue-tsc@3.4.4:
-    resolution: {integrity: sha512-30Igwsx8RSOw2/KgDFWRr4wOtcJUXukRzlB8VTLrdNqObCcsFpI/mFs7/0K08YB4L+qe7FugeRKzUEKJIMKojg==}
+  vue-tsc@3.4.5:
+    resolution: {integrity: sha512-I3As5DheoUeJUKLnDMHDTmg6TlF4M8g2zdSiUy6XVTLnG3pwrcJaL7NTp0VI8nM95aFgVeJiLHwNqjgv0KjKmw==}
     hasBin: true
     peerDependencies:
       typescript: '>=5.0.0'
@@ -17612,9 +17612,9 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
 
-  '@tanstack/eslint-plugin-query@5.108.9(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)':
+  '@tanstack/eslint-plugin-query@5.108.10(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/utils': 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@8.1.1)
     optionalDependencies:
       typescript: 6.0.3
@@ -17627,23 +17627,23 @@ snapshots:
     dependencies:
       remove-accents: 0.5.0
 
-  '@tanstack/query-core@5.108.9': {}
+  '@tanstack/query-core@5.108.10': {}
 
-  '@tanstack/query-persist-client-core@5.108.9':
+  '@tanstack/query-persist-client-core@5.108.10':
     dependencies:
-      '@tanstack/query-core': 5.108.9
+      '@tanstack/query-core': 5.108.10
 
-  '@tanstack/react-query-persist-client@5.108.9(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)':
+  '@tanstack/react-query-persist-client@5.108.10(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-persist-client-core': 5.108.9
-      '@tanstack/react-query': 5.108.9(@types/react@19.3.4)(react@19.3.1)
+      '@tanstack/query-persist-client-core': 5.108.10
+      '@tanstack/react-query': 5.108.10(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1)':
+  '@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.9
+      '@tanstack/query-core': 5.108.10
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
@@ -17680,10 +17680,10 @@ snapshots:
 
   '@tanstack/virtual-core@3.22.2': {}
 
-  '@tanstack/vue-query@5.108.9(vue@3.5.48(typescript@6.0.3))':
+  '@tanstack/vue-query@5.108.10(vue@3.5.48(typescript@6.0.3))':
     dependencies:
       '@tanstack/match-sorter-utils': 9.2.6
-      '@tanstack/query-core': 5.108.9
+      '@tanstack/query-core': 5.108.10
       '@vue/devtools-api': 6.6.4
       vue: 3.5.48(typescript@6.0.3)
       vue-demi: 0.14.10(vue@3.5.48(typescript@6.0.3))
@@ -17959,6 +17959,7 @@ snapshots:
       typescript: 6.0.3
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   '@typescript-eslint/project-service@8.77.0(supports-color@11.0.0)(typescript@6.0.3)':
     dependencies:
@@ -18057,6 +18058,7 @@ snapshots:
       typescript: 6.0.3
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   '@typescript-eslint/typescript-estree@8.77.0(supports-color@11.0.0)(typescript@6.0.3)':
     dependencies:
@@ -18113,6 +18115,7 @@ snapshots:
       - '@typescript/native'
       - supports-color
       - tsrs
+    optional: true
 
   '@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)':
     dependencies:
@@ -18347,9 +18350,9 @@ snapshots:
     dependencies:
       '@volar/source-map': 2.4.34
 
-  '@volar/language-core@2.4.35':
+  '@volar/language-core@2.5.0-alpha.3':
     dependencies:
-      '@volar/source-map': 2.4.35
+      '@volar/source-map': 2.5.0-alpha.3
 
   '@volar/language-server@2.4.34(typescript@6.0.3)':
     dependencies:
@@ -18374,10 +18377,10 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  '@volar/language-service@2.4.35(typescript@6.0.3)':
+  '@volar/language-service@2.5.0-alpha.3(typescript@6.0.3)':
     dependencies:
-      '@volar/language-core': 2.4.35
-      vscode-languageserver-protocol: 3.18.7
+      '@volar/language-core': 2.5.0-alpha.3
+      vscode-languageserver-protocol: 3.17.5
       vscode-languageserver-textdocument: 1.0.16
       vscode-uri: 3.2.0
     optionalDependencies:
@@ -18385,7 +18388,7 @@ snapshots:
 
   '@volar/source-map@2.4.34': {}
 
-  '@volar/source-map@2.4.35': {}
+  '@volar/source-map@2.5.0-alpha.3': {}
 
   '@volar/typescript@2.4.34(typescript@6.0.3)':
     dependencies:
@@ -18396,10 +18399,10 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  '@volar/typescript@2.4.35(typescript@6.0.3)':
+  '@volar/typescript@2.5.0-alpha.3(typescript@6.0.3)':
     dependencies:
-      '@volar/language-core': 2.4.35
-      '@volar/language-service': 2.4.35(typescript@6.0.3)
+      '@volar/language-core': 2.5.0-alpha.3
+      '@volar/language-service': 2.5.0-alpha.3(typescript@6.0.3)
       path-browserify: 1.0.1
       vscode-uri: 3.2.0
     optionalDependencies:
@@ -18475,9 +18478,9 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@vue/language-core@3.4.4':
+  '@vue/language-core@3.4.5':
     dependencies:
-      '@volar/language-core': 2.4.35
+      '@volar/language-core': 2.5.0-alpha.3
       '@vue/compiler-dom': 3.5.48
       '@vue/shared': 3.5.48
       alien-signals: 3.2.1
@@ -19664,7 +19667,7 @@ snapshots:
     dependencies:
       esutils: 2.0.3
 
-  docx@9.19.0:
+  docx@9.20.0:
     dependencies:
       '@types/node': 26.6.11
       fflate: 0.8.4
@@ -24592,10 +24595,10 @@ snapshots:
       - unloader
       - webpack
 
-  vue-tsc@3.4.4(typescript@6.0.3):
+  vue-tsc@3.4.5(typescript@6.0.3):
     dependencies:
-      '@volar/typescript': 2.4.35(typescript@6.0.3)
-      '@vue/language-core': 3.4.4
+      '@volar/typescript': 2.5.0-alpha.3(typescript@6.0.3)
+      '@vue/language-core': 3.4.5
       typescript: 6.0.3
 
   vue@3.5.48(typescript@6.0.3):
