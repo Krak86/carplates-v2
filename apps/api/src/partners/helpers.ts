@@ -16,4 +16,8 @@ export const isPartnerKeyShape = (value: unknown): value is string => typeof val
 /** The UTC day of `now`, the unit of the daily quota and of `app.api_key_usage.day`. */
 export const utcDay = (now: number): string => new Date(now).toISOString().slice(0, 10)
 
+/** The `count` UTC days ending with the one of `now`, newest first. */
+export const lastUtcDays = (now: number, count: number): string[] =>
+  Array.from({ length: count }, (_, i) => utcDay(now - i * 86_400_000))
+
 export const secondsToNextUtcDay = (now: number): number => Math.ceil((86_400_000 - (now % 86_400_000)) / 1000)

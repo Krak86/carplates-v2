@@ -9,6 +9,9 @@ export const PARTNER_KEY_NAME_MAX = 60
 /** Error message of the 409 when a user already holds `PARTNER_KEYS_MAX_ACTIVE` keys. */
 export const PARTNER_KEY_LIMIT_REACHED = 'PARTNER_KEY_LIMIT_REACHED'
 
+/** UTC days `GET /api/partners/usage` covers, today included. */
+export const PARTNER_USAGE_DAYS = 30
+
 /** Header a partner sends on the public API and MCP. */
 export const PARTNER_KEY_HEADER = 'x-api-key'
 /** Marks a carsua key, so one pasted into a repository or a log is recognisable (`log-redact.ts` masks by it). */
@@ -53,3 +56,27 @@ export type PartnerKeyListResponse = z.infer<typeof partnerKeyListResponseSchema
 /** The only response that carries the key itself: it is not stored and cannot be shown again. */
 export const partnerKeyCreatedResponseSchema = partnerKeySchema.extend({ key: z.string() })
 export type PartnerKeyCreatedResponse = z.infer<typeof partnerKeyCreatedResponseSchema>
+
+export const partnerUsageDaySchema = z.object({
+  /** UTC day, the unit of `dailyQuota`. */
+  day: z.iso.date(),
+  count: z.number().int().positive()
+})
+export type PartnerUsageDay = z.infer<typeof partnerUsageDaySchema>
+
+export const partnerKeyUsageSchema = partnerKeySchema.extend({
+  /** Requests counted against today's quota so far. */
+  today: z.number().int().nonnegative(),
+  /** Newest first, today included; a day without requests has no entry. */
+  days: z.array(partnerUsageDaySchema)
+})
+export type PartnerKeyUsage = z.infer<typeof partnerKeyUsageSchema>
+
+export const partnerUsageResponseSchema = z.object({
+  /** First and last UTC day covered. */
+  from: z.iso.date(),
+  to: z.iso.date(),
+  /** The same keys, in the same order, as `GET /api/partners/keys`. */
+  keys: z.array(partnerKeyUsageSchema)
+})
+export type PartnerUsageResponse = z.infer<typeof partnerUsageResponseSchema>

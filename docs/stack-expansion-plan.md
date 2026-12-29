@@ -452,7 +452,13 @@ One job: the **Blazor partner portal** (`/partners/*`, the typical .NET frontend
 
   **For 11.9b, also:** (a) `migration 0124` already has `app.api_key_usage (key_id, day, count)`, so no new migration is expected; (b) no `SCAN` needed: take key ids from `app.partner_api_keys` (include recently revoked ones, their last requests still count) and read today and the two previous days; upsert with `GREATEST` so a Redis restart or a re-run cannot lower a stored count; (c) without `REDIS_URL` the counts are only in `QuotaStore`'s map, so the flush and the usage route need a read method there; (d) blue and green both run during a deploy, so the flush must be safe to run twice; see `auth/account-purge.service.ts` and `shares/shares-cleanup.service.ts` for periodic work in the API; (e) `GET /api/partners/usage` is session-guarded and `no-store` like the keys routes, scoped by `userId`, not in the public OpenAPI doc or MCP, with today read from the counter rather than the table; its contract goes in `shared/src/partners.ts` (export it from the index too).
 
-- [ ] 11.9b Nest usage (needs 11.9a): usage counters flushed daily to `app.api_key_usage`, `GET /api/partners/usage` for the signed-in user; unit + int tests.
+- [x] 11.9b Nest usage (needs 11.9a): usage counters flushed daily to `app.api_key_usage`, `GET /api/partners/usage` for the signed-in user; unit + int tests.
+      **11.9b choices (2026-12-29):** the flush runs **every hour** (first run 1 min after boot), far inside the counters' 3 days and bounding what a lost Redis takes with it; no flush on shutdown (the counters live in Redis). The route returns **30 UTC days**, today included, per key of the keys list (revoked ones too), sparse and newest first; no range parameter; `app.api_key_usage` is not pruned (at most one row per key and day).
+
+  **Handoff (2026-12-29, 11.9b done):** `apps/api/src/partners/partner-usage.service.ts` + `partner-usage.controller.ts`, `QuotaStore.read` (the in-memory map now keeps 3 days, not 1), contract `partnerUsageResponseSchema`. No migration, no env var, no Caddy change. Not run: anything on prod. Next = 11.10.
+
+  **For 11.10-11.12:** all partner routes need the session cookie (401 without it). `GET /api/partners/usage` returns `{ from, to, keys: [{ …the key fields of the keys list, today, days: [{ day, count }] }] }`: `days` is newest first and **skips days without requests**, so the 11.12 chart fills the gaps between `from` and `to` itself.
+
 - [ ] 11.10 Portal shell: Blazor static SSR layout, a server-side `HttpClient` that forwards the cookie to `/api/auth/me`, sign-in link for anonymous visitors, overview page, web color tokens; bUnit tests.
 - [ ] 11.11 Keys + docs pages: create (shown once), revoke with confirm, antiforgery on the forms, links to the OpenAPI doc and the Phase 7 plugin; tests.
 - [ ] 11.12 Usage page: an interactive-server island for the chart (SVG), streaming rendering for the table; tests.

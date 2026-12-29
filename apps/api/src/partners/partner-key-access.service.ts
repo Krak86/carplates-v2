@@ -8,6 +8,7 @@ import { loadEnv } from '@/env.js'
 
 import { hashPartnerKey, isPartnerKeyShape, utcDay } from './helpers.js'
 import { QuotaStore } from './quota-store.js'
+import type { QuotaCounter } from './quota-store.js'
 
 export type ActivePartnerKey = { id: string; dailyQuota: number }
 
@@ -44,5 +45,10 @@ export class PartnerKeyAccessService {
   /** `false` once the key has spent today's (UTC) quota. */
   consume(key: ActivePartnerKey, now = Date.now()): Promise<boolean> {
     return this.quota.take(key.id, utcDay(now), key.dailyQuota)
+  }
+
+  /** What `consume` has counted, per key and day (`QuotaStore.read`). */
+  counts(counters: readonly QuotaCounter[]): Promise<number[]> {
+    return this.quota.read(counters)
   }
 }

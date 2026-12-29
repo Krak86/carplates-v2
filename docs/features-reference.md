@@ -246,8 +246,15 @@ GraphQL) it is ignored and the anonymous limits apply. Order: per-IP cap 600 / m
 (`daily_quota`, across all routes, UTC day; 429 `PARTNER_KEY_QUOTA_EXCEEDED` + `Retry-After`). Only rate-admitted requests are counted,
 including ones that then fail (400 / 404 / 500). Edge-cached answers never reach the API, so they are neither counted nor checked.
 Counter: Redis `pkq:<keyId>:<yyyy-mm-dd>`, 3-day TTL (`quota-store.ts`); without Redis or during an outage it is per process (fails
-open). The 11.9b flush to `app.api_key_usage` is not built. The key is masked in logs (`cua_…` rule in `log-redact.ts` + Vector),
+open). The key is masked in logs (`cua_…` rule in `log-redact.ts` + Vector),
 deleted from Caddy's logs and from Sentry events.
+
+**Partner key usage** (11.9b, `partners/partner-usage.service.ts`): every hour (first run a minute after boot) the api copies the
+`pkq:` counters of today and the two days before into `app.api_key_usage`, for active keys and keys revoked in the last 3
+days; absolute values with `GREATEST`, so blue + green or a re-run cannot double count or lower a number. `GET
+/api/partners/usage` (session, `no-store`, not in the public API doc or MCP) returns the keys of `GET /api/partners/keys`, each with
+`today` and `days` over the last 30 UTC days (newest first, days without requests left out); the three counter days are read from
+the counter as well as the table, the higher wins. Table rows are never pruned.
 
 **Settings** (`/settings`, tabs; `apps/api/src/settings/`, `store/settings-store.ts`, `use-user-settings-actions.ts`): one JSON
 document per user in `app.user_settings` (migration 0036), schema `userSettingsSchema` in `account.ts` — new tabs add fields there.

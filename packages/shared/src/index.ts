@@ -1697,6 +1697,10 @@ export {
   partnerKeyIdSchema,
   partnerKeyListResponseSchema,
   partnerKeySchema,
+  partnerKeyUsageSchema,
+  partnerUsageDaySchema,
+  partnerUsageResponseSchema,
+  PARTNER_USAGE_DAYS,
   PARTNER_KEY_HEADER,
   PARTNER_KEY_SCHEME,
   PARTNER_KEY_TIER,
@@ -1708,5 +1712,8 @@ export type {
   PartnerKey,
   PartnerKeyCreateRequest,
   PartnerKeyCreatedResponse,
-  PartnerKeyListResponse
+  PartnerKeyListResponse,
+  PartnerKeyUsage,
+  PartnerUsageDay,
+  PartnerUsageResponse
 } from './partners.js'
