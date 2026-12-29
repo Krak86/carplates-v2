@@ -1,10 +1,10 @@
 # Production stack. Lives on the VPS as /opt/carsua/compose/docker-compose.prod.yml (CI copies it on every api deploy;
 # paths below are relative to that folder). Only Caddy publishes ports; everything else is on the internal network.
 # Blue/green api: the deploy starts the idle colour with the new image, waits for /healthz, then stops the old one.
-# Colour tags come from /opt/carsua/compose/.env (written by the deploy): API_TAG_BLUE, API_TAG_GREEN, ALPR_TAG, INGEST_TAG, CMS_TAG, CONSOLE_TAG, GH_OWNER, REDIS_UID, LOKI_UID.
+# Colour tags come from /opt/carsua/compose/.env (written by the deploy): API_TAG_BLUE, API_TAG_GREEN, ALPR_TAG, INGEST_TAG, CMS_TAG, CONSOLE_TAG, PARTNERS_TAG, GH_OWNER, REDIS_UID, LOKI_UID.
 # No `latest` fallback: compose needs every tag to parse the file, so lib.sh seeds a missing one with the placeholder `unset`
 # (never pulled by a deploy script: each pulls only the service whose tag it just set).
-# Networks (security-wiki step 13): `edge` = caddy + api + cms + console + wp; `wp_net` = wp + wp-db, `internal: true`; `backend` = api, cms, postgres, redis, ingest, loki, vector; `alpr_net` = api + alpr and is
+# Networks (security-wiki step 13): `edge` = caddy + api + cms + console + partners + wp; `wp_net` = wp + wp-db, `internal: true`; `backend` = api, cms, postgres, redis, ingest, loki, vector; `alpr_net` = api + alpr and is
 # `internal: true` (no route out), so alpr, which parses untrusted images, can reach neither Postgres nor Redis nor the internet; `llm_net` = api + llm,
 # `internal: true` as well (the local chat model only answers the api).
 # Images are pinned by tag AND digest (step 15): `tag@sha256:...`. Dependabot (docker-compose, /infra) bumps both together.
@@ -202,6 +202,30 @@ services:
       BETTER_AUTH_URL: https://console.carsua.app
     stop_grace_period: 30s
     mem_limit: 384m # measured 2026-12-25: 57 MiB idle, 104 MiB after 600 anonymous requests; signed-in pages not measured
+    pids_limit: 256
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    networks: [edge]
+    logging: *logging
+
+  # Partner portal (services/dotnet, Blazor): https://carsua.app/partners. No ports, no database, on `edge` only. It reaches the api through
+  # Caddy's internal listener (:8081, follows blue/green), which keeps the visitor's address it sends. No secrets: it only forwards the
+  # visitor's own session cookie. The volume keeps the form-token keys, so an open form survives a restart. Health check comes from the image.
+  # Nothing depends on it and it has no `depends_on`: an unreachable api shows its "temporarily unavailable" block.
+  partners:
+    image: ghcr.io/${GH_OWNER}/carsua-partners:${PARTNERS_TAG:?PARTNERS_TAG not set}
+    restart: unless-stopped
+    environment:
+      PARTNERS_API_URL: http://caddy:8081
+      PARTNERS_SIGN_IN_URL: https://carsua.app/login
+      PARTNERS_KEYS_DIR: /keys
+      TRUST_PROXY: 'true' # the client IP comes from Caddy's X-Forwarded-For
+    volumes:
+      - partners_keys:/keys
+    read_only: true
+    tmpfs: ['/tmp']
+    stop_grace_period: 30s
+    mem_limit: 256m
     pids_limit: 256
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
@@ -458,5 +482,6 @@ volumes:
   caddy_data:
   caddy_config:
   vector_data:
+  partners_keys:
   wp_files:
   wp_db:

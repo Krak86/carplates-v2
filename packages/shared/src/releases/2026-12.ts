@@ -4,6 +4,24 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-29',
+    version: 'v2.2173',
+    items: [
+      item(
+        'new',
+        'Партнерський портал carsua.app/partners: увійдіть і створіть API-ключ для своїх інтеграцій - з вищими лімітами на публічному API та MCP і графіком використання по днях',
+        'Партнёрский портал carsua.app/partners: войдите и создайте API-ключ для своих интеграций - с более высокими лимитами на публичном API и MCP и графиком использования по дням',
+        'Partner portal at carsua.app/partners: sign in and create an API key for your integrations - higher limits on the public API and MCP, and a day-by-day usage chart'
+      ),
+      item(
+        'improved',
+        'Конфіденційність: описано, які дані зберігаються про API-ключі, та два cookie партнерського порталу',
+        'Конфиденциальность: описано, какие данные хранятся об API-ключах, и два cookie партнёрского портала',
+        'Privacy: what is stored about API keys, and the two cookies of the partner portal'
+      )
+    ]
+  },
+  {
     date: '2026-12-28',
     version: 'v2.2153',
     items: [

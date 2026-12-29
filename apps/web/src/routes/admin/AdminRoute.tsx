@@ -26,7 +26,8 @@ const ADMIN_APPS = [
   { id: 'console', logo: '/icons/apps/next.ico', href: CONSOLE_URL },
   { id: 'cms', logo: '/icons/apps/strapi.svg', href: CMS_ADMIN_URL },
   { id: 'landing', logo: '/icons/apps/astro.svg', href: LANDING_URL },
-  { id: 'wp', logo: '/icons/apps/wordpress.png', href: WP_ADMIN_URL }
+  { id: 'wp', logo: '/icons/apps/wordpress.png', href: WP_ADMIN_URL },
+  { id: 'partners', logo: '/icons/apps/dotnet.svg', href: '/partners' }
 ] as const
 
 const isTab = (value: string | null): value is AdminTab => ADMIN_TABS.some(tab => tab === value)
@@ -48,7 +49,7 @@ export default function AdminRoute(): ReactNode {
       <AccountNav />
 
       <h1 className="mb-1 text-2xl font-bold">{t('admin.title')}</h1>
-      {/* Plain anchors on purpose: /admin-ng/ and /admin-vue/ are separate static apps served by Caddy, not routes of this SPA. */}
+      {/* Plain anchors on purpose: /admin-ng/, /admin-vue/ and /partners are separate apps served by Caddy, not routes of this SPA. */}
       {/* The CMS is another host (Cloudflare Access asks for its own login on the first click); the landing (Cloudflare Pages), the console (own sign-in) and the WordPress demo (Access, then its own login) are other hosts too. */}
       <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {ADMIN_APPS.map(app => (

@@ -228,6 +228,8 @@ export default defineConfig({
           /^\/admin-ng(\/|$)/,
           // Same for the Vue admin (base /admin-vue/).
           /^\/admin-vue(\/|$)/,
+          // And the partner portal (services/dotnet, proxied by Caddy under /partners).
+          /^\/partners(\/|$)/,
           // No `$`: Workbox matches path + query, and the frame URL carries `?bot=…&lang=…`.
           /^\/telegram-frame\.html/
         ],
@@ -345,7 +347,9 @@ export default defineConfig({
       // dev: the Angular admin (`pnpm dev:ng`, base href /admin-ng/) runs separately on :4200; lets the admin page's link work on :5173
       '/admin-ng': { target: 'http://localhost:4200', changeOrigin: true },
       // dev: the Vue admin (`pnpm dev:vue`, base /admin-vue/) runs separately on :5174
-      '/admin-vue': { target: 'http://localhost:5174', changeOrigin: true }
+      '/admin-vue': { target: 'http://localhost:5174', changeOrigin: true },
+      // dev: the partner portal runs in Docker (`pnpm dotnet:docker`) on :8092
+      '/partners': { target: 'http://localhost:8092' }
     },
     allowedHosts: true // or ['.ngrok-free.app'] to be specific
   }

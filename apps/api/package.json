@@ -45,7 +45,7 @@
     "graphql": "catalog:",
     "ioredis": "5.11.1",
     "nestjs-zod": "^5.6.0",
-    "nodemailer": "10.6.11",
+    "nodemailer": "11.4.1",
     "pg": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

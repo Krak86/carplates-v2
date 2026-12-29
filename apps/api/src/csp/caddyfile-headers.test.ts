@@ -58,12 +58,14 @@ describe('infra/Caddyfile partner API key', () => {
 })
 
 describe('infra/Caddyfile security headers', () => {
-  it('defines the site, Telegram-frame, GraphQL and the two WordPress CSP headers independently', () => {
-    expect(cspHeaders).toHaveLength(5)
+  it('defines the site, Telegram-frame, GraphQL, partner portal and the two WordPress CSP headers independently', () => {
+    expect(cspHeaders).toHaveLength(6)
   })
 
   it('the site policy skips /api/graphql, which gets default-src none and no framing', () => {
-    expect(caddyfile).toMatch(/@notTelegramFrame not path \/telegram-frame\.html \/api\/graphql$/m)
+    expect(caddyfile).toMatch(
+      /@notTelegramFrame not path \/telegram-frame\.html \/api\/graphql \/partners \/partners\/\*$/m
+    )
     const gql = cspHeaders[2]?.value
     expect(gql).toContain("default-src 'none'")
     expect(gql).toContain("frame-ancestors 'none'")
@@ -211,6 +213,47 @@ describe('infra/Caddyfile Vue admin (/admin-vue/)', () => {
   })
 })
 
+describe('infra/Caddyfile partner portal (/partners, stack expansion 11.13)', () => {
+  const compose = readFileSync(join(root, 'infra/docker-compose.prod.yml'), 'utf8').replaceAll('\r\n', '\n')
+  const service = compose.slice(compose.indexOf('\n  partners:'), compose.indexOf('\n  # WordPress demo site'))
+  const site = caddyfile.slice(caddyfile.search(/^carsua\.app \{/m), caddyfile.search(/^cms\.carsua\.app \{/m))
+  const rows = (prefix: string): string =>
+    [...varRows]
+      .filter(([n]) => n.startsWith(prefix))
+      .map(([, v]) => v)
+      .join('; ')
+
+  it('proxies /partners to the portal before the api catch-all, with the verified visitor IP', () => {
+    expect(site).toMatch(/@partners path \/partners \/partners\/\*\r?\n\s*handle @partners \{/)
+    expect(site).toMatch(/reverse_proxy partners:8080 \{[^}]*header_up X-Forwarded-For \{client_ip\}/)
+    expect(site.indexOf('handle @partners')).toBeLessThan(site.indexOf('import api_upstream'))
+    expect(site.indexOf('handle @maint')).toBeLessThan(site.indexOf('handle @partners'))
+  })
+
+  it('has its own CSP: own scripts, styles and WebSocket only, nothing inline, eval or third party', () => {
+    const csp = rows('csp_partners_')
+    expect(csp).toContain("script-src 'self' 'report-sample';")
+    expect(csp).toContain("style-src 'self';")
+    expect(csp).toContain("connect-src 'self' wss://carsua.app;")
+    expect(csp).toContain("frame-ancestors 'self'")
+    expect(csp).not.toMatch(/unsafe-|https:/)
+  })
+
+  it('the internal listener takes the portal routes and keeps the visitor IP the portal sends', () => {
+    expect(caddyfile).toMatch(
+      /@portal path \/api\/auth\/me \/api\/partners\/\*\r?\n\s*handle @portal \{\s*import api_upstream \{http\.request\.header\.X-Forwarded-For\}/
+    )
+    expect(service).toMatch(/^\s*PARTNERS_API_URL: http:\/\/caddy:8081$/m)
+    expect(service).toMatch(/^\s*TRUST_PROXY: 'true'/m)
+  })
+
+  it('the portal has no route to the database network and keeps its form-token keys in a volume', () => {
+    expect(service).toMatch(/^\s*networks: \[edge\]$/m)
+    expect(service).toContain('partners_keys:/keys')
+    expect(service).not.toContain('env_file')
+  })
+})
+
 describe('infra/Caddyfile CMS vhost (cms.carsua.app, Phase 3 step 3.8)', () => {
   const vhost = (name: string): string => {
     const start = caddyfile.search(new RegExp(`^${name.replaceAll('.', '\\.')} \\{$`, 'm'))
@@ -273,7 +316,7 @@ describe('infra/Caddyfile console (console.carsua.app + the internal api listene
   it('the internal listener proxies the two console routes to the shared blue/green upstream and 404s the rest', () => {
     const internal = block('http://:8081')
     expect(internal).toMatch(/^\s*@console path \/api\/admin\/check \/api\/graphql$/m)
-    expect(internal).toMatch(/handle @console \{\s*import api_upstream\s*\}/)
+    expect(internal).toMatch(/handle @console \{\s*import api_upstream \{client_ip\}\s*\}/)
     expect(internal).toMatch(/handle \{\s*respond 404\s*\}/)
     expect(block('(api_upstream)')).toMatch(/reverse_proxy api-blue:3000 api-green:3000 \{[\s\S]*health_uri \/healthz/)
   })

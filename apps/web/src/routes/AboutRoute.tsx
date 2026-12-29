@@ -309,6 +309,7 @@ const SOURCES: readonly Source[] = [
   { key: 'llamaCpp', label: 'llama.cpp', url: 'https://github.com/ggml-org/llama.cpp', tile: 'bg-slate-500' },
   { key: 'nextjs', label: 'Next.js', url: 'https://nextjs.org', tile: 'bg-slate-700' },
   { key: 'wordpress', label: 'WordPress', url: 'https://wordpress.org', tile: 'bg-sky-700' },
+  { key: 'dotnet', label: '.NET', url: 'https://dotnet.microsoft.com', tile: 'bg-violet-700' },
   { key: 'resend', label: 'Resend', url: 'https://resend.com', tile: 'bg-slate-500' },
   { key: 'disqus', label: 'Disqus', url: 'https://disqus.com', tile: 'bg-slate-500' },
   {
@@ -470,6 +471,7 @@ const FEATURES = [
   'play',
   'relax',
   'account',
+  'partners',
   'copy',
   'discuss',
   'sharecard',

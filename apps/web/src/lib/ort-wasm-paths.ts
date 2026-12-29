@@ -1,11 +1,11 @@
-import asyncifyMjs from 'onnxruntime-web-dev/ort-wasm-simd-threaded.asyncify.mjs?url'
-import asyncifyWasm from 'onnxruntime-web-dev/ort-wasm-simd-threaded.asyncify.wasm?url'
-import plainMjs from 'onnxruntime-web-dev/ort-wasm-simd-threaded.mjs?url'
-import plainWasm from 'onnxruntime-web-dev/ort-wasm-simd-threaded.wasm?url'
+import asyncifyMjs from 'onnxruntime-web-transformers/ort-wasm-simd-threaded.asyncify.mjs?url'
+import asyncifyWasm from 'onnxruntime-web-transformers/ort-wasm-simd-threaded.asyncify.wasm?url'
+import plainMjs from 'onnxruntime-web-transformers/ort-wasm-simd-threaded.mjs?url'
+import plainWasm from 'onnxruntime-web-transformers/ort-wasm-simd-threaded.wasm?url'
 
 /**
  * Self-hosted onnxruntime-web runtime for transformers.js. By default it fetches the glue + wasm from cdn.jsdelivr.net and
- * runs the glue as a `blob:` script, both blocked by the strict CSP. `onnxruntime-web-dev` is the exact build transformers
+ * runs the glue as a `blob:` script, both blocked by the strict CSP. `onnxruntime-web-transformers` is the exact build transformers
  * pins (mixing it with the app's own onnxruntime-web would break the JS <-> wasm ABI).
  */
 export type OrtWasmPaths = { mjs: string; wasm: string }

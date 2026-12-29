@@ -28,7 +28,8 @@ const PARTNER_KEY_NOTE =
   `${PARTNER_KEY_TIER.medium.limit} requests a minute and ${PARTNER_KEY_TIER.long.limit} an hour per endpoint, ` +
   'here and on the MCP endpoint `/api/mcp`, within a daily quota per key (10 000 by default, resets at 00:00 UTC). ' +
   'Responses served from the CDN cache do not count. 401 `PARTNER_KEY_INVALID`: unknown or revoked key. ' +
-  '429 `PARTNER_KEY_QUOTA_EXCEEDED`: quota spent (`Retry-After` in seconds).'
+  '429 `PARTNER_KEY_QUOTA_EXCEEDED`: quota spent (`Retry-After` in seconds). ' +
+  'Create and manage keys, and see their usage, at https://carsua.app/partners (sign-in needed).'
 
 const SCHEMA_REF = /^#\/components\/schemas\/(.+)$/
 

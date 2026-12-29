@@ -13,7 +13,7 @@ calls behind our own API.
 | Area      | Choice                                                                                              | Note                                                                                                                                                                                                                                               |
 | --------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Repo      | single pnpm monorepo                                                                                | `apps/{web,api}`, `packages/{shared,db}`, `scripts/`                                                                                                                                                                                               |
-| Runtime   | Node 24 LTS · pnpm 12.30.1                                                                          | not Node 26 (LTS only Oct 2026)                                                                                                                                                                                                                    |
+| Runtime   | Node 24 LTS · pnpm 12.31.0                                                                          | not Node 26 (LTS only Oct 2026)                                                                                                                                                                                                                    |
 | Language  | TypeScript 6.0                                                                                      | **not 6.1+/7.x** — `typescript-eslint` peer caps at `<6.1`                                                                                                                                                                                         |
 | DB        | `postgres:18.6`                                                                                     | full-history table + materialized `current_registration` view                                                                                                                                                                                      |
 | ORM       | Drizzle 0.45.4 (pinned)                                                                             | **not 1.0.0-rc** — kit/zod satellites still on 0.4x. Revisit when npm `latest` is 1.x.                                                                                                                                                             |
@@ -56,7 +56,7 @@ by re-reading this section before bumping. `.github/dependabot.yml` `ignore` mir
 - **Accessibility guard rails** (added 2026-12-01, `docs/accessibility-plan.md` Step 2), all exact and all the current `latest`: `eslint-plugin-jsx-a11y@6.10.2` (root; its peer range stops at `eslint ^9` while we run ESLint 10.15, so `pnpm peers check` lists it and it works only because the flat `recommended` config does not call the removed `context.getFilename()`: re-run `pnpm lint` on every ESLint or plugin bump, and watch for a release that adds `^10`), `vitest-axe@0.1.0` (`apps/web`; last stable is from 2022, a `1.0.0-pre.5` exists; its `toHaveNoViolations` typings still augment the removed `Vi` namespace, so `src/test/axe.ts` asserts on a plain list instead) and `axe-core@4.14.1` (`apps/web`; the engine vitest-axe runs, same copy the Chrome audit used). Revisit trigger: jsx-a11y with an ESLint 10 peer, or vitest-axe 1.0 stable.
 
 - **react-easy-crop** (added 2026-12-11, `/fun-cards` photo picker, `docs/fun-cards-plan.md`): exact `6.3.0` in `apps/web/package.json` (no caret), the current `latest`, so not held back; pinned exactly because the crop maths feeds the card photo.
-- **pnpm** — we _are_ on `latest` (`12.30.1`, pinned in `packageManager`). This
+- **pnpm** — we _are_ on `latest` (`12.31.0`, pinned in `packageManager`). This
   machine's global launcher was broken (pnpm 10's self-management shim can't hand
   off to pnpm 12's layout, and pnpm 10 can't read a pnpm-12 lockfile); it was
   repointed at 12.3.4 directly. See `.claude/memory/pnpm-launcher-fix.md`.
@@ -78,7 +78,7 @@ by re-reading this section before bumping. `.github/dependabot.yml` `ignore` mir
   - JVM: Spring Boot `4.2.1`, Spring Modulith `2.2.0`, Gradle `9.9.4` (wrapper `distributionSha256Sum=b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b`). From the Boot BOM, no version of our own: Spring Framework 7.1.1, Security 7.2.1, Thymeleaf 3.1.7, JUnit Jupiter 6.1.3, Testcontainers 2.0.5, PostgreSQL JDBC 42.7.15. PDF libraries: step 10.3.
   - Java images: `eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:4b8048a40721206a8880e8cd3a6a699fb3d94be4afb5c8ff587bbd8b303149a1` (build, test), `eclipse-temurin:25.0.5.1_2-jre-noble@sha256:e1f573688f5faf6da5726c0edc3a52bfd8b160f512532ba3aa5a37a79d5c9ffb` (runtime); `gradle:9.9.4-jdk25-noble@sha256:54f0395d71dc22fdead6084b929a7ef5d1f355bd2c0837e544ecced86daa3341` only to generate the wrapper once.
   - .NET SDK `10.0.405` (`global.json`), runtime 10.0.16. Images: `mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60`, `mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled-extra@sha256:d423e62cc92855b5bfcd0ddde7d03d11731d5e689ec82f7e93a1756302a400a8` (partners: ICU).
-  - NuGet: `Microsoft.AspNetCore.Mvc.Testing` `10.0.16`, `xunit.v3` `4.0.4`, `bunit` `2.15.2`. A Phase 12 port picks `Npgsql` (10.x), `Dapper` and `Testcontainers.PostgreSql` again.
+  - NuGet: `Microsoft.AspNetCore.Mvc.Testing` `10.0.16`, `xunit.v3` `4.0.4`, `bunit` `2.16.3`. A Phase 12 port picks `Npgsql` (10.x), `Dapper` and `Testcontainers.PostgreSql` again.
   - Held back: **Java 25** and **.NET 10** (LTS lines).
 
 Everything else (React 19.3, React Router 8.4, Vite 8.3, vitest 5, Tailwind 4.3, TanStack
@@ -415,6 +415,7 @@ above once scoped, or dropped if research says no.
 - ✅ **Upload size limits (2026-12-21)** - see plan-done "Upload size limits, one named range per solution".
 - ✅ **Property-based fuzz tests (2026-12-21)** - `fast-check` in shared + api, first finding fixed (invisible characters in a pasted plate); see plan-done "Property-based fuzz tests, immune memory". Open (optional): a weekly random-seed fuzz run in `security.yml`.
   - [ ] After deploy: `curl -F image=@tiny.jpg https://carsua.app/api/recognize/plate/local` (file under 1 KiB) answers 400 and a 4.5 MB file answers 413 (Caddy or api, either is fine); a normal photo search and a photo share still work.
+- [ ] **Dependency bump (2026-12-29: `@huggingface/transformers` 4.4.0 on `onnxruntime-web` 1.31.1, `docx` 9.21.0, `react-i18next` 18, `nodemailer` 11).** After deploy (owner): on carsua.app an on-device translation (nl→uk) works with no `csp` or console errors; a Word export opens; a sign-in code mail arrives.
 - [ ] **Image scan fix (2026-12-28: CMS esbuild 0.28.2, domutils waiver passed to `security-images.yml`).** After deploy: the CMS admin opens and saves an entry; run "Security images" from the Actions tab, all five jobs green.
 - [x] (2026-12-28, GO: QAT file, first word median 3.5 s, 95 % 7.3 s) **Local chat model, speed check (`docs/local-llm-plan.md` session 2).** VPS step: `infra/vps/llm-bench.sh`.
 - [ ] **Translated `NO_ANSWER` and the chat notice (2026-12-28).** After deploy with `AI_CHAT_MODE=local_first` (owner): "Що таке відкликання (recall) авто?" shows no "Немаї відповіді"; Gemini takes over when the local model has no answer.
@@ -2168,16 +2169,19 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 11.2 Data spike: usable auction lots per catalog slug: NO-GO, 11.3-11.7 dropped (2026-12-29)
   - [x] 11.2a Remove the `valuation` skeleton (tests move to partners first), drop it from the CI matrix
   - [x] 11.8 Nest partner keys: tables, `GET/POST/DELETE /api/partners/keys` (5 per user, 10 000 / day default), 2026-12-29
-  - [ ] After deploy (11.8): the `deploy-api` log shows migration `0124` applied; `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/keys` prints `401`
+  - [ ] After deploy (11.8) (public 401 checked 2026-12-29; the log line is left): the `deploy-api` log shows migration `0124` applied; `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/keys` prints `401`
   - [x] 11.9a Nest key tier: `x-api-key` check, 300 / min + 3 000 / h per key on the public API + MCP, 10 000 / day quota in Redis, 2026-12-29
-  - [ ] After deploy (11.9a): the deploy's `caddy reload` passed; `docker compose restart vector` once (the deploy does not reload `vector.yaml`); from a non-browser client `curl -si -H 'x-api-key: cua_'$(printf 'a%.0s' $(seq 43)) https://carsua.app/api/stats?probe=1` is `401 PARTNER_KEY_INVALID` (a challenge page instead = Bot Fight Mode blocks partner servers, decide before 11.13); `docker compose logs caddy api-blue api-green | grep -c cua_aaaa` prints `0`
+  - [ ] After deploy (11.9a) (fake key = `401 PARTNER_KEY_INVALID` from a home connection 2026-12-29; VPS checks left): the deploy's `caddy reload` passed; `docker compose restart vector` once (the deploy does not reload `vector.yaml`); from a non-browser client `curl -si -H 'x-api-key: cua_'$(printf 'a%.0s' $(seq 43)) https://carsua.app/api/stats?probe=1` is `401 PARTNER_KEY_INVALID` (a challenge page instead = Bot Fight Mode blocks partner servers, decide before 11.13); `docker compose logs caddy api-blue api-green | grep -c cua_aaaa` prints `0`
   - [x] 11.9b Nest usage: counters flushed hourly to `app.api_key_usage`, `GET /api/partners/usage` (30 UTC days), 2026-12-29
-  - [ ] After deploy (11.9b): `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/usage` prints `401`; an hour after the deploy `docker compose logs api-blue api-green | grep -c 'Partner usage flush failed'` prints `0`
+  - [ ] After deploy (11.9b) (public 401 checked 2026-12-29; the flush log is left): `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/usage` prints `401`; an hour after the deploy `docker compose logs api-blue api-green | grep -c 'Partner usage flush failed'` prints `0`
   - [x] 11.10 Portal shell: Blazor static SSR, cookie -> `/api/auth/me`, overview in ua / ru / en, 2026-12-29
   - [x] 11.11 Portal: keys + docs pages, 2026-12-29
   - [x] 11.11a One project: `Carsua.Shared` merged into `Carsua.Partners`, unused database code removed (2026-12-29)
   - [x] 11.12 Portal: usage page (streamed tables, interactive chart island), 2026-12-29
-  - [ ] 11.13 Prod (portal): compose, Caddy `/partners/*` with Blazor CSP / WebSocket, headers test
+  - [x] 11.13 Prod (portal): compose, Caddy `/partners/*` with Blazor CSP / WebSocket, headers test (built 2026-12-29, awaiting deploy)
+  - [ ] After deploy (11.13): on the first run `deploy-partners` fails at the pull: set the GHCR package `carsua-partners` to Public, then Deploy with `components = partners`; `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/partners` prints `200`
+  - [ ] After deploy (11.13): signed in on https://carsua.app/partners create a key, call `/api/stats` with it, see it on Usage, revoke it; the browser console shows the WebSocket connected and no CSP error (a Cloudflare-injected script would show here); once in a browser that visited carsua.app before, after accepting the update, `/partners` is not the SPA
+  - [ ] After deploy (11.13): on the VPS `docker stats --no-stream` shows `partners` well under 256 MiB; run Actions > "Security images" once (includes `carsua-partners`)
 - [ ] Phase 12 (optional, plan 2026-12-19): core API rewrite in Spring / .NET / FastAPI, folded in from [docs/alt-backends-plan.md](docs/alt-backends-plan.md); prod stays NestJS
   - [ ] 12.1 Plate vectors, goldens recorder, 501 parity decision
   - [ ] 12.2a / 12.2b Conformance suite (healthz, plate, VIN, errors; then stats, search, headers, 429)
@@ -2241,6 +2245,10 @@ Baseline (2026-12-01, real browser) confirmed the keyboard/name/landmark leads a
 - [ ] Console (found 2026-12-09, prod): a CSP error blocks an inline script on every page (probably injected by Cloudflare: Rocket Loader / email obfuscation / Insights, check the CF dashboard) and one `ERR_BLOCKED_BY_RESPONSE.NotSameOrigin` image on `/cars/volkswagen/golf`; CLS 0.18 there
 - [ ] Search result quality (found 2026-12-09, low priority): card snippets repeat the title; unrelated filler catalog cards under symptom queries (BYD Seagull, Haval M6); the "how to check a VIN" help card links to `/` instead of a `/read/*` guide; the "Tesla" make card is labelled "MODEL"; "Similar models" includes "Volkswagen Gol" and a junk "Volkswagen VW" entry and repeats "Other models of the make"
 - [ ] Optional (portfolio / team use): document `components/ui` + the `@theme` tokens as a component library page (a `/design` admin route or Storybook, owner picks) and write `docs/frontend-architecture.md` for a new team member (layers, state rules, i18n packs, offline contracts, testing pyramid, a11y gates, security headers; links, no duplication of CLAUDE.md rules)
+
+## Voice input (TinyASR) + Listen button (plan 2026-12-29, nothing built)
+
+- [ ] Speak instead of typing in search and chat (our own `asr` service on the VPS), Listen button on chat replies: 10 sessions in [docs/voice-plan.md](docs/voice-plan.md) (progress is ticked there)
 
 ## Later, conditional
 

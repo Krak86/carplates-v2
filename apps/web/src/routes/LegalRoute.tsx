@@ -29,7 +29,7 @@ const SOURCES_LINK_SECTIONS: readonly string[] = ['registry', 'thirdParty', 'dat
 
 /** Sections followed by a table: row ids (i18n keys `legal.privacy.<section>.<id>.n|p|k`) and whether a purpose column exists. */
 const TABLES: Record<string, { rows: readonly string[]; purpose: boolean }> = {
-  cookies: { rows: ['sid', 'did', 'cf', 'gstate', 'google', 'telegram'], purpose: true },
+  cookies: { rows: ['sid', 'did', 'lang', 'af', 'cf', 'gstate', 'google', 'telegram'], purpose: true },
   retention: { rows: ['sessions', 'codes', 'tombstones', 'photos', 'account', 'backups', 'processors'], purpose: false }
 }
 
