@@ -1,6 +1,6 @@
 # .NET service (`services/dotnet`)
 
-Optional .NET 10 service (plan: `docs/stack-expansion-plan.md` "Phase 11", rules: `.claude/rules/dotnet.md`). Nothing in `apps/web` or `apps/api` depends on it, and it is not deployed yet.
+Optional .NET 10 service (plan: `docs/stack-expansion-plan.md` "Phase 11", rules: `.claude/rules/dotnet.md`). Nothing in `apps/web` or `apps/api` depends on it. In production it is https://carsua.app/partners (`docs/deploy.md` "Partner portal").
 
 | Project           | What                                                                 | Image             | Local                          |
 | ----------------- | -------------------------------------------------------------------- | ----------------- | ------------------------------ |

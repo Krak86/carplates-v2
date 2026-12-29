@@ -5654,3 +5654,10 @@ choices: `docs/stack-expansion-plan.md` 11.9a. Usage flush and `GET /api/partner
 
 `/partners/usage`: per-key totals and a day-by-day table of the last 30 UTC days (streamed), and an SVG bar chart as an interactive-server
 island. Choices and handoff: `docs/stack-expansion-plan.md` 11.12. No release entry: users reach the portal at 11.13.
+
+## Partner portal on prod, stack expansion 11.13 (2026-12-29)
+
+Compose service `partners`, Caddy `/partners*` with its own CSP, the `:8081` listener passing the visitor's IP for the portal's two
+routes, `deploy-partners.yml` (last in the order), image in the weekly scan and release check, `/admin` card, portal link in the public
+API doc, privacy texts (key data, `carsua_lang`, `carsua_af`), release entry and About. Choices and handoff:
+`docs/stack-expansion-plan.md` 11.13.

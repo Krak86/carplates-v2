@@ -256,10 +256,14 @@ days; absolute values with `GREATEST`, so blue + green or a re-run cannot double
 `today` and `days` over the last 30 UTC days (newest first, days without requests left out); the three counter days are read from
 the counter as well as the table, the higher wins. Table rows are never pruned.
 
-**Partner portal** (11.10, `services/dotnet/src/Carsua.Partners`, `/partners`, not deployed yet): Blazor static SSR, ua / ru / en.
+**Partner portal** (11.10, `services/dotnet/src/Carsua.Partners`, `/partners`): Blazor static SSR, ua / ru / en.
 It forwards only `carsua_sid` and the client IP to `GET /api/auth/me` (`Components/Shared/SessionGate`): anonymous = sign-in link,
 API down = 503 notice. `/partners/keys` (11.11) lists, creates (key shown once, in the POST answer) and revokes (two steps) through `/api/partners/keys`, antiforgery token bound to the session; `/partners/docs` is public (limits, OpenAPI page, WordPress plugin). `/partners/usage` (11.12) streams the tables of `GET /api/partners/usage` (days without requests filled in by `Usage/UsageWindow`) with an interactive-server SVG chart; it is the only page with a script (`blazor.web.js`, script and circuit under `/partners/`), and the chart gets its data as parameters: a circuit has no cookie. Env: `PARTNERS_API_URL`, `PARTNERS_SIGN_IN_URL`, `TRUST_PROXY`, optional `PARTNERS_OPENAPI_URL` / `PARTNERS_KEYS_DIR` (`services/dotnet/README.md`). Its CSS copies
 the color tokens of `global.css`.
+On prod (11.13) it is the compose service `partners` (`edge` only, no secrets, volume `partners_keys`). Caddy sends `/partners` and
+`/partners/*` to it with a CSP of its own (`csp_partners_*`: no third-party, inline or eval), and it calls the api through `http://caddy:8081`,
+where `/api/auth/me` and `/api/partners/*` keep the `X-Forwarded-For` it sends, so the api throttles by the visitor. A new route the portal
+calls must be added to that `@portal` matcher. The web's service worker never answers `/partners` with the SPA shell (`vite.config.ts`).
 
 **Settings** (`/settings`, tabs; `apps/api/src/settings/`, `store/settings-store.ts`, `use-user-settings-actions.ts`): one JSON
 document per user in `app.user_settings` (migration 0036), schema `userSettingsSchema` in `account.ts` — new tabs add fields there.

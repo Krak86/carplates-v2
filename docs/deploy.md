@@ -60,7 +60,7 @@ in a fixed order (+ a manual "Run workflow" button on it: `components`, `sync_on
 ### Deploy order
 
 ```
-changes -> ci (once) -> build api | ingest | alpr | web | cms | console | wp (parallel) -> deploy api -> ingest -> alpr -> web -> cms -> console -> wp
+changes -> ci (once) -> build api | ingest | alpr | web | cms | console | wp | partners (parallel) -> deploy api -> ingest -> alpr -> web -> cms -> console -> wp -> partners
 ```
 
 - **All builds before any deploy.** CI runs once; every changed image / the web bundle is built first. A failed build (or CI) means nothing reaches the VPS.
@@ -447,6 +447,16 @@ Backblaze B2 is **not** involved (it only holds the `carsua-logs` archive); no n
 7. **Cloudflare Access** - Zero Trust → Access controls → Applications → Add → Self-hosted: application domain `cms.carsua.app`, path `admin*` (also add `admin/*` if the form wants a pattern); policy Allow, include your emails (one-time PIN or Google); session about 24 h. Leave `/api/*`, `/_health` and the media domain public (the API is read-only and published-only). Expected: opening `https://cms.carsua.app/admin` asks for the Access login first. Strapi's admin back end also answers at `/content-manager`, `/upload`, `/i18n` (admin-JWT protected, not behind Access): step 3.8 / Phase 8 check them.
 8. **First admin** (after the 3.8 deploy): open `https://cms.carsua.app/admin` through Access, create the super admin, then Settings → API Tokens → create the `builds` token (see below), and upload one image to check R2 (`curl -I` the returned `https://media.carsua.app/...` URL: 200, and no file under `public/uploads` in the container).
 9. **Later, not now**: Cloudflare Pages deploy hook (Phase 5) and console revalidate secret (Phase 6) for step 3.7's webhooks; Astro / Next build token variables.
+
+## Partner portal (`carsua.app/partners`, stack expansion 11.13)
+
+Blazor app (`services/dotnet`) in the container `partners` (image `ghcr.io/…/carsua-partners`, port 8080, `mem_limit: 256m`, on `edge` only). No secrets and no database.
+
+- **Deploy:** `deploy.yml` component `partners` → [deploy-partners.yml](../.github/workflows/deploy-partners.yml) → [deploy-partners.sh](../infra/vps/deploy-partners.sh), last in the order. Not blue/green. The Caddy part ships with the `api` component. A compose-only edit needs a manual run with `components = partners`.
+- **Path:** Caddy `/partners*` → `partners:8080`; the portal → `http://caddy:8081` → the api (`/api/auth/me`, `/api/partners/*`), keeping the visitor's IP.
+- **Volume** `partners_keys` holds the form-token keys; losing it only invalidates forms that are open.
+- **First deploy only:** GHCR creates the package private, so the pull fails; set `carsua-partners` to Public and run Deploy with `components = partners`.
+- **Check:** `https://carsua.app/partners` answers 200; on the VPS `docker ps` shows the container healthy (this proves the server is up, not that it reaches the api: sign in to check that).
 
 ## Mail queue (BullMQ on the shared Redis, 2026-11-22)
 
