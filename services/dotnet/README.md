@@ -11,7 +11,23 @@ Optional .NET 10 service (plan: `docs/stack-expansion-plan.md` "Phase 11", rules
 ```sh
 pnpm dotnet:docker   # build the image and wait until healthy
 pnpm dotnet:down
+docker compose -f infra/docker-compose.yml --profile dotnet logs -f partners
 ```
+
+There is no hot reload: after a code change run `pnpm dotnet:docker` again. If the editor underlines code that the Docker build accepts (seen after moving files), run **Developer: Reload Window** in VS Code.
+
+## Try it in the browser
+
+1. `pnpm dotnet:docker`, and `pnpm dev` for the API and the web.
+2. Sign in at http://localhost:5173/login by email with a fresh `@example.com` address; the code is in Mailpit at http://localhost:8025 (no mail: see "Signed in, against a local API" below).
+3. Open http://localhost:8092/partners: it shows you as signed in.
+4. On **Keys**, create a key and copy it (shown once).
+5. Call the API with it, expect `200` (PowerShell: `curl.exe`):
+   ```sh
+   curl -i -H "x-api-key: <your key>" http://localhost:3000/api/stats
+   ```
+6. Revoke the key and repeat the call: expect `401`.
+7. Check the **Docs** page, the ua / ru / en switch and sign-out.
 
 ## Test
 
@@ -27,6 +43,8 @@ The tests alone, without `trivy` (from the repo root):
 docker build --target test -f services/dotnet/partners.Dockerfile --build-context contracts=contracts \
   --build-context fixtures=packages/shared/src/__fixtures__ services/dotnet
 ```
+
+A successful build means the tests passed. To see the counts, or to rerun when nothing changed, add `--progress=plain --no-cache-filter test`.
 
 ### Signed in, against a local API
 
