@@ -2245,6 +2245,10 @@ Baseline (2026-12-01, real browser) confirmed the keyboard/name/landmark leads a
 - [ ] Search result quality (found 2026-12-09, low priority): card snippets repeat the title; unrelated filler catalog cards under symptom queries (BYD Seagull, Haval M6); the "how to check a VIN" help card links to `/` instead of a `/read/*` guide; the "Tesla" make card is labelled "MODEL"; "Similar models" includes "Volkswagen Gol" and a junk "Volkswagen VW" entry and repeats "Other models of the make"
 - [ ] Optional (portfolio / team use): document `components/ui` + the `@theme` tokens as a component library page (a `/design` admin route or Storybook, owner picks) and write `docs/frontend-architecture.md` for a new team member (layers, state rules, i18n packs, offline contracts, testing pyramid, a11y gates, security headers; links, no duplication of CLAUDE.md rules)
 
+## Voice input (TinyASR) + Listen button (plan 2026-12-29, nothing built)
+
+- [ ] Speak instead of typing in search and chat (our own `asr` service on the VPS), Listen button on chat replies: 10 sessions in [docs/voice-plan.md](docs/voice-plan.md) (progress is ticked there)
+
 ## Later, conditional
 
 Checked and skipped: Derzhstat "Транспорт України" yearbook (2026-11-05) - national transport activity totals, no vehicle/fleet/accident data; see `docs/DATASETS_PLAN.md` "Skipped (with reason)".
