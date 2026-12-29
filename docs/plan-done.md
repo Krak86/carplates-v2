@@ -5661,3 +5661,7 @@ Compose service `partners`, Caddy `/partners*` with its own CSP, the `:8081` lis
 routes, `deploy-partners.yml` (last in the order), image in the weekly scan and release check, `/admin` card, portal link in the public
 API doc, privacy texts (key data, `carsua_lang`, `carsua_af`), release entry and About. Choices and handoff:
 `docs/stack-expansion-plan.md` 11.13.
+
+## Chat notice and model "?" after a handover (2026-12-29)
+
+`GET /api/chat/status` adds `localModel`, so mixed modes show a notice naming our model and Gemini (it showed Gemini only). The first assistant's chip keeps its "?" after a handover, worded as "which model was asked".

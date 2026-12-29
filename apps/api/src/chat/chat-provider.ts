@@ -8,6 +8,8 @@ export const CHAT_PROVIDER = Symbol('CHAT_PROVIDER')
 export type ChatProvider = {
   /** `false` = no question can reach Google; absent counts as true. */
   readonly usesGoogle?: boolean
+  /** Name of our own model, when this provider may answer with it. */
+  readonly localModel?: string
   /** Yields `token` / `tool_*` / `sources` events; the service adds `done` and maps errors. Must stop when `signal` aborts. Fills the model side of `trace` (chunks, tools, calls, tokens) when given. */
   stream(request: ChatRequest, signal: AbortSignal, trace?: ChatTrace): AsyncIterable<ChatEvent>
 }

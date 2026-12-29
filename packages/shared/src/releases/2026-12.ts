@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-29',
-    version: 'v2.2173',
+    version: 'v2.2176',
     items: [
+      item(
+        'improved',
+        'ШІ-чат: повідомлення вгорі називає нашу власну модель поряд із Google Gemini, а коли приєднується другий помічник, «?» є біля обох',
+        'ИИ-чат: сообщение вверху называет нашу собственную модель рядом с Google Gemini, а когда присоединяется второй помощник, «?» есть у обоих',
+        'AI chat: the notice at the top names our own model next to Google Gemini, and when a second assistant joins, both keep their "?"'
+      ),
       item(
         'new',
         'Партнерський портал carsua.app/partners: увійдіть і створіть API-ключ для своїх інтеграцій - з вищими лімітами на публічному API та MCP і графіком використання по днях',

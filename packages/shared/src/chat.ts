@@ -62,7 +62,9 @@ export const chatStatusSchema = z.object({
   enabled: z.boolean(),
   reason: z.enum(CHAT_DISABLED_REASONS).optional(),
   /** `false` = no question reaches Google (`AI_CHAT_MODE=local`); absent = it may, so the notice must say so. */
-  google: z.boolean().optional()
+  google: z.boolean().optional(),
+  /** Name of our own model when it may answer (the notice names it); absent = Gemini only. */
+  localModel: z.string().max(100).optional()
 })
 export type ChatStatus = z.infer<typeof chatStatusSchema>
 

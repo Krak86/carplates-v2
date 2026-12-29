@@ -146,7 +146,7 @@ export default function ChatMessage({
           className={cn('flex flex-wrap items-center gap-1.5 text-xs text-[var(--color-muted)]', isUser && 'sr-only')}
         >
           {isUser ? t('chat.you') : `${personaName} · ${typing && !handover ? t('chat.typing') : t('chat.assistant')}`}
-          {!isUser && handover && asked && <ChatModelBadge model={asked} />}
+          {!isUser && handover && asked && <ChatModelBadge model={asked} details asked />}
           {!isUser && !handover && model && <ChatModelBadge model={model} details />}
         </span>
         {handover ? (

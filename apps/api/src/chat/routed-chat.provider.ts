@@ -54,6 +54,10 @@ export class RoutedChatProvider implements ChatProvider {
     return this.options.mode !== 'local'
   }
 
+  get localModel(): string | undefined {
+    return this.options.mode === 'gemini' ? undefined : LOCAL_MODEL_NAME
+  }
+
   async *stream(request: ChatRequest, signal: AbortSignal, trace?: ChatTrace): AsyncGenerator<ChatEvent> {
     const turn = { request, signal, trace }
     const options = this.options

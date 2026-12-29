@@ -22,6 +22,8 @@ describe('ChatService.status', () => {
     expect(new ChatService(null).status('UA')).toEqual({ enabled: false, reason: 'disabled' })
     const local = { usesGoogle: false, stream: new FakeChatProvider().stream }
     expect(new ChatService(local).status('UA')).toEqual({ enabled: true, google: false })
+    const mixed = { usesGoogle: true, localModel: 'small', stream: new FakeChatProvider().stream }
+    expect(new ChatService(mixed).status('UA')).toEqual({ enabled: true, localModel: 'small' })
   })
 
   it('answers region for a blocked country, before anything else', () => {
