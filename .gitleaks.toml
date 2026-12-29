@@ -23,3 +23,12 @@ paths = ['''^packages/shared/src/motQuery\.test\.ts$''', '''^apps/web/src/compon
 description = "Model-key data files (car labels, Wikimedia manifest)"
 targetRules = ['generic-api-key']
 paths = ['''^services/alpr/wikimedia-manifest\.json$''', '''^services/alpr/models/car_labels\.json$''']
+
+# Made-up partner key that the log-redaction cases feed in to prove it gets masked. It is in git history, so it is allowlisted here.
+# condition = "AND": only this exact value, only in these two files.
+[[allowlists]]
+description = "Fake x-api-key in log-redaction fixtures"
+targetRules = ['generic-api-key']
+condition = "AND"
+paths = ['''^packages/shared/src/__fixtures__/log-lines\.txt$''', '''^infra/vector\.yaml$''']
+regexes = ['''^cua_A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5xyz$''']
