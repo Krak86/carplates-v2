@@ -6,7 +6,7 @@
   "license": "MIT",
   "author": "Ruslan Korkin <rukrak86@gmail.com>",
   "type": "module",
-  "packageManager": "pnpm@12.30.1",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=24 <25",
     "pnpm": ">=12"
@@ -229,7 +229,7 @@
   },
   "devDependencies": {
     "@eslint/js": "catalog:",
-    "@tanstack/eslint-plugin-query": "^5.108.9",
+    "@tanstack/eslint-plugin-query": "^5.109.0",
     "@vitest/coverage-v8": "5.1.2",
     "concurrently": "^10.1.0",
     "eslint": "catalog:",

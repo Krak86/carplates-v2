@@ -15,7 +15,7 @@
   "dependencies": {
     "@carplates/shared": "workspace:*",
     "@graphql-typed-document-node/core": "3.3.0",
-    "@tanstack/vue-query": "5.108.9",
+    "@tanstack/vue-query": "5.109.0",
     "graphql": "catalog:",
     "pinia": "4.1.1",
     "vue": "3.5.48",
@@ -42,6 +42,6 @@
     "typescript-eslint": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
-    "vue-tsc": "3.4.4"
+    "vue-tsc": "3.4.5"
   }
 }
