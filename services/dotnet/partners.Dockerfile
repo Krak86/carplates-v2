@@ -22,8 +22,8 @@ COPY tests/Carsua.Shared.Tests tests/Carsua.Shared.Tests
 COPY tests/Carsua.Partners.Tests tests/Carsua.Partners.Tests
 COPY --from=fixtures log-lines.txt tests/Carsua.Shared.Tests/Fixtures/
 COPY tests/Carsua.Partners.Tests/integration-test.sh ./
-RUN dotnet test --project tests/Carsua.Shared.Tests --configuration Release --no-restore --filter-not-trait Category=Integration \
-  && dotnet test --project tests/Carsua.Partners.Tests --configuration Release --no-restore
+RUN dotnet test --project tests/Carsua.Shared.Tests --configuration Release --no-restore \
+  && dotnet test --project tests/Carsua.Partners.Tests --configuration Release --no-restore --filter-not-trait Category=Integration
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled-extra@sha256:d423e62cc92855b5bfcd0ddde7d03d11731d5e689ec82f7e93a1756302a400a8 AS runtime
 WORKDIR /app

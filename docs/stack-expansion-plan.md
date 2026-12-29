@@ -59,7 +59,7 @@ Goal: learn new tech on the latest versions while reusing the current stack: pnp
 Added 2026-12-19 (Phases 9-12, not created yet):
 
 - `services/spring`: Spring Boot 4.2 on Java 25, one image `carsua-spring` run as two compose services (profiles `render`, `console`). Gradle build, **not** in the pnpm workspace (no `package.json`), built and tested through Docker only. Same placement rule as `services/alpr`.
-- `services/dotnet`: one solution, image `carsua-partners` (Blazor Web App); the `carsua-valuation` skeleton goes at 11.2a. No `package.json`, Docker-only.
+- `services/dotnet`: one solution, image `carsua-partners` (Blazor Web App); the `carsua-valuation` skeleton was removed at 11.2a. No `package.json`, Docker-only.
 - `contracts/schemas/`: JSON Schemas generated from the shared Zod schemas (`pnpm export:contracts`, step 9.1). Spring and .NET read them in tests; TypeScript stays the source of truth.
 
 Added 2026-12-19 (Phase 13, optional, not created yet): `packages/microsoft` (Entra token, Graph and Dataverse clients, Zod schemas; used by `apps/api` and `scripts`) and `integrations/` (committed Power Platform connector, Power BI template, Dataverse solution, SharePoint provisioning script, Copilot Studio notes; no secrets, no build).
@@ -112,7 +112,7 @@ Root TS stays 5.9 (the PLAN.md pin). Optional side quest: the root could move to
 | Blazor Web App (ASP.NET Core 10)                           | ✅ Microsoft's main web UI investment; the 10.0 script is much smaller than before                                          | static SSR + interactive server islands only where needed        | Razor Pages + htmx (also supported, page-centric forms)                       |
 | Npgsql + Dapper, xUnit + Testcontainers for .NET, bUnit    | ✅ 2026-12-28 (PLAN.md "Version pins")                                                                                      | **pinned at 9.3**, plain SQL like `apps/api`                     | EF Core                                                                       |
 
-Memory on the 12 GB VPS (JVM and .NET numbers from public benchmarks, to be measured at 10.7 / 11.7): a Spring app on the JVM peaks around 300-400 MB (a GraalVM native image would be ~120 MB, but slower builds and reflection limits), a .NET Minimal API about 80-150 MB. Limits to set: `spring-render` 384m, `spring-console` 512m, `partners` 256m.
+Memory on the 12 GB VPS (JVM and .NET numbers from public benchmarks, to be measured at 10.7 / 11.13): a Spring app on the JVM peaks around 300-400 MB (a GraalVM native image would be ~120 MB, but slower builds and reflection limits), a .NET Minimal API about 80-150 MB. Limits to set: `spring-render` 384m, `spring-console` 512m, `partners` 256m.
 
 Step 0.2 below re-runs this check (`npm view <pkg> version peerDependencies engines`) right before each phase. Exact versions are pinned, never `latest`, and recorded in PLAN.md "Version pins".
 
@@ -426,9 +426,13 @@ One job: the **Blazor partner portal** (`/partners/*`, the typical .NET frontend
 
   **11.2 done (2026-12-29):** NO-GO, confirmed by the owner (decisions log). 11.3-11.7 are dropped (numbers not reused). The `valuation` skeleton and its CI matrix entry stay until 11.2a. Next = 11.2a.
 
-- [ ] 11.2a Remove the valuation skeleton: first move the `Carsua.Shared` data-source Testcontainers tests to the partners test project (its `integration-test.sh` is just `true` today), then delete `Carsua.Valuation` and its tests, Dockerfile and compose service, and drop `valuation` from the `dotnet` matrix in `apps.yml`; clean the mentions in `Carsua.slnx`, `package.json` (`dotnet:docker` / `dotnet:down`), `security.yml`, `infra/ci/security-check.mjs`, `services.ts`, `local-setup.md`, Dependabot, the README, `dotnet.md` and PLAN.md "Version pins".
+- [x] 11.2a Remove the valuation skeleton: first move the `Carsua.Shared` data-source Testcontainers tests to the partners test project (its `integration-test.sh` is just `true` today), then delete `Carsua.Valuation` and its tests, Dockerfile and compose service, and drop `valuation` from the `dotnet` matrix in `apps.yml`; clean the mentions in `Carsua.slnx`, `package.json` (`dotnet:docker` / `dotnet:down`), `security.yml`, `infra/ci/security-check.mjs`, `services.ts`, `local-setup.md`, Dependabot, the README, `dotnet.md` and PLAN.md "Version pins".
 
   **For 11.2a:** the moved tests need the Docker socket to run, so without the owner's permission they can only be built (`test` stage), not executed: say so, or let the `dotnet` job on GitHub run them. The partners `test` stage must get everything they need (`CARSUA_POSTGRES_IMAGE`, the named build contexts, the Testcontainers package in its lock file).
+
+  **Handoff (2026-12-29, 11.2a done):** `services/dotnet` is `Carsua.Shared` + `Carsua.Partners`; `DataSourceTests` are in `Carsua.Partners.Tests/Data`. Verified: partners `test` stage (78 + 3 tests; the integration filter lists the 2 moved ones), container `healthy`. **The 2 Testcontainers tests have still never run** (`service-test.sh` not run). `AddCarsuaDatabase` now has no running consumer (the portal has no database): decide its fate before 11.13. Next = 11.8.
+
+  **For 11.8:** Nest, shared and `packages/db` only; nothing in `services/dotnet` changes. Skills: `nestjs-new-endpoint`, `postgres-best-practices` (before the migration), `vps-deploy-change` (a migration that deploys), `docs-after-feature`. Latest migration at 11.2a: `0123_chat_traces_model.sql` (check for newer). The key tier, usage counters and `GET /api/partners/usage` are 11.9, not this step. The dev DB holds real data (24.7 M registrations): the real-data rule in `CLAUDE.md` applies.
 
 - [ ] 11.8 Nest partner keys (`nestjs-new-endpoint`): migration `app.partner_api_keys` (hash, prefix, name, quota, revoked_at) + `app.api_key_usage` (key, day, count), `PartnersService`, `GET / POST / DELETE /api/partners/keys` for a signed-in user, key shown once; unit + int tests.
 - [ ] 11.9 Nest key tier: `x-api-key` as the throttler tracker with a higher tier on the public API and MCP (Redis store), usage counters flushed daily to `app.api_key_usage`, `GET /api/partners/usage`, public API doc updated; tests.

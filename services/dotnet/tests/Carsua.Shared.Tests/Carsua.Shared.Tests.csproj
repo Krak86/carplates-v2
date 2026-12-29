@@ -4,7 +4,6 @@
     <UseAppHost>true</UseAppHost>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
   <ItemGroup>

@@ -47,13 +47,6 @@ export const SERVICES = [
     what: 'plate / VIN photo recognition, face blur'
   },
   {
-    id: 'valuation',
-    group: 'dotnet',
-    port: 8091,
-    url: 'http://localhost:8091/healthz',
-    what: '.NET valuation service, `pnpm dotnet:docker`'
-  },
-  {
     id: 'partners',
     group: 'dotnet',
     port: 8092,

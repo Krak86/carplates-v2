@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
-  <PropertyGroup>
-    <!-- The plain chiseled image has no ICU. -->
-    <InvariantGlobalization>true</InvariantGlobalization>
-  </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="../Carsua.Shared/Carsua.Shared.csproj" />
-  </ItemGroup>
-</Project>

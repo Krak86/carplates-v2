@@ -5,7 +5,7 @@ using Npgsql;
 using Testcontainers.PostgreSql;
 using Xunit;
 
-namespace Carsua.Shared.Tests.Data;
+namespace Carsua.Partners.Tests.Data;
 
 [Trait("Category", "Integration")]
 public sealed class DataSourceTests : IAsyncLifetime

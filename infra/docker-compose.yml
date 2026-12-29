@@ -204,37 +204,16 @@ services:
       - ../apps/wp-carsua/dist:/plugin:ro # carsua.zip
     logging: *logging
 
-  # Optional, profile `dotnet`: the .NET services (services/dotnet/README.md), built from their Dockerfiles; no SDK on the host.
-  # `pnpm dotnet:docker`. Valuation on http://localhost:8091/healthz, the partner portal on http://localhost:8092/partners.
-  valuation:
-    build: &dotnet-build
+  # Optional, profile `dotnet`: the .NET service (services/dotnet/README.md), built from its Dockerfile; no SDK on the host.
+  # `pnpm dotnet:docker`. The partner portal is on http://localhost:8092/partners.
+  partners:
+    build:
       context: ../services/dotnet
-      dockerfile: valuation.Dockerfile
+      dockerfile: partners.Dockerfile
       additional_contexts:
         contracts: ../contracts
         migrations: ../packages/db/migrations
         fixtures: ../packages/shared/src/__fixtures__
-    image: carsua-valuation:dev
-    profiles: [dotnet]
-    restart: unless-stopped
-    depends_on:
-      postgres: { condition: service_healthy }
-    environment:
-      DATABASE_URL: postgres://carplates:carplates@postgres:5432/carplates
-    ports:
-      - '127.0.0.1:8091:8080'
-    read_only: true
-    tmpfs: [/tmp]
-    cap_drop: [ALL]
-    security_opt: ['no-new-privileges:true']
-    mem_limit: 256m
-    stop_grace_period: 30s
-    logging: *logging
-
-  partners:
-    build:
-      <<: *dotnet-build
-      dockerfile: partners.Dockerfile
     image: carsua-partners:dev
     profiles: [dotnet]
     restart: unless-stopped
