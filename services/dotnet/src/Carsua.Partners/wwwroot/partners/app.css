@@ -224,3 +224,133 @@ h2 {
   align-items: center;
   gap: 1rem;
 }
+
+/* Usage */
+.field select {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll.tall {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  overflow-wrap: normal;
+}
+
+th,
+td {
+  padding: 0.375rem 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.tall thead th {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
+}
+
+.tall tbody th {
+  white-space: nowrap;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout {
+  font-weight: 700;
+}
+
+.plot {
+  display: flex;
+  gap: 0.5rem;
+  height: 12rem;
+  padding-top: 0.5rem;
+}
+
+.scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  min-width: 2rem;
+  font-size: 0.75rem;
+  line-height: 0;
+  color: var(--color-muted);
+}
+
+.bars {
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+}
+
+.bars .grid,
+.bars .baseline {
+  stroke: var(--color-border);
+}
+
+.bars .baseline {
+  stroke: var(--color-muted);
+}
+
+.bars .bar {
+  fill: var(--color-primary);
+}
+
+.bars .day {
+  fill: color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
+.bars .hit {
+  fill: transparent;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 2.5rem;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.slider {
+  width: 100%;
+  accent-color: var(--color-primary);
+}
+
+.reconnect {
+  display: none;
+  position: fixed;
+  inset: auto 0 0 0;
+  padding: 0 1rem;
+  border-top: 1px solid var(--color-danger);
+  background: var(--color-surface);
+}
+
+.reconnect:is(
+  .components-reconnect-show,
+  .components-reconnect-retrying,
+  .components-reconnect-paused,
+  .components-reconnect-failed,
+  .components-reconnect-rejected
+) {
+  display: block;
+}

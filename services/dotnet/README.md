@@ -2,9 +2,9 @@
 
 Optional .NET 10 service (plan: `docs/stack-expansion-plan.md` "Phase 11", rules: `.claude/rules/dotnet.md`). Nothing in `apps/web` or `apps/api` depends on it, and it is not deployed yet.
 
-| Project           | What                                                          | Image             | Local                          |
-| ----------------- | ------------------------------------------------------------- | ----------------- | ------------------------------ |
-| `Carsua.Partners` | Blazor Web App, static SSR; overview, keys, docs; no database | `carsua-partners` | http://localhost:8092/partners |
+| Project           | What                                                                 | Image             | Local                          |
+| ----------------- | -------------------------------------------------------------------- | ----------------- | ------------------------------ |
+| `Carsua.Partners` | Blazor Web App, static SSR; overview, keys, usage, docs; no database | `carsua-partners` | http://localhost:8092/partners |
 
 ## Run (Docker only, no SDK on the host)
 
@@ -26,8 +26,9 @@ There is no hot reload: after a code change run `pnpm dotnet:docker` again. If t
    ```sh
    curl -i -H "x-api-key: <your key>" http://localhost:3000/api/stats
    ```
-6. Revoke the key and repeat the call: expect `401`.
-7. Check the **Docs** page, the ua / ru / en switch and sign-out.
+6. Open **Usage**: the call is counted; hover the chart or move its slider.
+7. Revoke the key and repeat the call: expect `401`.
+8. Check the **Docs** page, the ua / ru / en switch and sign-out.
 
 ## Test
 

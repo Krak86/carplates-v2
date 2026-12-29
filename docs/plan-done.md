@@ -5649,3 +5649,8 @@ An `x-api-key` now raises the limits on the public API and MCP (30 / s, 300 / mi
 (10 000, UTC day, Redis counter); unknown, revoked and deletion-scheduled owners' keys get 401. The key is masked in logs, dropped from
 Caddy's logs and Sentry, and the public OpenAPI document declares it. Conventions: `docs/features-reference.md` "Partner key tier";
 choices: `docs/stack-expansion-plan.md` 11.9a. Usage flush and `GET /api/partners/usage` are 11.9b. No release entry: users reach keys at 11.13.
+
+## Partner portal usage page, stack expansion 11.12 (2026-12-29)
+
+`/partners/usage`: per-key totals and a day-by-day table of the last 30 UTC days (streamed), and an SVG bar chart as an interactive-server
+island. Choices and handoff: `docs/stack-expansion-plan.md` 11.12. No release entry: users reach the portal at 11.13.

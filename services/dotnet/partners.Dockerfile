@@ -20,7 +20,7 @@ RUN dotnet restore tests/Carsua.Partners.Tests --locked-mode
 COPY src ./src
 COPY tests/Carsua.Partners.Tests tests/Carsua.Partners.Tests
 COPY --from=fixtures log-lines.txt tests/Carsua.Partners.Tests/Fixtures/
-COPY --from=contracts schemas/partner-key-*.json tests/Carsua.Partners.Tests/Fixtures/
+COPY --from=contracts schemas/partner-key-*.json schemas/partner-usage-response.json tests/Carsua.Partners.Tests/Fixtures/
 RUN dotnet test --project tests/Carsua.Partners.Tests --configuration Release --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled-extra@sha256:d423e62cc92855b5bfcd0ddde7d03d11731d5e689ec82f7e93a1756302a400a8 AS runtime

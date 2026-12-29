@@ -18,10 +18,12 @@ builder.Services.AddCarsuaShutdown();
 builder.Services.AddPortalOptions();
 builder.Services.AddCarsuaApi();
 builder.Services.AddLocalization();
-builder.Services.AddRazorComponents();
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddPortalFormSecurity(builder.Configuration);
 
 var app = builder.Build();
+app.UseBlazorUnderPortalPath();
+app.UseRouting();
 app.UseRequestLocalization(PortalCultures.CreateOptions());
 app.Use((context, next) =>
 {
@@ -48,6 +50,6 @@ app.Use((context, next) =>
 app.UseAntiforgery();
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
 app.MapStaticAssets();
-app.MapRazorComponents<App>();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 await app.RunAsync();
 return 0;

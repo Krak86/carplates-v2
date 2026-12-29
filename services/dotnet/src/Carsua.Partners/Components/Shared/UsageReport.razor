@@ -1,0 +1,127 @@
+@* The signed-in user's requests per key: tables streamed from static SSR, the chart as an interactive island.
+   The island's circuit has no HttpContext and no cookie, so the usage is fetched here and passed to it. *@
+@attribute [StreamRendering]
+@inject CarsuaApiClient Api
+@inject IOptions<PortalOptions> Options
+@inject IStringLocalizer<Strings> L
+
+@if (_loading)
+{
+    <p class="card" role="status">@L["UsageLoading"]</p>
+}
+else if (_window is null)
+{
+    <p class="card error" role="alert">@L[_error]</p>
+}
+else if (_window.Keys.Count == 0)
+{
+    <section class="card">
+        <p>@L["NoKeys"]</p>
+        <p><a class="button" href="/partners/keys">@L["ManageKeys"]</a></p>
+    </section>
+}
+else
+{
+    <p class="muted">@L["UsagePeriod", Day(_window.Days[0]), Day(_window.Days[^1])] @L["UsageCacheNote"]</p>
+
+    <section class="card">
+        <h2 id="usage-summary">@L["UsageSummaryTitle"]</h2>
+        <div class="scroll" role="region" aria-labelledby="usage-summary" tabindex="0">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["ColumnKey"]</th>
+                        <th scope="col" class="number">@L["ColumnToday"]</th>
+                        <th scope="col" class="number">@L["ColumnQuota"]</th>
+                        <th scope="col" class="number">@L["ColumnTotal"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var key in _window.Keys)
+                    {
+                        <tr @key="key.Id">
+                            <th scope="row">
+                                @key.Name <code>@(key.Prefix)…</code>
+                                @if (key.Revoked)
+                                {
+                                    <span class="muted">(@L["RevokedMark"])</span>
+                                }
+                            </th>
+                            <td class="number">@Number(key.Today)</td>
+                            <td class="number">@Number(key.DailyQuota)</td>
+                            <td class="number">@Number(key.Total)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    @if (_window.Keys.All(key => key.Total == 0))
+    {
+        <p class="card">@L["UsageEmpty"]</p>
+    }
+    else
+    {
+        <UsageChart @rendermode="InteractiveServer" Days="_window.Days" Keys="_window.Keys" />
+
+        <section class="card">
+            <h2 id="usage-daily">@L["DailyTitle"]</h2>
+            <div class="scroll tall" role="region" aria-labelledby="usage-daily" tabindex="0">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["ColumnDay"]</th>
+                            @foreach (var key in _window.Keys)
+                            {
+                                <th @key="key.Id" scope="col" class="number">@key.Name</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var index = _window.Days.Count - 1; index >= 0; index--)
+                        {
+                            var day = index;
+                            <tr @key="day">
+                                <th scope="row">@Day(_window.Days[day])</th>
+                                @foreach (var key in _window.Keys)
+                                {
+                                    <td @key="key.Id" class="number">@Number(key.Counts[day])</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+}
+
+@code {
+    private bool _loading = true;
+    private UsageWindow? _window;
+    private string _error = "UsageFailed";
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // No status code here: the response has started by the time the API answers.
+        var context = HttpContext ?? throw new InvalidOperationException("UsageReport needs a server-rendered request.");
+        var caller = CallerContext.From(context, Options.Value.TrustsProxy);
+        var result = await Api.GetUsageAsync(caller, context.RequestAborted);
+        _window = result.Value is { } usage ? UsageWindow.From(usage) : null;
+        _error = result.Status switch
+        {
+            ApiStatus.Unauthorized => "SessionEnded",
+            ApiStatus.TooManyRequests => "TooManyRequests",
+            _ => "UsageFailed",
+        };
+        _loading = false;
+    }
+
+    private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private static string Number(int value) => value.ToString("N0", CultureInfo.CurrentCulture);
+}

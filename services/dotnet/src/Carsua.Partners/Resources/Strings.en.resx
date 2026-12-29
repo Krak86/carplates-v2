@@ -17,7 +17,6 @@
   <data name="SignInReturnHint" xml:space="preserve"><value>After signing in, come back to this page.</value></data>
   <data name="SignedInAs" xml:space="preserve"><value>Signed in as {0}.</value></data>
   <data name="YourAccount" xml:space="preserve"><value>your account</value></data>
-  <data name="ComingSoon" xml:space="preserve"><value>Usage statistics will appear here later.</value></data>
   <data name="UnavailableTitle" xml:space="preserve"><value>The portal is temporarily unavailable</value></data>
   <data name="UnavailableText" xml:space="preserve"><value>Could not reach carsua.app. Try again in a minute.</value></data>
   <data name="Retry" xml:space="preserve"><value>Try again</value></data>
@@ -67,4 +66,25 @@
   <data name="PluginText" xml:space="preserve"><value>Blocks for a plate check and region statistics. The plugin needs no key.</value></data>
   <data name="PluginSource" xml:space="preserve"><value>Plugin source on GitHub</value></data>
   <data name="PluginDemo" xml:space="preserve"><value>Demo site</value></data>
+  <data name="NavUsage" xml:space="preserve"><value>Usage</value></data>
+  <data name="ViewUsage" xml:space="preserve"><value>See request statistics</value></data>
+  <data name="UsageTitle" xml:space="preserve"><value>Key usage</value></data>
+  <data name="UsageLoading" xml:space="preserve"><value>Loading usage…</value></data>
+  <data name="UsageFailed" xml:space="preserve"><value>The usage could not be loaded. Try again in a minute.</value></data>
+  <data name="UsagePeriod" xml:space="preserve"><value>UTC days {0} - {1}.</value></data>
+  <data name="UsageCacheNote" xml:space="preserve"><value>Answers served from the cache are not counted.</value></data>
+  <data name="UsageSummaryTitle" xml:space="preserve"><value>By key</value></data>
+  <data name="ColumnKey" xml:space="preserve"><value>Key</value></data>
+  <data name="ColumnToday" xml:space="preserve"><value>Today</value></data>
+  <data name="ColumnQuota" xml:space="preserve"><value>Daily quota</value></data>
+  <data name="ColumnTotal" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="RevokedMark" xml:space="preserve"><value>revoked</value></data>
+  <data name="UsageEmpty" xml:space="preserve"><value>No requests in the last 30 days.</value></data>
+  <data name="DailyTitle" xml:space="preserve"><value>By day</value></data>
+  <data name="ColumnDay" xml:space="preserve"><value>Day</value></data>
+  <data name="ChartTitle" xml:space="preserve"><value>Requests per day</value></data>
+  <data name="ChartReadout" xml:space="preserve"><value>{0}: requests - {1}</value></data>
+  <data name="ChartSummary" xml:space="preserve"><value>Requests per day for key "{0}", {1} - {2}. Total {3}, busiest day {4}.</value></data>
+  <data name="ReconnectText" xml:space="preserve"><value>The connection to the portal is lost.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload the page</value></data>
 </root>

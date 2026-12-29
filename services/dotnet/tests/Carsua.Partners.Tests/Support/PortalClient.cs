@@ -42,6 +42,15 @@ public sealed partial class PortalClient : IAsyncDisposable
         return await SendAsync(request);
     }
 
+    /// <summary>Returns as soon as the headers are in, for a response that streams.</summary>
+    public Task<HttpResponseMessage> StartAsync(string path)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.Add("Cookie", string.Join("; ", _cookies.Select(c => $"{c.Key}={c.Value}")));
+        request.Headers.Add("Accept-Language", "en");
+        return _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, TestContext.Current.CancellationToken);
+    }
+
     /// <summary>Submits the named form as rendered in <paramref name="page"/>, hidden fields included.</summary>
     public async Task<(HttpStatusCode Status, string Html)> PostAsync(
         string path, string page, string formName, params (string Name, string Value)[] fields)

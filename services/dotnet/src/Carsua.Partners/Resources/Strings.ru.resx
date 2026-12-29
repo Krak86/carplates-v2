@@ -17,7 +17,6 @@
   <data name="SignInReturnHint" xml:space="preserve"><value>После входа вернитесь на эту страницу.</value></data>
   <data name="SignedInAs" xml:space="preserve"><value>Вы вошли как {0}.</value></data>
   <data name="YourAccount" xml:space="preserve"><value>ваш аккаунт</value></data>
-  <data name="ComingSoon" xml:space="preserve"><value>Статистика использования появится здесь позже.</value></data>
   <data name="UnavailableTitle" xml:space="preserve"><value>Портал временно недоступен</value></data>
   <data name="UnavailableText" xml:space="preserve"><value>Не удалось связаться с carsua.app. Попробуйте ещё раз через минуту.</value></data>
   <data name="Retry" xml:space="preserve"><value>Попробовать снова</value></data>
@@ -67,4 +66,25 @@
   <data name="PluginText" xml:space="preserve"><value>Блоки для проверки номера и статистики регионов. Ключ плагину не нужен.</value></data>
   <data name="PluginSource" xml:space="preserve"><value>Код плагина на GitHub</value></data>
   <data name="PluginDemo" xml:space="preserve"><value>Демо-сайт</value></data>
+  <data name="NavUsage" xml:space="preserve"><value>Статистика</value></data>
+  <data name="ViewUsage" xml:space="preserve"><value>Посмотреть статистику запросов</value></data>
+  <data name="UsageTitle" xml:space="preserve"><value>Использование ключей</value></data>
+  <data name="UsageLoading" xml:space="preserve"><value>Загрузка статистики…</value></data>
+  <data name="UsageFailed" xml:space="preserve"><value>Не удалось загрузить статистику. Попробуйте через минуту.</value></data>
+  <data name="UsagePeriod" xml:space="preserve"><value>Дни по UTC: {0} - {1}.</value></data>
+  <data name="UsageCacheNote" xml:space="preserve"><value>Ответы из кэша не учитываются.</value></data>
+  <data name="UsageSummaryTitle" xml:space="preserve"><value>По ключам</value></data>
+  <data name="ColumnKey" xml:space="preserve"><value>Ключ</value></data>
+  <data name="ColumnToday" xml:space="preserve"><value>Сегодня</value></data>
+  <data name="ColumnQuota" xml:space="preserve"><value>Суточная квота</value></data>
+  <data name="ColumnTotal" xml:space="preserve"><value>За 30 дней</value></data>
+  <data name="RevokedMark" xml:space="preserve"><value>отозван</value></data>
+  <data name="UsageEmpty" xml:space="preserve"><value>За последние 30 дней запросов не было.</value></data>
+  <data name="DailyTitle" xml:space="preserve"><value>По дням</value></data>
+  <data name="ColumnDay" xml:space="preserve"><value>День</value></data>
+  <data name="ChartTitle" xml:space="preserve"><value>Запросы по дням</value></data>
+  <data name="ChartReadout" xml:space="preserve"><value>{0}: запросов - {1}</value></data>
+  <data name="ChartSummary" xml:space="preserve"><value>Запросы по дням, ключ "{0}", {1} - {2}. Всего: {3}, максимум за день: {4}.</value></data>
+  <data name="ReconnectText" xml:space="preserve"><value>Соединение с порталом потеряно.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Перезагрузить страницу</value></data>
 </root>

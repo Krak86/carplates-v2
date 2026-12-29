@@ -2176,7 +2176,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 11.10 Portal shell: Blazor static SSR, cookie -> `/api/auth/me`, overview in ua / ru / en, 2026-12-29
   - [x] 11.11 Portal: keys + docs pages, 2026-12-29
   - [x] 11.11a One project: `Carsua.Shared` merged into `Carsua.Partners`, unused database code removed (2026-12-29)
-  - [ ] 11.12 Portal: usage page (interactive chart island)
+  - [x] 11.12 Portal: usage page (streamed tables, interactive chart island), 2026-12-29
   - [ ] 11.13 Prod (portal): compose, Caddy `/partners/*` with Blazor CSP / WebSocket, headers test
 - [ ] Phase 12 (optional, plan 2026-12-19): core API rewrite in Spring / .NET / FastAPI, folded in from [docs/alt-backends-plan.md](docs/alt-backends-plan.md); prod stays NestJS
   - [ ] 12.1 Plate vectors, goldens recorder, 501 parity decision

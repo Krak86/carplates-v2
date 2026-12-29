@@ -15,12 +15,18 @@ public sealed class StubApi(Func<HttpRequestMessage, HttpResponseMessage> route)
 
     public List<(string Path, Dictionary<string, string> Headers, HttpMethod Method, string Body)> Requests { get; } = [];
 
+    /// <summary>Awaited before a request is answered: a slow API.</summary>
+    public Func<HttpRequestMessage, Task>? Before { get; set; }
+
+    public static HttpResponseMessage SignedInAnswer() =>
+        Answer("""{"user":{"id":"1","email":"partner@example.com","name":"Test Partner","role":"user"}}""");
+
     public static HttpResponseMessage Answer(string body, HttpStatusCode status = HttpStatusCode.OK) =>
         new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
     public static StubApi Json(string body, HttpStatusCode status = HttpStatusCode.OK) => new(() => Answer(body, status));
 
-    public static StubApi SignedIn() => Json("""{"user":{"id":"1","email":"partner@example.com","name":"Test Partner","role":"user"}}""");
+    public static StubApi SignedIn() => new(SignedInAnswer);
 
     public static StubApi Anonymous() => Json("""{"user":null}""");
 
@@ -32,6 +38,11 @@ public sealed class StubApi(Func<HttpRequestMessage, HttpResponseMessage> route)
             request.Headers.ToDictionary(h => h.Key, h => string.Join(", ", h.Value)),
             request.Method,
             body));
+        if (Before is { } before)
+        {
+            await before(request);
+        }
+
         return route(request);
     }
 }

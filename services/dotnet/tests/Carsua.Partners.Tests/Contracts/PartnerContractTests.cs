@@ -17,6 +17,17 @@ public sealed class PartnerContractTests
         AssertSameFields(typeof(CreatedPartnerKey), Read("partner-key-created-response"));
 
     [Fact]
+    public void ReadsEveryFieldOfTheUsage()
+    {
+        var schema = Read("partner-usage-response");
+        var key = schema.GetProperty("properties").GetProperty("keys").GetProperty("items");
+
+        AssertSameFields(typeof(PartnerUsageResponse), schema);
+        AssertSameFields(typeof(PartnerKeyUsage), key);
+        AssertSameFields(typeof(PartnerUsageDay), key.GetProperty("properties").GetProperty("days").GetProperty("items"));
+    }
+
+    [Fact]
     public void SendsTheCreateRequestTheApiExpects()
     {
         var schema = Read("partner-key-create-request");

@@ -17,7 +17,6 @@
   <data name="SignInReturnHint" xml:space="preserve"><value>Після входу поверніться на цю сторінку.</value></data>
   <data name="SignedInAs" xml:space="preserve"><value>Ви увійшли як {0}.</value></data>
   <data name="YourAccount" xml:space="preserve"><value>ваш обліковий запис</value></data>
-  <data name="ComingSoon" xml:space="preserve"><value>Статистика використання зʼявиться тут згодом.</value></data>
   <data name="UnavailableTitle" xml:space="preserve"><value>Портал тимчасово недоступний</value></data>
   <data name="UnavailableText" xml:space="preserve"><value>Не вдалося звʼязатися з carsua.app. Спробуйте ще раз за хвилину.</value></data>
   <data name="Retry" xml:space="preserve"><value>Спробувати ще раз</value></data>
@@ -67,4 +66,25 @@
   <data name="PluginText" xml:space="preserve"><value>Блоки для перевірки номера та статистики регіонів. Ключ плагіну не потрібен.</value></data>
   <data name="PluginSource" xml:space="preserve"><value>Код плагіна на GitHub</value></data>
   <data name="PluginDemo" xml:space="preserve"><value>Демо-сайт</value></data>
+  <data name="NavUsage" xml:space="preserve"><value>Статистика</value></data>
+  <data name="ViewUsage" xml:space="preserve"><value>Переглянути статистику запитів</value></data>
+  <data name="UsageTitle" xml:space="preserve"><value>Використання ключів</value></data>
+  <data name="UsageLoading" xml:space="preserve"><value>Завантаження статистики…</value></data>
+  <data name="UsageFailed" xml:space="preserve"><value>Не вдалося завантажити статистику. Спробуйте за хвилину.</value></data>
+  <data name="UsagePeriod" xml:space="preserve"><value>Дні за UTC: {0} - {1}.</value></data>
+  <data name="UsageCacheNote" xml:space="preserve"><value>Відповіді з кешу не рахуються.</value></data>
+  <data name="UsageSummaryTitle" xml:space="preserve"><value>За ключами</value></data>
+  <data name="ColumnKey" xml:space="preserve"><value>Ключ</value></data>
+  <data name="ColumnToday" xml:space="preserve"><value>Сьогодні</value></data>
+  <data name="ColumnQuota" xml:space="preserve"><value>Добова квота</value></data>
+  <data name="ColumnTotal" xml:space="preserve"><value>За 30 днів</value></data>
+  <data name="RevokedMark" xml:space="preserve"><value>відкликаний</value></data>
+  <data name="UsageEmpty" xml:space="preserve"><value>За останні 30 днів запитів не було.</value></data>
+  <data name="DailyTitle" xml:space="preserve"><value>За днями</value></data>
+  <data name="ColumnDay" xml:space="preserve"><value>День</value></data>
+  <data name="ChartTitle" xml:space="preserve"><value>Запити за днями</value></data>
+  <data name="ChartReadout" xml:space="preserve"><value>{0}: запитів - {1}</value></data>
+  <data name="ChartSummary" xml:space="preserve"><value>Запити за днями, ключ "{0}", {1} - {2}. Усього: {3}, найбільше за день: {4}.</value></data>
+  <data name="ReconnectText" xml:space="preserve"><value>З'єднання з порталом втрачено.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Перезавантажити сторінку</value></data>
 </root>

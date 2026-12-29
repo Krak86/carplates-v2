@@ -44,6 +44,14 @@ public sealed class CarsuaApiClient(HttpClient http, ILogger<CarsuaApiClient> lo
             "key list",
             cancellationToken);
 
+    public Task<ApiResult<PartnerUsageResponse>> GetUsageAsync(CallerContext caller, CancellationToken cancellationToken) =>
+        SendAsync(
+            caller,
+            () => CreateRequest(HttpMethod.Get, "api/partners/usage", caller),
+            response => response.Content.ReadFromJsonAsync<PartnerUsageResponse>(cancellationToken),
+            "key usage",
+            cancellationToken);
+
     public Task<ApiResult<CreatedPartnerKey>> CreateKeyAsync(CallerContext caller, string name, CancellationToken cancellationToken) =>
         SendAsync(
             caller,
