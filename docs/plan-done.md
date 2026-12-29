@@ -5636,3 +5636,9 @@ A static Astro 7.5.2 site for Cloudflare Pages: data stories and brand / region 
 - **About:** new feature `wordpress` (brief + detail), sources `gemma`, `llamaCpp`, `nextjs`, `wordpress` (plain tiles); the assistant and Gemini texts mention the local model. ua / ru / en.
 - **Release notes:** 2026-12-28 (v2.2153): local chat model and colleague handover, WordPress plugin, About.
 - **`CLAUDE.md`:** TypeScript-only conventions moved to `.claude/rules/ts-code.md` (loads with `apps/`, `packages/`, `scripts/`, `e2e/`).
+
+## Partner API keys, stack expansion 11.8 (2026-12-29)
+
+- Migration `0124`: `app.partner_api_keys` and `app.api_key_usage` (both cascade with the account).
+- `GET / POST / DELETE /api/partners/keys` for a signed-in user; the key is shown once, only its hash is stored; 5 active keys per user, 10 000 requests a day default (not enforced until 11.9).
+- Unit and Postgres integration tests. No web UI and no release entry: the portal is 11.10-11.13.

@@ -434,8 +434,18 @@ One job: the **Blazor partner portal** (`/partners/*`, the typical .NET frontend
 
   **For 11.8:** Nest, shared and `packages/db` only; nothing in `services/dotnet` changes. Skills: `nestjs-new-endpoint`, `postgres-best-practices` (before the migration), `vps-deploy-change` (a migration that deploys), `docs-after-feature`. Latest migration at 11.2a: `0123_chat_traces_model.sql` (check for newer). The key tier, usage counters and `GET /api/partners/usage` are 11.9, not this step. The dev DB holds real data (24.7 M registrations): the real-data rule in `CLAUDE.md` applies.
 
-- [ ] 11.8 Nest partner keys (`nestjs-new-endpoint`): migration `app.partner_api_keys` (hash, prefix, name, quota, revoked_at) + `app.api_key_usage` (key, day, count), `PartnersService`, `GET / POST / DELETE /api/partners/keys` for a signed-in user, key shown once; unit + int tests.
-- [ ] 11.9 Nest key tier: `x-api-key` as the throttler tracker with a higher tier on the public API and MCP (Redis store), usage counters flushed daily to `app.api_key_usage`, `GET /api/partners/usage`, public API doc updated; tests.
+- [x] 11.8 Nest partner keys (`nestjs-new-endpoint`): migration `app.partner_api_keys` (hash, prefix, name, quota, revoked_at) + `app.api_key_usage` (key, day, count), `PartnersService`, `GET / POST / DELETE /api/partners/keys` for a signed-in user, key shown once; unit + int tests.
+
+  **11.8 choices (2026-12-29):** 5 active keys per user (a sixth create is 409 `PARTNER_KEY_LIMIT_REACHED`; revoked keys do not count); default quota **10 000 requests per key per day** (column default, raised by hand in SQL, never through the API); key `cua_` + 256 random bits, stored as SHA-256 + the first 12 characters; revoke is soft and idempotent (the row and its usage stay, account deletion cascades both); create is throttled to 10 / min and 30 / hour per IP; any signed-in user, no sudo re-auth; not in the public OpenAPI doc or MCP.
+
+  **Handoff (2026-12-29, 11.8 done):** `apps/api/src/partners/`, contract `packages/shared/src/partners.ts`, migration `0124_partner_api_keys.sql` (not applied to the dev DB: `pnpm db:migrate`). Next = 11.9a.
+
+  **For 11.9a / 11.9b:** (a) the key lookup is by `key_hash` and must refuse `revoked_at` **and** an owner with `app.users.deletion_scheduled_at` set (sessions die at once, keys would otherwise live through the grace period); (b) 10 000 a day is below what one anonymous IP can reach (the 1 500 / hour global cap), so settle the key tier's per-minute and per-hour limits together with the daily quota; (c) usage `day` is meant as the UTC day; (d) `x-api-key` must not reach logs or Sentry.
+
+  **For 11.10:** the portal calls the api server-side, so every portal user shares one IP and one throttle bucket unless the client IP is forwarded (check `TRUST_PROXY` in `env.ts`). **For 11.11:** add the `partners.ts` schemas to `scripts/src/export-contracts.ts` if the portal should check against them. **For 11.13:** name the key data (name, key hash, daily counts) in the privacy page texts and add the release entry, when users can first reach it.
+
+- [ ] 11.9a Nest key tier (split from 11.9, 2026-12-29): look an `x-api-key` up by hash (refuse revoked keys and owners scheduled for deletion), use the key as the throttler tracker with a higher tier on the public API and MCP (Redis store), enforce the daily quota, public API doc updated; unit + int tests.
+- [ ] 11.9b Nest usage (needs 11.9a): usage counters flushed daily to `app.api_key_usage`, `GET /api/partners/usage` for the signed-in user; unit + int tests.
 - [ ] 11.10 Portal shell: Blazor static SSR layout, a server-side `HttpClient` that forwards the cookie to `/api/auth/me`, sign-in link for anonymous visitors, overview page, web color tokens; bUnit tests.
 - [ ] 11.11 Keys + docs pages: create (shown once), revoke with confirm, antiforgery on the forms, links to the OpenAPI doc and the Phase 7 plugin; tests.
 - [ ] 11.12 Usage page: an interactive-server island for the chart (SVG), streaming rendering for the table; tests.

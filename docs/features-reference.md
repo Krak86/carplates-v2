@@ -233,6 +233,12 @@ caches). Account UI is online-only: `useSession()` reports anonymous while offli
 tombstones (`deleted: true`, 30-day TTL), conflicts = newest `date` wins per `kind:value`, lists capped at `FAVORITES_LIMIT` 300 /
 `HISTORY_LIMIT` 200 (oldest dropped, no age expiry). Table `app.user_saved_entries`.
 
+**Partner API keys** (`apps/api/src/partners/`, contract `shared/src/partners.ts`, tables `app.partner_api_keys` + `app.api_key_usage`,
+migration 0124): `GET / POST / DELETE /api/partners/keys` for the signed-in user. The key (`cua_…`) is in the create response only;
+the DB keeps its SHA-256 and a 12-character prefix. ≤ 5 active keys (cap held by `pg_advisory_xact_lock`), revoke is soft, every query
+is scoped by `userId` (another user's id = 404). Nothing accepts the key yet: the `x-api-key` tier and usage counters are step 11.9 of
+`docs/stack-expansion-plan.md`.
+
 **Settings** (`/settings`, tabs; `apps/api/src/settings/`, `store/settings-store.ts`, `use-user-settings-actions.ts`): one JSON
 document per user in `app.user_settings` (migration 0036), schema `userSettingsSchema` in `account.ts` — new tabs add fields there.
 localStorage (`carplates.user-settings`) is the working copy; sync is whole-document last-write-wins by `updatedAt`. Holds the

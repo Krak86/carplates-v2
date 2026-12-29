@@ -39,6 +39,7 @@ import { NhtsaModule } from './nhtsa/nhtsa.module.js'
 import { RdwModule } from './rdw/rdw.module.js'
 import { VdbModule } from './vdb/vdb.module.js'
 import { HealthController } from './health/health.controller.js'
+import { PartnersModule } from './partners/partners.module.js'
 import { PhotosModule } from './photos/photos.module.js'
 import { RaceModule } from './race/race.module.js'
 import { PlateModule } from './plate/plate.module.js'
@@ -86,6 +87,7 @@ import { WikispecsModule } from './wikispecs/wikispecs.module.js'
     SharesModule,
     SyncModule,
     SettingsModule,
+    PartnersModule,
     LogsModule,
     CmsModule,
     UsageModule,

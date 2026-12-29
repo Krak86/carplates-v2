@@ -2167,8 +2167,10 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 11.1 Skeleton: solution, Minimal API + empty Blazor Web App, Dockerfiles (chiseled `aspnet`), local compose, healthy
   - [x] 11.2 Data spike: usable auction lots per catalog slug: NO-GO, 11.3-11.7 dropped (2026-12-29)
   - [x] 11.2a Remove the `valuation` skeleton (tests move to partners first), drop it from the CI matrix
-  - [ ] 11.8 Nest partner keys: tables, `GET/POST/DELETE /api/partners/keys`
-  - [ ] 11.9 Nest key tier on the public API + MCP, usage counters, `GET /api/partners/usage`
+  - [x] 11.8 Nest partner keys: tables, `GET/POST/DELETE /api/partners/keys` (5 per user, 10 000 / day default), 2026-12-29
+  - [ ] After deploy (11.8): the `deploy-api` log shows migration `0124` applied; `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/keys` prints `401`
+  - [ ] 11.9a Nest key tier: `x-api-key` check, higher throttle tier on the public API + MCP, daily quota
+  - [ ] 11.9b Nest usage counters, daily flush, `GET /api/partners/usage`
   - [ ] 11.10 Portal shell: Blazor static SSR, cookie -> `/api/auth/me`
   - [ ] 11.11 Portal: keys + docs pages
   - [ ] 11.12 Portal: usage page (interactive chart island)

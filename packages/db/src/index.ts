@@ -58,6 +58,8 @@ export {
   userSavedEntries,
   userSettings,
   usageEvents,
+  partnerApiKeys,
+  apiKeyUsage,
   sharedPhotos,
   marketCache,
   marketListing,
