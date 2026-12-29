@@ -16,6 +16,7 @@ public static partial class LogRedactor
     {
         text = SecretHeader().Replace(text, m => $"{m.Groups[1].Value}{m.Groups[2].Value}{Redacted}");
         text = SecretParam().Replace(text, m => $"{m.Groups[1].Value}{m.Groups[2].Value}={Redacted}");
+        text = PartnerKey().Replace(text, Redacted);
         text = SharePath().Replace(text, m => $"{m.Groups[1].Value}{Redacted}");
         text = IdPath().Replace(text, m => m.Groups[2].Value.Contains('*')
             ? m.Value
@@ -85,6 +86,10 @@ public static partial class LogRedactor
 
     [GeneratedRegex("""(^|[?&;\s"'])((?:access_|refresh_|id_)?token|code|password|secret|api_?key|sig|signature)=[^&\s"'#]*""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SecretParam();
+
+    /// <summary>A partner API key anywhere in a line, header name or not.</summary>
+    [GeneratedRegex("(?<![A-Za-z0-9_])cua_[A-Za-z0-9_-]{20,}")]
+    private static partial Regex PartnerKey();
 
     [GeneratedRegex("(/api/shares/)[A-Za-z0-9_-]{20,}")]
     private static partial Regex SharePath();

@@ -1,0 +1,49 @@
+@* Asks the API who is signed in and renders the page's part for them; sign-in and outage look the same on every page. *@
+@inject CarsuaApiClient Api
+@inject IOptions<PortalOptions> Options
+@inject IStringLocalizer<Strings> L
+
+@switch (_session?.Status)
+{
+    case SessionStatus.SignedIn:
+        @SignedIn(_session.User!)
+        break;
+    case SessionStatus.Anonymous:
+        <section class="card">
+            <p>@L["SignInPrompt"]</p>
+            <p><a class="button" href="@SignInUrl">@L["SignIn"]</a></p>
+            <p class="muted">@L["SignInReturnHint"]</p>
+        </section>
+        break;
+    case SessionStatus.Unavailable:
+        <section class="card" role="alert">
+            <h2>@L["UnavailableTitle"]</h2>
+            <p>@L["UnavailableText"]</p>
+            <p><a href="/partners">@L["Retry"]</a></p>
+        </section>
+        break;
+}
+
+@code {
+    private SessionResult? _session;
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [Parameter, EditorRequired]
+    public RenderFragment<SessionUser> SignedIn { get; set; } = default!;
+
+    private string SignInUrl => $"{Options.Value.SignInUrl}?{PortalCultures.QueryKey}={PortalCultures.CurrentLanguage}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Static SSR only: an interactive island has no request and must not use this.
+        var context = HttpContext ?? throw new InvalidOperationException("SessionGate needs a server-rendered request.");
+        var caller = CallerContext.From(context, Options.Value.TrustsProxy);
+        _session = await Api.GetSessionAsync(caller, context.RequestAborted);
+        if (_session.Status == SessionStatus.Unavailable)
+        {
+            context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        }
+    }
+}

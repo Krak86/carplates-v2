@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PortalName" xml:space="preserve"><value>carsua.app для партнерів</value></data>
+  <data name="SkipToContent" xml:space="preserve"><value>Перейти до вмісту</value></data>
+  <data name="LanguageLabel" xml:space="preserve"><value>Мова</value></data>
+  <data name="Intro" xml:space="preserve"><value>Ключі доступу до публічного API та MCP-сервера carsua.app.</value></data>
+  <data name="KeyFactsTitle" xml:space="preserve"><value>Що дає ключ</value></data>
+  <data name="KeyFactCount" xml:space="preserve"><value>До 5 активних ключів на обліковий запис.</value></data>
+  <data name="KeyFactQuota" xml:space="preserve"><value>Типова квота - 10 000 запитів на ключ на добу (UTC).</value></data>
+  <data name="KeyFactShownOnce" xml:space="preserve"><value>Ключ показують лише один раз - під час створення.</value></data>
+  <data name="SignInPrompt" xml:space="preserve"><value>Увійдіть зі своїм обліковим записом carsua.app, щоб користуватися порталом.</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Увійти</value></data>
+  <data name="SignInReturnHint" xml:space="preserve"><value>Після входу поверніться на цю сторінку.</value></data>
+  <data name="SignedInAs" xml:space="preserve"><value>Ви увійшли як {0}.</value></data>
+  <data name="YourAccount" xml:space="preserve"><value>ваш обліковий запис</value></data>
+  <data name="ComingSoon" xml:space="preserve"><value>Керування ключами та статистика використання зʼявляться тут згодом.</value></data>
+  <data name="UnavailableTitle" xml:space="preserve"><value>Портал тимчасово недоступний</value></data>
+  <data name="UnavailableText" xml:space="preserve"><value>Не вдалося звʼязатися з carsua.app. Спробуйте ще раз за хвилину.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Спробувати ще раз</value></data>
+</root>

@@ -2173,7 +2173,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [ ] After deploy (11.9a): the deploy's `caddy reload` passed; `docker compose restart vector` once (the deploy does not reload `vector.yaml`); from a non-browser client `curl -si -H 'x-api-key: cua_'$(printf 'a%.0s' $(seq 43)) https://carsua.app/api/stats?probe=1` is `401 PARTNER_KEY_INVALID` (a challenge page instead = Bot Fight Mode blocks partner servers, decide before 11.13); `docker compose logs caddy api-blue api-green | grep -c cua_aaaa` prints `0`
   - [x] 11.9b Nest usage: counters flushed hourly to `app.api_key_usage`, `GET /api/partners/usage` (30 UTC days), 2026-12-29
   - [ ] After deploy (11.9b): `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/usage` prints `401`; an hour after the deploy `docker compose logs api-blue api-green | grep -c 'Partner usage flush failed'` prints `0`
-  - [ ] 11.10 Portal shell: Blazor static SSR, cookie -> `/api/auth/me`
+  - [x] 11.10 Portal shell: Blazor static SSR, cookie -> `/api/auth/me`, overview in ua / ru / en, 2026-12-29
   - [ ] 11.11 Portal: keys + docs pages
   - [ ] 11.12 Portal: usage page (interactive chart island)
   - [ ] 11.13 Prod (portal): compose, Caddy `/partners/*` with Blazor CSP / WebSocket, headers test

@@ -1,5 +1,22 @@
 @inherits LayoutComponentBase
+@inject IStringLocalizer<Strings> L
 
-<main>
+@* Full path: with <base href="/">, a bare "#main" would leave the page. *@
+<a class="skip" href="/partners#main">@L["SkipToContent"]</a>
+<header class="header">
+    <a class="brand" href="/partners">@L["PortalName"]</a>
+    <nav aria-label="@L["LanguageLabel"]">
+        <ul class="languages">
+            @foreach (var language in PortalCultures.Languages)
+            {
+                <li @key="language">
+                    <a href="/partners?lang=@language"
+                       aria-current="@(language == PortalCultures.CurrentLanguage ? "true" : null)">@language.ToUpperInvariant()</a>
+                </li>
+            }
+        </ul>
+    </nav>
+</header>
+<main id="main" class="content" tabindex="-1">
     @Body
 </main>

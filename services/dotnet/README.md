@@ -5,7 +5,7 @@ Optional .NET 10 service (plan: `docs/stack-expansion-plan.md` "Phase 11", rules
 | Project           | What                                                               | Image             | Local                          |
 | ----------------- | ------------------------------------------------------------------ | ----------------- | ------------------------------ |
 | `Carsua.Shared`   | DB options + Npgsql data source, masked JSON logs, container probe | -                 | -                              |
-| `Carsua.Partners` | Blazor Web App, static SSR; one placeholder page, no database      | `carsua-partners` | http://localhost:8092/partners |
+| `Carsua.Partners` | Blazor Web App, static SSR; overview + sign-in, no database        | `carsua-partners` | http://localhost:8092/partners |
 
 ## Run (Docker only, no SDK on the host)
 
@@ -23,6 +23,14 @@ bash infra/ci/service-test.sh carsua-partners services/dotnet services/dotnet/pa
 The script needs `trivy` on PATH. It mounts the Docker socket into the `test` image for the Testcontainers tests, so run it only on a machine where that is acceptable.
 
 ## Environment
+
+| Variable               | What                                                               | Local default (compose)            |
+| ---------------------- | ------------------------------------------------------------------ | ---------------------------------- |
+| `PARTNERS_API_URL`     | API base URL, server to server. Required                           | `http://host.docker.internal:3000` |
+| `PARTNERS_SIGN_IN_URL` | Sign-in page as the browser sees it. Required                      | `http://localhost:5173/login`      |
+| `TRUST_PROXY`          | Client IP from `X-Forwarded-For`; only behind a proxy that sets it | off                                |
+
+The pages need the API and, for signing in, the web on the host (`pnpm dev`): the `carsua_sid` cookie set on `localhost` is shared across ports.
 
 `Carsua.Partners` has no database. The `DB_*` options of `Carsua.Shared` (`Data/DatabaseOptions.cs`) have no running consumer; only the Testcontainers tests in `Carsua.Partners.Tests` use them.
 

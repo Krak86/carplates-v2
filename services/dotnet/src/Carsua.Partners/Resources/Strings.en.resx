@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PortalName" xml:space="preserve"><value>carsua.app partners</value></data>
+  <data name="SkipToContent" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="LanguageLabel" xml:space="preserve"><value>Language</value></data>
+  <data name="Intro" xml:space="preserve"><value>Access keys for the carsua.app public API and MCP server.</value></data>
+  <data name="KeyFactsTitle" xml:space="preserve"><value>What a key gives you</value></data>
+  <data name="KeyFactCount" xml:space="preserve"><value>Up to 5 active keys per account.</value></data>
+  <data name="KeyFactQuota" xml:space="preserve"><value>Default quota - 10,000 requests per key per day (UTC).</value></data>
+  <data name="KeyFactShownOnce" xml:space="preserve"><value>A key is shown only once - when you create it.</value></data>
+  <data name="SignInPrompt" xml:space="preserve"><value>Sign in with your carsua.app account to use the portal.</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="SignInReturnHint" xml:space="preserve"><value>After signing in, come back to this page.</value></data>
+  <data name="SignedInAs" xml:space="preserve"><value>Signed in as {0}.</value></data>
+  <data name="YourAccount" xml:space="preserve"><value>your account</value></data>
+  <data name="ComingSoon" xml:space="preserve"><value>Key management and usage statistics will appear here later.</value></data>
+  <data name="UnavailableTitle" xml:space="preserve"><value>The portal is temporarily unavailable</value></data>
+  <data name="UnavailableText" xml:space="preserve"><value>Could not reach carsua.app. Try again in a minute.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+</root>

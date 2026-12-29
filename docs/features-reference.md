@@ -256,6 +256,11 @@ days; absolute values with `GREATEST`, so blue + green or a re-run cannot double
 `today` and `days` over the last 30 UTC days (newest first, days without requests left out); the three counter days are read from
 the counter as well as the table, the higher wins. Table rows are never pruned.
 
+**Partner portal** (11.10, `services/dotnet/src/Carsua.Partners`, `/partners`, not deployed yet): Blazor static SSR, ua / ru / en.
+It forwards only `carsua_sid` and the client IP to `GET /api/auth/me` (`Components/Shared/SessionGate`): anonymous = sign-in link,
+API down = 503 notice. Env: `PARTNERS_API_URL`, `PARTNERS_SIGN_IN_URL`, `TRUST_PROXY` (`services/dotnet/README.md`). Its CSS copies
+the color tokens of `global.css`.
+
 **Settings** (`/settings`, tabs; `apps/api/src/settings/`, `store/settings-store.ts`, `use-user-settings-actions.ts`): one JSON
 document per user in `app.user_settings` (migration 0036), schema `userSettingsSchema` in `account.ts` — new tabs add fields there.
 localStorage (`carplates.user-settings`) is the working copy; sync is whole-document last-write-wins by `updatedAt`. Holds the

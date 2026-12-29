@@ -219,6 +219,11 @@ services:
     restart: unless-stopped
     ports:
       - '127.0.0.1:8092:8080'
+    environment:
+      # The api and the web run on the host (`pnpm dev`); the sign-in URL is the one the browser opens.
+      PARTNERS_API_URL: ${PARTNERS_API_URL:-http://host.docker.internal:3000}
+      PARTNERS_SIGN_IN_URL: ${PARTNERS_SIGN_IN_URL:-http://localhost:5173/login}
+    extra_hosts: ['host.docker.internal:host-gateway']
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
