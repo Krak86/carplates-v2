@@ -35,3 +35,7 @@ GET /api/x?access_token=abc123&a=1 200	GET /api/x?access_token=[redacted]&a=1 20
 GET /api/shares/Zm9vYmFyYmF6cXV4MTIzNA/image 200	GET /api/shares/[redacted]/image 200
 GET /api/shares/12 200	GET /api/shares/12 200
 nothing personal here, 200 OK in 12ms	nothing personal here, 200 OK in 12ms
+x-api-key: cua_A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5xyz	x-api-key: [redacted]
+{"headers":{"X-Api-Key":["cua_A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5xyz"]}}	{"headers":{"X-Api-Key":["[redacted]"]}}
+rejected key cua_A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5xyz from client	rejected key [redacted] from client
+key prefix cua_A1b2C3d4 listed	key prefix cua_A1b2C3d4 listed

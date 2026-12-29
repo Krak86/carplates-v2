@@ -233,6 +233,34 @@ caches). Account UI is online-only: `useSession()` reports anonymous while offli
 tombstones (`deleted: true`, 30-day TTL), conflicts = newest `date` wins per `kind:value`, lists capped at `FAVORITES_LIMIT` 300 /
 `HISTORY_LIMIT` 200 (oldest dropped, no age expiry). Table `app.user_saved_entries`.
 
+**Partner API keys** (`apps/api/src/partners/`, contract `shared/src/partners.ts`, tables `app.partner_api_keys` + `app.api_key_usage`,
+migration 0124): `GET / POST / DELETE /api/partners/keys` for the signed-in user. The key (`cua_…`) is in the create response only;
+the DB keeps its SHA-256 and a 12-character prefix. ≤ 5 active keys (cap held by `pg_advisory_xact_lock`), revoke is soft, every query
+is scoped by `userId` (another user's id = 404).
+
+**Partner key tier** (11.9a, `partners/partner-throttler.guard.ts`, the global `APP_GUARD`): an `x-api-key` header counts **only** on the
+public API prefixes (`PUBLIC_API_PATH_PREFIXES`, matched on the route pattern) and `/api/mcp`; everywhere else (plate / VIN lookups,
+GraphQL) it is ignored and the anonymous limits apply. Order: per-IP cap 600 / min on keyed requests → lookup by hash (401
+`PARTNER_KEY_INVALID` for unknown, malformed, revoked, or an owner scheduled for deletion; read every time, so a revoke is immediate)
+→ rate limit **per key and per route** 30 / s, 300 / min, 3 000 / h (`PARTNER_KEY_TIER`, replaces the route's own caps) → daily quota
+(`daily_quota`, across all routes, UTC day; 429 `PARTNER_KEY_QUOTA_EXCEEDED` + `Retry-After`). Only rate-admitted requests are counted,
+including ones that then fail (400 / 404 / 500). Edge-cached answers never reach the API, so they are neither counted nor checked.
+Counter: Redis `pkq:<keyId>:<yyyy-mm-dd>`, 3-day TTL (`quota-store.ts`); without Redis or during an outage it is per process (fails
+open). The key is masked in logs (`cua_…` rule in `log-redact.ts` + Vector),
+deleted from Caddy's logs and from Sentry events.
+
+**Partner key usage** (11.9b, `partners/partner-usage.service.ts`): every hour (first run a minute after boot) the api copies the
+`pkq:` counters of today and the two days before into `app.api_key_usage`, for active keys and keys revoked in the last 3
+days; absolute values with `GREATEST`, so blue + green or a re-run cannot double count or lower a number. `GET
+/api/partners/usage` (session, `no-store`, not in the public API doc or MCP) returns the keys of `GET /api/partners/keys`, each with
+`today` and `days` over the last 30 UTC days (newest first, days without requests left out); the three counter days are read from
+the counter as well as the table, the higher wins. Table rows are never pruned.
+
+**Partner portal** (11.10, `services/dotnet/src/Carsua.Partners`, `/partners`, not deployed yet): Blazor static SSR, ua / ru / en.
+It forwards only `carsua_sid` and the client IP to `GET /api/auth/me` (`Components/Shared/SessionGate`): anonymous = sign-in link,
+API down = 503 notice. `/partners/keys` (11.11) lists, creates (key shown once, in the POST answer) and revokes (two steps) through `/api/partners/keys`, antiforgery token bound to the session; `/partners/docs` is public (limits, OpenAPI page, WordPress plugin). `/partners/usage` (11.12) streams the tables of `GET /api/partners/usage` (days without requests filled in by `Usage/UsageWindow`) with an interactive-server SVG chart; it is the only page with a script (`blazor.web.js`, script and circuit under `/partners/`), and the chart gets its data as parameters: a circuit has no cookie. Env: `PARTNERS_API_URL`, `PARTNERS_SIGN_IN_URL`, `TRUST_PROXY`, optional `PARTNERS_OPENAPI_URL` / `PARTNERS_KEYS_DIR` (`services/dotnet/README.md`). Its CSS copies
+the color tokens of `global.css`.
+
 **Settings** (`/settings`, tabs; `apps/api/src/settings/`, `store/settings-store.ts`, `use-user-settings-actions.ts`): one JSON
 document per user in `app.user_settings` (migration 0036), schema `userSettingsSchema` in `account.ts` — new tabs add fields there.
 localStorage (`carplates.user-settings`) is the working copy; sync is whole-document last-write-wins by `updatedAt`. Holds the
@@ -404,7 +432,8 @@ Static page text (`STATIC_PAGES`): title ≤ 65, description ≤ 200 characters,
 - **Public OpenAPI** (`/.well-known/openapi.json`): `main.ts` builds the full document and `publicOpenApiDoc` (`apps/api/src/openapi/public-doc.ts`) narrows it
   to `PUBLIC_API_PATH_PREFIXES` (`/api/stats*`, `/api/wanted/stats`, `/api/catalog`) and prunes unreferenced schemas; JSON only, always on, independent of `ENABLE_SWAGGER`.
   **Only registry-derived, non-enumerable, read-only endpoints**; never per-vehicle lookups, admin / auth / account routes, or anything built on scraped
-  third-party sources (`docs/legal-and-monetization.md`). Widen one prefix at a time and extend `public-doc.test.ts`.
+  third-party sources (`docs/legal-and-monetization.md`). Widen one prefix at a time and extend `public-doc.test.ts`. The document also
+  declares the optional `x-api-key` scheme and describes the partner limits ("Partner key tier"); a new public prefix gets the key tier too.
 - **MCP (phase 1 built 2026-12-11, `apps/api/src/mcp/`):** remote MCP endpoint `POST /api/mcp` for external agents: a normal Nest controller around the SDK's `WebStandardStreamableHTTPServerTransport` (stateless, JSON replies, one `McpServer` per request; so the global throttle and origin guards apply), GET/DELETE = 405, `MCP_ENABLED=false` = 404, `MCP_THROTTLE` = semantic-search cap. No Gemini: `search_knowledge` uses the local embedder, the caller's model reasons. Tools (names, descriptions, Zod shapes in `tools.ts`; handlers re-parse with the shared schemas): `search_knowledge`, `similar_models`, `registry_stats` (topic: overview, top, brands, monthly, ev, imports, origin, regions; overview drops `byBrandYear` / `byRegionYear`), `wanted_stats` (aggregates only: `recentStolen`, `recentFound`, `plates.recent` are stripped), `auction_stats`, `catalog_makes`, `catalog_model`. Services are called directly, every result carries an absolute carsua.app URL (`helpers.ts`). Same data rule as the public OpenAPI: no per-vehicle or scraped-source data until the phase 2 plate / VIN decision. Discovery: `ard.json` + `ai-catalog.json` entry, `llms.txt`, `/about` note. Human guide: route `/mcp` (`routes/mcp/`, pack `mcp`, copy-ready snippets per client in `helpers.ts`, in the sidebar misc group, sitemap, footer links, `STATIC_PAGES`); a new tool also needs its line in `mcp.tool.*` (ua/ru/en), `MCP_TOOLS` and `MCP_EXAMPLE_COUNT` there. Plan: `docs/mcp-plan.md`.
 - **Edge cache**: a new cacheable `/api/*` endpoint sends `ROLLUP_CACHE` (`@Header`, global rollups; `/api/stats/*` use the longer `STATS_CACHE`, 6 h at the edge, purged per api deploy: add a new stats path to the purge list in `deploy-api.yml`) or `lookupCacheInterceptor(LOOKUP_CACHE | RECALLS_CACHE)`
   (per-model, `no-store` on `refresh=true`) from `common/cache.ts`, **and its path must be added to the matching Cloudflare Cache Rule expression**
@@ -1144,7 +1173,7 @@ One named `{ minBytes, maxBytes }` per upload solution in `packages/shared/src/u
 | CMS media library                                        | Strapi admin                                                                                                                                   | `UPLOAD_SIZE_LIMIT_BYTES` 25 MiB (`apps/cms/src/utils/hardening-config.ts`, outside the workspace: cannot import shared) | Caddy cms `max_size 100MB` = Cloudflare free-plan cap                                                             |
 | JSON bodies (not files)                                  | -                                                                                                                                              | Fastify `bodyLimit` 1 MiB (main.ts); upstream JSON `maxBytes` via `fetchJson`                                            | -                                                                                                                 |
 
-New upload: add an `UPLOAD_LIMITS` entry, pass it to `readUpload` / `shrinkImage`, keep `API_MULTIPART_MAX_BYTES` and the walls above it, add a row here (`new-endpoint` skill, "File uploads"). `apps/admin-ng` and `apps/landing` have no uploads.
+New upload: add an `UPLOAD_LIMITS` entry, pass it to `readUpload` / `shrinkImage`, keep `API_MULTIPART_MAX_BYTES` and the walls above it, add a row here (`nestjs-new-endpoint` skill, "File uploads"). `apps/admin-ng` and `apps/landing` have no uploads.
 
 ## Cache layers
 

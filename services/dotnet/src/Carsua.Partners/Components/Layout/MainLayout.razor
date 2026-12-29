@@ -1,0 +1,46 @@
+@inherits LayoutComponentBase
+@inject IStringLocalizer<Strings> L
+@inject NavigationManager Navigation
+
+@* Full path: with <base href="/">, a bare "#main" would leave the page. *@
+<a class="skip" href="@($"{CurrentPath}#main")">@L["SkipToContent"]</a>
+<header class="header">
+    <a class="brand" href="/partners">@L["PortalName"]</a>
+    <nav aria-label="@L["PagesLabel"]">
+        <ul class="nav">
+            @foreach (var item in Pages)
+            {
+                <li @key="item.Path">
+                    <a href="@item.Path" aria-current="@(item.Path == CurrentPath ? "page" : null)">@L[item.Label]</a>
+                </li>
+            }
+        </ul>
+    </nav>
+    <nav aria-label="@L["LanguageLabel"]">
+        <ul class="languages">
+            @foreach (var language in PortalCultures.Languages)
+            {
+                <li @key="language">
+                    <a href="@($"{CurrentPath}?lang={language}")"
+                       aria-current="@(language == PortalCultures.CurrentLanguage ? "true" : null)">@language.ToUpperInvariant()</a>
+                </li>
+            }
+        </ul>
+    </nav>
+</header>
+<main id="main" class="content" tabindex="-1">
+    @Body
+</main>
+
+@code {
+    private static readonly (string Path, string Label)[] Pages =
+    [
+        ("/partners", "NavOverview"),
+        ("/partners/keys", "NavKeys"),
+        ("/partners/usage", "NavUsage"),
+        ("/partners/docs", "NavDocs"),
+    ];
+
+    // Without the query: a language link must not carry a pending revoke along.
+    private string CurrentPath => new Uri(Navigation.Uri).AbsolutePath;
+}

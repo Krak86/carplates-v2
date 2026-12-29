@@ -9,7 +9,7 @@ metadata:
 
 > **Vendored upstream skill** - `supabase/agent-skills`@c9be0e9 (MIT), fetched 2026-12-17. Upstream name: `supabase-postgres-best-practices`.
 > Trimmed: Supabase wording and doc links, the Row-Level-Security rules (`security-rls-*`), CHANGELOG and contributor files; SKILL.md rewritten for plain Postgres.
-> Carsua rules win over anything below: `.claude/rules/db-sql.md` (SQL-file migrations, Read Committed + atomic SQL, named table-level FKs, real-data DB guard).
+> Carsua rules win over anything below: `.claude/rules/db-postgres.md` (SQL-file migrations, Read Committed + atomic SQL, named table-level FKs, real-data DB guard).
 > Refresh from upstream instead of editing the rule files; see `docs/vendored-skills.md`.
 
 # Postgres Best Practices

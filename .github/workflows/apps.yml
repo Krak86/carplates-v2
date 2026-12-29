@@ -71,7 +71,7 @@ jobs:
             dotnet:
               - 'services/dotnet/**'
               - 'contracts/**'
-              - 'packages/db/migrations/**'
+              - 'packages/shared/src/__fixtures__/**'
       - id: exists
         run: |
           for service in spring dotnet; do
@@ -175,7 +175,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [valuation, partners]
+        app: [partners]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Base images and Testcontainers' Postgres base come from Docker Hub. Skipped quietly where secrets are absent (fork PRs, Dependabot).

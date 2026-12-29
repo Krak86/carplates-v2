@@ -5,7 +5,7 @@ paths:
 
 # apps/console (Next.js 16 admin console on the VPS)
 
-Plan: `docs/stack-expansion-plan.md` Phase 6 and PLAN.md boxes 6.0-6.9 (read the section first). Skills: `vercel-next-best-practices` (RSC / Server Actions), `vercel-react-best-practices` (client-side rules only), `vercel-composition-patterns`, `apollo-client` (from 6.3), `graphql-operations`. MCP: `next-devtools` (`nextjs_index` against `next dev`, port 3200), `shadcn`, `chrome-devtools` for the browser. **These rules win over the vendored skills.**
+Plan: `docs/stack-expansion-plan.md` Phase 6 and PLAN.md boxes 6.0-6.9 (read the section first). Skills: `vercel-next-best-practices` (RSC / Server Actions), `vercel-react-best-practices` (client-side rules only), `vercel-react-composition-patterns`, `apollo-client` (from 6.3), `graphql-operations`. MCP: `next-devtools` (`nextjs_index` against `next dev`, port 3200), `shadcn`, `chrome-devtools` for the browser. **These rules win over the vendored skills.**
 
 - **Read the bundled docs first**: the Next in `node_modules` is newer than any model's memory (`AGENTS.md`, written by `next dev`, says the same). Look in `apps/console/node_modules/next/dist/docs/` (`app/getting-started`, `app/guides`, `app/api-reference`) before writing Cache Components, `use cache`, Server Actions or Draft Mode code.
 - Layout like the other apps: `src/` + `@/*` alias (= `src`), no `../` imports (`import-rules` + `no-restricted-imports` in `eslint.config.mjs`). Own toolchain: the root ESLint ignores `apps/console/**`, lint is `pnpm --filter @carplates/console lint` (Next's flat config + our rules). The package is named `@carplates/console` because `console` is a reserved npm name.

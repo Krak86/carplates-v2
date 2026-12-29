@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    @* Blazor resolves its script and circuit against it (BlazorPathExtensions). Links and assets are rooted. *@
+    <base href="/partners/" />
+    <link rel="stylesheet" href="/@Assets["partners/app.css"]" />
+    <HeadOutlet />
+</head>
+@* Full page loads only: without this the script would swap pages in place. *@
+<body data-enhance-nav="false">
+    <Routes />
+    @* Only the usage page has anything for a script to do: streamed content and the chart's circuit. *@
+    @if (HttpContext?.Request.Path.StartsWithSegments("/partners/usage") == true)
+    {
+        <ReconnectNotice />
+        <script src="@Assets["_framework/blazor.web.js"]"></script>
+    }
+</body>
+</html>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+}

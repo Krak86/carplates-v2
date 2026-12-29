@@ -1,0 +1,26 @@
+@page "/partners"
+@inject IStringLocalizer<Strings> L
+
+<PageTitle>@L["PortalName"]</PageTitle>
+
+<h1>@L["PortalName"]</h1>
+<p>@L["Intro"]</p>
+
+<section class="card">
+    <h2>@L["KeyFactsTitle"]</h2>
+    <ul>
+        <li>@L["KeyFactCount"]</li>
+        <li>@L["KeyFactQuota"]</li>
+        <li>@L["KeyFactShownOnce"]</li>
+    </ul>
+</section>
+
+<SessionGate>
+    <SignedIn Context="user">
+        <section class="card">
+            <p>@L["SignedInAs", user.Name ?? user.Email ?? L["YourAccount"].Value]</p>
+            <p><a class="button" href="/partners/keys">@L["ManageKeys"]</a></p>
+            <p><a href="/partners/usage">@L["ViewUsage"]</a></p>
+        </section>
+    </SignedIn>
+</SessionGate>

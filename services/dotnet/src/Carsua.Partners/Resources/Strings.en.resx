@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PortalName" xml:space="preserve"><value>carsua.app partners</value></data>
+  <data name="SkipToContent" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="LanguageLabel" xml:space="preserve"><value>Language</value></data>
+  <data name="Intro" xml:space="preserve"><value>Access keys for the carsua.app public API and MCP server.</value></data>
+  <data name="KeyFactsTitle" xml:space="preserve"><value>What a key gives you</value></data>
+  <data name="KeyFactCount" xml:space="preserve"><value>Up to 5 active keys per account.</value></data>
+  <data name="KeyFactQuota" xml:space="preserve"><value>Default quota - 10,000 requests per key per day (UTC).</value></data>
+  <data name="KeyFactShownOnce" xml:space="preserve"><value>A key is shown only once - when you create it.</value></data>
+  <data name="SignInPrompt" xml:space="preserve"><value>Sign in with your carsua.app account to use the portal.</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="SignInReturnHint" xml:space="preserve"><value>After signing in, come back to this page.</value></data>
+  <data name="SignedInAs" xml:space="preserve"><value>Signed in as {0}.</value></data>
+  <data name="YourAccount" xml:space="preserve"><value>your account</value></data>
+  <data name="UnavailableTitle" xml:space="preserve"><value>The portal is temporarily unavailable</value></data>
+  <data name="UnavailableText" xml:space="preserve"><value>Could not reach carsua.app. Try again in a minute.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="PagesLabel" xml:space="preserve"><value>Sections</value></data>
+  <data name="NavOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="NavKeys" xml:space="preserve"><value>Keys</value></data>
+  <data name="NavDocs" xml:space="preserve"><value>Docs</value></data>
+  <data name="ManageKeys" xml:space="preserve"><value>Manage keys</value></data>
+  <data name="KeysTitle" xml:space="preserve"><value>API keys</value></data>
+  <data name="NewKeyTitle" xml:space="preserve"><value>New key</value></data>
+  <data name="KeyName" xml:space="preserve"><value>Key name</value></data>
+  <data name="KeyNameHint" xml:space="preserve"><value>To tell your keys apart, e.g. the site name. Up to 60 characters.</value></data>
+  <data name="KeyNameInvalid" xml:space="preserve"><value>Enter a name of 1 to 60 characters.</value></data>
+  <data name="CreateKey" xml:space="preserve"><value>Create key</value></data>
+  <data name="CreatedTitle" xml:space="preserve"><value>Key "{0}" created</value></data>
+  <data name="CreatedWarning" xml:space="preserve"><value>Copy the key now: it will not be shown again.</value></data>
+  <data name="CreatedUsage" xml:space="preserve"><value>Send it in the x-api-key header.</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>You already have 5 active keys. Revoke one to create another.</value></data>
+  <data name="TooManyRequests" xml:space="preserve"><value>Too many attempts. Try again later.</value></data>
+  <data name="CreateFailed" xml:space="preserve"><value>The key could not be created. Check the list before trying again: it may be there.</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Your session has ended. Open the page again and sign in.</value></data>
+  <data name="YourKeys" xml:space="preserve"><value>Your keys</value></data>
+  <data name="NoKeys" xml:space="preserve"><value>No keys yet.</value></data>
+  <data name="ListFailed" xml:space="preserve"><value>The key list could not be loaded. Try again in a minute.</value></data>
+  <data name="KeyCreatedOn" xml:space="preserve"><value>Created {0} (UTC)</value></data>
+  <data name="KeyRevokedOn" xml:space="preserve"><value>Revoked {0} (UTC)</value></data>
+  <data name="KeyQuota" xml:space="preserve"><value>{0} requests a day</value></data>
+  <data name="Revoke" xml:space="preserve"><value>Revoke</value></data>
+  <data name="RevokeLabel" xml:space="preserve"><value>Revoke key "{0}"</value></data>
+  <data name="RevokeTitle" xml:space="preserve"><value>Revoke the key?</value></data>
+  <data name="RevokeQuestion" xml:space="preserve"><value>Key "{0}" ({1}…) will stop working at once. This cannot be undone.</value></data>
+  <data name="RevokeUnknown" xml:space="preserve"><value>The key will stop working at once. This cannot be undone.</value></data>
+  <data name="ConfirmRevoke" xml:space="preserve"><value>Yes, revoke</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Revoked" xml:space="preserve"><value>The key has been revoked.</value></data>
+  <data name="RevokeNotFound" xml:space="preserve"><value>There is no such key.</value></data>
+  <data name="RevokeFailed" xml:space="preserve"><value>The key could not be revoked. Try again.</value></data>
+  <data name="DocsTitle" xml:space="preserve"><value>Documentation</value></data>
+  <data name="DocsIntro" xml:space="preserve"><value>The public API and the MCP server also work without a key; a key gives you separate, higher limits.</value></data>
+  <data name="DocsHeader" xml:space="preserve"><value>Send the key in the x-api-key header to the public API and /api/mcp. Plate and VIN lookups ignore it.</value></data>
+  <data name="DocsLimitsTitle" xml:space="preserve"><value>Limits with a key</value></data>
+  <data name="DocsRate" xml:space="preserve"><value>30 requests a second, 300 a minute, 3,000 an hour, per route.</value></data>
+  <data name="DocsErrors" xml:space="preserve"><value>401 - unknown or revoked key; 429 - rate limit or daily quota exceeded (resets at 00:00 UTC).</value></data>
+  <data name="OpenApiTitle" xml:space="preserve"><value>API reference</value></data>
+  <data name="OpenApiLink" xml:space="preserve"><value>OpenAPI documentation</value></data>
+  <data name="PluginTitle" xml:space="preserve"><value>WordPress plugin</value></data>
+  <data name="PluginText" xml:space="preserve"><value>Blocks for a plate check and region statistics. The plugin needs no key.</value></data>
+  <data name="PluginSource" xml:space="preserve"><value>Plugin source on GitHub</value></data>
+  <data name="PluginDemo" xml:space="preserve"><value>Demo site</value></data>
+  <data name="NavUsage" xml:space="preserve"><value>Usage</value></data>
+  <data name="ViewUsage" xml:space="preserve"><value>See request statistics</value></data>
+  <data name="UsageTitle" xml:space="preserve"><value>Key usage</value></data>
+  <data name="UsageLoading" xml:space="preserve"><value>Loading usage…</value></data>
+  <data name="UsageFailed" xml:space="preserve"><value>The usage could not be loaded. Try again in a minute.</value></data>
+  <data name="UsagePeriod" xml:space="preserve"><value>UTC days {0} - {1}.</value></data>
+  <data name="UsageCacheNote" xml:space="preserve"><value>Answers served from the cache are not counted.</value></data>
+  <data name="UsageSummaryTitle" xml:space="preserve"><value>By key</value></data>
+  <data name="ColumnKey" xml:space="preserve"><value>Key</value></data>
+  <data name="ColumnToday" xml:space="preserve"><value>Today</value></data>
+  <data name="ColumnQuota" xml:space="preserve"><value>Daily quota</value></data>
+  <data name="ColumnTotal" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="RevokedMark" xml:space="preserve"><value>revoked</value></data>
+  <data name="UsageEmpty" xml:space="preserve"><value>No requests in the last 30 days.</value></data>
+  <data name="DailyTitle" xml:space="preserve"><value>By day</value></data>
+  <data name="ColumnDay" xml:space="preserve"><value>Day</value></data>
+  <data name="ChartTitle" xml:space="preserve"><value>Requests per day</value></data>
+  <data name="ChartReadout" xml:space="preserve"><value>{0}: requests - {1}</value></data>
+  <data name="ChartSummary" xml:space="preserve"><value>Requests per day for key "{0}", {1} - {2}. Total {3}, busiest day {4}.</value></data>
+  <data name="ReconnectText" xml:space="preserve"><value>The connection to the portal is lost.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload the page</value></data>
+</root>

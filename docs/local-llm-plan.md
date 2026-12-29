@@ -188,7 +188,7 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 
 ### 6. VPS container and deploy (about 60-80k)
 
-- `deploy-change` skill. Service `llm` in `infra/docker-compose.prod.yml` under a profile: own `internal: true` network shared only with the api, no ports, read-only, `cap_drop: [ALL]`, healthcheck, limits from session 2.
+- `vps-deploy-change` skill. Service `llm` in `infra/docker-compose.prod.yml` under a profile: own `internal: true` network shared only with the api, no ports, read-only, `cap_drop: [ALL]`, healthcheck, limits from session 2.
 - `deploy-api.sh`: any mode except `gemini` = download the model once to `/opt/carsua/models` (sha256 checked), start `llm`; a failure only warns. Mode `gemini` = stop it and free the memory.
 - Pass the variables through `deploy-api.yml` and `sync-env.sh`; document in `docs/deploy.md`.
 - **From session 4:** not wired yet, so production runs on the `gemini` default. Set `LOCAL_LLM_URL` to the `llm` service (the default is `localhost:1234`, for dev). Write no empty `LOCAL_LLM_URL` or `AI_CHAT_LOCAL_TIMEOUT_MS` line: the API would refuse to boot (an empty `AI_CHAT_MODE` is fine).

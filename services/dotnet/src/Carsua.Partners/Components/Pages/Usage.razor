@@ -1,0 +1,13 @@
+@page "/partners/usage"
+@inject IStringLocalizer<Strings> L
+
+<PageTitle>@L["UsageTitle"] - @L["PortalName"]</PageTitle>
+
+<h1>@L["UsageTitle"]</h1>
+
+@* The gate is not streamed, so its 503 is set before the response starts; only the report below it streams. *@
+<SessionGate>
+    <SignedIn>
+        <UsageReport />
+    </SignedIn>
+</SessionGate>

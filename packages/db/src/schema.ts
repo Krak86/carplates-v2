@@ -1932,6 +1932,35 @@ export const userSavedComparisons = app.table(
   t => [primaryKey({ columns: [t.userId, t.id] })]
 )
 
+/** Partner API keys: only the SHA-256 of a key is stored. See migration 0124. */
+export const partnerApiKeys = app.table(
+  'partner_api_keys',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull(),
+    name: text('name').notNull(),
+    keyPrefix: text('key_prefix').notNull(),
+    keyHash: text('key_hash').notNull(),
+    dailyQuota: integer('daily_quota').notNull().default(10000),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true })
+  },
+  t => [
+    uniqueIndex('ux_partner_api_keys_hash').on(t.keyHash),
+    index('ix_partner_api_keys_user').on(t.userId, t.createdAt.desc())
+  ]
+)
+
+export const apiKeyUsage = app.table(
+  'api_key_usage',
+  {
+    keyId: uuid('key_id').notNull(),
+    day: date('day').notNull(),
+    count: bigint('count', { mode: 'number' }).notNull().default(0)
+  },
+  t => [primaryKey({ columns: [t.keyId, t.day] })]
+)
+
 export const usageEvents = app.table('usage_events', {
   id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
   at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),

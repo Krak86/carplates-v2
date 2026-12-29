@@ -204,7 +204,40 @@ services:
       - ../apps/wp-carsua/dist:/plugin:ro # carsua.zip
     logging: *logging
 
+  # Optional, profile `dotnet`: the .NET service (services/dotnet/README.md), built from its Dockerfile; no SDK on the host.
+  # `pnpm dotnet:docker`. The partner portal is on http://localhost:8092/partners.
+  partners:
+    build:
+      context: ../services/dotnet
+      dockerfile: partners.Dockerfile
+      additional_contexts:
+        contracts: ../contracts
+        fixtures: ../packages/shared/src/__fixtures__
+    image: carsua-partners:dev
+    profiles: [dotnet]
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8092:8080'
+    environment:
+      # The api and the web run on the host (`pnpm dev`); the sign-in URL is the one the browser opens.
+      PARTNERS_API_URL: ${PARTNERS_API_URL:-http://host.docker.internal:3000}
+      PARTNERS_SIGN_IN_URL: ${PARTNERS_SIGN_IN_URL:-http://localhost:5173/login}
+      PARTNERS_OPENAPI_URL: ${PARTNERS_OPENAPI_URL:-http://localhost:3000/.well-known/openapi}
+      PARTNERS_KEYS_DIR: /keys
+    volumes:
+      # Form-token keys, so an open form survives a restart.
+      - partners_keys:/keys
+    extra_hosts: ['host.docker.internal:host-gateway']
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 256m
+    stop_grace_period: 30s
+    logging: *logging
+
 volumes:
+  partners_keys:
   wp_files:
   wp_db:
   pgdata:

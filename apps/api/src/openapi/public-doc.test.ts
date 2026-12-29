@@ -66,6 +66,13 @@ describe('publicOpenApiDoc', () => {
     expect(out.info.title).toBe('Cars UA API')
   })
 
+  it('describes the optional partner key', () => {
+    const out = publicOpenApiDoc(doc)
+    expect(out.components?.securitySchemes).toEqual({ partnerKey: { type: 'apiKey', in: 'header', name: 'x-api-key' } })
+    expect(out.security).toEqual([{}, { partnerKey: [] }])
+    expect(out.info.description).toContain('PARTNER_KEY_QUOTA_EXCEEDED')
+  })
+
   it('does not mutate the input', () => {
     publicOpenApiDoc(doc)
     expect(Object.keys(doc.paths)).toHaveLength(14)

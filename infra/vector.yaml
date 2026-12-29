@@ -54,7 +54,8 @@ transforms:
       msg = replace_with(msg, r'(?i)(^|[?&;\s\x22\x27])((?:access_|refresh_|id_)?token|code|password|secret|api_?key|sig|signature)=[^&\s\x22\x27#]*') -> |m| {
         (string(m.captures[0]) ?? "") + (string(m.captures[1]) ?? "") + "=[redacted]"
       }
-      # 3. share tokens in paths
+      # 3. partner API keys and share tokens in paths
+      msg = replace(msg, r'(?-u:\b)cua_[A-Za-z0-9_-]{20,}', "[redacted]")
       msg = replace(msg, r'(/api/shares/)[A-Za-z0-9_-]{20,}', "${1}[redacted]")
 
       # 4. plate / VIN URL segments (/api/plate/<id>, /api/vin/<id>, /api/card/<id>, /api/ria-check/<id>, /og/<id>)
@@ -616,4 +617,44 @@ tests:
         conditions:
           - type: vrl
             source: "assert_eq!(.message, \"nothing personal here, 200 OK in 12ms\")"
+  - name: fixture-036
+    inputs:
+      - insert_at: redact
+        type: log
+        log_fields: { message: "x-api-key: cua_A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5xyz" }
+    outputs:
+      - extract_from: redact
+        conditions:
+          - type: vrl
+            source: "assert_eq!(.message, \"x-api-key: [redacted]\")"
+  - name: fixture-037
+    inputs:
+      - insert_at: redact
+        type: log
+        log_fields: { message: "{\"headers\":{\"X-Api-Key\":[\"cua_A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5xyz\"]}}" }
+    outputs:
+      - extract_from: redact
+        conditions:
+          - type: vrl
+            source: "assert_eq!(.message, \"{\\\"headers\\\":{\\\"X-Api-Key\\\":[\\\"[redacted]\\\"]}}\")"
+  - name: fixture-038
+    inputs:
+      - insert_at: redact
+        type: log
+        log_fields: { message: "rejected key cua_A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5xyz from client" }
+    outputs:
+      - extract_from: redact
+        conditions:
+          - type: vrl
+            source: "assert_eq!(.message, \"rejected key [redacted] from client\")"
+  - name: fixture-039
+    inputs:
+      - insert_at: redact
+        type: log
+        log_fields: { message: "key prefix cua_A1b2C3d4 listed" }
+    outputs:
+      - extract_from: redact
+        conditions:
+          - type: vrl
+            source: "assert_eq!(.message, \"key prefix cua_A1b2C3d4 listed\")"
 # END GENERATED TESTS

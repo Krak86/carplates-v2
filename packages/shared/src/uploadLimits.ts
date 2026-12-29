@@ -6,7 +6,7 @@
  * Caddy `request_body` in `infra/Caddyfile`, the ALPR sidecar's `MAX_UPLOAD_BYTES` (`services/alpr/settings.py`) and Cloudflare's
  * 100 MB free-plan body cap. `apps/api/src/csp/upload-walls.test.ts` fails when a wall drops below a limit. The CMS media library
  * (`UPLOAD_SIZE_LIMIT_BYTES` in `apps/cms`) is outside the workspace and cannot import this file; the same test ties it to Caddy.
- * Procedure for a new upload: `docs/features-reference.md` "Upload size limits" and the `new-endpoint` skill.
+ * Procedure for a new upload: `docs/features-reference.md` "Upload size limits" and the `nestjs-new-endpoint` skill.
  */
 
 export const KIB = 1024

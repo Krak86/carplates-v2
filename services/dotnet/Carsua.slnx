@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Carsua.Partners/Carsua.Partners.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Carsua.Partners.Tests/Carsua.Partners.Tests.csproj" />
+  </Folder>
+</Solution>

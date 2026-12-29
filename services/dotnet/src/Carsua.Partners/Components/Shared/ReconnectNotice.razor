@@ -1,0 +1,8 @@
+@* Replaces Blazor's built-in reconnect dialog, which is English only and injects inline styles. blazor.web.js finds
+   it by id and sets the components-reconnect-* classes (app.css). *@
+@inject IStringLocalizer<Strings> L
+@inject NavigationManager Navigation
+
+<div id="components-reconnect-modal" class="reconnect" role="alert">
+    <p>@L["ReconnectText"] <a href="@(new Uri(Navigation.Uri).AbsolutePath)">@L["Reload"]</a></p>
+</div>

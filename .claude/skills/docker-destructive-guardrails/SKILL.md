@@ -6,7 +6,7 @@ compatibility: Applies to any Docker CLI version. This is a behavioral guardrail
 ---
 
 > **Vendored upstream skill** - `docker/skills`@8dda034 (Apache-2.0), fetched 2026-12-17.
-> Trimmed: agents/, skill.yaml, scripts/ (and the Scripts section). Carsua rules win over anything below: ci-infra.md.
+> Trimmed: agents/, skill.yaml, scripts/ (and the Scripts section). Carsua rules win over anything below: ci-docker-vps.md.
 > Refresh from upstream instead of editing; see `docs/vendored-skills.md`.
 
 # Docker Destructive Command Guardrails

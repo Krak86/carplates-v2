@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PortalName" xml:space="preserve"><value>carsua.app для партнерів</value></data>
+  <data name="SkipToContent" xml:space="preserve"><value>Перейти до вмісту</value></data>
+  <data name="LanguageLabel" xml:space="preserve"><value>Мова</value></data>
+  <data name="Intro" xml:space="preserve"><value>Ключі доступу до публічного API та MCP-сервера carsua.app.</value></data>
+  <data name="KeyFactsTitle" xml:space="preserve"><value>Що дає ключ</value></data>
+  <data name="KeyFactCount" xml:space="preserve"><value>До 5 активних ключів на обліковий запис.</value></data>
+  <data name="KeyFactQuota" xml:space="preserve"><value>Типова квота - 10 000 запитів на ключ на добу (UTC).</value></data>
+  <data name="KeyFactShownOnce" xml:space="preserve"><value>Ключ показують лише один раз - під час створення.</value></data>
+  <data name="SignInPrompt" xml:space="preserve"><value>Увійдіть зі своїм обліковим записом carsua.app, щоб користуватися порталом.</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Увійти</value></data>
+  <data name="SignInReturnHint" xml:space="preserve"><value>Після входу поверніться на цю сторінку.</value></data>
+  <data name="SignedInAs" xml:space="preserve"><value>Ви увійшли як {0}.</value></data>
+  <data name="YourAccount" xml:space="preserve"><value>ваш обліковий запис</value></data>
+  <data name="UnavailableTitle" xml:space="preserve"><value>Портал тимчасово недоступний</value></data>
+  <data name="UnavailableText" xml:space="preserve"><value>Не вдалося звʼязатися з carsua.app. Спробуйте ще раз за хвилину.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Спробувати ще раз</value></data>
+  <data name="PagesLabel" xml:space="preserve"><value>Розділи</value></data>
+  <data name="NavOverview" xml:space="preserve"><value>Огляд</value></data>
+  <data name="NavKeys" xml:space="preserve"><value>Ключі</value></data>
+  <data name="NavDocs" xml:space="preserve"><value>Документація</value></data>
+  <data name="ManageKeys" xml:space="preserve"><value>Керувати ключами</value></data>
+  <data name="KeysTitle" xml:space="preserve"><value>Ключі API</value></data>
+  <data name="NewKeyTitle" xml:space="preserve"><value>Новий ключ</value></data>
+  <data name="KeyName" xml:space="preserve"><value>Назва ключа</value></data>
+  <data name="KeyNameHint" xml:space="preserve"><value>Щоб відрізняти ключі, напр. назва сайту. До 60 символів.</value></data>
+  <data name="KeyNameInvalid" xml:space="preserve"><value>Вкажіть назву від 1 до 60 символів.</value></data>
+  <data name="CreateKey" xml:space="preserve"><value>Створити ключ</value></data>
+  <data name="CreatedTitle" xml:space="preserve"><value>Ключ «{0}» створено</value></data>
+  <data name="CreatedWarning" xml:space="preserve"><value>Скопіюйте ключ зараз: вдруге його не покажуть.</value></data>
+  <data name="CreatedUsage" xml:space="preserve"><value>Надсилайте його в заголовку x-api-key.</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>Уже є 5 активних ключів. Відкличте один, щоб створити новий.</value></data>
+  <data name="TooManyRequests" xml:space="preserve"><value>Забагато спроб. Спробуйте пізніше.</value></data>
+  <data name="CreateFailed" xml:space="preserve"><value>Не вдалося створити ключ. Перш ніж пробувати ще раз, перевірте список: ключ міг зʼявитися.</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Сеанс завершився. Відкрийте сторінку ще раз і увійдіть.</value></data>
+  <data name="YourKeys" xml:space="preserve"><value>Ваші ключі</value></data>
+  <data name="NoKeys" xml:space="preserve"><value>Ключів ще немає.</value></data>
+  <data name="ListFailed" xml:space="preserve"><value>Не вдалося завантажити список ключів. Спробуйте ще раз за хвилину.</value></data>
+  <data name="KeyCreatedOn" xml:space="preserve"><value>Створено {0} (UTC)</value></data>
+  <data name="KeyRevokedOn" xml:space="preserve"><value>Відкликано {0} (UTC)</value></data>
+  <data name="KeyQuota" xml:space="preserve"><value>{0} запитів на добу</value></data>
+  <data name="Revoke" xml:space="preserve"><value>Відкликати</value></data>
+  <data name="RevokeLabel" xml:space="preserve"><value>Відкликати ключ «{0}»</value></data>
+  <data name="RevokeTitle" xml:space="preserve"><value>Відкликати ключ?</value></data>
+  <data name="RevokeQuestion" xml:space="preserve"><value>Ключ «{0}» ({1}…) одразу перестане працювати. Скасувати це неможливо.</value></data>
+  <data name="RevokeUnknown" xml:space="preserve"><value>Ключ одразу перестане працювати. Скасувати це неможливо.</value></data>
+  <data name="ConfirmRevoke" xml:space="preserve"><value>Так, відкликати</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="Revoked" xml:space="preserve"><value>Ключ відкликано.</value></data>
+  <data name="RevokeNotFound" xml:space="preserve"><value>Такого ключа немає.</value></data>
+  <data name="RevokeFailed" xml:space="preserve"><value>Не вдалося відкликати ключ. Спробуйте ще раз.</value></data>
+  <data name="DocsTitle" xml:space="preserve"><value>Документація</value></data>
+  <data name="DocsIntro" xml:space="preserve"><value>Публічний API та MCP-сервер працюють і без ключа; ключ дає окремі, вищі ліміти.</value></data>
+  <data name="DocsHeader" xml:space="preserve"><value>Надсилайте ключ у заголовку x-api-key на публічному API та /api/mcp. Пошук за номером і VIN ключ не приймає.</value></data>
+  <data name="DocsLimitsTitle" xml:space="preserve"><value>Ліміти з ключем</value></data>
+  <data name="DocsRate" xml:space="preserve"><value>30 запитів на секунду, 300 на хвилину, 3 000 на годину - на кожен маршрут.</value></data>
+  <data name="DocsErrors" xml:space="preserve"><value>401 - ключ невідомий або відкликаний; 429 - перевищено ліміт або добову квоту (скидається о 00:00 UTC).</value></data>
+  <data name="OpenApiTitle" xml:space="preserve"><value>Опис API</value></data>
+  <data name="OpenApiLink" xml:space="preserve"><value>Документація OpenAPI</value></data>
+  <data name="PluginTitle" xml:space="preserve"><value>Плагін WordPress</value></data>
+  <data name="PluginText" xml:space="preserve"><value>Блоки для перевірки номера та статистики регіонів. Ключ плагіну не потрібен.</value></data>
+  <data name="PluginSource" xml:space="preserve"><value>Код плагіна на GitHub</value></data>
+  <data name="PluginDemo" xml:space="preserve"><value>Демо-сайт</value></data>
+  <data name="NavUsage" xml:space="preserve"><value>Статистика</value></data>
+  <data name="ViewUsage" xml:space="preserve"><value>Переглянути статистику запитів</value></data>
+  <data name="UsageTitle" xml:space="preserve"><value>Використання ключів</value></data>
+  <data name="UsageLoading" xml:space="preserve"><value>Завантаження статистики…</value></data>
+  <data name="UsageFailed" xml:space="preserve"><value>Не вдалося завантажити статистику. Спробуйте за хвилину.</value></data>
+  <data name="UsagePeriod" xml:space="preserve"><value>Дні за UTC: {0} - {1}.</value></data>
+  <data name="UsageCacheNote" xml:space="preserve"><value>Відповіді з кешу не рахуються.</value></data>
+  <data name="UsageSummaryTitle" xml:space="preserve"><value>За ключами</value></data>
+  <data name="ColumnKey" xml:space="preserve"><value>Ключ</value></data>
+  <data name="ColumnToday" xml:space="preserve"><value>Сьогодні</value></data>
+  <data name="ColumnQuota" xml:space="preserve"><value>Добова квота</value></data>
+  <data name="ColumnTotal" xml:space="preserve"><value>За 30 днів</value></data>
+  <data name="RevokedMark" xml:space="preserve"><value>відкликаний</value></data>
+  <data name="UsageEmpty" xml:space="preserve"><value>За останні 30 днів запитів не було.</value></data>
+  <data name="DailyTitle" xml:space="preserve"><value>За днями</value></data>
+  <data name="ColumnDay" xml:space="preserve"><value>День</value></data>
+  <data name="ChartTitle" xml:space="preserve"><value>Запити за днями</value></data>
+  <data name="ChartReadout" xml:space="preserve"><value>{0}: запитів - {1}</value></data>
+  <data name="ChartSummary" xml:space="preserve"><value>Запити за днями, ключ "{0}", {1} - {2}. Усього: {3}, найбільше за день: {4}.</value></data>
+  <data name="ReconnectText" xml:space="preserve"><value>З'єднання з порталом втрачено.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Перезавантажити сторінку</value></data>
+</root>

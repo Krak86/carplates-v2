@@ -88,7 +88,7 @@ jobs:
       # Second advisory feed next to `pnpm audit` (OSV also lists PyPI for the ALPR service; apps/cms and apps/wp-carsua have their own lockfiles outside pnpm, so they are listed too). osv-scanner exits 1 on any finding
       # (no severity flag), so exit 1 is tolerated here and infra/ci/osv-gate.mjs applies the shared baseline (CVSS >= 7.0 blocks).
       - run: |
-          osv-scanner scan source -L pnpm-lock.yaml -L apps/cms/package-lock.json -L apps/wp-carsua/package-lock.json -L apps/wp-carsua/composer.lock -L services/alpr/requirements.txt --format json --output osv.json || [ $? -eq 1 ]
+          osv-scanner scan source -L pnpm-lock.yaml -L apps/cms/package-lock.json -L apps/wp-carsua/package-lock.json -L apps/wp-carsua/composer.lock -L services/alpr/requirements.txt -L services/dotnet/src/Carsua.Partners/packages.lock.json -L services/dotnet/tests/Carsua.Partners.Tests/packages.lock.json --format json --output osv.json || [ $? -eq 1 ]
           node infra/ci/osv-gate.mjs osv.json
 
   # opengrep: static analysis of our own code (injection, unsafe eval, weak crypto patterns); results go to the Security tab.

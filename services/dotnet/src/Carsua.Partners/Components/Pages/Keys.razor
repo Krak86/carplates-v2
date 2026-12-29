@@ -1,0 +1,12 @@
+@page "/partners/keys"
+@inject IStringLocalizer<Strings> L
+
+<PageTitle>@L["KeysTitle"] - @L["PortalName"]</PageTitle>
+
+<h1>@L["KeysTitle"]</h1>
+
+<SessionGate>
+    <SignedIn>
+        <KeyManager />
+    </SignedIn>
+</SessionGate>

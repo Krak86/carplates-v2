@@ -15,7 +15,7 @@ export default defineConfigWithVueTs(
     languageOptions: { parserOptions: { tsconfigRootDir: import.meta.dirname } },
     plugins: { 'import-x': importX },
     rules: {
-      // Imports (`.claude/rules/imports.md`): external packages, blank line, then own code through the `@/` alias (= src); never relative.
+      // Imports (`.claude/rules/ts-imports.md`): external packages, blank line, then own code through the `@/` alias (= src); never relative.
       'import-x/order': [
         'error',
         {

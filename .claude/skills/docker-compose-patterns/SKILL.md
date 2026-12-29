@@ -6,7 +6,7 @@ compatibility: Requires Docker Compose v2 (compose.yaml format).
 ---
 
 > **Vendored upstream skill** - `docker/skills`@8dda034 (Apache-2.0), fetched 2026-12-17.
-> Trimmed: agents/, skill.yaml, scripts/ (and the Scripts section). Carsua rules win over anything below: ci-infra.md.
+> Trimmed: agents/, skill.yaml, scripts/ (and the Scripts section). Carsua rules win over anything below: ci-docker-vps.md.
 > Refresh from upstream instead of editing; see `docs/vendored-skills.md`.
 
 # Docker Compose Patterns
@@ -36,7 +36,7 @@ Do not use this skill when:
 
 ### File naming
 
-> **carsua:** keep this repo's existing `docker-compose*.yml` names (the `ci-infra` rule and CI paths match them); do not rename files to `compose.yaml`. Use `compose.yaml` only for a brand-new, separate stack.
+> **carsua:** keep this repo's existing `docker-compose*.yml` names (the `ci-docker-vps` rule and CI paths match them); do not rename files to `compose.yaml`. Use `compose.yaml` only for a brand-new, separate stack.
 
 Upstream guidance: use `compose.yaml` as the canonical filename; `docker-compose.yml` is the legacy name.
 

@@ -64,7 +64,7 @@ For headless setup or CI-style validation:
 npx @wp-playground/cli@latest run-blueprint --blueprint=<file-or-url>
 ```
 
-- Use the `blueprint` skill for Blueprint JSON structure and schema details.
+- Use the `wp-blueprint` skill for Blueprint JSON structure and schema details.
 - Add `--blueprint-may-read-adjacent-files` when a local Blueprint directory or bundle references nearby files.
 - Add `--verbosity=debug` when step execution needs inspection.
 

@@ -9,7 +9,7 @@ paths:
 
 # apps/wp-carsua (WordPress partner plugin)
 
-Plan: `docs/stack-expansion-plan.md` Phase 7 and PLAN.md "Phase 7" boxes 7.0-7.8 (read the section first). Skills: `wp-plugin-development`, `wp-block-development`, `wp-phpstan`, `wp-playground`, `blueprint`, `wp-abilities-api` (7.6 only), `wp-wpcli-and-ops` (demo site). **These rules win over the vendored skills.**
+Plan: `docs/stack-expansion-plan.md` Phase 7 and PLAN.md "Phase 7" boxes 7.0-7.8 (read the section first). Skills: `wp-plugin-development`, `wp-block-development`, `wp-phpstan`, `wp-playground`, `wp-blueprint`, `wp-abilities-api` (7.6 only), `wp-wpcli-and-ops` (demo site). **These rules win over the vendored skills.**
 
 - **A plugin for partner sites, not a second CMS.** Strapi + Astro keep the content job; no headless WordPress (owner, 2026-12-23).
 - **Outside the pnpm workspace** (like `apps/cms`): own `package-lock.json` and `composer.lock`, exact pins, never `@latest`.

@@ -12,14 +12,14 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, v
 
 ## Rules and skills
 
-Area conventions load by path (`.claude/rules/`). Task checklists are skills (`new-endpoint`, `new-public-route`, `deploy-change`, `docs-after-feature`, `new-technology`): invoke the matching one before the change. In vendored library skills **our rules and CLAUDE.md win**; never hand-edit the upstream body.
+Area conventions load by path (`.claude/rules/`). Task checklists are skills (`nestjs-new-endpoint`, `react-new-public-route`, `vps-deploy-change`, `docs-after-feature`, `new-technology`): invoke the matching one before the change. A new rule or skill file name includes its stack or library (`db-postgres`, `blazor-author-component`); only repo-wide process skills go without. In vendored library skills **our rules and CLAUDE.md win**; never hand-edit the upstream body.
 
 ## Always
 
 - **Never erase a real-data DB without asking.** Before `db:seed` or any `TRUNCATE`/`DROP`/bulk `DELETE` on `registry.registrations`
   or `registry.ingested_resources`, run `SELECT count(*) FROM registry.registrations` — thousands = synthetic, millions = real → ask.
 - **No Python on this machine** — for bulk edits use Edit (`replace_all`) or a Node/`tsx` one-off, never `python`; don't announce it.
-- **VPS: no passwords anywhere** (SSH key-only): never suggest `sudo …`; root-on-host recipe is in `ci-infra`.
+- **VPS: no passwords anywhere** (SSH key-only): never suggest `sudo …`; root-on-host recipe is in `ci-docker-vps`.
 - `pnpm format` first (not `scripts/src/fixtures`). Code and test conventions: `.claude/rules/ts-code.md`.
 
 ## Workflow

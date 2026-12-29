@@ -363,7 +363,7 @@ Checked 2026-12-19 on the local container: without a token `/mcp` answers `Authe
 
 ### Publish webhooks, stubbed (Phase 3 step 3.7, 2026-12-19)
 
-`src/utils/publish-hooks.ts` + `src/index.ts`: on `entry.publish` / `entry.unpublish` of the four public content types the CMS can call a build / cache target. **Off by default.** The Pages target is wired since 2026-12-19 (Phase 5 step 5.7a, see "Astro landing on Cloudflare Pages" below): `sync-cms-env.sh` writes `CMS_PUBLISH_HOOKS=true` + `CMS_HOOK_PAGES_URL` into `env/cms.env` only when the Environment secret `CMS_HOOK_PAGES_URL` exists. The Next endpoint (phase 6) is not wired yet: its names are not in `sync-cms-env.sh` (a `deploy-change` of its own).
+`src/utils/publish-hooks.ts` + `src/index.ts`: on `entry.publish` / `entry.unpublish` of the four public content types the CMS can call a build / cache target. **Off by default.** The Pages target is wired since 2026-12-19 (Phase 5 step 5.7a, see "Astro landing on Cloudflare Pages" below): `sync-cms-env.sh` writes `CMS_PUBLISH_HOOKS=true` + `CMS_HOOK_PAGES_URL` into `env/cms.env` only when the Environment secret `CMS_HOOK_PAGES_URL` exists. The Next endpoint (phase 6) is not wired yet: its names are not in `sync-cms-env.sh` (a `vps-deploy-change` of its own).
 
 | Variable                                     | Meaning                                                                                                                       |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |

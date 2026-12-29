@@ -51,6 +51,12 @@ describe('infra/Caddyfile trusted_proxies (security-wiki step 18)', () => {
   })
 })
 
+describe('infra/Caddyfile partner API key', () => {
+  it('is deleted from the site access log and from the default logger', () => {
+    expect(caddyfile.match(/request>headers>X-Api-Key delete/g)).toHaveLength(2)
+  })
+})
+
 describe('infra/Caddyfile security headers', () => {
   it('defines the site, Telegram-frame, GraphQL and the two WordPress CSP headers independently', () => {
     expect(cspHeaders).toHaveLength(5)

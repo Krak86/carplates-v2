@@ -1,0 +1,356 @@
+/* Color tokens copied from apps/web/src/styles/global.css - change them together. No scripts here, so the theme
+   follows the system (the web's manual switch lives in localStorage). */
+:root {
+  color-scheme: light dark;
+  --color-bg: hsl(0 0% 100%);
+  --color-surface: hsl(220 20% 98%);
+  --color-border: hsl(220 13% 88%);
+  --color-fg: hsl(222 47% 11%);
+  --color-muted: hsl(220 9% 40%);
+  --color-primary: hsl(222 89% 55%);
+  --color-primary-fg: hsl(0 0% 100%);
+  --color-primary-text: color-mix(in srgb, var(--color-primary) 80%, var(--color-fg));
+  --color-focus: var(--color-primary);
+  --color-danger: hsl(0 72% 42%);
+  --color-danger-fg: hsl(0 0% 100%);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: hsl(222 30% 9%);
+    --color-surface: hsl(222 25% 13%);
+    --color-border: hsl(222 15% 24%);
+    --color-fg: hsl(210 20% 96%);
+    --color-muted: hsl(220 12% 68%);
+    --color-primary: hsl(217 91% 65%);
+    --color-primary-fg: hsl(222 47% 11%);
+    --color-danger: hsl(0 85% 72%);
+    --color-danger-fg: hsl(222 47% 11%);
+  }
+}
+
+@media (color-gamut: p3) {
+  :root {
+    --color-primary: oklch(0.56 0.26 264);
+  }
+}
+
+@media (color-gamut: p3) and (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: oklch(0.7 0.2 258);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--color-primary-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  font-size: 1.125rem;
+  margin-top: 0;
+}
+
+.skip {
+  position: absolute;
+  left: -100vw;
+}
+
+.skip:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+  background: var(--color-bg);
+  padding: 0.5rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.brand {
+  font-weight: 700;
+  color: var(--color-fg);
+  text-decoration: none;
+}
+
+.languages {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.languages a {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.languages a[aria-current] {
+  color: var(--color-primary-text);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.content {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.card {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+
+.button {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+  text-decoration: none;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.header nav ul.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav a[aria-current] {
+  font-weight: 700;
+}
+
+.button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button.danger {
+  background: var(--color-danger);
+  color: var(--color-danger-fg);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.field input {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.secret {
+  display: block;
+  padding: 0.5rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-bg);
+  user-select: all;
+}
+
+.keys {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keys li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Usage */
+.field select {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll.tall {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  overflow-wrap: normal;
+}
+
+th,
+td {
+  padding: 0.375rem 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.tall thead th {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
+}
+
+.tall tbody th {
+  white-space: nowrap;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout {
+  font-weight: 700;
+}
+
+.plot {
+  display: flex;
+  gap: 0.5rem;
+  height: 12rem;
+  padding-top: 0.5rem;
+}
+
+.scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  min-width: 2rem;
+  font-size: 0.75rem;
+  line-height: 0;
+  color: var(--color-muted);
+}
+
+.bars {
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+}
+
+.bars .grid,
+.bars .baseline {
+  stroke: var(--color-border);
+}
+
+.bars .baseline {
+  stroke: var(--color-muted);
+}
+
+.bars .bar {
+  fill: var(--color-primary);
+}
+
+.bars .day {
+  fill: color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
+.bars .hit {
+  fill: transparent;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 2.5rem;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.slider {
+  width: 100%;
+  accent-color: var(--color-primary);
+}
+
+.reconnect {
+  display: none;
+  position: fixed;
+  inset: auto 0 0 0;
+  padding: 0 1rem;
+  border-top: 1px solid var(--color-danger);
+  background: var(--color-surface);
+}
+
+.reconnect:is(
+  .components-reconnect-show,
+  .components-reconnect-retrying,
+  .components-reconnect-paused,
+  .components-reconnect-failed,
+  .components-reconnect-rejected
+) {
+  display: block;
+}
