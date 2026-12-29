@@ -223,6 +223,11 @@ services:
       # The api and the web run on the host (`pnpm dev`); the sign-in URL is the one the browser opens.
       PARTNERS_API_URL: ${PARTNERS_API_URL:-http://host.docker.internal:3000}
       PARTNERS_SIGN_IN_URL: ${PARTNERS_SIGN_IN_URL:-http://localhost:5173/login}
+      PARTNERS_OPENAPI_URL: ${PARTNERS_OPENAPI_URL:-http://localhost:3000/.well-known/openapi}
+      PARTNERS_KEYS_DIR: /keys
+    volumes:
+      # Form-token keys, so an open form survives a restart.
+      - partners_keys:/keys
     extra_hosts: ['host.docker.internal:host-gateway']
     read_only: true
     tmpfs: [/tmp]
@@ -233,6 +238,7 @@ services:
     logging: *logging
 
 volumes:
+  partners_keys:
   wp_files:
   wp_db:
   pgdata:

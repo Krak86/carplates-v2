@@ -2,6 +2,7 @@ using Carsua.Partners.Api;
 using Carsua.Partners.Components;
 using Carsua.Partners.Configuration;
 using Carsua.Partners.Localization;
+using Carsua.Partners.Security;
 using Carsua.Shared.Hosting;
 using Carsua.Shared.Logging;
 using Microsoft.Extensions.Options;
@@ -18,12 +19,19 @@ builder.Services.AddPortalOptions();
 builder.Services.AddCarsuaApi();
 builder.Services.AddLocalization();
 builder.Services.AddRazorComponents();
+builder.Services.AddPortalFormSecurity(builder.Configuration);
 
 var app = builder.Build();
 app.UseRequestLocalization(PortalCultures.CreateOptions());
 app.Use((context, next) =>
 {
     var options = context.RequestServices.GetRequiredService<IOptions<PortalOptions>>().Value;
+    // TLS ends at the proxy: without this the antiforgery cookie would not be marked Secure.
+    if (options.TrustsProxy && context.Request.Headers["X-Forwarded-Proto"] == "https")
+    {
+        context.Request.Scheme = Uri.UriSchemeHttps;
+    }
+
     PortalCultures.RememberChoice(context, secure: options.TrustsProxy);
     context.Response.OnStarting(() =>
     {

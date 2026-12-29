@@ -12,12 +12,22 @@ public static class PortalOptionsExtensions
                 options.ApiUrl = configuration[PortalOptions.ApiUrlVariable] ?? "";
                 options.SignInUrl = configuration[PortalOptions.SignInUrlVariable] ?? "";
                 options.TrustProxy = configuration[PortalOptions.TrustProxyVariable] ?? "";
+                options.OpenApiUrl = configuration[PortalOptions.OpenApiUrlVariable] is { Length: > 0 } openApi
+                    ? openApi
+                    : PortalOptions.DefaultOpenApiUrl;
+                options.KeysDirectory = configuration[PortalOptions.KeysDirectoryVariable] ?? "";
             })
             .Validate(o => IsHttpUrl(o.ApiUrl), $"{PortalOptions.ApiUrlVariable} must be an absolute http(s) URL")
             .Validate(o => IsHttpUrl(o.SignInUrl), $"{PortalOptions.SignInUrlVariable} must be an absolute http(s) URL")
             .Validate(
                 o => o.TrustProxy is "" or "true" or "false" or "1" or "0",
                 $"{PortalOptions.TrustProxyVariable} must be true, false, 1, 0 or empty")
+            .Validate(
+                o => o.OpenApiUrl == PortalOptions.DefaultOpenApiUrl || IsHttpUrl(o.OpenApiUrl),
+                $"{PortalOptions.OpenApiUrlVariable} must be an absolute http(s) URL or empty")
+            .Validate(
+                o => o.KeysDirectory.Length == 0 || Directory.Exists(o.KeysDirectory),
+                $"{PortalOptions.KeysDirectoryVariable} must be an existing directory or empty")
             .ValidateOnStart();
         return services;
     }

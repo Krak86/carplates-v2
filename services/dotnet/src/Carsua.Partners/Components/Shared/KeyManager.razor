@@ -1,0 +1,190 @@
+@* The signed-in user's keys: list, create, revoke. Static SSR, so every action is a form POST that renders its own
+   answer; place it inside SessionGate only. *@
+@inject CarsuaApiClient Api
+@inject IOptions<PortalOptions> Options
+@inject IStringLocalizer<Strings> L
+
+@if (_created is not null)
+{
+    <section class="card" role="status">
+        <h2>@L["CreatedTitle", _created.Name]</h2>
+        <p><strong>@L["CreatedWarning"]</strong></p>
+        <code class="secret">@_created.Key</code>
+        <p class="muted">@L["CreatedUsage"]</p>
+    </section>
+}
+
+@if (_revoked)
+{
+    <p class="card" role="status">@L["Revoked"]</p>
+}
+
+@if (_error is not null)
+{
+    <p class="card error" role="alert">@L[_error]</p>
+}
+
+@if (ShowConfirmation)
+{
+    <section class="card">
+        <h2>@L["RevokeTitle"]</h2>
+        <p>@(Target is { } target ? L["RevokeQuestion", target.Name, target.Prefix] : L["RevokeUnknown"])</p>
+        <form method="post" @onsubmit="RevokeAsync" @formname="revoke-key">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@RevokeQuery" />
+            <p class="actions">
+                <button type="submit" class="button danger">@L["ConfirmRevoke"]</button>
+                <a href="/partners/keys">@L["Cancel"]</a>
+            </p>
+        </form>
+    </section>
+}
+
+<section class="card">
+    <h2>@L["NewKeyTitle"]</h2>
+    <EditForm Model="Input" FormName="create-key" OnSubmit="CreateAsync">
+        <div class="field">
+            <label for="key-name">@L["KeyName"]</label>
+            @* A plain input: InputText drops an aria-invalid that no EditContext message backs. *@
+            <input id="key-name" name="Input.Name" value="@Input!.Name" maxlength="@CreateKeyForm.NameMaxLength" required
+                       autocomplete="off" aria-describedby="key-name-hint" aria-invalid="@(_nameInvalid ? "true" : null)" />
+            <span id="key-name-hint" class="@(_nameInvalid ? "error" : "muted")">@L[_nameInvalid ? "KeyNameInvalid" : "KeyNameHint"]</span>
+        </div>
+        <button type="submit" class="button">@L["CreateKey"]</button>
+    </EditForm>
+</section>
+
+<section class="card">
+    <h2>@L["YourKeys"]</h2>
+    @if (_keys is null)
+    {
+        <p role="alert">@L["ListFailed"]</p>
+    }
+    else if (_keys.Count == 0)
+    {
+        <p>@L["NoKeys"]</p>
+    }
+    else
+    {
+        <ul class="keys">
+            @foreach (var key in _keys)
+            {
+                <li @key="key.Id">
+                    <strong>@key.Name</strong> <code>@(key.Prefix)…</code>
+                    <div class="muted">
+                        @L["KeyCreatedOn", Day(key.CreatedAt)] ·
+                        @(key.RevokedAt is { } revokedAt ? L["KeyRevokedOn", Day(revokedAt)] : L["KeyQuota", key.DailyQuota])
+                    </div>
+                    @if (key.RevokedAt is null)
+                    {
+                        <a href="@($"/partners/keys?revoke={key.Id}")" aria-label="@L["RevokeLabel", key.Name]">@L["Revoke"]</a>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    private CallerContext _caller = default!;
+    private IReadOnlyList<PartnerKey>? _keys;
+    private CreatedPartnerKey? _created;
+    private bool _revoked;
+    private bool _nameInvalid;
+    private string? _error;
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromForm(FormName = "create-key")]
+    private CreateKeyForm? Input { get; set; }
+
+    [SupplyParameterFromForm(FormName = "revoke-key", Name = "id")]
+    private string? RevokeId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "revoke")]
+    private string? RevokeQuery { get; set; }
+
+    private HttpContext Request => HttpContext ?? throw new InvalidOperationException("KeyManager needs a server-rendered request.");
+
+    private PartnerKey? Target =>
+        Guid.TryParse(RevokeQuery, out var id) ? _keys?.FirstOrDefault(key => Guid.TryParse(key.Id, out var other) && other == id) : null;
+
+    // On a POST the form must be there whatever the list says, or the submit has nothing to land on.
+    private bool ShowConfirmation =>
+        !_revoked && Guid.TryParse(RevokeQuery, out _)
+        && (HttpMethods.IsPost(Request.Request.Method) || Target is { RevokedAt: null });
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        _caller = CallerContext.From(Request, Options.Value.TrustsProxy);
+        await LoadAsync();
+        // Only for a page view: a POST's answer can carry a new key or an outcome, whatever the list did before it.
+        if (_keys is null && HttpMethods.IsGet(Request.Request.Method))
+        {
+            Request.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        var name = Input?.Name?.Trim() ?? "";
+        if (name.Length is 0 or > CreateKeyForm.NameMaxLength)
+        {
+            _nameInvalid = true;
+            return;
+        }
+
+        var result = await Api.CreateKeyAsync(_caller, name, Request.RequestAborted);
+        if (result.Status != ApiStatus.Ok)
+        {
+            _error = result.Status switch
+            {
+                ApiStatus.LimitReached => "LimitReached",
+                ApiStatus.TooManyRequests => "TooManyRequests",
+                ApiStatus.Unauthorized => "SessionEnded",
+                _ => "CreateFailed",
+            };
+            return;
+        }
+
+        // Shown by this response and nowhere else: no redirect, no state, no log.
+        _created = result.Value;
+        Input = new();
+        await LoadAsync();
+    }
+
+    private async Task RevokeAsync()
+    {
+        if (!Guid.TryParse(RevokeId, out var id))
+        {
+            _error = "RevokeNotFound";
+            return;
+        }
+
+        var status = await Api.RevokeKeyAsync(_caller, id, Request.RequestAborted);
+        if (status != ApiStatus.Ok)
+        {
+            _error = status switch
+            {
+                ApiStatus.NotFound => "RevokeNotFound",
+                ApiStatus.TooManyRequests => "TooManyRequests",
+                ApiStatus.Unauthorized => "SessionEnded",
+                _ => "RevokeFailed",
+            };
+            return;
+        }
+
+        _revoked = true;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await Api.ListKeysAsync(_caller, Request.RequestAborted);
+        _keys = result.Value?.Keys;
+    }
+
+    private static string Day(DateTimeOffset at) => at.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}

@@ -2174,7 +2174,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 11.9b Nest usage: counters flushed hourly to `app.api_key_usage`, `GET /api/partners/usage` (30 UTC days), 2026-12-29
   - [ ] After deploy (11.9b): `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/usage` prints `401`; an hour after the deploy `docker compose logs api-blue api-green | grep -c 'Partner usage flush failed'` prints `0`
   - [x] 11.10 Portal shell: Blazor static SSR, cookie -> `/api/auth/me`, overview in ua / ru / en, 2026-12-29
-  - [ ] 11.11 Portal: keys + docs pages
+  - [x] 11.11 Portal: keys + docs pages, 2026-12-29
   - [ ] 11.12 Portal: usage page (interactive chart island)
   - [ ] 11.13 Prod (portal): compose, Caddy `/partners/*` with Blazor CSP / WebSocket, headers test
 - [ ] Phase 12 (optional, plan 2026-12-19): core API rewrite in Spring / .NET / FastAPI, folded in from [docs/alt-backends-plan.md](docs/alt-backends-plan.md); prod stays NestJS

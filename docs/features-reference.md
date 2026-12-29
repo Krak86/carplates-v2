@@ -258,7 +258,7 @@ the counter as well as the table, the higher wins. Table rows are never pruned.
 
 **Partner portal** (11.10, `services/dotnet/src/Carsua.Partners`, `/partners`, not deployed yet): Blazor static SSR, ua / ru / en.
 It forwards only `carsua_sid` and the client IP to `GET /api/auth/me` (`Components/Shared/SessionGate`): anonymous = sign-in link,
-API down = 503 notice. Env: `PARTNERS_API_URL`, `PARTNERS_SIGN_IN_URL`, `TRUST_PROXY` (`services/dotnet/README.md`). Its CSS copies
+API down = 503 notice. `/partners/keys` (11.11) lists, creates (key shown once, in the POST answer) and revokes (two steps) through `/api/partners/keys`, antiforgery token bound to the session; `/partners/docs` is public (limits, OpenAPI page, WordPress plugin). Env: `PARTNERS_API_URL`, `PARTNERS_SIGN_IN_URL`, `TRUST_PROXY`, optional `PARTNERS_OPENAPI_URL` / `PARTNERS_KEYS_DIR` (`services/dotnet/README.md`). Its CSS copies
 the color tokens of `global.css`.
 
 **Settings** (`/settings`, tabs; `apps/api/src/settings/`, `store/settings-store.ts`, `use-user-settings-actions.ts`): one JSON

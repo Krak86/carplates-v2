@@ -1,0 +1,37 @@
+@page "/partners/docs"
+@inject IOptions<PortalOptions> Options
+@inject IStringLocalizer<Strings> L
+
+<PageTitle>@L["DocsTitle"] - @L["PortalName"]</PageTitle>
+
+<h1>@L["DocsTitle"]</h1>
+<p>@L["DocsIntro"]</p>
+<p>@L["DocsHeader"]</p>
+
+<section class="card">
+    <h2>@L["DocsLimitsTitle"]</h2>
+    <ul>
+        <li>@L["DocsRate"]</li>
+        <li>@L["KeyFactQuota"]</li>
+        <li>@L["DocsErrors"]</li>
+    </ul>
+</section>
+
+<section class="card">
+    <h2>@L["OpenApiTitle"]</h2>
+    <p><a href="@Options.Value.OpenApiUrl">@L["OpenApiLink"]</a></p>
+</section>
+
+<section class="card">
+    <h2>@L["PluginTitle"]</h2>
+    <p>@L["PluginText"]</p>
+    <ul>
+        <li><a href="@PluginSourceUrl">@L["PluginSource"]</a></li>
+        <li><a href="@PluginDemoUrl">@L["PluginDemo"]</a></li>
+    </ul>
+</section>
+
+@code {
+    private const string PluginSourceUrl = "https://github.com/Krak86/carplates-v2/tree/main/apps/wp-carsua";
+    private const string PluginDemoUrl = "https://wp.carsua.app";
+}

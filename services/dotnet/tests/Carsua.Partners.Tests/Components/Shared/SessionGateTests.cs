@@ -41,7 +41,7 @@ public sealed class SessionGateTests : BunitContext
         var page = RenderOverview(StubApi.SignedIn(), signedInCookie: true);
 
         Assert.Contains("Signed in as Test Partner.", page.Markup);
-        Assert.Empty(page.FindAll("a.button"));
+        Assert.Empty(page.FindAll("a[href^='https://site.test/login']"));
     }
 
     [Fact]

@@ -2,6 +2,7 @@
 @inject CarsuaApiClient Api
 @inject IOptions<PortalOptions> Options
 @inject IStringLocalizer<Strings> L
+@inject NavigationManager Navigation
 
 @switch (_session?.Status)
 {
@@ -19,13 +20,21 @@
         <section class="card" role="alert">
             <h2>@L["UnavailableTitle"]</h2>
             <p>@L["UnavailableText"]</p>
-            <p><a href="/partners">@L["Retry"]</a></p>
+            <p><a href="@(new Uri(Navigation.Uri).AbsolutePath)">@L["Retry"]</a></p>
         </section>
         break;
 }
 
+@* A submit from a gone session or during an outage still needs a form to land on, or Blazor answers a bare 400
+   instead of the blocks above. This one does nothing. *@
+@if (_session is { Status: not SessionStatus.SignedIn } && _submittedForm is not null)
+{
+    <form method="post" hidden @onsubmit="Ignore" @formname="@_submittedForm"></form>
+}
+
 @code {
     private SessionResult? _session;
+    private string? _submittedForm;
 
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
@@ -35,10 +44,21 @@
 
     private string SignInUrl => $"{Options.Value.SignInUrl}?{PortalCultures.QueryKey}={PortalCultures.CurrentLanguage}";
 
+    private static void Ignore()
+    {
+    }
+
     protected override async Task OnInitializedAsync()
     {
         // Static SSR only: an interactive island has no request and must not use this.
         var context = HttpContext ?? throw new InvalidOperationException("SessionGate needs a server-rendered request.");
+        if (HttpMethods.IsPost(context.Request.Method) && context.Request.HasFormContentType)
+        {
+            // The field Blazor names the submitted form with.
+            var handler = (await context.Request.ReadFormAsync(context.RequestAborted))["_handler"].ToString();
+            _submittedForm = handler.Length > 0 ? handler : null;
+        }
+
         var caller = CallerContext.From(context, Options.Value.TrustsProxy);
         _session = await Api.GetSessionAsync(caller, context.RequestAborted);
         if (_session.Status == SessionStatus.Unavailable)

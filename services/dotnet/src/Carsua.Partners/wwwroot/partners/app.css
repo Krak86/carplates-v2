@@ -11,6 +11,8 @@
   --color-primary-fg: hsl(0 0% 100%);
   --color-primary-text: color-mix(in srgb, var(--color-primary) 80%, var(--color-fg));
   --color-focus: var(--color-primary);
+  --color-danger: hsl(0 72% 42%);
+  --color-danger-fg: hsl(0 0% 100%);
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -23,6 +25,8 @@
     --color-muted: hsl(220 12% 68%);
     --color-primary: hsl(217 91% 65%);
     --color-primary-fg: hsl(222 47% 11%);
+    --color-danger: hsl(0 85% 72%);
+    --color-danger-fg: hsl(222 47% 11%);
   }
 }
 
@@ -144,4 +148,79 @@ h2 {
 
 .muted {
   color: var(--color-muted);
+}
+
+.header nav ul.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav a[aria-current] {
+  font-weight: 700;
+}
+
+.button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button.danger {
+  background: var(--color-danger);
+  color: var(--color-danger-fg);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.field input {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.secret {
+  display: block;
+  padding: 0.5rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-bg);
+  user-select: all;
+}
+
+.keys {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keys li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
 }

@@ -17,8 +17,54 @@
   <data name="SignInReturnHint" xml:space="preserve"><value>После входа вернитесь на эту страницу.</value></data>
   <data name="SignedInAs" xml:space="preserve"><value>Вы вошли как {0}.</value></data>
   <data name="YourAccount" xml:space="preserve"><value>ваш аккаунт</value></data>
-  <data name="ComingSoon" xml:space="preserve"><value>Управление ключами и статистика использования появятся здесь позже.</value></data>
+  <data name="ComingSoon" xml:space="preserve"><value>Статистика использования появится здесь позже.</value></data>
   <data name="UnavailableTitle" xml:space="preserve"><value>Портал временно недоступен</value></data>
   <data name="UnavailableText" xml:space="preserve"><value>Не удалось связаться с carsua.app. Попробуйте ещё раз через минуту.</value></data>
   <data name="Retry" xml:space="preserve"><value>Попробовать снова</value></data>
+  <data name="PagesLabel" xml:space="preserve"><value>Разделы</value></data>
+  <data name="NavOverview" xml:space="preserve"><value>Обзор</value></data>
+  <data name="NavKeys" xml:space="preserve"><value>Ключи</value></data>
+  <data name="NavDocs" xml:space="preserve"><value>Документация</value></data>
+  <data name="ManageKeys" xml:space="preserve"><value>Управлять ключами</value></data>
+  <data name="KeysTitle" xml:space="preserve"><value>Ключи API</value></data>
+  <data name="NewKeyTitle" xml:space="preserve"><value>Новый ключ</value></data>
+  <data name="KeyName" xml:space="preserve"><value>Название ключа</value></data>
+  <data name="KeyNameHint" xml:space="preserve"><value>Чтобы различать ключи, напр. название сайта. До 60 символов.</value></data>
+  <data name="KeyNameInvalid" xml:space="preserve"><value>Укажите название от 1 до 60 символов.</value></data>
+  <data name="CreateKey" xml:space="preserve"><value>Создать ключ</value></data>
+  <data name="CreatedTitle" xml:space="preserve"><value>Ключ «{0}» создан</value></data>
+  <data name="CreatedWarning" xml:space="preserve"><value>Скопируйте ключ сейчас: повторно его не покажут.</value></data>
+  <data name="CreatedUsage" xml:space="preserve"><value>Передавайте его в заголовке x-api-key.</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>Уже есть 5 активных ключей. Отзовите один, чтобы создать новый.</value></data>
+  <data name="TooManyRequests" xml:space="preserve"><value>Слишком много попыток. Попробуйте позже.</value></data>
+  <data name="CreateFailed" xml:space="preserve"><value>Не удалось создать ключ. Прежде чем пробовать снова, проверьте список: ключ мог появиться.</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Сеанс завершён. Откройте страницу снова и войдите.</value></data>
+  <data name="YourKeys" xml:space="preserve"><value>Ваши ключи</value></data>
+  <data name="NoKeys" xml:space="preserve"><value>Ключей пока нет.</value></data>
+  <data name="ListFailed" xml:space="preserve"><value>Не удалось загрузить список ключей. Попробуйте ещё раз через минуту.</value></data>
+  <data name="KeyCreatedOn" xml:space="preserve"><value>Создан {0} (UTC)</value></data>
+  <data name="KeyRevokedOn" xml:space="preserve"><value>Отозван {0} (UTC)</value></data>
+  <data name="KeyQuota" xml:space="preserve"><value>{0} запросов в сутки</value></data>
+  <data name="Revoke" xml:space="preserve"><value>Отозвать</value></data>
+  <data name="RevokeLabel" xml:space="preserve"><value>Отозвать ключ «{0}»</value></data>
+  <data name="RevokeTitle" xml:space="preserve"><value>Отозвать ключ?</value></data>
+  <data name="RevokeQuestion" xml:space="preserve"><value>Ключ «{0}» ({1}…) сразу перестанет работать. Отменить это нельзя.</value></data>
+  <data name="RevokeUnknown" xml:space="preserve"><value>Ключ сразу перестанет работать. Отменить это нельзя.</value></data>
+  <data name="ConfirmRevoke" xml:space="preserve"><value>Да, отозвать</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="Revoked" xml:space="preserve"><value>Ключ отозван.</value></data>
+  <data name="RevokeNotFound" xml:space="preserve"><value>Такого ключа нет.</value></data>
+  <data name="RevokeFailed" xml:space="preserve"><value>Не удалось отозвать ключ. Попробуйте ещё раз.</value></data>
+  <data name="DocsTitle" xml:space="preserve"><value>Документация</value></data>
+  <data name="DocsIntro" xml:space="preserve"><value>Публичный API и MCP-сервер работают и без ключа; ключ даёт отдельные, повышенные лимиты.</value></data>
+  <data name="DocsHeader" xml:space="preserve"><value>Передавайте ключ в заголовке x-api-key на публичном API и /api/mcp. Поиск по номеру и VIN ключ не принимает.</value></data>
+  <data name="DocsLimitsTitle" xml:space="preserve"><value>Лимиты с ключом</value></data>
+  <data name="DocsRate" xml:space="preserve"><value>30 запросов в секунду, 300 в минуту, 3 000 в час - на каждый маршрут.</value></data>
+  <data name="DocsErrors" xml:space="preserve"><value>401 - ключ неизвестен или отозван; 429 - превышен лимит или суточная квота (сбрасывается в 00:00 UTC).</value></data>
+  <data name="OpenApiTitle" xml:space="preserve"><value>Описание API</value></data>
+  <data name="OpenApiLink" xml:space="preserve"><value>Документация OpenAPI</value></data>
+  <data name="PluginTitle" xml:space="preserve"><value>Плагин WordPress</value></data>
+  <data name="PluginText" xml:space="preserve"><value>Блоки для проверки номера и статистики регионов. Ключ плагину не нужен.</value></data>
+  <data name="PluginSource" xml:space="preserve"><value>Код плагина на GitHub</value></data>
+  <data name="PluginDemo" xml:space="preserve"><value>Демо-сайт</value></data>
 </root>
