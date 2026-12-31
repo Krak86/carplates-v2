@@ -5,11 +5,13 @@ import { Link } from 'react-router'
 
 import { cn } from '@/lib/cn'
 import { formatSeconds } from '@/lib/intl'
+import type { Speech } from '@/lib/speech'
 import { useUiStore } from '@/store/ui-store'
 
 import ChatAvatar from './ChatAvatar'
 import ChatFeedback from './ChatFeedback'
 import ChatHandover from './ChatHandover'
+import ChatListen from './ChatListen'
 import ChatModelBadge from './ChatModelBadge'
 import { CHAT_PERSONAS, toolLabelKey } from './helpers'
 import type { ChatTurn } from './types'
@@ -31,6 +33,10 @@ type Props = {
   onRate?: (rating: ChatRating, reason?: ChatRatingReason) => void
   /** A source chip was clicked (feeds the citation click-through of the quality stats). */
   onCite?: () => void
+  /** Listen / Stop under a finished answer. */
+  onListen?: (speech: Speech) => void
+  /** This answer is being read aloud. */
+  speaking?: boolean
 }
 
 /** One message: plain text (no markdown), the tool steps, then the page links (square chips with ↗; the drawer closes and keeps the chat). */
@@ -43,7 +49,9 @@ export default function ChatMessage({
   stopped = false,
   onNavigate,
   onRate,
-  onCite
+  onCite,
+  onListen,
+  speaking = false
 }: Props): ReactNode {
   const { t } = useTranslation()
   const lang = useUiStore(s => s.lang)
@@ -94,6 +102,9 @@ export default function ChatMessage({
         </p>
       )}
       {stopped && <span className="text-xs text-[var(--color-muted)] italic">{t('chat.stopped')}</span>}
+      {!isUser && !streaming && !stopped && turn.text && onListen && (
+        <ChatListen text={turn.text} speaking={speaking} onListen={onListen} />
+      )}
       {!isUser && !streaming && !stopped && turn.answerId && turn.text && onRate && (
         <ChatFeedback rating={turn.rating} reason={turn.reason} onRate={onRate} />
       )}

@@ -1,6 +1,7 @@
 import type { BrandPronunciationItem } from '@carplates/shared'
 
 import { toIntlLocale } from '@/lib/intl'
+import type { Speech } from '@/lib/speech'
 
 /** Query param of the shared link (`/cars/volkswagen?pronounce=1`): opens the pronunciation popup on load. */
 export const PRONOUNCE_PARAM = 'pronounce'
@@ -35,8 +36,6 @@ export function visibleItems(items: BrandPronunciationItem[], uiLang: string): B
 
 /** Site language code -> BCP 47 tag for the browser speech voice. */
 const SPEECH_LANG: Record<string, string> = { ua: 'uk-UA', ru: 'ru-RU', en: 'en-US' }
-
-export type Speech = { text: string; lang: string; fallback?: Speech }
 
 function speechOfItem(item: BrandPronunciationItem): Speech | null {
   if (!item.respell) return null

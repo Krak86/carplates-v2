@@ -12,6 +12,8 @@ import { speechStatusQuery } from '@/lib/queries'
 type Props = {
   /** The recognised speech; never called with an empty `text`. */
   onText: (result: TranscribeResponse) => void
+  /** The microphone was pressed to start a recording. */
+  onStart?: () => void
   className?: string
   /** Opens the error bubble upward, for a button at the bottom of its container. */
   errorAbove?: boolean
@@ -26,9 +28,9 @@ export default function VoiceButton(props: Props): ReactNode {
   return <VoiceControl {...props} />
 }
 
-function VoiceControl({ onText, className, errorAbove }: Props): ReactNode {
+function VoiceControl({ onText, onStart, className, errorAbove }: Props): ReactNode {
   const { t } = useTranslation()
-  const { phase, error, seconds, toggle, cancel } = useVoiceInputActions(onText)
+  const { phase, error, seconds, toggle, cancel } = useVoiceInputActions(onText, onStart)
   const recording = phase === 'recording'
   const waiting = phase === 'asking' || phase === 'recognising'
 

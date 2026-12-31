@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { CHAT_MAX_MESSAGE_CHARS } from '@carplates/shared'
 import type { ChatStatus, TranscribeResponse } from '@carplates/shared'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -18,8 +18,14 @@ vi.mock(import('@/components/auth/use-session'), () => ({
 // Stands in for the microphone (tested in `VoiceButton.test.tsx`): a click "hears" `voice.result`.
 const voice = vi.hoisted(() => ({ result: { text: '' } as TranscribeResponse }))
 vi.mock(import('@/components/voice/VoiceButton'), () => ({
-  default: ({ onText }: { onText: (result: TranscribeResponse) => void }) => (
-    <button type="button" onClick={() => onText(voice.result)}>
+  default: ({ onText, onStart }: { onText: (result: TranscribeResponse) => void; onStart?: () => void }) => (
+    <button
+      type="button"
+      onClick={() => {
+        onStart?.()
+        onText(voice.result)
+      }}
+    >
       dictate
     </button>
   )
@@ -423,5 +429,91 @@ describe('ChatDrawer', () => {
     expect(await screen.findByRole('button', { name: 'dictate' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /saved conversations|збережені розмови/i }))
     expect(screen.queryByRole('button', { name: 'dictate', hidden: true })).not.toBeInTheDocument()
+  })
+
+  /** A device with the given voices: `spoken` collects what was asked to be read. */
+  const fakeSpeech = (...langs: string[]) => {
+    const spoken: SpeechSynthesisUtterance[] = []
+    let queued = false
+    const cancel = vi.fn(() => {
+      queued = false
+    })
+    vi.stubGlobal('speechSynthesis', {
+      getVoices: () => langs.map(lang => ({ lang })),
+      get speaking() {
+        return queued
+      },
+      speak: (utterance: SpeechSynthesisUtterance) => {
+        queued = true
+        spoken.push(utterance)
+      },
+      cancel
+    })
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        text: string
+        constructor(text: string) {
+          this.text = text
+        }
+      }
+    )
+    return { spoken, cancel }
+  }
+  const keepChat = (...answers: string[]): void =>
+    saveConversation(
+      'a',
+      answers.flatMap(text => [
+        { role: 'user' as const, text: 'q', tools: [], sources: [] },
+        { role: 'assistant' as const, text, tools: [], sources: [] }
+      ])
+    )
+  const listenButtons = () => screen.queryAllByRole('button', { name: /^(Listen|Послухати)$/ })
+
+  it('reads a reply sentence by sentence, one reply at a time', () => {
+    const { spoken, cancel } = fakeSpeech('uk_UA')
+    keepChat('Перша частина. Обʼєм 2.0 л.', 'Друга відповідь.')
+    renderDrawer()
+    const [first, second] = listenButtons()
+    fireEvent.click(first!)
+    expect(spoken.map(u => [u.text, u.lang, u.rate])).toEqual([
+      ['Перша частина.', 'uk-UA', 1],
+      ['Обʼєм 2.0 л.', 'uk-UA', 1]
+    ])
+    expect(listenButtons()).toHaveLength(1)
+    fireEvent.click(second!)
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(spoken.at(-1)!.text).toBe('Друга відповідь.')
+    expect(listenButtons()).toEqual([first])
+    act(() => spoken.at(-1)!.onend?.(new Event('end') as SpeechSynthesisEvent))
+    expect(listenButtons()).toHaveLength(2)
+  })
+
+  it('stops reading when the microphone is pressed, a question is sent or the drawer closes', async () => {
+    const { cancel } = fakeSpeech('uk-UA')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => sseResponse([frame({ type: 'done' })]))
+    )
+    keepChat('Відповідь.')
+    const { unmount } = renderDrawer()
+    voice.result = { text: '' }
+    fireEvent.click(listenButtons()[0]!)
+    fireEvent.click(await screen.findByRole('button', { name: 'dictate' }))
+    expect(cancel).toHaveBeenCalledTimes(1)
+    fireEvent.click(listenButtons()[0]!)
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'ще' } })
+    fireEvent.click(screen.getByRole('button', { name: /Надіслати|Send/ }))
+    expect(cancel).toHaveBeenCalledTimes(2)
+    fireEvent.click(listenButtons()[0]!)
+    unmount()
+    expect(cancel).toHaveBeenCalledTimes(3)
+  })
+
+  it('offers no Listen button without a voice for the language of the reply', () => {
+    fakeSpeech('en-US')
+    keepChat('Це відповідь українською.')
+    renderDrawer()
+    expect(listenButtons()).toHaveLength(0)
   })
 })

@@ -56,11 +56,17 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 - [x] 7. Recorder and microphone button
 - [x] 8. Microphone in search, header, privacy
 - [x] 9. Microphone in the chat
-- [ ] 10. Listen button for replies
+- [x] 10. Listen button for replies
 
 ## Notes for the next session
 
-For session 10 (session 9 done 2026-12-31):
+**All 10 sessions are built (2026-12-31). Left: the "Final check" section below.**
+
+- Run in the session 10: web unit tests (1644), web type-check, `chat.spec.ts` + `voice.spec.ts` (20). Not run: the full suite, `pnpm smoke:local`.
+- Listen was tested with a fake `speechSynthesis` only: try real voices (desktop Chrome, Edge, Android, iPhone), with a long reply.
+- Open question for the owner: some browser voices are online (the text goes to the browser vendor); `/privacy` does not say so.
+
+Session 9 notes (kept):
 
 - The chat microphone is `VoiceButton` in the `ChatDrawer.tsx` form; it renders nothing when speech is off, and it owns its recording
   state. "Stop speaking when recording starts" (session 10 is the later one, so it adds the link) needs a new prop, e.g. `onStart`,

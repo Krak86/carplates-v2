@@ -5,7 +5,7 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2196',
+    version: 'v2.2197',
     items: [
       item(
         'new',
@@ -18,6 +18,12 @@ export const DAYS: readonly ReleaseDay[] = [
         'Помічника можна запитати голосом: натисніть мікрофон поруч із кнопкою «Надіслати» і скажіть запитання - воно надішлеться саме',
         'Помощника можно спросить голосом: нажмите микрофон рядом с кнопкой «Отправить» и произнесите вопрос - он отправится сам',
         'You can ask the assistant by voice: press the microphone next to Send and say your question - it is sent by itself'
+      ),
+      item(
+        'new',
+        'Відповідь помічника можна прослухати: кнопка «Послухати» під відповіддю читає її голосом вашого пристрою (якщо він має голос для цієї мови)',
+        'Ответ помощника можно прослушать: кнопка «Послушать» под ответом читает его голосом вашего устройства (если у него есть голос для этого языка)',
+        'You can listen to the assistant: the Listen button under a reply reads it with your device’s voice (if it has one for that language)'
       ),
       item(
         'fix',

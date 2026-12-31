@@ -21,7 +21,7 @@ type Result = {
   cancel: () => void
 }
 
-export function useVoiceInputActions(onText: (result: TranscribeResponse) => void): Result {
+export function useVoiceInputActions(onText: (result: TranscribeResponse) => void, onStart?: () => void): Result {
   const { t, i18n } = useTranslation()
   const [phase, setPhase] = useState<VoicePhase>('idle')
   const [error, setError] = useState<VoiceError | null>(null)
@@ -55,6 +55,7 @@ export function useVoiceInputActions(onText: (result: TranscribeResponse) => voi
   }
 
   const start = async (): Promise<void> => {
+    onStart?.()
     const current: Run = { cancel: new AbortController(), stop: new AbortController() }
     run.current = current
     const { signal } = current.cancel

@@ -8,6 +8,7 @@ import { useSearchParams } from 'react-router'
 
 import { useSession } from '@/components/auth/use-session'
 import Modal from '@/components/ui/Modal'
+import { useSpeechActions } from '@/hooks/use-speech-actions'
 import { chatStatusQuery } from '@/lib/queries'
 import { announce } from '@/store/announcer-store'
 import { useUiStore } from '@/store/ui-store'
@@ -70,6 +71,8 @@ export default function ChatDrawer(): ReactNode {
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const { turns, phase, error } = state
   const { user } = useSession()
+  // One reply is read at a time; a new question, another view, a recording or closing (unmount) stops it.
+  const speech = useSpeechActions()
   // Unknown (still loading, failed) counts as Google: the notice never promises more privacy than there is.
   const status = useQuery(chatStatusQuery()).data
   const localOnly = status?.google === false
@@ -86,6 +89,7 @@ export default function ChatDrawer(): ReactNode {
   const hasHistory = saved.length > 0 || turns.length > 0
 
   const showView = (history: boolean): void => {
+    speech.stop()
     setShowHistory(history)
     setSwitched(true)
   }
@@ -176,6 +180,7 @@ export default function ChatDrawer(): ReactNode {
     else deleteConversation(target.id)
     setSaved(loadConversations())
     if (removed.includes(chatId)) {
+      speech.stop()
       reset()
       setChatId(newChatId())
     }
@@ -209,6 +214,7 @@ export default function ChatDrawer(): ReactNode {
       setPending({ text, kinds: personalDataKinds(matches) })
       return
     }
+    speech.stop()
     send(text)
     setDraft('')
   }
@@ -223,6 +229,7 @@ export default function ChatDrawer(): ReactNode {
 
   const sendPending = (masked: boolean): void => {
     if (!pending) return
+    speech.stop()
     send(masked ? redactPersonalData(pending.text) : pending.text)
     setDraft('')
     setPending(null)
@@ -378,6 +385,10 @@ export default function ChatDrawer(): ReactNode {
                         onCite={answerId ? (): void => cite(answerId) : undefined}
                         streaming={busy && i === lastIndex}
                         stopped={phase === 'cancelled' && i === lastIndex}
+                        onListen={
+                          speech.supported ? (reply): void => speech.toggle(reply, { key: String(i) }) : undefined
+                        }
+                        speaking={speech.speakingKey === String(i)}
                       />
                     )
                   })}
@@ -392,7 +403,10 @@ export default function ChatDrawer(): ReactNode {
               {!showHistory && canRetry && (
                 <button
                   type="button"
-                  onClick={retry}
+                  onClick={() => {
+                    speech.stop()
+                    retry()
+                  }}
                   className="mt-3 rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-sm hover:bg-[var(--color-bg)]"
                 >
                   {t('chat.retry')}
@@ -425,7 +439,7 @@ export default function ChatDrawer(): ReactNode {
             {/* Unmounted with the drawer and in the history view, which cancels a recording. */}
             {!showHistory && (
               <Suspense fallback={null}>
-                <VoiceButton onText={onVoice} className="mb-1" errorAbove />
+                <VoiceButton onStart={speech.stop} onText={onVoice} className="mb-1" errorAbove />
               </Suspense>
             )}
             {busy ? (

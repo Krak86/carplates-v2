@@ -5688,3 +5688,8 @@ site, `/privacy` and About describe it (ua/ru/en), e2e `voice.spec.ts`. Details:
 The assistant drawer has a microphone beside Send; dictated speech is added to the draft and sent after the usual personal-data check.
 A plate heard in the speech is added in brackets, so the question is kept and the lookup tool gets the plate. Release item and About
 updated (ua/ru/en). Details: `docs/features-reference.md` "Voice input".
+
+## Listen button for chat replies (voice plan session 10, 2026-12-31)
+
+Listen / Stop under each finished assistant reply, read by the browser's voices; the brand pronunciation button uses the same hook.
+Release item and About updated (ua/ru/en). Details: `docs/features-reference.md` "Voice input".

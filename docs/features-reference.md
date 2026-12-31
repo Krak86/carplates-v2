@@ -1299,3 +1299,12 @@ Conventions: `.claude/rules/console-next.md`; write-ups: `docs/plan-done.md`, `d
 - Caddy `Permissions-Policy` allows `microphone=(self)` on `carsua.app` only (`caddyfile-headers.test.ts`); without it the browser reports "blocked".
 - Audio and text are never stored or logged; the `/privacy` "Voice input" section says so. Recorder: `lib/voice-recorder.ts` (lazy).
 - E2E `voice.spec.ts` (runs against the built `apps/web/dist`): Chrome's fake microphone, mocked speech API, service worker blocked.
+
+**Listen button** (chat replies, browser `speechSynthesis`, no server):
+
+- `hooks/use-speech-actions.ts` is shared with `BrandSpeech` (rate 0.85, English fallback): sentence-by-sentence queue (`lib/speech.ts`,
+  Chrome cuts long utterances), Android quirks (no `cancel()` on an idle engine, utterances kept referenced, 2 s start timeout).
+- `ChatDrawer` owns one instance, so one reply plays at a time; a new question or retry, another view or conversation, the microphone
+  (`VoiceButton` `onStart`) and closing stop it.
+- `ChatListen`: finished, not stopped answers. Language from `guessTextLang`, else the UI (Cyrillic under the English UI = Ukrainian);
+  hidden without a voice for it, re-checked on `voiceschanged`.
