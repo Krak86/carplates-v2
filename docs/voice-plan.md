@@ -51,7 +51,7 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 - [x] 2. Quality and speed check (GO / NO-GO)
 - [x] 3. Harden the service, local stack
 - [x] 4. API route
-- [ ] 5. Spoken plates
+- [x] 5. Spoken plates
 - [ ] 6. Deploy wiring
 - [ ] 7. Recorder and microphone button
 - [ ] 8. Microphone in search, header, privacy
@@ -60,20 +60,21 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 
 ## Notes for the next session
 
-For session 5 (session 4 done 2026-12-31):
+For session 6 (session 5 done 2026-12-31):
 
-- `GET /api/speech/status` → `{ enabled }`; `POST /api/speech/transcribe?lang=ua|ru|en`, multipart field `audio` (WAV), → `200 { text }` (empty for silence). Errors: 400, 413, 429, 502, 503 (off or busy).
-- Contract: `packages/shared/src/speech.ts`. `transcribeResponseSchema.query` is declared but never set yet: session 5 fills it in `apps/api/src/speech/speech.service.ts` (`lang` is the UI locale there; only the upstream call maps `ua` to `uk`).
-- How plates are written is under Session 2 "How it writes"; plate logic goes through `normalizePlate`.
-- Tests: `apps/api/src/speech/*.test.ts` (the upstream is a stubbed `fetch`). The route was not run against the real container.
+- Set `ASR_LOCAL_URL` for the api in `infra/docker-compose.prod.yml`.
 - `apps/api/.env.example` has no `ASR_LOCAL_URL` line yet (Claude's permission rules block that file): the owner adds `ASR_LOCAL_URL=http://localhost:8089` or leaves it commented out.
-- Session 6: set `ASR_LOCAL_URL` for the api in `infra/docker-compose.prod.yml`.
+- The route was not run against the real container (`apps/api/src/speech/*.test.ts` stub `fetch`): the VPS smoke test is the first end-to-end run.
+
+For later sessions:
+
 - Session 7: cut the recording at `SPEECH_MAX_SECONDS` and refuse clips outside `UPLOAD_LIMITS.speechAudio` (8 KiB is about 0.25 s); check that the site's `Permissions-Policy` header allows the microphone.
+- Session 8: `transcribe` returns `query` (a UA plate from `spokenToPlate`, `packages/shared/src/spokenPlate.ts`) only when it differs from `text`; search fills `query ?? text`.
 
 Still open from earlier sessions:
 
 - Peak memory seen: 99 MiB (two requests at once). `ASR_THREADS` (default 1) sets one pool shared by all requests; `pnpm asr:bench` re-checks time and memory.
-- Dictated plates mostly fail (see Session 2): sessions 5 and 9 must not count on them.
+- Dictated plates mostly fail (see Session 2): `spokenToPlate` gives no plate when letters or digits are lost, so session 9 must not count on one. It was tested on text only; new recordings of plates spelled letter by letter would show how often it helps.
 - Session 6: VPS CPU features unchecked; dependency-update and CI coverage for `services/asr`.
 - Models come from Hugging Face `TelegramMessenger/TinyASR`; the code is `dkaraush/tinyasr` (vendored with its Apache-2.0 `LICENSE`).
 

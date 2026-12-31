@@ -27,6 +27,17 @@ describe('SpeechService', () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe('http://asr:8089/transcribe?lang=uk')
   })
 
+  it('adds the dictated plate as the query', async () => {
+    const text = 'а а дванадцять тридцять чотири бе бе'
+    vi.stubGlobal('fetch', answer(200, { text }))
+    await expect(service().transcribe(WAV, 'ua')).resolves.toEqual({ text, query: 'АА1234ВВ' })
+  })
+
+  it('leaves the query out when the text is already the plate', async () => {
+    vi.stubGlobal('fetch', answer(200, { text: 'АА1234ВВ' }))
+    await expect(service().transcribe(WAV, 'ua')).resolves.toEqual({ text: 'АА1234ВВ' })
+  })
+
   it.each([
     [400, BadRequestException],
     [413, PayloadTooLargeException],

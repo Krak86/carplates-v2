@@ -6,7 +6,7 @@ import {
   PayloadTooLargeException,
   ServiceUnavailableException
 } from '@nestjs/common'
-import { transcribeResponseSchema, type SpeechLang, type TranscribeResponse } from '@carplates/shared'
+import { spokenToPlate, transcribeResponseSchema, type SpeechLang, type TranscribeResponse } from '@carplates/shared'
 
 import { fetchJson, FetchJsonError } from '../common/fetch-json.js'
 import { asrEnabled, loadEnv } from '../env.js'
@@ -41,7 +41,8 @@ export class SpeechService {
           init: { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: new Blob([wav]) }
         }
       )
-      return { text }
+      const query = spokenToPlate(text, lang)
+      return query && query !== text ? { text, query } : { text }
     } catch (err) {
       const status = err instanceof FetchJsonError && err.kind === 'status' ? err.status : undefined
       if (status === 400) throw new BadRequestException(NOT_WAV_MESSAGE)
