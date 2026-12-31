@@ -6,6 +6,9 @@ import type { CatalogEntry, Group } from './catalog'
 export type Status =
   'ok' | 'starting' | 'unhealthy' | 'restarting' | 'stopped' | 'missing' | 'idle' | 'onDemand' | 'localOnly' | 'noData'
 
+/** The catalog id to open and scroll to (`?container=`), and the navigation that asked for it. */
+export type Focus = { id: string; visit: string }
+
 /** A table row: a live container, a catalog entry, or both. */
 export type Row = {
   name: string

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { appsUsing } from './apps'
 import { usedBy } from './catalog'
 import { formatMb, shortId } from './helpers'
 import type { Row } from './helpers'
@@ -47,6 +48,9 @@ export default function ContainerDetails({ entry, container }: Row): ReactNode {
             </Field>
             <Field label={t('admin.server.detail.talksTo')}>{list(entry.talksTo)}</Field>
             <Field label={t('admin.server.detail.usedBy')}>{list(usedBy(entry.id))}</Field>
+            <Field label={t('admin.server.detail.apps')}>
+              {list(appsUsing(entry.id).map(id => t(`admin.${id}Title`)))}
+            </Field>
           </>
         )}
         {container && (

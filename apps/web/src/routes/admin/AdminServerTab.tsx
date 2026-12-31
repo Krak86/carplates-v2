@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import Card from '@/components/ui/Card'
 import ContainerList from '@/routes/admin/containers/ContainerList'
+import type { Focus } from '@/routes/admin/containers/helpers'
 import { formatDuration } from '@/routes/admin/formatDuration'
 import Spinner from '@/components/ui/Spinner'
 import { adminServerQuery } from '@/lib/queries'
@@ -83,7 +84,9 @@ function LineChart({ title, points, max, unit }: ChartProps): ReactNode {
   )
 }
 
-export default function AdminServerTab(): ReactNode {
+type Props = { focus?: Focus | null }
+
+export default function AdminServerTab({ focus }: Props): ReactNode {
   const { t } = useTranslation()
   const server = useQuery(adminServerQuery())
 
@@ -159,7 +162,9 @@ export default function AdminServerTab(): ReactNode {
         {t('admin.server.resetNote')}
       </p>
 
-      {s.containers && <ContainerList containers={s.containers} now={server.dataUpdatedAt} />}
+      {s.containers && (
+        <ContainerList key={focus?.visit} containers={s.containers} now={server.dataUpdatedAt} focus={focus?.id} />
+      )}
     </div>
   )
 }

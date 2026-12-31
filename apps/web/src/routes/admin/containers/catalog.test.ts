@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { ADMIN_APPS } from './apps'
 import { CATALOG, catalogId } from './catalog'
 
 const INFRA = path.resolve(import.meta.dirname, '../../../../../../infra')
@@ -26,6 +27,11 @@ describe('container catalog', () => {
     expect(CATALOG.filter(e => e.where === 'local').map(e => e.id)).toEqual(
       CATALOG.filter(e => !prod.has(e.id)).map(e => e.id)
     )
+  })
+
+  it('lists only known images for the admin apps', () => {
+    const ids = new Set(CATALOG.map(e => e.id))
+    expect(ADMIN_APPS.flatMap(app => app.images).filter(id => !ids.has(id))).toEqual([])
   })
 
   it('links only known services', () => {

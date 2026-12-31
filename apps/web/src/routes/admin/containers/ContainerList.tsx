@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AdminContainers } from '@carplates/shared'
@@ -6,6 +6,9 @@ import type { AdminContainers } from '@carplates/shared'
 import Card from '@/components/ui/Card'
 import { cn } from '@/lib/cn'
 import { formatDuration } from '@/routes/admin/formatDuration'
+import { catalogId } from './catalog'
+import Chevron from './Chevron'
+import Collapse from './Collapse'
 import ContainerDetails from './ContainerDetails'
 import { buildRows, imageTag, sections, statusOf, VIEWS } from './helpers'
 import type { Row, Status, View } from './helpers'
@@ -31,18 +34,25 @@ const STATUS_CLASS: Record<Status, string> = {
 
 const COLUMNS = ['container', 'containerStatus', 'containerUptime', 'containerRestarts', 'containerVersion'] as const
 
-type RowProps = { row: Row; now: number; open: boolean; onToggle: () => void }
+type RowProps = { row: Row; now: number; open: boolean; focused: boolean; onToggle: () => void }
 
-function ContainerRow({ row, now, open, onToggle }: RowProps): ReactNode {
+function ContainerRow({ row, now, open, focused, onToggle }: RowProps): ReactNode {
   const { t } = useTranslation()
   const { name, container: c } = row
   const status = statusOf(row)
   const uptime = c?.state === 'running' && c.startedAt ? formatDuration((now - Date.parse(c.startedAt)) / 1000) : '-'
   const detailsId = `container-${name}`
+  const ref = useRef<HTMLTableRowElement>(null)
+
+  useEffect(() => {
+    if (!focused) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ref.current?.scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+  }, [focused])
 
   return (
     <Fragment>
-      <tr className="border-t border-[var(--color-border)]">
+      <tr ref={ref} className="scroll-mt-24 border-t border-[var(--color-border)]">
         <th scope="row" className="py-2 pr-3 font-medium">
           <button
             type="button"
@@ -51,16 +61,7 @@ function ContainerRow({ row, now, open, onToggle }: RowProps): ReactNode {
             aria-controls={detailsId}
             className="flex cursor-pointer items-center gap-1.5 text-left"
           >
-            <svg
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-              className={cn(
-                'size-3 shrink-0 transition-transform duration-300 motion-reduce:transition-none',
-                open && 'rotate-90'
-              )}
-            >
-              <path d="M5 3l6 5-6 5" fill="none" stroke="currentColor" strokeWidth="2" />
-            </svg>
+            <Chevron open={open} />
             {name}
           </button>
         </th>
@@ -71,38 +72,26 @@ function ContainerRow({ row, now, open, onToggle }: RowProps): ReactNode {
       </tr>
       <tr>
         <td colSpan={COLUMNS.length}>
-          {/* The height animates through the grid row; the content fades and slides on the compositor (opacity, transform). */}
-          <div
-            id={detailsId}
-            inert={!open}
-            className={cn(
-              'grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none',
-              open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-            )}
-          >
-            <div className="overflow-hidden">
-              <div
-                className={cn(
-                  'transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none',
-                  open ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
-                )}
-              >
-                <ContainerDetails {...row} />
-              </div>
-            </div>
-          </div>
+          <Collapse id={detailsId} open={open}>
+            <ContainerDetails {...row} />
+          </Collapse>
         </td>
       </tr>
     </Fragment>
   )
 }
 
-type Props = { containers: AdminContainers; now: number }
+type Props = { containers: AdminContainers; now: number; focus?: string | undefined }
 
-export default function ContainerList({ containers, now }: Props): ReactNode {
+export default function ContainerList({ containers, now, focus }: Props): ReactNode {
   const { t } = useTranslation()
   const [view, setView] = useState<View>('groups')
-  const [open, setOpen] = useState<readonly string[]>([])
+  const rows = buildRows(containers.services)
+  // The running colour of the api, not the idle one.
+  const target = rows
+    .filter(r => catalogId(r.name) === focus)
+    .sort((a, b) => Number(!a.container?.ok) - Number(!b.container?.ok))[0]
+  const [open, setOpen] = useState<readonly string[]>(target ? [target.name] : [])
   const checkedAt = new Date(containers.checkedAt)
   const expected = containers.services.filter(c => c.expected)
   const toggle = (name: string): void => setOpen(open.includes(name) ? open.filter(n => n !== name) : [...open, name])
@@ -151,7 +140,7 @@ export default function ContainerList({ containers, now }: Props): ReactNode {
           </tr>
         </thead>
         <tbody>
-          {sections(buildRows(containers.services), view).map(section => (
+          {sections(rows, view).map(section => (
             <Fragment key={section.group ?? view}>
               {section.group && (
                 <tr>
@@ -166,6 +155,7 @@ export default function ContainerList({ containers, now }: Props): ReactNode {
                   row={row}
                   now={now}
                   open={open.includes(row.name)}
+                  focused={row.name === target?.name}
                   onToggle={() => toggle(row.name)}
                 />
               ))}

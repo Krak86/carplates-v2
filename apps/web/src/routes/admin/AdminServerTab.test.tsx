@@ -33,11 +33,11 @@ const server = (market?: AdminServerResponse['market']): AdminServerResponse => 
   market
 })
 
-function renderTab(): void {
+function renderTab(focus?: { id: string; visit: string }): void {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
-      <AdminServerTab />
+      <AdminServerTab focus={focus} />
     </QueryClientProvider>
   )
 }
@@ -76,12 +76,12 @@ describe('AdminServerTab containers', () => {
     ...over
   })
 
-  function show(checkedAt: Date, services: AdminContainer[]): void {
+  function show(checkedAt: Date, services: AdminContainer[], focus?: string): void {
     api.getAdminServer.mockResolvedValue({
       ...server(null),
       containers: { checkedAt: checkedAt.toISOString(), ok: false, services }
     })
-    renderTab()
+    renderTab(focus ? { id: focus, visit: 'a' } : undefined)
   }
 
   it('lists failing containers first and marks the idle ones', async () => {
@@ -110,6 +110,12 @@ describe('AdminServerTab containers', () => {
     expect(screen.getByText(/points to a newer build/)).toBeInTheDocument()
     fireEvent.click(button)
     expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('opens the image asked for, taking the running api colour', async () => {
+    show(new Date(), [row('api-blue', { state: 'exited', expected: false, ok: false }), row('api-green')], 'api')
+    expect(await screen.findByRole('button', { name: 'api-green' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'api-blue' })).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('lists images oldest first in the date view', async () => {
