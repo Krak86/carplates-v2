@@ -2425,7 +2425,9 @@ Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + s
 
 Details: `docs/plan-done.md`.
 
-- [x] Committed as `10708ff2`. Build, type-check, lint, `lint:types`, `format:check`, `test` (5048), `test:int` (111) and `e2e:fast` (106) passed. The UI has not been checked in a browser.
+- [x] Committed as `10708ff2`. Build, type-check, lint, `lint:types`, `format:check`, `test` (5048), `test:int` (111) and `e2e:fast` (106) passed. The VIN page and `/compare` were checked locally in a browser (2018 Camry).
+- [ ] Not yet checked in a browser: a plate-number page, the Ukrainian UI, a phone-width layout.
+- [ ] Unrelated, seen on that check: a VIN page logs a React duplicate-key error for the two "Other Engine Info" rows (VIN `4T1B11HK8JU071583`).
 - [ ] Before the deploy (owner, optional): a healthchecks.io check `nhtsa-odi` (period 7 d, grace 1 d); its URL is the **Environment** `production` **secret** `HC_PING_NHTSA_ODI`.
 - [ ] After deploy (`api`, `web`, `ingest`), at once (the US blocks are hidden until then): `bash /opt/carsua/compose/run-ingest.sh nhtsa-odi`; the job ends `ok` and was not killed by the 2 GB limit.
 - [ ] After deploy, prod check: a VIN / plate page of a 2018 Camry shows US recalls and complaints; `/compare` loads; `/data-status` lists the NHTSA row with a count; safety stars still load.
