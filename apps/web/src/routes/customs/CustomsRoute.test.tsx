@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { i18nReady } from '@/i18n'
 import CustomsRoute from '@/routes/customs/CustomsRoute'
@@ -20,6 +20,15 @@ function renderAt(url: string): void {
 }
 
 describe('CustomsRoute', () => {
+  // The excise grows with the car's age, so the amounts below hold only for a fixed "today".
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-06-15T12:00:00Z'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('shows the petrol preset result without params', () => {
     renderAt('/customs')
     expect(screen.getByDisplayValue('1600')).toBeTruthy()

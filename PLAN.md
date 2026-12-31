@@ -2426,11 +2426,19 @@ Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + s
 Details: `docs/plan-done.md`.
 
 - [x] Committed as `10708ff2`. Build, type-check, lint, `lint:types`, `format:check`, `test` (5048), `test:int` (111) and `e2e:fast` (106) passed. The VIN page and `/compare` were checked locally in a browser (2018 Camry).
-- [x] Checked in a browser at 390px in Ukrainian: a plate-number page (`BE4384EK`), US recalls and complaints (`/compare` not checked at phone width or in Ukrainian).
+- [x] Checked in a browser at 390px in Ukrainian: a plate-number page (`BE4384EK`), US recalls and complaints.
+- [x] (2027-01-01) `/compare` checked at 390px in Ukrainian; it showed the two bugs in "Ukrainian plural forms" below.
 - [x] Unrelated, seen on that check: the React duplicate-key error for the two "Other Engine Info" rows is fixed.
 - [ ] Before the deploy (owner, optional): a healthchecks.io check `nhtsa-odi` (period 7 d, grace 1 d); its URL is the **Environment** `production` **secret** `HC_PING_NHTSA_ODI`.
 - [ ] After deploy (`api`, `web`, `ingest`), at once (the US blocks are hidden until then): `bash /opt/carsua/compose/run-ingest.sh nhtsa-odi`; the job ends `ok` and was not killed by the 2 GB limit.
 - [ ] After deploy, prod check: a VIN / plate page of a 2018 Camry shows US recalls and complaints; `/compare` loads; `/data-status` lists the NHTSA row with a count; safety stars still load.
+
+## Ukrainian plural forms and compare labels (2027-01-01) ✅ built, awaiting deploy
+
+Details: `docs/plan-done.md`.
+
+- [ ] The raw `ua` code still reaches `Intl` in `AlarmBackground.tsx` (`toLocaleTimeString`), `lib/export-news.ts` (check what `lang` is there) and `OperStatusSelect.tsx` (`Intl.NumberFormat`): use `toIntlLocale`.
+- [ ] After deploy (`web`), prod check in a browser set to English, `?lang=ua`: `/compare` with two cars says "рядків" (not "рядка") for 5+ hidden rows, and no row label leaves the middle column on a phone.
 
 ## Chat topic page links (2026-12-31)
 

@@ -17,5 +17,5 @@ export const item = (group: ReleaseGroup, ua: string, ru: string, en: string): R
  * the barrel (`../releases.ts`) and one in the web loader map (`apps/web/src/routes/releases/months.ts`); tests
  * fail if any of them drifts.
  */
-export const RELEASE_MONTHS = ['2026-12', '2026-11', '2026-10', '2026-09'] as const
+export const RELEASE_MONTHS = ['2027-01', '2026-12', '2026-11', '2026-10', '2026-09'] as const
 export type ReleaseMonth = (typeof RELEASE_MONTHS)[number]

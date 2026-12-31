@@ -44,8 +44,12 @@ function GroupLabel({ group, exact }: { group: string; exact: boolean }): ReactN
 function RowLabel({ row }: { row: CompareRow }): ReactNode {
   const { t } = useTranslation()
   return (
-    <th scope="row" className="px-2 py-1.5 text-center align-top text-base font-normal text-[var(--color-muted)]">
-      <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
+    // Long Ukrainian words are wider than the middle column on a phone: smaller text there, hyphenation as the backstop.
+    <th
+      scope="row"
+      className="px-1 py-1.5 text-center align-top text-sm font-normal wrap-anywhere hyphens-auto text-[var(--color-muted)] sm:px-2 sm:text-base"
+    >
+      <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5">
         {t(row.labelKey)}
         {row.aboutKey && (
           <InfoPopover label={t('compare.about.label', { field: t(row.labelKey) })} title={t(row.labelKey)}>
