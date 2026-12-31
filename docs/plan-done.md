@@ -5718,3 +5718,10 @@ picking a face, auto colour, reset, reload). Not checked: the production CSP (Ca
 One public page lists every AI / neural model and AI service with the features that use it, readable both ways. Data:
 `apps/web/src/routes/ai/models.ts`. Kept current by `.claude/rules/ai-models.md` and by `models.test.ts`, which scans the
 pinned model files (it found SegFormer, missed in the first hand-made list). About, sidebar, sitemap, SEO text, release entry.
+
+## Fun cards: photo background (2026-12-31)
+
+- The licence photo background can be replaced with white, grey or light blue. MODNet int8 (6.6 MB, self-hosted) in a worker; the photo stays on the device, no API / VPS / CSP change.
+- Model check on the nine bundled avatars: clean on people (hair, glasses) and the dog; fails on the cartoon and the monster. About 160 ms per run in native ONNX Runtime.
+- Browser (built app, dev machine): first run about 1.5 s with a local model load; later run about 0.9 s including the 300 ms wait with 4x CPU slowdown set (the worker may not be throttled). Choice survives a reload; grayscale works.
+- Not checked: a real phone, a group photo, offline without a cached model (unit-tested only).

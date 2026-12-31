@@ -2,19 +2,32 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { UPLOAD_LIMITS, checkUploadSize } from '@carplates/shared'
 
 import { detectFaces, disposeFaceDetector } from '@/lib/face-detector'
+import { disposePhotoMatte, mattePhoto } from '@/lib/photo-matte'
+import { hasSubject } from '@/lib/photo-matte.helpers'
 
 import { deleteSavedPhoto, loadSavedPhoto, savePhoto } from './photo-db'
 import { centreCrop, faceCrop } from './helpers'
-import { autoColorFor, decodeImage, faceThumb, imageToBlob, makePhotoCanvas } from './photo'
-import { DEFAULT_PHOTO_ADJUST, type CropRect, type PhotoAdjust } from './types'
+import { autoColorFor, cropForMatte, decodeImage, faceThumb, imageToBlob, makePhotoCanvas } from './photo'
+import {
+  BACKGROUND_COLOURS,
+  DEFAULT_PHOTO_ADJUST,
+  type CropRect,
+  type PhotoAdjust,
+  type PhotoBackground
+} from './types'
 import { AVATARS, type Avatar } from './avatars/avatars'
 
 const SAVE_DELAY_MS = 500
+const MATTE_DELAY_MS = 300
 
 type Source = { blob: Blob; url: string; image: HTMLImageElement }
 export type PhotoError = 'type' | 'size' | 'load'
 export type Face = { rect: CropRect; thumb: string }
 export type FaceStatus = 'idle' | 'detecting' | 'found' | 'none' | 'failed'
+export type MatteStatus = 'idle' | 'working' | 'done' | 'none' | 'failed'
+
+/** The matte of one crop (`key`); `alpha` is null when no person was found or the model could not run. */
+type Matte = { key: string; alpha: Uint8ClampedArray | null; failed: boolean }
 
 /** The cropper's usual limit; a small face in a group shot raises it. */
 const MAX_ZOOM = 5
@@ -37,6 +50,8 @@ export function usePhotoActions(grayscale: boolean, sharedAvatar?: string | null
   const [avatarId, setAvatarId] = useState<string | null>(null)
   const [faces, setFaces] = useState<Face[]>([])
   const [faceStatus, setFaceStatus] = useState<FaceStatus>('idle')
+  const [background, setBackground] = useState<PhotoBackground>('original')
+  const [matte, setMatte] = useState<Matte | null>(null)
   // The face the crop is on; null after the user moves the crop.
   const [activeFace, setActiveFace] = useState<number | null>(null)
   const urlRef = useRef<string | null>(null)
@@ -47,11 +62,47 @@ export function usePhotoActions(grayscale: boolean, sharedAvatar?: string | null
   // Only the avatar the page opened with counts: the restore below runs once.
   const sharedAvatarRef = useRef(sharedAvatar)
 
-  // Derived, not stored: the card photo follows the crop, the lighting and the grayscale tick.
-  const photo = useMemo(
-    () => (source && area ? makePhotoCanvas(source.image, area, adjust, grayscale) : null),
-    [source, area, adjust, grayscale]
-  )
+  // A matte belongs to one crop of one photo; any other one is out of date.
+  const cropKeyOfMatte = source && area ? [source.url, area.x, area.y, area.width, area.height].join(':') : null
+  const current = matte && matte.key === cropKeyOfMatte ? matte : null
+  const matteStatus: MatteStatus =
+    background === 'original' || !cropKeyOfMatte
+      ? 'idle'
+      : !current
+        ? 'working'
+        : current.alpha
+          ? 'done'
+          : current.failed
+            ? 'failed'
+            : 'none'
+  const alpha = background === 'original' ? null : (current?.alpha ?? null)
+
+  // Derived, not stored: the card photo follows the crop, the lighting, the grayscale tick and the background.
+  const photo = useMemo(() => {
+    if (!source || !area) return null
+    const cut = alpha && background !== 'original' ? { alpha, colour: BACKGROUND_COLOURS[background] } : undefined
+    return makePhotoCanvas(source.image, area, adjust, grayscale, cut)
+  }, [source, area, adjust, grayscale, alpha, background])
+
+  // The model runs in a worker (an external system), once the crop has settled and only when a background is chosen.
+  useEffect(() => {
+    if (background === 'original' || !source || !area || !cropKeyOfMatte || matte?.key === cropKeyOfMatte) return
+    let cancelled = false
+    const timer = setTimeout(() => {
+      void mattePhoto(cropForMatte(source.image, area)).then(
+        result => {
+          if (!cancelled) setMatte({ key: cropKeyOfMatte, alpha: hasSubject(result) ? result : null, failed: false })
+        },
+        () => {
+          if (!cancelled) setMatte({ key: cropKeyOfMatte, alpha: null, failed: true })
+        }
+      )
+    }, MATTE_DELAY_MS)
+    return (): void => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [background, source, area, cropKeyOfMatte, matte])
 
   useEffect(() => {
     areaRef.current = area
@@ -103,7 +154,7 @@ export function usePhotoActions(grayscale: boolean, sharedAvatar?: string | null
 
   async function open(
     blob: Blob,
-    saved?: { area: CropRect; adjust: PhotoAdjust },
+    saved?: { area: CropRect; adjust: PhotoAdjust; background?: PhotoBackground },
     placeholder = false,
     avatar: string | null = null
   ): Promise<HTMLImageElement | null> {
@@ -120,6 +171,8 @@ export function usePhotoActions(grayscale: boolean, sharedAvatar?: string | null
       setCropKey(key => key + 1)
       // A record saved before warmth / saturation existed gets their defaults.
       setAdjust({ ...DEFAULT_PHOTO_ADJUST, ...saved?.adjust })
+      // A new upload or avatar keeps the chosen background; a restored record brings its own.
+      if (saved) setBackground(saved.background ?? 'original')
       setIsDefault(placeholder)
       setAvatarId(avatar)
       setError(null)
@@ -154,6 +207,7 @@ export function usePhotoActions(grayscale: boolean, sharedAvatar?: string | null
     return (): void => {
       cancelled = true
       disposeFaceDetector()
+      disposePhotoMatte()
       if (urlRef.current) URL.revokeObjectURL(urlRef.current)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once; `open` only uses setters and refs
@@ -163,11 +217,18 @@ export function usePhotoActions(grayscale: boolean, sharedAvatar?: string | null
   useEffect(() => {
     if (!source || !area || isDefault) return
     const timer = setTimeout(
-      () => void savePhoto({ blob: source.blob, area, adjust, ...(avatarId ? { avatar: avatarId } : {}) }),
+      () =>
+        void savePhoto({
+          blob: source.blob,
+          area,
+          adjust,
+          ...(avatarId ? { avatar: avatarId } : {}),
+          ...(background !== 'original' ? { background } : {})
+        }),
       SAVE_DELAY_MS
     )
     return (): void => clearTimeout(timer)
-  }, [source, area, adjust, isDefault, avatarId])
+  }, [source, area, adjust, isDefault, avatarId, background])
 
   async function openImage(image: HTMLImageElement, avatar: string | null = null): Promise<HTMLImageElement | null> {
     try {
@@ -193,6 +254,10 @@ export function usePhotoActions(grayscale: boolean, sharedAvatar?: string | null
     faces,
     faceStatus,
     activeFace,
+    background,
+    matteStatus,
+    setBackground,
+    retryMatte: (): void => setMatte(null),
     // Zoom 1 is the biggest 3:4 crop, so a tighter one needs that many times more.
     maxZoom:
       source && initialArea
@@ -275,6 +340,8 @@ export function usePhotoActions(grayscale: boolean, sharedAvatar?: string | null
       setArea(null)
       setInitialArea(null)
       setAdjust(DEFAULT_PHOTO_ADJUST)
+      setBackground('original')
+      setMatte(null)
       void deleteSavedPhoto()
     }
   }

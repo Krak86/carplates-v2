@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2202',
+    version: 'v2.2203',
     items: [
+      item(
+        'new',
+        'Жартівливі картки: тло фото можна замінити на біле, сіре або блакитне. Обробка відбувається на вашому пристрої',
+        'Шуточные карточки: фон фото можно заменить на белый, серый или голубой. Обработка происходит на вашем устройстве',
+        'Fun cards: the photo background can be replaced with white, grey or light blue. It is processed on your device'
+      ),
       item(
         'new',
         'Нова сторінка «ШІ та моделі» (/ai): які нейромережі та ШІ-сервіси працюють на сайті, де вони працюють і для яких функцій',

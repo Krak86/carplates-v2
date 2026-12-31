@@ -2,9 +2,11 @@ import { useRef, type ReactNode } from 'react'
 import Cropper from 'react-easy-crop'
 import { useTranslation } from 'react-i18next'
 
+import { MATTE_DOWNLOAD_MB } from '@/lib/photo-matte-types'
+
 import { AVATARS } from './avatars/avatars'
 import { BUTTON_CLASS } from './form-classes'
-import { PHOTO_ASPECT } from './types'
+import { BACKGROUND_COLOURS, PHOTO_ASPECT, PHOTO_BACKGROUNDS } from './types'
 import type { usePhotoActions } from './use-photo-actions'
 
 type Props = {
@@ -129,6 +131,44 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
               </button>
             ))}
           </div>
+        </div>
+      )}
+
+      {photo.hasPhoto && (
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-[var(--color-muted)]">{t('funCards.photo.background.title')}</span>
+          <div className="flex flex-wrap gap-2">
+            {PHOTO_BACKGROUNDS.map(id => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={photo.background === id}
+                onClick={() => photo.setBackground(id)}
+                className={`${BUTTON_CLASS} inline-flex items-center gap-2 aria-pressed:border-[var(--color-primary)] aria-pressed:ring-1 aria-pressed:ring-[var(--color-primary)]`}
+              >
+                {id !== 'original' && (
+                  <span
+                    aria-hidden="true"
+                    className="size-4 rounded-full border border-[var(--color-border)]"
+                    style={{ backgroundColor: `rgb(${BACKGROUND_COLOURS[id].join(' ')})` }}
+                  />
+                )}
+                {t(`funCards.photo.background.${id}`)}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-[var(--color-muted)]">
+            {t('funCards.photo.background.note', { mb: MATTE_DOWNLOAD_MB })}
+          </p>
+          <p role="status" className="text-xs text-[var(--color-muted)] empty:hidden">
+            {(photo.matteStatus === 'working' || photo.matteStatus === 'none' || photo.matteStatus === 'failed') &&
+              t(`funCards.photo.background.${photo.matteStatus}`)}
+          </p>
+          {photo.matteStatus === 'failed' && (
+            <button type="button" className={`${BUTTON_CLASS} self-start`} onClick={photo.retryMatte}>
+              {t('funCards.photo.background.retry')}
+            </button>
+          )}
         </div>
       )}
 

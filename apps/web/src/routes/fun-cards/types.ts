@@ -81,6 +81,16 @@ export const DEFAULT_PHOTO_ADJUST: PhotoAdjust = {
   saturation: 0
 }
 
+/** What stands behind the person; `original` keeps the photo as it is. */
+export const PHOTO_BACKGROUNDS = ['original', 'white', 'grey', 'blue'] as const
+export type PhotoBackground = (typeof PHOTO_BACKGROUNDS)[number]
+export type Rgb = readonly [number, number, number]
+export const BACKGROUND_COLOURS: Record<Exclude<PhotoBackground, 'original'>, Rgb> = {
+  white: [255, 255, 255],
+  grey: [214, 217, 222],
+  blue: [172, 204, 240]
+}
+
 export type FunCardState = {
   doc: DocKind
   style: CardStyle

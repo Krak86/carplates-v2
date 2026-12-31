@@ -15,7 +15,8 @@ import {
   type FieldDef,
   type Fields,
   type PhotoAdjust,
-  DEFAULT_PHOTO_ADJUST
+  DEFAULT_PHOTO_ADJUST,
+  type Rgb
 } from './types'
 
 export type Rng = () => number
@@ -680,6 +681,21 @@ export function applyPhotoAdjust(image: PixelData, adjust: PhotoAdjust, grayscal
   const { brightness, contrast, warmth, saturation } = adjust
   if (brightness !== 0 || contrast !== 0 || warmth !== 0 || saturation !== 0 || grayscale)
     adjustPixels(image, brightness, contrast, grayscale, warmth, saturation)
+}
+
+/** Blends `colour` in behind the person; `alpha` holds one byte per pixel (255 = keep the photo). */
+export function applyBackground(image: PixelData, alpha: ArrayLike<number>, colour: Rgb, grayscale: boolean): void {
+  const { data } = image
+  const [r, g, b] = colour
+  const grey = luma(r, g, b)
+  const back = grayscale ? [grey, grey, grey] : [r, g, b]
+  for (let i = 0; i < alpha.length; i++) {
+    const keep = (alpha[i] ?? 0) / 255
+    for (let c = 0; c < 3; c++) {
+      const under = back[c] ?? 0
+      data[i * 4 + c] = under + ((data[i * 4 + c] ?? 0) - under) * keep
+    }
+  }
 }
 
 /** A face darker / lighter than this median luma may be nudged; the range is wide so skin tone is left alone. */

@@ -15,6 +15,7 @@ export const AI_FEATURES = [
   { id: 'modelGuess' },
   { id: 'faceBlur' },
   { id: 'faceCrop', to: '/fun-cards' },
+  { id: 'photoBackground', to: '/fun-cards' },
   { id: 'voice', to: '/' },
   { id: 'assistant' },
   { id: 'search', to: '/' },
@@ -195,6 +196,16 @@ export const AI_MODELS: readonly AiModel[] = [
     runtime: 'ONNX Runtime Web',
     features: ['faceCrop'],
     pins: ['face-detection-yunet-2023mar.onnx']
+  },
+  {
+    id: 'modnet',
+    name: 'MODNet',
+    place: 'device',
+    url: 'https://github.com/ZHKKKe/MODNet',
+    license: 'Apache-2.0',
+    runtime: 'ONNX Runtime Web',
+    features: ['photoBackground'],
+    pins: ['Xenova/modnet', 'modnet-q8.onnx']
   },
   {
     id: 'chromeTranslator',

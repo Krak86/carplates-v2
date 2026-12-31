@@ -190,6 +190,8 @@ export default defineConfig({
           'assets/plate-detector.worker-*.js',
           // Fun-card face picker: its worker and the YuNet model load on the first photo upload or button click.
           'assets/face-detector.worker-*.js',
+          // Fun-card background removal: its worker and the MODNet model load when a background is picked.
+          'assets/photo-matte.worker-*.js',
           // On-device text translation (transformers.js): opened on demand, models come from Hugging Face.
           'assets/transformers.web-*.js',
           // The hero 3D depth worker bundles its own transformers.js; its model also comes from Hugging Face on demand.

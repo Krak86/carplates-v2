@@ -2,6 +2,7 @@ import { isUaPlate } from '@carplates/shared'
 import { describe, expect, it } from 'vitest'
 
 import {
+  applyBackground,
   adjustPixels,
   applyPhotoAdjust,
   autoLevels,
@@ -302,5 +303,22 @@ describe('suggestAdjust', () => {
     const grey = { data: new Uint8ClampedArray([200, 50, 50, 255]) }
     adjustPixels(grey, 0, 0, false, 0, -100)
     expect(new Set(grey.data.slice(0, 3)).size).toBe(1)
+  })
+})
+
+describe('applyBackground', () => {
+  const pixels = () => ({ data: new Uint8ClampedArray([10, 20, 30, 255, 10, 20, 30, 255, 10, 20, 30, 255]) })
+
+  it('replaces, blends and keeps by alpha', () => {
+    const image = pixels()
+    applyBackground(image, [0, 128, 255], [200, 220, 240], false)
+    expect([...image.data]).toEqual([200, 220, 240, 255, 105, 120, 135, 255, 10, 20, 30, 255])
+  })
+
+  it('turns the colour grey on a grayscale card', () => {
+    const image = pixels()
+    applyBackground(image, [0], [172, 204, 240], true)
+    expect(image.data[0]).toBe(image.data[1])
+    expect(image.data[1]).toBe(image.data[2])
   })
 })

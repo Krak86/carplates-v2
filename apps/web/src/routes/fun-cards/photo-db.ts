@@ -1,6 +1,6 @@
 import { getOne, openDb, runTx } from '@/lib/idb'
 
-import type { CropRect, PhotoAdjust } from './types'
+import type { CropRect, PhotoAdjust, PhotoBackground } from './types'
 
 // Must match DEVICE_DATABASES in lib/clear-device-data.ts. The photo never leaves this device (no sync, no upload).
 const DB_NAME = 'carplates.fun-cards'
@@ -16,6 +16,8 @@ export type SavedPhoto = {
   adjust: PhotoAdjust
   /** Id of the bundled avatar the photo came from (absent for an upload): lets a share link carry the choice. */
   avatar?: string
+  /** Absent = the original background (also every record saved before the choice existed). */
+  background?: PhotoBackground
 }
 
 export async function loadSavedPhoto(): Promise<SavedPhoto | undefined> {

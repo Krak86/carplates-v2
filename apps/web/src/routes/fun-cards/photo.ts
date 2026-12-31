@@ -1,5 +1,5 @@
-import { applyPhotoAdjust, suggestAdjust } from './helpers'
-import { PHOTO_ASPECT, type CropRect, type PhotoAdjust } from './types'
+import { applyBackground, applyPhotoAdjust, suggestAdjust } from './helpers'
+import { PHOTO_ASPECT, type CropRect, type PhotoAdjust, type Rgb } from './types'
 
 /** The photo slot is drawn at 255x340 on the card; the working canvas is bigger so the export stays sharp. */
 const OUTPUT_HEIGHT = 480
@@ -52,17 +52,25 @@ function drawCrop(image: HTMLImageElement, area: CropRect) {
   return { canvas, ctx }
 }
 
+/** The unadjusted crop, the size of the card photo: what the background matte is computed from. */
+export function cropForMatte(image: HTMLImageElement, area: CropRect): HTMLCanvasElement {
+  return drawCrop(image, area).canvas
+}
+
 /** The cropped, lit photo as a 3:4 canvas: ready for `renderCard` (grayscale is applied here, not by the renderer). */
 export function makePhotoCanvas(
   image: HTMLImageElement,
   area: CropRect,
   adjust: PhotoAdjust,
-  grayscale: boolean
+  grayscale: boolean,
+  cut?: { alpha: ArrayLike<number>; colour: Rgb }
 ): HTMLCanvasElement {
   const { canvas, ctx } = drawCrop(image, area)
   if (!ctx) return canvas
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
   applyPhotoAdjust(pixels, adjust, grayscale)
+  // After the lighting, so the sliders do not tint the new background.
+  if (cut) applyBackground(pixels, cut.alpha, cut.colour, grayscale)
   ctx.putImageData(pixels, 0, 0)
   return canvas
 }

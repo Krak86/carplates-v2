@@ -348,6 +348,12 @@ const SOURCES: readonly Source[] = [
     icon: '/icons/sources/github.webp'
   },
   {
+    key: 'modnet',
+    label: 'MODNet',
+    url: 'https://github.com/ZHKKKe/MODNet',
+    icon: '/icons/sources/github.webp'
+  },
+  {
     key: 'yolox',
     label: 'YOLOX (Megvii)',
     url: 'https://github.com/Megvii-BaseDetection/YOLOX',

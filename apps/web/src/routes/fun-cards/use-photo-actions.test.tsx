@@ -6,11 +6,14 @@ const mocks = vi.hoisted(() => ({
   loadSavedPhoto: vi.fn(),
   savePhoto: vi.fn(),
   deleteSavedPhoto: vi.fn(),
-  detectFaces: vi.fn()
+  detectFaces: vi.fn(),
+  mattePhoto: vi.fn(),
+  makePhotoCanvas: vi.fn((..._args: unknown[]) => ({}))
 }))
 
 vi.mock(import('./photo-db'), () => mocks)
 vi.mock(import('@/lib/face-detector'), () => ({ detectFaces: mocks.detectFaces, disposeFaceDetector: vi.fn() }))
+vi.mock(import('@/lib/photo-matte'), () => ({ mattePhoto: mocks.mattePhoto, disposePhotoMatte: vi.fn() }))
 vi.mock(import('./avatars/avatars'), () => ({ AVATARS: [{ id: 'a.webp', src: 'a.webp' }] }))
 vi.mock(
   import('./photo'),
@@ -20,7 +23,8 @@ vi.mock(
       imageToBlob: vi.fn(() => Promise.resolve(new Blob(['x']))),
       faceThumb: vi.fn(() => 'data:x'),
       autoColorFor: vi.fn(() => null),
-      makePhotoCanvas: vi.fn(() => ({}))
+      cropForMatte: vi.fn(() => ({})),
+      makePhotoCanvas: mocks.makePhotoCanvas
     }) as never
 )
 
@@ -146,5 +150,63 @@ describe('usePhotoActions faces', () => {
     const { result } = renderHook(() => usePhotoActions(false))
     await waitFor(() => expect(result.current.hasPhoto).toBe(true))
     expect(result.current.adjust).toEqual({ autoLevels: false, brightness: 5, contrast: 0, warmth: 0, saturation: 0 })
+  })
+})
+
+describe('usePhotoActions background', () => {
+  const person = new Uint8ClampedArray(12).fill(255)
+  const nobody = new Uint8ClampedArray(12)
+  const saved = { blob: new Blob(['y']), area: { x: 0, y: 0, width: 3, height: 4 }, adjust: {} }
+  /** The matte the card photo was last drawn with. */
+  const drawnCut = (): unknown => mocks.makePhotoCanvas.mock.lastCall?.[4]
+
+  async function openSaved(record: object = saved) {
+    mocks.loadSavedPhoto.mockResolvedValue(record)
+    const hook = renderHook(() => usePhotoActions(false))
+    await waitFor(() => expect(hook.result.current.hasPhoto).toBe(true))
+    return hook.result
+  }
+
+  it('does not run the model for the original background, also for a record without the field', async () => {
+    const result = await openSaved()
+    await new Promise(resolve => setTimeout(resolve, 500))
+    expect(result.current.background).toBe('original')
+    expect(mocks.mattePhoto).not.toHaveBeenCalled()
+  })
+
+  it('draws a chosen colour behind the person and stores the choice', async () => {
+    mocks.mattePhoto.mockResolvedValue(person)
+    const result = await openSaved()
+    act(() => result.current.setBackground('white'))
+    expect(result.current.matteStatus).toBe('working')
+    await waitFor(() => expect(result.current.matteStatus).toBe('done'))
+    expect(drawnCut()).toEqual({ alpha: person, colour: [255, 255, 255] })
+    await waitFor(() =>
+      expect(mocks.savePhoto).toHaveBeenLastCalledWith(expect.objectContaining({ background: 'white' }))
+    )
+  })
+
+  it('restores a saved choice and drops the matte of an older crop', async () => {
+    mocks.mattePhoto.mockResolvedValue(person)
+    const result = await openSaved({ ...saved, background: 'blue' })
+    await waitFor(() => expect(result.current.matteStatus).toBe('done'))
+    act(() => result.current.setArea({ x: 1, y: 1, width: 3, height: 4 }))
+    expect(result.current.matteStatus).toBe('working')
+    expect(drawnCut()).toBeUndefined()
+    await waitFor(() => expect(result.current.matteStatus).toBe('done'))
+    expect(mocks.mattePhoto).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps the photo when no person is found or the model fails, and retries on request', async () => {
+    mocks.mattePhoto.mockResolvedValue(nobody)
+    const result = await openSaved({ ...saved, background: 'grey' })
+    await waitFor(() => expect(result.current.matteStatus).toBe('none'))
+    expect(drawnCut()).toBeUndefined()
+    mocks.mattePhoto.mockRejectedValue(new Error('offline'))
+    act(() => result.current.retryMatte())
+    await waitFor(() => expect(result.current.matteStatus).toBe('failed'))
+    mocks.mattePhoto.mockResolvedValue(person)
+    act(() => result.current.retryMatte())
+    await waitFor(() => expect(result.current.matteStatus).toBe('done'))
   })
 })
