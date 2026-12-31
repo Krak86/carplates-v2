@@ -6376,5 +6376,20 @@
   "statCard.km.unit": "km per year",
   "statCard.km.total": "Median {{km}} km at the last inspection, {{age}} years after first use",
   "statCard.km.note": "Finnish cars at their last inspection, not a current mileage",
-  "statCard.km.source": "Data: Traficom (Finland), CC BY 4.0"
+  "statCard.km.source": "Data: Traficom (Finland), CC BY 4.0",
+  "voice.label": "Voice input",
+  "voice.stop": "Finish recording",
+  "voice.cancel": "Cancel voice input",
+  "voice.cancelled": "Voice input cancelled",
+  "voice.asking": "Allow the microphone",
+  "voice.recording": "Recording",
+  "voice.seconds": "{{count}} s",
+  "voice.recognising": "Recognising...",
+  "voice.done": "Speech recognised",
+  "voice.error.denied": "Microphone access is blocked. Allow it in the browser settings.",
+  "voice.error.noMic": "No microphone found.",
+  "voice.error.nothingHeard": "Nothing heard. Try again.",
+  "voice.error.busy": "Voice input is busy. Try again in a few seconds.",
+  "voice.error.tooMany": "Too many requests. Try again a little later.",
+  "voice.error.failed": "Could not recognise speech. Try again."
 }

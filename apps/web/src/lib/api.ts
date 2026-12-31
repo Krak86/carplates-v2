@@ -143,7 +143,9 @@ import {
   SIMILAR_MODELS_PATH,
   similarModelsResponseSchema,
   drainNdjson,
-  parsePhotoStreamLine
+  parsePhotoStreamLine,
+  speechStatusSchema,
+  transcribeResponseSchema
 } from '@carplates/shared'
 import type {
   ChatFeedback,
@@ -314,7 +316,10 @@ import type {
   SemanticSource,
   SimilarModelsResponse,
   PhotoServerStep,
-  PhotoStreamEvent
+  PhotoStreamEvent,
+  SpeechLang,
+  SpeechStatus,
+  TranscribeResponse
 } from '@carplates/shared'
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
 import { z } from 'zod'
@@ -1562,4 +1567,21 @@ export function raceSocketUrl(): string {
   const url = new URL('/api/race/ws', BASE || window.location.href)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
   return url.toString()
+}
+
+export async function getSpeechStatus(): Promise<SpeechStatus> {
+  return speechStatusSchema.parse(await getJson('/api/speech/status'))
+}
+
+/** `wav` is 16 kHz mono 16-bit (`lib/voice-recorder.ts`). */
+export async function transcribeSpeech(wav: Blob, lang: SpeechLang, signal?: AbortSignal): Promise<TranscribeResponse> {
+  const form = new FormData()
+  form.append('audio', wav, 'speech.wav')
+  const res = await fetch(`${BASE}/api/speech/transcribe?lang=${lang}`, {
+    method: 'POST',
+    headers: { accept: 'application/json' },
+    body: form,
+    signal
+  })
+  return transcribeResponseSchema.parse(await unwrap(res))
 }

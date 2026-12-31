@@ -53,17 +53,21 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 - [x] 4. API route
 - [x] 5. Spoken plates
 - [x] 6. Deploy wiring
-- [ ] 7. Recorder and microphone button
+- [x] 7. Recorder and microphone button
 - [ ] 8. Microphone in search, header, privacy
 - [ ] 9. Microphone in the chat
 - [ ] 10. Listen button for replies
 
 ## Notes for the next session
 
-For session 7 (session 6 done 2026-12-31):
+For session 8 (session 7 done 2026-12-31):
 
-- Cut the recording at `SPEECH_MAX_SECONDS` and refuse clips outside `UPLOAD_LIMITS.speechAudio` (8 KiB is about 0.25 s); check that the site's `Permissions-Policy` header allows the microphone.
-- Nothing to deploy first: build against the local service (`pnpm asr:build && pnpm asr:up`, `ASR_LOCAL_URL=http://localhost:8089`). `apps/api/.env.example` still has no `ASR_LOCAL_URL` line (owner adds it: Claude's permission rules block that file).
+- Place `<VoiceButton onText={r => ...} />` (default export, `apps/web/src/components/voice/VoiceButton.tsx`); search fills `r.query ?? r.text`. It renders nothing while offline, unsupported or the status is off, so `SearchField` needs a way to keep `pr-9` then.
+- It is one `size-7` button wide in every state: seconds / cancel float to its left over the field, the error bubble (6 s) below it (`z-20`). Check both inside the search field and at phone width; not seen in a real browser yet.
+- `lib/voice-recorder.ts` is already a lazy chunk; the button, hook and helpers are not, so load `VoiceButton` on idle as the plan says.
+- Caddy still sends `microphone=()` (line 62): until it is `(self)` the browser reports "access is blocked".
+- To try it: `pnpm asr:build && pnpm asr:up`, `ASR_LOCAL_URL=http://localhost:8089`. `apps/api/.env.example` still has no `ASR_LOCAL_URL` line (owner adds it: Claude's permission rules block that file).
+- The recorder was tested with fakes only: check real silence detection (RMS thresholds at the top of `voice-recorder.ts`) and Safari / iOS. A clip with no speech stops only at 30 s or by hand, and comes back as "nothing heard".
 - Production wiring is written but not deployed: the VPS checks are the "After deploy (session 6)" box in `PLAN.md`. The api route has not been run against the real container yet.
 
 For later sessions:

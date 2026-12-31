@@ -37,6 +37,7 @@ import {
   getSemanticSearch,
   getSimilarModels,
   getBrandPronunciation,
+  getSpeechStatus,
   getCatalogMake,
   getCatalogMakes,
   getCatalogModel,
@@ -1260,3 +1261,13 @@ export const lossesHistoryQuery = (category: LossCategory, enabled = true) =>
     staleTime: 60 * 60_000,
     retry: false
   })
+
+/** Whether to show microphones. The API route is `no-store`, so the answer is kept here for a while. */
+export function speechStatusQuery() {
+  return queryOptions({
+    queryKey: ['speech-status'],
+    queryFn: getSpeechStatus,
+    staleTime: 5 * 60_000,
+    retry: false
+  })
+}

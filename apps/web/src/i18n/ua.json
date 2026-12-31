@@ -6892,5 +6892,20 @@
   "statCard.km.unit": "км на рік",
   "statCard.km.total": "Медіана {{km}} км на останньому техогляді, {{age}} р. після першого використання",
   "statCard.km.note": "Фінські авто на останньому техогляді, не поточний пробіг",
-  "statCard.km.source": "Дані: Traficom (Фінляндія), CC BY 4.0"
+  "statCard.km.source": "Дані: Traficom (Фінляндія), CC BY 4.0",
+  "voice.label": "Голосове введення",
+  "voice.stop": "Завершити запис",
+  "voice.cancel": "Скасувати голосове введення",
+  "voice.cancelled": "Голосове введення скасовано",
+  "voice.asking": "Дозвольте мікрофон",
+  "voice.recording": "Йде запис",
+  "voice.seconds": "{{count}} с",
+  "voice.recognising": "Розпізнаємо...",
+  "voice.done": "Мовлення розпізнано",
+  "voice.error.denied": "Доступ до мікрофона заборонено. Дозвольте його в налаштуваннях браузера.",
+  "voice.error.noMic": "Мікрофон не знайдено.",
+  "voice.error.nothingHeard": "Нічого не почули. Спробуйте ще раз.",
+  "voice.error.busy": "Розпізнавання зайняте. Спробуйте за кілька секунд.",
+  "voice.error.tooMany": "Забагато запитів. Спробуйте трохи пізніше.",
+  "voice.error.failed": "Не вдалося розпізнати мовлення. Спробуйте ще раз."
 }
