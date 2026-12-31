@@ -2,10 +2,12 @@ import { useRef, type ReactNode } from 'react'
 import Cropper from 'react-easy-crop'
 import { useTranslation } from 'react-i18next'
 
+import Spinner from '@/components/ui/Spinner'
 import { MATTE_DOWNLOAD_MB } from '@/lib/photo-matte-types'
 
 import { AVATARS } from './avatars/avatars'
 import { BUTTON_CLASS } from './form-classes'
+import PhotoThumb from './PhotoThumb'
 import { BACKGROUND_COLOURS, PHOTO_ASPECT, PHOTO_BACKGROUNDS } from './types'
 import type { usePhotoActions } from './use-photo-actions'
 
@@ -137,25 +139,52 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
       {photo.hasPhoto && (
         <div className="flex flex-col gap-1">
           <span className="text-xs text-[var(--color-muted)]">{t('funCards.photo.background.title')}</span>
-          <div className="flex flex-wrap gap-2">
-            {PHOTO_BACKGROUNDS.map(id => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={photo.background === id}
-                onClick={() => photo.setBackground(id)}
-                className={`${BUTTON_CLASS} inline-flex items-center gap-2 aria-pressed:border-[var(--color-primary)] aria-pressed:ring-1 aria-pressed:ring-[var(--color-primary)]`}
-              >
-                {id !== 'original' && (
-                  <span
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {PHOTO_BACKGROUNDS.map(id => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={photo.background === id}
+                  onClick={() => photo.setBackground(id)}
+                  className={`${BUTTON_CLASS} inline-flex items-center gap-2 aria-pressed:border-[var(--color-primary)] aria-pressed:ring-1 aria-pressed:ring-[var(--color-primary)]`}
+                >
+                  {photo.matteStatus === 'working' && photo.background === id ? (
+                    // The status line below announces it.
+                    <span aria-hidden="true" className="inline-flex">
+                      <Spinner />
+                    </span>
+                  ) : (
+                    id !== 'original' && (
+                      <span
+                        aria-hidden="true"
+                        className="size-4 rounded-full border border-[var(--color-border)]"
+                        style={{ backgroundColor: `rgb(${BACKGROUND_COLOURS[id].join(' ')})` }}
+                      />
+                    )
+                  )}
+                  {t(`funCards.photo.background.${id}`)}
+                </button>
+              ))}
+            </div>
+            {/* On narrow screens the card preview is far above, out of view. */}
+            {photo.photo && (
+              <div className="relative w-24 shrink-0 lg:hidden">
+                <PhotoThumb
+                  photo={photo.photo}
+                  label={t('funCards.photo.background.preview')}
+                  className="block aspect-[3/4] w-full rounded-lg border border-[var(--color-border)]"
+                />
+                {photo.matteStatus === 'working' && (
+                  <div
                     aria-hidden="true"
-                    className="size-4 rounded-full border border-[var(--color-border)]"
-                    style={{ backgroundColor: `rgb(${BACKGROUND_COLOURS[id].join(' ')})` }}
-                  />
+                    className="absolute inset-0 grid place-items-center rounded-lg bg-black/50 text-white"
+                  >
+                    <Spinner />
+                  </div>
                 )}
-                {t(`funCards.photo.background.${id}`)}
-              </button>
-            ))}
+              </div>
+            )}
           </div>
           <p className="text-xs text-[var(--color-muted)]">
             {t('funCards.photo.background.note', { mb: MATTE_DOWNLOAD_MB })}

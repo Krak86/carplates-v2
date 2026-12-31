@@ -5766,3 +5766,7 @@ The range tracks (min-max segments on a shared axis, plus "zoom" rows) did not r
 reads car A left, measure in the middle, car B right: full table, parking and garages, safety and CO2, fleet shares, ranges,
 highlights, curve and radar value tables, size list. Ranges are a median, a "from - to" line and a bar from the middle;
 `buildDumbbells` became `buildRanges` without the axis and zoom logic.
+
+## Fun cards: photo preview on phones (2026-12-31)
+
+- Choosing a background on a phone showed no result: the card preview is far above the buttons. `fun-cards/PhotoThumb.tsx` copies the processed photo next to them (`lg:hidden`; the desktop preview is sticky). Key `funCards.photo.background.preview` (ua/ru/en). A spinner on the chosen button and over the thumbnail marks the matte being computed.

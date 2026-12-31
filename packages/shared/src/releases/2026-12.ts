@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2218',
+    version: 'v2.2219',
     items: [
+      item(
+        'improved',
+        'Жартівливі картки: на телефоні поруч із вибором тла видно маленький перегляд фото, а поки тло замінюється - індикатор завантаження',
+        'Шуточные карточки: на телефоне рядом с выбором фона видно маленький предпросмотр фото, а пока фон заменяется - индикатор загрузки',
+        'Fun cards: on a phone a small preview of the photo now sits next to the background choice, and a spinner shows while the background is being replaced'
+      ),
       item(
         'improved',
         'Порівняння авто: перше авто ліворуч, друге праворуч у всіх блоках, а замість смуг діапазонів - типове значення та "від - до"',
