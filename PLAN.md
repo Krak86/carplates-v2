@@ -2430,7 +2430,7 @@ Details: `docs/plan-done.md`.
 - [x] (2027-01-01) `/compare` checked at 390px in Ukrainian; it showed the two bugs in "Ukrainian plural forms" below.
 - [x] Unrelated, seen on that check: the React duplicate-key error for the two "Other Engine Info" rows is fixed.
 - [ ] Before the deploy (owner, optional): a healthchecks.io check `nhtsa-odi` (period 7 d, grace 1 d); its URL is the **Environment** `production` **secret** `HC_PING_NHTSA_ODI`.
-- [ ] After deploy (`api`, `web`, `ingest`), at once (the US blocks are hidden until then): `bash /opt/carsua/compose/run-ingest.sh nhtsa-odi`; the job ends `ok` and was not killed by the 2 GB limit.
+- [ ] After deploy (`api`, `web`, `ingest`), at once (the US blocks are hidden until then): `bash /opt/carsua/compose/run-ingest.sh nhtsa-odi`; the job ends `ok` and was not killed by the 2 GB limit. (2027-01-01) The first run failed: the ingest image had no `unzip`. Fixed in `scripts/Dockerfile`; a `--dry-run` in the rebuilt image passed (1124 MB peak; `ca-recalls` too). Deploy the fix, then run again.
 - [ ] After deploy, prod check: a VIN / plate page of a 2018 Camry shows US recalls and complaints; `/compare` loads; `/data-status` lists the NHTSA row with a count; safety stars still load.
 
 ## Ukrainian plural forms and compare labels (2027-01-01) ✅ built, awaiting deploy
