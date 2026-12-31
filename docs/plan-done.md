@@ -5693,3 +5693,8 @@ updated (ua/ru/en). Details: `docs/features-reference.md` "Voice input".
 
 Listen / Stop under each finished assistant reply, read by the browser's voices; the brand pronunciation button uses the same hook.
 Release item and About updated (ua/ru/en). Details: `docs/features-reference.md` "Voice input".
+
+## Plate guesses for dictated searches (2026-12-31)
+
+A query that finds nothing now offers the plate it may stand for ("Так, ААА 1234 ВВ." -> АА1234ВВ, "AA 1111C." -> АА1111СС), and dictated
+search text loses its closing period. Details: `docs/features-reference.md` "Voice input".

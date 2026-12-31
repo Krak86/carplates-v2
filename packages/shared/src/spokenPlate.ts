@@ -242,3 +242,33 @@ export function spokenToPlate(text: string, lang: SpeechLang): string | null {
   }
   return null
 }
+
+// A letter pair heard one letter short or one long ("С 1234", "ААА 1234"). Digits are never guessed.
+const NEAR_PLATE_RE = /^(\p{L}{1,3})(\d{4})(\p{L}{1,3})$/u
+
+function letterPairs(heard: string): string[] {
+  if (heard.length === 2) return [heard]
+  if (heard.length === 1) return [heard + heard]
+  // Only a doubled letter may be dropped: of three different ones any could be the wrong one.
+  const shorter = [...heard].flatMap((letter, i) =>
+    letter === heard[i + 1] ? [heard.slice(0, i) + heard.slice(i + 1)] : []
+  )
+  return [...new Set(shorter)]
+}
+
+/**
+ * Plates that `text` may stand for, to offer as "did you mean": the one it spells out, else the near misses of a dictated
+ * one. These are guesses for the visitor to pick from, never a value to search on its own.
+ */
+export function guessPlates(text: string, lang: SpeechLang): string[] {
+  const exact = spokenToPlate(text, lang)
+  if (exact) return [exact]
+
+  const guesses = plateRuns(tokenize(text), LEXICONS[lang]).flatMap(run => {
+    const [, head = '', digits = '', tail = ''] = NEAR_PLATE_RE.exec(normalizePlate(run.join(''))) ?? []
+    // One letter on both sides is too little to go on ("а 2015 а").
+    if (head.length < 2 && tail.length < 2) return []
+    return letterPairs(head).flatMap(start => letterPairs(tail).map(end => start + digits + end))
+  })
+  return [...new Set(guesses.filter(isUaPlate))]
+}

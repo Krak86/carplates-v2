@@ -156,6 +156,7 @@
   "nav.fontSystem": "Системний",
   "nav.fontEUkraine": "e-Ukraine (превʼю)",
   "result.noResults": "Нічого не знайдено за запитом «{{value}}»",
+  "result.plateGuess": "Можливо, ви шукали номер:",
   "result.error": "Помилка запиту. Спробуйте пізніше.",
   "result.loading": "Завантаження…",
   "section.empty": "Для цього авто нічого не знайдено.",

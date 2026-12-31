@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import AskAssistantLink from '@/components/chat/AskAssistantLink'
+import PlateGuesses from '@/components/PlateGuesses'
 import { announce } from '@/store/announcer-store'
 
 import SemanticHitCard from './SemanticHitCard'
@@ -48,6 +49,7 @@ export default function SemanticResults({ q }: Props): ReactNode {
           {message}
         </p>
       )}
+      <PlateGuesses value={q} className="mt-2" />
       {(state === 'found' || state === 'miss') && <AskAssistantLink question={q} className="mt-2" />}
       {(faults.length > 0 || hits.length > 0) && (
         <>

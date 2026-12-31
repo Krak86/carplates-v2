@@ -119,7 +119,7 @@ export default function SearchField({
             <span className="absolute inset-y-0 right-9 flex items-center">
               <Suspense fallback={null}>
                 {/* Speech only fills the field: the visitor checks it and presses Search. */}
-                <VoiceButton onText={({ query, text }) => setValue(query ?? text)} />
+                <VoiceButton onText={({ query, text }) => setValue(query ?? text.replace(/[.…]+$/, ''))} />
               </Suspense>
             </span>
           )}

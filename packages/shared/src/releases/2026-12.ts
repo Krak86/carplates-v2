@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2197',
+    version: 'v2.2199',
     items: [
+      item(
+        'improved',
+        'Якщо номер продиктовано з пропущеною чи зайвою літерою, під «Нічого не знайдено» пропонуються схожі номери',
+        'Если номер продиктован с пропущенной или лишней буквой, под «Ничего не найдено» предлагаются похожие номера',
+        'When a dictated plate has a letter missing or repeated, similar plates are suggested under "Nothing found"'
+      ),
       item(
         'new',
         'Пошук голосом: кнопка з мікрофоном у полі пошуку записує ваші слова і вписує їх у поле. Аудіо обробляється на нашому сервері й не зберігається',

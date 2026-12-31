@@ -156,6 +156,7 @@
   "nav.fontSystem": "System",
   "nav.fontEUkraine": "e-Ukraine (preview)",
   "result.noResults": "Nothing found for \"{{value}}\"",
+  "result.plateGuess": "Did you mean the plate:",
   "result.error": "Request failed. Please try again later.",
   "result.loading": "Loading…",
   "section.empty": "Nothing found for this vehicle.",

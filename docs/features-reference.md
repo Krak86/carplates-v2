@@ -1291,7 +1291,10 @@ Conventions: `.claude/rules/console-next.md`; write-ups: `docs/plan-done.md`, `d
 
 - `VoiceButton` (`components/voice/`) renders nothing when offline, unsupported or `GET /api/speech/status` is off; its root carries
   `data-voice`, which `SearchField` uses to widen the input padding (`group-has-[[data-voice]]:pr-16`). `SearchField` loads it on idle.
-- Search: speech only fills the field (`query ?? text`); the visitor presses Search.
+- Search: speech only fills the field (`query ?? text`, the recogniser's closing period cut); the visitor presses Search.
+- "Did you mean" (`PlateGuesses`, in `NotFoundInfo` and `SemanticResults`): `guessPlates` (`spokenPlate.ts`) offers the plate spelled in the
+  query, else near misses of a dictated one (one series letter doubled, or a repeated one dropped). Links only, never searched by itself;
+  digits are not guessed. The vendored recogniser takes no hints, so lost letters are only handled here.
 - Chat: speech joins the draft and is sent at once through `submit()`, so the personal-data check still runs; it stays in the input
   when the chat is busy or locked, or it is over `CHAT_MAX_MESSAGE_CHARS`. The API's `query` is the bare plate, so
   `dictatedMessage` keeps the sentence and adds the plate in brackets when the text does not already hold it. Closing the drawer or

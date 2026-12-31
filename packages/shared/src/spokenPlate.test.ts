@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { SpeechLang } from './speech.js'
-import { spokenToPlate } from './spokenPlate.js'
+import { guessPlates, spokenToPlate } from './spokenPlate.js'
 
 describe('spokenToPlate', () => {
   it.each<[SpeechLang, string, string]>([
@@ -42,5 +42,20 @@ describe('spokenToPlate', () => {
     ['en', '']
   ])('%s: no plate in "%s"', (lang, said) => {
     expect(spokenToPlate(said, lang)).toBeNull()
+  })
+})
+
+describe('guessPlates', () => {
+  it.each<[string, string[]]>([
+    ['Так, ААА 1234 ВВ.', ['АА1234ВВ']],
+    ['АА 9898 ССС.', ['АА9898СС']],
+    ['AA 1111C.', ['АА1111СС']],
+    ['Так, АА 1234 ВВ.', ['АА1234ВВ']],
+    ['AA 111C.', []],
+    ['АВС 1234 ВВ', []],
+    ['а 2015 а', []],
+    ['топ 10 на 2019 рік', []]
+  ])('"%s"', (said, plates) => {
+    expect(guessPlates(said, 'ua')).toEqual(plates)
   })
 })
