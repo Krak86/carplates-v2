@@ -90,7 +90,7 @@ jobs:
   # Phase 1: build everything that changed. Any failure here means nothing is deployed.
   build-api:
     needs: [changes, ci]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.api == 'true' && !inputs.image_tag }}
+    if: ${{ !cancelled() && needs.ci.result == 'success' && needs.changes.outputs.api == 'true' && !inputs.image_tag }}
     permissions:
       contents: read
       packages: write
@@ -103,7 +103,7 @@ jobs:
 
   build-ingest:
     needs: [changes, ci]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.ingest == 'true' }}
+    if: ${{ !cancelled() && needs.ci.result == 'success' && needs.changes.outputs.ingest == 'true' }}
     permissions:
       contents: read
       packages: write
@@ -116,7 +116,7 @@ jobs:
 
   build-alpr:
     needs: [changes, ci]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.alpr == 'true' }}
+    if: ${{ !cancelled() && needs.ci.result == 'success' && needs.changes.outputs.alpr == 'true' }}
     permissions:
       contents: read
       packages: write
@@ -129,7 +129,7 @@ jobs:
 
   build-web:
     needs: [changes, ci]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.web == 'true' }}
+    if: ${{ !cancelled() && needs.ci.result == 'success' && needs.changes.outputs.web == 'true' }}
     uses: ./.github/workflows/deploy-web.yml
     with:
       phase: build
@@ -137,7 +137,7 @@ jobs:
 
   build-cms:
     needs: [changes, ci]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.cms == 'true' }}
+    if: ${{ !cancelled() && needs.ci.result == 'success' && needs.changes.outputs.cms == 'true' }}
     permissions:
       contents: read
       packages: write
@@ -150,7 +150,7 @@ jobs:
 
   build-console:
     needs: [changes, ci]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.console == 'true' }}
+    if: ${{ !cancelled() && needs.ci.result == 'success' && needs.changes.outputs.console == 'true' }}
     permissions:
       contents: read
       packages: write
@@ -163,7 +163,7 @@ jobs:
 
   build-wp:
     needs: [changes, ci]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.wp == 'true' }}
+    if: ${{ !cancelled() && needs.ci.result == 'success' && needs.changes.outputs.wp == 'true' }}
     uses: ./.github/workflows/deploy-wp.yml
     with:
       phase: build
@@ -171,7 +171,7 @@ jobs:
 
   build-partners:
     needs: [changes, ci]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.partners == 'true' }}
+    if: ${{ !cancelled() && needs.ci.result == 'success' && needs.changes.outputs.partners == 'true' }}
     permissions:
       contents: read
       packages: write
@@ -188,8 +188,14 @@ jobs:
   # even a job that `if:` skips, and the called workflows' `build` jobs need it. The `deploy` jobs themselves stay at `contents: read`
   # (the called workflows' top-level permissions).
   deploy-api:
-    needs: [changes, build-api, build-ingest, build-alpr, build-web, build-cms, build-console, build-wp, build-partners]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.api == 'true' }}
+    needs:
+      [changes, ci, build-api, build-ingest, build-alpr, build-web, build-cms, build-console, build-wp, build-partners]
+    if: >-
+      ${{ !cancelled()
+      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.image_tag))
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
+      && needs.changes.outputs.api == 'true' }}
     permissions:
       contents: read
       packages: write
@@ -206,6 +212,7 @@ jobs:
     needs:
       [
         changes,
+        ci,
         build-api,
         build-ingest,
         build-alpr,
@@ -216,7 +223,12 @@ jobs:
         build-partners,
         deploy-api
       ]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.ingest == 'true' }}
+    if: >-
+      ${{ !cancelled()
+      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.image_tag))
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
+      && needs.changes.outputs.ingest == 'true' }}
     permissions:
       contents: read
       packages: write
@@ -231,6 +243,7 @@ jobs:
     needs:
       [
         changes,
+        ci,
         build-api,
         build-ingest,
         build-alpr,
@@ -242,7 +255,12 @@ jobs:
         deploy-api,
         deploy-ingest
       ]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.alpr == 'true' }}
+    if: >-
+      ${{ !cancelled()
+      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.image_tag))
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
+      && needs.changes.outputs.alpr == 'true' }}
     permissions:
       contents: read
       packages: write
@@ -257,6 +275,7 @@ jobs:
     needs:
       [
         changes,
+        ci,
         build-api,
         build-ingest,
         build-alpr,
@@ -269,7 +288,12 @@ jobs:
         deploy-ingest,
         deploy-alpr
       ]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.web == 'true' }}
+    if: >-
+      ${{ !cancelled()
+      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.image_tag))
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
+      && needs.changes.outputs.web == 'true' }}
     uses: ./.github/workflows/deploy-web.yml
     with:
       phase: deploy
@@ -279,6 +303,7 @@ jobs:
     needs:
       [
         changes,
+        ci,
         build-api,
         build-ingest,
         build-alpr,
@@ -292,7 +317,12 @@ jobs:
         deploy-alpr,
         deploy-web
       ]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.cms == 'true' }}
+    if: >-
+      ${{ !cancelled()
+      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.image_tag))
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
+      && needs.changes.outputs.cms == 'true' }}
     permissions:
       contents: read
       packages: write
@@ -307,6 +337,7 @@ jobs:
     needs:
       [
         changes,
+        ci,
         build-api,
         build-ingest,
         build-alpr,
@@ -321,7 +352,12 @@ jobs:
         deploy-web,
         deploy-cms
       ]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.console == 'true' }}
+    if: >-
+      ${{ !cancelled()
+      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.image_tag))
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
+      && needs.changes.outputs.console == 'true' }}
     permissions:
       contents: read
       packages: write
@@ -336,6 +372,7 @@ jobs:
     needs:
       [
         changes,
+        ci,
         build-api,
         build-ingest,
         build-alpr,
@@ -351,7 +388,12 @@ jobs:
         deploy-cms,
         deploy-console
       ]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.wp == 'true' }}
+    if: >-
+      ${{ !cancelled()
+      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.image_tag))
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
+      && needs.changes.outputs.wp == 'true' }}
     uses: ./.github/workflows/deploy-wp.yml
     with:
       phase: deploy
@@ -361,6 +403,7 @@ jobs:
     needs:
       [
         changes,
+        ci,
         build-api,
         build-ingest,
         build-alpr,
@@ -377,7 +420,12 @@ jobs:
         deploy-console,
         deploy-wp
       ]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.partners == 'true' }}
+    if: >-
+      ${{ !cancelled()
+      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.image_tag))
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
+      && needs.changes.outputs.partners == 'true' }}
     permissions:
       contents: read
       packages: write
