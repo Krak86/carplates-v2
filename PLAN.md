@@ -2425,7 +2425,7 @@ Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + s
 
 Details: `docs/plan-done.md`.
 
-- [ ] Before the commit: run `pnpm e2e:fast` (stopped mid-run 2026-12-31, no result). Build, type-check, lint, `lint:types`, `format:check`, `test` (5048) and `test:int` (111) passed; this PLAN.md edit came after `format:check`.
+- [x] Committed as `10708ff2`. Build, type-check, lint, `lint:types`, `format:check`, `test` (5048), `test:int` (111) and `e2e:fast` (106) passed. The UI has not been checked in a browser.
 - [ ] Before the deploy (owner, optional): a healthchecks.io check `nhtsa-odi` (period 7 d, grace 1 d); its URL is the **Environment** `production` **secret** `HC_PING_NHTSA_ODI`.
 - [ ] After deploy (`api`, `web`, `ingest`), at once (the US blocks are hidden until then): `bash /opt/carsua/compose/run-ingest.sh nhtsa-odi`; the job ends `ok` and was not killed by the 2 GB limit.
 - [ ] After deploy, prod check: a VIN / plate page of a 2018 Camry shows US recalls and complaints; `/compare` loads; `/data-status` lists the NHTSA row with a count; safety stars still load.

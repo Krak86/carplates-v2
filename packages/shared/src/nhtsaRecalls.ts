@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /**
- * One US recall campaign from NHTSA (public domain, `api.nhtsa.gov/recalls/recallsByVehicle`). The texts are NHTSA's own
+ * One US recall campaign from NHTSA (public domain, from NHTSA's bulk files). The texts are NHTSA's own
  * English wording. A campaign covers the US-market vehicles a producer built to that spec: it says nothing about whether a
  * particular car (least of all a Ukrainian one) is affected.
  */
@@ -24,7 +24,7 @@ export const nhtsaRecallSchema = z.object({
 export type NhtsaRecall = z.infer<typeof nhtsaRecallSchema>
 
 /**
- * GET /api/nhtsa/recalls — US recall campaigns for a make/model/model-year (live NHTSA API behind a 7-day cache).
+ * GET /api/nhtsa/recalls — US recall campaigns for a make/model/model-year (Postgres, loaded from NHTSA's bulk files).
  * Own file, not `schemas.ts`, so it does not bust users' offline caches.
  */
 export const nhtsaRecallsResponseSchema = z.object({
@@ -43,8 +43,8 @@ export type NhtsaRecallsResponse = z.infer<typeof nhtsaRecallsResponseSchema>
 export const NHTSA_RECALLS_LIMIT = 30
 
 /**
- * GET /api/nhtsa/complaints — an aggregate of NHTSA owner complaints for a make/model/model-year (live API, 30-day
- * cache). Only counts: the free-text narratives carry personal detail and are never forwarded.
+ * GET /api/nhtsa/complaints — an aggregate of NHTSA owner complaints for a make/model/model-year (Postgres,
+ * loaded from NHTSA's bulk files). Only counts: the free-text narratives carry personal detail and are never forwarded.
  */
 export const nhtsaComplaintsResponseSchema = z.object({
   make: z.string(),
