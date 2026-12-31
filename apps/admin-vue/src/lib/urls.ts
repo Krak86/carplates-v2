@@ -3,6 +3,7 @@ import { ADMIN_CMS_PATH, ADMIN_STORY_DRAFT_PATH } from '@carplates/shared'
 // Every URL the admin talks to lives here (same origin; the dev proxies are in `vite.config.ts`).
 export const API_BASE = '/api'
 export const SESSION_URL = `${API_BASE}/auth/me`
+export const LOGOUT_URL = `${API_BASE}/auth/logout`
 /** Read-only Strapi lists (drafts included) through the admin-only api proxy. The Strapi token stays on the server (Phase 4 step 3). */
 export const CMS_LIST_URL = ADMIN_CMS_PATH
 /** The one write: create an unpublished data story (4.6). A separate api route and a separate Strapi token (create only). */

@@ -55,7 +55,7 @@ describe('App shell', () => {
     const wrapper = await mountShell()
     await flushPromises()
     expect(wrapper.get('nav[aria-label="Admin"]').text()).toContain('Overview')
-    expect(wrapper.get('header').text()).toContain('Ada Admin')
+    expect(wrapper.get('header').text()).toContain('Signed in as ada@example.com')
     expect(wrapper.get('h1').text()).toBe('Cars UA content admin')
     expect(wrapper.text()).not.toContain('Sign in on carsua.app')
   })
