@@ -8,10 +8,11 @@ import {
   adminStatsResponseSchema
 } from '@carplates/shared'
 
-import { AdminGuard } from '../auth/session.guard.js'
-import { MarketService } from '../market/market.service.js'
+import { AdminGuard } from '@/auth/session.guard.js'
+import { MarketService } from '@/market/market.service.js'
 
 import { CloudflareService } from './cloudflare.service.js'
+import { ContainerStatusService } from './container-status.service.js'
 import { PosthogService } from './posthog.service.js'
 import { ServerStatsService } from './server-stats.service.js'
 import { UsageService } from './usage.service.js'
@@ -30,7 +31,8 @@ export class UsageAdminController {
     @Inject(PosthogService) private readonly posthog: PosthogService,
     @Inject(ServerStatsService) private readonly serverStats: ServerStatsService,
     @Inject(MarketService) private readonly market: MarketService,
-    @Inject(CloudflareService) private readonly cloudflare: CloudflareService
+    @Inject(CloudflareService) private readonly cloudflare: CloudflareService,
+    @Inject(ContainerStatusService) private readonly containerStatus: ContainerStatusService
   ) {}
 
   @Get('stats')
@@ -59,7 +61,11 @@ export class UsageAdminController {
   @ApiOkResponse({ type: AdminServerDto })
   async server(): Promise<AdminServerDto> {
     // A failing counter must never hide the host numbers.
-    const [snapshot, market] = await Promise.all([this.serverStats.snapshot(), this.market.stats().catch(() => null)])
-    return { ...snapshot, market }
+    const [snapshot, market, containers] = await Promise.all([
+      this.serverStats.snapshot(),
+      this.market.stats().catch(() => null),
+      this.containerStatus.read()
+    ])
+    return { ...snapshot, market, containers }
   }
 }

@@ -32,6 +32,8 @@ const envSchema = z.object({
   /** Absolute or relative path to the built web app; unset in dev (Vite serves it). */
   WEB_DIST_DIR: z.string().optional(),
   PUBLIC_SITE_URL: z.string().default('http://localhost:3000'),
+  /** JSON written every minute by `infra/vps/container-status.sh` (admin Server tab); unset = no container list. */
+  CONTAINER_STATUS_FILE: z.string().optional(),
 
   NHTSA_BASE_URL: z.string().default('https://vpic.nhtsa.dot.gov/api/vehicles'),
   /** Separate host from vPIC decoding above — NHTSA's 5-star crash test ratings API, US-market vehicles only. */

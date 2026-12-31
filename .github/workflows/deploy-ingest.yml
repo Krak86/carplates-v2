@@ -49,7 +49,7 @@ jobs:
           known-hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
 
       - name: Sync compose file and job scripts
-        run: rsync -az --inplace infra/docker-compose.prod.yml infra/vps/run-ingest.sh infra/vps/run-queued-job.sh infra/vps/ingest-status.sh infra/vps/ingest.cron infra/vps/lib.sh vps:/opt/carsua/compose/
+        run: rsync -az --inplace infra/docker-compose.prod.yml infra/vps/run-ingest.sh infra/vps/run-queued-job.sh infra/vps/ingest-status.sh infra/vps/container-status.sh infra/vps/ingest.cron infra/vps/lib.sh vps:/opt/carsua/compose/
 
       - name: Write ingest env
         env:
@@ -67,12 +67,13 @@ jobs:
           HC_PING_RDW_RECALLS: ${{ secrets.HC_PING_RDW_RECALLS }}
           HC_PING_CA_RECALLS: ${{ secrets.HC_PING_CA_RECALLS }}
           HC_PING_WIKI_PAINT: ${{ secrets.HC_PING_WIKI_PAINT }}
+          HC_PING_CONTAINERS: ${{ secrets.HC_PING_CONTAINERS }}
         run: |
           : "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD secret is missing}"
           . infra/ci/lib.sh # emit, push_env
           {
             printf 'DATABASE_URL=postgres://carplates:%s@postgres:5432/carplates\n' "$POSTGRES_PASSWORD"
-            emit HC_PING_NEWS HC_PING_SOCIAL HC_PING_WANTED HC_PING_WANTED_PLATES HC_PING_AUCTIONS HC_PING_PROZORRO_AUCTIONS HC_PING_AUCTION_PROCEEDINGS HC_PING_PLATES HC_PING_DTP_PATROL HC_PING_DTP_HAZARDS HC_PING_RDW_RECALLS HC_PING_CA_RECALLS HC_PING_WIKI_PAINT
+            emit HC_PING_NEWS HC_PING_SOCIAL HC_PING_WANTED HC_PING_WANTED_PLATES HC_PING_AUCTIONS HC_PING_PROZORRO_AUCTIONS HC_PING_AUCTION_PROCEEDINGS HC_PING_PLATES HC_PING_DTP_PATROL HC_PING_DTP_HAZARDS HC_PING_RDW_RECALLS HC_PING_CA_RECALLS HC_PING_WIKI_PAINT HC_PING_CONTAINERS
           } > ingest.env
           push_env ingest.env /opt/carsua/env/ingest.env
           rm -f ingest.env

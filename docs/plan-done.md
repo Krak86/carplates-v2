@@ -5665,3 +5665,10 @@ API doc, privacy texts (key data, `carsua_lang`, `carsua_af`), release entry and
 ## Chat notice and model "?" after a handover (2026-12-29)
 
 `GET /api/chat/status` adds `localModel`, so mixed modes show a notice naming our model and Gemini (it showed Gemini only). The first assistant's chip keeps its "?" after a handover, worded as "which model was asked".
+
+## Container statuses in admin, email alerts, `/readyz` (2026-12-31)
+
+Host cron `infra/vps/container-status.sh` writes `status/containers.json` (no Docker socket in any container); the classic admin's Server tab
+lists every container and the healthchecks.io check `containers` mails after 3 bad runs or when the pings stop. `GET /readyz` answers 503 with
+Postgres down, `/healthz` is unchanged. Details: `docs/features-reference.md` "Container statuses", `docs/deploy.md`. `/partners/usage` stays a
+page-load snapshot (owner decision). No auto-restart of unhealthy containers. No release entry: admin-only.

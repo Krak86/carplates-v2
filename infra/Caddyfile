@@ -88,6 +88,7 @@ carsua.app {
 		}
 	}
 	log_skip /healthz
+	log_skip /readyz
 
 	# CSP directives, one per row (a Caddyfile string cannot span lines); the headers below join them with "; ".
 	# upgrade-insecure-requests is only valid in an enforced header (browsers ignore it in Report-Only and log a console error per frame).
@@ -220,7 +221,7 @@ carsua.app {
 	handle_errors 502 503 504 {
 		header Retry-After 30
 		header Cache-Control "no-store"
-		@api path /api/* /healthz
+		@api path /api/* /healthz /readyz
 		handle @api {
 			header Content-Type application/json
 			respond `{"status":"maintenance","retryAfter":30}` 503
