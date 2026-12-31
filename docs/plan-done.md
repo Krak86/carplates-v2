@@ -5725,3 +5725,14 @@ pinned model files (it found SegFormer, missed in the first hand-made list). Abo
 - Model check on the nine bundled avatars: clean on people (hair, glasses) and the dog; fails on the cartoon and the monster. About 160 ms per run in native ONNX Runtime.
 - Browser (built app, dev machine): first run about 1.5 s with a local model load; later run about 0.9 s including the 300 ms wait with 4x CPU slowdown set (the worker may not be throttled). Choice survives a reload; grayscale works.
 - Not checked: a real phone, a group photo, offline without a cached model (unit-tested only).
+
+## Docs sync, release notes and About (2026-12-31)
+
+Covers everything since the previous sync (`2e2e7b56`, 2026-12-28): partner keys and portal, voice input and Listen,
+container monitoring, the `/ai` page and the fun card photo tools. Per-feature write-ups were already in place.
+
+- About: sources TinyASR, Silero VAD, SegFormer B0, Healthchecks.io, UptimeRobot; feature "MCP server"; the "At a glance"
+  lines for voice and fun cards say what they do now.
+- Releases (2026-12-31): partner avatar, containers on `/admin`, the About update.
+- README: partner portal, `/ai`, fun cards, container monitoring, `services/asr` and `services/dotnet`.
+- `CLAUDE.md`: layout lists all three services; the file-naming convention moved to the `new-technology` skill.

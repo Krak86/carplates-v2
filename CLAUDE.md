@@ -8,11 +8,11 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, v
 
 ## Layout
 
-`packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**) · `apps/{api,web,admin-ng,admin-vue,cms,landing,console,wp-carsua}` · `packages/db` (migrations) · `scripts/` (ingest/export CLIs) · `services/alpr` (Python) · `secrets/` (local-only, never commit).
+`packages/shared` (`normalizePlate`, regions, Zod schemas — **single source of truth, never re-implement plate logic**) · `apps/{api,web,admin-ng,admin-vue,cms,landing,console,wp-carsua}` · `packages/db` (migrations) · `scripts/` (ingest/export CLIs) · `services/{alpr (Python), asr (Rust), dotnet (partner portal)}` · `secrets/` (local-only, never commit).
 
 ## Rules and skills
 
-Area conventions load by path (`.claude/rules/`). Task checklists are skills (`nestjs-new-endpoint`, `react-new-public-route`, `vps-deploy-change`, `docs-after-feature`, `new-technology`): invoke the matching one before the change. A new rule or skill file name includes its stack or library (`db-postgres`, `blazor-author-component`); only repo-wide process skills go without. In vendored library skills **our rules and CLAUDE.md win**; never hand-edit the upstream body.
+Area conventions load by path (`.claude/rules/`). Task checklists are skills (`nestjs-new-endpoint`, `react-new-public-route`, `vps-deploy-change`, `docs-after-feature`, `new-technology`): invoke the matching one before the change. In vendored library skills **our rules and CLAUDE.md win**; never hand-edit the upstream body.
 
 ## Always
 

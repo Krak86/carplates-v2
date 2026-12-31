@@ -5,7 +5,7 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2203',
+    version: 'v2.2204',
     items: [
       item(
         'new',
@@ -48,6 +48,24 @@ export const DAYS: readonly ReleaseDay[] = [
         'Відповідь помічника можна прослухати: кнопка «Послухати» під відповіддю читає її голосом вашого пристрою (якщо він має голос для цієї мови)',
         'Ответ помощника можно прослушать: кнопка «Послушать» под ответом читает его голосом вашего устройства (если у него есть голос для этого языка)',
         'You can listen to the assistant: the Listen button under a reply reads it with your device’s voice (if it has one for that language)'
+      ),
+      item(
+        'improved',
+        'Партнерський портал: після входу видно ваш аватар і email',
+        'Партнёрский портал: после входа видны ваш аватар и email',
+        'Partner portal: your avatar and email are shown once you sign in'
+      ),
+      item(
+        'improved',
+        'Для адміністраторів: на сторінці /admin видно стан і подробиці всіх контейнерів сервера, а кожна картка застосунку має опис',
+        'Для администраторов: на странице /admin видны состояние и подробности всех контейнеров сервера, а у каждой карточки приложения есть описание',
+        'For administrators: /admin shows the status and details of every server container, and each app card has a description'
+      ),
+      item(
+        'improved',
+        'Сторінка «Про проєкт»: у списку функцій додано MCP-сервер, а в джерелах - моделі розпізнавання мовлення та сервіси моніторингу',
+        'Страница «О проекте»: в список функций добавлен MCP-сервер, а в источники - модели распознавания речи и сервисы мониторинга',
+        'The About page: the MCP server is in the feature list, and the sources now include the speech models and monitoring services'
       ),
       item(
         'fix',

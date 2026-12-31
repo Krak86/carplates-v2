@@ -354,6 +354,24 @@ const SOURCES: readonly Source[] = [
     icon: '/icons/sources/github.webp'
   },
   {
+    key: 'tinyasr',
+    label: 'TinyASR',
+    url: 'https://huggingface.co/TelegramMessenger/TinyASR',
+    icon: '/icons/sources/huggingface.svg'
+  },
+  {
+    key: 'silero',
+    label: 'Silero VAD',
+    url: 'https://github.com/snakers4/silero-vad',
+    icon: '/icons/sources/github.webp'
+  },
+  {
+    key: 'segformer',
+    label: 'SegFormer B0',
+    url: 'https://huggingface.co/Xenova/segformer-b0-finetuned-ade-512-512',
+    icon: '/icons/sources/huggingface.svg'
+  },
+  {
     key: 'yolox',
     label: 'YOLOX (Megvii)',
     url: 'https://github.com/Megvii-BaseDetection/YOLOX',
@@ -391,7 +409,10 @@ const SOURCES: readonly Source[] = [
   // No logo: commercial mark, no licence found; plain tile.
   { key: 'contabo', label: 'Contabo', url: 'https://contabo.com', tile: 'bg-slate-500' },
   // No logo: commercial mark, no licence found; plain tile.
-  { key: 'backblaze', label: 'Backblaze B2', url: 'https://www.backblaze.com/cloud-storage', tile: 'bg-slate-500' }
+  { key: 'backblaze', label: 'Backblaze B2', url: 'https://www.backblaze.com/cloud-storage', tile: 'bg-slate-500' },
+  // No logos: commercial marks, no licence found; plain tiles.
+  { key: 'healthchecks', label: 'Healthchecks.io', url: 'https://healthchecks.io', tile: 'bg-slate-500' },
+  { key: 'uptimerobot', label: 'UptimeRobot', url: 'https://uptimerobot.com', tile: 'bg-slate-500' }
 ]
 
 function SourceAvatar({ source }: { source: Source }): ReactNode {
@@ -490,6 +511,7 @@ const FEATURES = [
   'security',
   'pwa',
   'agents',
+  'mcp',
   'roadmap',
   'drawings',
   'contact',
