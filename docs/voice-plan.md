@@ -49,7 +49,7 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 
 - [x] 1. Speech service runs locally
 - [x] 2. Quality and speed check (GO / NO-GO)
-- [ ] 3. Harden the service, local stack
+- [x] 3. Harden the service, local stack
 - [ ] 4. API route
 - [ ] 5. Spoken plates
 - [ ] 6. Deploy wiring
@@ -60,21 +60,21 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 
 ## Notes for the next session
 
-For session 3 (session 2 done 2026-12-31, **GO**):
+For session 4 (session 3 done 2026-12-31):
 
-- `pnpm asr:bench` re-checks text, time and memory after a change (15 recordings in `services/asr/eval/`, gitignored; the image must be built first).
-- `ASR_THREADS` (default 1) sets one pool shared by all requests. 2 threads cut one request's time by ~20-35 %; two 10 s clips at once take ~0.2 s on 2 CPUs.
-- Peak memory seen: 99 MiB (two requests at once); 56 MiB after start.
-- Silence and noise already give empty text.
+- `pnpm asr:build && pnpm asr:up`, then `POST http://127.0.0.1:8089/transcribe?lang=uk|ru|en` with a WAV body. Answer `200 { "text" }` (empty for silence).
+- Errors are JSON `{ "error" }`: 400 (lang, header), 413 `audio longer than 30 s` or `audio too large` (body just above 1 MiB), 503 `busy` (two jobs running, 2 s wait), 500 `recognition failed`.
+- The WAV header is checked strictly: PCM, 16 kHz mono 16-bit, and the RIFF and data sizes must match the bytes sent (a streamed header with placeholder sizes is refused). The cap is exactly 480 000 samples, so the recorder (session 7) must cut at 30 s.
+- The service has no auth and no request read timeout: only the API may reach it, and the API sets its own timeout (above the 2 s queue wait).
+- `pnpm asr:test` (needs the image) covers the limits and one synthetic clip per language (`services/asr/test/`). espeak-ng's uk / ru voices gave empty text, so those two clips are Piper voices.
+- Local setup now has the optional `asr` group (`--skip asr`); new env files get `ASR_LOCAL_URL=http://localhost:8089`. `env.ts` does not read it yet.
+
+Still open from earlier sessions:
+
+- Peak memory seen: 99 MiB (two requests at once). `ASR_THREADS` (default 1) sets one pool shared by all requests; `pnpm asr:bench` re-checks time and memory.
 - Dictated plates mostly fail (see Session 2): sessions 5 and 9 must not count on them.
-- VPS CPU features are still unchecked (session 6).
-
-From session 1:
-
-- `pnpm asr:build && pnpm asr:up`, then `POST http://127.0.0.1:8089/transcribe?lang=uk|ru|en` with a 16 kHz mono 16-bit WAV. Errors: 400 `{ "error" }` (format, lang), 413 above 1.1 MB (plain text).
-- No concurrency limit, timeout or auth yet (session 3).
-- Models come from Hugging Face `TelegramMessenger/TinyASR` (the code is `dkaraush/tinyasr` on GitHub). The vendored files at the pinned commit carry an Apache-2.0 `LICENSE` and no GPL wording.
-- Left for later: `scripts/src/local/services.ts`, `local:down` and `docs/local-setup.md` (session 3); dependency-update and CI coverage for `services/asr` (session 6).
+- Session 6: VPS CPU features unchecked; dependency-update and CI coverage for `services/asr`.
+- Models come from Hugging Face `TelegramMessenger/TinyASR`; the code is `dkaraush/tinyasr` (vendored with its Apache-2.0 `LICENSE`).
 
 ## Session 1. Speech service runs locally (`services/asr`, Rust)
 

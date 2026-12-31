@@ -8,3 +8,4 @@ export const ROOT_DIR = join(SCRIPTS_DIR, '..')
 /** Compose files, relative to `ROOT_DIR` (steps run there, so the command lines carry no absolute, space-prone paths). */
 export const COMPOSE_DEV = 'infra/docker-compose.yml'
 export const COMPOSE_ALPR = 'infra/docker-compose.alpr.yml'
+export const COMPOSE_ASR = 'infra/docker-compose.asr.yml'

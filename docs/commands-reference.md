@@ -203,6 +203,10 @@ pnpm ingest:all        # db:migrate, then ingest:full + ingest:ratings:csv concu
 pnpm alpr:build     # build the self-hosted ALPR (own-model plate recognition) Docker image
 pnpm alpr:up        # run it on :8088 (sets ALPR_LOCAL_URL=http://localhost:8088 in apps/api/.env to use it)
 pnpm alpr:down      # stop it
+pnpm asr:build      # build the speech-to-text service (services/asr, Rust; runs its cargo tests)
+pnpm asr:up         # run it on :8089 (asr:down stops it)
+pnpm asr:test       # black-box limits + one synthetic clip per language (needs asr:build)
+pnpm asr:record     # record the phrases of the quality check; asr:bench measures text, time and memory
 node services/alpr/scripts/eval.mjs   # run services/alpr/eval/images/* through the running container → eval/results.json (+ recall if eval/labels.csv)
 node services/alpr/scripts/eval.mjs --shrink   # same, but photos re-encoded like the web's shrinkImage → results.shrink.json + reads that differ (SHRINK_MAX / SHRINK_Q override); don't run while the app is in use
                               # (gitignored photos; rebuild with alpr:build after editing services/alpr/)
@@ -248,7 +252,7 @@ Run it against a **local** api started with `THROTTLE_DISABLED=true` (ignored in
 
 Full guide, flags and the env inventory: [local-setup.md](local-setup.md). The commands (all Node/tsx, Docker for the services, no Python):
 
-- `pnpm setup:demo [--skip cms,alpr,logs] [--no-live] [--no-ai] [--reload-csv]`: case 1. Checks the host, starts Postgres, Redis, Mailpit, Loki + Vector, Strapi and ALPR, creates missing env files (never touches an existing one), migrates, seeds ~1000 demo plates only into an empty registry, loads every seed CSV, the light keyless live feeds and the AI index. Real data present = nothing seeded, no CSV loaded.
+- `pnpm setup:demo [--skip cms,alpr,asr,logs] [--no-live] [--no-ai] [--reload-csv]`: case 1. Checks the host, starts Postgres, Redis, Mailpit, Loki + Vector, Strapi, ALPR and the speech service, creates missing env files (never touches an existing one), migrates, seeds ~1000 demo plates only into an empty registry, loads every seed CSV, the light keyless live feeds and the AI index. Real data present = nothing seeded, no CSV loaded.
 - `pnpm setup:real [--skip …] [--no-ai] [--reload-csv]`: case 2, no scraping. Same services and env files, seed CSVs first, then `ingest:full` (hours, resumable), `db:refresh-derived`, AI index. Empties the registry only when it is provably the demo seed.
 - `pnpm sync:real [--dry-run] [--only registry,feeds,external,scrape] [--all] [--history] [--export] [--no-ai]`: add-on to case 2; manifest `scripts/src/local/sources.ts` (a new root `ingest:*` script must be in it or in its `NOT_SYNCED` list).
 - `pnpm dev:all` (web + api + admin + landing), `pnpm local:down` (stops the Docker services, keeps data), `pnpm smoke:local [--api url]` (every GET of the API's OpenAPI doc + service pings; fails on any 5xx except a typed 503).

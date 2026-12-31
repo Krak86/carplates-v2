@@ -3,7 +3,7 @@
  * then the whole vehicle registry from the data.gov.ua ZIPs (20M+ plates, hours, ~20 GB disk), then the derived rollups.
  *
  *   pnpm setup:real                       # Docker stack + env files + migrate + seed CSVs + full registry + derived + AI index
- *   pnpm setup:real --skip cms,alpr,logs  # leave out optional Docker groups
+ *   pnpm setup:real --skip cms,alpr,asr,logs  # leave out optional Docker groups
  *   pnpm setup:real --no-ai               # no semantic-search index
  *   pnpm setup:real --reload-csv          # load the seed CSVs again even when real registry data is present
  *

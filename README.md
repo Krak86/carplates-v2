@@ -82,7 +82,7 @@ pnpm sync:real         # later, after case 2: new months, live feeds, re-downloa
 ```
 
 Both setups start Postgres, Redis, Mailpit, Loki + Vector, the Strapi CMS and the ALPR container (each group can be left out with
-`--skip cms,alpr,logs`), create the missing env files, migrate and load the data. Plate/VIN search, stats, sign-in by email code (printed in the API log
+`--skip cms,alpr,asr,logs`), create the missing env files, migrate and load the data. Plate/VIN search, stats, sign-in by email code (printed in the API log
 or in Mailpit) and every seeded dataset need no key; keys only switch on the extras listed under "Optional features" below. Details, flags,
 the env and GitHub-secrets inventory and troubleshooting: **[docs/local-setup.md](docs/local-setup.md)**.
 

@@ -19,6 +19,7 @@ export function apiEnvLines(up: ReadonlySet<ServiceId>): string[] {
     ...(up.has('redis') ? ['REDIS_URL=redis://localhost:6379'] : []),
     ...(up.has('loki') ? ['LOKI_URL=http://localhost:3100'] : []),
     ...(up.has('alpr') ? ['ALPR_LOCAL_URL=http://localhost:8088'] : []),
+    ...(up.has('asr') ? ['ASR_LOCAL_URL=http://localhost:8089'] : []),
     ...(up.has('mailpit') ? ['MAIL_TRANSPORT=smtp # Mailpit inbox: http://localhost:8025'] : []),
     'PUBLIC_SITE_URL=http://localhost:5173',
     '# demo fakes, no keys needed (remove them to see the real "not configured" state):',

@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process'
 import { createServer } from 'node:net'
 
-import { COMPOSE_ALPR, COMPOSE_DEV, ROOT_DIR } from './paths.js'
+import { COMPOSE_ALPR, COMPOSE_ASR, COMPOSE_DEV, ROOT_DIR } from './paths.js'
 import type { Run } from './run-step.js'
 
-/** The optional Docker groups a setup can skip (`--skip cms,alpr,logs`); Postgres, Redis and Mailpit always start. */
-export const OPTIONAL_GROUPS = ['logs', 'cms', 'alpr'] as const
+/** The optional Docker groups a setup can skip (`--skip cms,alpr,asr,logs`); Postgres, Redis and Mailpit always start. */
+export const OPTIONAL_GROUPS = ['logs', 'cms', 'alpr', 'asr'] as const
 export type OptionalGroup = (typeof OPTIONAL_GROUPS)[number]
 
 export type ServiceDef = {
@@ -46,6 +46,7 @@ export const SERVICES = [
     url: 'http://localhost:8088',
     what: 'plate / VIN photo recognition, face blur'
   },
+  { id: 'asr', group: 'asr', port: 8089, url: 'http://localhost:8089', what: 'speech-to-text (voice input)' },
   {
     id: 'partners',
     group: 'dotnet',
@@ -150,6 +151,19 @@ export async function startServices(run: Run, skip: ReadonlySet<OptionalGroup>):
         cwd: ROOT_DIR
       })
     if (alprOk) mark('alpr')
+  }
+
+  if (skip.has('asr')) run.skip('Speech service', '--skip asr')
+  else {
+    await warnAboutBusyPorts(run, 'asr')
+    const built = run.step({
+      name: 'Speech image (first build compiles Rust and downloads the models)',
+      command: compose(COMPOSE_ASR, 'build'),
+      cwd: ROOT_DIR
+    })
+    const asrOk =
+      built && run.step({ name: 'Speech container', command: compose(COMPOSE_ASR, 'up -d --wait'), cwd: ROOT_DIR })
+    if (asrOk) mark('asr')
   }
   return up
 }
