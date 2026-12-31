@@ -322,6 +322,7 @@ A changed secret does nothing until the workflow that writes it is re-run.
 | Google / Telegram sign-in config                 | the sign-in popover says it is not configured; email sign-in works (code in the API log or Mailpit) |
 | `PIXABAY_API_KEY`                                | "What it might look like" photos: typed 503, the block hides                                        |
 | `PLATE_RECOGNIZER_CLOUD_TOKEN`, `ALPR_LOCAL_URL` | photo recognition: typed 503; with the ALPR container up and `ALPR_LOCAL_URL` set it works locally  |
+| `ASR_LOCAL_URL`                                  | voice input off: `/api/speech/status` says disabled, `/api/speech/transcribe` answers a typed 503   |
 | `ALARM_API_KEY`                                  | `/api/alarms`: typed 503 (`ALARM_MOCK=true` serves fake alerts, set by the setup)                   |
 | `RIA_CHECK_ENABLED`                              | AUTO.RIA fallback off: `/api/ria-check` answers a typed 503                                         |
 | `CARAPIS_API_KEY`                                | "Cars for sale" block off                                                                           |

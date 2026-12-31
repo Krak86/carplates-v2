@@ -49,6 +49,8 @@ const envSchema = z.object({
 
   /** Own-model ALPR container (services/alpr, `pnpm alpr:up`). Absent → the local recognize route answers 503. */
   ALPR_LOCAL_URL: z.string().optional(),
+  /** Speech-to-text container (services/asr, `pnpm asr:up`). Absent → voice input is off and `/api/speech/transcribe` answers 503. */
+  ASR_LOCAL_URL: z.string().optional(),
   /** Where the embedder's ONNX weights live (semantic search): baked into the image at `/app/models` and set in the compose file, never downloaded
    *  at runtime. Unset in development = `scripts/.cache/models` (what `pnpm ai:index` fills); unset in production = the route answers 503. */
   AI_MODEL_CACHE_DIR: z.string().min(1).optional(),
@@ -270,6 +272,7 @@ export const posthogQueryEnabled = (env: Env): boolean =>
 export const cloudflareAnalyticsEnabled = (env: Env): boolean =>
   Boolean(env.CLOUDFLARE_API_TOKEN) && Boolean(env.CLOUDFLARE_ZONE_ID)
 export const alprLocalEnabled = (env: Env): boolean => Boolean(env.ALPR_LOCAL_URL)
+export const asrEnabled = (env: Env): boolean => Boolean(env.ASR_LOCAL_URL)
 export const sharesStorageConfigured = (env: Env): boolean =>
   Boolean(env.SHARES_R2_ENDPOINT && env.SHARES_R2_ACCESS_KEY_ID && env.SHARES_R2_SECRET_ACCESS_KEY)
 export const sharesEnabled = (env: Env): boolean => sharesStorageConfigured(env) && alprLocalEnabled(env)

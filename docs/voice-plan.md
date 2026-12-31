@@ -50,7 +50,7 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 - [x] 1. Speech service runs locally
 - [x] 2. Quality and speed check (GO / NO-GO)
 - [x] 3. Harden the service, local stack
-- [ ] 4. API route
+- [x] 4. API route
 - [ ] 5. Spoken plates
 - [ ] 6. Deploy wiring
 - [ ] 7. Recorder and microphone button
@@ -60,14 +60,15 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 
 ## Notes for the next session
 
-For session 4 (session 3 done 2026-12-31):
+For session 5 (session 4 done 2026-12-31):
 
-- `pnpm asr:build && pnpm asr:up`, then `POST http://127.0.0.1:8089/transcribe?lang=uk|ru|en` with a WAV body. Answer `200 { "text" }` (empty for silence).
-- Errors are JSON `{ "error" }`: 400 (lang, header), 413 `audio longer than 30 s` or `audio too large` (body just above 1 MiB), 503 `busy` (two jobs running, 2 s wait), 500 `recognition failed`.
-- The WAV header is checked strictly: PCM, 16 kHz mono 16-bit, and the RIFF and data sizes must match the bytes sent (a streamed header with placeholder sizes is refused). The cap is exactly 480 000 samples, so the recorder (session 7) must cut at 30 s.
-- The service has no auth and no request read timeout: only the API may reach it, and the API sets its own timeout (above the 2 s queue wait).
-- `pnpm asr:test` (needs the image) covers the limits and one synthetic clip per language (`services/asr/test/`). espeak-ng's uk / ru voices gave empty text, so those two clips are Piper voices.
-- Local setup now has the optional `asr` group (`--skip asr`); new env files get `ASR_LOCAL_URL=http://localhost:8089`. `env.ts` does not read it yet.
+- `GET /api/speech/status` → `{ enabled }`; `POST /api/speech/transcribe?lang=ua|ru|en`, multipart field `audio` (WAV), → `200 { text }` (empty for silence). Errors: 400, 413, 429, 502, 503 (off or busy).
+- Contract: `packages/shared/src/speech.ts`. `transcribeResponseSchema.query` is declared but never set yet: session 5 fills it in `apps/api/src/speech/speech.service.ts` (`lang` is the UI locale there; only the upstream call maps `ua` to `uk`).
+- How plates are written is under Session 2 "How it writes"; plate logic goes through `normalizePlate`.
+- Tests: `apps/api/src/speech/*.test.ts` (the upstream is a stubbed `fetch`). The route was not run against the real container.
+- `apps/api/.env.example` has no `ASR_LOCAL_URL` line yet (Claude's permission rules block that file): the owner adds `ASR_LOCAL_URL=http://localhost:8089` or leaves it commented out.
+- Session 6: set `ASR_LOCAL_URL` for the api in `infra/docker-compose.prod.yml`.
+- Session 7: cut the recording at `SPEECH_MAX_SECONDS` and refuse clips outside `UPLOAD_LIMITS.speechAudio` (8 KiB is about 0.25 s); check that the site's `Permissions-Policy` header allows the microphone.
 
 Still open from earlier sessions:
 

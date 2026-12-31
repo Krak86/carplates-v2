@@ -37,6 +37,12 @@ describe('upload size walls sit above the inner limits', () => {
     expect(caddyMaxSizes[2]).toBeGreaterThanOrEqual(8 * MIB)
   })
 
+  it('speech service: MAX_BODY is not below the largest clip the api forwards to it', () => {
+    const asr = /^const MAX_BODY: usize = 1024 \* 1024 \+ (\d+);/m.exec(read('services/asr/src/main.rs'))
+    expect(asr).not.toBeNull()
+    expect(MIB + Number(asr?.[1])).toBeGreaterThanOrEqual(UPLOAD_LIMITS.speechAudio.maxBytes)
+  })
+
   it('ALPR sidecar: MAX_UPLOAD_BYTES is not below the largest photo the api forwards to it', () => {
     const alpr = /^MAX_UPLOAD_BYTES\s*=\s*(\d+)\s*\*\s*1024\s*\*\s*1024\s*$/m.exec(read('services/alpr/settings.py'))
     expect(alpr).not.toBeNull()

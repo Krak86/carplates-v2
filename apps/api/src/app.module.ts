@@ -44,6 +44,7 @@ import { PhotosModule } from './photos/photos.module.js'
 import { RaceModule } from './race/race.module.js'
 import { PlateModule } from './plate/plate.module.js'
 import { RecognizeModule } from './recognize/recognize.module.js'
+import { SpeechModule } from './speech/speech.module.js'
 import { Models3dModule } from './models3d/models3d.module.js'
 import { Models360Module } from './models360/models360.module.js'
 import { NewsModule } from './news/news.module.js'
@@ -104,6 +105,7 @@ import { WikispecsModule } from './wikispecs/wikispecs.module.js'
     RoadSafetyModule,
     VinModule,
     RecognizeModule,
+    SpeechModule,
     NewsModule,
     SocialModule,
     StocksModule,

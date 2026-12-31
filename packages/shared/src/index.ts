@@ -1723,3 +1723,5 @@ export type {
   PartnerUsageDay,
   PartnerUsageResponse
 } from './partners.js'
+export { SPEECH_MAX_SECONDS, speechLangSchema, speechStatusSchema, transcribeResponseSchema } from './speech.js'
+export type { SpeechLang, SpeechStatus, TranscribeResponse } from './speech.js'
