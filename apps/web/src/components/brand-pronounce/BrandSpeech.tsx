@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { Speech } from './helpers'
-import { useBrandSpeechActions } from './use-brand-speech-actions'
+import { useSpeechActions } from '@/hooks/use-speech-actions'
+import type { Speech } from '@/lib/speech'
 
 type Props = {
   speech: Speech
@@ -13,14 +13,16 @@ type Props = {
 /** Fallback for a make with no Commons clip: reads the respelling with the browser's synthetic voice, labelled as such. */
 export default function BrandSpeech({ speech, transcriptId }: Props): ReactNode {
   const { t } = useTranslation()
-  const { supported, speaking, toggle } = useBrandSpeechActions(speech)
+  const { supported, speakingKey, toggle } = useSpeechActions()
+  const speaking = speakingKey !== null
   if (!supported) return null
 
   return (
     <div className="mt-2 border-t border-[var(--color-border)] pt-2">
       <button
         type="button"
-        onClick={toggle}
+        // A respelling is read slowly.
+        onClick={() => toggle(speech, { rate: 0.85 })}
         aria-describedby={transcriptId}
         aria-pressed={speaking}
         className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-medium text-[var(--color-primary-text)] hover:bg-[var(--color-primary)]/15"

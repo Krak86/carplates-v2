@@ -1,13 +1,14 @@
 import { CHAT_MAX_MESSAGE_CHARS, detectPersonalData, personalDataKinds, redactPersonalData } from '@carplates/shared'
-import type { ChatRating, ChatRatingReason, PersonalDataKind } from '@carplates/shared'
+import type { ChatRating, ChatRatingReason, PersonalDataKind, TranscribeResponse } from '@carplates/shared'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent, KeyboardEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
 import { useSession } from '@/components/auth/use-session'
 import Modal from '@/components/ui/Modal'
+import { useSpeechActions } from '@/hooks/use-speech-actions'
 import { chatStatusQuery } from '@/lib/queries'
 import { announce } from '@/store/announcer-store'
 import { useUiStore } from '@/store/ui-store'
@@ -25,10 +26,20 @@ import {
   saveConversation
 } from './chat-storage'
 import type { StoredChat } from './chat-storage'
-import { applyRating, chatHelperIndex, chatPersonaIndex, chatShareUrl, isChatBusy, prefillFromParam } from './helpers'
+import {
+  applyRating,
+  chatHelperIndex,
+  chatPersonaIndex,
+  chatShareUrl,
+  dictatedMessage,
+  isChatBusy,
+  prefillFromParam
+} from './helpers'
 import { useChatActions } from './use-chat-actions'
 import { useChatResize } from './use-chat-resize'
 import { useVisualViewport } from './use-visual-viewport'
+
+const VoiceButton = lazy(() => import('@/components/voice/VoiceButton'))
 
 const SUGGESTIONS = ['chat.suggest.faults', 'chat.suggest.vin', 'chat.suggest.recall'] as const
 
@@ -60,6 +71,8 @@ export default function ChatDrawer(): ReactNode {
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const { turns, phase, error } = state
   const { user } = useSession()
+  // One reply is read at a time; a new question, another view, a recording or closing (unmount) stops it.
+  const speech = useSpeechActions()
   // Unknown (still loading, failed) counts as Google: the notice never promises more privacy than there is.
   const status = useQuery(chatStatusQuery()).data
   const localOnly = status?.google === false
@@ -76,6 +89,7 @@ export default function ChatDrawer(): ReactNode {
   const hasHistory = saved.length > 0 || turns.length > 0
 
   const showView = (history: boolean): void => {
+    speech.stop()
     setShowHistory(history)
     setSwitched(true)
   }
@@ -166,6 +180,7 @@ export default function ChatDrawer(): ReactNode {
     else deleteConversation(target.id)
     setSaved(loadConversations())
     if (removed.includes(chatId)) {
+      speech.stop()
       reset()
       setChatId(newChatId())
     }
@@ -193,18 +208,28 @@ export default function ChatDrawer(): ReactNode {
   }
 
   const submit = (text: string): void => {
-    if (!text.trim() || busy || locked) return
+    if (!text.trim() || text.length > CHAT_MAX_MESSAGE_CHARS || busy || locked) return
     const matches = detectPersonalData(text)
     if (matches.length > 0) {
       setPending({ text, kinds: personalDataKinds(matches) })
       return
     }
+    speech.stop()
     send(text)
     setDraft('')
   }
 
+  // Dictated text joins the draft and is sent at once. It goes into the input first, so it stays there whenever
+  // `submit` cannot send it (busy, locked, too long) or the visitor chooses to edit it in the personal-data dialog.
+  const onVoice = (result: TranscribeResponse): void => {
+    const text = dictatedMessage(draft, result)
+    setDraft(text)
+    submit(text)
+  }
+
   const sendPending = (masked: boolean): void => {
     if (!pending) return
+    speech.stop()
     send(masked ? redactPersonalData(pending.text) : pending.text)
     setDraft('')
     setPending(null)
@@ -360,6 +385,10 @@ export default function ChatDrawer(): ReactNode {
                         onCite={answerId ? (): void => cite(answerId) : undefined}
                         streaming={busy && i === lastIndex}
                         stopped={phase === 'cancelled' && i === lastIndex}
+                        onListen={
+                          speech.supported ? (reply): void => speech.toggle(reply, { key: String(i) }) : undefined
+                        }
+                        speaking={speech.speakingKey === String(i)}
                       />
                     )
                   })}
@@ -374,7 +403,10 @@ export default function ChatDrawer(): ReactNode {
               {!showHistory && canRetry && (
                 <button
                   type="button"
-                  onClick={retry}
+                  onClick={() => {
+                    speech.stop()
+                    retry()
+                  }}
                   className="mt-3 rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-sm hover:bg-[var(--color-bg)]"
                 >
                   {t('chat.retry')}
@@ -404,6 +436,12 @@ export default function ChatDrawer(): ReactNode {
               onKeyDown={onKeyDown}
               className="max-h-48 min-w-0 flex-1 resize-none rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm disabled:opacity-50"
             />
+            {/* Unmounted with the drawer and in the history view, which cancels a recording. */}
+            {!showHistory && (
+              <Suspense fallback={null}>
+                <VoiceButton onStart={speech.stop} onText={onVoice} className="mb-1" errorAbove />
+              </Suspense>
+            )}
             {busy ? (
               <button
                 type="button"
@@ -415,7 +453,7 @@ export default function ChatDrawer(): ReactNode {
             ) : (
               <button
                 type="submit"
-                disabled={locked || !draft.trim()}
+                disabled={locked || !draft.trim() || draft.length > CHAT_MAX_MESSAGE_CHARS}
                 className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-fg)] disabled:opacity-50"
               >
                 {t('chat.send')}

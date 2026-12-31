@@ -279,7 +279,9 @@ describe('SpaController meta injection', () => {
     expect(res.body).toContain('og/page/cars--bmw--x5.png')
     expect(res.body).toContain('hreflang="x-default"')
     expect(res.body).not.toContain('noindex')
-    expect(res.body).toContain('<div id="root"><main><nav aria-label="Навігація"><ol><li><a href="/">Головна</a></li>')
+    expect(res.body).toContain(
+      '<div id="root"><main class="seo-block"><nav aria-label="Навігація"><ol><li><a href="/">Головна</a></li>'
+    )
     expect(res.body).toContain('<li><a href="/cars/bmw">BMW</a></li><li>X5</li>')
     expect(res.body).toContain('<h1>BMW X5 в Україні</h1>')
     expect(res.body).toContain('<a href="/cars/bmw">Усі моделі BMW</a>')
@@ -328,7 +330,7 @@ describe('SpaController meta injection', () => {
   it('treats an unknown make like any unknown path', async () => {
     const res = await app.inject({ method: 'GET', url: '/cars/nosuchmake' })
     expect(res.body).toContain('noindex')
-    expect(res.body).not.toContain('<main>')
+    expect(res.body).not.toContain('<main')
     expect(res.headers['cache-control']).toBe('no-cache')
   })
 
@@ -341,7 +343,7 @@ describe('SpaController meta injection', () => {
   it('treats an unknown catalog path like any unknown path', async () => {
     const res = await app.inject({ method: 'GET', url: '/cars/bmw/nothing' })
     expect(res.body).toContain('noindex')
-    expect(res.body).not.toContain('<main>')
+    expect(res.body).not.toContain('<main')
     expect(res.headers['cache-control']).toBe('no-cache')
   })
 

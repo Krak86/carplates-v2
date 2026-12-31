@@ -76,6 +76,20 @@ export const STATIC_PAGES: Record<string, Record<Lang, PageText>> = {
         'How to install Cars UA on your phone or computer, what works offline, and how to update or remove it.'
     }
   },
+  '/ai': {
+    ua: {
+      title: 'Cars UA - ШІ та моделі',
+      description: 'Які нейромережі й ШІ-сервіси використовує Cars UA, де вони працюють і для яких функцій.'
+    },
+    ru: {
+      title: 'Cars UA - ИИ и модели',
+      description: 'Какие нейросети и ИИ-сервисы использует Cars UA, где они работают и для каких функций.'
+    },
+    en: {
+      title: 'Cars UA - AI and models',
+      description: 'Which neural models and AI services Cars UA uses, where they run and which features rely on them.'
+    }
+  },
   '/mcp': {
     ua: {
       title: 'Cars UA - ШІ-конектор (MCP)',

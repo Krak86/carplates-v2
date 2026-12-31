@@ -38,6 +38,9 @@ scripts/.data/
 # ALPR eval photos + results (personal data)
 services/alpr/eval/
 
+# ASR check recordings + results (the owner's voice)
+services/asr/eval/
+
 # full-size logo originals (not shipped; built into public/logos by build:logo-images)
 apps/web/assets-src/kind/logos/
 

@@ -63,6 +63,11 @@ v2 is the spiritual successor of [Krak86/carplates](https://github.com/Krak86/ca
 
 - **WordPress plugin** for partner sites (`apps/wp-carsua`: plate / VIN check and brands-by-region blocks), demo at [wp.carsua.app](https://wp.carsua.app)
 - **AI chat model routing**: Gemini and our own Gemma 4 model on the server (`AI_CHAT_MODE`, [docs/local-llm-plan.md](docs/local-llm-plan.md))
+- **Voice**: speak into the search field and the AI chat (speech-to-text on our own server, `services/asr`, audio not kept), and listen to chat replies with the browser's voices
+- **Partner portal** (`services/dotnet`, Blazor, [carsua.app/partners](https://carsua.app/partners)): API keys with higher limits on the public API and MCP, and a day-by-day usage chart
+- **AI and models** page (`/ai`): every model and AI service, where it runs and which features use it
+- **Fun cards** (`/fun-cards`): novelty documents with an always-on SPECIMEN mark; face picker, auto colour and photo background replacement run on the device
+- **Container monitoring**: statuses and details on `/admin`, email alerts and `GET /readyz`
 
 pnpm monorepo · Node 24 · React 19 + Vite 8 · NestJS 12 + Fastify · Drizzle + Postgres 18.
 
@@ -82,7 +87,7 @@ pnpm sync:real         # later, after case 2: new months, live feeds, re-downloa
 ```
 
 Both setups start Postgres, Redis, Mailpit, Loki + Vector, the Strapi CMS and the ALPR container (each group can be left out with
-`--skip cms,alpr,logs`), create the missing env files, migrate and load the data. Plate/VIN search, stats, sign-in by email code (printed in the API log
+`--skip cms,alpr,asr,logs`), create the missing env files, migrate and load the data. Plate/VIN search, stats, sign-in by email code (printed in the API log
 or in Mailpit) and every seeded dataset need no key; keys only switch on the extras listed under "Optional features" below. Details, flags,
 the env and GitHub-secrets inventory and troubleshooting: **[docs/local-setup.md](docs/local-setup.md)**.
 
@@ -266,6 +271,8 @@ host to the Turnstile widget's hostnames.
 | `apps/landing`    | Astro data stories site (`data.carsua.app`)                                                                                                                                                                                                                                                                                                                                                                                 |
 | `apps/wp-carsua`  | WordPress partner plugin                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `services/alpr`   | Python plate / VIN photo recognition                                                                                                                                                                                                                                                                                                                                                                                        |
+| `services/asr`    | Rust speech-to-text service (TinyASR) behind voice input                                                                                                                                                                                                                                                                                                                                                                    |
+| `services/dotnet` | .NET 10 / Blazor partner portal (`/partners`)                                                                                                                                                                                                                                                                                                                                                                               |
 | `scripts`         | `seed.ts`, `ingest.ts`, `ingest-full.ts`, `refresh-stats.ts`, `euroncap.ts`/`jncap.ts`/`cncap.ts`/`kncap.ts`/`iihs.ts` (crash-test rating scrapers), `infocar.ts`/`edrive.ts`/`press.ts`/`topgear.ts`/`sketchfab.ts`/`carshow360.ts` (review, owner-post, 3D-model and 360°-gallery catalogs — links + facts only), `news.ts`/`social.ts` (RSS auto-news and brand YouTube-channel feeds — links + facts only, no CSV seed) |
 
 See [CLAUDE.md](CLAUDE.md) for conventions and [PLAN.md](PLAN.md) for the roadmap.

@@ -1345,3 +1345,94 @@ body:has(dialog[open]) {
   background: #b0722a;
   background: oklch(0.56 0.11 65);
 }
+
+/* The plain-HTML catalog block the API puts in #root (`catalog-text.ts`), on screen until React replaces it. Styled to
+   sit roughly where the real page does, so the swap is not a flash of unstyled text. */
+.seo-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem 2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  /* Top padding = the app header (h-14) plus the page padding. */
+  padding: 4rem 0.5rem 2rem;
+
+  & > * {
+    grid-column: 1 / -1;
+  }
+
+  & a {
+    color: var(--color-primary);
+  }
+
+  & h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  & h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  & ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.375rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  & ol li + li::before {
+    content: '/';
+    margin-right: 0.375rem;
+  }
+
+  & ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.25rem 1rem;
+  }
+
+  & table {
+    width: 100%;
+    align-self: start;
+    border: 1px solid var(--color-border);
+  }
+
+  & caption {
+    padding: 0.5rem 0.75rem 0.25rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  & tr:nth-child(odd) {
+    background: color-mix(in srgb, var(--color-primary) 5%, transparent);
+  }
+
+  & th,
+  & td {
+    padding: 0.25rem 0.75rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & th {
+    text-align: left;
+    font-weight: 400;
+  }
+
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 5.5rem 2rem 2rem;
+
+    & > table {
+      grid-column: auto;
+    }
+  }
+}

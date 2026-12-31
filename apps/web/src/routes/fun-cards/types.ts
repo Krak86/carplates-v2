@@ -64,8 +64,32 @@ export const DEFAULT_STYLE: CardStyle = {
 }
 
 /** Photo lighting, applied on canvas before the photo is drawn. */
-export type PhotoAdjust = { autoLevels: boolean; brightness: number; contrast: number }
-export const DEFAULT_PHOTO_ADJUST: PhotoAdjust = { autoLevels: true, brightness: 0, contrast: 0 }
+export type PhotoAdjust = {
+  autoLevels: boolean
+  brightness: number
+  contrast: number
+  /** -100 (cooler) .. 100 (warmer) */
+  warmth: number
+  /** -100 .. 100 */
+  saturation: number
+}
+export const DEFAULT_PHOTO_ADJUST: PhotoAdjust = {
+  autoLevels: true,
+  brightness: 0,
+  contrast: 0,
+  warmth: 0,
+  saturation: 0
+}
+
+/** What stands behind the person; `original` keeps the photo as it is. */
+export const PHOTO_BACKGROUNDS = ['original', 'white', 'grey', 'blue'] as const
+export type PhotoBackground = (typeof PHOTO_BACKGROUNDS)[number]
+export type Rgb = readonly [number, number, number]
+export const BACKGROUND_COLOURS: Record<Exclude<PhotoBackground, 'original'>, Rgb> = {
+  white: [255, 255, 255],
+  grey: [214, 217, 222],
+  blue: [172, 204, 240]
+}
 
 export type FunCardState = {
   doc: DocKind

@@ -2,9 +2,11 @@ import { useRef, type ReactNode } from 'react'
 import Cropper from 'react-easy-crop'
 import { useTranslation } from 'react-i18next'
 
+import { MATTE_DOWNLOAD_MB } from '@/lib/photo-matte-types'
+
 import { AVATARS } from './avatars/avatars'
 import { BUTTON_CLASS } from './form-classes'
-import { PHOTO_ASPECT } from './types'
+import { BACKGROUND_COLOURS, PHOTO_ASPECT, PHOTO_BACKGROUNDS } from './types'
 import type { usePhotoActions } from './use-photo-actions'
 
 type Props = {
@@ -62,8 +64,24 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
         </button>
         {photo.hasPhoto && (
           <>
-            <button type="button" className={BUTTON_CLASS} onClick={() => void photo.autoCrop()}>
+            <button
+              type="button"
+              className={BUTTON_CLASS}
+              disabled={photo.faceStatus === 'detecting'}
+              onClick={() => void photo.autoCrop()}
+            >
               {t('funCards.photo.autoCrop')}
+            </button>
+            <button
+              type="button"
+              className={BUTTON_CLASS}
+              disabled={photo.faceStatus === 'detecting'}
+              onClick={() => void photo.autoColor()}
+            >
+              {t('funCards.photo.autoColor')}
+            </button>
+            <button type="button" className={BUTTON_CLASS} onClick={photo.resetColor}>
+              {t('funCards.photo.reset')}
             </button>
             <button type="button" className={BUTTON_CLASS} onClick={photo.remove}>
               {t('funCards.photo.remove')}
@@ -71,6 +89,31 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
           </>
         )}
       </div>
+
+      <p role="status" className="text-xs text-[var(--color-muted)] empty:hidden">
+        {(photo.faceStatus === 'detecting' || photo.faceStatus === 'none' || photo.faceStatus === 'failed') &&
+          t(`funCards.photo.faces.${photo.faceStatus}`)}
+      </p>
+
+      {photo.faces.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-[var(--color-muted)]">{t('funCards.photo.faces.title')}</span>
+          <div className="flex flex-wrap gap-2">
+            {photo.faces.map((face, index) => (
+              <button
+                key={`${face.rect.x}:${face.rect.y}`}
+                type="button"
+                aria-label={t('funCards.photo.faces.face', { n: index + 1 })}
+                aria-pressed={photo.activeFace === index}
+                onClick={() => photo.pickFace(index)}
+                className="size-12 overflow-hidden rounded-lg border border-[var(--color-border)] transition-colors hover:border-[var(--color-primary)] aria-pressed:border-2 aria-pressed:border-[var(--color-primary)]"
+              >
+                <img src={face.thumb} alt="" className="size-full object-cover" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {AVATARS.length > 0 && (
         <div className="flex flex-col gap-1">
@@ -91,6 +134,44 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
         </div>
       )}
 
+      {photo.hasPhoto && (
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-[var(--color-muted)]">{t('funCards.photo.background.title')}</span>
+          <div className="flex flex-wrap gap-2">
+            {PHOTO_BACKGROUNDS.map(id => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={photo.background === id}
+                onClick={() => photo.setBackground(id)}
+                className={`${BUTTON_CLASS} inline-flex items-center gap-2 aria-pressed:border-[var(--color-primary)] aria-pressed:ring-1 aria-pressed:ring-[var(--color-primary)]`}
+              >
+                {id !== 'original' && (
+                  <span
+                    aria-hidden="true"
+                    className="size-4 rounded-full border border-[var(--color-border)]"
+                    style={{ backgroundColor: `rgb(${BACKGROUND_COLOURS[id].join(' ')})` }}
+                  />
+                )}
+                {t(`funCards.photo.background.${id}`)}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-[var(--color-muted)]">
+            {t('funCards.photo.background.note', { mb: MATTE_DOWNLOAD_MB })}
+          </p>
+          <p role="status" className="text-xs text-[var(--color-muted)] empty:hidden">
+            {(photo.matteStatus === 'working' || photo.matteStatus === 'none' || photo.matteStatus === 'failed') &&
+              t(`funCards.photo.background.${photo.matteStatus}`)}
+          </p>
+          {photo.matteStatus === 'failed' && (
+            <button type="button" className={`${BUTTON_CLASS} self-start`} onClick={photo.retryMatte}>
+              {t('funCards.photo.background.retry')}
+            </button>
+          )}
+        </div>
+      )}
+
       {photo.error && (
         <p role="alert" className="text-sm text-red-500">
           {t(`funCards.photo.error.${photo.error}`)}
@@ -106,7 +187,8 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
               crop={photo.crop}
               zoom={photo.zoom}
               minZoom={1}
-              maxZoom={5}
+              maxZoom={photo.maxZoom}
+              onInteractionStart={photo.markMoved}
               aspect={PHOTO_ASPECT}
               initialCroppedAreaPixels={photo.initialArea ?? undefined}
               onCropChange={photo.setCrop}
@@ -119,9 +201,12 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
             label={t('funCards.photo.zoom')}
             value={photo.zoom}
             min={1}
-            max={5}
+            max={photo.maxZoom}
             step={0.1}
-            onChange={photo.setZoom}
+            onChange={zoom => {
+              photo.markMoved()
+              photo.setZoom(zoom)
+            }}
           />
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -146,6 +231,22 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
             min={-100}
             max={100}
             onChange={contrast => photo.setAdjust({ contrast })}
+          />
+          <Range
+            id="fun-card-photo-warmth"
+            label={t('funCards.photo.warmth')}
+            value={photo.adjust.warmth}
+            min={-100}
+            max={100}
+            onChange={warmth => photo.setAdjust({ warmth })}
+          />
+          <Range
+            id="fun-card-photo-saturation"
+            label={t('funCards.photo.saturation')}
+            value={photo.adjust.saturation}
+            min={-100}
+            max={100}
+            onChange={saturation => photo.setAdjust({ saturation })}
           />
         </>
       )}

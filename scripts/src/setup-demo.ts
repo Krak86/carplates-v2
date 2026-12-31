@@ -2,7 +2,7 @@
  * Case 1 of docs/local-setup.md: a working local copy with TEST data, ready in minutes and without any key.
  *
  *   pnpm setup:demo                       # Docker stack + env files + migrate + ~1000 synthetic plates + every committed seed CSV
- *   pnpm setup:demo --skip cms,alpr,logs  # leave out optional Docker groups
+ *   pnpm setup:demo --skip cms,alpr,asr,logs  # leave out optional Docker groups
  *   pnpm setup:demo --no-live             # no keyless live feeds (wanted, auctions, news, ...)
  *   pnpm setup:demo --no-ai               # no semantic-search index (downloads a ~120 MB model once)
  *   pnpm setup:demo --reload-csv          # load the seed CSVs even when real registry data is present

@@ -7,6 +7,7 @@ import AskAssistantLink from '@/components/chat/AskAssistantLink'
 import FavoriteButton from '@/components/FavoriteButton'
 import NotFoundWhy from '@/components/NotFoundWhy'
 import OtherSourcesFound from '@/components/OtherSourcesFound'
+import PlateGuesses from '@/components/PlateGuesses'
 import RiaCheckLink from '@/components/RiaCheckLink'
 import { PLATES_PATH } from '@/routes/read/links'
 
@@ -31,6 +32,7 @@ export default function NotFoundInfo({ value, hasAttachedPhoto = false }: Props)
       {/* Saved without a registry match, so it is already in the user's list if a later data update adds it. */}
       <FavoriteButton kind="plate" value={plate} label={null} className="absolute top-1 right-1" />
       <p className="px-10 text-center text-[var(--color-muted)]">{t('result.noResults', { value })}</p>
+      <PlateGuesses value={value} className="mt-2 text-center" />
 
       {/* Old-format plates are the likeliest to be in the wanted lists only, so Soviet shapes are looked up too.
           Its plate line and data list are drawn like the registry card. */}

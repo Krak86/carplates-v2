@@ -15,7 +15,8 @@ const ALL_UP: ReadonlySet<ServiceId> = new Set<ServiceId>([
   'loki',
   'vector',
   'cms',
-  'alpr'
+  'alpr',
+  'asr'
 ])
 const CORE_ONLY: ReadonlySet<ServiceId> = new Set<ServiceId>(['postgres', 'redis', 'mailpit'])
 
@@ -25,8 +26,10 @@ describe('env lines', () => {
     expect(all).toContain('REDIS_URL=redis://localhost:6379')
     expect(all).toContain('ALPR_LOCAL_URL=http://localhost:8088')
     expect(all).toContain('LOKI_URL=http://localhost:3100')
+    expect(all).toContain('ASR_LOCAL_URL=http://localhost:8089')
     const core = apiEnvLines(CORE_ONLY).join('\n')
     expect(core).not.toContain('ALPR_LOCAL_URL')
+    expect(core).not.toContain('ASR_LOCAL_URL')
     expect(core).not.toContain('LOKI_URL')
     expect(core).toContain('MAIL_TRANSPORT=smtp')
   })

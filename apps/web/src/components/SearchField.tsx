@@ -13,6 +13,7 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { cn } from '@/lib/cn'
 
 const SearchButtons = lazy(() => import('@/components/SearchButtons'))
+const VoiceButton = lazy(() => import('@/components/voice/VoiceButton'))
 
 // Same footprint as the real row (tiles on phones, one pill row from `sm`), so loading it in causes no shift.
 const BUTTONS_ROW_CLASS = 'flex min-h-[3.4rem] justify-center gap-1.5 sm:min-h-8'
@@ -106,13 +107,22 @@ export default function SearchField({
             spellCheck={false}
             enterKeyHint="search"
             className={cn(
-              'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] py-2 pr-9 pl-9 focus:border-[var(--color-primary)]',
+              'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] py-2 pr-9 pl-9 group-has-[[data-voice]]:pr-16 focus:border-[var(--color-primary)]',
               (focus === 'plate' || focus === 'vin') && 'search-focus'
             )}
           />
           <span id="search-hint" className="sr-only">
             {t('search.hint')}
           </span>
+          {/* Loaded after the first paint; renders nothing without a speech service, so the field keeps its width. */}
+          {idle && online && (
+            <span className="absolute inset-y-0 right-9 flex items-center">
+              <Suspense fallback={null}>
+                {/* Speech only fills the field: the visitor checks it and presses Search. */}
+                <VoiceButton onText={({ query, text }) => setValue(query ?? text.replace(/[.…]+$/, ''))} />
+              </Suspense>
+            </span>
+          )}
           <button
             type="button"
             onClick={() => setValue('')}

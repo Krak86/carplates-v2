@@ -2,6 +2,7 @@ import { isUaPlate } from '@carplates/shared'
 import { describe, expect, it } from 'vitest'
 
 import {
+  applyBackground,
   adjustPixels,
   applyPhotoAdjust,
   autoLevels,
@@ -19,12 +20,13 @@ import {
   randomPlate,
   randomVin,
   selectedCategories,
+  suggestAdjust,
   setBilingual,
   toggleCategory,
   translitLatToUa,
   translitUa
 } from './helpers'
-import { DEFAULT_STYLE, DOC_KINDS } from './types'
+import { DEFAULT_PHOTO_ADJUST, DEFAULT_STYLE, DOC_KINDS } from './types'
 
 // A small deterministic generator, so the random data tests do not flake.
 function seeded(seed: number): () => number {
@@ -240,7 +242,7 @@ describe('photo pipeline', () => {
 
   it('applyPhotoAdjust skips every pass at the defaults', () => {
     const image = pixels([10, 20, 30], [200, 210, 220])
-    applyPhotoAdjust(image, { autoLevels: false, brightness: 0, contrast: 0 }, false)
+    applyPhotoAdjust(image, { ...DEFAULT_PHOTO_ADJUST, autoLevels: false }, false)
     expect(Array.from(image.data)).toEqual([10, 20, 30, 255, 200, 210, 220, 255])
   })
 
@@ -259,5 +261,64 @@ describe('photo pipeline', () => {
     expect(corner.y).toBeGreaterThanOrEqual(0)
     expect(corner.x + corner.width).toBeLessThanOrEqual(600)
     expect(corner.y + corner.height).toBeLessThanOrEqual(600)
+  })
+})
+
+/** A 40x40 frame of one colour, with an optional block of another in the middle (where a face is judged). */
+function frame(back: number[], middle = back): { data: Uint8ClampedArray; width: number; height: number } {
+  const data = new Uint8ClampedArray(40 * 40 * 4)
+  for (let p = 0; p < 40 * 40; p++) {
+    const inside = p % 40 >= 10 && p % 40 < 30 && Math.floor(p / 40) >= 8 && Math.floor(p / 40) < 28
+    data.set([...(inside ? middle : back), 255], p * 4)
+  }
+  return { data, width: 40, height: 40 }
+}
+
+describe('suggestAdjust', () => {
+  it('brightens a face only when the whole frame is dark', () => {
+    expect(suggestAdjust(frame([40, 40, 40], [30, 30, 30]), null).brightness).toBeGreaterThan(0)
+    // The same dark face tone in a frame with full highlights is a skin tone, not underexposure.
+    expect(suggestAdjust(frame([240, 240, 240], [70, 45, 35]), null).brightness).toBe(0)
+  })
+
+  it('does not warm the face to fight a blue background, but removes a cast from greys', () => {
+    expect(suggestAdjust(frame([20, 60, 140], [190, 150, 130]), null).warmth).toBe(0)
+    expect(suggestAdjust(frame([110, 120, 135]), null).warmth).toBeGreaterThan(0)
+  })
+
+  it('leaves a flat grey frame and black-and-white colour alone', () => {
+    expect(suggestAdjust(frame([128, 128, 128]), null)).toEqual({
+      autoLevels: false,
+      brightness: 0,
+      contrast: 0,
+      warmth: 0,
+      saturation: 0
+    })
+  })
+
+  it('warmth shifts red against blue and saturation -100 is grey', () => {
+    const warm = { data: new Uint8ClampedArray([100, 100, 100, 255]) }
+    adjustPixels(warm, 0, 0, false, 100, 0)
+    expect(Array.from(warm.data)).toEqual([120, 100, 80, 255])
+    const grey = { data: new Uint8ClampedArray([200, 50, 50, 255]) }
+    adjustPixels(grey, 0, 0, false, 0, -100)
+    expect(new Set(grey.data.slice(0, 3)).size).toBe(1)
+  })
+})
+
+describe('applyBackground', () => {
+  const pixels = () => ({ data: new Uint8ClampedArray([10, 20, 30, 255, 10, 20, 30, 255, 10, 20, 30, 255]) })
+
+  it('replaces, blends and keeps by alpha', () => {
+    const image = pixels()
+    applyBackground(image, [0, 128, 255], [200, 220, 240], false)
+    expect([...image.data]).toEqual([200, 220, 240, 255, 105, 120, 135, 255, 10, 20, 30, 255])
+  })
+
+  it('turns the colour grey on a grayscale card', () => {
+    const image = pixels()
+    applyBackground(image, [0], [172, 204, 240], true)
+    expect(image.data[0]).toBe(image.data[1])
+    expect(image.data[1]).toBe(image.data[2])
   })
 })

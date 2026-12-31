@@ -77,7 +77,7 @@ Photo: IndexedDB `carplates.fun-cards` (add to `lib/clear-device-data.ts`). Text
 - [x] 8. Guide `/read/driver-docs` (inline `L10n` ua/ru/en, dated `SOURCES`, banner via `build:read-images`) + cross-links
 - [x] 9. Prefill via `?plate=` / `?vin=`, then the "🪪 Fun docs" chip
 - [x] 10. Docs: features-reference "Fun cards", plan-done entry, privacy note (photo stays local)
-- [ ] Backlog: міжнародне посвідчення (A6), зелена карта, тимчасовий талон, довіреність, довідка 083/о; MediaPipe face crop; background removal
+- [ ] Backlog: міжнародне посвідчення (A6), зелена карта, тимчасовий талон, довіреність, довідка 083/о; (done 2026-12-31: face crop with YuNet and background removal with MODNet, both on the device)
 
 ## Verification
 

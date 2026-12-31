@@ -5672,3 +5672,67 @@ Host cron `infra/vps/container-status.sh` writes `status/containers.json` (no Do
 lists every container and the healthchecks.io check `containers` mails after 3 bad runs or when the pings stop. `GET /readyz` answers 503 with
 Postgres down, `/healthz` is unchanged. Details: `docs/features-reference.md` "Container statuses", `docs/deploy.md`. `/partners/usage` stays a
 page-load snapshot (owner decision). No auto-restart of unhealthy containers. No release entry: admin-only.
+
+## Container details, catalog and request path (2026-12-31)
+
+The containers block moved to the end of the admin Server tab. Rows open with a description, stack, connections, first-added date and live `docker inspect` / `stats` facts;
+images without a container are listed too (local only, on demand); group and date views; a request-path list from the browser through Cloudflare (mTLS) and Caddy. The app cards of `/admin` open a description with the images each app depends on; a chip opens that container on the Server tab. No release entry: admin-only.
+
+## Microphone in search (voice plan session 8, 2026-12-31)
+
+The search field has a microphone button (hidden unless the speech service is enabled), `Permissions-Policy` allows the microphone on the main
+site, `/privacy` and About describe it (ua/ru/en), e2e `voice.spec.ts`. Details: `docs/features-reference.md` "Voice input".
+
+## Microphone in the chat (voice plan session 9, 2026-12-31)
+
+The assistant drawer has a microphone beside Send; dictated speech is added to the draft and sent after the usual personal-data check.
+A plate heard in the speech is added in brackets, so the question is kept and the lookup tool gets the plate. Release item and About
+updated (ua/ru/en). Details: `docs/features-reference.md` "Voice input".
+
+## Listen button for chat replies (voice plan session 10, 2026-12-31)
+
+Listen / Stop under each finished assistant reply, read by the browser's voices; the brand pronunciation button uses the same hook.
+Release item and About updated (ua/ru/en). Details: `docs/features-reference.md` "Voice input".
+
+## Plate guesses for dictated searches (2026-12-31)
+
+A query that finds nothing now offers the plate it may stand for ("Так, ААА 1234 ВВ." -> АА1234ВВ, "AA 1111C." -> АА1111СС), and dictated
+search text loses its closing period. Details: `docs/features-reference.md` "Voice input".
+
+## Microphone loading ring (2026-12-31)
+
+A ring spins over the microphone button while the recorder loads, permission is asked or speech is recognised. Drawn over the button: no layout shift.
+
+## Fun cards: face picker and auto colour (2026-12-31)
+
+The browser `FaceDetector` is missing almost everywhere, so "Auto crop" mostly cut the centre. The YuNet model that
+`services/alpr` uses for the share blur now also runs in the browser (`onnxruntime-web`, as the plate detector does):
+no API, ALPR, dependency or env change, and the photo still never leaves the device. Colour is maths on the cropped
+pixels, not a model: little to gain on a 360x480 photo, and the result stays on visible sliders.
+
+Checked: web tests, type-check, build; in Chrome on the dev and preview servers (group, off-centre and no-face photos,
+picking a face, auto colour, reset, reload). Not checked: the production CSP (Caddy) and a real phone.
+
+## AI and models page (`/ai`, 2026-12-31)
+
+One public page lists every AI / neural model and AI service with the features that use it, readable both ways. Data:
+`apps/web/src/routes/ai/models.ts`. Kept current by `.claude/rules/ai-models.md` and by `models.test.ts`, which scans the
+pinned model files (it found SegFormer, missed in the first hand-made list). About, sidebar, sitemap, SEO text, release entry.
+
+## Fun cards: photo background (2026-12-31)
+
+- The licence photo background can be replaced with white, grey or light blue. MODNet int8 (6.6 MB, self-hosted) in a worker; the photo stays on the device, no API / VPS / CSP change.
+- Model check on the nine bundled avatars: clean on people (hair, glasses) and the dog; fails on the cartoon and the monster. About 160 ms per run in native ONNX Runtime.
+- Browser (built app, dev machine): first run about 1.5 s with a local model load; later run about 0.9 s including the 300 ms wait with 4x CPU slowdown set (the worker may not be throttled). Choice survives a reload; grayscale works.
+- Not checked: a real phone, a group photo, offline without a cached model (unit-tested only).
+
+## Docs sync, release notes and About (2026-12-31)
+
+Covers everything since the previous sync (`2e2e7b56`, 2026-12-28): partner keys and portal, voice input and Listen,
+container monitoring, the `/ai` page and the fun card photo tools. Per-feature write-ups were already in place.
+
+- About: sources TinyASR, Silero VAD, SegFormer B0, Healthchecks.io, UptimeRobot; feature "MCP server"; the "At a glance"
+  lines for voice and fun cards say what they do now.
+- Releases (2026-12-31): partner avatar, containers on `/admin`, the About update.
+- README: partner portal, `/ai`, fun cards, container monitoring, `services/asr` and `services/dotnet`.
+- `CLAUDE.md`: layout lists all three services; the file-naming convention moved to the `new-technology` skill.

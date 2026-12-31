@@ -1,5 +1,5 @@
-import { CHAT_MAX_MESSAGE_CHARS } from '@carplates/shared'
-import type { ChatMessage, ChatRating, ChatRatingReason } from '@carplates/shared'
+import { CHAT_MAX_MESSAGE_CHARS, findPlateOrVin } from '@carplates/shared'
+import type { ChatMessage, ChatRating, ChatRatingReason, TranscribeResponse } from '@carplates/shared'
 
 import { sanitizeChatPrefill } from '@/lib/chat-prefill'
 
@@ -196,4 +196,13 @@ export function chatPersonaIndex(seed: string): number {
 /** The colleague who joins at a switch: the persona after the conversation's main one. */
 export function chatHelperIndex(seed: string): number {
   return (chatPersonaIndex(seed) + 1) % CHAT_PERSONAS.length
+}
+
+/**
+ * The draft plus what was dictated. `query` is the plate heard in the speech: it is added in brackets when the text does
+ * not already hold it as written, so the question is kept and the plate lookup tool still gets the plate.
+ */
+export function dictatedMessage(draft: string, { text, query }: TranscribeResponse): string {
+  const spoken = query && findPlateOrVin(text)?.value !== query ? `${text.trim()} (${query})` : text.trim()
+  return [draft.trim(), spoken].filter(Boolean).join(' ')
 }

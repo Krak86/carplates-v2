@@ -4,6 +4,78 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-31',
+    version: 'v2.2204',
+    items: [
+      item(
+        'new',
+        'Жартівливі картки: тло фото можна замінити на біле, сіре або блакитне. Обробка відбувається на вашому пристрої',
+        'Шуточные карточки: фон фото можно заменить на белый, серый или голубой. Обработка происходит на вашем устройстве',
+        'Fun cards: the photo background can be replaced with white, grey or light blue. It is processed on your device'
+      ),
+      item(
+        'new',
+        'Нова сторінка «ШІ та моделі» (/ai): які нейромережі та ШІ-сервіси працюють на сайті, де вони працюють і для яких функцій',
+        'Новая страница «ИИ и модели» (/ai): какие нейросети и ИИ-сервисы работают на сайте, где они работают и для каких функций',
+        'New "AI and models" page (/ai): which neural models and AI services the site runs, where they run and for which features'
+      ),
+      item(
+        'new',
+        'Жартівливі картки: на завантаженому фото знаходяться всі обличчя - натисніть потрібне, щоб обрізати фото по ньому. Додано кнопку «Автоколір», теплоту й насиченість. Усе відбувається на вашому пристрої',
+        'Шуточные карточки: на загруженном фото находятся все лица - нажмите нужное, чтобы обрезать фото по нему. Добавлены кнопка «Автоцвет», теплота и насыщенность. Всё происходит на вашем устройстве',
+        'Fun cards: every face in an uploaded photo is found - click one to crop to it. Added an Auto colour button, warmth and saturation. It all happens on your device'
+      ),
+      item(
+        'improved',
+        'Якщо номер продиктовано з пропущеною чи зайвою літерою, під «Нічого не знайдено» пропонуються схожі номери',
+        'Если номер продиктован с пропущенной или лишней буквой, под «Ничего не найдено» предлагаются похожие номера',
+        'When a dictated plate has a letter missing or repeated, similar plates are suggested under "Nothing found"'
+      ),
+      item(
+        'new',
+        'Пошук голосом: кнопка з мікрофоном у полі пошуку записує ваші слова і вписує їх у поле. Аудіо обробляється на нашому сервері й не зберігається',
+        'Поиск голосом: кнопка с микрофоном в поле поиска записывает ваши слова и вписывает их в поле. Аудио обрабатывается на нашем сервере и не сохраняется',
+        'Voice search: the microphone button in the search field writes what you say into it. The audio is processed on our own server and not kept'
+      ),
+      item(
+        'new',
+        'Помічника можна запитати голосом: натисніть мікрофон поруч із кнопкою «Надіслати» і скажіть запитання - воно надішлеться саме',
+        'Помощника можно спросить голосом: нажмите микрофон рядом с кнопкой «Отправить» и произнесите вопрос - он отправится сам',
+        'You can ask the assistant by voice: press the microphone next to Send and say your question - it is sent by itself'
+      ),
+      item(
+        'new',
+        'Відповідь помічника можна прослухати: кнопка «Послухати» під відповіддю читає її голосом вашого пристрою (якщо він має голос для цієї мови)',
+        'Ответ помощника можно прослушать: кнопка «Послушать» под ответом читает его голосом вашего устройства (если у него есть голос для этого языка)',
+        'You can listen to the assistant: the Listen button under a reply reads it with your device’s voice (if it has one for that language)'
+      ),
+      item(
+        'improved',
+        'Партнерський портал: після входу видно ваш аватар і email',
+        'Партнёрский портал: после входа видны ваш аватар и email',
+        'Partner portal: your avatar and email are shown once you sign in'
+      ),
+      item(
+        'improved',
+        'Для адміністраторів: на сторінці /admin видно стан і подробиці всіх контейнерів сервера, а кожна картка застосунку має опис',
+        'Для администраторов: на странице /admin видны состояние и подробности всех контейнеров сервера, а у каждой карточки приложения есть описание',
+        'For administrators: /admin shows the status and details of every server container, and each app card has a description'
+      ),
+      item(
+        'improved',
+        'Сторінка «Про проєкт»: у списку функцій додано MCP-сервер, а в джерелах - моделі розпізнавання мовлення та сервіси моніторингу',
+        'Страница «О проекте»: в список функций добавлен MCP-сервер, а в источники - модели распознавания речи и сервисы мониторинга',
+        'The About page: the MCP server is in the feature list, and the sources now include the speech models and monitoring services'
+      ),
+      item(
+        'fix',
+        'Каталог авто: під час завантаження сторінки марки чи моделі більше не миготить неоформлений текст',
+        'Каталог авто: при загрузке страницы марки или модели больше не мелькает неоформленный текст',
+        'Car catalog: make and model pages no longer flash unstyled text while loading'
+      )
+    ]
+  },
+  {
     date: '2026-12-29',
     version: 'v2.2176',
     items: [

@@ -1971,6 +1971,10 @@ Admin-only `/admin/parking` page: on-demand snapshot from 2 home cameras (Reolin
 
 Novelty UA driver licence / техпаспорт / ОСЦПВ cards with editable random text, photo upload, PNG / PDF / "scan" export and a drunk-mode tilt; always watermarked. Boundary rules, URLs, libraries and steps: [docs/fun-cards-plan.md](docs/fun-cards-plan.md).
 
+- [x] ✅ Fun cards photo: on-device background removal (MODNet, 2026-12-31); write-up `docs/plan-done.md` "Fun cards: photo background"
+  - [ ] After deploy (owner): on a real phone upload a portrait, pick a background; no `csp` or console errors.
+- [x] ✅ Fun cards photo: on-device face picker (YuNet) and auto colour (2026-12-31); write-up `docs/plan-done.md` "Fun cards: face picker and auto colour"
+- [ ] After deploy: on carsua.app `/fun-cards?doc=licence` upload a photo with people on desktop and a phone - faces are listed (checks the CSP and the model download)
 - [x] ✅ Fun cards (`/fun-cards`, `/read/driver-docs`) built, steps 1-10 (2026-12-11); write-up `docs/plan-done.md` "Fun cards `/fun-cards`", conventions `features-reference.md` "Fun cards". Open: sync with a real sign-in, guide banner (`docs/fun-cards-plan.md` "Open items")
 
 ## Microservices + RabbitMQ + Kafka (idea 2026-11-18, plan only, nothing built)
@@ -2249,9 +2253,13 @@ Baseline (2026-12-01, real browser) confirmed the keyboard/name/landmark leads a
 - [ ] Search result quality (found 2026-12-09, low priority): card snippets repeat the title; unrelated filler catalog cards under symptom queries (BYD Seagull, Haval M6); the "how to check a VIN" help card links to `/` instead of a `/read/*` guide; the "Tesla" make card is labelled "MODEL"; "Similar models" includes "Volkswagen Gol" and a junk "Volkswagen VW" entry and repeats "Other models of the make"
 - [ ] Optional (portfolio / team use): document `components/ui` + the `@theme` tokens as a component library page (a `/design` admin route or Storybook, owner picks) and write `docs/frontend-architecture.md` for a new team member (layers, state rules, i18n packs, offline contracts, testing pyramid, a11y gates, security headers; links, no duplication of CLAUDE.md rules)
 
-## Voice input (TinyASR) + Listen button (plan 2026-12-29, nothing built)
+## Voice input (TinyASR) + Listen button (plan 2026-12-29, all 10 sessions built)
 
 - [ ] Speak instead of typing in search and chat (our own `asr` service on the VPS), Listen button on chat replies: 10 sessions in [docs/voice-plan.md](docs/voice-plan.md) (progress is ticked there)
+- [ ] After deploy (session 6, owner): (1) the first run fails at `deploy-asr` while the new GHCR package `carsua-asr` is private: set it **Public**, then run "Deploy" with `components: asr`; (2) the next minute `/admin` Server tab shows `asr` healthy and `https://carsua.app/api/speech/status` says enabled; (3) on the VPS `bash asr-bench.sh uk.wav` (`infra/vps/asr-bench.sh`), quiet and while the chat model answers: a 10 s clip under 2 s, every run HTTP 200 (also the CPU check), memory far under 512 MiB; (4) post `uk.wav` to `https://carsua.app/api/speech/transcribe?lang=ua` and get text.
+- [ ] After deploy (session 8, `web` + Caddy; after the session 6 box): (1) reload Caddy if the deploy did not, then `curl -sI https://carsua.app/` shows `microphone=(self)`; (2) owner tries the search microphone on Android and iPhone: permission prompt, a phrase fills the field, silence stops the recording, the recording indicator goes off; (3) the same in the chat: a dictated question sends itself.
+- [ ] After deploy (plate guesses, `web`): searching `Так, ААА 1234 ВВ.` on carsua.app offers АА1234ВВ.
+- [ ] After deploy (session 10, `web`): on a phone and on desktop, Listen on a ua / ru / en reply reads it to the end, Stop and a new question silence it; the button is absent where the device has no voice for the language; a make without a clip still reads its pronunciation.
 
 ## Later, conditional
 
@@ -2394,3 +2402,10 @@ Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + s
 - [ ] After deploy (`api`, `web`, `ingest`): `/opt/carsua/status/containers.json` changes every minute, `/admin` → Server lists all containers as OK, the `containers` check is green.
 - [ ] After deploy (owner): change the UptimeRobot `/healthz` monitor to `https://carsua.app/readyz`.
 - [ ] Optional alert test: `docker compose stop loki` (only log search is affected), wait about 4 minutes for the email and the red row, then `docker compose start loki`.
+- ✅ **Container details in admin (2026-12-31)** - see plan-done "Container details, catalog and request path".
+- [ ] After deploy (owner): `/admin?tab=server` shows the containers block last; a row opens with CPU, memory and image facts (they come from the new `container-status.sh`, copied by `deploy-ingest`, within a minute); no `tagMoved` surprise other than `postgres`; check the group and date views and the request path on a phone.
+- [ ] After deploy (owner): on `/admin` each card arrow opens its description; an image chip switches to the Server tab and scrolls to that container; check on a phone.
+
+## AI and models page (`/ai`, 2026-12-31) ✅ built, awaiting deploy
+
+- [ ] After deploy (`api`, `web`): `/ai` loads in ua / ru / en with its SEO title and appears in the sitemap.

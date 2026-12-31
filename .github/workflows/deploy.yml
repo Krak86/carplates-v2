@@ -1,11 +1,11 @@
 name: Deploy
 
 # One ordered production deploy (docs/deploy.md "Deploy order"):
-#   changes -> ci (once) -> build every changed image/bundle in parallel -> deploy api -> ingest -> alpr -> web -> cms -> console -> wp -> partners, stopping at the first failure.
+#   changes -> ci (once) -> build every changed image/bundle in parallel -> deploy api -> ingest -> alpr -> web -> cms -> console -> wp -> partners -> asr, stopping at the first failure.
 # Nothing reaches the VPS unless every build passed, and the web goes last so it never goes live in front of an api that failed to deploy.
 # Each step is still atomic on its own (api blue/green, web symlink swap); forward-only: no automatic rollback, so api/db/ingest changes
 # must stay backward compatible with the previous release (expand/contract migrations, additive API changes).
-# The component workflows (deploy-api / -ingest / -alpr / -web / -cms / -console / -wp / -partners .yml) are reusable and run with a `phase` input: build, then deploy.
+# The component workflows (deploy-api / -ingest / -alpr / -web / -cms / -console / -wp / -partners / -asr .yml) are reusable and run with a `phase` input: build, then deploy.
 on:
   push:
     branches: [main]
@@ -23,6 +23,7 @@ on:
       - 'packages/ai/**'
       - 'scripts/**'
       - 'services/alpr/**'
+      - 'services/asr/**'
       - 'services/dotnet/**'
       - 'infra/**'
       - 'pnpm-lock.yaml'
@@ -34,7 +35,7 @@ on:
       components:
         description: 'What to deploy. auto = whatever changed since the last successful push deploy; all = everything'
         type: choice
-        options: [auto, all, api, web, ingest, alpr, cms, console, wp, partners]
+        options: [auto, all, api, web, ingest, alpr, asr, cms, console, wp, partners]
         default: auto
       sync_only:
         description: 'First setup: copy compose files + secrets and start only Postgres (restore the DB dump, then run again without this). Api only'
@@ -66,6 +67,7 @@ jobs:
       web: ${{ steps.detect.outputs.web }}
       ingest: ${{ steps.detect.outputs.ingest }}
       alpr: ${{ steps.detect.outputs.alpr }}
+      asr: ${{ steps.detect.outputs.asr }}
       cms: ${{ steps.detect.outputs.cms }}
       console: ${{ steps.detect.outputs.console }}
       wp: ${{ steps.detect.outputs.wp }}
@@ -123,6 +125,19 @@ jobs:
       id-token: write
       attestations: write
     uses: ./.github/workflows/deploy-alpr.yml
+    with:
+      phase: build
+    secrets: inherit
+
+  build-asr:
+    needs: [changes, ci]
+    if: ${{ !cancelled() && needs.ci.result == 'success' && needs.changes.outputs.asr == 'true' }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/deploy-asr.yml
     with:
       phase: build
     secrets: inherit
@@ -189,7 +204,19 @@ jobs:
   # (the called workflows' top-level permissions).
   deploy-api:
     needs:
-      [changes, ci, build-api, build-ingest, build-alpr, build-web, build-cms, build-console, build-wp, build-partners]
+      [
+        changes,
+        ci,
+        build-api,
+        build-ingest,
+        build-alpr,
+        build-asr,
+        build-web,
+        build-cms,
+        build-console,
+        build-wp,
+        build-partners
+      ]
     if: >-
       ${{ !cancelled()
       && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.image_tag))
@@ -216,6 +243,7 @@ jobs:
         build-api,
         build-ingest,
         build-alpr,
+        build-asr,
         build-web,
         build-cms,
         build-console,
@@ -247,6 +275,7 @@ jobs:
         build-api,
         build-ingest,
         build-alpr,
+        build-asr,
         build-web,
         build-cms,
         build-console,
@@ -279,6 +308,7 @@ jobs:
         build-api,
         build-ingest,
         build-alpr,
+        build-asr,
         build-web,
         build-cms,
         build-console,
@@ -307,6 +337,7 @@ jobs:
         build-api,
         build-ingest,
         build-alpr,
+        build-asr,
         build-web,
         build-cms,
         build-console,
@@ -341,6 +372,7 @@ jobs:
         build-api,
         build-ingest,
         build-alpr,
+        build-asr,
         build-web,
         build-cms,
         build-console,
@@ -376,6 +408,7 @@ jobs:
         build-api,
         build-ingest,
         build-alpr,
+        build-asr,
         build-web,
         build-cms,
         build-console,
@@ -407,6 +440,7 @@ jobs:
         build-api,
         build-ingest,
         build-alpr,
+        build-asr,
         build-web,
         build-cms,
         build-console,
@@ -432,6 +466,46 @@ jobs:
       id-token: write
       attestations: write
     uses: ./.github/workflows/deploy-partners.yml
+    with:
+      phase: deploy
+    secrets: inherit
+
+  # Last on purpose: nothing depends on the speech service (the api works without it), so its failure blocks nothing.
+  deploy-asr:
+    needs:
+      [
+        changes,
+        ci,
+        build-api,
+        build-ingest,
+        build-alpr,
+        build-asr,
+        build-web,
+        build-cms,
+        build-console,
+        build-wp,
+        build-partners,
+        deploy-api,
+        deploy-ingest,
+        deploy-alpr,
+        deploy-web,
+        deploy-cms,
+        deploy-console,
+        deploy-wp,
+        deploy-partners
+      ]
+    if: >-
+      ${{ !cancelled()
+      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.image_tag))
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
+      && needs.changes.outputs.asr == 'true' }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/deploy-asr.yml
     with:
       phase: deploy
     secrets: inherit

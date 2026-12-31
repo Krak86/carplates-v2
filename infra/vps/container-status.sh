@@ -12,7 +12,7 @@ PROJECT="${CARSUA_PROJECT:-carsua}"
 STATUS_DIR="$ROOT/status"
 FAIL_AFTER=3
 
-# Long-running services that must be up. The api (two colours) and llm (switched by AI_CHAT_MODE) have their own rules below.
+# Long-running services that must be up. The api (two colours), asr (from its first deploy) and llm (switched by AI_CHAT_MODE) have their own rules below.
 EXPECTED=(caddy postgres redis alpr cms console partners wp wp-db loki vector)
 
 # env_value FILE KEY: one line of an env file, never sourced.
@@ -20,12 +20,37 @@ env_value() { [ -r "$1" ] && sed -n "s/^$2=//p" "$1" | tail -n 1 | tr -d '[:spac
 
 ids="$(docker ps -aq --filter "label=com.docker.compose.project=$PROJECT" --filter label=com.docker.compose.oneoff=False)"
 
-declare -A state health started restarts image
+declare -A state health started restarts image details
+# One JSON object per container, left open: stats and image facts are appended below.
+INSPECT='{{index .Config.Labels "com.docker.compose.service"}}|{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{end}}|{{.State.StartedAt}}|{{.RestartCount}}|{{.Config.Image}}|{{.Name}}|{{.Image}}|'
+INSPECT+='{"createdAt":{{json .Created}},"imageId":{{json .Image}},"user":{{json .Config.User}},"readOnly":{{.HostConfig.ReadonlyRootfs}},'
+INSPECT+='"memLimitBytes":{{.HostConfig.Memory}},"nanoCpus":{{.HostConfig.NanoCPUs}},"exitCode":{{.State.ExitCode}},"oomKilled":{{.State.OOMKilled}},'
+INSPECT+='"healthFailures":{{if .State.Health}}{{.State.Health.FailingStreak}}{{else}}0{{end}},'
+INSPECT+='"networks":"{{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}","ports":"{{range $port, $_ := .HostConfig.PortBindings}}{{$port}} {{end}}"'
 if [ -n "$ids" ]; then
   # shellcheck disable=SC2086 # one argument per container id
-  rows="$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}|{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{end}}|{{.State.StartedAt}}|{{.RestartCount}}|{{.Config.Image}}' $ids)"
-  while IFS='|' read -r service s h at n img; do
+  rows="$(docker inspect --format "$INSPECT" $ids)"
+  # Usage numbers are a bonus: a slow or failing `docker stats` must not stop the status check.
+  declare -A usage
+  # shellcheck disable=SC2086
+  stats="$(timeout 20 docker stats --no-stream --format '{{.Name}}|"cpu":"{{.CPUPerc}}","memory":"{{.MemUsage}}","memoryPercent":"{{.MemPerc}}","network":"{{.NetIO}}","disk":"{{.BlockIO}}","processes":"{{.PIDs}}"' $ids || true)"
+  while IFS='|' read -r name fields; do
+    [ -z "$name" ] || usage[$name]="$fields"
+  done <<<"$stats"
+  while IFS='|' read -r service s h at n img name image_id json; do
     state[$service]="$s" health[$service]="$h" started[$service]="$at" restarts[$service]="$n" image[$service]="$img"
+    name="${name#/}"
+    [ -z "${usage[$name]:-}" ] || json+=",${usage[$name]}"
+    # The image name may point to a newer build than the one the container runs.
+    if tagged="$(docker image inspect --format '{{.Id}}|{{.Created}}|{{.Size}}' "$img" 2>/dev/null)"; then
+      IFS='|' read -r tag_id tag_created tag_size <<<"$tagged"
+      if [ "$tag_id" = "$image_id" ]; then
+        json+=",\"tagMoved\":false,\"imageCreatedAt\":\"$tag_created\",\"imageSizeBytes\":$tag_size"
+      else
+        json+=',"tagMoved":true'
+      fi
+    fi
+    details[$service]="$json}"
   done <<<"$rows"
 fi
 
@@ -42,8 +67,8 @@ add() {
   [ -z "${health[$1]:-}" ] || h="\"${health[$1]}\""
   # Docker reports year 1 for a container that never started.
   case "${started[$1]:-}" in '' | 0001-*) ;; *) at="\"${started[$1]}\"" ;; esac
-  entries+=("$(printf '{"service":"%s","image":"%s","state":"%s","health":%s,"startedAt":%s,"restarts":%s,"expected":%s,"ok":%s}' \
-    "$1" "${image[$1]:-}" "${state[$1]:-missing}" "$h" "$at" "${restarts[$1]:-0}" "$2" "$ok")")
+  entries+=("$(printf '{"service":"%s","image":"%s","state":"%s","health":%s,"startedAt":%s,"restarts":%s,"expected":%s,"ok":%s,"details":%s}' \
+    "$1" "${image[$1]:-}" "${state[$1]:-missing}" "$h" "$at" "${restarts[$1]:-0}" "$2" "$ok" "${details[$1]:-null}")")
   [ "$2" = false ] || [ "$ok" = true ] || failing+=("$1")
 }
 
@@ -64,6 +89,12 @@ else
 fi
 
 for service in "${EXPECTED[@]}"; do add "$service" true; done
+
+# asr has no image until deploy-asr.sh succeeded once.
+case "$(env_value "$ROOT/compose/.env" ASR_TAG)" in
+  '' | unset) [ -z "${state[asr]:-}" ] || add asr false ;;
+  *) add asr true ;;
+esac
 
 # The same modes as deploy-api.sh; anything else keeps the local model stopped.
 case "$(env_value "$ROOT/env/api.env" AI_CHAT_MODE)" in

@@ -20,6 +20,8 @@ pull_image "api-$NEW"
 # Postgres is built on the host (infra/postgres/Dockerfile, layer-cached): a bumped base / pgvector version changes the tag in the compose file.
 docker compose build postgres
 docker compose up -d postgres redis alpr caddy loki vector
+# Speech service: only once deploy-asr.sh has succeeded (before that there is no image). The api works without it.
+grep -q '^ASR_TAG=unset$' .env || docker compose up -d asr </dev/null || echo "warn: asr did not start, voice input is off" >&2
 # The api does not depend on Redis (it throttles per process without it), but start counting shared from the first request.
 wait_healthy redis || echo "warn: redis is $HEALTH_STATUS, the new api throttles per process until it is up" >&2
 

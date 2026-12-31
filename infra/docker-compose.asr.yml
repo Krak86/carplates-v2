@@ -1,0 +1,12 @@
+# Speech-to-text (voice input, docs/voice-plan.md). A separate compose file like the ALPR one. The healthcheck is in
+# the Dockerfile.
+name: carplates-v2-asr
+
+services:
+  asr:
+    build:
+      context: ../services/asr
+    restart: unless-stopped
+    # Dev only. The service has no auth.
+    ports:
+      - '127.0.0.1:8089:8089'

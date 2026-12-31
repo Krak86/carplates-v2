@@ -1026,6 +1026,7 @@ export {
   adminLinksResponseSchema,
   adminCheckQuerySchema,
   adminCheckResponseSchema,
+  adminContainerDetailsSchema,
   adminContainerSchema,
   adminContainersSchema,
   adminMarketStatsSchema,
@@ -1051,6 +1052,7 @@ export {
   type AdminLinksResponse,
   type AdminCheckResponse,
   type AdminContainer,
+  type AdminContainerDetails,
   type AdminContainers,
   type AdminMarketStats,
   type AdminServerResponse,
@@ -1721,3 +1723,6 @@ export type {
   PartnerUsageDay,
   PartnerUsageResponse
 } from './partners.js'
+export { SPEECH_MAX_SECONDS, speechLangSchema, speechStatusSchema, transcribeResponseSchema } from './speech.js'
+export type { SpeechLang, SpeechStatus, TranscribeResponse } from './speech.js'
+export { guessPlates, spokenToPlate } from './spokenPlate.js'

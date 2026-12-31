@@ -14,6 +14,7 @@ const SECTIONS: Record<LegalDoc, readonly string[]> = {
     'registry',
     'device',
     'assistant',
+    'voice',
     'cookies',
     'account',
     'sharedPhotos',

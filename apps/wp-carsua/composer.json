@@ -13,7 +13,7 @@
     "phpstan/phpstan": "2.4.1",
     "phpunit/phpunit": "10.5.67",
     "squizlabs/php_codesniffer": "3.13.6",
-    "szepeviktor/phpstan-wordpress": "2.0.5",
+    "szepeviktor/phpstan-wordpress": "2.0.6",
     "wp-coding-standards/wpcs": "3.4.1"
   },
   "config": {

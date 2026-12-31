@@ -13,7 +13,8 @@ import {
   initialChatState,
   reduceChat,
   toRequestMessages,
-  toolLabelKey
+  toolLabelKey,
+  dictatedMessage
 } from './helpers'
 import type { ChatAction, ChatState } from './types'
 
@@ -266,5 +267,18 @@ describe('reduceChat model events', () => {
   it('picks the next persona as the helper', () => {
     for (const seed of ['', 'a', 'b', 'c', 'd'])
       expect(chatHelperIndex(seed)).toBe((chatPersonaIndex(seed) + 1) % CHAT_PERSONAS.length)
+  })
+})
+
+describe('dictatedMessage', () => {
+  it('adds the speech to the draft and a heard plate in brackets', () => {
+    expect(dictatedMessage('', { text: ' is it stolen? ' })).toBe('is it stolen?')
+    expect(dictatedMessage('Hello. ', { text: 'номер а а 1234 в в викрадений?', query: 'АА1234ВВ' })).toBe(
+      'Hello. номер а а 1234 в в викрадений? (АА1234ВВ)'
+    )
+  })
+
+  it('does not repeat a plate the text already holds', () => {
+    expect(dictatedMessage('', { text: 'is AA 1234 BB stolen?', query: 'АА1234ВВ' })).toBe('is AA 1234 BB stolen?')
   })
 })

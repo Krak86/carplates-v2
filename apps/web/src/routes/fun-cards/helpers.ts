@@ -14,7 +14,9 @@ import {
   type DocKind,
   type FieldDef,
   type Fields,
-  type PhotoAdjust
+  type PhotoAdjust,
+  DEFAULT_PHOTO_ADJUST,
+  type Rgb
 } from './types'
 
 export type Rng = () => number
@@ -595,6 +597,11 @@ export function parseFunCardsParams(search: URLSearchParams): FunCardsParams {
 /** Structurally an `ImageData`; a plain `{ data }` works too (tests). */
 type PixelData = { data: Uint8ClampedArray }
 
+/** Red / blue gain at warmth 100. */
+const WARMTH_GAIN = 0.2
+
+const luma = (r: number, g: number, b: number): number => 0.299 * r + 0.587 * g + 0.114 * b
+
 /** The biggest centred 3:4 portrait rectangle inside an image. */
 export function centreCrop(width: number, height: number): CropRect {
   const w = Math.min(width, Math.floor(height * PHOTO_ASPECT))
@@ -634,26 +641,143 @@ export function autoLevels(image: PixelData, clip = 0.005): void {
   }
 }
 
-/** Brightness and contrast in -100..100 (0 = unchanged), then optional grayscale; alpha is untouched. */
-export function adjustPixels(image: PixelData, brightness: number, contrast: number, grayscale: boolean): void {
+/**
+ * Brightness, contrast, warmth and saturation in -100..100 (0 = unchanged), then optional grayscale; alpha is untouched.
+ */
+export function adjustPixels(
+  image: PixelData,
+  brightness: number,
+  contrast: number,
+  grayscale: boolean,
+  warmth = 0,
+  saturation = 0
+): void {
   const { data } = image
   const shift = brightness * 2.55
   const c = contrast * 2.55
   const factor = (259 * (c + 255)) / (255 * (259 - c))
+  const cast = (warmth / 100) * WARMTH_GAIN
+  const vivid = 1 + saturation / 100
   for (let i = 0; i < data.length; i += 4) {
-    let r = factor * ((data[i] ?? 0) + shift - 128) + 128
+    let r = (factor * ((data[i] ?? 0) + shift - 128) + 128) * (1 + cast)
     let g = factor * ((data[i + 1] ?? 0) + shift - 128) + 128
-    let b = factor * ((data[i + 2] ?? 0) + shift - 128) + 128
-    if (grayscale) r = g = b = 0.299 * r + 0.587 * g + 0.114 * b
+    let b = (factor * ((data[i + 2] ?? 0) + shift - 128) + 128) * (1 - cast)
+    if (saturation !== 0) {
+      const y = luma(r, g, b)
+      r = y + (r - y) * vivid
+      g = y + (g - y) * vivid
+      b = y + (b - y) * vivid
+    }
+    if (grayscale) r = g = b = luma(r, g, b)
     data[i] = r
     data[i + 1] = g
     data[i + 2] = b
   }
 }
 
-/** The whole lighting pass in a fixed order: levels, brightness / contrast, grayscale. */
+/** The whole lighting pass in a fixed order: levels, then the sliders, then grayscale. */
 export function applyPhotoAdjust(image: PixelData, adjust: PhotoAdjust, grayscale: boolean): void {
   if (adjust.autoLevels) autoLevels(image)
-  if (adjust.brightness !== 0 || adjust.contrast !== 0 || grayscale)
-    adjustPixels(image, adjust.brightness, adjust.contrast, grayscale)
+  const { brightness, contrast, warmth, saturation } = adjust
+  if (brightness !== 0 || contrast !== 0 || warmth !== 0 || saturation !== 0 || grayscale)
+    adjustPixels(image, brightness, contrast, grayscale, warmth, saturation)
+}
+
+/** Blends `colour` in behind the person; `alpha` holds one byte per pixel (255 = keep the photo). */
+export function applyBackground(image: PixelData, alpha: ArrayLike<number>, colour: Rgb, grayscale: boolean): void {
+  const { data } = image
+  const [r, g, b] = colour
+  const grey = luma(r, g, b)
+  const back = grayscale ? [grey, grey, grey] : [r, g, b]
+  for (let i = 0; i < alpha.length; i++) {
+    const keep = (alpha[i] ?? 0) / 255
+    for (let c = 0; c < 3; c++) {
+      const under = back[c] ?? 0
+      data[i * 4 + c] = under + ((data[i * 4 + c] ?? 0) - under) * keep
+    }
+  }
+}
+
+/** A face darker / lighter than this median luma may be nudged; the range is wide so skin tone is left alone. */
+const FACE_LUMA = { low: 70, high: 200 }
+
+/** The value below which `share` of the histogram lies. */
+function percentile(histogram: Uint32Array, total: number, share: number): number {
+  let seen = 0
+  for (let value = 0; value < 256; value++) {
+    seen += histogram[value] ?? 0
+    if (seen > total * share) return value
+  }
+  return 255
+}
+
+const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, Math.round(value)))
+
+/**
+ * One-click colour fix for the cropped, unadjusted photo, as slider values. Exposure is judged on the face (else the
+ * centre) and only when the whole frame agrees, so a dark skin tone in a well-lit photo is not lightened. The colour
+ * cast is read from near-grey pixels only, so a blue sea or a green wall does not tint the face.
+ */
+export function suggestAdjust(
+  image: PixelData & { width: number; height: number },
+  face: CropRect | null
+): PhotoAdjust {
+  const { data, width, height } = image
+  // The middle of the face box: no hair, no background.
+  const area = face
+    ? {
+        x: face.x + face.width * 0.2,
+        y: face.y + face.height * 0.2,
+        width: face.width * 0.6,
+        height: face.height * 0.6
+      }
+    : { x: width * 0.25, y: height * 0.2, width: width * 0.5, height: height * 0.5 }
+  const all = new Uint32Array(256)
+  const subject = new Uint32Array(256)
+  let subjectCount = 0
+  let chroma = 0
+  let neutralCount = 0
+  let neutralRed = 0
+  let neutralBlue = 0
+  const count = width * height
+  for (let p = 0; p < count; p++) {
+    const r = data[p * 4] ?? 0
+    const g = data[p * 4 + 1] ?? 0
+    const b = data[p * 4 + 2] ?? 0
+    const y = Math.round(luma(r, g, b))
+    all[y] = (all[y] ?? 0) + 1
+    const spread = Math.max(r, g, b) - Math.min(r, g, b)
+    chroma += spread
+    if (spread < 30 && y > 60 && y < 220) {
+      neutralCount++
+      neutralRed += r
+      neutralBlue += b
+    }
+    const col = p % width
+    const row = Math.floor(p / width)
+    if (col >= area.x && col < area.x + area.width && row >= area.y && row < area.y + area.height) {
+      subject[y] = (subject[y] ?? 0) + 1
+      subjectCount++
+    }
+  }
+  if (count === 0) return { ...DEFAULT_PHOTO_ADJUST, autoLevels: false }
+
+  const darkest = percentile(all, count, 0.01)
+  const brightest = percentile(all, count, 0.99)
+  const median = subjectCount > 0 ? percentile(subject, subjectCount, 0.5) : 128
+  let brightness = 0
+  if (median < FACE_LUMA.low && brightest < 210) brightness = clamp((FACE_LUMA.low - median) / 2.55, 0, 25)
+  else if (median > FACE_LUMA.high && darkest > 40) brightness = clamp((FACE_LUMA.high - median) / 2.55, -25, 0)
+
+  const range = brightest - darkest
+  // A flat frame has nothing to stretch.
+  const contrast = range >= 8 && range < 180 ? clamp((180 - range) / 4, 0, 20) : 0
+  const meanChroma = chroma / count
+  // Under 4 is a black-and-white photo: leave it that way.
+  const saturation = meanChroma > 4 && meanChroma < 40 ? clamp((40 - meanChroma) / 2, 0, 15) : 0
+  const cast = neutralCount > count * 0.05 ? (neutralBlue - neutralRed) / Math.max(1, neutralBlue + neutralRed) : 0
+  // Only 70 % of the measured cast is removed: a full correction looks cold.
+  const warmth = clamp((cast / WARMTH_GAIN) * 70, -30, 30)
+
+  return { autoLevels: false, brightness, contrast, warmth, saturation }
 }

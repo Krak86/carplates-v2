@@ -37,10 +37,10 @@ What it does, in order (each step prints `✓`, `⚠` or `✗`; only Docker core
 
 1. **Checks** Node, pnpm, Docker, Docker memory, free disk, `NODE_ENV`.
 2. **Docker services**: Postgres 18 + pgvector, Redis, Mailpit (core, always); Loki + Vector (`logs`); the Strapi CMS (`cms`, builds once, a
-   few minutes); the ALPR container (`alpr`, the first build downloads the model weights, 5 to 10 minutes). A group that fails only warns.
+   few minutes); the ALPR container (`alpr`, the first build downloads the model weights, 5 to 10 minutes); the speech service (`asr`, the first build compiles Rust and downloads the models). A group that fails only warns.
 3. **Env files**: creates `apps/api/.env`, `apps/web/.env` and `apps/landing/.env.local` **only when missing** (a file that exists is
    never read or changed). The API file is the example plus a block that points at the services that came up (`REDIS_URL`, `LOKI_URL`,
-   `ALPR_LOCAL_URL`, `MAIL_TRANSPORT=smtp` for Mailpit, `PUBLIC_SITE_URL=http://localhost:5173`, and two demo fakes `AI_CHAT_FAKE=true` and
+   `ALPR_LOCAL_URL`, `ASR_LOCAL_URL`, `MAIL_TRANSPORT=smtp` for Mailpit, `PUBLIC_SITE_URL=http://localhost:5173`, and two demo fakes `AI_CHAT_FAKE=true` and
    `ALARM_MOCK=true`). The landing file points `CMS_URL` and `CARSUA_API_URL` at the local CMS and API instead of production.
 4. **Migrations** (`pnpm db:migrate`).
 5. **Registry guard**: counts `registry.registrations`. Empty: seeds ~1000 synthetic plates (`pnpm db:seed`). Demo rows already there: kept.
@@ -50,7 +50,7 @@ What it does, in order (each step prints `✓`, `⚠` or `✗`; only Docker core
 7. **Light live feeds** (keyless, seconds to minutes, each best-effort): news, social, wanted, wanted-plates, auctions, prozorro-auctions, losses.
 8. **AI search index** (`pnpm ai:index`, downloads a ~120 MB embedding model once).
 
-Flags: `--skip cms,alpr,logs` · `--no-live` · `--no-ai` · `--reload-csv`. Safe to repeat. Search a seeded plate (`ВЕ7116АА` or `BE7116AA`), a
+Flags: `--skip cms,alpr,asr,logs` · `--no-live` · `--no-ai` · `--reload-csv`. Safe to repeat. Search a seeded plate (`ВЕ7116АА` or `BE7116AA`), a
 multi-registration plate (`КА0001АА`) or a real 17-character VIN.
 
 ## Case 2: real data (`pnpm setup:real`)
@@ -70,7 +70,7 @@ Steps 1 to 4 as in case 1, then:
    makes a re-run skip what is loaded, so an interrupted run **resumes**. This is the only fatal data step.
 4. **Derived rollups** (`pnpm db:refresh-derived`: catalog 15 to 25 minutes on the real registry, plus the stats views) and the AI index.
 
-Flags: `--skip cms,alpr,logs` · `--no-ai` · `--reload-csv`. No scraping happens in this case; only committed CSVs and official downloads. A
+Flags: `--skip cms,alpr,asr,logs` · `--no-ai` · `--reload-csv`. No scraping happens in this case; only committed CSVs and official downloads. A
 faster taste without the full run: `pnpm ingest -- --year 2024 --limit 100000`. `pnpm ingest:all` still exists and does the same data work
 without the Docker and env steps.
 
@@ -132,6 +132,7 @@ maintainer step; the translations ship in the seed CSVs).
 | Vue admin (host)       | 5174       | http://localhost:5173/admin-vue/ (or :5174/admin-vue/)    | -        | `pnpm dev:vue` (not in `dev:all`); the web dev server proxies `/admin-vue` to it |
 | Landing (host)         | 4321       | http://localhost:4321                                     | -        | Astro site (reads the local CMS and API)                                         |
 | Console (host)         | 3200       | http://localhost:3200                                     | -        | Next console (`pnpm dev:console`, not in `dev:all`; 3100 is local Loki)          |
+| Speech service         | 8089       | http://localhost:8089                                     | `asr`    | speech-to-text for voice input                                                   |
 | Demo WordPress         | 9410       | http://localhost:9410                                     | `wp`     | `pnpm local:wp` only (`wp-web`, `wp`, `wp-db`)                                   |
 | .NET partner portal    | 8092       | http://localhost:8092/partners                            | `dotnet` | `pnpm dotnet:docker`; needs `pnpm dev` (API, sign-in)                            |
 
@@ -167,7 +168,8 @@ Nothing below is required to run locally. "Required" means required to **deploy*
 | `secrets/`                 | by hand          | no       | local-only material, git-ignored; never commit                                                              | -                                               |
 
 The setup never edits an existing env file. To use the local services with a file you already have, add the lines yourself:
-`REDIS_URL=redis://localhost:6379`, `LOKI_URL=http://localhost:3100`, `ALPR_LOCAL_URL=http://localhost:8088`, `MAIL_TRANSPORT=smtp`,
+`REDIS_URL=redis://localhost:6379`, `LOKI_URL=http://localhost:3100`, `ALPR_LOCAL_URL=http://localhost:8088`, `ASR_LOCAL_URL=http://localhost:8089` (voice input; read from session 4 of
+`docs/voice-plan.md`), `MAIL_TRANSPORT=smtp`,
 `PUBLIC_SITE_URL=http://localhost:5173`.
 
 ### API variables
@@ -320,6 +322,7 @@ A changed secret does nothing until the workflow that writes it is re-run.
 | Google / Telegram sign-in config                 | the sign-in popover says it is not configured; email sign-in works (code in the API log or Mailpit) |
 | `PIXABAY_API_KEY`                                | "What it might look like" photos: typed 503, the block hides                                        |
 | `PLATE_RECOGNIZER_CLOUD_TOKEN`, `ALPR_LOCAL_URL` | photo recognition: typed 503; with the ALPR container up and `ALPR_LOCAL_URL` set it works locally  |
+| `ASR_LOCAL_URL`                                  | voice input off: `/api/speech/status` says disabled, `/api/speech/transcribe` answers a typed 503   |
 | `ALARM_API_KEY`                                  | `/api/alarms`: typed 503 (`ALARM_MOCK=true` serves fake alerts, set by the setup)                   |
 | `RIA_CHECK_ENABLED`                              | AUTO.RIA fallback off: `/api/ria-check` answers a typed 503                                         |
 | `CARAPIS_API_KEY`                                | "Cars for sale" block off                                                                           |
@@ -349,9 +352,10 @@ The "Site admin" link in the admin bar opens the local web app (http://localhost
 
 ## Reset and troubleshooting
 
-- **Port already in use** (5432, 6379, 1025, 8025, 1337, 8088, 3100): the setup warns which port; stop the other program, or the other Postgres.
+- **Port already in use** (5432, 6379, 1025, 8025, 1337, 8088, 8089, 3100): the setup warns which port; stop the other program, or the other Postgres.
 - **Docker is not running**: the setup stops at the check; start Docker Desktop and run it again.
 - **ALPR build is slow**: the first build downloads and verifies the model weights (5 to 10 minutes); later builds use the cache. `--skip alpr` leaves it out.
+- **Speech build is slow**: the first build compiles Rust and downloads about 40 MB of models. `--skip asr` leaves it out.
 - **An interrupted `setup:real`**: run it again; it resumes. Check progress with `SELECT count(*) FROM registry.registrations`.
 - **Start from scratch** (loses everything in the local database): `pnpm db:reset`, then `pnpm setup:demo` or `pnpm setup:real`. Never on a machine whose
   database you cannot rebuild; count `registry.registrations` first (millions = real data).

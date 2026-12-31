@@ -47,20 +47,51 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 
 ## Progress
 
-- [ ] 1. Speech service runs locally
-- [ ] 2. Quality and speed check (GO / NO-GO)
-- [ ] 3. Harden the service, local stack
-- [ ] 4. API route
-- [ ] 5. Spoken plates
-- [ ] 6. Deploy wiring
-- [ ] 7. Recorder and microphone button
-- [ ] 8. Microphone in search, header, privacy
-- [ ] 9. Microphone in the chat
-- [ ] 10. Listen button for replies
+- [x] 1. Speech service runs locally
+- [x] 2. Quality and speed check (GO / NO-GO)
+- [x] 3. Harden the service, local stack
+- [x] 4. API route
+- [x] 5. Spoken plates
+- [x] 6. Deploy wiring
+- [x] 7. Recorder and microphone button
+- [x] 8. Microphone in search, header, privacy
+- [x] 9. Microphone in the chat
+- [x] 10. Listen button for replies
 
 ## Notes for the next session
 
-None yet: nothing is built (2026-12-29).
+**All 10 sessions are built (2026-12-31). Left: the "Final check" section below.**
+
+- Run in the session 10: web unit tests (1644), web type-check, `chat.spec.ts` + `voice.spec.ts` (20). Not run: the full suite, `pnpm smoke:local`.
+- Listen was tested with a fake `speechSynthesis` only: try real voices (desktop Chrome, Edge, Android, iPhone), with a long reply.
+- `/privacy` and `docs/privacy-compliance.md` now say that online browser voices receive the text being read.
+
+Session 9 notes (kept):
+
+- The chat microphone is `VoiceButton` in the `ChatDrawer.tsx` form; it renders nothing when speech is off, and it owns its recording
+  state. "Stop speaking when recording starts" (session 10 is the later one, so it adds the link) needs a new prop, e.g. `onStart`,
+  called from `use-voice-input-actions.ts`; the search button does not need it.
+- "Stops on a new question": every question, typed or dictated, goes through `send` in `ChatDrawer` (`submit` / `sendPending`), plus `retry`.
+- `ChatDrawer.test.tsx` mocks `VoiceButton` with a "dictate" button.
+- E2E runs against the built `apps/web/dist`: run `pnpm --filter @carplates/web build` first, or you test the old bundle.
+- After session 10, do the "Final check" section below.
+
+From session 8, still true:
+
+- Still not tried with a real voice in a browser (e2e uses a beep, screenshots at 360 px looked fine): silence thresholds in `voice-recorder.ts`, Safari / iOS. The api route has not been run against the real container yet.
+- `apps/api/.env.example` has no `ASR_LOCAL_URL` line (owner adds it: Claude's permission rules block that file). To try it: `pnpm asr:up`, `ASR_LOCAL_URL=http://localhost:8089`.
+- Nothing from sessions 6-8 is verified on the VPS: the two "After deploy" boxes in `PLAN.md`.
+
+For later sessions:
+
+- Sessions 8 / 9: `transcribe` returns `query` (a UA plate from `spokenToPlate`, `packages/shared/src/spokenPlate.ts`) only when it differs from `text`; search fills `query ?? text`.
+
+Still open from earlier sessions:
+
+- Peak memory seen: 99 MiB (two requests at once). `ASR_THREADS` (default 1) sets one pool shared by all requests; `pnpm asr:bench` re-checks time and memory.
+- Dictated plates mostly fail (see Session 2): `spokenToPlate` gives no plate when letters or digits are lost, so session 9 must not count on one. It was tested on text only; new recordings of plates spelled letter by letter would show how often it helps.
+- VPS CPU features unchecked until `infra/vps/asr-bench.sh` runs there. `services/asr` has Dependabot (cargo, docker), OSV and image scans; `cargo test` runs only in the image build (on deploy), not on PRs.
+- Models come from Hugging Face `TelegramMessenger/TinyASR`; the code is `dkaraush/tinyasr` (vendored with its Apache-2.0 `LICENSE`).
 
 ## Session 1. Speech service runs locally (`services/asr`, Rust)
 
@@ -77,6 +108,37 @@ None yet: nothing is built (2026-12-29).
 - Owner records about 15 phrases: ua / ru / en questions, model names ("Шкода Октавія"), mileage, plates read aloud.
 - Small `services/asr/scripts/bench.mjs`: text, time and memory for 5 / 15 / 30 s clips on 1 and 2 threads, plus silence (issue #29: invented words). Results go into `docs/voice-plan.md`, including exactly how plates and numbers are written.
 - **GO:** most questions need no correction, and a 10 s clip takes under 2 s on 2 CPUs. **Otherwise stop** and report; the alternative is `whisper-small` in the same container shape (heavier).
+
+**Result (2026-12-31): GO.** `pnpm asr:record` (phrases in `services/asr/scripts/phrases.json`), `pnpm asr:bench` (writes `services/asr/eval/results.md`, gitignored). Measured on the dev x86_64 machine, limited to 2 CPUs, with 15 phrases from one speaker, one take, webcam microphone.
+
+| Clip | 1 thread | 2 threads | Peak memory |
+| ---- | -------- | --------- | ----------- |
+| 5 s  | 0.10 s   | 0.08 s    | 70-72 MiB   |
+| 10 s | 0.20 s   | 0.16 s    | 74-78 MiB   |
+| 15 s | 0.31 s   | 0.22 s    | 76-79 MiB   |
+| 30 s | 0.81 s   | 0.53 s    | 92 MiB      |
+
+Silence, white noise and low hum, up to 30 s: empty text in uk, ru and en.
+
+**Questions** (10 phrases without a plate): 7 need no correction (uk-01, 02, 06, 07, ru-01, 02, 04), one has a small slip that keeps the meaning (en-01 "models three"), uk-05 has a broken model name ("Mazdus 6" for Mazda 6), en-03 is wrong at the end ("X5X5", "goodbye" for "good buy"). The raw word error rate (45.8 %) is misleading: it counts correct digits and Latin brand names as errors.
+
+**Plates: 1 of 5 usable.** Raising the volume by 18 dB changed nothing.
+
+| Said                              | Recognised                       |
+| --------------------------------- | -------------------------------- |
+| Перевір номер АА 1234 ВВ.         | Перевір номер АА 1234Б.          |
+| ...з номером КА нуль нуль сім ІХ? | ...з номером КА007? IX. (usable) |
+| ВН сорок п'ять шістдесят сім СК   | BH45, 67.                        |
+| Проверь номер ВС 7777 АН.         | Проверь номер в С4 АН.           |
+| Check the plate AE 0505 KM.       | Check the blade AEO505km...      |
+
+**How it writes:**
+
+- Numbers as digits: "2018 року", "200 тисяч", "145000" (no separator), "1,5" for "один и пять"; English "120,000".
+- uk / ru speech: brand and model names usually in Latin ("Volkswagen Passat", "Toyota Camry", "Reno Duster"), sometimes not ("шкода Октавія").
+- Plates: letters in Cyrillic or Latin, mixed between runs of text; digits glued to letters; punctuation can fall inside ("КА007? IX."); letters get lost or merged, and 0 can become O.
+
+Minimum CPU features: **not checked.** The build sets no `target-cpu`, so the compiler targets baseline x86-64; whether the library picks faster kernels at run time was not verified. Smoke test on the VPS in session 6.
 
 ## Session 3. Harden the service, local stack
 

@@ -22,6 +22,8 @@ export const UPLOAD_LIMITS = {
   recognizePhoto: { minBytes: MIN_PHOTO_BYTES, maxBytes: 4 * MIB },
   /** `/api/shares`: a photo to share (re-encoded server side to a much smaller copy). */
   sharePhoto: { minBytes: MIN_PHOTO_BYTES, maxBytes: 3 * MIB },
+  /** `/api/speech/transcribe`: a 16 kHz mono 16-bit WAV; 30 s is about 940 KiB. */
+  speechAudio: { minBytes: 8 * KIB, maxBytes: MIB },
   /** Fun cards: a photo picked on the device, never uploaded (a phone original is fine, it is shrunk locally). */
   funCardPhoto: { minBytes: MIN_PHOTO_BYTES, maxBytes: 20 * MIB }
 } as const satisfies Record<string, ByteRange>
@@ -31,7 +33,8 @@ export type UploadKind = keyof typeof UPLOAD_LIMITS
 /** `/api` multipart routes: the largest file any of them accepts. This is the `@fastify/multipart` `fileSize` cap in `main.ts`. */
 export const API_MULTIPART_MAX_BYTES = Math.max(
   UPLOAD_LIMITS.recognizePhoto.maxBytes,
-  UPLOAD_LIMITS.sharePhoto.maxBytes
+  UPLOAD_LIMITS.sharePhoto.maxBytes,
+  UPLOAD_LIMITS.speechAudio.maxBytes
 )
 
 /** The browser's JPEG encoder steps quality down until a photo is under this (`apps/web/src/lib/image-encode.ts`). */
