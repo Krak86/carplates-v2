@@ -7,6 +7,7 @@ import { ChatUpstreamError } from './chat-provider.js'
 import type { ChatProvider } from './chat-provider.js'
 import { retrieve, sources } from './chat-retrieval.js'
 import type { ChatRetrieval } from './chat-retrieval.js'
+import { lastQuestion, topicLinks } from './chat-topics.js'
 import type { ChatTrace } from './chat-trace.js'
 import type { ChatToolResult } from './chat-tools.js'
 import type { GeminiPort } from './gemini-client.js'
@@ -56,7 +57,8 @@ export class GeminiChatProvider implements ChatProvider {
       trace.chunkIds = hits.map(h => h.docId)
       trace.distances = hits.map(h => h.distance)
     }
-    const system = buildSystemPrompt(request.lang, (this.options.today ?? isoToday)(), hits)
+    const topics = topicLinks(request.lang, lastQuestion(request))
+    const system = buildSystemPrompt(request.lang, (this.options.today ?? isoToday)(), hits, topics)
     const contents = toContents(request.messages)
     const toolSources: ChatSource[] = []
     let toolCalls = 0
@@ -100,7 +102,7 @@ export class GeminiChatProvider implements ChatProvider {
     }
 
     await this.budget.record({ toolCalls })
-    const links = sources(hits, toolSources)
+    const links = sources(hits, toolSources, topics)
     if (links.length > 0) yield { type: 'sources', sources: links }
   }
 

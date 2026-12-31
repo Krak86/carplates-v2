@@ -1272,6 +1272,7 @@ Plan, decisions and measurements: `docs/local-llm-plan.md`. Deploy: `docs/deploy
 
 - **Modes:** `gemini` (default), `local`, `gemini_first`, `local_first`. `LOCAL_LLM_URL` points at llama-server (VPS compose service `llm`; LM Studio in dev), `AI_CHAT_LOCAL_TIMEOUT_MS` limits the wait.
 - **Routing:** switches only before the first word; after 3 failures the local model is skipped for 5 minutes. The local model answers from our texts only: `NO_ANSWER` (and translated or sentence-form refusals, `isNoAnswer` in `packages/ai`) passes the question on; a live-data question that cannot be looked up gets a fixed ua / ru / en reply with links.
+- **Topic pages** (2026-12-31, `chat/chat-topics.ts`): a fixed keyword map (ua / ru / en) from a question to `/safety`, `/fuel`, `/road-safety`, `/alarms`, `/wanted`, `/auctions`, `/customs` (max 2), `/stats` only when none of those match. In every mode the links follow the tool links and replace the retrieved help pages; Gemini's prompt tells it to name the page when it has no data; the fixed reply says the chat does not have the information and links the page (a plate / VIN link still wins). A new data page = a new row in `TOPICS` and a case in `chat-topics.test.ts`.
 - **UI and traces:** `model` / `fixed_reply` stream events drive the Local / Cloud chip and the joining colleague; `app.chat_traces` keeps provider, model and fallback reason, shown on the admin Chat quality tab.
 
 ## WordPress plugin and demo site (`apps/wp-carsua`, Phase 7; 2026-12-28)

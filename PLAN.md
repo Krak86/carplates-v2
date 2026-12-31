@@ -2409,3 +2409,11 @@ Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + s
 ## AI and models page (`/ai`, 2026-12-31) ✅ built, awaiting deploy
 
 - [ ] After deploy (`api`, `web`): `/ai` loads in ua / ru / en with its SEO title and appears in the sitemap.
+
+## Chat topic page links (2026-12-31)
+
+✅ Questions about data pages the chat has no text for get a link to the page (`docs/features-reference.md` "Chat model routing").
+
+After deploy:
+
+- [ ] Ask the chat "Статистика по краштестам. Кіасід." on prod: the answer names the page and the first link is `/safety`.

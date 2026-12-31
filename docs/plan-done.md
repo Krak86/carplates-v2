@@ -5736,3 +5736,8 @@ container monitoring, the `/ai` page and the fun card photo tools. Per-feature w
 - Releases (2026-12-31): partner avatar, containers on `/admin`, the About update.
 - README: partner portal, `/ai`, fun cards, container monitoring, `services/asr` and `services/dotnet`.
 - `CLAUDE.md`: layout lists all three services; the file-naming convention moved to the `new-technology` skill.
+
+## Chat: topic page links (2026-12-31)
+
+A question about crash test statistics got "no information" with links to unrelated help pages. `chat/chat-topics.ts` now maps
+such subjects to the site's own pages (no corpus change, no re-index). Unit-tested; not tried against a real model.

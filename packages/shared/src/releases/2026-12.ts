@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2204',
+    version: 'v2.2207',
     items: [
+      item(
+        'improved',
+        'Асистент: на запитання про краш-тести, паливо, ДТП, тривоги, розшук, аукціони чи розмитнення дає посилання на відповідну сторінку',
+        'Ассистент: на вопросы о краш-тестах, топливе, ДТП, тревогах, розыске, аукционах или растаможке даёт ссылку на соответствующую страницу',
+        'Assistant: questions about crash tests, fuel, road crashes, air raid alerts, wanted vehicles, auctions or customs get a link to the matching page'
+      ),
       item(
         'new',
         'Жартівливі картки: тло фото можна замінити на біле, сіре або блакитне. Обробка відбувається на вашому пристрої',
