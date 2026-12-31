@@ -575,7 +575,7 @@ Idea round: put the registry stats on the map and in diagrams, and add small can
 3. ✅ **Map modes** (2026-10-29) - `?logos=1&mode=brand|model|fuel|origin|ev` select on `/stats`; `registry.stats_region_facet` (migration 0080), `region-facet-stats.ts`, `GET /api/stats/region-facets`, `regionFacetStatsQuery`. EV share = electric fleet share from the fuel rows. Open: `releases.ts` / About once deployed.
 4. ✅ **Shareable plate card PNG** (2026-10-29, built and browser-checked) - canvas card (plate, brand logo, region flag, year, one fact) through the `renderChartPng` pipeline; button
    on the result card; link previews stay API-side (`apps/api/src/spa/`).
-5. ✅ **Games hub `/play` + quizzes** (built 2026-10-29, write-up plan-done "Games hub /play"; region and higher-lower browser-checked, logo quiz / end screen / phone not yet) (decided 2026-10-29: own route `/play`) - a hub listing every game (quizzes, the racer `/race` and `/relax`, later ones) as cards, plus the quiz itself:
+5. ✅ **Games hub `/play` + quizzes** (2027-01-01: Koleya 67 added to "Play elsewhere") (built 2026-10-29, write-up plan-done "Games hub /play"; region and higher-lower browser-checked, logo quiz / end screen / phone not yet) (decided 2026-10-29: own route `/play`) - a hub listing every game (quizzes, the racer `/race` and `/relax`, later ones) as cards, plus the quiz itself:
    "guess the region from the plate" on `StatsMap`, then logo quiz and higher/lower from `stats/top`. Streak and best score in localStorage first, accounts later.
    Cross links both ways: `/stats` map, `/read/plates`, the result-card region line and the racer banner link to `/play`; the quiz end screen links to `/stats`, `/read/plates`, `/race`
    and a plate lookup; a score can be shared as a picture (`renderPlateCardPng` / `renderChartPng`). New public route checklist: CLAUDE.md (`ROUTE_TITLE_KEYS`, `STATIC_PAGES` ua/ru/en, sidebar, About, releases).
@@ -1031,7 +1031,7 @@ Group 1 dimension callouts + garage-fit -> Group 3 (existing order). Owner says 
       env `TELEGRAM_BOT_TOKEN` + `TELEGRAM_WEBHOOK_SECRET` in `env.ts`, `deploy-api.yml`, `docs/deploy.md`; `@Throttle` on the webhook plus a per-user
       limit; reply language from `language_code` (ua/ru/en); rows with `plate = null` resolve by VIN; honest "not found" with a site link; no owner
       personal data. Tests: update parsing and reply formatting. Owner creates the bot in @BotFather. Estimate about 1 day for text replies.
-- [ ] **Compare two vehicles `/compare`** — **phase 1 (core) done 2026-10-30** (route, plate/VIN/model resolver, mirrored pruned table, coverage strip, chips); phase 2 done 2026-10-30 (adds ranges, stars, CO2 scale, price / MOT curves, generations timeline, fit verdicts, PNG; open: depreciation and registrations curves); phase 3 export core done (`CompareExportButton`; open: pictures and the new blocks in docx/pdf); phase 4 client side done (tray, slot B suggestions, saved comparisons; **2026-11-06: queue persisted in localStorage with an add / remove + Compare chip on plate, VIN, favourites and history, Latin share links, link preview + OG card for a pair**; open: indexable pairs, `GET /api/compare`, `/read` embeds). Exactly 2 vehicles;
+- [ ] **Compare two vehicles `/compare`** — **phase 1 (core) done 2026-10-30** (route, plate/VIN/model resolver, mirrored pruned table, coverage strip, chips); phase 2 done 2026-10-30 (adds ranges, stars, CO2 scale, price / MOT curves, generations timeline, fit verdicts, PNG; open: depreciation and registrations curves); phase 3 export core done (`CompareExportButton`; open: pictures and the new blocks in docx/pdf); phase 4 client side done (tray, slot B suggestions, saved comparisons; 2026-12-31: mirrored car A | measure | car B layout in every block; **2026-11-06: queue persisted in localStorage with an add / remove + Compare chip on plate, VIN, favourites and history, Latin share links, link preview + OG card for a pair**; open: indexable pairs, `GET /api/compare`, `/read` embeds). Exactly 2 vehicles;
       input per slot = plate, VIN or model ref (so any vehicle we hold data for, not only catalog models). Mirrored table that hides rows
       with no data on either side, radars (fixed scales, only axes both cars have), mirrored/dumbbell/share bars, depreciation and MOT curves,
       size blueprint overlay, generated difference sentences, export like "Copy all info", "Compare" chip on the plate/VIN card and catalog
@@ -1974,7 +1974,7 @@ Admin-only `/admin/parking` page: on-demand snapshot from 2 home cameras (Reolin
 Novelty UA driver licence / техпаспорт / ОСЦПВ cards with editable random text, photo upload, PNG / PDF / "scan" export and a drunk-mode tilt; always watermarked. Boundary rules, URLs, libraries and steps: [docs/fun-cards-plan.md](docs/fun-cards-plan.md).
 
 - [x] ✅ Fun cards photo: on-device background removal (MODNet, 2026-12-31); write-up `docs/plan-done.md` "Fun cards: photo background"
-  - [ ] After deploy (owner): on a real phone upload a portrait, pick a background; no `csp` or console errors.
+  - [ ] After deploy (owner): on a real phone upload a portrait, pick a background (the small preview beside the choices changes too); no `csp` or console errors.
 - [x] ✅ Fun cards photo: on-device face picker (YuNet) and auto colour (2026-12-31); write-up `docs/plan-done.md` "Fun cards: face picker and auto colour"
 - [ ] After deploy: on carsua.app `/fun-cards?doc=licence` upload a photo with people on desktop and a phone - faces are listed (checks the CSP and the model download)
 - [x] ✅ Fun cards (`/fun-cards`, `/read/driver-docs`) built, steps 1-10 (2026-12-11); write-up `docs/plan-done.md` "Fun cards `/fun-cards`", conventions `features-reference.md` "Fun cards". Open: sync with a real sign-in, guide banner (`docs/fun-cards-plan.md` "Open items")
@@ -2420,6 +2420,25 @@ Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + s
 
 - ✅ **Where and why each external service is used**, linked to containers - see plan-done "Admin dashboards: what each service is for".
 - ✅ **Server tab: chart read-out, coloured request path chips, bar captions** - see plan-done "Admin server tab: chart read-out, request path chips, bar captions".
+
+## NHTSA recalls and complaints offline (2026-12-31) ✅ built, awaiting deploy
+
+Details: `docs/plan-done.md`.
+
+- [x] Committed as `10708ff2`. Build, type-check, lint, `lint:types`, `format:check`, `test` (5048), `test:int` (111) and `e2e:fast` (106) passed. The VIN page and `/compare` were checked locally in a browser (2018 Camry).
+- [x] Checked in a browser at 390px in Ukrainian: a plate-number page (`BE4384EK`), US recalls and complaints.
+- [x] (2027-01-01) `/compare` checked at 390px in Ukrainian; it showed the two bugs in "Ukrainian plural forms" below.
+- [x] Unrelated, seen on that check: the React duplicate-key error for the two "Other Engine Info" rows is fixed.
+- [ ] Before the deploy (owner, optional): a healthchecks.io check `nhtsa-odi` (period 7 d, grace 1 d); its URL is the **Environment** `production` **secret** `HC_PING_NHTSA_ODI`.
+- [ ] After deploy (`api`, `web`, `ingest`), at once (the US blocks are hidden until then): `bash /opt/carsua/compose/run-ingest.sh nhtsa-odi`; the job ends `ok` and was not killed by the 2 GB limit.
+- [ ] After deploy, prod check: a VIN / plate page of a 2018 Camry shows US recalls and complaints; `/compare` loads; `/data-status` lists the NHTSA row with a count; safety stars still load.
+
+## Ukrainian plural forms and compare labels (2027-01-01) ✅ built, awaiting deploy
+
+Details: `docs/plan-done.md`.
+
+- [x] The raw `ua` code no longer reaches `Intl` in `AlarmBackground.tsx`, `lib/export-news.ts`, `OperStatusSelect.tsx` and `AdminUsersTab.tsx` (`toIntlLocale`).
+- [ ] After deploy (`web`), prod check in a browser set to English, `?lang=ua`: `/compare` with two cars says "рядків" (not "рядка") for 5+ hidden rows, and no row label leaves the middle column on a phone.
 
 ## Chat topic page links (2026-12-31)
 

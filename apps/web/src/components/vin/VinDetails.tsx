@@ -35,8 +35,9 @@ export default function VinDetails({ results }: Props): ReactNode {
           }
         >
           <dl className="divide-y divide-[var(--color-border)]">
-            {rows.map(r => (
-              <VinFieldRow key={r.variable} row={r} />
+            {rows.map((r, i) => (
+              // NHTSA repeats some names ("Other Engine Info")
+              <VinFieldRow key={`${r.variable}-${i}`} row={r} />
             ))}
           </dl>
         </VinToggleSection>

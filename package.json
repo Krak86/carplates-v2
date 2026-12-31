@@ -198,6 +198,7 @@
     "export:wikispecs:csv": "pnpm --filter @carplates/scripts export:wikispecs:csv",
     "export:generations:csv": "pnpm --filter @carplates/scripts export:generations:csv",
     "ingest:ca-recalls": "pnpm --filter @carplates/scripts ingest:ca-recalls",
+    "ingest:nhtsa-odi": "pnpm --filter @carplates/scripts ingest:nhtsa-odi",
     "ingest:wanted": "pnpm --filter @carplates/scripts ingest:wanted",
     "ingest:wanted-plates": "pnpm --filter @carplates/scripts ingest:wanted-plates",
     "ingest:auctions": "pnpm --filter @carplates/scripts ingest:auctions",

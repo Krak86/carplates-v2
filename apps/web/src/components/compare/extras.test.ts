@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildCo2Marks, buildDumbbells, buildGantt, buildStarRows, motCurves, priceCurves } from './extras'
+import { buildCo2Marks, buildRanges, buildGantt, buildStarRows, motCurves, priceCurves } from './extras'
 import type { CompareLoaded } from './types'
 
 const empty = (over: Partial<CompareLoaded> = {}): CompareLoaded => ({
@@ -22,38 +22,13 @@ const empty = (over: Partial<CompareLoaded> = {}): CompareLoaded => ({
 const rdwWith = (specs: Record<string, unknown>, priceByYear?: { year: number; priceEur: number }[]) =>
   ({ specs: { n: 500, ...specs }, priceByYear }) as unknown as NonNullable<CompareLoaded['rdw']>
 
-describe('buildDumbbells', () => {
-  it('needs a real range for both cars and shares one axis', () => {
+describe('buildRanges', () => {
+  it('needs a real range for both cars', () => {
     const a = empty({ rdw: rdwWith({ powerKw: { min: 60, median: 80, max: 100 } }) })
     const b = empty({ rdw: rdwWith({ powerKw: { min: 90, median: 120, max: 150 } }) })
-    const [power] = buildDumbbells([a, b])
-    expect(power).toMatchObject({ key: 'power', axisMin: 0, axisMax: 150 })
-    expect(buildDumbbells([a, empty()])).toEqual([])
-  })
-
-  it('zooms a row whose cars span a sliver of the group axis and keeps towing off the masses axis', () => {
-    const a = empty({
-      rdw: rdwWith({
-        wheelbaseCm: { min: 260, median: 262, max: 267 },
-        lengthCm: { min: 400, median: 430, max: 450 },
-        massKg: { min: 1000, median: 1200, max: 1500 },
-        towBrakedKg: { min: 1000, median: 1200, max: 1500 }
-      })
-    })
-    const b = empty({
-      rdw: rdwWith({
-        wheelbaseCm: { min: 282, median: 283, max: 283.5 },
-        lengthCm: { min: 470, median: 490, max: 500 },
-        massKg: { min: 1500, median: 1700, max: 2000 },
-        towBrakedKg: { min: 1000, median: 1500, max: 2500 }
-      })
-    })
-    const rows = Object.fromEntries(buildDumbbells([a, b]).map(d => [d.key, d]))
-    expect(rows.wheelbase).toMatchObject({ zoomed: true })
-    expect(rows.wheelbase?.axisMin).toBeGreaterThan(200)
-    expect(rows.length).toMatchObject({ zoomed: false, axisMin: 0, axisMax: 500 })
-    expect(rows.mass).toMatchObject({ zoomed: false, axisMax: 2000 })
-    expect(rows.towBraked).toMatchObject({ zoomed: false, axisMax: 2500 })
+    const [power] = buildRanges([a, b])
+    expect(power).toMatchObject({ key: 'power', ranges: [{ median: 80 }, { median: 120 }] })
+    expect(buildRanges([a, empty()])).toEqual([])
   })
 })
 

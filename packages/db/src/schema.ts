@@ -1121,6 +1121,62 @@ export const caRecallModels = registry.table(
 )
 export type CaRecallModelInsert = typeof caRecallModels.$inferInsert
 
+/** NHTSA recall campaigns from the ODI bulk file (US, public domain); the covered vehicles are in `nhtsaRecallModels`. */
+export const nhtsaRecalls = registry.table('nhtsa_recalls', {
+  campaignNo: text('campaign_no').primaryKey(),
+  reportedAt: date('reported_at'),
+  summary: text('summary'),
+  consequence: text('consequence'),
+  remedy: text('remedy'),
+  parkIt: boolean('park_it').notNull().default(false),
+  parkOutside: boolean('park_outside').notNull().default(false),
+  ota: boolean('ota').notNull().default(false)
+})
+export type NhtsaRecallInsert = typeof nhtsaRecalls.$inferInsert
+
+export const nhtsaRecallModels = registry.table(
+  'nhtsa_recall_models',
+  {
+    makeKey: text('make_key').notNull(),
+    modelKey: text('model_key').notNull(),
+    modelYear: smallint('model_year').notNull(),
+    campaignNo: text('campaign_no').notNull(),
+    component: text('component'),
+    producer: text('producer')
+  },
+  t => [
+    primaryKey({ columns: [t.makeKey, t.modelKey, t.modelYear, t.campaignNo] }),
+    index('ix_nhtsa_recall_models_campaign_no').on(t.campaignNo)
+  ]
+)
+export type NhtsaRecallModelInsert = typeof nhtsaRecallModels.$inferInsert
+
+/** NHTSA owner complaints aggregated per vehicle at ingest (counts only). */
+export const nhtsaComplaintStats = registry.table(
+  'nhtsa_complaint_stats',
+  {
+    makeKey: text('make_key').notNull(),
+    modelKey: text('model_key').notNull(),
+    modelYear: smallint('model_year').notNull(),
+    total: integer('total').notNull(),
+    crashes: integer('crashes').notNull(),
+    fires: integer('fires').notNull(),
+    injuries: integer('injuries').notNull(),
+    deaths: integer('deaths').notNull(),
+    latestFiled: date('latest_filed'),
+    components: jsonb('components').$type<{ name: string; count: number }[]>().notNull()
+  },
+  t => [primaryKey({ columns: [t.makeKey, t.modelKey, t.modelYear] })]
+)
+export type NhtsaComplaintStatInsert = typeof nhtsaComplaintStats.$inferInsert
+
+/** Successful SafetyRatings API answers; validated with the shared schema on read. */
+export const nhtsaRatingsCache = registry.table('nhtsa_ratings_cache', {
+  cacheKey: text('cache_key').primaryKey(),
+  response: jsonb('response').notNull(),
+  fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow()
+})
+
 /**
  * A vehicle wanted for unlawful taking (National Police open data, CC BY). The feed lists only current records, so a row that
  * leaves it keeps its history: `resolvedAt` set = no longer wanted (found or cancelled). `plate` is normalized, `vin` is

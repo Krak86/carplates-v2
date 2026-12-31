@@ -5,8 +5,32 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2211',
+    version: 'v2.2219',
     items: [
+      item(
+        'improved',
+        'Жартівливі картки: на телефоні поруч із вибором тла видно маленький перегляд фото, а поки тло замінюється - індикатор завантаження',
+        'Шуточные карточки: на телефоне рядом с выбором фона видно маленький предпросмотр фото, а пока фон заменяется - индикатор загрузки',
+        'Fun cards: on a phone a small preview of the photo now sits next to the background choice, and a spinner shows while the background is being replaced'
+      ),
+      item(
+        'improved',
+        'Порівняння авто: перше авто ліворуч, друге праворуч у всіх блоках, а замість смуг діапазонів - типове значення та "від - до"',
+        'Сравнение авто: первое авто слева, второе справа во всех блоках, а вместо полос диапазонов - типичное значение и "от - до"',
+        'Compare: the first car is on the left and the second on the right in every block, and the range tracks are now a typical value with "from - to"'
+      ),
+      item(
+        'improved',
+        'Поле пошуку: поки воно порожнє, мікрофон стоїть біля правого краю, а підказка має більше місця',
+        'Поле поиска: пока оно пустое, микрофон стоит у правого края, а подсказке достаётся больше места',
+        'Search field: while it is empty the microphone sits at the right edge, leaving more room for the placeholder'
+      ),
+      item(
+        'improved',
+        'Відкликання та скарги власників у США тепер відкриваються одразу й не зникають, коли сервер NHTSA не відповідає',
+        'Отзывные кампании и жалобы владельцев в США теперь открываются сразу и не пропадают, когда сервер NHTSA не отвечает',
+        'US recalls and owner complaints now open at once and no longer disappear when the NHTSA server is not answering'
+      ),
       item(
         'improved',
         'Адмін-панель: графіки сервера показують значення під курсором, блоки шляху запиту стали кольоровими й відкривають свій контейнер, а смуги підписані',

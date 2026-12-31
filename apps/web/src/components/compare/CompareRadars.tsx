@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import CompareSectionHeading from './CompareSectionHeading'
 import { toIntlLocale } from '@/lib/intl'
 import { useRegionLabel } from '@/lib/region-label'
 
+import CompareMirrorHead from './CompareMirrorHead'
+import CompareSectionHeading from './CompareSectionHeading'
 import { formatWithUnit } from './format'
 import type { FormatContext } from './format'
+import { SIDE_ALIGN, sideEdge } from './mirror'
 import { MIN_RADAR_AXES } from './radar'
 import type { Radar, RadarAxis } from './radar'
 import { SIDE_COLOR } from './visuals'
@@ -161,33 +163,21 @@ function RadarData({ radar, names, ctx }: { radar: Radar; names: Props['names'];
   return (
     <details open className="mt-1 text-sm">
       <summary className="cursor-pointer text-[var(--color-primary)]">{t('compare.radar.data')}</summary>
-      <table className="mt-1 w-full border-collapse">
+      <table className="mt-1 w-full table-fixed border-collapse">
         <caption className="sr-only">{t(`compare.radar.${radar.id}`)}</caption>
-        <thead>
-          <tr>
-            <th scope="col" className="sr-only">
-              {t('compare.column.measure')}
-            </th>
-            {names.map((name, side) => (
-              <th
-                key={side}
-                scope="col"
-                className="pl-2 text-left font-semibold"
-                style={{ borderBottom: `3px solid ${SIDE_COLOR[side as 0 | 1]}` }}
-              >
-                {name}
-              </th>
-            ))}
-          </tr>
-        </thead>
+        <CompareMirrorHead names={names} middle={t('compare.column.measure')} />
         <tbody>
           {radar.axes.map(axis => (
             <tr key={axis.row.id} className="border-b border-[var(--color-border)]/50">
-              <th scope="row" className="py-1 pr-2 text-left font-normal text-[var(--color-muted)]">
+              <td className={SIDE_ALIGN[0]} style={sideEdge(0)}>
+                {formatWithUnit(axis.row, axis.rawA, ctx)}
+              </td>
+              <th scope="row" className="px-2 py-1 text-center font-normal text-[var(--color-muted)]">
                 {t(axis.row.labelKey)}
               </th>
-              <td className="pl-2">{formatWithUnit(axis.row, axis.rawA, ctx)}</td>
-              <td className="pl-2">{formatWithUnit(axis.row, axis.rawB, ctx)}</td>
+              <td className={SIDE_ALIGN[1]} style={sideEdge(1)}>
+                {formatWithUnit(axis.row, axis.rawB, ctx)}
+              </td>
             </tr>
           ))}
         </tbody>

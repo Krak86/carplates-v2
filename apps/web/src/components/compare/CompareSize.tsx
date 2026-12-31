@@ -17,6 +17,7 @@ import CompareSectionHeading from './CompareSectionHeading'
 import CompareSizeDim from './CompareSizeDim'
 import { parseSizeParams } from './compare-share'
 import type { ShareState } from './compare-share'
+import { SIDE_ALIGN, sideEdge } from './mirror'
 import { OVERLAY_MODES, VIEW_CHOICES, buildScene, drawnCar, viewsFor } from './size-overlay'
 import type { DrawnCar, OverlayMode, Panel, ViewChoice } from './size-overlay'
 import { SIDE_COLOR } from './visuals'
@@ -399,9 +400,9 @@ export default function CompareSize({ sizes, names }: Props): ReactNode {
             </span>
           </label>
         )}
-        <ul className="mt-2 space-y-1 text-sm">
+        <ul className="mt-2 grid grid-cols-2 text-sm">
           {cars.map((car, i) => (
-            <li key={i} style={{ borderLeft: `3px solid ${SIDE_COLOR[i as 0 | 1]}`, paddingLeft: 8 }}>
+            <li key={i} className={SIDE_ALIGN[i as 0 | 1]} style={sideEdge(i as 0 | 1)}>
               <span className="font-semibold">{names[i as 0 | 1]}</span>
               <span className="text-[var(--color-muted)]">
                 {' '}

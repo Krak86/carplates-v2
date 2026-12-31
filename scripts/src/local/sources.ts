@@ -80,6 +80,7 @@ export const SOURCES: readonly Source[] = [
     exportScript: 'export:ca-recalls:csv',
     note: '~200 MB download'
   }),
+  job('nhtsa-odi', 'feeds', 'ingest:nhtsa-odi', { minutes: 5, note: '~400 MB download' }),
   job('theft-stats', 'feeds', 'db:refresh-theft-stats', { minutes: 10, note: 'after wanted; needs the registry' }),
 
   // Open datasets and APIs re-downloaded in full (no page crawling). Their seed CSVs already hold a recent copy.

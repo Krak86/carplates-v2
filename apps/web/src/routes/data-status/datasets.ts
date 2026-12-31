@@ -137,6 +137,15 @@ export const DATASETS: readonly Dataset[] = [
     refreshedOn: '2026-10-10'
   },
 
+  {
+    id: 'nhtsaOdi',
+    name: 'NHTSA: recalls and owner complaints (US)',
+    cadence: 'weekly',
+    job: 'nhtsa-odi',
+    addedOn: '2026-12-31',
+    refreshedOn: '2026-12-31'
+  },
+
   // Refreshed by hand, then exported to a seed CSV
   { id: 'euroncap', name: 'Euro NCAP', to: '/safety', cadence: 'halfYearly', refreshedOn: '2026-10-13' },
   { id: 'jncap', name: 'JNCAP / NASVA', to: '/safety', cadence: 'halfYearly', refreshedOn: '2026-10-13' },
@@ -244,6 +253,6 @@ export const DATASETS: readonly Dataset[] = [
   },
 
   // Asked per request
-  { id: 'nhtsa', name: 'NHTSA: VIN decoding, recalls, ratings', cadence: 'live' },
+  { id: 'nhtsa', name: 'NHTSA: VIN decoding, crash-test ratings', cadence: 'live' },
   { id: 'carapis', name: 'CarAPIS: cars for sale (Auto.ria, European marketplaces)', to: '/cars', cadence: 'live' }
 ]

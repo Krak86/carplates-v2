@@ -6,6 +6,15 @@ the car reviews/videos/3D/360°/press family, fuel-economy design notes, the Wik
 planned work stays in `PLAN.md`. When an item finishes, move its write-up here
 and leave a one-line ✅ entry in the PLAN.md backlog.
 
+## NHTSA recalls and complaints offline (2026-12-31)
+
+Why: on 2026-12-16 api.nhtsa.gov answered in 5-30 s or 502/504, the 10 s timeout turned that into 502, the web blocks hid, and the in-memory cache was lost on each restart.
+
+- Recalls and complaints: three tables (migration 0125) loaded weekly by job `nhtsa-odi`; safety ratings: persistent Postgres cache. Conventions: features-reference "NHTSA recalls + complaints".
+- Checked against the live API (Camry 2018, Mazda3 2014, Model 3 2019): the same campaign lists; complaint, crash, fire, injury and death counts equal except one extra complaint for Model 3.
+- Local load: 26,339 campaigns, 161,520 vehicle links, 31,912 complaint vehicles, about 108 MB of tables, about 90 s, 1.1 GB peak with a 900 MB heap (the file is folded in four passes by model year).
+- Terms: US government work; NHTSA's site refused automated reading, so this rests on search results of its Terms of Use page. The logo is restricted and not used in new places. Investigations (`FLAT_INV.zip`) were not loaded: no feature reads them.
+
 ## Admin server tab: chart read-out, request path chips, bar captions (2026-12-31)
 
 Both charts show time and value under the pointer (also arrow keys). The request path lists every service as its own chip, coloured by group; a chip opens and scrolls to the container row. Tile and container progress bars are captioned.
@@ -5750,3 +5759,28 @@ such subjects to the site's own pages (no corpus change, no re-index). Unit-test
 
 - Dashboards tab rows expand: where and why the app uses the service (ua/ru/en, served by `GET /api/admin/links`) and the related images, which open in the Server tab.
 - Server tab container details list the external services related to the container.
+
+## Compare: mirrored two-car layout (2026-12-31)
+
+The range tracks (min-max segments on a shared axis, plus "zoom" rows) did not read as a comparison. Every `/compare` block now
+reads car A left, measure in the middle, car B right: full table, parking and garages, safety and CO2, fleet shares, ranges,
+highlights, curve and radar value tables, size list. Ranges are a median, a "from - to" line and a bar from the middle;
+`buildDumbbells` became `buildRanges` without the axis and zoom logic.
+
+## Fun cards: photo preview on phones (2026-12-31)
+
+- Choosing a background on a phone showed no result: the card preview is far above the buttons. `fun-cards/PhotoThumb.tsx` copies the processed photo next to them (`lg:hidden`; the desktop preview is sticky). Key `funCards.photo.background.preview` (ua/ru/en). A spinner on the chosen button and over the thumbnail marks the matte being computed.
+
+## Ukrainian plural forms and compare labels on phones (2027-01-01)
+
+Found while checking /compare at 390px in Ukrainian. The app language code `ua` is not a locale, so i18next's
+`Intl.PluralRules('ua')` used the browser's default one; `i18n/index.ts` now maps the code (`plurals.test.ts`). Long labels
+overflowed the middle column of the compare table. `CustomsRoute.test.tsx` now pins the date: excise depends on the car's age,
+so the test failed from 1 January.
+
+Follow-up the same day: the alarm map's update time, news export dates, the operation filter counts and the admin user dates
+passed the raw `ua` code to `Intl`; they now use `toIntlLocale` (`export-news.test.ts`).
+
+## Koleya 67 in "Play elsewhere" (2027-01-01) ✅
+
+https://koleya67.space-home.website/ added as a new-tab tile on `/play`: its CSP has `frame-ancestors 'none'`, so it cannot be embedded.

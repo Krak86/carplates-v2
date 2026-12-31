@@ -656,7 +656,7 @@ export function wikiSpecsQuery(brand: string, model: string, year: number) {
   })
 }
 
-// NHTSA (US) recall campaigns for a model-year — live API behind the server's 7-day cache; kept in the offline 'safety' group.
+// NHTSA (US) recall campaigns for a model-year — served from our Postgres copy of the bulk files; kept in the offline 'safety' group.
 export function nhtsaRecallsQuery(make: string, model: string, year: number) {
   return queryOptions({
     queryKey: ['safety', 'nhtsa-recalls', make, model, year],
@@ -665,7 +665,7 @@ export function nhtsaRecallsQuery(make: string, model: string, year: number) {
   })
 }
 
-// NHTSA (US) owner-complaint summary for a model-year — live API behind the server's 30-day cache; offline 'safety' group.
+// NHTSA (US) owner-complaint summary for a model-year — served from our Postgres copy of the bulk files; offline 'safety' group.
 export function nhtsaComplaintsQuery(make: string, model: string, year: number) {
   return queryOptions({
     queryKey: ['safety', 'nhtsa-complaints', make, model, year],

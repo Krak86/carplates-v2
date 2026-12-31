@@ -623,6 +623,8 @@ remedy) are Dutch: **~11.4k distinct texts, ~1.66 M characters**. Translated wit
   - **fp16 batches > 1 hallucinate (repeated English)**: translate one segment at a time.
 - **Fallbacks if quality is not enough later:** a larger NLLB model, more glossary terms, Claude / DeepL as a higher-ranked engine (needs a key), Dutch only for a language.
 
+**Stage F, superseded 2026-12-31:** the live calls below were replaced by tables loaded from the ODI bulk files (`docs/features-reference.md` "NHTSA recalls + complaints"). The UI decisions still hold.
+
 **Stage F — done (2026-10-10): NHTSA recalls + owner complaints in the Recalls block.** Source: `api.nhtsa.gov` (public domain, no key), **live, no table, no ingest, no seed, no
 schedule row** — a bounded in-memory TTL cache in the API (recalls **7 days**, complaints **30 days**, 500 entries each, lost on restart; a failed call is a 502 and never cached).
 Built: `apps/api/src/nhtsa/` (`NhtsaService`, controller, `nhtsa-parse.ts` with Zod on the upstream payload), `GET /api/nhtsa/recalls?make&model&year` and

@@ -10,13 +10,14 @@ import { toIntlLocale } from '@/lib/intl'
 import { useRegionLabel } from '@/lib/region-label'
 import type { GuidePath } from '@/routes/read/links'
 
+import CompareMirrorHead from './CompareMirrorHead'
 import { formatWithUnit } from './format'
 import type { FormatContext } from './format'
 import { guidesByGroup } from './guides'
+import { SIDE_ALIGN, sideEdge } from './mirror'
 import { betterSide, isSame } from './rows'
 import type { CompareSection } from './rows'
 import type { CompareRow } from './types'
-import { SIDE_COLOR } from './visuals'
 
 type Props = {
   sections: readonly CompareSection[]
@@ -43,8 +44,12 @@ function GroupLabel({ group, exact }: { group: string; exact: boolean }): ReactN
 function RowLabel({ row }: { row: CompareRow }): ReactNode {
   const { t } = useTranslation()
   return (
-    <th scope="row" className="py-1.5 pr-2 text-left align-top text-base font-normal text-[var(--color-muted)]">
-      <span className="inline-flex flex-wrap items-center gap-1.5">
+    // Long Ukrainian words are wider than the middle column on a phone: smaller text there, hyphenation as the backstop.
+    <th
+      scope="row"
+      className="px-1 py-1.5 text-center align-top text-sm font-normal wrap-anywhere hyphens-auto text-[var(--color-muted)] sm:px-2 sm:text-base"
+    >
+      <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5">
         {t(row.labelKey)}
         {row.aboutKey && (
           <InfoPopover label={t('compare.about.label', { field: t(row.labelKey) })} title={t(row.labelKey)}>
@@ -68,11 +73,12 @@ function Cell({ row, side, ctx }: { row: CompareRow; side: 0 | 1; ctx: FormatCon
   return (
     <td
       className={cn(
-        'py-1.5 pl-2 align-top text-base',
+        'py-1.5 align-top text-base break-words',
+        SIDE_ALIGN[side],
         better && 'font-semibold',
         value === null && 'text-[var(--color-muted)]'
       )}
-      style={{ borderLeft: `3px solid ${SIDE_COLOR[side]}` }}
+      style={sideEdge(side)}
     >
       {formatWithUnit(row, value, ctx)}
       {better && (
@@ -107,7 +113,7 @@ function SectionBody({
         <th
           colSpan={3}
           scope="colgroup"
-          className="border-b border-[var(--color-border)] pt-4 pb-1 text-left text-lg font-semibold"
+          className="border-b border-[var(--color-border)] pt-4 pb-1 text-center text-lg font-semibold"
         >
           <GroupLabel group={section.group} exact={section.group === 'exact'} />
         </th>
@@ -121,8 +127,8 @@ function SectionBody({
       ) : (
         rows.map(row => (
           <tr key={row.id} className="border-b border-[var(--color-border)]/50">
-            <RowLabel row={row} />
             <Cell row={row} side={0} ctx={ctx} />
+            <RowLabel row={row} />
             <Cell row={row} side={1} ctx={ctx} />
           </tr>
         ))
@@ -130,7 +136,7 @@ function SectionBody({
       {!section.pending && guides.length > 0 && (
         <tr>
           <td colSpan={3} className="pt-1 pb-2">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               {guides.map(guide => (
                 <ReadGuideLink key={guide} guide={guide} className="mt-0" />
               ))}
@@ -142,7 +148,7 @@ function SectionBody({
   )
 }
 
-/** The mirrored table: label | car A | car B, one `<tbody>` per group. Rows are already pruned by `pruneRows`. */
+/** The mirrored table: car A | label | car B, one `<tbody>` per group. Rows are already pruned by `pruneRows`. */
 export default function CompareTable({ sections, names, diffOnly, electric }: Props): ReactNode {
   const { t, i18n } = useTranslation()
   const regionLabel = useRegionLabel()
@@ -156,28 +162,7 @@ export default function CompareTable({ sections, names, diffOnly, electric }: Pr
   return (
     <table className="w-full table-fixed border-collapse">
       <caption className="sr-only">{t('compare.tableCaption')}</caption>
-      <colgroup>
-        <col className="w-[34%]" />
-        <col className="w-[33%]" />
-        <col className="w-[33%]" />
-      </colgroup>
-      <thead>
-        <tr>
-          <th scope="col" className="sr-only">
-            {t('compare.column.measure')}
-          </th>
-          {names.map((name, side) => (
-            <th
-              key={side}
-              scope="col"
-              className="pb-1 pl-2 text-left text-base font-semibold break-words"
-              style={{ borderBottom: `3px solid ${SIDE_COLOR[side as 0 | 1]}` }}
-            >
-              {name}
-            </th>
-          ))}
-        </tr>
-      </thead>
+      <CompareMirrorHead names={names} middle={t('compare.column.measure')} />
       {sections.map(section => (
         <SectionBody
           key={section.group}

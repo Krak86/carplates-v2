@@ -1,6 +1,7 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
+import { toIntlLocale } from '@/lib/intl'
 import { addBreadcrumb } from '@/lib/telemetry'
 
 import { createMissingKeyHandler } from './missing-keys'
@@ -153,6 +154,12 @@ void i18n.use(initReactI18next).init({
   saveMissing: true,
   missingKeyHandler: (lngs, ns, key) => reportMissingKey(lngs, ns, key)
 })
+
+// `ua` is not a locale: `Intl.PluralRules('ua')` silently uses the browser's default one, so `_few` / `_many` never
+// matched for anyone whose browser is not Ukrainian or Russian. Plural forms are picked by the real code (`uk`).
+const plurals = i18n.services.pluralResolver
+const getRule = plurals.getRule.bind(plurals)
+plurals.getRule = (code: string, options?: object) => getRule(toIntlLocale(code), options)
 
 // Full slices registered, `${lang}:${slice}`, and delta slices, `${lang}:${slice}:delta`. Not `hasResourceBundle`: a delta is merged
 // into the `ua` bundle, which then exists without being complete, and a later switch to `ua` must still fetch the real thing.
