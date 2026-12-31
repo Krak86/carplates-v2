@@ -1,14 +1,11 @@
-import { applyPhotoAdjust, centreCrop, faceCrop } from './helpers'
+import { applyPhotoAdjust, suggestAdjust } from './helpers'
 import { PHOTO_ASPECT, type CropRect, type PhotoAdjust } from './types'
 
 /** The photo slot is drawn at 255x340 on the card; the working canvas is bigger so the export stays sharp. */
 const OUTPUT_HEIGHT = 480
 /** Uploads are shrunk to this long side before they are kept: smaller storage, cheaper crop, and the re-encode drops EXIF / GPS. */
 const MAX_SIDE = 1600
-
-// Shape Detection API: Chromium behind a flag / on some platforms, not in the DOM lib types.
-type FaceDetectorLike = { detect: (image: CanvasImageSource) => Promise<{ boundingBox: DOMRectReadOnly }[]> }
-type FaceDetectorCtor = new (options?: { maxDetectedFaces?: number; fastMode?: boolean }) => FaceDetectorLike
+const THUMB_SIZE = 96
 
 export function decodeImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -31,25 +28,28 @@ export function imageToBlob(image: HTMLImageElement): Promise<Blob> {
   })
 }
 
-/** The face box from the browser FaceDetector, or null when it is missing, finds nothing or throws. */
-async function detectFace(image: HTMLImageElement): Promise<CropRect | null> {
-  const Detector = (globalThis as { FaceDetector?: FaceDetectorCtor }).FaceDetector
-  if (!Detector) return null
-  try {
-    const faces = await new Detector({ maxDetectedFaces: 1, fastMode: true }).detect(image)
-    const box = faces[0]?.boundingBox
-    return box ? { x: box.x, y: box.y, width: box.width, height: box.height } : null
-  } catch {
-    return null
-  }
+/** A small square picture of one face, for the picker list. */
+export function faceThumb(image: HTMLImageElement, face: CropRect): string {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = THUMB_SIZE
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return ''
+  // Some margin around the box, so the thumbnail reads as a person.
+  const side = Math.min(Math.max(face.width, face.height) * 1.3, image.naturalWidth, image.naturalHeight)
+  const x = Math.min(Math.max(face.x + face.width / 2 - side / 2, 0), image.naturalWidth - side)
+  const y = Math.min(Math.max(face.y + face.height / 2 - side / 2, 0), image.naturalHeight - side)
+  ctx.drawImage(image, x, y, side, side, 0, 0, THUMB_SIZE, THUMB_SIZE)
+  return canvas.toDataURL('image/jpeg', 0.85)
 }
 
-/** Auto-crop: around the detected face when the browser can, else the centre 3:4. */
-export async function initialCrop(image: HTMLImageElement): Promise<CropRect> {
-  const face = await detectFace(image)
-  return face
-    ? faceCrop(face, image.naturalWidth, image.naturalHeight)
-    : centreCrop(image.naturalWidth, image.naturalHeight)
+/** The crop drawn to the 3:4 working canvas. */
+function drawCrop(image: HTMLImageElement, area: CropRect) {
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(OUTPUT_HEIGHT * PHOTO_ASPECT)
+  canvas.height = OUTPUT_HEIGHT
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  ctx?.drawImage(image, area.x, area.y, area.width, area.height, 0, 0, canvas.width, canvas.height)
+  return { canvas, ctx }
 }
 
 /** The cropped, lit photo as a 3:4 canvas: ready for `renderCard` (grayscale is applied here, not by the renderer). */
@@ -59,14 +59,26 @@ export function makePhotoCanvas(
   adjust: PhotoAdjust,
   grayscale: boolean
 ): HTMLCanvasElement {
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(OUTPUT_HEIGHT * PHOTO_ASPECT)
-  canvas.height = OUTPUT_HEIGHT
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  const { canvas, ctx } = drawCrop(image, area)
   if (!ctx) return canvas
-  ctx.drawImage(image, area.x, area.y, area.width, area.height, 0, 0, canvas.width, canvas.height)
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
   applyPhotoAdjust(pixels, adjust, grayscale)
   ctx.putImageData(pixels, 0, 0)
   return canvas
+}
+
+/** Colour values for the auto button, measured on the unadjusted crop; `face` is in source pixels. */
+export function autoColorFor(image: HTMLImageElement, area: CropRect, face: CropRect | null): PhotoAdjust | null {
+  const { canvas, ctx } = drawCrop(image, area)
+  if (!ctx) return null
+  const scale = canvas.height / area.height
+  return suggestAdjust(
+    ctx.getImageData(0, 0, canvas.width, canvas.height),
+    face && {
+      x: (face.x - area.x) * scale,
+      y: (face.y - area.y) * scale,
+      width: face.width * scale,
+      height: face.height * scale
+    }
+  )
 }

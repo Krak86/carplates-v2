@@ -62,8 +62,24 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
         </button>
         {photo.hasPhoto && (
           <>
-            <button type="button" className={BUTTON_CLASS} onClick={() => void photo.autoCrop()}>
+            <button
+              type="button"
+              className={BUTTON_CLASS}
+              disabled={photo.faceStatus === 'detecting'}
+              onClick={() => void photo.autoCrop()}
+            >
               {t('funCards.photo.autoCrop')}
+            </button>
+            <button
+              type="button"
+              className={BUTTON_CLASS}
+              disabled={photo.faceStatus === 'detecting'}
+              onClick={() => void photo.autoColor()}
+            >
+              {t('funCards.photo.autoColor')}
+            </button>
+            <button type="button" className={BUTTON_CLASS} onClick={photo.resetColor}>
+              {t('funCards.photo.reset')}
             </button>
             <button type="button" className={BUTTON_CLASS} onClick={photo.remove}>
               {t('funCards.photo.remove')}
@@ -71,6 +87,31 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
           </>
         )}
       </div>
+
+      <p role="status" className="text-xs text-[var(--color-muted)] empty:hidden">
+        {(photo.faceStatus === 'detecting' || photo.faceStatus === 'none' || photo.faceStatus === 'failed') &&
+          t(`funCards.photo.faces.${photo.faceStatus}`)}
+      </p>
+
+      {photo.faces.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-[var(--color-muted)]">{t('funCards.photo.faces.title')}</span>
+          <div className="flex flex-wrap gap-2">
+            {photo.faces.map((face, index) => (
+              <button
+                key={`${face.rect.x}:${face.rect.y}`}
+                type="button"
+                aria-label={t('funCards.photo.faces.face', { n: index + 1 })}
+                aria-pressed={photo.activeFace === index}
+                onClick={() => photo.pickFace(index)}
+                className="size-12 overflow-hidden rounded-lg border border-[var(--color-border)] transition-colors hover:border-[var(--color-primary)] aria-pressed:border-2 aria-pressed:border-[var(--color-primary)]"
+              >
+                <img src={face.thumb} alt="" className="size-full object-cover" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {AVATARS.length > 0 && (
         <div className="flex flex-col gap-1">
@@ -106,7 +147,8 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
               crop={photo.crop}
               zoom={photo.zoom}
               minZoom={1}
-              maxZoom={5}
+              maxZoom={photo.maxZoom}
+              onInteractionStart={photo.markMoved}
               aspect={PHOTO_ASPECT}
               initialCroppedAreaPixels={photo.initialArea ?? undefined}
               onCropChange={photo.setCrop}
@@ -119,9 +161,12 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
             label={t('funCards.photo.zoom')}
             value={photo.zoom}
             min={1}
-            max={5}
+            max={photo.maxZoom}
             step={0.1}
-            onChange={photo.setZoom}
+            onChange={zoom => {
+              photo.markMoved()
+              photo.setZoom(zoom)
+            }}
           />
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -146,6 +191,22 @@ export default function PhotoPicker({ photo }: Props): ReactNode {
             min={-100}
             max={100}
             onChange={contrast => photo.setAdjust({ contrast })}
+          />
+          <Range
+            id="fun-card-photo-warmth"
+            label={t('funCards.photo.warmth')}
+            value={photo.adjust.warmth}
+            min={-100}
+            max={100}
+            onChange={warmth => photo.setAdjust({ warmth })}
+          />
+          <Range
+            id="fun-card-photo-saturation"
+            label={t('funCards.photo.saturation')}
+            value={photo.adjust.saturation}
+            min={-100}
+            max={100}
+            onChange={saturation => photo.setAdjust({ saturation })}
           />
         </>
       )}

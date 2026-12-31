@@ -5702,3 +5702,13 @@ search text loses its closing period. Details: `docs/features-reference.md` "Voi
 ## Microphone loading ring (2026-12-31)
 
 A ring spins over the microphone button while the recorder loads, permission is asked or speech is recognised. Drawn over the button: no layout shift.
+
+## Fun cards: face picker and auto colour (2026-12-31)
+
+The browser `FaceDetector` is missing almost everywhere, so "Auto crop" mostly cut the centre. The YuNet model that
+`services/alpr` uses for the share blur now also runs in the browser (`onnxruntime-web`, as the plate detector does):
+no API, ALPR, dependency or env change, and the photo still never leaves the device. Colour is maths on the cropped
+pixels, not a model: little to gain on a 360x480 photo, and the result stays on visible sliders.
+
+Checked: web tests, type-check, build; in Chrome on the dev and preview servers (group, off-centre and no-face photos,
+picking a face, auto colour, reset, reload). Not checked: the production CSP (Caddy) and a real phone.

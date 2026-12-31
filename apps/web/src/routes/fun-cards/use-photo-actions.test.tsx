@@ -5,18 +5,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   loadSavedPhoto: vi.fn(),
   savePhoto: vi.fn(),
-  deleteSavedPhoto: vi.fn()
+  deleteSavedPhoto: vi.fn(),
+  detectFaces: vi.fn()
 }))
 
 vi.mock(import('./photo-db'), () => mocks)
+vi.mock(import('@/lib/face-detector'), () => ({ detectFaces: mocks.detectFaces, disposeFaceDetector: vi.fn() }))
 vi.mock(import('./avatars/avatars'), () => ({ AVATARS: [{ id: 'a.webp', src: 'a.webp' }] }))
 vi.mock(
   import('./photo'),
   () =>
     ({
-      decodeImage: vi.fn(() => Promise.resolve({ naturalWidth: 3, naturalHeight: 4 })),
+      decodeImage: vi.fn(() => Promise.resolve({ naturalWidth: 1200, naturalHeight: 800 })),
       imageToBlob: vi.fn(() => Promise.resolve(new Blob(['x']))),
-      initialCrop: vi.fn(() => Promise.resolve({ x: 0, y: 0, width: 3, height: 4 })),
+      faceThumb: vi.fn(() => 'data:x'),
+      autoColorFor: vi.fn(() => null),
       makePhotoCanvas: vi.fn(() => ({}))
     }) as never
 )
@@ -70,5 +73,78 @@ describe('usePhotoActions upload size', () => {
     expect(result.current.error).toBe('size')
     await act(() => result.current.upload(imageOfSize(UPLOAD_LIMITS.funCardPhoto.minBytes - 1)))
     expect(result.current.error).toBe('load')
+  })
+})
+
+describe('usePhotoActions faces', () => {
+  const big = { x: 800, y: 100, width: 200, height: 220, score: 0.9 }
+  const small = { x: 100, y: 100, width: 100, height: 110, score: 0.8 }
+  const file = new File([new Uint8Array(UPLOAD_LIMITS.funCardPhoto.minBytes)], 'a.jpg', { type: 'image/jpeg' })
+  const centre = { x: 300, y: 0, width: 600, height: 800 }
+
+  async function openHook() {
+    mocks.loadSavedPhoto.mockResolvedValue(undefined)
+    const hook = renderHook(() => usePhotoActions(false))
+    await waitFor(() => expect(hook.result.current.hasPhoto).toBe(true))
+    return hook.result
+  }
+
+  it('does not search a bundled avatar, lists and crops to the largest face of an upload', async () => {
+    mocks.detectFaces.mockResolvedValue([big, small])
+    const result = await openHook()
+    expect(mocks.detectFaces).not.toHaveBeenCalled()
+    await act(() => result.current.upload(file))
+    await waitFor(() => expect(result.current.faces).toHaveLength(2))
+    expect(result.current.activeFace).toBe(0)
+    expect(result.current.initialArea).toEqual({ x: 750, y: 10, width: 300, height: 400 })
+    act(() => result.current.pickFace(1))
+    expect(result.current.activeFace).toBe(1)
+    expect(result.current.initialArea).toEqual({ x: 75, y: 55, width: 150, height: 200 })
+    expect(result.current.maxZoom).toBe(5)
+  })
+
+  it('keeps the crop the user moved while the search ran', async () => {
+    let finish: (faces: (typeof big)[]) => void = () => {}
+    mocks.detectFaces.mockReturnValue(new Promise(resolve => (finish = resolve)))
+    const result = await openHook()
+    await act(() => result.current.upload(file))
+    act(() => result.current.markMoved())
+    await act(async () => finish([big]))
+    expect(result.current.faces).toHaveLength(1)
+    expect(result.current.initialArea).toEqual(centre)
+  })
+
+  it('drops the result for a removed photo', async () => {
+    let finish: (faces: (typeof big)[]) => void = () => {}
+    mocks.detectFaces.mockReturnValue(new Promise(resolve => (finish = resolve)))
+    const result = await openHook()
+    await act(() => result.current.upload(file))
+    act(() => result.current.remove())
+    await act(async () => finish([big]))
+    expect(result.current.faces).toEqual([])
+    expect(result.current.faceStatus).toBe('idle')
+  })
+
+  it('reports no faces and a failed detector, keeping the centre crop', async () => {
+    mocks.detectFaces.mockResolvedValue([])
+    const result = await openHook()
+    await act(() => result.current.autoCrop())
+    expect(result.current.faceStatus).toBe('none')
+    expect(result.current.initialArea).toEqual(centre)
+    mocks.detectFaces.mockRejectedValue(new Error('offline'))
+    await act(() => result.current.autoCrop())
+    expect(result.current.faceStatus).toBe('failed')
+    expect(result.current.initialArea).toEqual(centre)
+  })
+
+  it('fills the colour fields a record saved earlier does not have', async () => {
+    mocks.loadSavedPhoto.mockResolvedValue({
+      blob: new Blob(['y']),
+      area: centre,
+      adjust: { autoLevels: false, brightness: 5, contrast: 0 }
+    })
+    const { result } = renderHook(() => usePhotoActions(false))
+    await waitFor(() => expect(result.current.hasPhoto).toBe(true))
+    expect(result.current.adjust).toEqual({ autoLevels: false, brightness: 5, contrast: 0, warmth: 0, saturation: 0 })
   })
 })

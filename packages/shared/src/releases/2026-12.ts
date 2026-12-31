@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2200',
+    version: 'v2.2201',
     items: [
+      item(
+        'new',
+        'Жартівливі картки: на завантаженому фото знаходяться всі обличчя - натисніть потрібне, щоб обрізати фото по ньому. Додано кнопку «Автоколір», теплоту й насиченість. Усе відбувається на вашому пристрої',
+        'Шуточные карточки: на загруженном фото находятся все лица - нажмите нужное, чтобы обрезать фото по нему. Добавлены кнопка «Автоцвет», теплота и насыщенность. Всё происходит на вашем устройстве',
+        'Fun cards: every face in an uploaded photo is found - click one to crop to it. Added an Auto colour button, warmth and saturation. It all happens on your device'
+      ),
       item(
         'improved',
         'Якщо номер продиктовано з пропущеною чи зайвою літерою, під «Нічого не знайдено» пропонуються схожі номери',

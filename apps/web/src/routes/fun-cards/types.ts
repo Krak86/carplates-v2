@@ -64,8 +64,22 @@ export const DEFAULT_STYLE: CardStyle = {
 }
 
 /** Photo lighting, applied on canvas before the photo is drawn. */
-export type PhotoAdjust = { autoLevels: boolean; brightness: number; contrast: number }
-export const DEFAULT_PHOTO_ADJUST: PhotoAdjust = { autoLevels: true, brightness: 0, contrast: 0 }
+export type PhotoAdjust = {
+  autoLevels: boolean
+  brightness: number
+  contrast: number
+  /** -100 (cooler) .. 100 (warmer) */
+  warmth: number
+  /** -100 .. 100 */
+  saturation: number
+}
+export const DEFAULT_PHOTO_ADJUST: PhotoAdjust = {
+  autoLevels: true,
+  brightness: 0,
+  contrast: 0,
+  warmth: 0,
+  saturation: 0
+}
 
 export type FunCardState = {
   doc: DocKind

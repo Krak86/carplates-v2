@@ -1971,6 +1971,8 @@ Admin-only `/admin/parking` page: on-demand snapshot from 2 home cameras (Reolin
 
 Novelty UA driver licence / техпаспорт / ОСЦПВ cards with editable random text, photo upload, PNG / PDF / "scan" export and a drunk-mode tilt; always watermarked. Boundary rules, URLs, libraries and steps: [docs/fun-cards-plan.md](docs/fun-cards-plan.md).
 
+- [x] ✅ Fun cards photo: on-device face picker (YuNet) and auto colour (2026-12-31); write-up `docs/plan-done.md` "Fun cards: face picker and auto colour"
+- [ ] After deploy: on carsua.app `/fun-cards?doc=licence` upload a photo with people on desktop and a phone - faces are listed (checks the CSP and the model download)
 - [x] ✅ Fun cards (`/fun-cards`, `/read/driver-docs`) built, steps 1-10 (2026-12-11); write-up `docs/plan-done.md` "Fun cards `/fun-cards`", conventions `features-reference.md` "Fun cards". Open: sync with a real sign-in, guide banner (`docs/fun-cards-plan.md` "Open items")
 
 ## Microservices + RabbitMQ + Kafka (idea 2026-11-18, plan only, nothing built)
