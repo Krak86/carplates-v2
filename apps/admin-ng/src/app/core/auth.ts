@@ -20,6 +20,10 @@ export class Auth {
 
   /** Ends the session the site and every admin share (same origin cookie). */
   signOut() {
-    return this.http.post(LOGOUT_URL, null).pipe(tap(() => { this.session.set({ user: null }); }))
+    return this.http.post(LOGOUT_URL, null).pipe(
+      tap(() => {
+        this.session.set({ user: null })
+      })
+    )
   }
 }

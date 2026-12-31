@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2207',
+    version: 'v2.2209',
     items: [
+      item(
+        'improved',
+        'Адмін-панель: біля кожного зовнішнього сервісу пояснено, де і навіщо він використовується та з якими контейнерами пов’язаний',
+        'Админ-панель: у каждого внешнего сервиса объяснено, где и зачем он используется и с какими контейнерами связан',
+        'Admin page: each external service now says where and why it is used and which containers relate to it'
+      ),
       item(
         'improved',
         'Асистент: на запитання про краш-тести, паливо, ДТП, тривоги, розшук, аукціони чи розмитнення дає посилання на відповідну сторінку',

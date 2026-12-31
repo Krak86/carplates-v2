@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import ExternalLink from '@/components/ExternalLink'
+import { adminLinksQuery } from '@/lib/queries'
 import { appsUsing } from './apps'
 import { usedBy } from './catalog'
 import { formatMb, shortId } from './helpers'
@@ -19,6 +22,8 @@ function Field({ label, children }: FieldProps): ReactNode {
 
 export default function ContainerDetails({ entry, container }: Row): ReactNode {
   const { t } = useTranslation()
+  const links = useQuery(adminLinksQuery())
+  const services = links.data?.links.filter(l => !!entry && l.images.includes(entry.id)) ?? []
   const d = container?.details
   const percent = d?.memoryPercent ? Number.parseFloat(d.memoryPercent) : null
   const list = (items: readonly string[]): string => items.join(', ') || '-'
@@ -50,6 +55,18 @@ export default function ContainerDetails({ entry, container }: Row): ReactNode {
             <Field label={t('admin.server.detail.usedBy')}>{list(usedBy(entry.id))}</Field>
             <Field label={t('admin.server.detail.apps')}>
               {list(appsUsing(entry.id).map(id => t(`admin.${id}Title`)))}
+            </Field>
+            <Field label={t('admin.server.detail.services')}>
+              {!services.length && '-'}
+              <ul>
+                {services.map(service => (
+                  <li key={service.href}>
+                    <ExternalLink href={service.href} className="hover:underline">
+                      {service.label}
+                    </ExternalLink>
+                  </li>
+                ))}
+              </ul>
             </Field>
           </>
         )}

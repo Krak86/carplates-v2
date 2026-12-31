@@ -2411,6 +2411,10 @@ Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + s
 
 - [ ] After deploy (`api`, `web`): `/ai` loads in ua / ru / en with its SEO title and appears in the sitemap.
 
+## Admin dashboard descriptions (2026-12-31)
+
+- ✅ **Where and why each external service is used**, linked to containers - see plan-done "Admin dashboards: what each service is for".
+
 ## Chat topic page links (2026-12-31)
 
 ✅ Questions about data pages the chat has no text for get a link to the page (`docs/features-reference.md` "Chat model routing").

@@ -5674,6 +5674,7 @@
   "admin.server.containerState.missing": "missing",
   "admin.server.containerState.idle": "not in use",
   "admin.server.detail.apps": "Admin apps",
+  "admin.server.detail.services": "External services",
   "admin.app.about": "About {{name}}",
   "admin.app.images": "Images - click to open one in the Server tab",
   "admin.app.hosting.static": "static files served by caddy",

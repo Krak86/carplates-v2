@@ -5741,3 +5741,8 @@ container monitoring, the `/ai` page and the fun card photo tools. Per-feature w
 
 A question about crash test statistics got "no information" with links to unrelated help pages. `chat/chat-topics.ts` now maps
 such subjects to the site's own pages (no corpus change, no re-index). Unit-tested; not tried against a real model.
+
+## Admin dashboards: what each service is for (2026-12-31)
+
+- Dashboards tab rows expand: where and why the app uses the service (ua/ru/en, served by `GET /api/admin/links`) and the related images, which open in the Server tab.
+- Server tab container details list the external services related to the container.

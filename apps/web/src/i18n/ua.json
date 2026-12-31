@@ -6190,6 +6190,7 @@
   "admin.server.containerState.missing": "відсутній",
   "admin.server.containerState.idle": "не використовується",
   "admin.server.detail.apps": "Застосунки з карток",
+  "admin.server.detail.services": "Зовнішні сервіси",
   "admin.app.about": "Про {{name}}",
   "admin.app.images": "Образи - натисніть, щоб відкрити на вкладці «Сервер»",
   "admin.app.hosting.static": "статичні файли, які віддає caddy",
