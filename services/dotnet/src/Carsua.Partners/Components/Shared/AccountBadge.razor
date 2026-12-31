@@ -1,0 +1,34 @@
+@* Who is signed in: the picture (else the first letter), the name, and the email when the line above does not already say it. *@
+@inject IStringLocalizer<Strings> L
+
+<div class="account">
+    <span class="avatar" aria-hidden="true">
+        @Initial
+        @if (HasPicture)
+        {
+            <img src="@User.AvatarUrl" alt="" width="48" height="48" referrerpolicy="no-referrer" />
+        }
+    </span>
+    <div>
+        <p>@L["SignedInAs", Label]</p>
+        @if (!string.IsNullOrWhiteSpace(User.Email) && User.Email != Label)
+        {
+            <p class="muted">@User.Email</p>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public SessionUser User { get; set; } = default!;
+
+    // A Telegram account has no email; either field can be missing.
+    private string Label =>
+        !string.IsNullOrWhiteSpace(User.Name) ? User.Name
+        : !string.IsNullOrWhiteSpace(User.Email) ? User.Email
+        : L["YourAccount"].Value;
+
+    private string Initial => Label[..System.Globalization.StringInfo.GetNextTextElementLength(Label)].ToUpperInvariant();
+
+    private bool HasPicture => User.AvatarUrl?.StartsWith("https://", StringComparison.Ordinal) == true;
+}

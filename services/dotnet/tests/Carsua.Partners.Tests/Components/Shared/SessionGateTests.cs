@@ -45,6 +45,34 @@ public sealed class SessionGateTests : BunitContext
     }
 
     [Fact]
+    public void ShowsThePictureAndTheEmail()
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo("en");
+        var api = StubApi.Json("""{"user":{"id":"1","email":"partner@example.com","name":"Test Partner","avatarUrl":"https://lh3.googleusercontent.com/a/x"}}""");
+
+        var page = RenderOverview(api, signedInCookie: true);
+
+        var picture = page.Find(".avatar img");
+        Assert.Equal("https://lh3.googleusercontent.com/a/x", picture.GetAttribute("src"));
+        Assert.Equal("no-referrer", picture.GetAttribute("referrerpolicy"));
+        Assert.Equal("partner@example.com", page.Find(".account .muted").TextContent);
+    }
+
+    [Fact]
+    public void FallsBackToTheInitialAndSaysTheEmailOnce()
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo("en");
+        var api = StubApi.Json("""{"user":{"id":"1","email":"partner@example.com","name":null,"avatarUrl":null}}""");
+
+        var page = RenderOverview(api, signedInCookie: true);
+
+        Assert.Equal("P", page.Find(".avatar").TextContent.Trim());
+        Assert.Empty(page.FindAll(".avatar img"));
+        Assert.Empty(page.FindAll(".account .muted"));
+        Assert.Contains("Signed in as partner@example.com.", page.Markup);
+    }
+
+    [Fact]
     public void SaysSoWhenTheApiIsDown()
     {
         CultureInfo.CurrentUICulture = new CultureInfo("en");

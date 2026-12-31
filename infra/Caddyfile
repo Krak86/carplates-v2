@@ -112,7 +112,7 @@ carsua.app {
 		csp_partners_object_src "object-src 'none'"
 		csp_partners_script_src "script-src 'self' 'report-sample'"
 		csp_partners_style_src "style-src 'self'"
-		csp_partners_img_src "img-src 'self' data:"
+		csp_partners_img_src "img-src 'self' data: https://*.googleusercontent.com https://t.me https://*.telesco.pe"
 		csp_partners_connect_src "connect-src 'self' wss://carsua.app"
 		csp_partners_frame_ancestors "frame-ancestors 'self'"
 		csp_partners_form_action "form-action 'self'"
@@ -149,7 +149,7 @@ carsua.app {
 		Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
 	}
 
-	# Partner portal: stricter than the site, it serves no third-party script, style or frame. 'self' in connect-src covers Blazor's WebSocket;
+	# Partner portal: stricter than the site, it serves no third-party script, style or frame (images: only the Google / Telegram sign-in avatars). 'self' in connect-src covers Blazor's WebSocket;
 	# the explicit wss: origin is for browsers that do not count it. The app adds its own frame-ancestors 'self' header too.
 	@partnersCsp path /partners /partners/*
 	header @partnersCsp {
