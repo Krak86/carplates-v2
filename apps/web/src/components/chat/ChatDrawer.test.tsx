@@ -298,7 +298,8 @@ describe('ChatDrawer', () => {
     push({ type: 'model', kind: 'cloud', name: 'gemini-x', fallback: 'slow' })
     expect(await screen.findByTestId('chat-handover')).toBeInTheDocument()
     expect(screen.getByText(/Asking a colleague|Прошу допомоги/)).toBeInTheDocument()
-    expect(useAnnouncerStore.getState().text).toMatch(/joined to help|На допомогу долучається/)
+    // The announcement is set in an effect, which can run after the handover is already on screen.
+    await waitFor(() => expect(useAnnouncerStore.getState().text).toMatch(/joined to help|На допомогу долучається/))
     push({ type: 'token', text: 'From the colleague' })
     push({ type: 'done' })
     stream.close()
