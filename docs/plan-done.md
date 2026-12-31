@@ -5712,3 +5712,9 @@ pixels, not a model: little to gain on a 360x480 photo, and the result stays on 
 
 Checked: web tests, type-check, build; in Chrome on the dev and preview servers (group, off-centre and no-face photos,
 picking a face, auto colour, reset, reload). Not checked: the production CSP (Caddy) and a real phone.
+
+## AI and models page (`/ai`, 2026-12-31)
+
+One public page lists every AI / neural model and AI service with the features that use it, readable both ways. Data:
+`apps/web/src/routes/ai/models.ts`. Kept current by `.claude/rules/ai-models.md` and by `models.test.ts`, which scans the
+pinned model files (it found SegFormer, missed in the first hand-made list). About, sidebar, sitemap, SEO text, release entry.

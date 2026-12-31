@@ -19,4 +19,5 @@ Goal: never add a technology without looking at what its team ships for agents. 
    - MCP: a **pinned** `.mcp.json` entry (exact version, never `latest`) + a row in `docs/vendored-skills.md` "Dev MCP servers"; read-only mode or scopes where it exists
    - area rule: `.claude/rules/<area>.md` with `paths:` and the overrides of any vendored skill
 5. **Always record the verdict, including "nothing found"**: an adopted row, or a "Deliberately not vendored" / "Dev MCP servers: not added" row with the date and the reason, so the check is not repeated.
-6. **Ask before adding** a remote OAuth server or anything that can write; a docs-only or read-only stdio server goes in with a line in the final reply. `.mcp.json` servers are dev tools for Claude Code only: nothing ships to the app.
+6. **An AI / neural model or AI service** also goes on the `/ai` page (`.claude/rules/ai-models.md`).
+7. **Ask before adding** a remote OAuth server or anything that can write; a docs-only or read-only stdio server goes in with a line in the final reply. `.mcp.json` servers are dev tools for Claude Code only: nothing ships to the app.

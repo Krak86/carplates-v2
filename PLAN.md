@@ -2403,3 +2403,7 @@ Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + s
 - ✅ **Container details in admin (2026-12-31)** - see plan-done "Container details, catalog and request path".
 - [ ] After deploy (owner): `/admin?tab=server` shows the containers block last; a row opens with CPU, memory and image facts (they come from the new `container-status.sh`, copied by `deploy-ingest`, within a minute); no `tagMoved` surprise other than `postgres`; check the group and date views and the request path on a phone.
 - [ ] After deploy (owner): on `/admin` each card arrow opens its description; an image chip switches to the Server tab and scrolls to that container; check on a phone.
+
+## AI and models page (`/ai`, 2026-12-31) ✅ built, awaiting deploy
+
+- [ ] After deploy (`api`, `web`): `/ai` loads in ua / ru / en with its SEO title and appears in the sitemap.

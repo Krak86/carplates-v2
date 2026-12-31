@@ -497,7 +497,8 @@ const FEATURES = [
   'funCards',
   'insights',
   'dataStories',
-  'wordpress'
+  'wordpress',
+  'ai'
 ] as const
 
 // Lazy-loaded (see App.tsx).
@@ -534,6 +535,10 @@ export default function AboutRoute(): ReactNode {
           <strong>{t('about.aiHeading')}.</strong> {t('about.ai')}{' '}
           <Link to="/mcp" className="text-[var(--color-primary)] underline">
             {t('nav.mcp')}
+          </Link>
+          {' · '}
+          <Link to="/ai" className="text-[var(--color-primary)] underline">
+            {t('nav.ai')}
           </Link>
         </p>
         <p className="text-[var(--color-muted)]">

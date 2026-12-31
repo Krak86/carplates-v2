@@ -1312,3 +1312,11 @@ Conventions: `.claude/rules/console-next.md`; write-ups: `docs/plan-done.md`, `d
   (`VoiceButton` `onStart`) and closing stop it.
 - `ChatListen`: finished, not stopped answers. Language from `guessTextLang`, else the UI (Cyrillic under the English UI = Ukrainian);
   hidden without a voice for it, re-checked on `voiceschanged`.
+
+## AI and models page (`/ai`, 2026-12-31)
+
+- `apps/web/src/routes/ai/`: `models.ts` (`AI_MODELS`, `AI_FEATURES`, `AI_PLACES`; the feature -> model view is derived),
+  `AiRoute.tsx`, pack `ai` (`nav.ai` is core). Anchors `#features`, `#models`, `#mcp`, `#feature-<id>`, `#model-<id>`.
+- Rules for updating it: `.claude/rules/ai-models.md`. `models.test.ts` compares `pins` with the ALPR lock file and
+  `requirements.in`, the `.onnx` files of ALPR and web, the ASR Dockerfile, the compose `.gguf`, `GEMINI_CHAT_MODEL`'s
+  default and the `Xenova/` / `onnx-community/` ids in the TS sources. It does not see feature wiring.
