@@ -23,6 +23,7 @@ x-api: &api
     TRUST_PROXY: 'true'
     WEB_DIST_DIR: /web/current
     ALPR_LOCAL_URL: http://alpr:8088
+    ASR_LOCAL_URL: http://asr:8089 # voice input off while asr was never deployed or is down
     LOCAL_LLM_URL: http://llm:8080 # unused while AI_CHAT_MODE is `gemini` (the llm service is then stopped)
     CONTAINER_STATUS_FILE: /status/containers.json
   volumes:
@@ -39,7 +40,7 @@ x-api: &api
   pids_limit: 512
   read_only: true # nothing writes to the image; the safety-video cache and uploads use /tmp
   tmpfs: ['/tmp']
-  networks: [edge, backend, alpr_net, llm_net]
+  networks: [edge, backend, alpr_net, asr_net, llm_net]
   logging: *logging
 
 # Shared by `wp` and `wp-cli`: the official image reads these at run time (wp-config.php holds no database settings). WORDPRESS_DB_PASSWORD
@@ -102,6 +103,23 @@ services:
     pids_limit: 256
     networks: [alpr_net]
     cpus: 3 # of 6 (Cloud VPS 6); ONNX Runtime sizes its thread pool from the host cores, so a low quota throttles it
+    logging: *logging
+
+  # Speech-to-text for voice input (services/asr). No auth, so only the api shares its network. The health check is in the Dockerfile.
+  # deploy-api.sh starts it only after deploy-asr.sh succeeded once (ASR_TAG stops being `unset`).
+  asr:
+    image: ghcr.io/${GH_OWNER}/carsua-asr:${ASR_TAG:?ASR_TAG not set}
+    restart: unless-stopped
+    user: '10001:10001'
+    read_only: true
+    tmpfs: ['/tmp']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 512m # peak seen about 100 MiB
+    pids_limit: 256
+    cpus: 2
+    stop_grace_period: 15s # a 30 s clip takes under 1 s to recognise
+    networks: [asr_net]
     logging: *logging
 
   # Local model of the AI chat (docs/local-llm-plan.md): llama.cpp server with Gemma 4 E2B. Never started by a plain `up`: deploy-api.sh starts
@@ -475,6 +493,8 @@ networks:
   edge:
   backend:
   alpr_net:
+    internal: true
+  asr_net: # api + asr: no route out
     internal: true
   llm_net: # api + llm: no route out
     internal: true

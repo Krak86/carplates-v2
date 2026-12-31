@@ -12,7 +12,7 @@ PROJECT="${CARSUA_PROJECT:-carsua}"
 STATUS_DIR="$ROOT/status"
 FAIL_AFTER=3
 
-# Long-running services that must be up. The api (two colours) and llm (switched by AI_CHAT_MODE) have their own rules below.
+# Long-running services that must be up. The api (two colours), asr (from its first deploy) and llm (switched by AI_CHAT_MODE) have their own rules below.
 EXPECTED=(caddy postgres redis alpr cms console partners wp wp-db loki vector)
 
 # env_value FILE KEY: one line of an env file, never sourced.
@@ -89,6 +89,12 @@ else
 fi
 
 for service in "${EXPECTED[@]}"; do add "$service" true; done
+
+# asr has no image until deploy-asr.sh succeeded once.
+case "$(env_value "$ROOT/compose/.env" ASR_TAG)" in
+  '' | unset) [ -z "${state[asr]:-}" ] || add asr false ;;
+  *) add asr true ;;
+esac
 
 # The same modes as deploy-api.sh; anything else keeps the local model stopped.
 case "$(env_value "$ROOT/env/api.env" AI_CHAT_MODE)" in

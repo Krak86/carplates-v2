@@ -5656,7 +5656,7 @@
   "admin.server.service.llm.what": "The local language model of the AI chat.",
   "admin.server.service.llm.why": "Answers some questions without an outside service. Runs only when AI_CHAT_MODE is not gemini.",
   "admin.server.service.asr.what": "Turns speech into text.",
-  "admin.server.service.asr.why": "Groundwork for voice input; not deployed to the server yet.",
+  "admin.server.service.asr.why": "For voice input: recognition stays on our server, audio is not stored.",
   "admin.server.service.console.what": "The console.carsua.app site.",
   "admin.server.service.console.why": "A separate Next.js app that reads from the API and the CMS.",
   "admin.server.service.partners.what": "The partner portal at carsua.app/partners: API keys and a usage chart.",

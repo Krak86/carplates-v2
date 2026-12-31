@@ -64,7 +64,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     stack: 'Node 24, NestJS, Fastify; React SPA files',
     added: '2026-10-15',
     commit: 'b0def816',
-    talksTo: ['postgres', 'redis', 'alpr', 'llm', 'loki']
+    talksTo: ['postgres', 'redis', 'alpr', 'asr', 'llm', 'loki']
   },
   {
     id: 'ingest',
@@ -179,7 +179,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   {
     id: 'asr',
     group: 'ai',
-    where: 'local',
+    where: 'both',
     stack: 'Rust, TinyASR',
     added: '2026-12-31',
     commit: '8fd7a9f7',
@@ -194,7 +194,7 @@ export const usedBy = (id: string): string[] => CATALOG.filter(e => e.talksTo.in
 
 /** Public request paths behind Caddy, as `infra/Caddyfile` routes them. A step that is not a catalog id is plain text. */
 export const ROUTES: readonly { from: string; steps: readonly string[] }[] = [
-  { from: 'carsua.app', steps: ['api', 'postgres + redis + alpr + llm + loki'] },
+  { from: 'carsua.app', steps: ['api', 'postgres + redis + alpr + asr + llm + loki'] },
   { from: 'carsua.app/admin-ng, /admin-vue', steps: ['static files (Angular, Vue)'] },
   { from: 'carsua.app/partners', steps: ['partners', 'caddy', 'api'] },
   { from: 'cms.carsua.app', steps: ['cms', 'postgres'] },

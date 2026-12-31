@@ -141,7 +141,7 @@ updates:
         update-types: [version-update:semver-major]
   - package-ecosystem: docker
     # Add '/services/spring' at 10.1, with the gradle block near the end of this file.
-    directories: ['/apps/api', '/apps/console', '/services/alpr', '/services/dotnet', '/scripts']
+    directories: ['/apps/api', '/apps/console', '/services/alpr', '/services/asr', '/services/dotnet', '/scripts']
     target-branch: stage
     schedule: { interval: weekly }
     commit-message: { prefix: 'chore(deps)' }
@@ -205,6 +205,18 @@ updates:
   - package-ecosystem: pip
     # Reads requirements.in and regenerates the hash-pinned requirements.txt.
     directory: /services/alpr
+    target-branch: stage
+    schedule: { interval: weekly }
+    commit-message: { prefix: 'chore(deps)' }
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # The vendored tinyasr (services/asr/vendor) is a path dependency: bumped by hand (.claude/rules/asr-rust.md).
+  - package-ecosystem: cargo
+    directory: /services/asr
     target-branch: stage
     schedule: { interval: weekly }
     commit-message: { prefix: 'chore(deps)' }

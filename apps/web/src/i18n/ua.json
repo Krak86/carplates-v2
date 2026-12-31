@@ -6172,7 +6172,7 @@
   "admin.server.service.llm.what": "Локальна мовна модель ШІ-чату.",
   "admin.server.service.llm.why": "Відповідає на частину запитань без зовнішнього сервісу. Працює, лише коли AI_CHAT_MODE не gemini.",
   "admin.server.service.asr.what": "Перетворює мовлення на текст.",
-  "admin.server.service.asr.why": "Основа майбутнього голосового введення; на сервері ще не розгорнутий.",
+  "admin.server.service.asr.why": "Для голосового введення: розпізнавання на нашому сервері, звук не зберігається.",
   "admin.server.service.console.what": "Сайт console.carsua.app.",
   "admin.server.service.console.why": "Окремий Next.js-застосунок: дані бере з API та CMS.",
   "admin.server.service.partners.what": "Партнерський портал carsua.app/partners: API-ключі та графік використання.",

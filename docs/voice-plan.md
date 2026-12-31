@@ -52,7 +52,7 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 - [x] 3. Harden the service, local stack
 - [x] 4. API route
 - [x] 5. Spoken plates
-- [ ] 6. Deploy wiring
+- [x] 6. Deploy wiring
 - [ ] 7. Recorder and microphone button
 - [ ] 8. Microphone in search, header, privacy
 - [ ] 9. Microphone in the chat
@@ -60,22 +60,21 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 
 ## Notes for the next session
 
-For session 6 (session 5 done 2026-12-31):
+For session 7 (session 6 done 2026-12-31):
 
-- Set `ASR_LOCAL_URL` for the api in `infra/docker-compose.prod.yml`.
-- `apps/api/.env.example` has no `ASR_LOCAL_URL` line yet (Claude's permission rules block that file): the owner adds `ASR_LOCAL_URL=http://localhost:8089` or leaves it commented out.
-- The route was not run against the real container (`apps/api/src/speech/*.test.ts` stub `fetch`): the VPS smoke test is the first end-to-end run.
+- Cut the recording at `SPEECH_MAX_SECONDS` and refuse clips outside `UPLOAD_LIMITS.speechAudio` (8 KiB is about 0.25 s); check that the site's `Permissions-Policy` header allows the microphone.
+- Nothing to deploy first: build against the local service (`pnpm asr:build && pnpm asr:up`, `ASR_LOCAL_URL=http://localhost:8089`). `apps/api/.env.example` still has no `ASR_LOCAL_URL` line (owner adds it: Claude's permission rules block that file).
+- Production wiring is written but not deployed: the VPS checks are the "After deploy (session 6)" box in `PLAN.md`. The api route has not been run against the real container yet.
 
 For later sessions:
 
-- Session 7: cut the recording at `SPEECH_MAX_SECONDS` and refuse clips outside `UPLOAD_LIMITS.speechAudio` (8 KiB is about 0.25 s); check that the site's `Permissions-Policy` header allows the microphone.
 - Session 8: `transcribe` returns `query` (a UA plate from `spokenToPlate`, `packages/shared/src/spokenPlate.ts`) only when it differs from `text`; search fills `query ?? text`.
 
 Still open from earlier sessions:
 
 - Peak memory seen: 99 MiB (two requests at once). `ASR_THREADS` (default 1) sets one pool shared by all requests; `pnpm asr:bench` re-checks time and memory.
 - Dictated plates mostly fail (see Session 2): `spokenToPlate` gives no plate when letters or digits are lost, so session 9 must not count on one. It was tested on text only; new recordings of plates spelled letter by letter would show how often it helps.
-- Session 6: VPS CPU features unchecked; dependency-update and CI coverage for `services/asr`.
+- VPS CPU features unchecked until `infra/vps/asr-bench.sh` runs there. `services/asr` has Dependabot (cargo, docker), OSV and image scans; `cargo test` runs only in the image build (on deploy), not on PRs.
 - Models come from Hugging Face `TelegramMessenger/TinyASR`; the code is `dkaraush/tinyasr` (vendored with its Apache-2.0 `LICENSE`).
 
 ## Session 1. Speech service runs locally (`services/asr`, Rust)
