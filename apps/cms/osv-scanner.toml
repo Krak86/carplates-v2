@@ -5,6 +5,18 @@
 # (react-router 6 -> 7 and css-what 6 -> 8 are overridden in package.json instead, see PLAN.md.)
 # Each entry expires: when ignoreUntil passes, the gate fails until someone re-checks for a Strapi release that fixes it.
 
+# html-minifier-terser 6.1.0: no patched release (8.0.0, the latest, is affected too), so an override cannot fix it. Only Strapi's deprecated
+# webpack bundler reaches it (html-webpack-plugin); `strapi build` defaults to Vite. Re-check before ever using `--bundler=webpack`.
+[[IgnoredVulns]]
+id = "GHSA-8hjf-fpv2-qp3w"
+ignoreUntil = 2027-02-28
+reason = "html-minifier-terser quadratic time on crafted HTML: only Strapi's webpack bundler calls it, on the admin's own template; the build uses Vite and no request data reaches it. No patched release."
+
+[[IgnoredVulns]]
+id = "GHSA-fqqw-8w82-9whr"
+ignoreUntil = 2027-02-28
+reason = "html-minifier-terser template injection by decoding escaped delimiters: needs untrusted text in the minified file; only Strapi's webpack bundler calls it, on the admin's own template, and the build uses Vite. No patched release."
+
 [[IgnoredVulns]]
 id = "GHSA-mrhx-c7xc-m3w5"
 ignoreUntil = 2027-02-28

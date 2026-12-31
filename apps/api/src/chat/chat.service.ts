@@ -29,7 +29,8 @@ export class ChatService {
   status(country: string | undefined): ChatStatus {
     if (isChatRegionBlocked(country)) return { enabled: false, reason: 'region' }
     if (!this.provider) return { enabled: false, reason: 'disabled' }
-    return this.provider.usesGoogle === false ? { enabled: true, google: false } : { enabled: true }
+    const { usesGoogle, localModel } = this.provider
+    return { enabled: true, ...(usesGoogle === false && { google: false }), ...(localModel && { localModel }) }
   }
 
   /**

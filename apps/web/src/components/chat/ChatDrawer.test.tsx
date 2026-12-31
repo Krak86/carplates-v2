@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ChatStatus } from '@carplates/shared'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -33,7 +34,7 @@ function sseResponse(chunks: string[], status = 200): Response {
 }
 
 // The status is seeded (the launcher has loaded it in the app), so the drawer adds no request of its own.
-function renderDrawer(url = '/', status: { enabled: boolean; google?: boolean } = { enabled: true }) {
+function renderDrawer(url = '/', status: ChatStatus = { enabled: true }) {
   const client = new QueryClient()
   client.setQueryData(chatStatusQuery().queryKey, status)
   return render(
@@ -63,6 +64,11 @@ describe('ChatDrawer', () => {
     renderDrawer('/', { enabled: true, google: false })
     expect(screen.getByText(/не надсилається до Google|not sent to Google/)).toBeInTheDocument()
     expect(screen.queryByText(/Google Gemini/)).not.toBeInTheDocument()
+  })
+
+  it('names our own model in the notice when both may answer', () => {
+    renderDrawer('/', { enabled: true, localModel: 'Gemma 4 E2B' })
+    expect(screen.getByText(/Gemma 4 E2B.*Google Gemini/)).toBeInTheDocument()
   })
 
   it('prefills the input from ?q= (masked) and offers a link to a new chat', () => {
@@ -290,7 +296,12 @@ describe('ChatDrawer', () => {
     expect(fireEvent.keyDown(why, { key: 'Escape' })).toBe(false)
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /About the model|Про модель/ }))
+    // Both models keep their "?": the asked one first, then the colleague.
+    const [askedAbout, helperAbout] = screen.getAllByRole('button', { name: /About the model|Про модель/ })
+    fireEvent.click(askedAbout!)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Gemma 4 E2B')
+    fireEvent.click(askedAbout!)
+    fireEvent.click(helperAbout!)
     expect(screen.getByRole('tooltip')).toHaveTextContent('gemini-x')
     await waitFor(() => expect(localStorage.getItem('carplates.chat.conversations')).toContain('"fallback":"slow"'))
   })

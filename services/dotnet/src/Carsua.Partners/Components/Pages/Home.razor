@@ -18,7 +18,7 @@
 <SessionGate>
     <SignedIn Context="user">
         <section class="card">
-            <p>@L["SignedInAs", user.Name ?? user.Email ?? L["YourAccount"].Value]</p>
+            <AccountBadge User="user" />
             <p><a class="button" href="/partners/keys">@L["ManageKeys"]</a></p>
             <p><a href="/partners/usage">@L["ViewUsage"]</a></p>
         </section>

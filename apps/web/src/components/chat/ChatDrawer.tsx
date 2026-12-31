@@ -61,7 +61,10 @@ export default function ChatDrawer(): ReactNode {
   const { turns, phase, error } = state
   const { user } = useSession()
   // Unknown (still loading, failed) counts as Google: the notice never promises more privacy than there is.
-  const localOnly = useQuery(chatStatusQuery()).data?.google === false
+  const status = useQuery(chatStatusQuery()).data
+  const localOnly = status?.google === false
+  const localModel = status?.localModel
+  const noticeKey = localOnly ? 'chat.privacyLocal' : localModel ? 'chat.privacyMixed' : 'chat.privacy'
   const chatUser = user ? { avatarUrl: user.avatarUrl, label: user.name ?? user.email ?? null } : null
   const personaIndex = chatPersonaIndex(turns[0]?.text ?? '')
   const helperIndex = chatHelperIndex(turns[0]?.text ?? '')
@@ -305,7 +308,7 @@ export default function ChatDrawer(): ReactNode {
           </header>
 
           <p className="border-b border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-muted)]">
-            {t(localOnly ? 'chat.privacyLocal' : 'chat.privacy')}
+            {t(noticeKey, { model: localModel })}
           </p>
 
           <div ref={listRef} className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-3">

@@ -230,13 +230,15 @@ describe('infra/Caddyfile partner portal (/partners, stack expansion 11.13)', ()
     expect(site.indexOf('handle @maint')).toBeLessThan(site.indexOf('handle @partners'))
   })
 
-  it('has its own CSP: own scripts, styles and WebSocket only, nothing inline, eval or third party', () => {
+  it('has its own CSP: own scripts, styles and WebSocket only, nothing inline or eval, third-party sign-in avatars only', () => {
     const csp = rows('csp_partners_')
     expect(csp).toContain("script-src 'self' 'report-sample';")
     expect(csp).toContain("style-src 'self';")
     expect(csp).toContain("connect-src 'self' wss://carsua.app;")
     expect(csp).toContain("frame-ancestors 'self'")
-    expect(csp).not.toMatch(/unsafe-|https:/)
+    const avatarHosts = 'https://*.googleusercontent.com https://t.me https://*.telesco.pe'
+    expect(csp).toContain(`img-src 'self' data: ${avatarHosts};`)
+    expect(csp.replace(avatarHosts, '')).not.toMatch(/unsafe-|https:/)
   })
 
   it('the internal listener takes the portal routes and keeps the visitor IP the portal sends', () => {
