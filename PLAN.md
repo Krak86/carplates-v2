@@ -2387,3 +2387,10 @@ Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + s
 - [ ] `pnpm dev:all` was not run as a whole (admin-ng `dev:ng` never started in the check; landing and the keyless API were run alone): start it once and look at :4200
 - [ ] Run `pnpm smoke:local` in CI against a throwaway keyless API (needs Postgres service container + migrations + `ingest:ratings:csv` or `db:seed`)
 - [ ] `packages/db` has no vitest config and is not in the root `vitest.config.ts` projects, so `src/client.test.ts` (incl. the new pool-error test) never runs in `pnpm test` / CI: add a project entry
+
+## Container statuses, alerts and `/readyz` (2026-12-31) ✅ built, awaiting deploy
+
+- [x] **Before the deploy (owner, done 2026-12-31):** healthchecks.io check `containers` (period 1 min, grace 5 min); its URL is the **Environment** `production` **secret** `HC_PING_CONTAINERS`.
+- [ ] After deploy (`api`, `web`, `ingest`): `/opt/carsua/status/containers.json` changes every minute, `/admin` → Server lists all containers as OK, the `containers` check is green.
+- [ ] After deploy (owner): change the UptimeRobot `/healthz` monitor to `https://carsua.app/readyz`.
+- [ ] Optional alert test: `docker compose stop loki` (only log search is affected), wait about 4 minutes for the email and the red row, then `docker compose start loki`.

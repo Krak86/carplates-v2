@@ -131,6 +131,7 @@ describe('infra/Caddyfile security headers', () => {
   it('writes a JSON access log to stdout and skips /healthz (step 16)', () => {
     expect(caddyfile).toMatch(/log\s*\{\s*output stdout\s*format json\s*\}/)
     expect(caddyfile).toMatch(/^\s*log_skip \/healthz\s*$/m)
+    expect(caddyfile).toMatch(/^\s*log_skip \/readyz\s*$/m)
   })
 
   it('keeps the admin API on: deploy-api.sh runs `caddy reload`, which needs it (so no `admin off`)', () => {

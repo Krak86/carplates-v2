@@ -226,6 +226,29 @@ export const adminMarketStatsSchema = z.object({
 })
 export type AdminMarketStats = z.infer<typeof adminMarketStatsSchema>
 
+/** One production container, as `infra/vps/container-status.sh` wrote it. The script alone decides `ok` and `expected`. */
+export const adminContainerSchema = z.object({
+  service: z.string(),
+  image: z.string(),
+  /** Docker state (`running`, `exited`, `restarting` ...) or `missing` for an expected service without a container. */
+  state: z.string(),
+  /** Null = no health check. */
+  health: z.string().nullable(),
+  startedAt: z.string().nullable(),
+  restarts: z.number(),
+  /** False = not in use (the idle api colour, a service that is switched off): never a failure. */
+  expected: z.boolean(),
+  ok: z.boolean()
+})
+export type AdminContainer = z.infer<typeof adminContainerSchema>
+
+export const adminContainersSchema = z.object({
+  checkedAt: z.string().datetime(),
+  ok: z.boolean(),
+  services: z.array(adminContainerSchema)
+})
+export type AdminContainers = z.infer<typeof adminContainersSchema>
+
 export const adminServerResponseSchema = z.object({
   cpuCores: z.number(),
   cpuModel: z.string(),
@@ -242,7 +265,9 @@ export const adminServerResponseSchema = z.object({
   dbConnections: z.number().nullable(),
   /** Oldest first; kept in memory, so it restarts empty with the API. */
   samples: z.array(serverSampleSchema),
-  market: adminMarketStatsSchema.nullable().optional()
+  market: adminMarketStatsSchema.nullable().optional(),
+  /** Null / absent = no status file (local dev, or the host script has not run yet). */
+  containers: adminContainersSchema.nullable().optional()
 })
 export type AdminServerResponse = z.infer<typeof adminServerResponseSchema>
 

@@ -222,6 +222,7 @@ export default defineConfig({
           /^\/api\//,
           /^\/og\//,
           /^\/healthz/,
+          /^\/readyz/,
           /^\/sitemap\.xml$/,
           /^\/robots\.txt$/,
           // The Angular admin is a separate static app (Caddy, base href /admin-ng/): never answer it with this SPA's index.html.

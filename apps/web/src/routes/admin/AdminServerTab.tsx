@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import Card from '@/components/ui/Card'
+import ContainerList from '@/routes/admin/ContainerList'
+import { formatDuration } from '@/routes/admin/formatDuration'
 import Spinner from '@/components/ui/Spinner'
 import { adminServerQuery } from '@/lib/queries'
 
@@ -11,13 +13,6 @@ const CHART_W = 600
 const CHART_H = 120
 
 const formatGb = (bytes: number): string => `${(bytes / GB).toFixed(1)} GB`
-
-function formatDuration(seconds: number): string {
-  const days = Math.floor(seconds / 86_400)
-  const hours = Math.floor((seconds % 86_400) / 3600)
-  const minutes = Math.floor((seconds % 3600) / 60)
-  return days > 0 ? `${days}d ${hours}h` : `${hours}h ${minutes}m`
-}
 
 type TileProps = { label: string; value: string; sub?: string; percent?: number | null }
 
@@ -102,6 +97,8 @@ export default function AdminServerTab(): ReactNode {
 
   return (
     <div className="space-y-4">
+      {s.containers && <ContainerList containers={s.containers} now={server.dataUpdatedAt} />}
+
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Tile
           label={t('admin.server.cpu')}

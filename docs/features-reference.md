@@ -1179,6 +1179,14 @@ One named `{ minBytes, maxBytes }` per upload solution in `packages/shared/src/u
 
 New upload: add an `UPLOAD_LIMITS` entry, pass it to `readUpload` / `shrinkImage`, keep `API_MULTIPART_MAX_BYTES` and the walls above it, add a row here (`nestjs-new-endpoint` skill, "File uploads"). `apps/admin-ng` and `apps/landing` have no uploads.
 
+## Container statuses (`/admin?tab=server`)
+
+Host cron `infra/vps/container-status.sh` → `containers.json` → `ContainerStatusService` (`CONTAINER_STATUS_FILE`, validated with `adminContainersSchema`) → `GET /api/admin/server` field `containers` → `ContainerList.tsx`.
+
+- The script alone decides `ok` and `expected`; the api and the UI only display them. Failing rows come first; a row with `expected: false` (idle api colour, `llm` switched off) reads "not in use".
+- A file, not a table: it is still written when Postgres is down. `containers: null` (no file, local dev) hides the card; a `checkedAt` older than 3 minutes shows a warning.
+- A new long-running compose service goes into the script's `EXPECTED` list. Alerts, `/readyz` and the VPS setup: `docs/deploy.md` "Container statuses and readiness".
+
 ## Cache layers
 
 One map of every cache between the browser and Postgres (read it before adding a cache or changing a TTL). Details live in the linked sections.

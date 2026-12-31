@@ -24,8 +24,11 @@ x-api: &api
     WEB_DIST_DIR: /web/current
     ALPR_LOCAL_URL: http://alpr:8088
     LOCAL_LLM_URL: http://llm:8080 # unused while AI_CHAT_MODE is `gemini` (the llm service is then stopped)
+    CONTAINER_STATUS_FILE: /status/containers.json
   volumes:
     - ../web:/web:ro
+    # The folder, not the file: container-status.sh replaces the file with `mv`, which a single-file mount would not follow.
+    - ../status:/status:ro
   depends_on:
     postgres: { condition: service_healthy }
   # Docker's default 10 s is shorter than the 60 s Fastify requestTimeout (4 MB uploads); the old colour is stopped 6 s after the switch.

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AdminServerResponse } from '@carplates/shared'
+import type { AdminContainer, AdminServerResponse } from '@carplates/shared'
 
 import { i18nReady } from '@/i18n'
 import AdminServerTab from './AdminServerTab'
@@ -58,5 +58,54 @@ describe('AdminServerTab market tile', () => {
     renderTab()
     expect(await screen.findByText('Test CPU', { exact: false })).toBeInTheDocument()
     expect(screen.queryByText(/CarAPIS requests/)).toBeNull()
+  })
+})
+
+describe('AdminServerTab containers', () => {
+  beforeEach(() => api.getAdminServer.mockReset())
+
+  const row = (service: string, over: Partial<AdminContainer> = {}): AdminContainer => ({
+    service,
+    image: `ghcr.io/x/carsua-${service}:1.0`,
+    state: 'running',
+    health: null,
+    startedAt: new Date(Date.now() - 3_600_000).toISOString(),
+    restarts: 0,
+    expected: true,
+    ok: true,
+    ...over
+  })
+
+  function show(checkedAt: Date, services: AdminContainer[]): void {
+    api.getAdminServer.mockResolvedValue({
+      ...server(null),
+      containers: { checkedAt: checkedAt.toISOString(), ok: false, services }
+    })
+    renderTab()
+  }
+
+  it('lists failing containers first and marks the idle ones', async () => {
+    show(new Date(), [
+      row('caddy'),
+      row('api-blue', { state: 'exited', expected: false, ok: false }),
+      row('redis', { state: 'exited', ok: false })
+    ])
+    const rows = await screen.findAllByRole('rowheader')
+    expect(rows.map(r => r.textContent)).toEqual(['redis', 'caddy', 'api-blue'])
+    expect(screen.getByText('stopped')).toBeInTheDocument()
+    expect(screen.getByText('not in use')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('warns when the status file is old', async () => {
+    show(new Date(Date.now() - 600_000), [row('caddy')])
+    expect(await screen.findByRole('alert')).toHaveTextContent('the status check on the server has stopped')
+  })
+
+  it('has no card without a status file', async () => {
+    api.getAdminServer.mockResolvedValue({ ...server(null), containers: null })
+    renderTab()
+    expect(await screen.findByText('Test CPU', { exact: false })).toBeInTheDocument()
+    expect(screen.queryByText('Containers')).toBeNull()
   })
 })
