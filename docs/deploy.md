@@ -121,6 +121,7 @@ question or answer text (llama-server quotes a few characters of a request only 
 ## Container statuses and readiness
 
 - **What:** `infra/vps/container-status.sh` runs every minute from the deploy user's crontab (installed by `deploy-ingest`). It writes `/opt/carsua/status/containers.json`, which the api mounts read-only and shows in `/admin` → Server. No container gets the Docker socket.
+- **Details per container:** `docker inspect`, `docker stats --no-stream` (up to 20 s) and image facts. A changed script reaches the VPS with `deploy-ingest`; the fields show once the api with the matching schema is deployed too.
 - **Email:** healthchecks.io check `containers` (period 1 min, grace 5 min), URL in the Environment `production` secret `HC_PING_CONTAINERS` (then run `deploy-ingest`). It gets `/fail` with the service names after 3 bad runs in a row, and alerts by itself when no ping arrives (host or Docker down).
 - **What counts as bad:** an expected service that is missing, not running or `unhealthy`. The api needs one good colour; `llm` is expected only when `AI_CHAT_MODE` uses it. A new long-running service goes into `EXPECTED` in the script.
 - **Readiness:** `GET /readyz` answers 503 while Postgres does not answer (`/healthz` stays 200 on purpose). Point UptimeRobot at `https://carsua.app/readyz`. Redis is not part of it: the api works without Redis, the container check covers it.
