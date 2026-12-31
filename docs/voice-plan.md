@@ -55,17 +55,23 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 - [x] 6. Deploy wiring
 - [x] 7. Recorder and microphone button
 - [x] 8. Microphone in search, header, privacy
-- [ ] 9. Microphone in the chat
+- [x] 9. Microphone in the chat
 - [ ] 10. Listen button for replies
 
 ## Notes for the next session
 
-For session 9 (session 8 done 2026-12-31):
+For session 10 (session 9 done 2026-12-31):
 
-- In `ChatDrawer.tsx` use `<VoiceButton onText={({ query, text }) => ...} />` (default export). Load it with `React.lazy` + `Suspense fallback={null}`, as `SearchField.tsx` does. Its root has `data-voice`, so a neighbour can react with `:has`.
-- It is `size-7`; the status pill floats left over the field, the error bubble opens **below** it, right-aligned (`w-56`). At the bottom of the drawer the bubble may be cut off: check it, and add a prop to open it upward if so.
-- `e2e/tests/voice.spec.ts` has the fake-microphone setup and API mocks (`serviceWorkers: 'block'`, `exact: true` on "Voice input", since "Cancel voice input" also matches).
-- The `/privacy` "voice" section already covers the chat. Extend the About strings (`about.feature.voice`, `about.brief.voice` say search only), `features-reference.md` "Voice input" and the release item.
+- The chat microphone is `VoiceButton` in the `ChatDrawer.tsx` form; it renders nothing when speech is off, and it owns its recording
+  state. "Stop speaking when recording starts" (session 10 is the later one, so it adds the link) needs a new prop, e.g. `onStart`,
+  called from `use-voice-input-actions.ts`; the search button does not need it.
+- "Stops on a new question": every question, typed or dictated, goes through `send` in `ChatDrawer` (`submit` / `sendPending`), plus `retry`.
+- `ChatDrawer.test.tsx` mocks `VoiceButton` with a "dictate" button.
+- E2E runs against the built `apps/web/dist`: run `pnpm --filter @carplates/web build` first, or you test the old bundle.
+- After session 10, do the "Final check" section below.
+
+From session 8, still true:
+
 - Still not tried with a real voice in a browser (e2e uses a beep, screenshots at 360 px looked fine): silence thresholds in `voice-recorder.ts`, Safari / iOS. The api route has not been run against the real container yet.
 - `apps/api/.env.example` has no `ASR_LOCAL_URL` line (owner adds it: Claude's permission rules block that file). To try it: `pnpm asr:up`, `ASR_LOCAL_URL=http://localhost:8089`.
 - Nothing from sessions 6-8 is verified on the VPS: the two "After deploy" boxes in `PLAN.md`.

@@ -5,13 +5,19 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2195',
+    version: 'v2.2196',
     items: [
       item(
         'new',
         'Пошук голосом: кнопка з мікрофоном у полі пошуку записує ваші слова і вписує їх у поле. Аудіо обробляється на нашому сервері й не зберігається',
         'Поиск голосом: кнопка с микрофоном в поле поиска записывает ваши слова и вписывает их в поле. Аудио обрабатывается на нашем сервере и не сохраняется',
         'Voice search: the microphone button in the search field writes what you say into it. The audio is processed on our own server and not kept'
+      ),
+      item(
+        'new',
+        'Помічника можна запитати голосом: натисніть мікрофон поруч із кнопкою «Надіслати» і скажіть запитання - воно надішлеться саме',
+        'Помощника можно спросить голосом: нажмите микрофон рядом с кнопкой «Отправить» и произнесите вопрос - он отправится сам',
+        'You can ask the assistant by voice: press the microphone next to Send and say your question - it is sent by itself'
       ),
       item(
         'fix',

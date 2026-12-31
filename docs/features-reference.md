@@ -1291,7 +1291,11 @@ Conventions: `.claude/rules/console-next.md`; write-ups: `docs/plan-done.md`, `d
 
 - `VoiceButton` (`components/voice/`) renders nothing when offline, unsupported or `GET /api/speech/status` is off; its root carries
   `data-voice`, which `SearchField` uses to widen the input padding (`group-has-[[data-voice]]:pr-16`). `SearchField` loads it on idle.
-- Search: speech only fills the field (`query ?? text`); the visitor presses Search. The chat does not have it yet (`docs/voice-plan.md` session 9).
+- Search: speech only fills the field (`query ?? text`); the visitor presses Search.
+- Chat: speech joins the draft and is sent at once through `submit()`, so the personal-data check still runs; it stays in the input
+  when the chat is busy or locked, or it is over `CHAT_MAX_MESSAGE_CHARS`. The API's `query` is the bare plate, so
+  `dictatedMessage` keeps the sentence and adds the plate in brackets when the text does not already hold it. Closing the drawer or
+  opening the history unmounts the button, which cancels a recording. `errorAbove` opens the error bubble upward.
 - Caddy `Permissions-Policy` allows `microphone=(self)` on `carsua.app` only (`caddyfile-headers.test.ts`); without it the browser reports "blocked".
 - Audio and text are never stored or logged; the `/privacy` "Voice input" section says so. Recorder: `lib/voice-recorder.ts` (lazy).
-- E2E `voice.spec.ts`: Chrome's fake microphone, mocked speech API, service worker blocked.
+- E2E `voice.spec.ts` (runs against the built `apps/web/dist`): Chrome's fake microphone, mocked speech API, service worker blocked.

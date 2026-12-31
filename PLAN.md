@@ -2249,11 +2249,11 @@ Baseline (2026-12-01, real browser) confirmed the keyboard/name/landmark leads a
 - [ ] Search result quality (found 2026-12-09, low priority): card snippets repeat the title; unrelated filler catalog cards under symptom queries (BYD Seagull, Haval M6); the "how to check a VIN" help card links to `/` instead of a `/read/*` guide; the "Tesla" make card is labelled "MODEL"; "Similar models" includes "Volkswagen Gol" and a junk "Volkswagen VW" entry and repeats "Other models of the make"
 - [ ] Optional (portfolio / team use): document `components/ui` + the `@theme` tokens as a component library page (a `/design` admin route or Storybook, owner picks) and write `docs/frontend-architecture.md` for a new team member (layers, state rules, i18n packs, offline contracts, testing pyramid, a11y gates, security headers; links, no duplication of CLAUDE.md rules)
 
-## Voice input (TinyASR) + Listen button (plan 2026-12-29, sessions 1-8 built)
+## Voice input (TinyASR) + Listen button (plan 2026-12-29, sessions 1-9 built)
 
 - [ ] Speak instead of typing in search and chat (our own `asr` service on the VPS), Listen button on chat replies: 10 sessions in [docs/voice-plan.md](docs/voice-plan.md) (progress is ticked there)
 - [ ] After deploy (session 6, owner): (1) the first run fails at `deploy-asr` while the new GHCR package `carsua-asr` is private: set it **Public**, then run "Deploy" with `components: asr`; (2) the next minute `/admin` Server tab shows `asr` healthy and `https://carsua.app/api/speech/status` says enabled; (3) on the VPS `bash asr-bench.sh uk.wav` (`infra/vps/asr-bench.sh`), quiet and while the chat model answers: a 10 s clip under 2 s, every run HTTP 200 (also the CPU check), memory far under 512 MiB; (4) post `uk.wav` to `https://carsua.app/api/speech/transcribe?lang=ua` and get text.
-- [ ] After deploy (session 8, `web` + Caddy; after the session 6 box): (1) reload Caddy if the deploy did not, then `curl -sI https://carsua.app/` shows `microphone=(self)`; (2) owner tries the search microphone on Android and iPhone: permission prompt, a phrase fills the field, silence stops the recording, the recording indicator goes off.
+- [ ] After deploy (session 8, `web` + Caddy; after the session 6 box): (1) reload Caddy if the deploy did not, then `curl -sI https://carsua.app/` shows `microphone=(self)`; (2) owner tries the search microphone on Android and iPhone: permission prompt, a phrase fills the field, silence stops the recording, the recording indicator goes off; (3) the same in the chat: a dictated question sends itself.
 
 ## Later, conditional
 

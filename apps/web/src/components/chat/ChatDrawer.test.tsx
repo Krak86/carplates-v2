@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { ChatStatus } from '@carplates/shared'
+import { CHAT_MAX_MESSAGE_CHARS } from '@carplates/shared'
+import type { ChatStatus, TranscribeResponse } from '@carplates/shared'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,6 +13,16 @@ import { expectNoA11yViolations } from '@/test/axe'
 
 vi.mock(import('@/components/auth/use-session'), () => ({
   useSession: () => ({ user: null, isAdmin: false, isPending: false })
+}))
+
+// Stands in for the microphone (tested in `VoiceButton.test.tsx`): a click "hears" `voice.result`.
+const voice = vi.hoisted(() => ({ result: { text: '' } as TranscribeResponse }))
+vi.mock(import('@/components/voice/VoiceButton'), () => ({
+  default: ({ onText }: { onText: (result: TranscribeResponse) => void }) => (
+    <button type="button" onClick={() => onText(voice.result)}>
+      dictate
+    </button>
+  )
 }))
 
 import ChatDrawer from './ChatDrawer'
@@ -355,5 +366,62 @@ describe('ChatDrawer', () => {
     await waitFor(() => expect(signal?.aborted).toBe(true))
     expect(screen.getByText('part')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Повторити|Retry/ })).toBeInTheDocument()
+  })
+
+  const dictate = async (result: TranscribeResponse): Promise<void> => {
+    voice.result = result
+    fireEvent.click(await screen.findByRole('button', { name: 'dictate' }))
+  }
+  const sentContent = (fetchMock: ReturnType<typeof vi.fn>): string =>
+    (JSON.parse(String((fetchMock.mock.calls[0]![1] as RequestInit).body)) as { messages: { content: string }[] })
+      .messages[0]!.content
+
+  it('sends dictated speech at once, after the draft and with the heard plate', async () => {
+    const fetchMock = vi.fn(async () => sseResponse([frame({ type: 'token', text: 'ok' }), frame({ type: 'done' })]))
+    vi.stubGlobal('fetch', fetchMock)
+    renderDrawer()
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Hi.' } })
+    await dictate({ text: 'номер а а 1234 в в викрадений?', query: 'АА1234ВВ' })
+    await screen.findByText('ok')
+    expect(sentContent(fetchMock)).toBe('Hi. номер а а 1234 в в викрадений? (АА1234ВВ)')
+    expect(screen.getByRole('textbox')).toHaveValue('')
+  })
+
+  it('asks before sending dictated personal data and keeps it in the input on edit', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    renderDrawer()
+    await dictate({ text: 'my mail is ivan@example.com' })
+    fireEvent.click(await screen.findByRole('button', { name: /edit the message|редагувати повідомлення/i }))
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.getByRole('textbox')).toHaveValue('my mail is ivan@example.com')
+  })
+
+  it('keeps dictated text in the input while an answer is being written', async () => {
+    const fetchMock = vi.fn(async () => new Response(new ReadableStream(), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    renderDrawer()
+    await dictate({ text: 'first' })
+    await dictate({ text: 'second' })
+    expect(screen.getByRole('textbox')).toHaveValue('second')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not send a text that became too long', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    renderDrawer()
+    await dictate({ text: 'a'.repeat(CHAT_MAX_MESSAGE_CHARS + 1) })
+    expect(screen.getByRole('textbox')).toHaveValue('a'.repeat(CHAT_MAX_MESSAGE_CHARS + 1))
+    expect(screen.getByRole('button', { name: /send|надіслати/i })).toBeDisabled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('removes the microphone in the history view, which cancels a recording', async () => {
+    saveConversation('a', [{ role: 'user', text: 'old question', tools: [], sources: [] }])
+    renderDrawer()
+    expect(await screen.findByRole('button', { name: 'dictate' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /saved conversations|збережені розмови/i }))
+    expect(screen.queryByRole('button', { name: 'dictate', hidden: true })).not.toBeInTheDocument()
   })
 })

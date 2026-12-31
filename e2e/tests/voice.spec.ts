@@ -32,6 +32,33 @@ test.describe('voice input', () => {
     expect(problems.pageErrors).toEqual([])
   })
 
+  test('the chat sends dictated speech by itself', async ({ page, problems }) => {
+    let asked = ''
+    await page.route('**/api/speech/status', route => route.fulfill({ json: { enabled: true } }))
+    await page.route('**/api/speech/transcribe?*', route => route.fulfill({ json: { text: 'is my car recalled' } }))
+    await page.route('**/api/chat/status', route => route.fulfill({ json: { enabled: true } }))
+    await page.route('**/api/chat', route => {
+      asked = route.request().postData() ?? ''
+      const body = [{ type: 'token', text: 'Hello there' }, { type: 'done' }]
+        .map(event => `data: ${JSON.stringify(event)}\n\n`)
+        .join('')
+      return route.fulfill({ status: 200, contentType: 'text/event-stream', body })
+    })
+    await page.goto('/')
+    await page.locator('button[aria-label]', { hasText: '💬' }).click()
+
+    const dialog = page.getByRole('dialog')
+    const mic = dialog.getByRole('button', { name: 'Voice input', exact: true })
+    await mic.click()
+    await expect(mic).toHaveAttribute('aria-pressed', 'true')
+    await expect(dialog.getByText(/^[2-9] s$/)).toBeVisible()
+    await mic.click()
+
+    await expect(dialog.getByText('Hello there')).toBeVisible()
+    expect(asked).toContain('is my car recalled')
+    expect(problems.pageErrors).toEqual([])
+  })
+
   test('no microphone while the speech service is off', async ({ page }) => {
     await page.route('**/api/speech/status', route => route.fulfill({ json: { enabled: false } }))
     const status = page.waitForResponse('**/api/speech/status')

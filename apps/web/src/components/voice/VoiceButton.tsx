@@ -13,6 +13,8 @@ type Props = {
   /** The recognised speech; never called with an empty `text`. */
   onText: (result: TranscribeResponse) => void
   className?: string
+  /** Opens the error bubble upward, for a button at the bottom of its container. */
+  errorAbove?: boolean
 }
 
 /** The microphone button. Renders nothing when offline, unsupported, or the API has no speech service. */
@@ -24,7 +26,7 @@ export default function VoiceButton(props: Props): ReactNode {
   return <VoiceControl {...props} />
 }
 
-function VoiceControl({ onText, className }: Props): ReactNode {
+function VoiceControl({ onText, className, errorAbove }: Props): ReactNode {
   const { t } = useTranslation()
   const { phase, error, seconds, toggle, cancel } = useVoiceInputActions(onText)
   const recording = phase === 'recording'
@@ -83,7 +85,10 @@ function VoiceControl({ onText, className }: Props): ReactNode {
         // Hidden from screen readers: the live region already said it.
         <span
           aria-hidden
-          className="absolute top-full right-0 z-20 mt-1 w-56 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-1 text-left text-xs text-[var(--color-fg)] shadow-md"
+          className={cn(
+            'absolute right-0 z-20 w-56 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-1 text-left text-xs text-[var(--color-fg)] shadow-md',
+            errorAbove ? 'bottom-full mb-1' : 'top-full mt-1'
+          )}
         >
           {t(`voice.error.${error}`)}
         </span>

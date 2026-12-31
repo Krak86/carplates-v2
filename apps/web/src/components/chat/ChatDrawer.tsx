@@ -1,7 +1,7 @@
 import { CHAT_MAX_MESSAGE_CHARS, detectPersonalData, personalDataKinds, redactPersonalData } from '@carplates/shared'
-import type { ChatRating, ChatRatingReason, PersonalDataKind } from '@carplates/shared'
+import type { ChatRating, ChatRatingReason, PersonalDataKind, TranscribeResponse } from '@carplates/shared'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent, KeyboardEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
@@ -25,10 +25,20 @@ import {
   saveConversation
 } from './chat-storage'
 import type { StoredChat } from './chat-storage'
-import { applyRating, chatHelperIndex, chatPersonaIndex, chatShareUrl, isChatBusy, prefillFromParam } from './helpers'
+import {
+  applyRating,
+  chatHelperIndex,
+  chatPersonaIndex,
+  chatShareUrl,
+  dictatedMessage,
+  isChatBusy,
+  prefillFromParam
+} from './helpers'
 import { useChatActions } from './use-chat-actions'
 import { useChatResize } from './use-chat-resize'
 import { useVisualViewport } from './use-visual-viewport'
+
+const VoiceButton = lazy(() => import('@/components/voice/VoiceButton'))
 
 const SUGGESTIONS = ['chat.suggest.faults', 'chat.suggest.vin', 'chat.suggest.recall'] as const
 
@@ -193,7 +203,7 @@ export default function ChatDrawer(): ReactNode {
   }
 
   const submit = (text: string): void => {
-    if (!text.trim() || busy || locked) return
+    if (!text.trim() || text.length > CHAT_MAX_MESSAGE_CHARS || busy || locked) return
     const matches = detectPersonalData(text)
     if (matches.length > 0) {
       setPending({ text, kinds: personalDataKinds(matches) })
@@ -201,6 +211,14 @@ export default function ChatDrawer(): ReactNode {
     }
     send(text)
     setDraft('')
+  }
+
+  // Dictated text joins the draft and is sent at once. It goes into the input first, so it stays there whenever
+  // `submit` cannot send it (busy, locked, too long) or the visitor chooses to edit it in the personal-data dialog.
+  const onVoice = (result: TranscribeResponse): void => {
+    const text = dictatedMessage(draft, result)
+    setDraft(text)
+    submit(text)
   }
 
   const sendPending = (masked: boolean): void => {
@@ -404,6 +422,12 @@ export default function ChatDrawer(): ReactNode {
               onKeyDown={onKeyDown}
               className="max-h-48 min-w-0 flex-1 resize-none rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm disabled:opacity-50"
             />
+            {/* Unmounted with the drawer and in the history view, which cancels a recording. */}
+            {!showHistory && (
+              <Suspense fallback={null}>
+                <VoiceButton onText={onVoice} className="mb-1" errorAbove />
+              </Suspense>
+            )}
             {busy ? (
               <button
                 type="button"
@@ -415,7 +439,7 @@ export default function ChatDrawer(): ReactNode {
             ) : (
               <button
                 type="submit"
-                disabled={locked || !draft.trim()}
+                disabled={locked || !draft.trim() || draft.length > CHAT_MAX_MESSAGE_CHARS}
                 className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-fg)] disabled:opacity-50"
               >
                 {t('chat.send')}

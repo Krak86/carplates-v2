@@ -5682,3 +5682,9 @@ images without a container are listed too (local only, on demand); group and dat
 
 The search field has a microphone button (hidden unless the speech service is enabled), `Permissions-Policy` allows the microphone on the main
 site, `/privacy` and About describe it (ua/ru/en), e2e `voice.spec.ts`. Details: `docs/features-reference.md` "Voice input".
+
+## Microphone in the chat (voice plan session 9, 2026-12-31)
+
+The assistant drawer has a microphone beside Send; dictated speech is added to the draft and sent after the usual personal-data check.
+A plate heard in the speech is added in brackets, so the question is kept and the lookup tool gets the plate. Release item and About
+updated (ua/ru/en). Details: `docs/features-reference.md` "Voice input".
