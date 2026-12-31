@@ -19,14 +19,20 @@ export async function findWikiImage(
 
 /**
  * Upsert rows by key. A `failed` row never overwrites an existing `ok` row (an error must not erase a good photo);
- * every other status replaces what was there. `refresh` lets an `ok` row be replaced by anything (script `--refresh`).
+ * every other status replaces what was there. `refresh` lets an `ok` row be replaced by anything (script `--refresh`);
+ * `keepOk` lets only another `ok` row replace it (seed CSV load into a filled table), and wins over `refresh`.
  */
 export async function upsertWikiImages(
   db: Db,
   rows: WikiImageInsert[],
-  options: { refresh?: boolean } = {}
+  options: { refresh?: boolean; keepOk?: boolean } = {}
 ): Promise<void> {
   const BATCH = 500
+  const setWhere = options.keepOk
+    ? sql`NOT (registry.wiki_image.status = 'ok' AND excluded.status <> 'ok')`
+    : options.refresh
+      ? undefined
+      : sql`NOT (registry.wiki_image.status = 'ok' AND excluded.status = 'failed')`
   for (let i = 0; i < rows.length; i += BATCH) {
     await db
       .insert(wikiImage)
@@ -49,9 +55,7 @@ export async function upsertWikiImages(
           nextRetryAt: sql`excluded.next_retry_at`,
           updatedAt: sql`now()`
         },
-        ...(options.refresh
-          ? {}
-          : { setWhere: sql`NOT (registry.wiki_image.status = 'ok' AND excluded.status = 'failed')` })
+        ...(setWhere ? { setWhere } : {})
       })
   }
 }

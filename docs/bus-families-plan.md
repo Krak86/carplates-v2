@@ -27,6 +27,8 @@ The order matters: each task needs the ones before it. Run `git status --short` 
 - [x] **A1. Sitemap + fetch/cache layer** (~60k): `scripts/src/ua-export-fetch.ts`: read `https://ua-export.com/sitemap.xml` -> product sitemap(s), list product URLs; polite fetch (`--rps 0.5`, generic UA, honour the robots.txt Disallow list, back off on 429); HTML cache in `scripts/.data/ua-export/` (git-ignored, check `.gitignore`). Pure URL-list parser + test.
 - [x] **A2. Product page parser** (~70k): `scripts/src/ua-export-parse.ts`: `product_title`, category breadcrumb (brand / family, e.g. `Автобусы > Эталон`), spec table rows -> Zod-validated `UaExportProduct`. Fixture = the saved A079.14 page (trimmed) under `scripts/src/fixtures/`; colocated `ua-export-parse.test.ts`.
 - [x] **A3. Registry cross-check report** (~80k): `scripts/src/ua-export-report.ts` + `pnpm report:ua-export` (scripts + root `package.json`). For each product: normalised code, registry count of matching `current_registration` rows (read-only SQL), whether `wikiSearchName` resolves, and the `wiki_image` status. Output: console top list + CSV in `scripts/.data/ua-export/report.csv`.
+**A4 state (2027-01-01, not finished):** the crawl was stopped on purpose at about 375 of 1075 pages; they are cached, so `pnpm report:ua-export --top 80` resumes (about 23 min left). Only one crawl at a time (0.5 rps). No findings written and `docs/commands-reference.md` not yet updated. Done outside the mini-tasks: the VPS job `wiki-images-seed` (E2 uses it), so C1/C2 photos reach prod from the committed CSV.
+
 - [ ] **A4. Run it + pick the candidates** (~50k): run the report once. Write a short findings list (family names, bus/truck families with registry volume and no wiki photo) into `docs/upfitters-plan.md`'s sibling `docs/bus-families-plan.md`, with the evidence per row. Add the command to `docs/commands-reference.md` (dev-only research).
 
 ### B. Wiki aliases (`packages/shared/src/wikiAliases.ts` `brandAlias`)
@@ -51,7 +53,7 @@ The order matters: each task needs the ones before it. Run `git status --short` 
 ### E. Verify and docs
 
 - [ ] **E1. Browser check** (~60k): `pnpm dev` -> `/АІ4852ОО` (Commons hero with CC credit, БАЗ-А079 wiki intro, «Еталон» chip), a ЕТАЛОН А08116Ш plate, a СКС plate (upfitter chip unchanged), and the VIN `Y7FA07914B0007822`. `pnpm lint`, `pnpm typecheck`, the shared + web suites.
-- [ ] **E2. Docs** (~60k): `docs-after-feature` skill. Update `features-reference.md` (alias bullet in "Export, wiki text…", a new nickname section), `plan-done.md`, the PLAN.md item + "After deploy" box (prod: new ingest image, `wiki-images` run for баз/еталон, check `/АІ4852ОО`), the release entry, the About page if a source line changes (none expected) and the app version.
+- [ ] **E2. Docs** (~60k): `docs-after-feature` skill. Update `features-reference.md` (alias bullet in "Export, wiki text…", a new nickname section), `plan-done.md`, the PLAN.md item + "After deploy" box (prod: after `deploy-ingest`, `run-ingest.sh wiki-images-seed` once, no re-fetch; then purge the Cloudflare cache for `/api/wiki*`; check `/АІ4852ОО`), the release entry, the About page if a source line changes (none expected) and the app version.
 
 Total ≈ 1.0M tokens across 16 sessions. Biggest: B3 (~90k).
 

@@ -2,8 +2,10 @@
 # Runs one-shot `tsx src/run-job.ts <job>` commands started by host cron (infra/vps/run-ingest.sh); no long-running process.
 FROM node:24-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
-# Debian security fixes the pinned base does not have yet (libpam, libzstd). Drop once the base digest carries them.
-RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* \
+# Debian security fixes the pinned base does not have yet (libpam, libzstd). Drop the upgrade once the base digest carries them.
+# `unzip`: the `nhtsa-odi` and `ca-recalls` jobs stream their ZIPs through it (scripts/src/mot-zip.ts).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+  && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/* \
   && corepack enable
 WORKDIR /repo
 
