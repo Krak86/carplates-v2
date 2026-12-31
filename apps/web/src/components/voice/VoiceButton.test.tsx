@@ -185,8 +185,12 @@ describe('VoiceButton', () => {
   it('releases a microphone granted after the request was cancelled', async () => {
     let grant: (stream: unknown) => void = () => {}
     getUserMedia.mockReturnValue(new Promise(resolve => (grant = resolve)))
-    renderButton()
-    fireEvent.click(await micButton())
+    const { container } = renderButton()
+    const button = await micButton()
+    expect(container.querySelector('[data-spinner]')).toBeNull()
+    fireEvent.click(button)
+    // The ring shows from the click on, while the recorder is still being loaded.
+    expect(button.querySelector('[data-spinner]')).not.toBeNull()
     await vi.waitFor(() => expect(getUserMedia).toHaveBeenCalled())
     expect(screen.getByText(i18n.t('voice.asking'))).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: i18n.t('voice.cancel') }))

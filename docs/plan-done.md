@@ -5698,3 +5698,7 @@ Release item and About updated (ua/ru/en). Details: `docs/features-reference.md`
 
 A query that finds nothing now offers the plate it may stand for ("Так, ААА 1234 ВВ." -> АА1234ВВ, "AA 1111C." -> АА1111СС), and dictated
 search text loses its closing period. Details: `docs/features-reference.md` "Voice input".
+
+## Microphone loading ring (2026-12-31)
+
+A ring spins over the microphone button while the recorder loads, permission is asked or speech is recognised. Drawn over the button: no layout shift.

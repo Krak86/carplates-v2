@@ -1291,6 +1291,7 @@ Conventions: `.claude/rules/console-next.md`; write-ups: `docs/plan-done.md`, `d
 
 - `VoiceButton` (`components/voice/`) renders nothing when offline, unsupported or `GET /api/speech/status` is off; its root carries
   `data-voice`, which `SearchField` uses to widen the input padding (`group-has-[[data-voice]]:pr-16`). `SearchField` loads it on idle.
+  The recorder loads on the first press; while it loads, asks permission or recognises, a ring spins over the button (no reflow).
 - Search: speech only fills the field (`query ?? text`, the recogniser's closing period cut); the visitor presses Search.
 - "Did you mean" (`PlateGuesses`, in `NotFoundInfo` and `SemanticResults`): `guessPlates` (`spokenPlate.ts`) offers the plate spelled in the
   query, else near misses of a dictated one (one series letter doubled, or a repeated one dropped). Links only, never searched by itself;

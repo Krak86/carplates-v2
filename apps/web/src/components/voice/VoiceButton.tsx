@@ -63,10 +63,17 @@ function VoiceControl({ onText, onStart, className, errorAbove }: Props): ReactN
         title={recording ? t('voice.stop') : t('voice.label')}
         className={cn(
           'relative flex size-7 items-center justify-center rounded-full text-[var(--color-muted)] hover:text-[var(--color-fg)]',
-          recording && 'bg-red-600 text-white hover:text-white',
-          waiting && 'opacity-50'
+          recording && 'bg-red-600 text-white hover:text-white'
         )}
       >
+        {/* Loading the recorder, the permission prompt or the server: drawn over the button, so nothing moves. */}
+        {waiting && (
+          <span
+            aria-hidden
+            data-spinner
+            className="absolute inset-0 animate-spin rounded-full border-2 border-[var(--color-primary)] border-t-transparent motion-reduce:animate-none"
+          />
+        )}
         {recording && (
           <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-red-600/50 motion-reduce:hidden" />
         )}
