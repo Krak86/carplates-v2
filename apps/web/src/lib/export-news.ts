@@ -3,6 +3,7 @@ import type { NewsResponse, StockNewsResponse } from '@carplates/shared'
 import type { BlueskyResult } from '@/lib/bluesky'
 import type { CommunityResult } from '@/lib/community'
 import type { ExportInput, ExportLinksSection, ExportSection, ExportTableSection, Translate } from '@/lib/export-report'
+import { toIntlLocale } from '@/lib/intl'
 import { NEWS_SOURCE_GROUPS } from '@/lib/news'
 
 export type ExportNewsInput = {
@@ -15,7 +16,7 @@ export type ExportNewsInput = {
 
 function dateOf(iso: string, lang: string): string {
   const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? '-' : d.toLocaleDateString(lang)
+  return Number.isNaN(d.getTime()) ? '-' : d.toLocaleDateString(toIntlLocale(lang))
 }
 
 function oneLine(text: string): string {

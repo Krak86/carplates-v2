@@ -5777,3 +5777,6 @@ Found while checking /compare at 390px in Ukrainian. The app language code `ua` 
 `Intl.PluralRules('ua')` used the browser's default one; `i18n/index.ts` now maps the code (`plurals.test.ts`). Long labels
 overflowed the middle column of the compare table. `CustomsRoute.test.tsx` now pins the date: excise depends on the car's age,
 so the test failed from 1 January.
+
+Follow-up the same day: the alarm map's update time, news export dates, the operation filter counts and the admin user dates
+passed the raw `ua` code to `Intl`; they now use `toIntlLocale` (`export-news.test.ts`).

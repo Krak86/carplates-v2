@@ -2437,7 +2437,7 @@ Details: `docs/plan-done.md`.
 
 Details: `docs/plan-done.md`.
 
-- [ ] The raw `ua` code still reaches `Intl` in `AlarmBackground.tsx` (`toLocaleTimeString`), `lib/export-news.ts` (check what `lang` is there) and `OperStatusSelect.tsx` (`Intl.NumberFormat`): use `toIntlLocale`.
+- [x] The raw `ua` code no longer reaches `Intl` in `AlarmBackground.tsx`, `lib/export-news.ts`, `OperStatusSelect.tsx` and `AdminUsersTab.tsx` (`toIntlLocale`).
 - [ ] After deploy (`web`), prod check in a browser set to English, `?lang=ua`: `/compare` with two cars says "рядків" (not "рядка") for 5+ hidden rows, and no row label leaves the middle column on a phone.
 
 ## Chat topic page links (2026-12-31)

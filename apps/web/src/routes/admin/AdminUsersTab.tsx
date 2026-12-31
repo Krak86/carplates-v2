@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next'
 
 import Card from '@/components/ui/Card'
 import Spinner from '@/components/ui/Spinner'
+import { toIntlLocale } from '@/lib/intl'
 import { adminUsersQuery } from '@/lib/queries'
 import AdminDigestCard from '@/routes/admin/AdminDigestCard'
 
 const formatDate = (iso: string | null, locale: string): string =>
-  iso ? new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) : '-'
+  iso ? new Date(iso).toLocaleString(toIntlLocale(locale), { dateStyle: 'medium', timeStyle: 'short' }) : '-'
 
 export default function AdminUsersTab(): ReactNode {
   const { t, i18n } = useTranslation()

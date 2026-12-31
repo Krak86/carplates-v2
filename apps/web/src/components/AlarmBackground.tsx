@@ -5,6 +5,7 @@ import { geoCentroid, geoMercator } from 'd3-geo'
 import { useTranslation } from 'react-i18next'
 import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps'
 
+import { toIntlLocale } from '@/lib/intl'
 import { alarmsQuery, ukraineGeographyQuery } from '@/lib/queries'
 import { localizeRegion } from '@/lib/region-label'
 import type { UkraineRegionProperties } from '@/lib/api'
@@ -28,7 +29,9 @@ export default function AlarmBackground(): ReactNode {
 
   const regions = alarms.data?.regions
   const noData = alarms.isError
-  const updated = alarms.data ? new Date(alarms.data.fetchedAt).toLocaleTimeString(i18n.language) : undefined
+  const updated = alarms.data
+    ? new Date(alarms.data.fetchedAt).toLocaleTimeString(toIntlLocale(i18n.language))
+    : undefined
 
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 flex flex-col items-center justify-center overflow-hidden bg-black">
