@@ -304,7 +304,7 @@ export function catalogSeoBlock(m: CatalogModel, lang: Lang): string {
     )
     .join('')
   return [
-    `<main>`,
+    '<main class="seo-block">',
     breadcrumbNav(catalogModelCrumbs(m, lang), lang),
     `<h1>${esc(c.h1(name))}</h1>`,
     `<p>${esc(c.summary(name, fmt(m.n, lang), yearRange(m), topFuel ?? '', topRegion ?? ''))}</p>`,
@@ -331,7 +331,7 @@ export function catalogMakeSeoBlock(m: CatalogMake, lang: Lang): string {
     })
     .join('')
   return [
-    '<main>',
+    '<main class="seo-block">',
     breadcrumbNav(catalogCrumbs(lang, { slug: m.make, name: m.makeName }), lang),
     `<h1>${esc(c.h1(m.makeName))}</h1>`,
     `<p>${esc(c.makeSummary(m.makeName, fmt(m.n, lang), fmt(m.modelCount, lang)))}</p>`,
@@ -352,7 +352,7 @@ export function catalogIndexSeoBlock(makes: CatalogMakeSummary[], lang: Lang): s
     )
     .join('')
   return [
-    '<main>',
+    '<main class="seo-block">',
     breadcrumbNav(catalogCrumbs(lang), lang),
     `<h1>${esc(c.indexH1)}</h1>`,
     `<p>${esc(c.indexSummary(fmt(total, lang), fmt(makes.length, lang)))}</p>`,

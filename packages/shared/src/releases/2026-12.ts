@@ -4,6 +4,18 @@ import type { ReleaseDay } from './core.js'
 /** 2026-12: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2026-12-31',
+    version: 'v2.2192',
+    items: [
+      item(
+        'fix',
+        'Каталог авто: під час завантаження сторінки марки чи моделі більше не миготить неоформлений текст',
+        'Каталог авто: при загрузке страницы марки или модели больше не мелькает неоформленный текст',
+        'Car catalog: make and model pages no longer flash unstyled text while loading'
+      )
+    ]
+  },
+  {
     date: '2026-12-29',
     version: 'v2.2176',
     items: [

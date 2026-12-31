@@ -802,7 +802,7 @@ are `.nullable().optional()`).
 - **Logo quiz blur:** brands whose wordmark sits in the emblem (Opel, Jeep, Forte, DAF) are listed in `LOGO_TEXT_BOX`, which blurs the letters until the answer.
 - **SPA meta** (`spa.controller.ts`): a `/cars/:make/:model` path that exists gets its own title/description (`catalog-text.ts`, ua/ru/en), self-canonical + hreflang
   when indexable (`noindex, follow` and no alternates when thin), the card `/og/page/cars--<make>--<model>.png`, and a **server-injected block in `#root`**
-  (`catalogSeoBlock`: h1, summary, stats tables, plain sibling links; React replaces it on mount, so keep it identical in facts to `CatalogModelRoute`).
+  (`catalogSeoBlock`: h1, summary, stats tables, plain sibling links; React replaces it on mount, so keep it identical in facts to `CatalogModelRoute`; styled by `.seo-block` in `global.css`, so keep that class on all three blocks).
   HTML is sent with `public, max-age=0, s-maxage=86400, stale-while-revalidate=604800`. Fuel, body and colour are localized (ua/ru/en) by `registryLabel` / `localizeRegistryRows`
   (`packages/shared/src/registryLabels.ts`, used by the page and the block): lowercase, the stray ` B` / `-B` body suffix dropped and the rows that read the same merged;
   an unknown word falls back to the Ukrainian one, so add new registry words to that table. Regions go through `localizeRegion` (`regionLabels.ts`, shared; `apps/web/src/lib/region-label.ts` re-exports it) on the page and in the block. An unknown `/cars/...` path behaves like any unknown path (home tags, `noindex`, `no-cache`).
