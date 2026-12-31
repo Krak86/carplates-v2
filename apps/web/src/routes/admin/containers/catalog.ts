@@ -192,9 +192,12 @@ export const catalogId = (service: string): string => (service.startsWith('api-'
 
 export const usedBy = (id: string): string[] => CATALOG.filter(e => e.talksTo.includes(id)).map(e => e.id)
 
-/** Public request paths behind Caddy, as `infra/Caddyfile` routes them. A step that is not a catalog id is plain text. */
-export const ROUTES: readonly { from: string; steps: readonly string[] }[] = [
-  { from: 'carsua.app', steps: ['api', 'postgres + redis + alpr + asr + llm + loki'] },
+/**
+ * Public request paths behind Caddy, as `infra/Caddyfile` routes them. An array step is several services the previous
+ * one calls side by side. A name that is not a catalog id is plain text.
+ */
+export const ROUTES: readonly { from: string; steps: readonly (string | readonly string[])[] }[] = [
+  { from: 'carsua.app', steps: ['api', ['postgres', 'redis', 'alpr', 'asr', 'llm', 'loki']] },
   { from: 'carsua.app/admin-ng, /admin-vue', steps: ['static files (Angular, Vue)'] },
   { from: 'carsua.app/partners', steps: ['partners', 'caddy', 'api'] },
   { from: 'cms.carsua.app', steps: ['cms', 'postgres'] },

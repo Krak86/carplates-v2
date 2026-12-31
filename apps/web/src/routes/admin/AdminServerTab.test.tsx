@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AdminContainer, AdminServerResponse } from '@carplates/shared'
 
@@ -102,7 +102,7 @@ describe('AdminServerTab containers', () => {
 
   it('opens and closes the details of a container', async () => {
     show(new Date(), [row('postgres', { details: { tagMoved: true, memory: '254MiB / 6GiB' } })])
-    const button = await screen.findByRole('button', { name: 'postgres' })
+    const button = within(await screen.findByRole('rowheader', { name: 'postgres' })).getByRole('button')
     expect(button).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(button)
     expect(button).toHaveAttribute('aria-expanded', 'true')
@@ -136,5 +136,41 @@ describe('AdminServerTab containers', () => {
     renderTab()
     expect(await screen.findByText('Test CPU', { exact: false })).toBeInTheDocument()
     expect(screen.queryByText('Containers')).toBeNull()
+  })
+})
+
+describe('AdminServerTab interactions', () => {
+  beforeEach(() => api.getAdminServer.mockReset())
+
+  it('reads a sample from the chart with the arrow keys', async () => {
+    const sample = (at: number, cpuPercent: number): AdminServerResponse['samples'][number] => ({
+      at,
+      cpuPercent,
+      memUsedBytes: 1024 ** 3,
+      processRssBytes: 1024 ** 2,
+      load1: 0
+    })
+    api.getAdminServer.mockResolvedValue({ ...server(null), samples: [sample(0, 12), sample(60_000, 34)] })
+    renderTab()
+    const chart = await screen.findByRole('slider', { name: /^CPU/ })
+    fireEvent.keyDown(chart, { key: 'ArrowLeft' })
+    expect(screen.getByTestId('chart-readout')).toHaveTextContent('34.0 %')
+    fireEvent.keyDown(chart, { key: 'ArrowLeft' })
+    expect(screen.getByTestId('chart-readout')).toHaveTextContent('12.0 %')
+    fireEvent.blur(chart)
+    expect(screen.queryByTestId('chart-readout')).toBeNull()
+  })
+
+  it('opens the container of a request path chip', async () => {
+    api.getAdminServer.mockResolvedValue({
+      ...server(null),
+      containers: { checkedAt: new Date().toISOString(), ok: true, services: [] }
+    })
+    renderTab()
+    const [chip, row] = await screen.findAllByRole('button', { name: 'redis' })
+    expect(row).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(chip!)
+    expect(row).toHaveAttribute('aria-expanded', 'true')
+    expect(row).toHaveFocus()
   })
 })

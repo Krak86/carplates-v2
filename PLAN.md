@@ -416,6 +416,7 @@ above once scoped, or dropped if research says no.
 - ✅ **Property-based fuzz tests (2026-12-21)** - `fast-check` in shared + api, first finding fixed (invisible characters in a pasted plate); see plan-done "Property-based fuzz tests, immune memory". Open (optional): a weekly random-seed fuzz run in `security.yml`.
   - [ ] After deploy: `curl -F image=@tiny.jpg https://carsua.app/api/recognize/plate/local` (file under 1 KiB) answers 400 and a 4.5 MB file answers 413 (Caddy or api, either is fine); a normal photo search and a photo share still work.
 - [ ] **Dependency bump (2026-12-29: `@huggingface/transformers` 4.4.0 on `onnxruntime-web` 1.31.1, `docx` 9.21.0, `react-i18next` 18, `nodemailer` 11).** After deploy (owner): on carsua.app an on-device translation (nl→uk) works with no `csp` or console errors; a Word export opens; a sign-in code mail arrives.
+- [ ] **Admin server tab: chart read-out and request path chips (2026-12-31).** After deploy (owner): on `/admin?tab=server` hover (or tap) both charts, click a request path chip and see its row open, check the bar captions.
 - [ ] **Admin phone layout and sign-out (2026-12-31: `admin-ng`, `admin-vue`).** After deploy (owner): on a phone both admins fit the screen with the app links and "Signed in as" at the top; "Sign out" ends the session.
 - [ ] **Image scan fix (2026-12-28: CMS esbuild 0.28.2, domutils waiver passed to `security-images.yml`).** After deploy: the CMS admin opens and saves an entry; run "Security images" from the Actions tab, all five jobs green.
 - [x] (2026-12-28, GO: QAT file, first word median 3.5 s, 95 % 7.3 s) **Local chat model, speed check (`docs/local-llm-plan.md` session 2).** VPS step: `infra/vps/llm-bench.sh`.
@@ -2418,6 +2419,7 @@ Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + s
 ## Admin dashboard descriptions (2026-12-31)
 
 - ✅ **Where and why each external service is used**, linked to containers - see plan-done "Admin dashboards: what each service is for".
+- ✅ **Server tab: chart read-out, coloured request path chips, bar captions** - see plan-done "Admin server tab: chart read-out, request path chips, bar captions".
 
 ## Chat topic page links (2026-12-31)
 

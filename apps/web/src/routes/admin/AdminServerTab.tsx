@@ -6,80 +6,33 @@ import Card from '@/components/ui/Card'
 import ContainerList from '@/routes/admin/containers/ContainerList'
 import type { Focus } from '@/routes/admin/containers/helpers'
 import { formatDuration } from '@/routes/admin/formatDuration'
+import LineChart from '@/routes/admin/LineChart'
 import Spinner from '@/components/ui/Spinner'
 import { adminServerQuery } from '@/lib/queries'
 
 const GB = 1024 ** 3
-const CHART_W = 600
-const CHART_H = 120
 
 const formatGb = (bytes: number): string => `${(bytes / GB).toFixed(1)} GB`
 
-type TileProps = { label: string; value: string; sub?: string; percent?: number | null }
+type TileProps = { label: string; value: string; sub?: string; percent?: number | null; barHint?: string }
 
-function Tile({ label, value, sub, percent }: TileProps): ReactNode {
+function Tile({ label, value, sub, percent, barHint }: TileProps): ReactNode {
   return (
     <Card>
       <div className="text-2xl font-bold tabular-nums">{value}</div>
       <div className="text-sm text-[var(--color-muted)]">{label}</div>
       {sub && <div className="text-xs text-[var(--color-muted)] tabular-nums">{sub}</div>}
       {percent != null && (
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--color-border)]">
-          <div
-            className="h-full bg-[var(--color-primary)]"
-            style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
-          />
-        </div>
+        <>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--color-border)]">
+            <div
+              className="h-full bg-[var(--color-primary)]"
+              style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
+            />
+          </div>
+          {barHint && <div className="mt-1 text-xs text-[var(--color-muted)]">{barHint}</div>}
+        </>
       )}
-    </Card>
-  )
-}
-
-type ChartProps = { title: string; points: { at: number; value: number }[]; max: number; unit: string }
-
-function LineChart({ title, points, max, unit }: ChartProps): ReactNode {
-  const first = points[0]
-  const last = points.at(-1)
-  const span = first && last ? Math.max(1, last.at - first.at) : 1
-  const path = points
-    .map((p, i) => {
-      const x = ((p.at - (first?.at ?? 0)) / span) * CHART_W
-      const y = CHART_H - (Math.min(p.value, max) / max) * CHART_H
-      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`
-    })
-    .join(' ')
-
-  return (
-    <Card>
-      <h2 className="mb-3 font-semibold">{title}</h2>
-      <svg
-        viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-        className="h-32 w-full"
-        preserveAspectRatio="none"
-        role="img"
-        aria-label={title}
-      >
-        {[0.25, 0.5, 0.75].map(f => (
-          <line
-            key={f}
-            x1={0}
-            x2={CHART_W}
-            y1={CHART_H * f}
-            y2={CHART_H * f}
-            stroke="var(--color-border)"
-            strokeWidth={1}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
-        <path d={path} fill="none" stroke="var(--color-primary)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-      </svg>
-      <div className="mt-1 flex justify-between text-xs text-[var(--color-muted)] tabular-nums">
-        <span>{first && new Date(first.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-        <span>
-          {last ? `${last.value.toFixed(1)} ${unit}` : ''} (max {max.toFixed(max < 10 ? 1 : 0)} {unit})
-        </span>
-        <span>{last && new Date(last.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-      </div>
     </Card>
   )
 }
@@ -106,18 +59,21 @@ export default function AdminServerTab({ focus }: Props): ReactNode {
           value={latest ? `${latest.cpuPercent.toFixed(0)}%` : '-'}
           sub={t('admin.server.cpuSub', { cores: s.cpuCores, load: s.load[0].toFixed(2) })}
           percent={latest?.cpuPercent}
+          barHint={t('admin.server.barHint.cpu')}
         />
         <Tile
           label={t('admin.server.memory')}
           value={latest ? formatGb(latest.memUsedBytes) : '-'}
           sub={`/ ${formatGb(s.memTotalBytes)}`}
           percent={memPercent}
+          barHint={t('admin.server.barHint.memory')}
         />
         <Tile
           label={t('admin.server.disk')}
           value={s.diskUsedBytes != null ? formatGb(s.diskUsedBytes) : '-'}
           sub={s.diskTotalBytes != null ? `/ ${formatGb(s.diskTotalBytes)}` : undefined}
           percent={diskPercent}
+          barHint={t('admin.server.barHint.disk')}
         />
         <Tile label={t('admin.server.users')} value={s.users.toLocaleString()} />
         <Tile label={t('admin.server.dbSize')} value={s.dbSizeBytes != null ? formatGb(s.dbSizeBytes) : '-'} />
@@ -134,6 +90,7 @@ export default function AdminServerTab({ focus }: Props): ReactNode {
             value={`${s.market.used} / ${s.market.limit}`}
             sub={t('admin.server.marketSub', { hits: s.market.cacheHits, ua: s.market.ua, eu: s.market.eu })}
             percent={s.market.limit > 0 ? (s.market.used / s.market.limit) * 100 : null}
+            barHint={t('admin.server.barHint.market')}
           />
         )}
       </section>

@@ -32,6 +32,22 @@ export function statusOf({ entry, container: c }: Row): Status {
   return c.health === 'starting' ? 'starting' : 'ok'
 }
 
+/** Chip and dot colours per group (oklch in Tailwind 4). */
+export const GROUP_COLOR: Record<Group, { chip: string; dot: string }> = {
+  edge: { chip: 'border-rose-500/60 bg-rose-500/15', dot: 'bg-rose-500' },
+  apps: { chip: 'border-sky-500/60 bg-sky-500/15', dot: 'bg-sky-500' },
+  ai: { chip: 'border-violet-500/60 bg-violet-500/15', dot: 'bg-violet-500' },
+  data: { chip: 'border-emerald-500/60 bg-emerald-500/15', dot: 'bg-emerald-500' },
+  wordpress: { chip: 'border-cyan-500/60 bg-cyan-500/15', dot: 'bg-cyan-500' },
+  logs: { chip: 'border-amber-500/60 bg-amber-500/15', dot: 'bg-amber-500' },
+  jobs: { chip: 'border-fuchsia-500/60 bg-fuchsia-500/15', dot: 'bg-fuchsia-500' },
+  dev: { chip: 'border-slate-500/60 bg-slate-500/15', dot: 'bg-slate-500' }
+}
+
+/** The row to open for a catalog id: the running colour of the api, not the idle one. */
+export const rowOf = (rows: readonly Row[], id: string | undefined): Row | undefined =>
+  rows.filter(r => catalogId(r.name) === id).sort((a, b) => Number(!a.container?.ok) - Number(!b.container?.ok))[0]
+
 /** Every container of the status file, plus the catalog images that have none. */
 export function buildRows(containers: readonly AdminContainer[]): Row[] {
   const byId = new Map(CATALOG.map(e => [e.id, e]))

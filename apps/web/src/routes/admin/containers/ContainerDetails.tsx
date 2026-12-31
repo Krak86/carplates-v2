@@ -39,8 +39,13 @@ export default function ContainerDetails({ entry, container }: Row): ReactNode {
       )}
       {d?.tagMoved && <p className="text-amber-700 dark:text-amber-400">{t('admin.server.detail.tagMoved')}</p>}
       {percent != null && !!d?.memLimitBytes && (
-        <div className="h-1.5 max-w-xs overflow-hidden rounded-full bg-[var(--color-border)]">
-          <div className="h-full bg-[var(--color-primary)]" style={{ width: `${Math.min(100, percent)}%` }} />
+        <div className="max-w-xs">
+          <p className="mb-1 text-xs text-[var(--color-muted)] tabular-nums">
+            {t('admin.server.detail.memoryBar', { percent: d.memoryPercent, limit: formatMb(d.memLimitBytes) })}
+          </p>
+          <div className="h-1.5 overflow-hidden rounded-full bg-[var(--color-border)]">
+            <div className="h-full bg-[var(--color-primary)]" style={{ width: `${Math.min(100, percent)}%` }} />
+          </div>
         </div>
       )}
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-3">

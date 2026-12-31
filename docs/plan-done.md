@@ -6,6 +6,10 @@ the car reviews/videos/3D/360°/press family, fuel-economy design notes, the Wik
 planned work stays in `PLAN.md`. When an item finishes, move its write-up here
 and leave a one-line ✅ entry in the PLAN.md backlog.
 
+## Admin server tab: chart read-out, request path chips, bar captions (2026-12-31)
+
+Both charts show time and value under the pointer (also arrow keys). The request path lists every service as its own chip, coloured by group; a chip opens and scrolls to the container row. Tile and container progress bars are captioned.
+
 Note: Phase 1.5 still contains a couple of "open" notes written when the
 items were current (crash-test ratings beyond NHTSA, VinResult history
 rename); the live status of those is in the PLAN.md backlog.
