@@ -2338,7 +2338,7 @@
   "nhtsa.comp.visibility": "Оглядовість",
   "nhtsa.comp.wipers": "Оглядовість - двірники",
   "nhtsa.comp.wheels": "Колеса",
-  "nhtsa.complaints.latest": "Остання скарга подана {{date}}.",
+  "nhtsa.complaints.latest": "Остання скарга подана {{date}}",
   "recalls.showMore": "Показати ще {{count}}",
   "recalls.about.category": "Вузол авто, у якому дефект, за класифікацією RDW.",
   "recalls.about.defect": "Що не так із деталлю - у формулюванні RDW.",

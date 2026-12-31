@@ -2338,7 +2338,7 @@
   "nhtsa.comp.visibility": "Обзорность",
   "nhtsa.comp.wipers": "Обзорность - дворники",
   "nhtsa.comp.wheels": "Колёса",
-  "nhtsa.complaints.latest": "Последняя жалоба подана {{date}}.",
+  "nhtsa.complaints.latest": "Последняя жалоба подана {{date}}",
   "recalls.showMore": "Показать ещё {{count}}",
   "recalls.about.category": "Узел авто, в котором дефект, по классификации RDW.",
   "recalls.about.defect": "Что не так с деталью - в формулировке RDW.",
