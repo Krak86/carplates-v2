@@ -5780,3 +5780,7 @@ so the test failed from 1 January.
 
 Follow-up the same day: the alarm map's update time, news export dates, the operation filter counts and the admin user dates
 passed the raw `ua` code to `Intl`; they now use `toIntlLocale` (`export-news.test.ts`).
+
+## Koleya 67 in "Play elsewhere" (2027-01-01) ✅
+
+https://koleya67.space-home.website/ added as a new-tab tile on `/play`: its CSP has `frame-ancestors 'none'`, so it cannot be embedded.

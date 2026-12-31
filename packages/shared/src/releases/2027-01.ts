@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2027-01-01',
-    version: 'v2.2221',
+    version: 'v2.2223',
     items: [
+      item(
+        'new',
+        'Ігри: у розділі «Грати деінде» з’явилася «Колія 67» - вантажівки та позашляховики в багнюці (відкривається в новій вкладці)',
+        'Игры: в разделе «Играть в другом месте» появилась «Колея 67» - грузовики и внедорожники в грязи (открывается в новой вкладке)',
+        'Games: "Play elsewhere" now has Koleya 67 - trucks and off-roaders in the mud (opens in a new tab)'
+      ),
       item(
         'fix',
         'Числа та слова узгоджуються правильно («26 рядків», а не «26 рядка»), хоч би якою була мова браузера',

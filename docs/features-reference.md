@@ -755,6 +755,8 @@ Question count (10/20/30/50) is global, picked on the hub (`readRounds`/`writeRo
 
 **Hub tiles and mobile map** (2026-11-01): the hub lists games as poster tiles (`GameTile.tsx`, picture/gradient from the `games.ts` entry, hue in `global.css`); a new game adds its `games.ts` entry. The region quiz on phones uses bigger tap targets via `StatsMap` (`quiz` prop; the map code was restructured, behaviour on desktop unchanged). The `/read` hub uses blog-style tiles (`ReadHubRoute.tsx`).
 
+**Play elsewhere:** third-party games are entries in `EXTERNAL_GAMES` (`games.ts`, embed rule in its comment) with `play.external.<id>.title|desc|note` ua/ru/en, plus the About source line.
+
 **Full screen** (2026-10-31): `PlayRoute` wraps the quiz frame in `frameRef` and toggles the Fullscreen API on it (`fullscreenchange` keeps the state in sync); no per-quiz code.
 
 ## Home page blocks and brand line (2026-10-31)

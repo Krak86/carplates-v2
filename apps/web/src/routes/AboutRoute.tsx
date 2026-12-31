@@ -171,7 +171,7 @@ const SOURCES: readonly Source[] = [
   },
   { key: 'oemLinks', label: 'Morgan, Lucid, Koenigsegg, Aston Martin, Lamborghini', tile: 'bg-zinc-700' },
   { key: 'realoem', label: 'RealOEM', url: 'https://www.realoem.com', tile: 'bg-sky-800' },
-  { key: 'playElsewhere', label: 'nfsu2.xyz, PhobosLab, wasmarcade.app', tile: 'bg-fuchsia-800' },
+  { key: 'playElsewhere', label: 'nfsu2.xyz, PhobosLab, wasmarcade.app, Koleya 67', tile: 'bg-fuchsia-800' },
   { key: 'sketchfab', label: 'Sketchfab', url: 'https://sketchfab.com', icon: '/icons/sources/sketchfab.webp' },
   {
     key: 'wikimedia',
