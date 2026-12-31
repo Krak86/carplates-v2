@@ -50,6 +50,7 @@ describe('speech service', () => {
     docker('run', '-d', '--name', NAME, '--cpus', '2', '-p', '127.0.0.1:8091:8089', IMAGE)
     for (let i = 0; i < 100; i++) {
       try {
+        // nosemgrep: typescript.react.security.react-insecure-request - loopback-only local container, no TLS to use
         if ((await fetch(`${URL_BASE}/healthz`)).ok) return
       } catch {
         await sleep(100)

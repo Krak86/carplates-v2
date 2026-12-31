@@ -114,6 +114,7 @@ const start = async threads => {
   for (let i = 0; i < 100; i++) {
     await sleep(200)
     try {
+      // nosemgrep: typescript.react.security.react-insecure-request - loopback-only local container, no TLS to use
       if ((await fetch(`${URL_BASE}/healthz`)).ok) return
     } catch {
       // still loading

@@ -14,7 +14,10 @@ const root = resolve(__dirname, '../../../../..')
 const read = (path: string): string => readFileSync(join(root, path), 'utf8')
 const matches = (text: string, pattern: RegExp): string[] => [...text.matchAll(pattern)].map(m => m[1] as string)
 
-const onnxFiles = (dir: string): string[] => readdirSync(join(root, dir)).filter(name => name.endsWith('.onnx'))
+// The vision towers are gitignored (downloaded at image build), so CI has no such file: they are read from
+// `model_guess.py` instead, and skipped here to make a local run see what CI sees.
+const onnxFiles = (dir: string): string[] =>
+  readdirSync(join(root, dir)).filter(name => name.endsWith('.onnx') && !name.endsWith('_vision_int8.onnx'))
 
 /** Hugging Face ids written in non-test TypeScript sources. */
 const hubIds = (): string[] =>
@@ -36,6 +39,7 @@ const found = [
     ...Object.values(alprLock.models).map(m => m.repo),
     ...onnxFiles('services/alpr/models'),
     ...onnxFiles('apps/web/public/models'),
+    ...matches(read('services/alpr/model_guess.py'), /"file": "([\w.-]+\.onnx)"/g),
     ...matches(read('services/asr/Dockerfile'), /\$\{HF\}\/([\w.-]+)/g),
     ...matches(read('infra/docker-compose.prod.yml'), /\/models\/([\w.-]+\.gguf)/g),
     ...matches(read('apps/api/src/env.ts'), /GEMINI_CHAT_MODEL: .*default\('([^']+)'\)/g),
