@@ -31,4 +31,12 @@ export class Shell {
   protected readonly cmsAdminUrl = CMS_ADMIN_URL
   protected readonly vueAdminUrl = VUE_ADMIN_URL
   protected readonly landingUrl = LANDING_URL
+
+  protected signOut(): void {
+    this.auth.signOut().subscribe({
+      error: () => {
+        this.toast.show('Could not sign out. Try again.', 'error')
+      }
+    })
+  }
 }

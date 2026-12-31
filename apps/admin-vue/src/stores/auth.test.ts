@@ -29,15 +29,15 @@ describe('auth store', () => {
     expect(auth.isAdmin).toBe(false)
   })
 
-  it('detects an admin and shows the name, else the email', async () => {
+  it('detects an admin and shows the email, else the name', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(adminSession)))
     const auth = useAuthStore()
     await auth.load()
     expect(auth.isAdmin).toBe(true)
-    expect(auth.displayName).toBe('Ada Admin')
-
-    auth.user = { ...adminSession.user, name: null }
     expect(auth.displayName).toBe('ada@example.com')
+
+    auth.user = { ...adminSession.user, email: null }
+    expect(auth.displayName).toBe('Ada Admin')
   })
 
   it('does not treat a signed-in non-admin as admin', async () => {

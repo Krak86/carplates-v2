@@ -6,13 +6,19 @@ import type { AdminContainers } from '@carplates/shared'
 import Card from '@/components/ui/Card'
 import { cn } from '@/lib/cn'
 import { formatDuration } from '@/routes/admin/formatDuration'
-import { catalogId } from './catalog'
 import Chevron from './Chevron'
 import Collapse from './Collapse'
 import ContainerDetails from './ContainerDetails'
-import { buildRows, imageTag, sections, statusOf, VIEWS } from './helpers'
+import { buildRows, GROUP_COLOR, imageTag, rowOf, sections, statusOf, VIEWS } from './helpers'
 import type { Row, Status, View } from './helpers'
 import RequestFlow from './RequestFlow'
+
+const rowDomId = (name: string): string => `container-row-${name}`
+
+function scrollToRow(element: Element | null): void {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  element?.scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+}
 
 /** The host script writes once a minute: older than this means the check itself has stopped. */
 const STALE_MS = 3 * 60_000
@@ -45,14 +51,12 @@ function ContainerRow({ row, now, open, focused, onToggle }: RowProps): ReactNod
   const ref = useRef<HTMLTableRowElement>(null)
 
   useEffect(() => {
-    if (!focused) return
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ref.current?.scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+    if (focused) scrollToRow(ref.current)
   }, [focused])
 
   return (
     <Fragment>
-      <tr ref={ref} className="scroll-mt-24 border-t border-[var(--color-border)]">
+      <tr ref={ref} id={rowDomId(name)} className="scroll-mt-24 border-t border-[var(--color-border)]">
         <th scope="row" className="py-2 pr-3 font-medium">
           <button
             type="button"
@@ -87,14 +91,20 @@ export default function ContainerList({ containers, now, focus }: Props): ReactN
   const { t } = useTranslation()
   const [view, setView] = useState<View>('groups')
   const rows = buildRows(containers.services)
-  // The running colour of the api, not the idle one.
-  const target = rows
-    .filter(r => catalogId(r.name) === focus)
-    .sort((a, b) => Number(!a.container?.ok) - Number(!b.container?.ok))[0]
+  const target = rowOf(rows, focus)
   const [open, setOpen] = useState<readonly string[]>(target ? [target.name] : [])
   const checkedAt = new Date(containers.checkedAt)
   const expected = containers.services.filter(c => c.expected)
   const toggle = (name: string): void => setOpen(open.includes(name) ? open.filter(n => n !== name) : [...open, name])
+
+  const select = (id: string): void => {
+    const row = rowOf(rows, id)
+    if (!row) return
+    if (!open.includes(row.name)) setOpen([...open, row.name])
+    const element = document.getElementById(rowDomId(row.name))
+    element?.querySelector('button')?.focus({ preventScroll: true })
+    scrollToRow(element)
+  }
 
   return (
     <Card className="overflow-x-auto">
@@ -108,7 +118,7 @@ export default function ContainerList({ containers, now, focus }: Props): ReactN
           {t('admin.server.containersStale', { time: checkedAt.toLocaleString() })}
         </p>
       )}
-      <RequestFlow />
+      <RequestFlow onSelect={select} />
       <div className="mb-2 flex gap-2 text-xs">
         {VIEWS.map(v => (
           <button
@@ -145,6 +155,12 @@ export default function ContainerList({ containers, now, focus }: Props): ReactN
               {section.group && (
                 <tr>
                   <td colSpan={COLUMNS.length} className="pt-4 pb-1 text-xs font-semibold uppercase">
+                    {section.group !== 'other' && (
+                      <span
+                        aria-hidden="true"
+                        className={cn('mr-1.5 inline-block size-2 rounded-full', GROUP_COLOR[section.group].dot)}
+                      />
+                    )}
                     {t(`admin.server.group.${section.group}`)}
                   </td>
                 </tr>

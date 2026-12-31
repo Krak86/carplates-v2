@@ -2,7 +2,7 @@ import { sessionResponseSchema, type SessionUser } from '@carplates/shared'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { SESSION_URL } from '@/lib/urls'
+import { LOGOUT_URL, SESSION_URL } from '@/lib/urls'
 
 export type AuthStatus = 'idle' | 'loading' | 'ready' | 'failed'
 
@@ -12,8 +12,8 @@ export const useAuthStore = defineStore('auth', () => {
   const status = ref<AuthStatus>('idle')
 
   const isAdmin = computed(() => user.value?.role === 'admin')
-  /** Shown in the header: the display name, else the email. */
-  const displayName = computed(() => user.value?.name ?? user.value?.email ?? '')
+  /** Shown in the header: the email (it names the account, as in the console), else the display name. */
+  const displayName = computed(() => user.value?.email ?? user.value?.name ?? '')
 
   async function load(): Promise<void> {
     status.value = 'loading'
@@ -28,5 +28,12 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { user, status, isAdmin, displayName, load }
+  /** Ends the session the site and every admin share (same origin cookie). Throws when the API did not confirm it. */
+  async function signOut(): Promise<void> {
+    const response = await fetch(LOGOUT_URL, { method: 'POST', credentials: 'same-origin' })
+    if (!response.ok) throw new Error(`Sign out answered ${response.status}`)
+    user.value = null
+  }
+
+  return { user, status, isAdmin, displayName, load, signOut }
 })

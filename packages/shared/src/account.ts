@@ -562,8 +562,20 @@ export const settingsUpdateRequestSchema = settingsDocumentSchema
 export type SettingsUpdateRequest = SettingsDocument
 
 /** Operator dashboard links, served to admins only so the vendor list is not in the public JS bundle. */
+const adminLinkTextSchema = z.object({ ua: z.string(), ru: z.string(), en: z.string() })
 export const adminLinksResponseSchema = z.object({
-  links: z.array(z.object({ label: z.string(), href: z.string(), icon: z.string() }))
+  links: z.array(
+    z.object({
+      label: z.string(),
+      href: z.string(),
+      icon: z.string(),
+      /** Where the app uses the service / why. Sent in every UI language: the texts must stay out of the public bundle. */
+      what: adminLinkTextSchema,
+      why: adminLinkTextSchema,
+      /** Compose service names related to it. */
+      images: z.array(z.string())
+    })
+  )
 })
 export type AdminLinksResponse = z.infer<typeof adminLinksResponseSchema>
 

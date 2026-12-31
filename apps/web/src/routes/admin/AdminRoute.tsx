@@ -37,12 +37,14 @@ export default function AdminRoute(): ReactNode {
   // `visit` changes on every navigation, so choosing the same image again scrolls to it again.
   const focus = container ? { id: container, visit: location.key } : null
 
+  const showImage = (image: string): void => void setSearchParams({ tab: 'server', container: image })
+
   return (
     <div className="mx-auto w-full max-w-6xl">
       <AccountNav />
 
       <h1 className="mb-1 text-2xl font-bold">{t('admin.title')}</h1>
-      <AdminApps onShowImage={image => void setSearchParams({ tab: 'server', container: image })} />
+      <AdminApps onShowImage={showImage} />
 
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
         {ADMIN_TABS.map(id => (
@@ -72,7 +74,7 @@ export default function AdminRoute(): ReactNode {
         {tab === 'logs' && <AdminLogsTab />}
         {tab === 'vectors' && <AdminVectorsTab />}
         {tab === 'quality' && <AdminChatQualityTab />}
-        {tab === 'links' && <AdminLinksTab />}
+        {tab === 'links' && <AdminLinksTab onShowImage={showImage} />}
       </div>
     </div>
   )

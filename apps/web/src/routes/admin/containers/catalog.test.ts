@@ -34,6 +34,15 @@ describe('container catalog', () => {
     expect(ADMIN_APPS.flatMap(app => app.images).filter(id => !ids.has(id))).toEqual([])
   })
 
+  it('lists only known images for the external dashboards', () => {
+    const file = path.resolve(INFRA, '../apps/api/src/features/admin-links.ts')
+    const lists = [...readFileSync(file, 'utf8').matchAll(/images: \[([^\]]*)\]/g)]
+    const used = lists.flatMap(m => [...m[1]!.matchAll(/'([^']+)'/g)].map(x => x[1]!))
+    const ids = new Set(CATALOG.map(e => e.id))
+    expect(used.length).toBeGreaterThan(0)
+    expect(used.filter(id => !ids.has(id))).toEqual([])
+  })
+
   it('links only known services', () => {
     const ids = new Set(CATALOG.map(e => e.id))
     expect(CATALOG.flatMap(e => e.talksTo).filter(id => !ids.has(id))).toEqual([])

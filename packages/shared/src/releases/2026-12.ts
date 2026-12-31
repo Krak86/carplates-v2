@@ -5,8 +5,26 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2204',
+    version: 'v2.2211',
     items: [
+      item(
+        'improved',
+        'Адмін-панель: графіки сервера показують значення під курсором, блоки шляху запиту стали кольоровими й відкривають свій контейнер, а смуги підписані',
+        'Админ-панель: графики сервера показывают значение под курсором, блоки пути запроса стали цветными и открывают свой контейнер, а полосы подписаны',
+        'Admin page: server charts show the value under the pointer, request path blocks are coloured and open their container, and the bars are captioned'
+      ),
+      item(
+        'improved',
+        'Адмін-панель: біля кожного зовнішнього сервісу пояснено, де і навіщо він використовується та з якими контейнерами пов’язаний',
+        'Админ-панель: у каждого внешнего сервиса объяснено, где и зачем он используется и с какими контейнерами связан',
+        'Admin page: each external service now says where and why it is used and which containers relate to it'
+      ),
+      item(
+        'improved',
+        'Асистент: на запитання про краш-тести, паливо, ДТП, тривоги, розшук, аукціони чи розмитнення дає посилання на відповідну сторінку',
+        'Ассистент: на вопросы о краш-тестах, топливе, ДТП, тревогах, розыске, аукционах или растаможке даёт ссылку на соответствующую страницу',
+        'Assistant: questions about crash tests, fuel, road crashes, air raid alerts, wanted vehicles, auctions or customs get a link to the matching page'
+      ),
       item(
         'new',
         'Жартівливі картки: тло фото можна замінити на біле, сіре або блакитне. Обробка відбувається на вашому пристрої',

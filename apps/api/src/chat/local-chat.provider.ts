@@ -6,6 +6,7 @@ import { ChatUpstreamError } from './chat-provider.js'
 import type { ChatProvider } from './chat-provider.js'
 import { retrieve, sources } from './chat-retrieval.js'
 import type { ChatRetrieval } from './chat-retrieval.js'
+import { lastQuestion, topicLinks } from './chat-topics.js'
 import type { ChatTrace } from './chat-trace.js'
 import type { LocalLlmPort } from './local-llm-client.js'
 
@@ -126,7 +127,7 @@ export class LocalChatProvider implements ChatProvider {
       release?.()
     }
 
-    const links = sources(hits, [])
+    const links = sources(hits, [], topicLinks(request.lang, lastQuestion(request)))
     if (links.length > 0) yield { type: 'sources', sources: links }
   }
 }

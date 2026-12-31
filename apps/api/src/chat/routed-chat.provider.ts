@@ -6,6 +6,7 @@ import { fixedReply } from './chat-fixed-reply.js'
 import { ChatUpstreamError } from './chat-provider.js'
 import type { ChatProvider } from './chat-provider.js'
 import type { ChatTrace } from './chat-trace.js'
+import { lastQuestion, topicLinks } from './chat-topics.js'
 import { LOCAL_LONG_WAIT_MS, LOCAL_MODEL_NAME, LocalChatError } from './local-chat.provider.js'
 import type { LocalChatProvider, LocalFailure, LocalStreamOptions } from './local-chat.provider.js'
 
@@ -66,7 +67,7 @@ export class RoutedChatProvider implements ChatProvider {
       yield* options.cloud.provider.stream(request, signal, trace)
       return
     }
-    const found = findPlateOrVin(request.messages[request.messages.length - 1]?.content ?? '')
+    const found = findPlateOrVin(lastQuestion(request))
 
     if (options.mode === 'local') {
       if (found) yield* fixedReply(request.lang, found)
@@ -110,7 +111,8 @@ export class RoutedChatProvider implements ChatProvider {
   /** The local model with nobody after it: a longer wait, and what it cannot find gets the fixed reply. */
   private async *lastResort(local: Local, turn: Turn): AsyncGenerator<ChatEvent> {
     const failure = yield* this.tryLocal(local, turn, { waitMs: LOCAL_LONG_WAIT_MS, queue: true })
-    if (failure === 'not_found') yield* fixedReply(turn.request.lang, null)
+    if (failure === 'not_found')
+      yield* fixedReply(turn.request.lang, null, topicLinks(turn.request.lang, lastQuestion(turn.request)))
     else if (failure) throw new ChatUpstreamError('unavailable')
   }
 
@@ -127,8 +129,8 @@ export class RoutedChatProvider implements ChatProvider {
     } catch (error) {
       if (shown || signal.aborted || (reason !== 'live_data' && reason !== 'not_found')) throw error
       this.warnUnexpected(error)
-      const question = request.messages[request.messages.length - 1]?.content ?? ''
-      yield* fixedReply(request.lang, findPlateOrVin(question))
+      const question = lastQuestion(request)
+      yield* fixedReply(request.lang, findPlateOrVin(question), topicLinks(request.lang, question))
     }
   }
 

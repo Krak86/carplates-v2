@@ -6,6 +6,10 @@ the car reviews/videos/3D/360°/press family, fuel-economy design notes, the Wik
 planned work stays in `PLAN.md`. When an item finishes, move its write-up here
 and leave a one-line ✅ entry in the PLAN.md backlog.
 
+## Admin server tab: chart read-out, request path chips, bar captions (2026-12-31)
+
+Both charts show time and value under the pointer (also arrow keys). The request path lists every service as its own chip, coloured by group; a chip opens and scrolls to the container row. Tile and container progress bars are captioned.
+
 Note: Phase 1.5 still contains a couple of "open" notes written when the
 items were current (crash-test ratings beyond NHTSA, VinResult history
 rename); the live status of those is in the PLAN.md backlog.
@@ -5736,3 +5740,13 @@ container monitoring, the `/ai` page and the fun card photo tools. Per-feature w
 - Releases (2026-12-31): partner avatar, containers on `/admin`, the About update.
 - README: partner portal, `/ai`, fun cards, container monitoring, `services/asr` and `services/dotnet`.
 - `CLAUDE.md`: layout lists all three services; the file-naming convention moved to the `new-technology` skill.
+
+## Chat: topic page links (2026-12-31)
+
+A question about crash test statistics got "no information" with links to unrelated help pages. `chat/chat-topics.ts` now maps
+such subjects to the site's own pages (no corpus change, no re-index). Unit-tested; not tried against a real model.
+
+## Admin dashboards: what each service is for (2026-12-31)
+
+- Dashboards tab rows expand: where and why the app uses the service (ua/ru/en, served by `GET /api/admin/links`) and the related images, which open in the Server tab.
+- Server tab container details list the external services related to the container.

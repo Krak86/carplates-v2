@@ -6,7 +6,7 @@ import AdminLayout from '@/components/AdminLayout.vue'
 import { router } from '@/router'
 import { useAuthStore } from '@/stores/auth'
 import { queryPlugin } from '@/test/query'
-import { adminSession } from '@/test/session'
+import { adminSession, anonymousSession, jsonResponse } from '@/test/session'
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 
@@ -41,7 +41,7 @@ describe('AdminLayout', () => {
     ])
   })
 
-  it('links back to the overview from the brand and to the other apps from the footer', async () => {
+  it('links back to the overview from the brand and to the other apps from the header', async () => {
     const wrapper = await mountLayout()
     expect(wrapper.get('a.brand').attributes('href')).toBe(`${base}/`)
     expect(wrapper.findAll('.external a').map(link => link.text())).toEqual([
@@ -54,7 +54,17 @@ describe('AdminLayout', () => {
 
   it('names the signed-in admin in the header', async () => {
     const wrapper = await mountLayout()
-    expect(wrapper.get('header').text()).toContain('Ada Admin')
+    expect(wrapper.get('header').text()).toContain('Signed in as ada@example.com')
+  })
+
+  it('signs the admin out through the api', async () => {
+    const wrapper = await mountLayout()
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(anonymousSession))
+    vi.stubGlobal('fetch', fetchMock)
+    await wrapper.get('.account button').trigger('click')
+    await flushPromises()
+    expect(fetchMock).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
+    expect(useAuthStore().user).toBeNull()
   })
 
   it('renders the page of the current route inside the one main landmark', async () => {

@@ -48,12 +48,20 @@ export async function retrieve(
   return out
 }
 
-/** Tool links first (the record the answer is about), then the retrieved pages in retrieval order; internal links only, no duplicates. */
-export function sources(hits: readonly SemanticHit[], fromTools: readonly ChatSource[]): ChatSource[] {
-  const out: ChatSource[] = [...fromTools]
+/**
+ * Tool links first (the record the answer is about), then the topic pages, then the retrieved pages in retrieval order;
+ * internal links only, no duplicates. With a topic page the general help pages are left out: they are only near matches.
+ */
+export function sources(
+  hits: readonly SemanticHit[],
+  fromTools: readonly ChatSource[],
+  topics: readonly ChatSource[] = []
+): ChatSource[] {
+  const out: ChatSource[] = [...fromTools, ...topics.filter(t => !fromTools.some(s => s.url === t.url))]
   let retrieved = 0
   for (const hit of hits) {
     if (retrieved >= MAX_RETRIEVED_SOURCES) break
+    if (topics.length > 0 && hit.source === 'help') continue
     if (!hit.url?.startsWith('/') || out.some(s => s.url === hit.url)) continue
     out.push({ title: hit.title.slice(0, 200), url: hit.url })
     retrieved++
