@@ -86,8 +86,10 @@ async fn main() {
         std::process::exit(if healthcheck().unwrap_or(false) { 0 } else { 1 });
     }
     let dir = std::env::var("ASR_MODEL_DIR").unwrap_or_else(|_| "models".into());
-    let models = Models::load_file(format!("{dir}/en-ru-uk.tzf"), format!("{dir}/silero_vad.onnx"))
+    let mut models = Models::load_file(format!("{dir}/en-ru-uk.tzf"), format!("{dir}/silero_vad.onnx"))
         .expect("cannot load the models");
+    // Threads for the bigger steps of one request. One pool, shared by all requests.
+    models.set_threads(std::env::var("ASR_THREADS").ok().and_then(|v| v.parse().ok()).unwrap_or(1));
     let app = Router::new()
         .route("/healthz", get(|| async { "ok" }))
         .route("/transcribe", post(transcribe))

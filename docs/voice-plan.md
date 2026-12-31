@@ -48,7 +48,7 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 ## Progress
 
 - [x] 1. Speech service runs locally
-- [ ] 2. Quality and speed check (GO / NO-GO)
+- [x] 2. Quality and speed check (GO / NO-GO)
 - [ ] 3. Harden the service, local stack
 - [ ] 4. API route
 - [ ] 5. Spoken plates
@@ -60,13 +60,19 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 
 ## Notes for the next session
 
-For session 2 (session 1 done 2026-12-31):
+For session 3 (session 2 done 2026-12-31, **GO**):
 
-- `pnpm asr:build && pnpm asr:up`, then `POST http://127.0.0.1:8089/transcribe?lang=uk|ru|en` with a 16 kHz mono 16-bit WAV (ffmpeg is on this machine). Errors: 400 `{ "error" }` (format, lang), 413 above 1.1 MB (plain text).
-- Smoke test passed on a synthetic English voice only (~0.1 s for a ~5 s clip, "Kyiv" came out as "Kyivi", "two thousand twenty four" as "2024"). **uk and ru are untested.**
-- Idle memory 66 MiB, image 197 MB. Peak memory under load not measured.
-- One thread per request (`set_threads` not called), beam 4. No concurrency limit, timeout or auth yet (session 3).
-- Built and run on x86_64 with 16 cores only; the VPS CPU features are not checked.
+- `pnpm asr:bench` re-checks text, time and memory after a change (15 recordings in `services/asr/eval/`, gitignored; the image must be built first).
+- `ASR_THREADS` (default 1) sets one pool shared by all requests. 2 threads cut one request's time by ~20-35 %; two 10 s clips at once take ~0.2 s on 2 CPUs.
+- Peak memory seen: 99 MiB (two requests at once); 56 MiB after start.
+- Silence and noise already give empty text.
+- Dictated plates mostly fail (see Session 2): sessions 5 and 9 must not count on them.
+- VPS CPU features are still unchecked (session 6).
+
+From session 1:
+
+- `pnpm asr:build && pnpm asr:up`, then `POST http://127.0.0.1:8089/transcribe?lang=uk|ru|en` with a 16 kHz mono 16-bit WAV. Errors: 400 `{ "error" }` (format, lang), 413 above 1.1 MB (plain text).
+- No concurrency limit, timeout or auth yet (session 3).
 - Models come from Hugging Face `TelegramMessenger/TinyASR` (the code is `dkaraush/tinyasr` on GitHub). The vendored files at the pinned commit carry an Apache-2.0 `LICENSE` and no GPL wording.
 - Left for later: `scripts/src/local/services.ts`, `local:down` and `docs/local-setup.md` (session 3); dependency-update and CI coverage for `services/asr` (session 6).
 
@@ -85,6 +91,37 @@ For session 2 (session 1 done 2026-12-31):
 - Owner records about 15 phrases: ua / ru / en questions, model names ("Шкода Октавія"), mileage, plates read aloud.
 - Small `services/asr/scripts/bench.mjs`: text, time and memory for 5 / 15 / 30 s clips on 1 and 2 threads, plus silence (issue #29: invented words). Results go into `docs/voice-plan.md`, including exactly how plates and numbers are written.
 - **GO:** most questions need no correction, and a 10 s clip takes under 2 s on 2 CPUs. **Otherwise stop** and report; the alternative is `whisper-small` in the same container shape (heavier).
+
+**Result (2026-12-31): GO.** `pnpm asr:record` (phrases in `services/asr/scripts/phrases.json`), `pnpm asr:bench` (writes `services/asr/eval/results.md`, gitignored). Measured on the dev x86_64 machine, limited to 2 CPUs, with 15 phrases from one speaker, one take, webcam microphone.
+
+| Clip | 1 thread | 2 threads | Peak memory |
+| ---- | -------- | --------- | ----------- |
+| 5 s  | 0.10 s   | 0.08 s    | 70-72 MiB   |
+| 10 s | 0.20 s   | 0.16 s    | 74-78 MiB   |
+| 15 s | 0.31 s   | 0.22 s    | 76-79 MiB   |
+| 30 s | 0.81 s   | 0.53 s    | 92 MiB      |
+
+Silence, white noise and low hum, up to 30 s: empty text in uk, ru and en.
+
+**Questions** (10 phrases without a plate): 7 need no correction (uk-01, 02, 06, 07, ru-01, 02, 04), one has a small slip that keeps the meaning (en-01 "models three"), uk-05 has a broken model name ("Mazdus 6" for Mazda 6), en-03 is wrong at the end ("X5X5", "goodbye" for "good buy"). The raw word error rate (45.8 %) is misleading: it counts correct digits and Latin brand names as errors.
+
+**Plates: 1 of 5 usable.** Raising the volume by 18 dB changed nothing.
+
+| Said                              | Recognised                       |
+| --------------------------------- | -------------------------------- |
+| Перевір номер АА 1234 ВВ.         | Перевір номер АА 1234Б.          |
+| ...з номером КА нуль нуль сім ІХ? | ...з номером КА007? IX. (usable) |
+| ВН сорок п'ять шістдесят сім СК   | BH45, 67.                        |
+| Проверь номер ВС 7777 АН.         | Проверь номер в С4 АН.           |
+| Check the plate AE 0505 KM.       | Check the blade AEO505km...      |
+
+**How it writes:**
+
+- Numbers as digits: "2018 року", "200 тисяч", "145000" (no separator), "1,5" for "один и пять"; English "120,000".
+- uk / ru speech: brand and model names usually in Latin ("Volkswagen Passat", "Toyota Camry", "Reno Duster"), sometimes not ("шкода Октавія").
+- Plates: letters in Cyrillic or Latin, mixed between runs of text; digits glued to letters; punctuation can fall inside ("КА007? IX."); letters get lost or merged, and 0 can become O.
+
+Minimum CPU features: **not checked.** The build sets no `target-cpu`, so the compiler targets baseline x86-64; whether the library picks faster kernels at run time was not verified. Smoke test on the VPS in session 6.
 
 ## Session 3. Harden the service, local stack
 

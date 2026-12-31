@@ -57,6 +57,7 @@ export default tseslint.config(
       'services/alpr/scripts/guess-photo.mjs',
       'services/alpr/scripts/scan-clashes.mjs',
       'services/alpr/eval/**',
+      'services/asr/eval/**',
       'infra/db/migrations/**'
     ]
   },
@@ -256,7 +257,13 @@ export default tseslint.config(
 
   // ---- scripts : CLIs may print ---------------------------------------------
   {
-    files: ['scripts/**/*.ts', 'scripts/**/*.mjs', 'infra/ci/*.mjs', 'infra/gen-vector-tests.mjs'],
+    files: [
+      'scripts/**/*.ts',
+      'scripts/**/*.mjs',
+      'infra/ci/*.mjs',
+      'infra/gen-vector-tests.mjs',
+      'services/asr/scripts/*.mjs'
+    ],
     languageOptions: { globals: { ...globals.node } },
     rules: { 'console-rules/no-raw-console': 'off' }
   },
