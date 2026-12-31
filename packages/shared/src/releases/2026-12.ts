@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2212',
+    version: 'v2.2217',
     items: [
+      item(
+        'improved',
+        'Поле пошуку: поки воно порожнє, мікрофон стоїть біля правого краю, а підказка має більше місця',
+        'Поле поиска: пока оно пустое, микрофон стоит у правого края, а подсказке достаётся больше места',
+        'Search field: while it is empty the microphone sits at the right edge, leaving more room for the placeholder'
+      ),
       item(
         'improved',
         'Відкликання та скарги власників у США тепер відкриваються одразу й не зникають, коли сервер NHTSA не відповідає',

@@ -107,7 +107,9 @@ export default function SearchField({
             spellCheck={false}
             enterKeyHint="search"
             className={cn(
-              'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] py-2 pr-9 pl-9 group-has-[[data-voice]]:pr-16 focus:border-[var(--color-primary)]',
+              'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] py-2 pr-9 pl-9 focus:border-[var(--color-primary)]',
+              // Room for the microphone beside the clear button, which only shows with text.
+              value && 'group-has-[[data-voice]]:pr-16',
               (focus === 'plate' || focus === 'vin') && 'search-focus'
             )}
           />
@@ -116,7 +118,8 @@ export default function SearchField({
           </span>
           {/* Loaded after the first paint; renders nothing without a speech service, so the field keeps its width. */}
           {idle && online && (
-            <span className="absolute inset-y-0 right-9 flex items-center">
+            // Takes the clear button's place while the field is empty.
+            <span className={cn('absolute inset-y-0 flex items-center', value ? 'right-9' : 'right-1')}>
               <Suspense fallback={null}>
                 {/* Speech only fills the field: the visitor checks it and presses Search. */}
                 <VoiceButton onText={({ query, text }) => setValue(query ?? text.replace(/[.…]+$/, ''))} />
