@@ -68,11 +68,14 @@ Historical migration is limited on free plans (a support ticket may help). Re-ch
 
 > **Rule:** every table holding per-user data (`app.user_saved_entries`, `app.user_saved_comparisons`, `app.user_settings` ...) references `app.users` with `ON DELETE CASCADE` (the purge in `account-purge.service.ts` is a plain `DELETE FROM app.users`), and a new one is named in `legal.privacy.device.p`, `legal.privacy.account.p`, `account.delete.itemSynced` and `install.data.3` (ua/ru/en).
 
-## Voice input (2026-12-31)
+## Voice input and Listen buttons (2026-12-31)
 
 Audio is sent to our own api, passed to the `asr` container on an internal network, turned into text and dropped: neither audio nor text is
 stored or logged. No new third party. A dictated chat question is then handled like a typed one (it may go to Google). Stated in the
 `/privacy` "voice" section and About (ua/ru/en).
+
+Listen buttons (chat replies, brand pronunciation) use the browser's `speechSynthesis`; we send nothing. Some voices are online (e.g.
+Chrome's Google voices, Edge's Microsoft voices), so the text read may reach that vendor, only after a press. Stated in the same section.
 
 ## Retention table (to publish)
 

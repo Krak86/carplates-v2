@@ -64,7 +64,7 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 
 - Run in the session 10: web unit tests (1644), web type-check, `chat.spec.ts` + `voice.spec.ts` (20). Not run: the full suite, `pnpm smoke:local`.
 - Listen was tested with a fake `speechSynthesis` only: try real voices (desktop Chrome, Edge, Android, iPhone), with a long reply.
-- Open question for the owner: some browser voices are online (the text goes to the browser vendor); `/privacy` does not say so.
+- `/privacy` and `docs/privacy-compliance.md` now say that online browser voices receive the text being read.
 
 Session 9 notes (kept):
 

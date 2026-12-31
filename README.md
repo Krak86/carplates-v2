@@ -63,6 +63,7 @@ v2 is the spiritual successor of [Krak86/carplates](https://github.com/Krak86/ca
 
 - **WordPress plugin** for partner sites (`apps/wp-carsua`: plate / VIN check and brands-by-region blocks), demo at [wp.carsua.app](https://wp.carsua.app)
 - **AI chat model routing**: Gemini and our own Gemma 4 model on the server (`AI_CHAT_MODE`, [docs/local-llm-plan.md](docs/local-llm-plan.md))
+- **Voice**: speak into the search field and the AI chat (speech-to-text on our own server, `services/asr`, audio not kept), and listen to chat replies with the browser's voices
 
 pnpm monorepo · Node 24 · React 19 + Vite 8 · NestJS 12 + Fastify · Drizzle + Postgres 18.
 
