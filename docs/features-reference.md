@@ -1286,3 +1286,12 @@ Conventions: `.claude/rules/wp-plugin.md`; handoffs: `docs/stack-expansion-plan.
 Conventions: `.claude/rules/console-next.md`; write-ups: `docs/plan-done.md`, `docs/stack-expansion-plan.md`.
 
 - Pages: dashboard, wiki photo curation, data-story draft preview. Better Auth with Google, admin check against the API; server-only calls over the internal Caddy listener `:8081`. Runs on the VPS, not Vercel.
+
+## Voice input (microphone)
+
+- `VoiceButton` (`components/voice/`) renders nothing when offline, unsupported or `GET /api/speech/status` is off; its root carries
+  `data-voice`, which `SearchField` uses to widen the input padding (`group-has-[[data-voice]]:pr-16`). `SearchField` loads it on idle.
+- Search: speech only fills the field (`query ?? text`); the visitor presses Search. The chat does not have it yet (`docs/voice-plan.md` session 9).
+- Caddy `Permissions-Policy` allows `microphone=(self)` on `carsua.app` only (`caddyfile-headers.test.ts`); without it the browser reports "blocked".
+- Audio and text are never stored or logged; the `/privacy` "Voice input" section says so. Recorder: `lib/voice-recorder.ts` (lazy).
+- E2E `voice.spec.ts`: Chrome's fake microphone, mocked speech API, service worker blocked.

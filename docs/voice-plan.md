@@ -54,25 +54,25 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 - [x] 5. Spoken plates
 - [x] 6. Deploy wiring
 - [x] 7. Recorder and microphone button
-- [ ] 8. Microphone in search, header, privacy
+- [x] 8. Microphone in search, header, privacy
 - [ ] 9. Microphone in the chat
 - [ ] 10. Listen button for replies
 
 ## Notes for the next session
 
-For session 8 (session 7 done 2026-12-31):
+For session 9 (session 8 done 2026-12-31):
 
-- Place `<VoiceButton onText={r => ...} />` (default export, `apps/web/src/components/voice/VoiceButton.tsx`); search fills `r.query ?? r.text`. It renders nothing while offline, unsupported or the status is off, so `SearchField` needs a way to keep `pr-9` then.
-- It is one `size-7` button wide in every state: seconds / cancel float to its left over the field, the error bubble (6 s) below it (`z-20`). Check both inside the search field and at phone width; not seen in a real browser yet.
-- `lib/voice-recorder.ts` is already a lazy chunk; the button, hook and helpers are not, so load `VoiceButton` on idle as the plan says.
-- Caddy still sends `microphone=()` (line 62): until it is `(self)` the browser reports "access is blocked".
-- To try it: `pnpm asr:build && pnpm asr:up`, `ASR_LOCAL_URL=http://localhost:8089`. `apps/api/.env.example` still has no `ASR_LOCAL_URL` line (owner adds it: Claude's permission rules block that file).
-- The recorder was tested with fakes only: check real silence detection (RMS thresholds at the top of `voice-recorder.ts`) and Safari / iOS. A clip with no speech stops only at 30 s or by hand, and comes back as "nothing heard".
-- Production wiring is written but not deployed: the VPS checks are the "After deploy (session 6)" box in `PLAN.md`. The api route has not been run against the real container yet.
+- In `ChatDrawer.tsx` use `<VoiceButton onText={({ query, text }) => ...} />` (default export). Load it with `React.lazy` + `Suspense fallback={null}`, as `SearchField.tsx` does. Its root has `data-voice`, so a neighbour can react with `:has`.
+- It is `size-7`; the status pill floats left over the field, the error bubble opens **below** it, right-aligned (`w-56`). At the bottom of the drawer the bubble may be cut off: check it, and add a prop to open it upward if so.
+- `e2e/tests/voice.spec.ts` has the fake-microphone setup and API mocks (`serviceWorkers: 'block'`, `exact: true` on "Voice input", since "Cancel voice input" also matches).
+- The `/privacy` "voice" section already covers the chat. Extend the About strings (`about.feature.voice`, `about.brief.voice` say search only), `features-reference.md` "Voice input" and the release item.
+- Still not tried with a real voice in a browser (e2e uses a beep, screenshots at 360 px looked fine): silence thresholds in `voice-recorder.ts`, Safari / iOS. The api route has not been run against the real container yet.
+- `apps/api/.env.example` has no `ASR_LOCAL_URL` line (owner adds it: Claude's permission rules block that file). To try it: `pnpm asr:up`, `ASR_LOCAL_URL=http://localhost:8089`.
+- Nothing from sessions 6-8 is verified on the VPS: the two "After deploy" boxes in `PLAN.md`.
 
 For later sessions:
 
-- Session 8: `transcribe` returns `query` (a UA plate from `spokenToPlate`, `packages/shared/src/spokenPlate.ts`) only when it differs from `text`; search fills `query ?? text`.
+- Sessions 8 / 9: `transcribe` returns `query` (a UA plate from `spokenToPlate`, `packages/shared/src/spokenPlate.ts`) only when it differs from `text`; search fills `query ?? text`.
 
 Still open from earlier sessions:
 

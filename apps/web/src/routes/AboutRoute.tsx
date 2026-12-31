@@ -424,6 +424,7 @@ function SourceAvatar({ source }: { source: Source }): ReactNode {
 
 const FEATURES = [
   'lookup',
+  'voice',
   'statsHub',
   'notFound',
   'speed',

@@ -117,6 +117,13 @@ describe('infra/Caddyfile security headers', () => {
     expect(rows[0]?.[1]).toBe('same-origin-allow-popups')
   })
 
+  it('only the site may use the microphone (voice input); every other vhost keeps it off', () => {
+    const rows = [...caddyfile.matchAll(/^\s*Permissions-Policy\s+"([^"]*)"/gm)].map(m => m[1] as string)
+    expect(rows[0]).toBe('camera=(self), geolocation=(self), microphone=(self)')
+    expect(rows.slice(1)).toHaveLength(3)
+    for (const row of rows.slice(1)) expect(row).toContain('microphone=()')
+  })
+
   it('HSTS is one year with includeSubDomains and preload (security-wiki step 17)', () => {
     const rows = [...caddyfile.matchAll(/^\s*Strict-Transport-Security\s+"([^"]*)"/gm)]
     expect(rows).toHaveLength(1)

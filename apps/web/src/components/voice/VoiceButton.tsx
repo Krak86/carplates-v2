@@ -32,7 +32,7 @@ function VoiceControl({ onText, className }: Props): ReactNode {
 
   return (
     // One button wide in every state: the status and the error float beside it, so the field around it never reflows.
-    <span className={cn('relative inline-flex', className)}>
+    <span data-voice className={cn('relative inline-flex', className)}>
       {phase !== 'idle' && (
         <span className="absolute top-1/2 right-full mr-1 flex -translate-y-1/2 items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] py-0.5 pr-0.5 pl-2 text-xs whitespace-nowrap text-[var(--color-fg)] shadow-sm">
           <span className="tabular-nums">

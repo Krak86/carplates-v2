@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2192',
+    version: 'v2.2195',
     items: [
+      item(
+        'new',
+        'Пошук голосом: кнопка з мікрофоном у полі пошуку записує ваші слова і вписує їх у поле. Аудіо обробляється на нашому сервері й не зберігається',
+        'Поиск голосом: кнопка с микрофоном в поле поиска записывает ваши слова и вписывает их в поле. Аудио обрабатывается на нашем сервере и не сохраняется',
+        'Voice search: the microphone button in the search field writes what you say into it. The audio is processed on our own server and not kept'
+      ),
       item(
         'fix',
         'Каталог авто: під час завантаження сторінки марки чи моделі більше не миготить неоформлений текст',
