@@ -226,6 +226,40 @@ export const adminMarketStatsSchema = z.object({
 })
 export type AdminMarketStats = z.infer<typeof adminMarketStatsSchema>
 
+/** Extra facts of one container (admin Server tab). All optional: an older host script writes none, and each command may fail on its own. */
+export const adminContainerDetailsSchema = z
+  .object({
+    createdAt: z.string(),
+    /** Image the container runs (`sha256:...`). */
+    imageId: z.string(),
+    /** The image name now points to another build than the running one. */
+    tagMoved: z.boolean(),
+    imageCreatedAt: z.string(),
+    imageSizeBytes: z.number(),
+    /** Docker network names, space separated. */
+    networks: z.string(),
+    /** Published container ports, space separated (`443/tcp`). */
+    ports: z.string(),
+    user: z.string(),
+    readOnly: z.boolean(),
+    /** 0 = no limit. */
+    memLimitBytes: z.number(),
+    /** 0 = no limit. */
+    nanoCpus: z.number(),
+    exitCode: z.number(),
+    oomKilled: z.boolean(),
+    healthFailures: z.number(),
+    /** `docker stats` texts, running containers only. */
+    cpu: z.string(),
+    memory: z.string(),
+    memoryPercent: z.string(),
+    network: z.string(),
+    disk: z.string(),
+    processes: z.string()
+  })
+  .partial()
+export type AdminContainerDetails = z.infer<typeof adminContainerDetailsSchema>
+
 /** One production container, as `infra/vps/container-status.sh` wrote it. The script alone decides `ok` and `expected`. */
 export const adminContainerSchema = z.object({
   service: z.string(),
@@ -238,7 +272,8 @@ export const adminContainerSchema = z.object({
   restarts: z.number(),
   /** False = not in use (the idle api colour, a service that is switched off): never a failure. */
   expected: z.boolean(),
-  ok: z.boolean()
+  ok: z.boolean(),
+  details: adminContainerDetailsSchema.nullable().optional()
 })
 export type AdminContainer = z.infer<typeof adminContainerSchema>
 

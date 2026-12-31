@@ -5672,3 +5672,8 @@ Host cron `infra/vps/container-status.sh` writes `status/containers.json` (no Do
 lists every container and the healthchecks.io check `containers` mails after 3 bad runs or when the pings stop. `GET /readyz` answers 503 with
 Postgres down, `/healthz` is unchanged. Details: `docs/features-reference.md` "Container statuses", `docs/deploy.md`. `/partners/usage` stays a
 page-load snapshot (owner decision). No auto-restart of unhealthy containers. No release entry: admin-only.
+
+## Container details, catalog and request path (2026-12-31)
+
+The containers block moved to the end of the admin Server tab. Rows open with a description, stack, connections, first-added date and live `docker inspect` / `stats` facts;
+images without a container are listed too (local only, on demand); group and date views; a request-path list from the browser through Cloudflare (mTLS) and Caddy. No release entry: admin-only.

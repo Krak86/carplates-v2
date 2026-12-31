@@ -2393,4 +2393,6 @@ Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + s
 - [x] **Before the deploy (owner, done 2026-12-31):** healthchecks.io check `containers` (period 1 min, grace 5 min); its URL is the **Environment** `production` **secret** `HC_PING_CONTAINERS`.
 - [ ] After deploy (`api`, `web`, `ingest`): `/opt/carsua/status/containers.json` changes every minute, `/admin` → Server lists all containers as OK, the `containers` check is green.
 - [ ] After deploy (owner): change the UptimeRobot `/healthz` monitor to `https://carsua.app/readyz`.
+- ✅ **Container details in admin (2026-12-31)** - see plan-done "Container details, catalog and request path".
+- [ ] After deploy (owner): `/admin?tab=server` shows the containers block last; a row opens with CPU, memory and image facts (they come from the new `container-status.sh`, copied by `deploy-ingest`, within a minute); no `tagMoved` surprise other than `postgres`; check the group and date views and the request path on a phone.
 - [ ] Optional alert test: `docker compose stop loki` (only log search is affected), wait about 4 minutes for the email and the red row, then `docker compose start loki`.

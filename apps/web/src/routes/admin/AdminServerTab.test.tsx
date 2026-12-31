@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AdminContainer, AdminServerResponse } from '@carplates/shared'
 
@@ -91,10 +91,33 @@ describe('AdminServerTab containers', () => {
       row('redis', { state: 'exited', ok: false })
     ])
     const rows = await screen.findAllByRole('rowheader')
-    expect(rows.map(r => r.textContent)).toEqual(['redis', 'caddy', 'api-blue'])
+    const names = rows.map(r => r.textContent)
+    // The group with a failure comes first; images without a container are listed too.
+    expect(names.slice(0, 2)).toEqual(['redis', 'postgres'])
+    expect(names).toEqual(expect.arrayContaining(['caddy', 'api-blue', 'mailpit', 'asr']))
     expect(screen.getByText('stopped')).toBeInTheDocument()
     expect(screen.getByText('not in use')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('opens and closes the details of a container', async () => {
+    show(new Date(), [row('postgres', { details: { tagMoved: true, memory: '254MiB / 6GiB' } })])
+    const button = await screen.findByRole('button', { name: 'postgres' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('254MiB / 6GiB', { exact: false })).toBeInTheDocument()
+    expect(screen.getByText(/points to a newer build/)).toBeInTheDocument()
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('lists images oldest first in the date view', async () => {
+    show(new Date(), [row('caddy')])
+    fireEvent.click(await screen.findByRole('button', { name: 'By date added' }))
+    const names = screen.getAllByRole('rowheader').map(r => r.textContent)
+    expect(names.slice(0, 3)).toEqual(['postgres', 'alpr', 'mailpit'])
+    expect(names.at(-1)).toBe('asr')
   })
 
   it('warns when the status file is old', async () => {

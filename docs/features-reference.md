@@ -1181,10 +1181,12 @@ New upload: add an `UPLOAD_LIMITS` entry, pass it to `readUpload` / `shrinkImage
 
 ## Container statuses (`/admin?tab=server`)
 
-Host cron `infra/vps/container-status.sh` → `containers.json` → `ContainerStatusService` (`CONTAINER_STATUS_FILE`, validated with `adminContainersSchema`) → `GET /api/admin/server` field `containers` → `ContainerList.tsx`.
+Host cron `infra/vps/container-status.sh` → `containers.json` → `ContainerStatusService` (`CONTAINER_STATUS_FILE`, validated with `adminContainersSchema`) → `GET /api/admin/server` field `containers` → `routes/admin/containers/ContainerList.tsx` (last block of the tab).
 
-- The script alone decides `ok` and `expected`; the api and the UI only display them. Failing rows come first; a row with `expected: false` (idle api colour, `llm` switched off) reads "not in use".
+- The script alone decides `ok` and `expected`; the api and the UI only display them. In the group view, failing rows and their group come first; a row with `expected: false` (idle api colour, `llm` switched off) reads "not in use".
 - A file, not a table: it is still written when Postgres is down. `containers: null` (no file, local dev) hides the card; a `checkedAt` older than 3 minutes shows a warning.
+- `details` (optional, per container): `docker inspect`, `docker stats --no-stream` and image facts. `tagMoved` = the image name points to another build than the running one. A failing `stats` or image lookup leaves fields out and never fails the check. A wrong field name in the `--format` template makes Docker fail on containers without a health check: test with `CARSUA_ROOT=$(mktemp -d) CARSUA_PROJECT=carplates-v2 bash infra/vps/container-status.sh`.
+- Static facts (group, stack, connections, where it runs, first-added date and commit) live in `containers/catalog.ts`, texts in `admin.server.service.<id>.what|why`; `catalog.test.ts` fails when a compose service has no entry. The request path (`ROUTES`) is written by hand from `infra/Caddyfile`.
 - A new long-running compose service goes into the script's `EXPECTED` list. Alerts, `/readyz` and the VPS setup: `docs/deploy.md` "Container statuses and readiness".
 
 ## Cache layers

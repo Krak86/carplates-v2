@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import Card from '@/components/ui/Card'
-import ContainerList from '@/routes/admin/ContainerList'
+import ContainerList from '@/routes/admin/containers/ContainerList'
 import { formatDuration } from '@/routes/admin/formatDuration'
 import Spinner from '@/components/ui/Spinner'
 import { adminServerQuery } from '@/lib/queries'
@@ -97,8 +97,6 @@ export default function AdminServerTab(): ReactNode {
 
   return (
     <div className="space-y-4">
-      {s.containers && <ContainerList containers={s.containers} now={server.dataUpdatedAt} />}
-
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Tile
           label={t('admin.server.cpu')}
@@ -160,6 +158,8 @@ export default function AdminServerTab(): ReactNode {
         {s.cpuModel} · {t('admin.server.loadAvg')}: {s.load.map(l => l.toFixed(2)).join(' / ')}.{' '}
         {t('admin.server.resetNote')}
       </p>
+
+      {s.containers && <ContainerList containers={s.containers} now={server.dataUpdatedAt} />}
     </div>
   )
 }
