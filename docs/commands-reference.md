@@ -212,6 +212,16 @@ node services/alpr/scripts/eval.mjs --shrink   # same, but photos re-encoded lik
 them with `extractVins` in `packages/shared/src/vin-read.ts`, WMI table in `packages/shared/src/wmi.ts`) — see docs/plan-done.md
 "VIN photo search" and PLAN.md "Own ALPR model".
 
+## Speech service (voice input, `docs/voice-plan.md`)
+
+```bash
+pnpm asr:build      # build the image (compiles Rust, runs its tests, downloads the pinned models)
+pnpm asr:up         # run it on 127.0.0.1:8089
+pnpm asr:down       # stop it
+curl --data-binary @clip.wav "http://127.0.0.1:8089/transcribe?lang=uk"   # uk | ru | en; 16 kHz mono 16-bit WAV
+ffmpeg -i clip.m4a -ar 16000 -ac 1 -c:a pcm_s16le clip.wav                # convert a recording to that format
+```
+
 ## MCP endpoint (local test)
 
 With `pnpm dev` running (the corpus must be indexed for `search_knowledge`, `pnpm ai:index`):

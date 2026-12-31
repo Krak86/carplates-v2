@@ -47,7 +47,7 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 
 ## Progress
 
-- [ ] 1. Speech service runs locally
+- [x] 1. Speech service runs locally
 - [ ] 2. Quality and speed check (GO / NO-GO)
 - [ ] 3. Harden the service, local stack
 - [ ] 4. API route
@@ -60,7 +60,15 @@ Session 10 depends on nothing, so it can be done first, and it still works if se
 
 ## Notes for the next session
 
-None yet: nothing is built (2026-12-29).
+For session 2 (session 1 done 2026-12-31):
+
+- `pnpm asr:build && pnpm asr:up`, then `POST http://127.0.0.1:8089/transcribe?lang=uk|ru|en` with a 16 kHz mono 16-bit WAV (ffmpeg is on this machine). Errors: 400 `{ "error" }` (format, lang), 413 above 1.1 MB (plain text).
+- Smoke test passed on a synthetic English voice only (~0.1 s for a ~5 s clip, "Kyiv" came out as "Kyivi", "two thousand twenty four" as "2024"). **uk and ru are untested.**
+- Idle memory 66 MiB, image 197 MB. Peak memory under load not measured.
+- One thread per request (`set_threads` not called), beam 4. No concurrency limit, timeout or auth yet (session 3).
+- Built and run on x86_64 with 16 cores only; the VPS CPU features are not checked.
+- Models come from Hugging Face `TelegramMessenger/TinyASR` (the code is `dkaraush/tinyasr` on GitHub). The vendored files at the pinned commit carry an Apache-2.0 `LICENSE` and no GPL wording.
+- Left for later: `scripts/src/local/services.ts`, `local:down` and `docs/local-setup.md` (session 3); dependency-update and CI coverage for `services/asr` (session 6).
 
 ## Session 1. Speech service runs locally (`services/asr`, Rust)
 

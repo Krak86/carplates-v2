@@ -1,0 +1,17 @@
+# Speech-to-text (voice input, docs/voice-plan.md). Separate compose file like the ALPR one, so only a dev who
+# works on voice builds the Rust image.
+name: carplates-v2-asr
+
+services:
+  asr:
+    build:
+      context: ../services/asr
+    restart: unless-stopped
+    # Dev only. The service has no auth.
+    ports:
+      - '127.0.0.1:8089:8089'
+    healthcheck:
+      test: ['CMD', 'carsua-asr', 'healthcheck']
+      interval: 10s
+      timeout: 5s
+      retries: 10
