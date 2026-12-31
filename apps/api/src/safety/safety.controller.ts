@@ -26,8 +26,8 @@ import { SafetyStatsService } from './safety-stats.service.js'
 import { SafetyVideoService } from './safety-video.service.js'
 
 const querySchema = z.object({
-  make: z.string().trim().min(1),
-  model: z.string().trim().min(1),
+  make: z.string().trim().min(1).max(100),
+  model: z.string().trim().min(1).max(100),
   year: z.coerce.number().int().min(1900).max(2100)
 })
 

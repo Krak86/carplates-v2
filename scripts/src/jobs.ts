@@ -67,6 +67,9 @@ export const JOBS = {
   // are still re-exported by hand (`pnpm export:rdw-recalls:csv`, `export:ca-recalls:csv`) after review.
   'rdw-recalls': { command: 'tsx src/rdw-recalls.ts', timeoutMin: 20 },
   'ca-recalls': { command: 'tsx src/ca-recalls.ts --refresh', timeoutMin: 45 },
+  // NHTSA recalls + owner complaints from the ODI bulk files (~400 MB download, streamed): replaces the three nhtsa_* tables in one
+  // transaction, so a failed run keeps the previous snapshot. The files change daily, the content slowly: weekly.
+  'nhtsa-odi': { command: 'tsx src/nhtsa-odi.ts', timeoutMin: 60 },
   // Real work ~monthly (new CKAN month; ~2-3 h, a first load on an empty ingested_resources ~6 h); other runs no-op after one
   // API call (ingest-full.ts). /archive = /opt/carsua/archive on the host.
   plates: { command: 'tsx src/ingest-full.ts --archive /archive', timeoutMin: 720 },

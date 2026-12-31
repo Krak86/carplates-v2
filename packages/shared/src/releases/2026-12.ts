@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2211',
+    version: 'v2.2212',
     items: [
+      item(
+        'improved',
+        'Відкликання та скарги власників у США тепер відкриваються одразу й не зникають, коли сервер NHTSA не відповідає',
+        'Отзывные кампании и жалобы владельцев в США теперь открываются сразу и не пропадают, когда сервер NHTSA не отвечает',
+        'US recalls and owner complaints now open at once and no longer disappear when the NHTSA server is not answering'
+      ),
       item(
         'improved',
         'Адмін-панель: графіки сервера показують значення під курсором, блоки шляху запиту стали кольоровими й відкривають свій контейнер, а смуги підписані',

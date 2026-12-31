@@ -1,101 +1,108 @@
-import { BadGatewayException, Injectable, Logger } from '@nestjs/common'
-import type { z } from 'zod'
-import type { NhtsaComplaintsResponse, NhtsaRecallsResponse } from '@carplates/shared'
+import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common'
+import { nhtsaComplaintStats, nhtsaRecallModels, nhtsaRecalls } from '@carplates/db'
+import { and, eq, sql } from 'drizzle-orm'
+import {
+  makeKey,
+  modelKey,
+  NHTSA_RECALLS_LIMIT,
+  nhtsaComplaintsResponseSchema,
+  nhtsaRecallsResponseSchema,
+  type NhtsaComplaintsResponse,
+  type NhtsaRecallsResponse
+} from '@carplates/shared'
 
-import { DEFAULT_JSON_MAX_BYTES, fetchJson } from '../common/fetch-json.js'
-import { loadEnv } from '../env.js'
+import { DbService } from '../db/db.service.js'
 import { nhtsaModelCandidates } from '../safety/nhtsa-models.js'
-import { mapRecalls, summarizeComplaints, upstreamComplaintsSchema, upstreamRecallsSchema } from './nhtsa-parse.js'
 
-const DAY_MS = 24 * 60 * 60 * 1000
-/** Campaigns are added rarely, owner complaints keep trickling in but a month-old count is fine for a model-level summary. */
-export const RECALLS_TTL_MS = 7 * DAY_MS
-export const COMPLAINTS_TTL_MS = 30 * DAY_MS
-const CACHE_MAX = 500
-const UPSTREAM_TIMEOUT_MS = 10_000
-
-type CacheEntry<T> = { value: T; expiresAt: number }
+type Keys = { make: string; model: string; candidate: string }
 
 /**
- * US recall campaigns and owner complaints from NHTSA's live API (public domain), behind a bounded in-memory TTL cache
- * (no table, no ingest — see docs/DATASETS_PLAN.md stage F). Model-level: a US campaign says nothing about a particular
- * Ukrainian car. A failed upstream call is a 502 and is never cached, so the web block simply hides.
+ * US recall campaigns and owner complaints (NHTSA, public domain), served from the tables `pnpm ingest:nhtsa-odi` fills weekly
+ * from NHTSA's bulk files; api.nhtsa.gov is not called (it answers slowly or with 502/504 for hours at a time). Model-level:
+ * a US campaign says nothing about a particular Ukrainian car. A miss is a real "no match" and is answered empty; a table that
+ * was never loaded is a 503, so the web block hides and nothing caches a false "no recalls".
  */
 @Injectable()
 export class NhtsaService {
-  private readonly logger = new Logger(NhtsaService.name)
-  private readonly base = loadEnv().NHTSA_SAFETY_RATINGS_BASE_URL
-  private readonly recallsCache = new Map<string, CacheEntry<NhtsaRecallsResponse>>()
-  private readonly complaintsCache = new Map<string, CacheEntry<NhtsaComplaintsResponse>>()
+  constructor(@Inject(DbService) private readonly dbService: DbService) {}
 
   async recalls(make: string, model: string, year: number): Promise<NhtsaRecallsResponse> {
-    return this.cached(this.recallsCache, RECALLS_TTL_MS, make, model, year, async () => {
-      for (const candidate of nhtsaModelCandidates(make, model)) {
-        const payload = await this.get('recalls/recallsByVehicle', make, candidate, year, upstreamRecallsSchema)
-        if (payload.results.length === 0) continue
-        return { make, model, year, matchedModel: candidate, ...mapRecalls(payload.results) }
-      }
-      return { make, model, year, matchedModel: null, total: 0, recalls: [] }
-    })
+    for (const keys of this.keys(make, model)) {
+      const rows = await this.dbService.db
+        .select({
+          code: nhtsaRecalls.campaignNo,
+          publishedAt: nhtsaRecalls.reportedAt,
+          producer: nhtsaRecallModels.producer,
+          component: nhtsaRecallModels.component,
+          summary: nhtsaRecalls.summary,
+          consequence: nhtsaRecalls.consequence,
+          remedy: nhtsaRecalls.remedy,
+          parkIt: nhtsaRecalls.parkIt,
+          parkOutside: nhtsaRecalls.parkOutside,
+          overTheAirUpdate: nhtsaRecalls.ota,
+          total: sql<number>`count(*) over ()`.mapWith(Number)
+        })
+        .from(nhtsaRecallModels)
+        .innerJoin(nhtsaRecalls, eq(nhtsaRecalls.campaignNo, nhtsaRecallModels.campaignNo))
+        .where(
+          and(
+            eq(nhtsaRecallModels.makeKey, keys.make),
+            eq(nhtsaRecallModels.modelKey, keys.model),
+            eq(nhtsaRecallModels.modelYear, year)
+          )
+        )
+        .orderBy(sql`${nhtsaRecalls.reportedAt} DESC NULLS LAST`, nhtsaRecalls.campaignNo)
+        .limit(NHTSA_RECALLS_LIMIT)
+      const total = rows[0]?.total
+      if (total === undefined) continue
+      return nhtsaRecallsResponseSchema.parse({
+        make,
+        model,
+        year,
+        matchedModel: keys.candidate,
+        total,
+        recalls: rows
+      })
+    }
+    await this.assertLoaded(nhtsaRecalls)
+    return { make, model, year, matchedModel: null, total: 0, recalls: [] }
   }
 
   async complaints(make: string, model: string, year: number): Promise<NhtsaComplaintsResponse> {
-    return this.cached(this.complaintsCache, COMPLAINTS_TTL_MS, make, model, year, async () => {
-      for (const candidate of nhtsaModelCandidates(make, model)) {
-        const payload = await this.get(
-          'complaints/complaintsByVehicle',
-          make,
-          candidate,
-          year,
-          upstreamComplaintsSchema
+    for (const keys of this.keys(make, model)) {
+      const [row] = await this.dbService.db
+        .select()
+        .from(nhtsaComplaintStats)
+        .where(
+          and(
+            eq(nhtsaComplaintStats.makeKey, keys.make),
+            eq(nhtsaComplaintStats.modelKey, keys.model),
+            eq(nhtsaComplaintStats.modelYear, year)
+          )
         )
-        if (payload.results.length === 0) continue
-        return { make, model, year, matchedModel: candidate, ...summarizeComplaints(payload.results) }
-      }
-      return { make, model, year, matchedModel: null, ...summarizeComplaints([]) }
+        .limit(1)
+      if (row) return nhtsaComplaintsResponseSchema.parse({ ...row, make, model, year, matchedModel: keys.candidate })
+    }
+    await this.assertLoaded(nhtsaComplaintStats)
+    const none = { total: 0, crashes: 0, fires: 0, injuries: 0, deaths: 0, components: [], latestFiled: null }
+    return { make, model, year, matchedModel: null, ...none }
+  }
+
+  /** The alias spellings of `nhtsaModelCandidates`, as the keys the ingest stored (`makeKey` / `modelKey`). */
+  private keys(make: string, model: string): Keys[] {
+    const brand = makeKey(make)
+    if (!brand) return []
+    return nhtsaModelCandidates(make, model).flatMap(candidate => {
+      const key = modelKey(candidate)
+      return key ? [{ make: brand, model: key, candidate }] : []
     })
   }
 
-  private async cached<T>(
-    cache: Map<string, CacheEntry<T>>,
-    ttlMs: number,
-    make: string,
-    model: string,
-    year: number,
-    load: () => Promise<T>
-  ): Promise<T> {
-    const key = `${year}|${make.toLowerCase()}|${model.toLowerCase()}`
-    const hit = cache.get(key)
-    if (hit && hit.expiresAt > Date.now()) return hit.value
-
-    const value = await load()
-    if (cache.size >= CACHE_MAX) {
-      const oldest = cache.keys().next().value
-      if (oldest !== undefined) cache.delete(oldest)
-    }
-    cache.set(key, { value, expiresAt: Date.now() + ttlMs })
-    return value
-  }
-
-  private async get<S extends z.ZodType>(
-    path: string,
-    make: string,
-    model: string,
-    year: number,
-    schema: S
-  ): Promise<z.infer<S>> {
-    const params = new URLSearchParams({ make, model, modelYear: String(year) })
-    try {
-      // NHTSA answers an unknown make/model/year with HTTP 400 and an empty `results` list — that is "no match", not a failure
-      // (acceptStatus parses that body; a 400 without the list still fails the schema).
-      return await fetchJson(`${this.base}/${path}?${params.toString()}`, schema, {
-        timeoutMs: UPSTREAM_TIMEOUT_MS,
-        maxBytes: DEFAULT_JSON_MAX_BYTES,
-        acceptStatus: [400]
-      })
-    } catch (err) {
-      this.logger.warn(`NHTSA request failed: ${(err as Error).message}`)
-      throw new BadGatewayException('NHTSA request failed')
-    }
+  private async assertLoaded(table: typeof nhtsaRecalls | typeof nhtsaComplaintStats): Promise<void> {
+    const rows = await this.dbService.db
+      .select({ one: sql<number>`1` })
+      .from(table)
+      .limit(1)
+    if (rows.length === 0) throw new ServiceUnavailableException('NHTSA data is not loaded yet')
   }
 }

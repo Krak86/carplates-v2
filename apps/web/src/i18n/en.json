@@ -1811,7 +1811,7 @@
   "nhtsa.about.remedy": "What the producer does to fix it - usually a free repair at a dealer in the US (original English).",
   "nhtsa.about.advisory": "Warnings NHTSA attaches to some campaigns: a \"do not drive\" order, advice to park outside because of a fire risk, or a fix delivered as a software update.",
   "nhtsa.about.code": "NHTSA's own number for the campaign; quote it when looking the campaign up on nhtsa.gov.",
-  "nhtsa.info.credit": "US data: NHTSA open data (public domain), api.nhtsa.gov. Campaigns are for US-market vehicles of this model year and may not apply to your build.",
+  "nhtsa.info.credit": "US data: NHTSA open data (public domain), bulk data files, updated weekly. Campaigns are for US-market vehicles of this model year and may not apply to your build.",
   "nhtsa.complaints.title": "Owner complaints",
   "nhtsa.complaints.info": "Complaints are reports that US owners filed with NHTSA. They are unverified and are not findings or recalls; a large model gets more of them simply because more were sold. Only the counts are shown here, never the owners' texts.",
   "nhtsa.complaints.total": "NHTSA holds {{total}} owner complaint(s) for {{name}}.",

@@ -1,8 +1,11 @@
-import { BadGatewayException, Injectable, Logger } from '@nestjs/common'
+import { BadGatewayException, Inject, Injectable, Logger } from '@nestjs/common'
+import { nhtsaRatingsCache } from '@carplates/db'
+import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import type { SafetyRating, SafetyRatingsResponse } from '@carplates/shared'
+import { safetyRatingsResponseSchema, type SafetyRating, type SafetyRatingsResponse } from '@carplates/shared'
 
 import { DEFAULT_JSON_MAX_BYTES, fetchJson } from '../common/fetch-json.js'
+import { DbService } from '../db/db.service.js'
 import { loadEnv } from '../env.js'
 import { nhtsaModelCandidates } from './nhtsa-models.js'
 
@@ -43,21 +46,34 @@ const nhtsaRatingDetailSchema = z.object({
 })
 const nhtsaRatingDetailListSchema = z.object({ Results: z.array(nhtsaRatingDetailSchema).optional() })
 
-const CACHE_MAX = 300
 const UPSTREAM_TIMEOUT_MS = 10_000
+/** Older answers are still served, and refreshed in the background (a new model year gets rated after its first lookup). */
+export const RATINGS_FRESH_MS = 30 * 24 * 60 * 60 * 1000
 
 @Injectable()
 export class SafetyService {
   private readonly logger = new Logger(SafetyService.name)
   private readonly base = loadEnv().NHTSA_SAFETY_RATINGS_BASE_URL
-  /** A model year's crash ratings never change once published — a bounded map is enough until Redis (Phase 4). */
-  private readonly cache = new Map<string, SafetyRatingsResponse>()
+  private readonly refreshing = new Set<string>()
 
+  constructor(@Inject(DbService) private readonly dbService: DbService) {}
+
+  /**
+   * Successful NHTSA answers (empty ones too) are kept in `registry.nhtsa_ratings_cache`, so a slow or failing api.nhtsa.gov only
+   * matters for a vehicle nobody has asked about before. Failures are never stored.
+   */
   async ratings(make: string, model: string, year: number): Promise<SafetyRatingsResponse> {
     const key = `${year}|${make.toLowerCase()}|${model.toLowerCase()}`
-    const cached = this.cache.get(key)
-    if (cached) return cached
+    const cached = await this.read(key)
+    if (cached) {
+      if (Date.now() - cached.fetchedAt.getTime() > RATINGS_FRESH_MS) this.refresh(key, make, model, year)
+      // The key ignores case: answer with the caller's spelling.
+      return { ...cached.response, make, model }
+    }
+    return this.load(key, make, model, year)
+  }
 
+  private async load(key: string, make: string, model: string, year: number): Promise<SafetyRatingsResponse> {
     const vehicleIds = await this.findVariants(make, model, year)
 
     const details = await Promise.all(vehicleIds.map(v => this.fetchRating(v.VehicleId)))
@@ -68,7 +84,7 @@ export class SafetyService {
       ratings: details.flatMap(r => (r ? [r] : []))
     }
 
-    this.remember(key, response)
+    await this.write(key, response)
     return response
   }
 
@@ -136,11 +152,40 @@ export class SafetyService {
     }
   }
 
-  private remember(key: string, value: SafetyRatingsResponse): void {
-    if (this.cache.size >= CACHE_MAX) {
-      const oldest = this.cache.keys().next().value
-      if (oldest !== undefined) this.cache.delete(oldest)
+  private refresh(key: string, make: string, model: string, year: number): void {
+    if (this.refreshing.has(key)) return
+    this.refreshing.add(key)
+    void this.load(key, make, model, year)
+      // `get` already logged the upstream error; the stored answer stays.
+      .catch(() => undefined)
+      .finally(() => this.refreshing.delete(key))
+  }
+
+  /** A broken or unreadable row is a cache miss, never an error. */
+  private async read(key: string): Promise<{ response: SafetyRatingsResponse; fetchedAt: Date } | undefined> {
+    try {
+      const [row] = await this.dbService.db
+        .select()
+        .from(nhtsaRatingsCache)
+        .where(eq(nhtsaRatingsCache.cacheKey, key))
+        .limit(1)
+      const parsed = safetyRatingsResponseSchema.safeParse(row?.response)
+      return row && parsed.success ? { response: parsed.data, fetchedAt: row.fetchedAt } : undefined
+    } catch (err) {
+      this.logger.warn(`ratings cache read failed: ${(err as Error).message}`)
+      return undefined
     }
-    this.cache.set(key, value)
+  }
+
+  private async write(key: string, response: SafetyRatingsResponse): Promise<void> {
+    try {
+      const fetchedAt = new Date()
+      await this.dbService.db
+        .insert(nhtsaRatingsCache)
+        .values({ cacheKey: key, response, fetchedAt })
+        .onConflictDoUpdate({ target: nhtsaRatingsCache.cacheKey, set: { response, fetchedAt } })
+    } catch (err) {
+      this.logger.warn(`ratings cache write failed: ${(err as Error).message}`)
+    }
   }
 }

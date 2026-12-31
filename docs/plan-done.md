@@ -6,6 +6,15 @@ the car reviews/videos/3D/360°/press family, fuel-economy design notes, the Wik
 planned work stays in `PLAN.md`. When an item finishes, move its write-up here
 and leave a one-line ✅ entry in the PLAN.md backlog.
 
+## NHTSA recalls and complaints offline (2026-12-31)
+
+Why: on 2026-12-16 api.nhtsa.gov answered in 5-30 s or 502/504, the 10 s timeout turned that into 502, the web blocks hid, and the in-memory cache was lost on each restart.
+
+- Recalls and complaints: three tables (migration 0125) loaded weekly by job `nhtsa-odi`; safety ratings: persistent Postgres cache. Conventions: features-reference "NHTSA recalls + complaints".
+- Checked against the live API (Camry 2018, Mazda3 2014, Model 3 2019): the same campaign lists; complaint, crash, fire, injury and death counts equal except one extra complaint for Model 3.
+- Local load: 26,339 campaigns, 161,520 vehicle links, 31,912 complaint vehicles, about 108 MB of tables, about 90 s, 1.1 GB peak with a 900 MB heap (the file is folded in four passes by model year).
+- Terms: US government work; NHTSA's site refused automated reading, so this rests on search results of its Terms of Use page. The logo is restricted and not used in new places. Investigations (`FLAT_INV.zip`) were not loaded: no feature reads them.
+
 ## Admin server tab: chart read-out, request path chips, bar captions (2026-12-31)
 
 Both charts show time and value under the pointer (also arrow keys). The request path lists every service as its own chip, coloured by group; a chip opens and scrolls to the container row. Tile and container progress bars are captioned.

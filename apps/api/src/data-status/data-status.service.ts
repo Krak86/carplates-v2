@@ -34,6 +34,7 @@ const COUNT_TABLES: Readonly<Record<string, readonly string[]>> = {
   dtpHazards: ['dtp_hazard_section'],
   rdwRecalls: ['rdw_recalls'],
   caRecalls: ['ca_recalls'],
+  nhtsaOdi: ['nhtsa_recalls', 'nhtsa_complaint_stats'],
   euroncap: ['euroncap_ratings'],
   jncap: ['jncap_ratings'],
   cncap: ['cncap_ratings'],
@@ -126,7 +127,8 @@ export class DataStatusService {
         UNION ALL SELECT 'social', to_char(max(published_at) FILTER (WHERE published_at <= now()), 'YYYY-MM-DD') FROM registry.social_posts
         UNION ALL SELECT 'dtpPatrol', to_char(max(make_date(year, period, 1)), 'YYYY-MM-DD') FROM registry.dtp_region_year
         UNION ALL SELECT 'rdwRecalls', to_char(max(published_at) FILTER (WHERE published_at <= current_date), 'YYYY-MM-DD') FROM registry.rdw_recalls
-        UNION ALL SELECT 'caRecalls', to_char(max(recalled_at) FILTER (WHERE recalled_at <= current_date), 'YYYY-MM-DD') FROM registry.ca_recalls`),
+        UNION ALL SELECT 'caRecalls', to_char(max(recalled_at) FILTER (WHERE recalled_at <= current_date), 'YYYY-MM-DD') FROM registry.ca_recalls
+        UNION ALL SELECT 'nhtsaOdi', to_char(max(reported_at) FILTER (WHERE reported_at <= current_date), 'YYYY-MM-DD') FROM registry.nhtsa_recalls`),
       this.counts(),
       this.gaps()
     ])

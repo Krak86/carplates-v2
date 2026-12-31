@@ -1,10 +1,29 @@
 import { BadGatewayException } from '@nestjs/common'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { SafetyService } from './safety.service.js'
+import type { DbService } from '../db/db.service.js'
+import { RATINGS_FRESH_MS, SafetyService } from './safety.service.js'
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status })
+}
+
+type Row = { cacheKey: string; response: unknown; fetchedAt: Date }
+
+/** The two queries the service makes, over one in-memory row (the key is the same within a test). */
+function createService(rows: Row[] = []): SafetyService {
+  const db = {
+    select: () => ({ from: () => ({ where: () => ({ limit: () => Promise.resolve(rows.slice(0, 1)) }) }) }),
+    insert: () => ({
+      values: (row: Row) => ({
+        onConflictDoUpdate: () => {
+          rows.splice(0, rows.length, row)
+          return Promise.resolve()
+        }
+      })
+    })
+  }
+  return new SafetyService({ db } as unknown as DbService)
 }
 
 beforeEach(() => {
@@ -54,7 +73,7 @@ describe('SafetyService', () => {
       })
     )
 
-    const service = new SafetyService()
+    const service = createService()
     const result = await service.ratings('Audi', 'A3', 2015)
 
     expect(result.make).toBe('Audi')
@@ -84,7 +103,7 @@ describe('SafetyService', () => {
         jsonResponse({ Count: 1, Results: [{ VehicleId: 10009, VehicleDescription: '2016 Mazda Mazda6 4 DR FWD' }] })
       )
 
-    const service = new SafetyService()
+    const service = createService()
     const result = await service.ratings('MAZDA', '6', 2016)
 
     expect(result.ratings).toHaveLength(1)
@@ -106,7 +125,7 @@ describe('SafetyService', () => {
         })
       )
 
-    const service = new SafetyService()
+    const service = createService()
     const result = await service.ratings('Mercedes-Benz', 'E 200', 2015)
 
     expect(result.ratings).toHaveLength(1)
@@ -120,7 +139,7 @@ describe('SafetyService', () => {
     const fetchMock = vi.mocked(fetch)
     fetchMock.mockResolvedValueOnce(jsonResponse({ Count: 0, Results: [] })) // model=Sprinter → miss
 
-    const service = new SafetyService()
+    const service = createService()
     const result = await service.ratings('Mercedes-Benz', 'Sprinter', 2015)
 
     expect(result.ratings).toEqual([])
@@ -136,7 +155,7 @@ describe('SafetyService', () => {
         jsonResponse({ Count: 1, Results: [{ VehicleId: 5555, VehicleDescription: '2015 Ford Focus 4 DR FWD' }] })
       )
 
-    const service = new SafetyService()
+    const service = createService()
     const result = await service.ratings('Ford', 'Focus Titanium', 2015)
 
     expect(result.ratings).toHaveLength(1)
@@ -147,7 +166,7 @@ describe('SafetyService', () => {
 
   it('returns an empty ratings array when no variant matches, without throwing', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse({ Count: 0, Results: [] }))
-    const service = new SafetyService()
+    const service = createService()
 
     const result = await service.ratings('Lada', 'Samara', 1998)
 
@@ -157,7 +176,7 @@ describe('SafetyService', () => {
   it('caches by make/model/year and does not call fetch again', async () => {
     const fetchMock = vi.mocked(fetch)
     fetchMock.mockResolvedValue(jsonResponse({ Count: 0, Results: [] }))
-    const service = new SafetyService()
+    const service = createService()
 
     await service.ratings('Kia', 'Ceed', 2020)
     await service.ratings('Kia', 'Ceed', 2020)
@@ -167,7 +186,38 @@ describe('SafetyService', () => {
 
   it('throws BadGatewayException on a non-ok upstream response', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse({}, 500))
-    const service = new SafetyService()
+    const service = createService()
     await expect(service.ratings('Kia', 'Ceed', 2020)).rejects.toBeInstanceOf(BadGatewayException)
+  })
+
+  const STORED = { make: 'Kia', model: 'Ceed', year: 2020, ratings: [] }
+
+  it('serves the stored answer after a restart without calling NHTSA', async () => {
+    const rows = [{ cacheKey: '2020|kia|ceed', response: STORED, fetchedAt: new Date() }]
+
+    await expect(createService(rows).ratings('KIA', 'CEED', 2020)).resolves.toEqual({
+      ...STORED,
+      make: 'KIA',
+      model: 'CEED'
+    })
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('serves a stale answer at once and keeps it when the refresh fails', async () => {
+    const fetchedAt = new Date(Date.now() - RATINGS_FRESH_MS - 1000)
+    const rows = [{ cacheKey: '2020|kia|ceed', response: STORED, fetchedAt }]
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({}, 504))
+
+    await expect(createService(rows).ratings('Kia', 'Ceed', 2020)).resolves.toEqual(STORED)
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+    expect(rows[0]?.fetchedAt).toBe(fetchedAt)
+  })
+
+  it('never stores a failure', async () => {
+    const rows: Row[] = []
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({}, 502))
+
+    await expect(createService(rows).ratings('Kia', 'Ceed', 2020)).rejects.toBeInstanceOf(BadGatewayException)
+    expect(rows).toEqual([])
   })
 })

@@ -8,8 +8,8 @@ import { NhtsaComplaintsResponseDto, NhtsaRecallsResponseDto } from './nhtsa.dto
 import { NhtsaService } from './nhtsa.service.js'
 
 const querySchema = z.object({
-  make: z.string().trim().min(1),
-  model: z.string().trim().min(1),
+  make: z.string().trim().min(1).max(100),
+  model: z.string().trim().min(1).max(100),
   year: z.coerce.number().int().min(1900).max(2100)
 })
 
@@ -18,7 +18,7 @@ const querySchema = z.object({
 export class NhtsaController {
   constructor(@Inject(NhtsaService) private readonly nhtsaService: NhtsaService) {}
 
-  /** US recall campaigns for a model-year (live NHTSA API, 7-day cache) — never a statement about a particular car. */
+  /** US recall campaigns for a model-year (NHTSA bulk data, refreshed weekly) — never a statement about a particular car. */
   @Get('recalls')
   @ApiQuery({ name: 'make', required: true })
   @ApiQuery({ name: 'model', required: true })
@@ -28,7 +28,7 @@ export class NhtsaController {
     return this.nhtsaService.recalls(query.make, query.model, query.year)
   }
 
-  /** Aggregated US owner complaints for a model-year (live NHTSA API, 30-day cache). */
+  /** Aggregated US owner complaints for a model-year (NHTSA bulk data, refreshed weekly). */
   @Get('complaints')
   @ApiQuery({ name: 'make', required: true })
   @ApiQuery({ name: 'model', required: true })
