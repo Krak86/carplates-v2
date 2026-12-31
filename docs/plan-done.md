@@ -5759,3 +5759,10 @@ such subjects to the site's own pages (no corpus change, no re-index). Unit-test
 
 - Dashboards tab rows expand: where and why the app uses the service (ua/ru/en, served by `GET /api/admin/links`) and the related images, which open in the Server tab.
 - Server tab container details list the external services related to the container.
+
+## Compare: mirrored two-car layout (2026-12-31)
+
+The range tracks (min-max segments on a shared axis, plus "zoom" rows) did not read as a comparison. Every `/compare` block now
+reads car A left, measure in the middle, car B right: full table, parking and garages, safety and CO2, fleet shares, ranges,
+highlights, curve and radar value tables, size list. Ranges are a median, a "from - to" line and a bar from the middle;
+`buildDumbbells` became `buildRanges` without the axis and zoom logic.

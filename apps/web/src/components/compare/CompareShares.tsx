@@ -3,7 +3,11 @@ import { useTranslation } from 'react-i18next'
 
 import { formatPercent } from '@/components/RdwSpecs.helpers'
 
+import { cn } from '@/lib/cn'
+
+import { SideNames } from './CompareMirrorHead'
 import CompareSectionHeading from './CompareSectionHeading'
+import { SIDE_ALIGN, sideEdge } from './mirror'
 import type { ShareBar, ShareSide } from './shares'
 import { SIDE_COLOR } from './visuals'
 
@@ -26,11 +30,12 @@ function Stack({ data, side, label }: { data: ShareSide; side: 0 | 1; label: (ke
   ]
   return (
     <>
-      <div className="flex h-3 gap-0.5" aria-hidden>
+      {/* Car A's bar is mirrored, so both start their largest share at the middle. */}
+      <div className={cn('flex h-3 gap-0.5', side === 0 && 'flex-row-reverse')} aria-hidden>
         {parts.map((p, rank) => (
           <div
             key={p.id}
-            className={rank === 0 ? 'rounded-l-sm' : rank === parts.length - 1 ? 'rounded-r-sm' : ''}
+            className={rank === parts.length - 1 ? (side === 0 ? 'rounded-l-sm' : 'rounded-r-sm') : ''}
             style={{ width: `${p.share * 100}%`, background: tint(side, rank) }}
           />
         ))}
@@ -56,27 +61,30 @@ export default function CompareShares({ bars, names }: Props): ReactNode {
     <section aria-labelledby="compare-shares">
       <CompareSectionHeading section="shares" title={t('compare.shares.title')} />
       <p className="mb-3 text-sm text-[var(--color-muted)]">{t('compare.shares.note')}</p>
-      <div className="grid gap-5 md:grid-cols-3">
+      <SideNames names={names} />
+      <div className="space-y-4">
         {bars.map(bar => (
-          <div key={bar.key} className="space-y-3">
-            <h3 className="text-base font-semibold">{t(`rdw.${bar.key}`)}</h3>
-            {([0, 1] as const).map(side => {
-              const data = bar.sides[side]
-              return (
-                <div key={side} style={{ borderLeft: `3px solid ${SIDE_COLOR[side]}`, paddingLeft: 8 }}>
-                  <div className="mb-1 text-sm font-semibold break-words">{names[side]}</div>
-                  {data ? (
-                    <Stack
-                      data={data}
-                      side={side}
-                      label={key => t(`rdw.${bar.itemPrefix}.${key}`, { defaultValue: key })}
-                    />
-                  ) : (
-                    <p className="text-sm text-[var(--color-muted)]">-</p>
-                  )}
-                </div>
-              )
-            })}
+          <div key={bar.key}>
+            <h3 className="mb-1 text-center text-base font-semibold">{t(`rdw.${bar.key}`)}</h3>
+            <div className="grid grid-cols-2">
+              {([0, 1] as const).map(side => {
+                const data = bar.sides[side]
+                return (
+                  <div key={side} className={SIDE_ALIGN[side]} style={sideEdge(side)}>
+                    <span className="sr-only">{names[side]}: </span>
+                    {data ? (
+                      <Stack
+                        data={data}
+                        side={side}
+                        label={key => t(`rdw.${bar.itemPrefix}.${key}`, { defaultValue: key })}
+                      />
+                    ) : (
+                      <p className="text-sm text-[var(--color-muted)]">-</p>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
           </div>
         ))}
       </div>

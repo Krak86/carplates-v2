@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2026-12-31',
-    version: 'v2.2217',
+    version: 'v2.2218',
     items: [
+      item(
+        'improved',
+        'Порівняння авто: перше авто ліворуч, друге праворуч у всіх блоках, а замість смуг діапазонів - типове значення та "від - до"',
+        'Сравнение авто: первое авто слева, второе справа во всех блоках, а вместо полос диапазонов - типичное значение и "от - до"',
+        'Compare: the first car is on the left and the second on the right in every block, and the range tracks are now a typical value with "from - to"'
+      ),
       item(
         'improved',
         'Поле пошуку: поки воно порожнє, мікрофон стоїть біля правого краю, а підказка має більше місця',

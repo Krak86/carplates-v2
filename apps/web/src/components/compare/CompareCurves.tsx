@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next'
 import Timeline from '@/components/Timeline'
 import { toIntlLocale } from '@/lib/intl'
 
+import CompareMirrorHead from './CompareMirrorHead'
 import CompareSectionHeading from './CompareSectionHeading'
 import type { CurveSet, Gantt } from './extras'
+import { SIDE_ALIGN, sideEdge } from './mirror'
 import { SIDE_COLOR } from './visuals'
 
 type Names = readonly [string, string]
@@ -31,6 +33,11 @@ function Curve({
   const span = curves.xMax - curves.xMin || 1
   const px = (x: number): number => BOX.left + ((x - curves.xMin) / span) * w
   const py = (y: number): number => BOX.top + h - (y / (curves.yMax || 1)) * h
+  const xs = [...new Set(curves.series.flatMap(s => s.map(p => p.x)))].sort((a, b) => a - b)
+  const value = (side: 0 | 1, x: number): string => {
+    const point = curves.series[side].find(p => p.x === x)
+    return point ? yLabel(point.y) : '-'
+  }
   const alt = `${title}: ${names.map((n, i) => `${n} (${curves.series[i]?.length || '-'})`).join(', ')}`
 
   return (
@@ -72,14 +79,25 @@ function Curve({
       </svg>
       <details className="mt-1 text-sm">
         <summary className="cursor-pointer text-[var(--color-muted)]">{t('compare.radar.data')}</summary>
-        {([0, 1] as const).map(side => (
-          <p key={side} className="mt-1" style={{ borderLeft: `3px solid ${SIDE_COLOR[side]}`, paddingLeft: 8 }}>
-            <strong>{names[side]}</strong>:{' '}
-            {curves.series[side].length === 0
-              ? '-'
-              : curves.series[side].map(p => `${xLabel(p.x)} ${yLabel(p.y)}`).join(' · ')}
-          </p>
-        ))}
+        <table className="mt-1 w-full table-fixed border-collapse">
+          <caption className="sr-only">{title}</caption>
+          <CompareMirrorHead names={names} middle={title} />
+          <tbody>
+            {xs.map(x => (
+              <tr key={x} className="border-b border-[var(--color-border)]/50">
+                <td className={SIDE_ALIGN[0]} style={sideEdge(0)}>
+                  {value(0, x)}
+                </td>
+                <th scope="row" className="px-2 py-0.5 text-center font-normal text-[var(--color-muted)]">
+                  {xLabel(x)}
+                </th>
+                <td className={SIDE_ALIGN[1]} style={sideEdge(1)}>
+                  {value(1, x)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </details>
     </figure>
   )

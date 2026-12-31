@@ -6,22 +6,16 @@ import { useRegionLabel } from '@/lib/region-label'
 
 import { GAP, formatWithUnit } from './format'
 import type { FormatContext } from './format'
+import { SideNames } from './CompareMirrorHead'
 import CompareRadars from './CompareRadars'
 import { Curves, GenerationTimeline } from './CompareCurves'
-import { Dumbbells, FitVerdicts, SafetyAndCo2 } from './CompareRanges'
-import {
-  buildCo2Marks,
-  buildDumbbells,
-  buildFitRows,
-  buildGantt,
-  buildStarRows,
-  motCurves,
-  priceCurves
-} from './extras'
+import { Ranges, FitVerdicts, SafetyAndCo2 } from './CompareRanges'
+import { buildCo2Marks, buildFitRows, buildGantt, buildRanges, buildStarRows, motCurves, priceCurves } from './extras'
 import CompareSectionHeading from './CompareSectionHeading'
 import CompareShares from './CompareShares'
 import CompareSize from './CompareSize'
 import { buildRadars, sameKind } from './radar'
+import { SIDE_ALIGN, sideEdge } from './mirror'
 import { sizeOf } from './rows'
 import type { CompareSection } from './rows'
 import { buildShareBars } from './shares'
@@ -45,11 +39,12 @@ function Highlights({ sections, names }: Props): ReactNode {
   return (
     <section aria-labelledby="compare-highlights">
       <CompareSectionHeading section="highlights" title={t('compare.highlights.title')} />
-      <div className="grid gap-4 md:grid-cols-2">
+      <SideNames names={names} />
+      <div className="grid grid-cols-2">
         {([0, 1] as const).map(side => {
           const items = all.filter(h => h.side === side).slice(0, MAX_HIGHLIGHTS)
           return (
-            <div key={side} style={{ borderLeft: `3px solid ${SIDE_COLOR[side]}`, paddingLeft: 8 }}>
+            <div key={side} className={SIDE_ALIGN[side]} style={sideEdge(side)}>
               <h3 className="sr-only">{names[side]}</h3>
               {items.length === 0 ? (
                 <p className="text-base text-[var(--color-muted)]">{GAP}</p>
@@ -148,7 +143,7 @@ export default function CompareVisuals({ sections, names, loaded }: VisualsProps
     <div className="space-y-8">
       <Highlights sections={sections} names={names} />
       <Bars sections={sections} names={names} />
-      <Dumbbells items={buildDumbbells(loaded)} names={names} />
+      <Ranges items={buildRanges(loaded)} names={names} />
       <SafetyAndCo2 stars={buildStarRows(loaded)} co2={buildCo2Marks(loaded)} names={names} />
       <Curves price={priceCurves(loaded)} mot={motCurves(loaded)} names={names} />
       <GenerationTimeline gantt={buildGantt(loaded, new Date().getFullYear())} names={names} />

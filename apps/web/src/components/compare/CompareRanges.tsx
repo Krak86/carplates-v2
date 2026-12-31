@@ -2,107 +2,101 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CO2_BAND_COLOR } from '@/components/CO2Badge.helpers'
+import { cn } from '@/lib/cn'
 import { toIntlLocale } from '@/lib/intl'
 
+import CompareMirrorHead, { SideNames } from './CompareMirrorHead'
 import CompareSectionHeading from './CompareSectionHeading'
-import { CO2_SCALE_LIMITS, axisPosition } from './extras'
-import type { Co2Marks, Dumbbell, FitRow, StarRow } from './extras'
+import { CO2_SCALE_LIMITS } from './extras'
+import type { Co2Marks, FitRow, RangeRow, StarRow } from './extras'
+import { SIDE_ALIGN, sideEdge } from './mirror'
 import { SIDE_COLOR } from './visuals'
 
 type Names = readonly [string, string]
 
 const CO2_BANDS = ['green', 'yellow', 'orange', 'red'] as const
 const FIT_ICON = { comfortable: '✅', tight: '⚠️', no: '⛔' } as const
+const SIDES = [0, 1] as const
 
-/** min - median - max of the RDW measures both cars have, each pair on one shared axis. */
-export function Dumbbells({ items, names }: { items: readonly Dumbbell[]; names: Names }): ReactNode {
+/** Typical value and spread of the RDW measures both cars have, car A against car B. */
+export function Ranges({ items, names }: { items: readonly RangeRow[]; names: Names }): ReactNode {
   const { t, i18n } = useTranslation()
   if (items.length === 0) return null
   const locale = toIntlLocale(i18n.language)
-  const num = (d: Dumbbell, v: number): string =>
+  const num = (d: RangeRow, v: number): string =>
     v.toLocaleString(locale, { minimumFractionDigits: d.decimals, maximumFractionDigits: d.decimals })
 
   return (
     <section aria-labelledby="compare-ranges">
       <CompareSectionHeading section="ranges" title={t('compare.ranges.title')} />
       <p className="mb-3 text-sm text-[var(--color-muted)]">{t('compare.ranges.note')}</p>
-      <p className="mb-3 text-sm font-semibold" aria-hidden>
-        {names.map((name, side) => (
-          <span key={side} className="mr-4">
-            <span style={{ color: SIDE_COLOR[side as 0 | 1] }}>{side === 0 ? '▼' : '▲'}</span> {name}
-          </span>
-        ))}
-      </p>
+      <SideNames names={names} />
       <ul>
-        {items.map(d => (
-          <li key={d.key} className="border-b border-[var(--color-border)]/50 py-3 first:pt-0 last:border-b-0">
-            <div className="text-center text-sm text-[var(--color-muted)]">
-              {t(d.labelKey)}
-              {d.zoomed && (
-                <span className="ml-1 text-xs" title={t('compare.ranges.zoomedHint')}>
-                  ({t('compare.ranges.zoomed')})
-                </span>
-              )}
-              {d.smallSample && (
-                <span role="img" aria-label={t('compare.smallSample')} title={t('compare.smallSample')}>
-                  {' '}
-                  ⚠️
-                </span>
-              )}
-            </div>
-            {/* One track per measure like the CO2 scale: car 1 above the middle (▼), car 2 below (▲). */}
-            <div className="relative pt-5 pb-5" aria-hidden>
-              <div className="relative h-3 rounded-full bg-[var(--color-border)]/60">
-                {([0, 1] as const).map(side => {
+        {items.map(d => {
+          const top = Math.max(d.ranges[0].median, d.ranges[1].median)
+          return (
+            <li key={d.key} className="border-b border-[var(--color-border)]/50 py-2 last:border-b-0">
+              <div className="text-center text-sm text-[var(--color-muted)]">
+                {t(d.labelKey)}
+                {d.smallSample && (
+                  <span role="img" aria-label={t('compare.smallSample')} title={t('compare.smallSample')}>
+                    {' '}
+                    ⚠️
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-2">
+                {SIDES.map(side => {
                   const r = d.ranges[side]
                   return (
-                    <div
-                      key={side}
-                      className={`absolute h-1.5 rounded-full ${side === 0 ? 'top-0' : 'bottom-0'}`}
-                      style={{
-                        minWidth: 4,
-                        left: `${axisPosition(d, r.min) * 100}%`,
-                        width: `${(axisPosition(d, r.max) - axisPosition(d, r.min)) * 100}%`,
-                        background: SIDE_COLOR[side]
-                      }}
-                    />
+                    <div key={side} className={SIDE_ALIGN[side]} style={sideEdge(side)}>
+                      <span className="sr-only">{names[side]}: </span>
+                      <div className="text-lg font-semibold">
+                        {num(d, r.median)} {t(d.unitKey)}
+                      </div>
+                      <div className="text-sm text-[var(--color-muted)]">
+                        {t('compare.ranges.span', { min: num(d, r.min), max: num(d, r.max) })}
+                      </div>
+                      <div className={cn('mt-1 flex', side === 0 && 'justify-end')} aria-hidden>
+                        <div
+                          className={cn('h-2.5', side === 0 ? 'rounded-l-sm' : 'rounded-r-sm')}
+                          style={{ width: `${top > 0 ? (r.median / top) * 100 : 0}%`, background: SIDE_COLOR[side] }}
+                        />
+                      </div>
+                    </div>
                   )
                 })}
               </div>
-              {([0, 1] as const).map(side => (
-                <div
-                  key={side}
-                  className={`absolute -translate-x-1/2 text-xs ${side === 0 ? 'top-0' : 'bottom-0'}`}
-                  style={{ left: `${axisPosition(d, d.ranges[side].median) * 100}%`, color: SIDE_COLOR[side] }}
-                >
-                  {side === 0 ? '▼' : '▲'}
-                </div>
-              ))}
-            </div>
-            <div className="space-y-0.5 text-sm">
-              {([0, 1] as const).map(side => {
-                const r = d.ranges[side]
-                const unit = d.unitKey ? ` ${t(d.unitKey)}` : ''
-                return (
-                  <div key={side}>
-                    <span aria-hidden style={{ color: SIDE_COLOR[side] }}>
-                      {side === 0 ? '▼' : '▲'}{' '}
-                    </span>
-                    <span className="sr-only">{names[side]}: </span>
-                    {num(d, r.min)} · <strong>{num(d, r.median)}</strong> · {num(d, r.max)}
-                    {unit}
-                  </div>
-                )
-              })}
-            </div>
-          </li>
-        ))}
+            </li>
+          )
+        })}
       </ul>
     </section>
   )
 }
 
-/** Both cars' CO2 on the green / yellow / orange / red scale of the result card, and their star scores. */
+/** The result card's green / yellow / orange / red CO2 scale with one car's marker. */
+function Co2Scale({ value, max }: { value: number; max: number }): ReactNode {
+  return (
+    <div className="relative mt-1 pb-4" aria-hidden>
+      <div className="flex h-2.5 overflow-hidden rounded-full">
+        {CO2_BANDS.map((band, i) => {
+          const from = i === 0 ? 0 : (CO2_SCALE_LIMITS[i - 1] ?? 0)
+          const to = CO2_SCALE_LIMITS[i] ?? max
+          return <div key={band} style={{ width: `${((to - from) / max) * 100}%`, background: CO2_BAND_COLOR[band] }} />
+        })}
+      </div>
+      <div
+        className="absolute bottom-0 -translate-x-1/2 text-xs"
+        style={{ left: `${(Math.min(value, max) / max) * 100}%` }}
+      >
+        ▲
+      </div>
+    </div>
+  )
+}
+
+/** Star scores and CO2 of both cars, mirrored around the measure names. */
 export function SafetyAndCo2({
   stars,
   co2,
@@ -124,66 +118,55 @@ export function SafetyAndCo2({
   return (
     <section aria-labelledby="compare-safety">
       <CompareSectionHeading section="safety" title={t('compare.safety.title')} />
-      {stars.length > 0 && (
-        <dl className="mb-4 grid gap-x-4 gap-y-1 text-base md:grid-cols-[auto_1fr_1fr]">
+      <table className="w-full table-fixed border-collapse text-base">
+        <caption className="sr-only">{t('compare.safety.title')}</caption>
+        <CompareMirrorHead names={names} middle={t('compare.column.measure')} />
+        <tbody>
           {stars.map(row => (
-            <div key={row.id} className="contents">
-              <dt className="text-[var(--color-muted)]">{t(`compare.safety.${row.id}`)}</dt>
-              {([0, 1] as const).map(side => (
-                <dd key={side} className="m-0" style={{ borderLeft: `3px solid ${SIDE_COLOR[side]}`, paddingLeft: 8 }}>
-                  <span className="sr-only">{names[side]}: </span>
-                  {starText(row.stars[side])}
-                </dd>
-              ))}
-            </div>
+            <tr key={row.id} className="border-b border-[var(--color-border)]/50">
+              <td className={cn('py-1.5', SIDE_ALIGN[0])} style={sideEdge(0)}>
+                {starText(row.stars[0])}
+              </td>
+              <th scope="row" className="px-2 py-1.5 text-center font-normal text-[var(--color-muted)]">
+                {t(`compare.safety.${row.id}`)}
+              </th>
+              <td className={cn('py-1.5', SIDE_ALIGN[1])} style={sideEdge(1)}>
+                {starText(row.stars[1])}
+              </td>
+            </tr>
           ))}
-        </dl>
-      )}
-      {co2 && (
-        <div>
-          <div className="mb-1 text-sm text-[var(--color-muted)]">{t('compare.co2.title')}</div>
-          <div className="relative pt-5 pb-5" aria-hidden>
-            <div className="flex h-3 overflow-hidden rounded-full">
-              {CO2_BANDS.map((band, i) => {
-                const from = i === 0 ? 0 : (CO2_SCALE_LIMITS[i - 1] ?? 0)
-                const to = CO2_SCALE_LIMITS[i] ?? co2.max
-                return (
-                  <div
-                    key={band}
-                    style={{ width: `${((to - from) / co2.max) * 100}%`, background: CO2_BAND_COLOR[band] }}
-                  />
+          {co2 && (
+            <tr>
+              {SIDES.map(side => {
+                const v = co2.values[side]
+                const cell = (
+                  <td key={side} className={cn('py-1.5 align-top', SIDE_ALIGN[side])} style={sideEdge(side)}>
+                    <span className="font-semibold">{v === null ? '-' : `${Math.round(v)} ${t('rdw.unitCo2')}`}</span>
+                    {v !== null && <Co2Scale value={v} max={co2.max} />}
+                  </td>
                 )
+                return side === 0
+                  ? [
+                      cell,
+                      <th
+                        key="label"
+                        scope="row"
+                        className="px-2 py-1.5 text-center align-top text-sm font-normal text-[var(--color-muted)]"
+                      >
+                        {t('compare.co2.title')}
+                      </th>
+                    ]
+                  : cell
               })}
-            </div>
-            {([0, 1] as const).map(side => {
-              const v = co2.values[side]
-              if (v === null) return null
-              return (
-                <div
-                  key={side}
-                  className={`absolute -translate-x-1/2 text-xs ${side === 0 ? 'top-0' : 'bottom-0'}`}
-                  style={{ left: `${(Math.min(v, co2.max) / co2.max) * 100}%`, color: SIDE_COLOR[side] }}
-                >
-                  {side === 0 ? '▼' : '▲'}
-                </div>
-              )
-            })}
-          </div>
-          <p className="text-sm">
-            {([0, 1] as const).map(side => (
-              <span key={side} className="mr-4">
-                <span style={{ color: SIDE_COLOR[side] }}>{side === 0 ? '▼' : '▲'}</span> {names[side]}:{' '}
-                {co2.values[side] === null ? '-' : `${Math.round(co2.values[side])} ${t('rdw.unitCo2')}`}
-              </span>
-            ))}
-          </p>
-        </div>
-      )}
+            </tr>
+          )}
+        </tbody>
+      </table>
     </section>
   )
 }
 
-/** Does each car fit the reference places: the verdicts of "Size & parking", side by side. */
+/** Does each car fit the reference places: the verdicts of "Size & parking", car A against car B. */
 export function FitVerdicts({ rows, names }: { rows: readonly FitRow[]; names: Names }): ReactNode {
   const { t } = useTranslation()
   if (rows.length === 0) return null
@@ -194,46 +177,34 @@ export function FitVerdicts({ rows, names }: { rows: readonly FitRow[]; names: N
       <p className="mb-2 text-sm text-[var(--color-muted)]">{t('compare.fit.note')}</p>
       <table className="w-full table-fixed border-collapse text-base">
         <caption className="sr-only">{t('compare.fit.title')}</caption>
-        <thead>
-          <tr>
-            <th scope="col" className="sr-only">
-              {t('compare.column.measure')}
-            </th>
-            {names.map((name, side) => (
-              <th
-                key={side}
-                scope="col"
-                className="pb-1 pl-2 text-left font-semibold break-words"
-                style={{ borderBottom: `3px solid ${SIDE_COLOR[side as 0 | 1]}` }}
-              >
-                {name}
-              </th>
-            ))}
-          </tr>
-        </thead>
+        <CompareMirrorHead names={names} middle={t('compare.column.measure')} />
         <tbody>
-          {rows.map(row => (
-            <tr key={`${row.kind}-${row.id}`} className="border-b border-[var(--color-border)]/50">
-              <th scope="row" className="py-1.5 pr-2 text-left font-normal text-[var(--color-muted)]">
-                {t(`size.${row.kind === 'bay' ? 'bay' : 'garage'}.${row.id}`)}
-              </th>
-              {([0, 1] as const).map(side => {
-                const v = row.verdicts[side]
-                return (
-                  <td key={side} className="py-1.5 pl-2">
-                    {v ? (
-                      <>
-                        <span aria-hidden>{FIT_ICON[v]} </span>
-                        {t(`size.verdict.${v}`)}
-                      </>
-                    ) : (
-                      '-'
-                    )}
-                  </td>
-                )
-              })}
-            </tr>
-          ))}
+          {rows.map(row => {
+            const cell = (side: 0 | 1): ReactNode => {
+              const v = row.verdicts[side]
+              return (
+                <td className={cn('py-1.5', SIDE_ALIGN[side])} style={sideEdge(side)}>
+                  {v ? (
+                    <>
+                      <span aria-hidden>{FIT_ICON[v]} </span>
+                      {t(`size.verdict.${v}`)}
+                    </>
+                  ) : (
+                    '-'
+                  )}
+                </td>
+              )
+            }
+            return (
+              <tr key={`${row.kind}-${row.id}`} className="border-b border-[var(--color-border)]/50">
+                {cell(0)}
+                <th scope="row" className="px-2 py-1.5 text-center font-normal text-[var(--color-muted)]">
+                  {t(`size.${row.kind === 'bay' ? 'bay' : 'garage'}.${row.id}`)}
+                </th>
+                {cell(1)}
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </section>
