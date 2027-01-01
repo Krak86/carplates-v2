@@ -343,7 +343,7 @@ class Runner {
           writeCache(kind, group, hit)
         }
         // Cyrillic article titles (ВАЗ-2110, ЗАЗ Сенс) carry nothing the Latin matcher can compare — the specific alias query vouches.
-        if (hit?.original && (titleMentionsModel(hit.title, q.model) || (q.aliased && /[а-яіїєґ]/i.test(hit.title)))) {
+        if (hit?.original && (titleMentionsModel(hit.title, q.model) || (q.vouches && /[а-яіїєґ]/i.test(hit.title)))) {
           page = hit
           break
         }

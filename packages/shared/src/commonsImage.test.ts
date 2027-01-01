@@ -114,3 +114,11 @@ describe('model-year-only scoring', () => {
     expect(scoreCommonsTitle(title, 'CX-5', 2026, true)).toBeNull()
   })
 })
+
+describe('data plate shots', () => {
+  it('rejects a nameplate, even as the only hit, but keeps licence plate titles', () => {
+    expect(scoreCommonsTitle('File:LuAZ Bogdan A091 nameplate, Kyiv, 2019.jpg', 'а-091 a091', 2019)).toBeNull()
+    expect(scoreCommonsTitle('File:LuAZ Bogdan A091 nameplate, Kyiv, 2019.jpg', 'A091', 2019)).toBeNull()
+    expect(scoreCommonsTitle('File:Bogdan A092 Licence Plate BY 2014.jpg', 'A092', 2014)).not.toBeNull()
+  })
+})

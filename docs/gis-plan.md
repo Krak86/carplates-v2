@@ -1,0 +1,84 @@
+# GIS plan: PostGIS + raion fleet map
+
+## Status (2027-01-01): planned, nothing built
+
+- [ ] Stage 0 - KOATUU to raion crosswalk (gate, start here)
+- [ ] Stage 1 - PostGIS in the Postgres image
+- [ ] Stage 2 - raion rollup, API, `/stats` map
+- [ ] Stage 3 - road geometry, QGIS (separate approval)
+
+## Facts already checked (local real registry, 2027-01-01)
+
+- `registrations.reg_addr_koatuu` is a 10-digit code on almost every row 2013-2025 (2020: 77%), 122,477 of 1,341,954 rows in 2026. No KATOTTG codes.
+- `current_registration`: 16,723,888 rows, 15,626,439 with a valid code, 28,592 codes, median 72 vehicles per code; 4,804 codes have < 10 vehicles (20,322 vehicles).
+- 2026 rows name only the service centre (`ТСЦ 5141`, about 140 centres).
+- Coordinates: `dtp_hazard_section` 792 of 834, `prozorro_auctions` 4,604 of 14,407.
+- Shapes in `apps/web/public/ukraine-alarm-*.geojson`: 27 oblasts, 139 raions, 1,769 hromadas; props `o` (oblast), `n` (name), no codes; rings reversed for d3.
+- PGDG trixie has `postgresql-18-postgis-3` 3.7.1+dfsg-1.pgdg13+1 (amd64). The current image is 673 MB.
+- Codes dataset: https://zenodo.org/records/18863103 (`koatuu.csv` 19.8 MB, `katottg.csv` 11.4 MB, CC BY 4.0). Both have `code,name,level,region,full_address,parent_code,district,council,category,category_name,settlement`; UTF-8 with BOM.
+- Not checked: the match rate of the crosswalk, and the PostGIS image size.
+
+## Context
+
+You asked whether GIS / open geodata can be joined to our data. QGIS is skipped for now. PostGIS does fit: our Postgres image is already custom-built (pgvector), and PostGIS 3.7.1 is packaged for the same Postgres 18 / Debian base.
+
+The registry holds data the site barely uses. `reg_addr_koatuu` is a 10-digit settlement code on 15.6M of 16.7M current registrations (28,592 codes), and only its first 2 digits are shown.
+
+**Outcome:** a raion level on the `/stats` map (fleet, top models, fuel), with road hazards and Prozorro auctions counted per raion by a PostGIS join.
+
+**What PostGIS does here:** the point-in-polygon joins (792 hazard sections, 4,604 auctions have coordinates), and later the road geometry. The fleet numbers come from a code lookup and do not need it. The API reads plain rollup tables, so pages keep working if PostGIS has a problem.
+
+## Limits to show on the page
+
+- 2026 files dropped the settlement code (9% of 2026 rows have one): label the layer "registration address, data to end of 2025".
+- It is the registered address, not where the car is.
+- Publish raion totals only, never settlements (4,804 codes have < 10 vehicles). Hide model / fuel cells under 10.
+- Crimea / Sevastopol and occupied raions: old or missing data, drawn "no data" where empty.
+
+## Stage 0 - gate: can old codes become new raions? (no site change)
+
+Source: Zenodo 18863103 (CC BY 4.0, unofficial). It has KOATUU and KATOTTG lists but **no crosswalk**, so we build one. New `scripts/src/koatuu-raion.ts` (pure part in `koatuu-raion-match.ts` + tests):
+
+1. Match by oblast + settlement name when the name is unique in the oblast.
+2. For repeated names, use the new raion that most unique matches of the same old raion went to, if it is one of the candidates.
+3. City districts go to their parent city. Anything else is **unresolved**, never guessed.
+
+Output: seed CSV `koatuu, oblast, raion, method`, keyed to the `o` / `n` names in `apps/web/public/ukraine-alarm-raions.geojson`.
+
+**Go / no-go:** at least 95% of vehicles resolved, and a hand check of 50 random codes (weighted to method 2) against the official codifier. If it fails, stop and report; stages 1 and 3 still stand.
+
+## Stage 1 - PostGIS in the image
+
+- `infra/postgres/Dockerfile`: add `postgresql-18-postgis-3=3.7.1+dfsg-1.pgdg13+1` and the matching `-scripts` package, both pinned; update the header comment.
+- `infra/docker-compose.prod.yml`: new image tag `18.7-pgvector0.8.7-postgis3.7.1`.
+- `infra/vps/deploy-api.sh`: add `wait_healthy postgres` before "migrating". The new tag recreates Postgres, and today nothing waits for it. Fail the deploy if it is not healthy.
+- New migration `0126_postgis.sql` (take the next free number): `CREATE EXTENSION IF NOT EXISTS postgis`, schema `geo`, table `geo.raion` (oblast, name, `geometry(MultiPolygon, 4326)`, GiST index).
+- CI, a11y, ZAP and the .NET / Java tests build from the same Dockerfile, so they pick it up. Update the "Postgres + pgvector" wording in `docs/local-setup.md`.
+- Follow the skills `new-technology`, `vps-deploy-change`, `docker-build-strategies`.
+
+**Risks:** a short Postgres restart on that deploy (brief errors; announce or do it at night). PostGIS pulls in GDAL and other libraries, so the image grows; measure it. After the migration, **do not roll back to the old image**: geo tables and `pg_dump` would fail without the library. Take a backup first.
+
+## Stage 2 - raion rollup, API and map
+
+- Migration: `registry.koatuu_raion` (crosswalk) and `registry.stats_raion` (facet, oblast, raion, value, n; facets `fleet`, `model`, `fuel`, `hazard`, `auction`) + Drizzle entries in `packages/db/src/schema.ts`.
+- Loaders: `geo.raion` from the existing raion GeoJSON (`ST_GeomFromGeoJSON` + `ST_MakeValid`) and the crosswalk CSV. Wire both into the seed chain, `seed-if-empty`, and `local/sources.ts`.
+- `scripts/src/raion-stats.ts`, modelled on `region-facet-stats.ts`: reuse `foldFacet` and `registryFuelClass`. Hazards and auctions use `ST_Contains`; points outside every raion are logged, not forced. Add to `DERIVED_REFRESH_SCRIPTS`, `jobs.ts` and `run-ingest.sh`.
+- API: `GET /api/stats/raions?oblast=` next to `region-facets` in `stats.controller.ts` / `stats.service.ts`, schema in `packages/shared/src/raionStats.ts` (skill `nestjs-new-endpoint`: throttle, edge cache, public API doc).
+- Web: an "Oblasts / Raions" switch above the map in `StatsRoute.tsx`, kept in the URL. New lazy `RaionMap.tsx` reuses `alarmGeographyQuery('raions')`, `choroplethColor`, `useRovingRegions` and `DataTableDisclosure`. `StatsMap` stays as is. Clicking a raion shows its models, fuel, hazards and auctions.
+- `scripts/src/seed.ts`: use real codes from the crosswalk; it makes random ones today, so the demo map would be empty.
+- Texts in ua / ru / en; About credits for the codes dataset; `/data-status` row; skill `docs-after-feature`.
+
+## Stage 3 - later, separate approval
+
+- **Real road lines:** load OSM state roads (Geofabrik extract, ODbL: attribution + share-alike) into `geo.road`, then cut each hazard section along the road (`ST_LineLocatePoint`, `ST_LineSubstring`) so `HazardMap` stops drawing straight lines.
+- **QGIS:** nothing to prepare. It can open `geo.*` in the local Postgres directly.
+- "Near me" stays in the browser: moving it to PostGIS would send visitor locations to our server.
+
+## Verification
+
+- Stage 0: unit tests for unique / repeated / city-district / unresolved names; coverage report by vehicles and by oblast.
+- Stage 1: `pnpm db:up`, migrate, `SELECT postgis_full_version()`; `vector` and `pg_trgm` still work; 139 valid raions; dump and restore into a scratch database; `pnpm lint:sh`.
+- Stage 2: raion fleet sum + unresolved + no-code = total of the same `current_registration` filter; spot-check known points (Lviv, Odesa, Kharkiv) for the right raion; API, web and a11y tests; real-browser check on desktop and phone, in both themes.
+- After deploy (boxes in `PLAN.md`): Postgres healthy, extension present, `/api/stats/raions` filled, a backup completes.
+
+No `TRUNCATE` or bulk delete touches `registry.registrations`. Each stage is its own commit, and you commit and push.

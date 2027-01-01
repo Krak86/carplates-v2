@@ -2374,15 +2374,17 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 - [x] Step 1 shared table + tests · [x] 2 catalog taxonomy + report · [x] 3 API + SPA · [x] 4 web cards · [x] 5 catalog page, docs, deploy notes
 - [x] Local check before merge: `pnpm db:refresh-catalog` (15-25 min, container carplates-v2-postgres-1, never db:seed), `pnpm dev`, open `/KA8072HH` (chip, i30 specs and photos, raw text `СКС HI30-ПС`) and `/cars/sks/rds` (base line, base-car sections, no broken logo on `/cars/sks`)
 - [ ] After deploy (VPS, owner): the ingest image must be the new one (taxonomy + `upfitters.ts`), then `run-ingest.sh catalog` and check `ingest-status.sh` (`catalog | ok`); the api reloads the catalog hourly (or restart the running colour once). **Found 2026-12-18:** Data status shows `catalog` = **timeout** (run #831, 2026-12-17 22:14-23:14 UTC+2, `timeoutMin: 60`, last ok 2026-10-30) although the СКС pages already render (the base comes from `upfitters.ts` in code). Re-run once with the new image and note the duration; if it times out again find what slowed it before raising `timeoutMin` (comment in `jobs.ts` says 15-25 min). The admin "Run refresh" button also rebuilds the catalog (`catalog-build.ts` is in `derived-refresh.ts`) but runs every derived script, so it is not a catalog-only button; a `catalog` entry in `REQUESTABLE_JOBS` + a second button would be (owner decides).
+  - 2027-01-01: the three rollup queries each did ~13 M scattered block reads (planner expected 210k rows, got 13 M). `catalog-build.ts` now sets `enable_nestloop = off` for the rollup (locally 324 s -> 239 s, ~770k block reads per query). Deployed 2027-01-01; still open: a run that ends `ok` (note its duration here). The run started before the deploy used the old queries.
 - [ ] After deploy (Cloudflare, owner): purge the `<host>/cars` and `<host>/api/catalog/` prefixes after the api reload (Custom purge, Prefix)
 - [x] After deploy (prod, checked by the owner 2026-12-18): `carsua.app/cars/sks/rds` shows the "на базі Renault Duster" line, the base car's photo and 5 291 cars; `/KA8072HH` shows the chip, i30 specs and photos, raw text still `СКС HI30-ПС`; `/cars/sks` hub (17 models) has no broken logo. The empty grey square before the `/cars/sks/rds` title was the missing СКС logo placeholder: it now shows the base car's logo (`spec.brand`, release v2.2002; check it on prod after the next deploy).
 - [ ] **Sentry `traceLifecycle` (found on prod 2026-12-18, privacy):** the web console warns ``beforeSendTransaction`and`ignoreTransactions`are ignored with`traceLifecycle: 'stream'` (enabled by default)`: since the `@sentry/react` 11.27.0 bump (Phase U) our URL / plate scrubber `scrubSentryEvent` on `beforeSendTransaction` (`apps/web/src/lib/telemetry.ts`) may not run, so plates in transaction names / URLs could reach Sentry (sample rate 0.1). Fix: `traceLifecycle: 'static'` in `Sentry.init` (or move the scrubbing to `beforeSendSpan`), a test that the option is set, then look at a plate page's newest transaction in Sentry. Check `apps/api/src/instrument.ts` (`beforeSendTransaction: scrubApiEvent`) for the same warning in the API logs. `docs/security-wiki.md` D57 assumes the hook runs.
 
 ## Bus families БАЗ / Еталон: wiki photos + family names (plan 2026-12-17)
 
-`АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md). Done: A1, A2, A3, A4, B1, B3, C1.
+`АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md). Done: A1, A2, A3, A4, B1, B3, C1, C2.
 
 - [ ] A research report (A1-A4) · [ ] B wiki aliases (B1-B3) · [ ] C re-scrape photos and specs (C1-C3) · [ ] D family-name chip (D1-D4) · [ ] E browser check and docs (E1-E2)
+- [ ] After deploy (C1 + C2 photos; owner, on the VPS, after the `deploy-ingest` run for that commit): delete the two wrong `wiki_image` rows, run `run-ingest.sh wiki-images-seed` once, purge the Cloudflare cache for `/api/wiki*`, check `АІ4852ОО` shows a photo. Commands: [docs/deploy.md](docs/deploy.md) "Wrong wiki photos on prod".
 
 ## Rules / skills compliance audit (2026-12-18): owner checks left
 
@@ -2421,7 +2423,7 @@ Done: `pnpm setup:demo` (case 1: all Docker services + env files + demo data + s
 - ✅ **Where and why each external service is used**, linked to containers - see plan-done "Admin dashboards: what each service is for".
 - ✅ **Server tab: chart read-out, coloured request path chips, bar captions** - see plan-done "Admin server tab: chart read-out, request path chips, bar captions".
 
-## NHTSA recalls and complaints offline (2026-12-31) ✅ built, awaiting deploy
+## NHTSA recalls and complaints offline (2026-12-31) ✅ deployed 2027-01-01
 
 Details: `docs/plan-done.md`.
 
@@ -2432,11 +2434,11 @@ Details: `docs/plan-done.md`.
 - [ ] Before the deploy (owner, optional): a healthchecks.io check `nhtsa-odi` (period 7 d, grace 1 d); its URL is the **Environment** `production` **secret** `HC_PING_NHTSA_ODI`.
 - [x] After deploy (`api`, `web`, `ingest`), at once (the US blocks are hidden until then): `bash /opt/carsua/compose/run-ingest.sh nhtsa-odi`; the job ends `ok` and was not killed by the 2 GB limit. (2027-01-01) The first run failed: the ingest image had no `unzip`. Fixed in `scripts/Dockerfile`; a `--dry-run` in the rebuilt image passed (1124 MB peak; `ca-recalls` too). Deploy the fix, then run again. ✅ Run on the VPS 2027-01-01: `ok`, peak 1246 MB, 58 251 rows, the public recalls and complaints endpoints answer 200.
 - [x] After deploy, prod check: a VIN / plate page of a 2018 Camry shows US recalls and complaints; `/compare` loads; `/data-status` lists the NHTSA row with a count; safety stars still load. ✅ 2027-01-01, plate page `BE4384EK`: 8 US campaigns, 775 complaints, 5-star NHTSA rating; `/compare` loads; `/data-status` shows 58 251, Fresh.
-- [ ] After deploy (`web`, blank-page fix): `curl -s https://carsua.app/sw.js | grep -o 'assets/verify-sections[^"]*'` prints a file.
+- [x] After deploy (`web`, blank-page fix): `curl -s https://carsua.app/sw.js | grep -o 'assets/verify-sections[^"]*'` prints a file. ✅ 2027-01-01.
 - [ ] Noticed 2027-01-01, not investigated: the `BE4384EK` (2018 Camry) page gives a Dutch new list price of about €142,100, which looks far too high; check the RDW median behind it and the "Rough EU value" on `/compare`.
 - [x] (2027-01-01) `theft-stats` had timed out (30 min) on every scheduled VPS run: the fleet query's nested loop did 13 M random reads. Fixed in `scripts/src/theft-stats.ts` (same rows locally, 2 min 35 s -> 17 s). After deploy (`ingest`): `bash /opt/carsua/compose/run-ingest.sh theft-stats` ends `ok` and `/data-status` shows the theft row as fresh. ✅ Run on the VPS 2027-01-01 after PR #455: `ok` in 79 s, 6 570 rows.
 
-## Ukrainian plural forms and compare labels (2027-01-01) ✅ built, awaiting deploy
+## Ukrainian plural forms and compare labels (2027-01-01) ✅ deployed 2027-01-01
 
 Details: `docs/plan-done.md`.
 

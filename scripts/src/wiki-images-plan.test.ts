@@ -67,6 +67,11 @@ describe('resolveYearImage', () => {
 })
 
 describe('searchName', () => {
+  it('lets only a new name vouch for a Cyrillic title, not a cut-down registry name', () => {
+    expect(searchName('маз', '5334 ац 7.8-5334')).toMatchObject({ aliased: true, vouches: false })
+    expect(searchName('рута', '25 пе')).toMatchObject({ leadQuery: 'Рута 25', vouches: true })
+  })
+
   it('is aliased only when a rule renames the model', () => {
     expect(searchName('баз  а079.14', 'а079.14')).toMatchObject({ leadQuery: 'БАЗ-А079', aliased: true })
     expect(searchName('баз  т713.22', 'т713.22')).toMatchObject({ leadQuery: 'баз т713.22', aliased: false })
