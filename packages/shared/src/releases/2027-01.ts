@@ -5,8 +5,20 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2027-01-01',
-    version: 'v2.2261',
+    version: 'v2.2262',
     items: [
+      item(
+        'improved',
+        'Сторінка «Про проєкт»: додано пробіг від продавця, відкликання в історії, витрату в місті та за містом, назви автобусів і лічильники; уточнено описи джерел',
+        'Страница «О проекте»: добавлены пробег от продавца, отзывы в истории, расход в городе и за городом, названия автобусов и счётчики; уточнены описания источников',
+        "About page: added the seller's mileage check, recalls in the history, city and highway consumption, bus family names and the counters; source descriptions updated"
+      ),
+      item(
+        'data',
+        'З’явилися фото для українських автобусів і вантажівок (БАЗ, Богдан, Ataman, Рута, МАЗ), а хибні знімки прибрано',
+        'Появились фото украинских автобусов и грузовиков (БАЗ, Богдан, Ataman, Рута, МАЗ), а ошибочные снимки убраны',
+        'Photos added for Ukrainian buses and trucks (BAZ, Bogdan, Ataman, Ruta, MAZ), and wrong pictures removed'
+      ),
       item(
         'new',
         'Витрата пального в місті та за містом: позначка на картці авто, коли є схожі машини з тим самим пальним і двигуном (за тестом EPA, США)',
@@ -50,13 +62,13 @@ export const DAYS: readonly ReleaseDay[] = [
         'Features page: "What\'s next" now lists only what is not built yet'
       ),
       item(
-        'new',
+        'data',
         'Для вантажівки МАЗ-4370 з’явилися технічні дані з Вікіпедії',
         'Для грузовика МАЗ-4370 появились технические данные из Википедии',
         'The MAZ-4370 truck now has specifications from Wikipedia'
       ),
       item(
-        'new',
+        'improved',
         'Прев’ю посилання на український автобус тепер містить сімейну назву моделі, як-от «Еталон»',
         'Превью ссылки на украинский автобус теперь содержит семейное название модели, например «Эталон»',
         'A shared link to a Ukrainian bus now shows the family name of the model, such as "Etalon"'

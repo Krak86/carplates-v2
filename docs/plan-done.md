@@ -5831,3 +5831,12 @@ Plan and per-step notes: [bus-families-plan.md](bus-families-plan.md). Started f
 ## City / highway consumption chip (2027-01-01)
 
 Header chip from the EPA `city08` / `highway08` columns, previously dropped (migration 0126, `selectFuelCityHighway`, `FuelSplitChip`). EEA and the RDW open data publish only the combined figure, so there is no split for cars without a close US twin. Strict matching (fuel, powertrain, engine size) gives 3.48M of 13.37M passenger cars (26.1 %).
+
+## Docs sync, release notes and About (2027-01-01)
+
+Covers everything since the previous sync (`5c9d7b43`, 2026-12-31). Per-feature write-ups were already in place.
+
+- About: features "home counters", "recalls in the history", "city / highway consumption", "mileage check", "bus family names" (brief + detail); the compare text matches the mirrored layout; NHTSA, EPA and Traficom source texts updated. No new data source since the last sync (Koleya 67 was added with its feature).
+- Releases (2027-01-01, v2.2262): bus and truck photos, the About update; MAZ-4370 specs is now `data` and the bus link preview `improved`, so they are not mailed as new features.
+- README: history checks, NHTSA bulk files, bus families, Atom feed.
+- `CLAUDE.md`: two pointers that load on their own were removed.
