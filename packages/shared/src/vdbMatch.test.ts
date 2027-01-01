@@ -251,6 +251,7 @@ describe('cross-make aliases', () => {
       ['gaz', '3307'],
       ['paz', '3205'],
       ['bogdan', 'a092'],
+      ['bogdan', 'a093'],
       ['baz', 'a079']
     ].map(([mk, name]) => row(mk!, name!))
     const gen = (brand: string, model: string): string | null => {
@@ -271,6 +272,7 @@ describe('cross-make aliases', () => {
     expect(gen('ГАЗ', '3309')).toBe('gaz/3307')
     expect(gen('ПАЗ', '32054')).toBe('paz/3205')
     expect(gen('БОГДАН', 'А-09202')).toBe('bogdan/a092')
+    expect(gen('БОГДАН', 'А-09302')).toBe('bogdan/a093')
     expect(gen('БАЗ', 'А079.14')).toBe('baz/a079')
   })
 

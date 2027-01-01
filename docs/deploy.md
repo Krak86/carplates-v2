@@ -730,6 +730,22 @@ Not worth tuning at current traffic (Cloudflare cache + per-IP limits sit in fro
    bash run-ingest.sh wiki-images-seed
    ```
 
+   **Generation chains and Wikipedia specs** (C3, 2027-01-01): scraped and reviewed locally, exported (`pnpm export:generations:csv`, `export:wikispecs:csv`), committed; after the `deploy-ingest` run for that commit, load them by hand with `generations-seed` then `wikispecs-seed`. No cron job does it. Each **replaces its whole table**, so look first: the seed holds 1 217 generations and 1 207 spec rows, and a table with more rows than that has something the CSV lacks (export it before going on). Then purge the Cloudflare prefixes `carsua.app/api/generations` and `carsua.app/api/wikispecs`. From the compose directory with `COMPOSE_FILE=docker-compose.prod.yml`:
+
+   ```bash
+   docker compose exec -T postgres psql -U carplates -d carplates -c "SELECT (SELECT count(*) FROM registry.model_generations) AS generations, (SELECT count(*) FROM registry.model_spec_wiki) AS specs"
+   bash run-ingest.sh generations-seed
+   bash run-ingest.sh wikispecs-seed
+   ```
+
+   **Extra photos scanned before the bus aliases** (C3, 2027-01-01): `wiki-candidates` skips a model it has already scanned, so a model searched under its registry spelling keeps that result. Run **after** the `api` and `ingest` deploys that bring the alias rules. The `DELETE` removes only the scan marks; the nightly job then rescans those models (80 per night, most registrations first) and replaces their candidate rows:
+
+   ```bash
+   W="(split_part(brand,' ',1) = 'баз' AND model ~ '^([аa]079|2215)') OR (split_part(brand,' ',1) IN ('богдан','bogdan') AND translate(replace(model,'-',''),'ан','ah') ~ '^a09[123]') OR (split_part(brand,' ',1) = 'ataman' AND translate(replace(model,'-',''),'ан','ah') ~ '^(a09[23]|d09216)') OR (split_part(brand,' ',1) = 'рута' AND model ~ '^25(\$|[^0-9])') OR (split_part(brand,' ',1) = 'маз' AND model LIKE '4370%')"
+   docker compose exec -T postgres psql -U carplates -d carplates -c "SELECT brand, model, found, algo, scanned_at FROM registry.wiki_image_candidate_scan WHERE $W ORDER BY 1, 2"
+   docker compose exec -T postgres psql -U carplates -d carplates -c "DELETE FROM registry.wiki_image_candidate_scan WHERE $W RETURNING brand, model"
+   ```
+
    First load of road safety: `run-ingest.sh dtp-seed` once (loads the committed `dtp-*.csv.gz`; `.dockerignore` lets only those seed files into the ingest image), after the `deploy-ingest` run for that commit finishes. Without it `/api/road-safety/*` answers 404 until the 5th-of-month `dtp-patrol` run.
    `stats_region_facet` (regional fleet: road-safety per-100k map, `/stats` map modes) is only rebuilt by `refreshDerived()`; if it is empty on the VPS (per-100k map grey, legend 0-0) run `run-ingest.sh region-facet` once (2026-11-01 fix), then purge `/api/road-safety/*` + `/api/stats/*` at Cloudflare (the null-rate 200 is edge-cached).
    The same holds for `stats_region_brand` (`/stats?logos=1` map markers; empty ⇒ `/api/stats/region-brands` answers `{"regions":[]}` and no logos show, found on prod 2026-11-05): run `run-ingest.sh region-brand` once, then purge `/api/stats/region-brands` (edge TTL 6 h).

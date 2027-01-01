@@ -380,7 +380,10 @@ export function fillGaps(best: Generation[], others: Generation[]): Generation[]
 
 /** `production` and its names in the other editions' infoboxes (de Infobox Bus; ru/uk card templates). */
 const PRODUCTION_FIELD =
-  'production|Produktionszeitraum|Годы производства|годы выпуска|Роки виробництва|роки виробництва'
+  'production|Produktionszeitraum|Годы производства|годы выпуска|Роки виробництва|роки виробництва|виробництво|Випуск, роки'
+
+/** An open end, as en and the ru/uk cards word it (`з 2012` = since 2012). */
+const STILL_PRODUCED = /present|current|ongoing|now|даний час|наш час|донині|настоящее время|^(?:з|с)\s+(?:19|20)\d{2}/i
 
 export type TitlePin = { lang: string; title: string }
 
@@ -422,7 +425,7 @@ export function productionSpan(wikitext: string, model = ''): { from: number; to
   // A lone start year (`March 2011`) in a motorcycle infobox means still produced; for cars it is a one-year span.
   const loneStart =
     new Set(valid).size === 1 && !/[–—-]\s*(?:19|20)?\d{2}/.test(text) && MOTORCYCLE_INFOBOX.test(wikitext)
-  return { from, to: loneStart || /present|current|ongoing|now/i.test(text) ? null : Math.max(...valid) }
+  return { from, to: loneStart || STILL_PRODUCED.test(text) ? null : Math.max(...valid) }
 }
 
 /** `Infobox Motorrad` keeps the span in two fields (`Produktion von = 2018`, `Produktion bis = 2024`); a missing end reads as open. */

@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2027-01-01',
-    version: 'v2.2251',
+    version: 'v2.2252',
     items: [
+      item(
+        'new',
+        'Для вантажівки МАЗ-4370 з’явилися технічні дані з Вікіпедії',
+        'Для грузовика МАЗ-4370 появились технические данные из Википедии',
+        'The MAZ-4370 truck now has specifications from Wikipedia'
+      ),
       item(
         'new',
         'Прев’ю посилання на український автобус тепер містить сімейну назву моделі, як-от «Еталон»',

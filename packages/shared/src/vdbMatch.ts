@@ -103,10 +103,11 @@ const MODEL_ALIASES: Readonly<Record<string, readonly (readonly [RegExp, string]
     [/^330[79]/, '3307']
   ],
   // The registry drops the Cyrillic "А" of Bogdan / BAZ indexes (А-09202 → 09202, А079.14 → 07914). The Bogdan A092 is the
-  // Ataman A092 bus; A091 and the BAZ А079 (Etalon) have articles under the Latin letter.
+  // Ataman A092 bus; A091, A093 and the BAZ А079 (Etalon) have articles under the Latin letter.
   bogdan: [
     [/^092/, 'a092'],
-    [/^091/, 'a091']
+    [/^091/, 'a091'],
+    [/^093/, 'a093']
   ],
   baz: [[/^079/, 'a079']],
   // PAZ-32054 / 32051 / 32053 are modifications of the PAZ-3205 bus.
