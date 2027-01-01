@@ -2167,16 +2167,17 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 9.3 Exact pins (Boot 4.2.x, Java 25, .NET 10, Gradle, NuGet, image digests) in "Version pins", `apps.yml` jobs `spring` / `dotnet`, Dependabot
 - [ ] Phase 10 (plan 2026-12-19): Spring Boot 4.2 on Java 25 `services/spring`, one image `carsua-spring`, profiles `render` + `console`
   - [ ] 10.1 Skeleton: Gradle, Modulith, config + JSON logs, Dockerfile with `test` stage, local compose, healthy
+  - [ ] 10.8 Console base: DB role `console`, admin auth filter, CSRF for htmx, layout, vendored htmx
+  - [ ] 10.9 Console: missed-lookups page
+  - [ ] 10.10 Console: unmapped brand / model page (alias insert + queue `derived-refresh`)
+  - [ ] 10.11 Prod (console): compose, `deploy-spring.sh`, `deploy.yml` component, image scan, Caddy `/data-console/*`, headers test, admin links
+  - Deferred (2027-01-01, decide later): the PDF report, 10.2-10.7; the console (10.8-10.11) goes first
   - [ ] 10.2 `vehicleReportSchema` in shared + Nest `ReportsService` (no route yet)
   - [ ] 10.3 Renderer core: `POST /render/vehicle-report`, Thymeleaf A4 + openhtmltopdf/PDFBox, Noto Sans, ua/ru/en
   - [ ] 10.4 Renderer complete: all sections, sources + dates, page breaks
   - [ ] 10.5 Nest `GET /api/reports/plate/:plate.pdf` + `/vin/:vin.pdf` (flag, internal `spring_net`, throttle)
   - [ ] 10.6 Web "Download report (PDF)" button, i18n, tests
   - [ ] 10.7 Prod (render): compose, `deploy-spring.sh`, `deploy.yml` component, `SPRING_API_KEY`
-  - [ ] 10.8 Console base: DB role `console`, admin auth filter, CSRF for htmx, layout, vendored htmx
-  - [ ] 10.9 Console: missed-lookups page
-  - [ ] 10.10 Console: unmapped brand / model page (alias insert + queue `derived-refresh`)
-  - [ ] 10.11 Prod (console): compose, Caddy `/data-console/*`, headers test, admin links
 - [ ] Phase 11 (plan 2026-12-19): .NET 10 LTS `services/dotnet`, image `carsua-partners` (valuation dropped 2026-12-29)
   - [x] 11.1 Skeleton: solution, Minimal API + empty Blazor Web App, Dockerfiles (chiseled `aspnet`), local compose, healthy
   - [x] 11.2 Data spike: usable auction lots per catalog slug: NO-GO, 11.3-11.7 dropped (2026-12-29)
@@ -2212,6 +2213,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
     - [ ] 13.6 (optional) SharePoint list "data status" upsert + provisioning script
     - [ ] 13.7 (optional) Prod for 13.5 / 13.6: secrets, cron through the job pattern, `docs/deploy.md`, "After deploy" boxes
     - [ ] 13.8 (optional) Dataverse reference data: `carsua_make` / `carsua_model` from the catalog, solution in the repo, nightly idempotent upsert (never hard delete)
+    - [ ] 13.8b (optional, needs 13.8) C# Dataverse plug-in: validate `carsua_slug` on `carsua_make` / `carsua_model` (.NET Framework, own project)
   - C. Events and enrichment (needs 13.4):
     - [ ] 13.9 (optional) `/contact` + AI chat feedback -> Dataverse lead / case or SharePoint item through the BullMQ queue; privacy text updated first
     - [ ] 13.10 (optional, decision only) per-vehicle enrichment for Dynamics: legal check, keys, quotas, go / no-go (no-go drops 13.11-13.12)
