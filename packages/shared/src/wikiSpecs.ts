@@ -7,6 +7,10 @@
 import { stripComments, stripRefs, stripTags } from './wikimedia.js'
 
 const LINK = /\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g
+/** \`[https://… label]\`. The lookahead ends the URL at one place, so an unclosed bracket cannot backtrack. */
+const EXTERNAL_LINK = /\[(?:https?:)?\/\/[^\s[\]]+(?=[\s[\]])((?:[^[\]]|\[[^[\]]*\])*)\]/g
+/** A typed-in footnote mark (\`[3]\`) left inside a link label. */
+const FOOTNOTE = /\[\d{1,3}\]/g
 const RANGE_WORDS = new Set(['-', '–', '—', 'to', 'and', 'or', 'ndash'])
 
 /** Unit → factor to the base unit of its kind (mm, kg, litre). */
@@ -85,6 +89,7 @@ export function expandWikitext(raw: string): string[] {
   // listed-tags regex is a single pass: `<<span>iframe>` leaves `<iframe>` behind (CodeQL js/incomplete-multi-character-sanitization,
   // CWE-80/116; the CVE-2020-11022 jQuery class). stripTags leaves no `<`, so nothing can be rebuilt.
   let s = stripTags(stripRefs(stripComments(raw)).replace(/<br\s*\/?>/gi, '\n')).replace(LINK, '$1')
+  s = s.replace(EXTERNAL_LINK, (_m, label: string) => label.replace(FOOTNOTE, ''))
   for (let i = 0; i < 8 && /\{\{[^{}]*\}\}/.test(s); i++) {
     s = s.replace(/\{\{([^{}]*)\}\}/g, (_m, body: string) => expandTemplate(body))
   }

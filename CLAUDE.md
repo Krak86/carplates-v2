@@ -20,6 +20,8 @@ Area conventions load by path (`.claude/rules/`). Task checklists are skills (`n
   or `registry.ingested_resources`, run `SELECT count(*) FROM registry.registrations` — thousands = synthetic, millions = real → ask.
 - **No Python on this machine** — for bulk edits use Edit (`replace_all`) or a Node/`tsx` one-off, never `python`; don't announce it.
 - **VPS: no passwords anywhere** (SSH key-only): never suggest `sudo …`; root-on-host recipe is in `ci-docker-vps`.
+- **Commands for the VPS are Ubuntu bash, paste-ready** from a fresh `deploy` login in `~`: start the block with `cd /opt/carsua/compose` and
+  `export COMPOSE_FILE=docker-compose.prod.yml`; no `sudo`, no Windows / PowerShell syntax; say what output to expect.
 - `pnpm format` first (not `scripts/src/fixtures`). Code and test conventions: `.claude/rules/ts-code.md`.
 
 ## Workflow

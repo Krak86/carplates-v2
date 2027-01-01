@@ -21,6 +21,11 @@ describe('shapeWikiExtract', () => {
     expect(more).toBe('## History\n\nFirst gen text.\n\n## Sub\n\nSub text.')
   })
 
+  it('formats a heading that has a single newline before its text', () => {
+    const { more } = shapeWikiExtract('Intro.\n\n== History ==\nFirst.\n=== Sub ===\nSecond.')
+    expect(more).toBe('## History\n\nFirst.\n\n## Sub\n\nSecond.')
+  })
+
   it('returns no body for an intro-only article', () => {
     expect(shapeWikiExtract('Just a stub.')).toEqual({ intro: 'Just a stub.', more: null })
   })

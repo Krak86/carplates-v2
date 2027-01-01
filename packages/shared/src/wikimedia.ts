@@ -468,6 +468,8 @@ export function shapeWikiExtract(raw: string): { intro: string; more: string | n
 
   const blocks = text
     .slice(match.index)
+    // MediaWiki may put only one newline after a heading: give every heading line its own block.
+    .replace(/^={2,}[^=\n]+={2,}[ \t]*$/gmu, '\n$&\n')
     .split(/\n{2,}/u)
     .map(block => block.trim())
     .filter(Boolean)
