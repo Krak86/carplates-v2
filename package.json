@@ -93,6 +93,7 @@
     "ingest:iihs:csv": "pnpm --filter @carplates/scripts ingest:iihs:csv",
     "export:model-families:csv": "pnpm --filter @carplates/scripts export:model-families:csv",
     "report:upfitters": "pnpm --filter @carplates/scripts report:upfitters",
+    "report:ua-export": "pnpm --filter @carplates/scripts report:ua-export",
     "export:contracts": "pnpm --filter @carplates/shared build && pnpm --filter @carplates/scripts export:contracts",
     "export:model-labels": "pnpm --filter @carplates/scripts export:model-labels",
     "alpr:labels": "pnpm --filter @carplates/scripts export:model-labels && docker compose -f infra/docker-compose.alpr.yml run --rm --no-deps -v ./services/alpr/models:/app/models -v ./services/alpr/tools:/app/tools:ro -v ./services/alpr/car_models.lock.json:/app/car_models.lock.json:ro --entrypoint sh alpr -c \"pip install -q --target /tmp/p tokenizers && python -m tools.fetch_car_models --text && PYTHONPATH=/tmp/p python -m tools.build_text_emb\"",

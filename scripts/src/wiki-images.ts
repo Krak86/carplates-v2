@@ -19,6 +19,7 @@
  *                                                 # stage over every language in leadLanguages() (cached responses reused)
  *   pnpm ingest:wiki-images -- --export-csv ./x.csv[.gz]   # dump ok + not_found rows, no fetching
  *   pnpm ingest:wiki-images -- --from-csv ./x.csv[.gz]     # load a CSV you already have, no fetching
+ *   pnpm ingest:wiki-images -- --from-csv ./x.csv --keep-ok   # filled table: a stored photo is only replaced by a photo
  *
  * Per model, in chunks of 20: (1) ONE Commons title search (`"Kia Ceed" filetype:bitmap`, up to 500 hits/page);
  * (2) the best-titled files per registry year (nearest year within 4 when a year has none) go into batched imageinfo
@@ -102,6 +103,7 @@ type Args = {
   allKinds: boolean
   exportCsv?: string
   fromCsv?: string
+  keepOk: boolean
 }
 
 function parseArgs(argv: string[]): Args {
@@ -115,7 +117,8 @@ function parseArgs(argv: string[]): Args {
     retryNotFound: false,
     aliased: false,
     all: false,
-    allKinds: false
+    allKinds: false,
+    keepOk: false
   }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
@@ -132,6 +135,7 @@ function parseArgs(argv: string[]): Args {
     else if (arg === '--all-kinds') a.allKinds = true
     else if (arg === '--export-csv') a.exportCsv = argv[++i]
     else if (arg === '--from-csv') a.fromCsv = argv[++i]
+    else if (arg === '--keep-ok') a.keepOk = true
   }
   return a
 }
@@ -574,7 +578,7 @@ async function exportToCsv(db: Db, path: string): Promise<void> {
 const GZIP_MAGIC_0 = 0x1f
 const GZIP_MAGIC_1 = 0x8b
 
-async function importFromCsv(db: Db, requestedPath: string): Promise<void> {
+async function importFromCsv(db: Db, requestedPath: string, keepOk: boolean): Promise<void> {
   const alt = requestedPath.endsWith('.gz') ? requestedPath.slice(0, -'.gz'.length) : `${requestedPath}.gz`
   const path = [requestedPath, alt].find(p => existsSync(p))
   if (!path) {
@@ -586,7 +590,7 @@ async function importFromCsv(db: Db, requestedPath: string): Promise<void> {
   const isGzip = raw[0] === GZIP_MAGIC_0 && raw[1] === GZIP_MAGIC_1
   const content = isGzip ? gunzipSync(raw).toString('utf8') : raw.toString('utf8')
   const records = parseCsv(content, { columns: true, trim: true }) as Record<string, string>[]
-  await upsertWikiImages(db, records.map(csvRecordToRow), { refresh: true })
+  await upsertWikiImages(db, records.map(csvRecordToRow), { refresh: true, keepOk })
   log(`imported ${records.length} row(s) from ${path}`)
 }
 
@@ -599,7 +603,7 @@ async function main(): Promise<void> {
     const { db, close } = createDb()
     try {
       if (args.exportCsv) await exportToCsv(db, args.exportCsv)
-      else if (args.fromCsv) await importFromCsv(db, args.fromCsv)
+      else if (args.fromCsv) await importFromCsv(db, args.fromCsv, args.keepOk)
     } finally {
       await close()
     }

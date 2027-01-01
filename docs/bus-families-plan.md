@@ -15,9 +15,20 @@ The order matters: each task needs the ones before it. Run `git status --short` 
 
 ### A. Research report (local only, dev tool)
 
-- [ ] **A1. Sitemap + fetch/cache layer** (~60k): `scripts/src/ua-export-fetch.ts`: read `https://ua-export.com/sitemap.xml` -> product sitemap(s), list product URLs; polite fetch (`--rps 0.5`, generic UA, honour the robots.txt Disallow list, back off on 429); HTML cache in `scripts/.data/ua-export/` (git-ignored, check `.gitignore`). Pure URL-list parser + test.
-- [ ] **A2. Product page parser** (~70k): `scripts/src/ua-export-parse.ts`: `product_title`, category breadcrumb (brand / family, e.g. `Автобусы > Эталон`), spec table rows -> Zod-validated `UaExportProduct`. Fixture = the saved A079.14 page (trimmed) under `scripts/src/fixtures/`; colocated `ua-export-parse.test.ts`.
-- [ ] **A3. Registry cross-check report** (~80k): `scripts/src/ua-export-report.ts` + `pnpm report:ua-export` (scripts + root `package.json`). For each product: normalised code, registry count of matching `current_registration` rows (read-only SQL), whether `wikiSearchName` resolves, and the `wiki_image` status. Output: console top list + CSV in `scripts/.data/ua-export/report.csv`.
+**A1 notes (for A2-A4):**
+
+- A3: `pnpm report:ua-export` (`--limit N`, `--top N`) fetches any uncached page itself, so in A4 it can do the crawl too (run it in the background). The category -> registry brand map is `FAMILY_BRANDS` in `ua-export-report.ts`; a family missing from it uses its own lower-cased name, so after the full run check the families with 0 cars in the CSV. The `alias` column is for the most common registry pair only. One code can have several product pages (A079.14 and its prigorod page), so never sum CSV rows. `photo` 0 or `statuses` `none` means no `wiki_image` `ok` row, not that Wikipedia has no article: B needs that checked per family. Trial run (8 Эталон URLs, cars / with photo): A079.14 4701/0, A079.23 2825/1278, A079.24 1036/0, A079.19 955/0.
+- Import `loadRobots`, `getPage(url, rules, refresh)` and `listProductUrls` from `ua-export-fetch.ts`; do not fetch any other way. The pure sitemap parsers and `UA_EXPORT_ORIGIN` (`https://www.ua-export.com`) are in `ua-export-sitemap.ts`.
+- 1075 product URLs (not ~810). The A079.14 page for the A2 fixture is `https://www.ua-export.com/shop/avtobusy/a079-14/` (also `…/a079-14-prigorod/`). A URL need not carry the family, so read it from the page breadcrumb.
+- About 8 product pages are cached (incl. A079.14). A full crawl is ~36 min at 0.5 rps and resumable: in A4 just run `pnpm report:ua-export` in the background.
+- A2: `parseProduct(html)` in `ua-export-parse.ts` returns `{ title, categories, specs }` or `null`; `categories` is `[type, family]` (`['Автобусы', 'Эталон']`). Titles are bare codes (`А079.14`, `А079.13 (пригород)`) with no brand. Some pages (079.45) have no spec table: `specs: []`.
+- For A3: `wikiSearchName(brand, model)` is exported by `@carplates/shared`. The registry brand comes from the family category (`Эталон` pages are БАЗ / ЕТАЛОН rows), so it needs a small category -> registry brand map. A multi-line `pnpm exec tsx -e` fails on this Windows machine; use `node --import tsx <file>` from `scripts/`.
+
+- [x] **A1. Sitemap + fetch/cache layer** (~60k): `scripts/src/ua-export-fetch.ts`: read `https://ua-export.com/sitemap.xml` -> product sitemap(s), list product URLs; polite fetch (`--rps 0.5`, generic UA, honour the robots.txt Disallow list, back off on 429); HTML cache in `scripts/.data/ua-export/` (git-ignored, check `.gitignore`). Pure URL-list parser + test.
+- [x] **A2. Product page parser** (~70k): `scripts/src/ua-export-parse.ts`: `product_title`, category breadcrumb (brand / family, e.g. `Автобусы > Эталон`), spec table rows -> Zod-validated `UaExportProduct`. Fixture = the saved A079.14 page (trimmed) under `scripts/src/fixtures/`; colocated `ua-export-parse.test.ts`.
+- [x] **A3. Registry cross-check report** (~80k): `scripts/src/ua-export-report.ts` + `pnpm report:ua-export` (scripts + root `package.json`). For each product: normalised code, registry count of matching `current_registration` rows (read-only SQL), whether `wikiSearchName` resolves, and the `wiki_image` status. Output: console top list + CSV in `scripts/.data/ua-export/report.csv`.
+**A4 state (2027-01-01, not finished):** the crawl was stopped on purpose at about 375 of 1075 pages; they are cached, so `pnpm report:ua-export --top 80` resumes (about 23 min left). Only one crawl at a time (0.5 rps). No findings written and `docs/commands-reference.md` not yet updated. Done outside the mini-tasks: the VPS job `wiki-images-seed` (E2 uses it), so C1/C2 photos reach prod from the committed CSV.
+
 - [ ] **A4. Run it + pick the candidates** (~50k): run the report once. Write a short findings list (family names, bus/truck families with registry volume and no wiki photo) into `docs/upfitters-plan.md`'s sibling `docs/bus-families-plan.md`, with the evidence per row. Add the command to `docs/commands-reference.md` (dev-only research).
 
 ### B. Wiki aliases (`packages/shared/src/wikiAliases.ts` `brandAlias`)
@@ -42,7 +53,7 @@ The order matters: each task needs the ones before it. Run `git status --short` 
 ### E. Verify and docs
 
 - [ ] **E1. Browser check** (~60k): `pnpm dev` -> `/АІ4852ОО` (Commons hero with CC credit, БАЗ-А079 wiki intro, «Еталон» chip), a ЕТАЛОН А08116Ш plate, a СКС plate (upfitter chip unchanged), and the VIN `Y7FA07914B0007822`. `pnpm lint`, `pnpm typecheck`, the shared + web suites.
-- [ ] **E2. Docs** (~60k): `docs-after-feature` skill. Update `features-reference.md` (alias bullet in "Export, wiki text…", a new nickname section), `plan-done.md`, the PLAN.md item + "After deploy" box (prod: new ingest image, `wiki-images` run for баз/еталон, check `/АІ4852ОО`), the release entry, the About page if a source line changes (none expected) and the app version.
+- [ ] **E2. Docs** (~60k): `docs-after-feature` skill. Update `features-reference.md` (alias bullet in "Export, wiki text…", a new nickname section), `plan-done.md`, the PLAN.md item + "After deploy" box (prod: after `deploy-ingest`, `run-ingest.sh wiki-images-seed` once, no re-fetch; then purge the Cloudflare cache for `/api/wiki*`; check `/АІ4852ОО`), the release entry, the About page if a source line changes (none expected) and the app version.
 
 Total ≈ 1.0M tokens across 16 sessions. Biggest: B3 (~90k).
 
