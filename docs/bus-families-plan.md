@@ -11,8 +11,9 @@ ua-export.com is the УкравтоЭкспорт reseller shop: WooCommerce, ~8
 
 ## Status (2027-01-01)
 
-- Done: A1-A4, B1, B3, C1, C2, D1, D2 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
-- Open: D3 (D4 optional), then E1, E2. C3 is independent of D. Next: **D3**.
+- Done: A1-A4, B1, B3, C1, C2, D1, D2, D3 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
+- Open: D4 (optional), then E1, E2. C3 is independent of D. Next: **E1**.
+- D3: the chip is hidden when the name repeats the brand, so ЕТАЛОН cards show none.
 - Owner check still open: the two wrong wiki rows on prod (PLAN.md "After deploy" box).
 
 ## Mini-tasks (one session each, est. tokens in brackets, every one < 150k)
@@ -135,12 +136,18 @@ Notes for B and C:
 - Left out for lack of evidence: other БАЗ А081, ЕТАЛОН А079 (`А-079.54`), and names seen only in catalogue product titles (Мальва, Ромашка, Соняшник, Троянда, Тюльпан).
 - Evidence per row: `wiki` (article intro: БАЗ А079, 2215, А08110) or `catalogue` (ua-export category: БАЗ А111, А148, ЕТАЛОН А081). Open owner question: does "nothing from ua-export is stored or shown" (Context) rule out the `catalogue` rows? They stay unless the owner says to drop them.
 
-- [ ] **D3. `ModelNicknameChip`** (~70k): `apps/web/src/components/ModelNicknameChip.tsx` (the `UpfitterBaseChip` chip style, text `«Еталон»`, tooltip `nickname.hint`) + i18n ua/ru/en in the core pack (no em dash, check `packs.test.ts`). Mount it next to `UpfitterBaseChip` in `ResultCard.tsx:349` and `VinResult.tsx:147`; the raw registry text stays as is. Tests: `ModelNicknameChip.test.tsx` and a БАЗ case in `ResultCard.test.tsx`.
+- [x] **D3. `ModelNicknameChip`** (~70k): `apps/web/src/components/ModelNicknameChip.tsx` (the `UpfitterBaseChip` chip style, text `«Еталон»`, tooltip `nickname.hint`) + i18n ua/ru/en in the core pack (no em dash, check `packs.test.ts`). Mount it next to `UpfitterBaseChip` in `ResultCard.tsx:349` and `VinResult.tsx:147`; the raw registry text stays as is. Tests: `ModelNicknameChip.test.tsx` and a БАЗ case in `ResultCard.test.tsx`.
+**D3 notes (for D4, E1, E2):**
+
+- `ModelNicknameChip` hides a name equal to the first brand word. The rule lives in the chip, not in `modelNickname`, so D4 must apply it too.
+- On a VIN with a registry match both cards pass the registry brand/model; without one, `VinResult` passes the NHTSA Make/Model.
+- Checked in D3: the chip, card and i18n web suites and the web type-check. Not checked: browser, full suites.
+
 - [ ] **D4. (Optional) plate page meta** (~50k): append the nickname to the `spa-text.ts` vehicle description (like `BASED_ON`) + `meta.test.ts`. Skip if not wanted.
 
 ### E. Verify and docs
 
-- [ ] **E1. Browser check** (~60k): `pnpm dev` -> `/АІ4852ОО` (Commons hero with CC credit, БАЗ-А079 wiki intro, «Еталон» chip), a ЕТАЛОН А08116Ш plate, a СКС plate (upfitter chip unchanged), and the VIN `Y7FA07914B0007822`. `pnpm lint`, `pnpm typecheck`, the shared + web suites.
+- [ ] **E1. Browser check** (~60k): `pnpm dev` -> `/АІ4852ОО` (Commons hero with CC credit, БАЗ-А079 wiki intro, «Еталон» chip), a ЕТАЛОН А08116Ш plate (no nickname chip: it would repeat the brand), a СКС plate (upfitter chip unchanged), and the VIN `Y7FA07914B0007822`. `pnpm lint`, `pnpm type-check`, the shared + web suites.
 - [ ] **E2. Docs** (~60k): `docs-after-feature` skill. Update `features-reference.md` (alias bullet in "Export, wiki text…", a new nickname section), `plan-done.md`, the PLAN.md item + "After deploy" box (prod: after `deploy-ingest`, `run-ingest.sh wiki-images-seed` once, no re-fetch; then purge the Cloudflare cache for `/api/wiki*`; check `/АІ4852ОО`), the release entry, the About page if a source line changes (none expected) and the app version.
 
 Total ≈ 1.0M tokens across 16 sessions. Biggest: B3 (~90k).

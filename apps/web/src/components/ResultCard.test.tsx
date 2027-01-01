@@ -88,6 +88,13 @@ describe('ResultCard', () => {
     expect(detailsButton).toHaveAttribute('aria-expanded', 'false')
   })
 
+  it('names the family of a bus the registry knows only by a code', () => {
+    renderWithProviders(<ResultCard data={{ ...data, current: { ...data.current, brand: 'БАЗ', model: 'А079.14' } }} />)
+    expect(screen.getByText('«Еталон»')).toBeInTheDocument()
+    // The registry text stays as is.
+    expect(screen.getByText(/БАЗ А079\.14/)).toBeInTheDocument()
+  })
+
   it('shows power in kW instead of capacity for a pure EV, and the inferred-plate badge', () => {
     const ev: PlateLookupResponse = {
       ...data,

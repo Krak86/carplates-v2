@@ -5380,6 +5380,7 @@
   "catalog.title": "{{name}} в Украине",
   "upfitter.basedOn": "на базе {{name}}",
   "upfitter.hint": "Переоборудовано: {{name}}",
+  "nickname.hint": "Семейное название этой модели",
   "catalog.auction.line": "На украинских аукционах: {{lots}} лотов, продано {{sold}}",
   "catalog.auction.median": ", медиана цены продажи: {{price}}",
   "catalog.auction.link": "Все лоты этой марки",

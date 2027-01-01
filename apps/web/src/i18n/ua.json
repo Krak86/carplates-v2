@@ -5380,6 +5380,7 @@
   "catalog.title": "{{name}} в Україні",
   "upfitter.basedOn": "на базі {{name}}",
   "upfitter.hint": "Переобладнано: {{name}}",
+  "nickname.hint": "Сімейна назва цієї моделі",
   "catalog.auction.line": "На українських аукціонах: {{lots}} лотів, продано {{sold}}",
   "catalog.auction.median": ", медіана ціни продажу: {{price}}",
   "catalog.auction.link": "Усі лоти цієї марки",
