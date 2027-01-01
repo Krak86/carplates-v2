@@ -2383,8 +2383,9 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 
 `АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md). Done: A1, A2, A3, A4, B1, B3, C1, C2.
 
-- [ ] A research report (A1-A4) · [ ] B wiki aliases (B1-B3) · [ ] C re-scrape photos and specs (C1-C3) · [ ] D family-name chip (D1-D4) · [ ] E browser check and docs (E1-E2)
-- [ ] After deploy (C1 + C2 photos; owner, on the VPS, after the `deploy-ingest` run for that commit): delete the two wrong `wiki_image` rows, run `run-ingest.sh wiki-images-seed` once, purge the Cloudflare cache for `/api/wiki*`, check `АІ4852ОО` shows a photo. Commands: [docs/deploy.md](docs/deploy.md) "Wrong wiki photos on prod".
+- [x] A research report (A1-A4) · [x] B wiki aliases (B1, B3; B2 skipped) · [ ] C re-scrape photos and specs (C1-C3) · [ ] D family-name chip (D1-D4) · [ ] E browser check and docs (E1-E2)
+- [x] After deploy (C1 + C2 photos): `wiki-images-seed` run on the VPS, `АІ4852ОО` shows a photo on prod (2027-01-01).
+- [ ] After deploy (owner, on the VPS): run the `SELECT` in [docs/deploy.md](docs/deploy.md) "Wrong wiki photos on prod"; if it lists rows, run the `DELETE` there and purge the Cloudflare prefix `carsua.app/api/wiki`.
 
 ## Rules / skills compliance audit (2026-12-18): owner checks left
 

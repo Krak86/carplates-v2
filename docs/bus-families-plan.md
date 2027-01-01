@@ -9,6 +9,12 @@ ua-export.com is the УкравтоЭкспорт reseller shop: WooCommerce, ~8
 - **Decision (user):** use it only as a **local research aid**, to find code -> family names and the models with no wiki coverage. Nothing from it is stored, shown or re-hosted. This keeps the "never scraped third-party catalogues" rule in `features-reference.md` "Generation specs".
 - **Decision (user):** add a **curated family-name table** ("Еталон", "Дельфін", …), shown as a chip on cards.
 
+## Status (2027-01-01)
+
+- Done: A1-A4, B1, B3, C1, C2 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
+- Open: D1 -> D2 -> D3 (D4 optional), then E1, E2. C3 is independent of D. Next: **D1**.
+- Owner check still open: the two wrong wiki rows on prod (PLAN.md "After deploy" box).
+
 ## Mini-tasks (one session each, est. tokens in brackets, every one < 150k)
 
 The order matters: each task needs the ones before it. Run `git status --short` at the start of each and end each with a commit message (CLAUDE.md).
