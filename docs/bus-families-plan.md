@@ -107,7 +107,7 @@ Notes for B and C:
 
 - Fixed on the way: a Commons title of a maker's data plate won as the only hit (`богдан а-091`); `scoreCommonsTitle` now rejects name / data / VIN plates.
 - Fixed too: an "engine size" cut (`5334 ац 7.8-5334`) counted as a new name, so a Cyrillic article vouched for it (civil defence emblem). `searchName` now returns `vouches`, false for a cut-down registry name.
-- Open, old `lead` rows from the pre-C1 bug (not deleted, waiting for the owner): `рута 20` shows the rue plant, `богдан df-30` the corporation logo.
+- Two old `lead` rows from the pre-C1 bug (`рута 20` rue plant, `богдан df-30` logo) were deleted and redone locally (now `not_found`); prod needs the step in `docs/deploy.md` "Wrong wiki photos on prod".
 - Ataman A092 rows mostly show Bogdan-badged A092 buses: Commons matching checks the model code, not the brand.
 
 - [ ] **C3. Extra photos + infobox specs** (~70k): `wiki-candidates` for these brands. Check that `ingest:generations` / `ingest:wikispecs` follow the alias (`scripts/src/generations.ts:121`). If they do, run them for these models and re-export their seed CSVs. If not, note the gap in the plan doc and do not force it.
