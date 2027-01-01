@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2027-01-01',
-    version: 'v2.2258',
+    version: 'v2.2260',
     items: [
+      item(
+        'new',
+        'Atom-стрічка сайту /feed.xml: нові можливості та довідники у вашому рідері, окрема стрічка для кожної мови',
+        'Atom-лента сайта /feed.xml: новые возможности и справочники в вашем ридере, отдельная лента для каждого языка',
+        'Site Atom feed at /feed.xml: new features and guides in your feed reader, one feed per language'
+      ),
       item(
         'new',
         'Історія авто: у хронології з’явилися датовані відкликання для цієї моделі (ЄС, США, Канада); коли їх багато, вони згруповані за роками',

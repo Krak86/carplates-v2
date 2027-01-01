@@ -16,7 +16,7 @@ Already done: AI chat assistant, more model photos with a thumbnail strip.
 
 ### B. Longer tasks (clear value, more work)
 
-- [ ] **5. Atom feed.** `/feed.xml` per language: releases and guides first, monthly stats later. Steps: `PLAN.md` "Atom feed". Blocker: none.
+- [x] (2027-01-01) **5. Atom feed.** `/feed.xml` per language: releases and guides first, monthly stats later. Steps: `PLAN.md` "Atom feed". Blocker: none.
 - [ ] **6. Compare: pictures in Word / PDF.** Curves first (the export already has a `chart` section), then radar and size pictures. See `docs/compare-plan.md` phase 3. Blocker: none.
 - [ ] **7. Game: ghost of the best lap.** The road is random on every drive, so a ghost needs a fixed seed: add a "same track" mode (`setMatch` already builds a seeded road), then record and replay the best lap per seed.
 - [ ] **8. Game: second track.** A few named seeds with their own scenery. Do it after 7, which adds the track choice.

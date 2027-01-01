@@ -411,6 +411,7 @@ Snapshot of what's actually next, split from what still needs a decision
 before it's buildable. Not a phase — items here get folded into Phases 2-5
 above once scoped, or dropped if research says no.
 
+- ✅ **Atom feed `/feed.xml` (2027-01-01)** - releases and guides per language; monthly stats post still open, see "Atom feed" below and plan-done.
 - ✅ **Home blocks, brand line, quiz full screen (2026-10-31)** - see plan-done "Home blocks, brand line, quiz full screen".
 - ✅ **Upload size limits (2026-12-21)** - see plan-done "Upload size limits, one named range per solution".
 - ✅ **Property-based fuzz tests (2026-12-21)** - `fast-check` in shared + api, first finding fixed (invisible characters in a pasted plate); see plan-done "Property-based fuzz tests, immune memory". Open (optional): a weekly random-seed fuzz run in `security.yml`.
@@ -2303,7 +2304,7 @@ Done: `/s/<plate|vin|alarms>/<section>` aliases (own preview + `og:url`, then SP
 - [ ] After deploy v2.1456 (owner): alarms links are now `/s/losses` and `/s/map` (old `/s/alarms/<section>` still served); share a fresh `/s/losses` in Telegram. A `/s/alarms/losses` that unfurled as the map was Telegram's own cache: prod returned the losses tags for it (checked with a Telegram UA)
 - [ ] Optional: per-section og cards for plate sections (today they reuse the plate card; a render per section multiplies the expensive card work)
 
-## Atom feed (idea 2026-11-21, plan only, nothing built)
+## Atom feed (steps 1-3 built 2027-01-01, awaiting deploy)
 
 Research result: worth it only as one small feed. The release log (`packages/shared/src/releases/<yyyy-mm>.ts`, ua/ru/en, tagged `new|improved|data|fix`) is already feed-shaped and `SeoController` (`apps/api/src/spa/`) already serves `/sitemap.xml` + `/robots.txt`, so no migration, ingest or seed CSV. Weakness: a releases-only feed goes quiet whenever no features ship, so it needs content that changes without a release.
 
@@ -2333,11 +2334,12 @@ Research result: worth it only as one small feed. The release log (`packages/sha
 
 **Steps:**
 
-- [ ] 1. Pure serializer (`apps/api/src/feed/`): releases + guides, XML escaping, `new`-items-only filter, tests
-- [ ] 2. Route in `SeoController`, per-language feeds, head `<link>`, release-day anchor on `/releases`
-- [ ] 3. Edge cache + docs (`features-reference.md` "Sitemap, robots and rate limits", skill `docs-after-feature`); remove `atom_feed` from `UPCOMING_FEATURES` and its `paid.soon.atom_feed` strings
+- [x] (2027-01-01) 1. Pure serializer (`apps/api/src/feed/`): releases + guides, XML escaping, `new`-items-only filter, tests
+- [x] (2027-01-01) 2. Route in `SeoController`, per-language feeds, head `<link>`, release-day anchor on `/releases`
+- [x] (2027-01-01) 3. Edge cache + docs (`features-reference.md` "Sitemap, robots and rate limits", skill `docs-after-feature`); remove `atom_feed` from `UPCOMING_FEATURES` and its `paid.soon.atom_feed` strings
 - [ ] 4. Monthly stats post (generator shared with the digest mail if it fits)
 - [ ] 5. Optional: batched auction-lots item (own caching) and a data-freshness feed
+- [ ] After deploy (owner): in Cloudflare add the Cache Rule "Cache Atom feed" (`docs/deploy.md`), then `curl -sI https://carsua.app/feed.xml` twice shows `cf-cache-status: MISS` then `HIT`
 - [ ] After deploy (owner): validate the feed (W3C feed validator), subscribe in one reader, check `robots.txt` does not block it
 
 ## Admin logs (Vector + Loki + B2 archive) (plan 2026-11-26, steps 1-5 of 5 built)

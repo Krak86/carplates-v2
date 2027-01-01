@@ -414,6 +414,7 @@ Static page text (`STATIC_PAGES`): title ≤ 65, description ≤ 200 characters,
   keep the short `Cars UA - <page>` form. The server tags are what crawlers and link previews see; the browser tab title comes
   from `useDocumentTitle` (`Cars UA - <nav label>`) and intentionally stays short. Every static page still shares
   `/og/default.png` except `/`; since 2026-10-30 each other static page has its own card `/og/page/<slug>.png` (`page-card.ts`: `/stats` → `stats`, `/read/vin` → `read--vin`; unknown slug = 404; headline = title before the first colon, description under it; `?lang=`).
+- **Atom feed (`/feed.xml`, 2027-01-01):** served by `SeoController`, outside `/api/` (robots.txt blocks that). One feed per language (`?lang=ru|en`, anything else = `ua`). Code in `apps/api/src/feed/`: `atom.ts` (pure serializer, XML escaping), `feed.ts` (entries: one per release day with `new` items, linked to `/releases#<date>`, plus one per guide), newest 50. Guide publish date and lead come from `GUIDE_FEED` (`packages/shared/src/guides.ts`, also what the web hub shows), titles from `STATIC_PAGES`; **a new guide needs both**. Entry `id` = its link, so a change of `PUBLIC_SITE_URL` or of the anchor format re-delivers every entry. `renderMetaTags` adds the `<link rel="alternate" type="application/atom+xml">` of the page's language. `ReleasesRoute` opens the anchor's month and scrolls to the day (`releases/anchor.ts`). The web needs `/feed.xml` in the Vite dev proxy and in `navigateFallbackDenylist`. Edge: `public, max-age=3600`, rendered once per language per process, purged by `deploy-api.yml`; Cache Rule in `docs/deploy.md`.
 - **Languages:** every sitemap page is listed once per language (`/about`, `/about?lang=ru`, `?lang=en`; default `ua` = bare path), each
   `<url>` with the full `xhtml:link` hreflang set + `x-default`. The page `<head>` mirrors it (`alternates: true` in `renderMetaTags`):
   self-canonical per language + `<link rel="alternate" hreflang>`. Helpers `langUrl`/`alternateLinks` in `meta.ts`. Plate/VIN pages stay
@@ -426,6 +427,7 @@ Static page text (`STATIC_PAGES`): title ≤ 65, description ≤ 200 characters,
 
 ## Agent discovery, edge cache, Zod and CSP (2026-10-29)
 
+- **Atom feed** `/feed.xml` (`?lang=`): linked from every server-rendered page head and from `llms.txt`; details in "Sitemap, robots and rate limits".
 - **`llms.txt`** (`apps/web/public/`): H1 + one-line summary + links to the stable public pages only (guides, stats, fuel, safety, wanted, about, legal). A new
   public page worth citing gets a line there. Plate/VIN pages and `/api/`, `/og/` stay out (same stance as robots.txt).
 - **ARD manifest**: `apps/web/public/.well-known/ard.json` and an identical `ai-catalog.json` (this Lighthouse probes the old name; the spec's newer one is

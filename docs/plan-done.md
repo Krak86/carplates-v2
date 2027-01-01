@@ -6,6 +6,13 @@ the car reviews/videos/3D/360°/press family, fuel-economy design notes, the Wik
 planned work stays in `PLAN.md`. When an item finishes, move its write-up here
 and leave a one-line ✅ entry in the PLAN.md backlog.
 
+## Atom feed, steps 1-3 (2027-01-01)
+
+- `/feed.xml` (`?lang=`): release days with `new` items and the `/read` guides, newest 50. No migration or ingest. Conventions: features-reference "Sitemap, robots and rate limits".
+- Guide publish dates and leads moved from the web to `packages/shared/src/guides.ts`.
+- `/releases#<date>` now opens that month and scrolls to the day. `atom_feed` left the `/features` list.
+- Not built: monthly stats post (step 4), auction lots and data-freshness items (step 5).
+
 ## NHTSA recalls and complaints offline (2026-12-31)
 
 Why: on 2026-12-16 api.nhtsa.gov answered in 5-30 s or 502/504, the 10 s timeout turned that into 502, the web blocks hid, and the in-memory cache was lost on each restart.

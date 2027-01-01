@@ -493,6 +493,7 @@ const FEATURES = [
   'news',
   'shares',
   'whatsnew',
+  'feed',
   'alternatives',
   'resultSummary',
   'race',
