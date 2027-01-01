@@ -1094,6 +1094,8 @@ type Facts = {
   extra: Array<string | null | undefined>
   /** Base car of an upfitter code (\`Hyundai I30\`): the description says "на базі ...". */
   base?: string | null
+  /** Family name of a bus code (`Еталон`), Ukrainian in every language: the description quotes it after the car. */
+  nickname?: string | null
 }
 
 const BASED_ON: Record<Lang, string> = { ua: 'на базі', ru: 'на базе', en: 'based on' }
@@ -1101,7 +1103,8 @@ const BASED_ON: Record<Lang, string> = { ua: 'на базі', ru: 'на базе
 /** Title/description for a plate or VIN page — "Cars UA - AA1234BB - Toyota Camry 2015". */
 export function vehiclePageText(lang: Lang, f: Facts, kind: 'plate' | 'vin' | 'other'): PageText {
   const year = f.year ? ` ${f.year}` : ''
-  const car = f.car && f.base ? `${f.car} ${BASED_ON[lang]} ${f.base}` : f.car
+  const named = f.car && f.nickname ? `${f.car} «${f.nickname}»` : f.car
+  const car = named && f.base ? `${named} ${BASED_ON[lang]} ${f.base}` : named
   const facts = [car, f.year, ...f.extra].filter(Boolean).join(', ')
   const note =
     kind === 'other'

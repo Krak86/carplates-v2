@@ -198,6 +198,7 @@ export {
 export { maskEmail, maskIpv4, maskIpv6, maskPlate, maskVin, redactLogText, redactLogValue } from './log-redact.js'
 export { formatCompareRef, parseCompareRef, type CompareRef } from './compareRef.js'
 export { modelFamily, type ModelFamily } from './modelFamily.js'
+export { modelNickname, shownModelNickname } from './modelNicknames.js'
 export {
   UPFITTER_IDS,
   UPFITTERS,
@@ -422,6 +423,7 @@ export {
   pickCommonsCandidate,
   scoreCommonsCandidate,
   scoreCommonsTitle,
+  titleMatchesAlias,
   titleMentionsModel,
   type CommonsCandidate
 } from './commonsImage.js'

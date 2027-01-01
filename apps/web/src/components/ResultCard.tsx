@@ -75,6 +75,7 @@ import SafetyStarsChip from '@/components/SafetyStarsChip'
 import TopStatBadges from '@/components/TopStatBadges'
 import { useCarHeroImageActions } from '@/components/use-car-hero-image-actions'
 import UpfitterBaseChip from '@/components/UpfitterBaseChip'
+import ModelNicknameChip from '@/components/ModelNicknameChip'
 import { specOf } from '@/lib/spec-identity'
 import { useChipsPending } from '@/components/use-chips-pending'
 import { useCopyFeedback } from '@/components/use-copy-feedback'
@@ -345,8 +346,9 @@ export default function ResultCard({ data }: Props): ReactNode {
                   vinRegistryActions={null}
                 />
               </div>
-              <div className="mb-1 empty:hidden">
+              <div className="mb-1 flex flex-wrap gap-1.5 empty:hidden">
                 <UpfitterBaseChip brand={c.brand} model={c.model} />
+                <ModelNicknameChip brand={c.brand} model={c.model} />
               </div>
               <div className="flex flex-wrap items-center gap-y-1 text-base text-[var(--color-muted)]">
                 <Link

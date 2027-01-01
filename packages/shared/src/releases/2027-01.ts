@@ -5,8 +5,26 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2027-01-01',
-    version: 'v2.2236',
+    version: 'v2.2251',
     items: [
+      item(
+        'new',
+        'Прев’ю посилання на український автобус тепер містить сімейну назву моделі, як-от «Еталон»',
+        'Превью ссылки на украинский автобус теперь содержит семейное название модели, например «Эталон»',
+        'A shared link to a Ukrainian bus now shows the family name of the model, such as "Etalon"'
+      ),
+      item(
+        'new',
+        'Українські автобуси: на картці тепер видно сімейну назву моделі, як-от «Еталон», «Дельфін» чи «Волошка»',
+        'Украинские автобусы: на карточке теперь видно семейное название модели, например «Эталон», «Дельфин» или «Волошка»',
+        'Ukrainian buses: the card now shows the family name of the model, such as "Etalon", "Delfin" or "Voloshka"'
+      ),
+      item(
+        'fix',
+        'Текст із Вікіпедії тепер з’являється для моделей, записаних у реєстрі лише кодом (наприклад, БАЗ А079.14)',
+        'Текст из Википедии теперь появляется для моделей, записанных в реестре только кодом (например, БАЗ А079.14)',
+        'The Wikipedia text now appears for models the registry lists only by a code (for example BAZ A079.14)'
+      ),
       item(
         'fix',
         'Сайт більше не відкривається порожньою сторінкою після оновлення',

@@ -9,6 +9,15 @@ ua-export.com is the УкравтоЭкспорт reseller shop: WooCommerce, ~8
 - **Decision (user):** use it only as a **local research aid**, to find code -> family names and the models with no wiki coverage. Nothing from it is stored, shown or re-hosted. This keeps the "never scraped third-party catalogues" rule in `features-reference.md` "Generation specs".
 - **Decision (user):** add a **curated family-name table** ("Еталон", "Дельфін", …), shown as a chip on cards.
 
+## Status (2027-01-01)
+
+- Done: A1-A4, B1, B3, C1, C2, D1, D2, D3, D4, E1, E2 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
+- Open: C3 (independent).
+- Prod: the D3 chip, the D4 preview text and the wiki text fallback arrive with the next push to main; checks are the PLAN.md "After deploy" boxes.
+- No new cron job: aliases and family names are code, the live API fetches a missing photo or text on first view, and the C1 / C2 seed was a one-off. Only the nightly `wiki-candidates` job touches extra photos (see C3).
+- D3: the chip is hidden when the name repeats the brand, so ЕТАЛОН cards show none.
+- Owner check still open: the two wrong wiki rows on prod (PLAN.md "After deploy" box).
+
 ## Mini-tasks (one session each, est. tokens in brackets, every one < 150k)
 
 The order matters: each task needs the ones before it. Run `git status --short` at the start of each and end each with a commit message (CLAUDE.md).
@@ -111,18 +120,46 @@ Notes for B and C:
 - Ataman A092 rows mostly show Bogdan-badged A092 buses: Commons matching checks the model code, not the brand.
 
 - [ ] **C3. Extra photos + infobox specs** (~70k): `wiki-candidates` for these brands. Check that `ingest:generations` / `ingest:wikispecs` follow the alias (`scripts/src/generations.ts:121`). If they do, run them for these models and re-export their seed CSVs. If not, note the gap in the plan doc and do not force it.
+  - `wiki-candidates` already follows the alias, but skips a model already scanned with the current `PAINT_ALGO` and has no rescan flag: models of these brands scanned before the alias rules (locally or on prod) keep their old result until their `registry.wiki_image_candidate_scan` rows are removed.
 
 ### D. Family names
 
-- [ ] **D1. Shared normaliser** (~50k): move `normalize` / `headOf` / `LOOKALIKE` out of `upfitters.ts` into `packages/shared/src/registryCode.ts`. `upfitters.ts` imports them, its tests stay green, and nothing else changes.
-- [ ] **D2. `modelNicknames.ts`** (~60k): `as const` rows `{ brandTokens, codePrefix, name, evidence }` (БАЗ `А079` -> Еталон, ЕТАЛОН `А081` -> Еталон, БАЗ `2215` -> Дельфін, plus A4 rows); `modelNickname(brand, model): string | null`; export from the shared index; test with real registry spellings; build.
-- [ ] **D3. `ModelNicknameChip`** (~70k): `apps/web/src/components/ModelNicknameChip.tsx` (the `UpfitterBaseChip` chip style, text `«Еталон»`, tooltip `nickname.hint`) + i18n ua/ru/en in the core pack (no em dash, check `packs.test.ts`). Mount it next to `UpfitterBaseChip` in `ResultCard.tsx:349` and `VinResult.tsx:147`; the raw registry text stays as is. Tests: `ModelNicknameChip.test.tsx` and a БАЗ case in `ResultCard.test.tsx`.
-- [ ] **D4. (Optional) plate page meta** (~50k): append the nickname to the `spa-text.ts` vehicle description (like `BASED_ON`) + `meta.test.ts`. Skip if not wanted.
+**D1 notes (for D2):**
+
+- Import `normalize` / `headOf` from `./registryCode.js` (not exported from the shared index; `LOOKALIKE` is private). Run `normalize` on both the row and the input: it leaves non-look-alike Cyrillic as is (`ЕТАЛОН` -> `ETAЛOH`).
+- `headOf` needs a leading letter, so it returns `null` for `2215`: match the Дельфін row on the normalised text, not on the head. It stops at the dot (`А079.14` -> `A079`, `А08116Ш` -> `A08116`).
+- Some registry rows keep the code in the brand (`баз а079.19`, `баз 2215`, `баз а148.2`), so read the brand rest when the model has no code, as `upfitterBase` does.
+
+- [x] **D1. Shared normaliser** (~50k): move `normalize` / `headOf` / `LOOKALIKE` out of `upfitters.ts` into `packages/shared/src/registryCode.ts`. `upfitters.ts` imports them, its tests stay green, and nothing else changes.
+- [x] **D2. `modelNicknames.ts`** (~60k): `as const` rows `{ brandTokens, codePrefix, name, evidence }` (БАЗ `А079` -> Еталон, ЕТАЛОН `А081` -> Еталон, БАЗ `2215` -> Дельфін, plus A4 rows); `modelNickname(brand, model): string | null`; export from the shared index; test with real registry spellings; build.
+      **D2 notes (for D3):**
+
+- `modelNickname(brand, model)` is exported from `@carplates/shared`; it takes the raw registry pair and returns «Еталон», «Дельфін», «Волошка» (БАЗ `А081.10`) or `null`.
+- A ЕТАЛОН А081 card shows the chip «Еталон» next to the brand ЕТАЛОН: decide in D3 whether to hide a chip that repeats the brand.
+- Left out for lack of evidence: other БАЗ А081, ЕТАЛОН А079 (`А-079.54`), and names seen only in catalogue product titles (Мальва, Ромашка, Соняшник, Троянда, Тюльпан).
+- Evidence per row: `wiki` (article intro: БАЗ А079, 2215, А08110) or `catalogue` (ua-export category: БАЗ А111, А148, ЕТАЛОН А081). Open owner question: does "nothing from ua-export is stored or shown" (Context) rule out the `catalogue` rows? They stay unless the owner says to drop them.
+
+- [x] **D3. `ModelNicknameChip`** (~70k): `apps/web/src/components/ModelNicknameChip.tsx` (the `UpfitterBaseChip` chip style, text `«Еталон»`, tooltip `nickname.hint`) + i18n ua/ru/en in the core pack (no em dash, check `packs.test.ts`). Mount it next to `UpfitterBaseChip` in `ResultCard.tsx:349` and `VinResult.tsx:147`; the raw registry text stays as is. Tests: `ModelNicknameChip.test.tsx` and a БАЗ case in `ResultCard.test.tsx`.
+      **D3 notes (for D4, E1, E2):**
+
+- `ModelNicknameChip` hides a name equal to the first brand word. The rule lives in the chip, not in `modelNickname`, so D4 must apply it too.
+- On a VIN with a registry match both cards pass the registry brand/model; without one, `VinResult` passes the NHTSA Make/Model.
+- Checked in D3: the chip, card and i18n web suites and the web type-check. Not checked: browser, full suites.
+
+- [x] **D4. Plate page meta** (~50k): append the nickname to the `spa-text.ts` vehicle description (like `BASED_ON`) + `meta.test.ts`. Hide a name equal to the first brand word, as the chip does.
+      **D4 notes:** the rule moved to `shownModelNickname` (shared), used by the chip and `preview.service.ts` (plate and VIN; not the "other sources" preview, which has no registry brand / model). The description quotes the name after the car; the title and og card image are unchanged.
 
 ### E. Verify and docs
 
-- [ ] **E1. Browser check** (~60k): `pnpm dev` -> `/АІ4852ОО` (Commons hero with CC credit, БАЗ-А079 wiki intro, «Еталон» chip), a ЕТАЛОН А08116Ш plate, a СКС plate (upfitter chip unchanged), and the VIN `Y7FA07914B0007822`. `pnpm lint`, `pnpm typecheck`, the shared + web suites.
-- [ ] **E2. Docs** (~60k): `docs-after-feature` skill. Update `features-reference.md` (alias bullet in "Export, wiki text…", a new nickname section), `plan-done.md`, the PLAN.md item + "After deploy" box (prod: after `deploy-ingest`, `run-ingest.sh wiki-images-seed` once, no re-fetch; then purge the Cloudflare cache for `/api/wiki*`; check `/АІ4852ОО`), the release entry, the About page if a source line changes (none expected) and the app version.
+- [x] **E1. Browser check** (~60k): `pnpm dev` -> `/АІ4852ОО` (Commons hero with CC credit, БАЗ-А079 wiki intro, «Еталон» chip), a ЕТАЛОН А08116Ш plate (no nickname chip: it would repeat the brand), a СКС plate (upfitter chip unchanged), and the VIN `Y7FA07914B0007822`. `pnpm lint`, `pnpm type-check`, the shared + web suites.
+      **E1 notes (for E2):**
+
+- Found and fixed: the БАЗ wiki intro never appeared. `WikiService.lookup` applied the alias table to article text only for BMW. It now searches the alias name when the registry spelling finds nothing, guarded by `titleMatchesAlias` (shared). This covers every aliased brand, not only buses; pages that already had text are unchanged.
+- Passed on the dev server: `/АІ4852ОО` and the VIN (photo, CC credit, intro, chip), `ВІ5016АА` (ЕТАЛОН, no chip), `АІ1523ІХ` (СКС chip). The intro was checked in the English UI, and through the API in Ukrainian.
+- Lint 0 errors; shared, web and API suites green. Type-check green except `apps/landing`, whose content sync fails locally with `fetch failed`.
+- E2: document the fallback in `features-reference.md`. Purging `/api/wiki*` after deploy covers the text too.
+- E2: the release entry covers both the family-name chip and the wiki text fix. Before marking family D done in PLAN.md, ask the owner whether D4 is wanted; C3 stays open.
+- [x] **E2. Docs** (~60k): `docs-after-feature` skill. Update `features-reference.md` (alias bullet in "Export, wiki text…", a new nickname section), `plan-done.md`, the PLAN.md item + "After deploy" box (prod: after `deploy-ingest`, `run-ingest.sh wiki-images-seed` once, no re-fetch; then purge the Cloudflare cache for `/api/wiki*`; check `/АІ4852ОО`), the release entry, the About page if a source line changes (none expected) and the app version.
 
 Total ≈ 1.0M tokens across 16 sessions. Biggest: B3 (~90k).
 

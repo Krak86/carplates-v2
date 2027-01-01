@@ -37,6 +37,7 @@ import VinFlagsChip from '@/components/vin-flags/VinFlagsChip'
 import UaAuctionChip from '@/components/ua-auctions/UaAuctionChip'
 import SteeringChip from '@/components/SteeringChip'
 import UpfitterBaseChip from '@/components/UpfitterBaseChip'
+import ModelNicknameChip from '@/components/ModelNicknameChip'
 import { specOf } from '@/lib/spec-identity'
 import { useCardMotion } from '@/hooks/useCardMotion'
 import { ukraineFromActions } from '@/components/OriginSection.helpers'
@@ -145,6 +146,7 @@ export default function VinResult({ data, searchedPlate = null }: Props): ReactN
           <SteeringChip steering={fields.get('Steering Location')} />
           <CatalogModelChip brand={vehicle.brand} model={vehicle.model} />
           <UpfitterBaseChip brand={vehicle.brand} model={vehicle.model} />
+          <ModelNicknameChip brand={vehicle.brand} model={vehicle.model} />
           <VinFlagsChip flags={data.vinFlags} />
           <UaAuctionChip plate={sourcePlate} vin={data.vin} onOpen={() => setUaAuctionOpenSignal(n => n + 1)} />
           <FunDocsChip vin={data.vin} />

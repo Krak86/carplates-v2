@@ -11,6 +11,7 @@ import {
   leadLanguages,
   pickCommonsCandidate,
   shapeWikiExtract,
+  titleMatchesAlias,
   titleMentionsModel,
   wikiDomain,
   wikiDomainChain,
@@ -34,7 +35,7 @@ import type {
   WikipediaSearch
 } from '@carplates/shared'
 
-import { loadEnv } from '../env.js'
+import { loadEnv } from '@/env.js'
 import { WikiImageStore } from './wiki-image.store.js'
 
 export const WIKI_IMAGE_SOURCES = ['commons', 'wiki'] as const
@@ -100,6 +101,18 @@ export class WikiService {
           page = hit
           articleDomain = d
           break
+        }
+      }
+      // Nothing under the registry spelling ("БАЗ А079.14"): try the article's own name ("БАЗ-А079").
+      const alias = page || motoAlias ? null : wikiSearchName(brand, model)
+      if (alias) {
+        for (const d of domains) {
+          const hit = await this.fetchPage(d, alias.leadQuery)
+          if (hit && titleMatchesAlias(hit.title, alias)) {
+            page = hit
+            articleDomain = d
+            break
+          }
         }
       }
     } catch (err) {
