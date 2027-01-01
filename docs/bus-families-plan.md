@@ -11,8 +11,8 @@ ua-export.com is the УкравтоЭкспорт reseller shop: WooCommerce, ~8
 
 ## Status (2027-01-01)
 
-- Done: A1-A4, B1, B3, C1, C2 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
-- Open: D1 -> D2 -> D3 (D4 optional), then E1, E2. C3 is independent of D. Next: **D1**.
+- Done: A1-A4, B1, B3, C1, C2, D1 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
+- Open: D2 -> D3 (D4 optional), then E1, E2. C3 is independent of D. Next: **D2**.
 - Owner check still open: the two wrong wiki rows on prod (PLAN.md "After deploy" box).
 
 ## Mini-tasks (one session each, est. tokens in brackets, every one < 150k)
@@ -120,7 +120,13 @@ Notes for B and C:
 
 ### D. Family names
 
-- [ ] **D1. Shared normaliser** (~50k): move `normalize` / `headOf` / `LOOKALIKE` out of `upfitters.ts` into `packages/shared/src/registryCode.ts`. `upfitters.ts` imports them, its tests stay green, and nothing else changes.
+**D1 notes (for D2):**
+
+- Import `normalize` / `headOf` from `./registryCode.js` (not exported from the shared index; `LOOKALIKE` is private). Run `normalize` on both the row and the input: it leaves non-look-alike Cyrillic as is (`ЕТАЛОН` -> `ETAЛOH`).
+- `headOf` needs a leading letter, so it returns `null` for `2215`: match the Дельфін row on the normalised text, not on the head. It stops at the dot (`А079.14` -> `A079`, `А08116Ш` -> `A08116`).
+- Some registry rows keep the code in the brand (`баз а079.19`, `баз 2215`, `баз а148.2`), so read the brand rest when the model has no code, as `upfitterBase` does.
+
+- [x] **D1. Shared normaliser** (~50k): move `normalize` / `headOf` / `LOOKALIKE` out of `upfitters.ts` into `packages/shared/src/registryCode.ts`. `upfitters.ts` imports them, its tests stay green, and nothing else changes.
 - [ ] **D2. `modelNicknames.ts`** (~60k): `as const` rows `{ brandTokens, codePrefix, name, evidence }` (БАЗ `А079` -> Еталон, ЕТАЛОН `А081` -> Еталон, БАЗ `2215` -> Дельфін, plus A4 rows); `modelNickname(brand, model): string | null`; export from the shared index; test with real registry spellings; build.
 - [ ] **D3. `ModelNicknameChip`** (~70k): `apps/web/src/components/ModelNicknameChip.tsx` (the `UpfitterBaseChip` chip style, text `«Еталон»`, tooltip `nickname.hint`) + i18n ua/ru/en in the core pack (no em dash, check `packs.test.ts`). Mount it next to `UpfitterBaseChip` in `ResultCard.tsx:349` and `VinResult.tsx:147`; the raw registry text stays as is. Tests: `ModelNicknameChip.test.tsx` and a БАЗ case in `ResultCard.test.tsx`.
 - [ ] **D4. (Optional) plate page meta** (~50k): append the nickname to the `spa-text.ts` vehicle description (like `BASED_ON`) + `meta.test.ts`. Skip if not wanted.

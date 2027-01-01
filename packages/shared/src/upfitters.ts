@@ -7,6 +7,8 @@
  * Pure and registry-agnostic: rows stay keyed by their raw brand/model; callers use the base to group, label or search.
  */
 
+import { headOf, normalize } from './registryCode.js'
+
 export const UPFITTER_IDS = ['sks', 'ap'] as const
 export type UpfitterId = (typeof UPFITTER_IDS)[number]
 
@@ -108,33 +110,6 @@ export const UPFITTER_MODELS: readonly UpfitterModel[] = [
   // АП
   row('ap', 'РДСАП', 'RENAULT', 'DUSTER', 'specs')
 ]
-
-/** Cyrillic letters that look like a Latin one: registry codes mix them (`ТАС-ПС` for `TAC-ПС`). */
-const LOOKALIKE: Readonly<Record<string, string>> = {
-  А: 'A',
-  В: 'B',
-  Е: 'E',
-  К: 'K',
-  М: 'M',
-  Н: 'H',
-  О: 'O',
-  Р: 'P',
-  С: 'C',
-  Т: 'T',
-  Х: 'X'
-}
-
-const normalize = (text: string): string =>
-  text
-    .toUpperCase()
-    .replace(/[А-ЯІ]/g, ch => LOOKALIKE[ch] ?? ch)
-    .replace(/\s+/g, ' ')
-    .trim()
-
-/** Letters then digits at the start: the part of a code that names the base (`MNTGL10.190-02УК` -> `MNTGL10`). */
-const HEAD = /^[A-ZА-ЯІ]+\d*/
-
-const headOf = (text: string): string | null => HEAD.exec(normalize(text))?.[0] ?? null
 
 const UPFITTER_BY_TOKEN: ReadonlyMap<string, Upfitter> = new Map(
   UPFITTERS.flatMap(u => u.brandTokens.map(t => [normalize(t), u] as const))
