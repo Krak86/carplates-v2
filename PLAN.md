@@ -436,6 +436,11 @@ above once scoped, or dropped if research says no.
 
 ### Actual — ready or in progress
 
+- **GIS: PostGIS + raion fleet map (2027-01-02):** [docs/gis-plan.md](docs/gis-plan.md) - stage 0 (KOATUU to raion crosswalk) passed, no site change yet.
+  - [ ] Decide before stage 2: village-council rule in the matcher, hand-written rename list (both change the crosswalk; see "Open after stage 0")
+  - [ ] Stage 1 - PostGIS in the Postgres image
+  - [ ] Stage 2 - raion rollup, API, `/stats` map
+
 - **"What's next" ordered plan (2027-01-01):** [docs/whats-next-plan.md](docs/whats-next-plan.md) - quick tasks, longer tasks, then research (the `/features` list, in order).
   - [ ] After deploy (owner): signed in, `/features` shows 12 "What's next" rows in ua / ru / en, no raw i18n keys.
 

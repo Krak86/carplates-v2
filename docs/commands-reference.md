@@ -117,6 +117,13 @@ pnpm report:ua-export --top 80  # registry count + wiki_image status per site pr
                                 # --limit N = first N URLs (overwrites report.csv). Never run two crawls at once
 ```
 
+## GIS: KOATUU -> raion crosswalk (`docs/gis-plan.md`)
+
+```bash
+pnpm --filter @carplates/scripts build:koatuu-raion  # rewrites scripts/seed-data/koatuu-raion.csv.gz + prints coverage from
+                                # current_registration (read-only SQL); downloads the code lists into scripts/.data/koatuu-raion/ once
+```
+
 ## VehiclesDB, derived rollups, bundles
 
 ```bash

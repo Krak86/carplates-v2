@@ -175,6 +175,7 @@
     "refresh-model-family-stats": "tsx src/model-family-stats.ts",
     "refresh-catalog": "tsx src/catalog-build.ts",
     "refresh-derived": "tsx src/refresh-derived.ts",
+    "build:koatuu-raion": "tsx src/koatuu-raion.ts",
     "build:kind-images": "tsx src/build-kind-images.ts",
     "build:read-images": "tsx src/build-read-images.ts",
     "build:logo-images": "tsx src/build-logo-images.ts",
