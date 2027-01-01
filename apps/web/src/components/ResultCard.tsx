@@ -819,6 +819,7 @@ export default function ResultCard({ data }: Props): ReactNode {
                 actions={plateHistory.data.actions}
                 currentPlate={data.plate}
                 auctionKeys={{ plate: data.plate, vin: hasVin ? c.vin : null }}
+                recallCar={{ brand: spec.brand, model: spec.model, year: c.makeYear }}
               />
             )}
 

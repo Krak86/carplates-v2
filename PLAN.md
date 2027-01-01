@@ -909,7 +909,7 @@ owner records come from paid insurer / police / dealer databases we do not have;
 - [x] **2. "Typical mileage for this model and age" + odometer sanity check.** ✅ 2027-01-01: built from Finnish data (not UK MOT) in `FiMileage.tsx`, with the "seller says N km" check; see `docs/plan-done.md` "Seller's mileage check". carVertical draws the car's mileage against a typical-for-model line. We have pooled UK MOT mileage bands per model (`mot_stats`, see "UK MOT Common faults" in `docs/features-reference.md`).
       Where: a card in the MOT section (or the summary strip) with a typical band by age; an optional input "seller says N km" -> "below / within / above the typical range in UK inspections of this model". localStorage only, nothing sent.
       Caveats: UK market, model level, bands with < `MOT_MIN_BAND_TESTS` stay "not enough data".
-- [ ] **3. One timeline per car.** (2027-01-01: `RegistrationTimeline` already merges registry, wanted and auction lots; left: recalls.) carVertical's "Chronology" lists 8 dated events. Merge what we already have per plate / VIN: registry operation date, wanted record and found-wanted history (`stolen.in.ua`), SETAM / Prozorro lots, recalls by model year.
+- [x] **3. One timeline per car.** ✅ 2027-01-01: `RegistrationTimeline` merges registry, wanted, auction lots and dated recalls of the model; see `docs/plan-done.md` "Recalls in the car's timeline". Not built as a separate `VehicleTimeline` section. carVertical's "Chronology" lists 8 dated events. Merge what we already have per plate / VIN: registry operation date, wanted record and found-wanted history (`stolen.in.ua`), SETAM / Prozorro lots, recalls by model year.
       Where: a lazy `VehicleTimeline` section (`LazySection`, add its id to `sections` + `lib/share-section.ts`); pure merge helper in `helpers.ts` with a test; dates are what the source says, no guessing.
 - [ ] **4. CO2 class bar.** A 0 to 225+ g/km scale with a class badge (A to G, EU WLTP bands) next to the fuel badge, from `registry.fuel_economy` (EPA / EEA). Where: the existing fuel badge popover and `/fuel`. Check the band edges against the EU label rules before shipping.
 - [ ] **5. Depreciation curve with a "best time to sell" hint.** (2027-01-01: the value-by-age chart is built; left: the hint, research.) carVertical forecasts price by age. Ours would build on the value estimate (Belastingdienst BPM depreciation table) and the age of the car. **Check first:** listing prices from CarAPIS may only be shown to our own users and cached for days (About, `carapis`), so do not aggregate them into statistics.
@@ -2322,14 +2322,20 @@ Research result: worth it only as one small feed. The release log (`packages/sha
 - Path must NOT be under `/api/` (`robots.txt` has `Disallow: /api/`): e.g. `/feed.xml`, served by `SeoController`.
 - Atom, with a stable `id` per item; releases need a per-day anchor (`/releases#<date>`) and the page must scroll to it.
 - `<link rel="alternate" type="application/atom+xml">` in the page head per language; list it in the "Agent discovery" section.
-- Cache-Control + Cloudflare rule (see the matching `.claude/skills/` checklist "new `/api/*` endpoint (edge cache)", adapt for a non-`/api` route).
+- Cache-Control + Cloudflare rule (skill `nestjs-new-endpoint`, adapted for a non-`/api` route).
 - UI-visible strings: "-" not an em dash.
+
+**Checked 2027-01-01 (before step 1):**
+
+- The route goes next to `sitemap.xml` in `apps/api/src/spa/seo/seo.controller.ts`.
+- The guide list (`ARTICLES`, `GUIDE_META`) lives in `apps/web/src/routes/read/`: the API cannot import it. Move the feed fields to `packages/shared` (one source), do not copy them.
+- `apps/web/vite.config.ts` needs `/feed.xml` twice: the dev proxy (beside `/sitemap.xml`) and `navigateFallbackDenylist`, else the PWA answers it with `index.html`.
 
 **Steps:**
 
 - [ ] 1. Pure serializer (`apps/api/src/feed/`): releases + guides, XML escaping, `new`-items-only filter, tests
 - [ ] 2. Route in `SeoController`, per-language feeds, head `<link>`, release-day anchor on `/releases`
-- [ ] 3. Edge cache + docs (`features-reference.md` "Sitemap, robots and rate limits", `checklists.md` docs-after-feature, release entry + `LATEST_RELEASE_DATE`)
+- [ ] 3. Edge cache + docs (`features-reference.md` "Sitemap, robots and rate limits", skill `docs-after-feature`); remove `atom_feed` from `UPCOMING_FEATURES` and its `paid.soon.atom_feed` strings
 - [ ] 4. Monthly stats post (generator shared with the digest mail if it fits)
 - [ ] 5. Optional: batched auction-lots item (own caching) and a data-freshness feed
 - [ ] After deploy (owner): validate the feed (W3C feed validator), subscribe in one reader, check `robots.txt` does not block it

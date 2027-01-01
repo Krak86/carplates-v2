@@ -42,7 +42,7 @@ import { specOf } from '@/lib/spec-identity'
 import { useCardMotion } from '@/hooks/useCardMotion'
 import { ukraineFromActions } from '@/components/OriginSection.helpers'
 import VinVehicleSummary from '@/components/vin/VinVehicleSummary'
-import { countryIso, toFieldMap } from '@/components/vin/helpers'
+import { countryIso, toFieldMap, typicalLookup } from '@/components/vin/helpers'
 import { useVinFallback } from '@/components/vin/use-vin-fallback'
 import { hasImportOperation } from '@/lib/auction-sites'
 import { useUiStore } from '@/store/ui-store'
@@ -173,7 +173,7 @@ export default function VinResult({ data, searchedPlate = null }: Props): ReactN
               </span>
             </div>
 
-            <VinRegistryHistory registry={registry} vin={data.vin} />
+            <VinRegistryHistory registry={registry} vin={data.vin} car={typicalLookup(fields, fallback)} />
           </div>
         )}
 

@@ -5815,3 +5815,8 @@ Plan and per-step notes: [bus-families-plan.md](bus-families-plan.md). Started f
 
 - `components/HomeCounters.tsx`: one lazy line on the home page (registry records, number of sources, month the data runs up to), linking to `/data-status`. From `GET /api/data-status`; no API change. Tested.
 - The slot has a fixed minimum height, so nothing moves while loading or after a failed request (it stays empty). `trust_counters` left the `/features` list.
+
+## Recalls in the car's timeline (2027-01-01)
+
+- `RegistrationTimeline` (plate history and the VIN page's registry history) now places dated recall campaigns of RDW, NHTSA and Transport Canada among the operations, worded "recall for this model". Up to 3 campaigns are separate steps; more are grouped into one expandable step per calendar year.
+- Pure helpers `timelineRecalls` / `groupRecalls` / `mergeMarkers` in `RegistrationTimeline.helpers.ts`, tested. Undated campaigns are left out. No API change. `car_timeline` left the `/features` list.

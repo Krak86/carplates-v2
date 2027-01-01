@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2027-01-01',
-    version: 'v2.2257',
+    version: 'v2.2258',
     items: [
+      item(
+        'new',
+        'Історія авто: у хронології з’явилися датовані відкликання для цієї моделі (ЄС, США, Канада); коли їх багато, вони згруповані за роками',
+        'История авто: в хронологии появились датированные отзывы для этой модели (ЕС, США, Канада); когда их много, они сгруппированы по годам',
+        'Car history: the timeline now shows dated recalls for this model (EU, US, Canada), grouped by year when there are many'
+      ),
       item(
         'new',
         'Головна сторінка: рядок із кількістю записів реєстру, джерел даних і тим, по який місяць є дані',
