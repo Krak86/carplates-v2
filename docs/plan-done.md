@@ -5784,3 +5784,7 @@ passed the raw `ua` code to `Intl`; they now use `toIntlLocale` (`export-news.te
 ## Koleya 67 in "Play elsewhere" (2027-01-01) ✅
 
 https://koleya67.space-home.website/ added as a new-tab tile on `/play`: its CSP has `frame-ancestors 'none'`, so it cannot be embedded.
+
+## Blank page after a deploy (2027-01-01)
+
+`lib/export-verify.ts` became its own `export-verify-*` chunk, which the precache skips (`assets/export-*.js`) although the app entry imports it (through `WantedCheck`). Once a deploy removed the old file, a browser still on the old service worker got `index.html` for it: a blank page with no "Update" button. Found on the NHTSA prod check. Renamed to `lib/verify-sections.ts`; the build now fails (`noEagerExportChunks` in `apps/web/vite.config.ts`) if the entry statically imports an `export-*` chunk. A browser already stuck recovers once all tabs of the site are closed.

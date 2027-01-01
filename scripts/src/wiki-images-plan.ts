@@ -1,5 +1,7 @@
-import { pickCommonsCandidate, scoreCommonsTitle, wikiImageFromInfo } from '@carplates/shared'
-import type { CommonsImageInfo, WikiImage } from '@carplates/shared'
+import { createHash } from 'node:crypto'
+
+import { pickCommonsCandidate, scoreCommonsTitle, wikiImageFromInfo, wikiSearchName } from '@carplates/shared'
+import type { CommonsImageInfo, WikiImage, WikiSearchName } from '@carplates/shared'
 
 /** Pure planning for the Commons pre-warm (`wiki-images.ts`): which search hits to spend an imageinfo request on, and
  *  how a registry year without its own photo borrows the nearest year's. */
@@ -7,6 +9,23 @@ import type { CommonsImageInfo, WikiImage } from '@carplates/shared'
 const PER_YEAR = 3
 /** A 2005 car shouldn't get a 2024 photo — beyond this many years the model-level row serves instead. */
 export const MAX_NEAREST_GAP = 4
+
+/**
+ * What to search for, and whether it is a real alias. `wikiSearchName` also just drops a model repeated in the brand
+ * ("баз т713.22" + "т713.22"): a cleaner query, but not a new name, so it must not vouch for a Cyrillic article title
+ * (that gave unrelated БАЗ models the factory logo).
+ */
+export function searchName(brand: string, model: string): WikiSearchName & { aliased: boolean } {
+  const alias = wikiSearchName(brand, model)
+  if (!alias) return { brand, model, leadQuery: `${brand} ${model}`, aliased: false }
+  return { ...alias, aliased: !(alias.brand === brand.split(' ')[0] && alias.model === model) }
+}
+
+/** Part of the response-cache file name: answers cached for one query must not be reused after an alias rule changes it. */
+export function cacheQueryTag(brand: string, model: string): string {
+  const { leadQuery } = searchName(brand, model)
+  return leadQuery === `${brand} ${model}` ? '' : `-q${createHash('sha1').update(leadQuery).digest('hex').slice(0, 8)}`
+}
 
 export type YearPlan = {
   year: number

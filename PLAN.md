@@ -2380,7 +2380,7 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 
 ## Bus families БАЗ / Еталон: wiki photos + family names (plan 2026-12-17)
 
-`АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md). Done: A1, A2, A3, A4.
+`АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md). Done: A1, A2, A3, A4, B1, B3, C1.
 
 - [ ] A research report (A1-A4) · [ ] B wiki aliases (B1-B3) · [ ] C re-scrape photos and specs (C1-C3) · [ ] D family-name chip (D1-D4) · [ ] E browser check and docs (E1-E2)
 
@@ -2431,8 +2431,10 @@ Details: `docs/plan-done.md`.
 - [x] Unrelated, seen on that check: the React duplicate-key error for the two "Other Engine Info" rows is fixed.
 - [ ] Before the deploy (owner, optional): a healthchecks.io check `nhtsa-odi` (period 7 d, grace 1 d); its URL is the **Environment** `production` **secret** `HC_PING_NHTSA_ODI`.
 - [x] After deploy (`api`, `web`, `ingest`), at once (the US blocks are hidden until then): `bash /opt/carsua/compose/run-ingest.sh nhtsa-odi`; the job ends `ok` and was not killed by the 2 GB limit. (2027-01-01) The first run failed: the ingest image had no `unzip`. Fixed in `scripts/Dockerfile`; a `--dry-run` in the rebuilt image passed (1124 MB peak; `ca-recalls` too). Deploy the fix, then run again. ✅ Run on the VPS 2027-01-01: `ok`, peak 1246 MB, 58 251 rows, the public recalls and complaints endpoints answer 200.
-- [ ] After deploy, prod check: a VIN / plate page of a 2018 Camry shows US recalls and complaints; `/compare` loads; `/data-status` lists the NHTSA row with a count; safety stars still load.
-- [ ] (2027-01-01) `theft-stats` had timed out (30 min) on every scheduled VPS run: the fleet query's nested loop did 13 M random reads. Fixed in `scripts/src/theft-stats.ts` (same rows locally, 2 min 35 s -> 17 s). After deploy (`ingest`): `bash /opt/carsua/compose/run-ingest.sh theft-stats` ends `ok` and `/data-status` shows the theft row as fresh.
+- [x] After deploy, prod check: a VIN / plate page of a 2018 Camry shows US recalls and complaints; `/compare` loads; `/data-status` lists the NHTSA row with a count; safety stars still load. ✅ 2027-01-01, plate page `BE4384EK`: 8 US campaigns, 775 complaints, 5-star NHTSA rating; `/compare` loads; `/data-status` shows 58 251, Fresh.
+- [ ] After deploy (`web`, blank-page fix): `curl -s https://carsua.app/sw.js | grep -o 'assets/verify-sections[^"]*'` prints a file.
+- [ ] Noticed 2027-01-01, not investigated: the `BE4384EK` (2018 Camry) page gives a Dutch new list price of about €142,100, which looks far too high; check the RDW median behind it and the "Rough EU value" on `/compare`.
+- [x] (2027-01-01) `theft-stats` had timed out (30 min) on every scheduled VPS run: the fleet query's nested loop did 13 M random reads. Fixed in `scripts/src/theft-stats.ts` (same rows locally, 2 min 35 s -> 17 s). After deploy (`ingest`): `bash /opt/carsua/compose/run-ingest.sh theft-stats` ends `ok` and `/data-status` shows the theft row as fresh. ✅ Run on the VPS 2027-01-01 after PR #455: `ok` in 79 s, 6 570 rows.
 
 ## Ukrainian plural forms and compare labels (2027-01-01) ✅ built, awaiting deploy
 

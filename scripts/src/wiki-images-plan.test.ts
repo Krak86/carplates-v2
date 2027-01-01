@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { planYears, resolveYearImage, titleYears } from './wiki-images-plan.js'
+import { cacheQueryTag, planYears, resolveYearImage, searchName, titleYears } from './wiki-images-plan.js'
 
 describe('titleYears', () => {
   it('finds standalone years and ignores date stamps and longer numbers', () => {
@@ -63,5 +63,20 @@ describe('resolveYearImage', () => {
 
   it('returns null when nothing is shortlisted or fetched', () => {
     expect(resolveYearImage({ year: 2000, titles: [], nearest: false, fromYear: 2000 }, 'Ceed', new Map())).toBeNull()
+  })
+})
+
+describe('searchName', () => {
+  it('is aliased only when a rule renames the model', () => {
+    expect(searchName('баз  а079.14', 'а079.14')).toMatchObject({ leadQuery: 'БАЗ-А079', aliased: true })
+    expect(searchName('баз  т713.22', 'т713.22')).toMatchObject({ leadQuery: 'баз т713.22', aliased: false })
+    expect(searchName('баз', 'т713.22')).toMatchObject({ leadQuery: 'баз т713.22', aliased: false })
+  })
+})
+
+describe('cacheQueryTag', () => {
+  it('tags only a query that differs from the registry name', () => {
+    expect(cacheQueryTag('kia', 'ceed')).toBe('')
+    expect(cacheQueryTag('баз  а079.14 пе', 'а079.14 пе')).toMatch(/^-q[0-9a-f]{8}$/)
   })
 })
