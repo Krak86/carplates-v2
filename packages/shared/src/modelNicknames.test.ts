@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { modelNickname } from './modelNicknames.js'
+import { modelNickname, shownModelNickname } from './modelNicknames.js'
 
 describe('modelNickname', () => {
   it.each([
@@ -36,5 +36,13 @@ describe('modelNickname', () => {
     expect(modelNickname('ГАЗ', '2215')).toBeNull()
     expect(modelNickname('БАЗ', '')).toBeNull()
     expect(modelNickname(null, 'А079.14')).toBeNull()
+  })
+})
+
+describe('shownModelNickname', () => {
+  it('hides a name that repeats the brand', () => {
+    expect(shownModelNickname('БАЗ', 'А079.14')).toBe('Еталон')
+    expect(shownModelNickname('ЕТАЛОН  А08116Ш', 'А08116Ш')).toBeNull()
+    expect(shownModelNickname(null, null)).toBeNull()
   })
 })

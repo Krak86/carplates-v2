@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { shownModelNickname } from '@carplates/shared'
 
 import { injectMeta, renderHeroPreload, renderMetaTags } from './meta.js'
 import { STATIC_PAGES, resolveLang, vehiclePageText } from './spa-text.js'
@@ -155,5 +156,32 @@ describe('vehiclePageText upfitter base', () => {
     expect(vehiclePageText('ru', f, 'plate').description).toContain('на базе Hyundai I30')
     expect(vehiclePageText('en', f, 'plate').description).toContain('based on Hyundai I30')
     expect(vehiclePageText('en', f, 'plate').title).toBe('Cars UA - KA8072HH - СКС HI30-ПС 2018')
+  })
+})
+
+describe('vehiclePageText family name', () => {
+  const text = (lang: 'ua' | 'ru' | 'en', brand: string, model: string) =>
+    vehiclePageText(
+      lang,
+      {
+        value: 'AI4852OO',
+        car: `${brand} ${model}`,
+        year: '2011',
+        extra: [],
+        nickname: shownModelNickname(brand, model)
+      },
+      'plate'
+    )
+
+  it('quotes the name after a БАЗ code in every language, not in the title', () => {
+    for (const lang of ['ua', 'ru', 'en'] as const) {
+      expect(text(lang, 'БАЗ', 'А079.14').description).toContain('БАЗ А079.14 «Еталон», 2011')
+    }
+    expect(text('en', 'БАЗ', 'А079.14').title).toBe('Cars UA - AI4852OO - БАЗ А079.14 2011')
+  })
+
+  it('adds nothing when the name repeats the brand', () => {
+    expect(text('ua', 'ЕТАЛОН', 'А08116Ш').description).toContain('ЕТАЛОН А08116Ш, 2011')
+    expect(text('ua', 'ЕТАЛОН', 'А08116Ш').description).not.toContain('«')
   })
 })

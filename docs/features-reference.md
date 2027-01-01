@@ -1241,8 +1241,9 @@ Plan and design: [upfitters-plan.md](upfitters-plan.md). A converter re-register
 Plan and notes: [bus-families-plan.md](bus-families-plan.md). Ukrainian bus makers give a family name («Еталон», «Дельфін», «Волошка») to models the registry knows only by a code.
 
 - **Table:** `packages/shared/src/modelNicknames.ts`, curated rows `{ brandTokens, codePrefix, name, evidence }`; `modelNickname(brand, model)` takes the raw registry pair and reads the code from the model, else from the brand rest. Normalisation is shared with upfitters (`registryCode.ts`). No row without evidence (`wiki` article intro or `catalogue` category), no guessing from product titles.
-- **Card:** `ModelNicknameChip` next to `UpfitterBaseChip` on `ResultCard` and `VinResult` (VIN without a registry match passes the NHTSA Make / Model). It hides a name equal to the first brand word (ЕТАЛОН cards show none); the rule lives in the chip, so a new consumer must apply it too. Tooltip `nickname.hint` (core pack).
-- **Display only:** grouping, catalog, exports and wiki keys keep the raw brand / model. The chip is not in the plate page meta yet (plan D4).
+- **Card:** `ModelNicknameChip` next to `UpfitterBaseChip` on `ResultCard` and `VinResult` (VIN without a registry match passes the NHTSA Make / Model). It uses `shownModelNickname` (shared), which returns null for a name equal to the first brand word (ЕТАЛОН cards show none): anything that displays the name calls this, not `modelNickname`. Tooltip `nickname.hint` (core pack).
+- **Display only:** grouping, catalog, exports and wiki keys keep the raw brand / model.
+- **Link previews:** the plate and VIN page description quotes the name after the car (`БАЗ А079.14 «Еталон»`), Ukrainian in every language; title and og image unchanged. The "other sources" preview (wanted / auction data) has no name, like its card.
 - **ua-export.com** is a local research aid: none of its text or photos is stored or shown.
 
 ## Landing (`apps/landing`, Astro, Cloudflare Pages; Phase 5, 2026-12-19, live at `data.carsua.app` since 2026-12-20)

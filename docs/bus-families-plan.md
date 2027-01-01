@@ -11,8 +11,9 @@ ua-export.com is the УкравтоЭкспорт reseller shop: WooCommerce, ~8
 
 ## Status (2027-01-01)
 
-- Done: A1-A4, B1, B3, C1, C2, D1, D2, D3, E1, E2 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
-- Open: D4 (wanted by the owner, 2027-01-01; next) and C3 (independent).
+- Done: A1-A4, B1, B3, C1, C2, D1, D2, D3, D4, E1, E2 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
+- Open: C3 (independent).
+- Prod: the D3 chip, the D4 preview text and the wiki text fallback arrive with the next push to main; checks are the PLAN.md "After deploy" boxes.
 - No new cron job: aliases and family names are code, the live API fetches a missing photo or text on first view, and the C1 / C2 seed was a one-off. Only the nightly `wiki-candidates` job touches extra photos (see C3).
 - D3: the chip is hidden when the name repeats the brand, so ЕТАЛОН cards show none.
 - Owner check still open: the two wrong wiki rows on prod (PLAN.md "After deploy" box).
@@ -145,7 +146,8 @@ Notes for B and C:
 - On a VIN with a registry match both cards pass the registry brand/model; without one, `VinResult` passes the NHTSA Make/Model.
 - Checked in D3: the chip, card and i18n web suites and the web type-check. Not checked: browser, full suites.
 
-- [ ] **D4. Plate page meta** (~50k): append the nickname to the `spa-text.ts` vehicle description (like `BASED_ON`) + `meta.test.ts`. Hide a name equal to the first brand word, as the chip does.
+- [x] **D4. Plate page meta** (~50k): append the nickname to the `spa-text.ts` vehicle description (like `BASED_ON`) + `meta.test.ts`. Hide a name equal to the first brand word, as the chip does.
+      **D4 notes:** the rule moved to `shownModelNickname` (shared), used by the chip and `preview.service.ts` (plate and VIN; not the "other sources" preview, which has no registry brand / model). The description quotes the name after the car; the title and og card image are unchanged.
 
 ### E. Verify and docs
 

@@ -50,3 +50,9 @@ export function modelNickname(brand: string | null | undefined, model: string | 
   }
   return null
 }
+
+/** The name to show beside brand/model: null also when it only repeats the first brand word (an ЕТАЛОН vehicle). */
+export function shownModelNickname(brand: string | null | undefined, model: string | null | undefined): string | null {
+  const name = modelNickname(brand, model)
+  return name && normalize(brand ?? '').split(' ')[0] !== normalize(name) ? name : null
+}

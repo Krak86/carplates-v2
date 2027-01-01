@@ -8,6 +8,7 @@ import {
   regionName,
   resolveVehicleColor,
   resolveVehicleKind,
+  shownModelNickname,
   upfitterBase,
   vehicleKindFromTitle
 } from '@carplates/shared'
@@ -97,7 +98,14 @@ export class PreviewService {
       value: res.plate,
       ...vehiclePageText(
         lang,
-        { value: res.plate, car, year, extra: [c.fuel, res.region], base: baseName(c.brand, c.model) },
+        {
+          value: res.plate,
+          car,
+          year,
+          extra: [c.fuel, res.region],
+          base: baseName(c.brand, c.model),
+          nickname: shownModelNickname(c.brand, c.model)
+        },
         'plate'
       ),
       card: {
@@ -183,7 +191,11 @@ export class PreviewService {
     return {
       kind: 'vin',
       value: res.vin,
-      ...vehiclePageText(lang, { value: res.vin, car, year, extra: [fuel] }, 'vin'),
+      ...vehiclePageText(
+        lang,
+        { value: res.vin, car, year, extra: [fuel], nickname: shownModelNickname(brand, model) },
+        'vin'
+      ),
       card: {
         plate: res.vin,
         title: [car ?? 'VIN', year].filter(Boolean).join(' · '),

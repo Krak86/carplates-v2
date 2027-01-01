@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { modelNickname } from '@carplates/shared'
+import { shownModelNickname } from '@carplates/shared'
 
 type Props = {
   brand: string | null | undefined
@@ -13,8 +13,8 @@ type Props = {
  */
 export default function ModelNicknameChip({ brand, model }: Props): ReactNode {
   const { t } = useTranslation()
-  const name = modelNickname(brand, model)
-  if (!name || brand?.trim().toUpperCase().split(/\s+/)[0] === name.toUpperCase()) return null
+  const name = shownModelNickname(brand, model)
+  if (!name) return null
 
   return (
     <span

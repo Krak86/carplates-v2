@@ -5797,4 +5797,5 @@ Plan and per-step notes: [bus-families-plan.md](bus-families-plan.md). Started f
 - Family-name chip from a curated table (features-reference "Bus family names").
 - Found in the browser check: the article intro never appeared, because the text lookup used the alias only for BMW. Fixed for every aliased brand.
 - Ingest fixes on the way: a model repeated in the brand or a cut-down engine size counted as an alias, the response cache ignored the query, and a photo of a maker's data plate could win.
-- Still open: C3 (extra photos and specs), D4 (optional plate page meta).
+- The family name is also in the plate and VIN link-preview description (D4); the hide-a-repeated-brand rule is shared with the chip (`shownModelNickname`).
+- Still open: C3 (extra photos and specs).
