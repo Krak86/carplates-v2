@@ -173,8 +173,11 @@ async function rollup(
   const year = new Date().getFullYear()
 
   await db.transaction(async tx => {
+    // The planner expects ~210k joined rows and gets 13M, so it picks one index lookup per pair: ~13M scattered block
+    // reads per query, against ~770k for one pass over the table (timed out on the VPS at 60 min).
+    await tx.execute(sql`SET LOCAL enable_nestloop = off`)
     await tx.execute(
-      sql`CREATE TEMP TABLE catalog_pair (brand text, model text, make_slug text, model_slug text) ON COMMIT DROP`
+      sql`CREATE TEMP TABLE catalog_pair(brand text, model text, make_slug text, model_slug text) ON COMMIT DROP`
     )
     for (let i = 0; i < pairs.length; i += 5000) {
       const part = pairs.slice(i, i + 5000)
