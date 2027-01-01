@@ -1,4 +1,5 @@
 import { resolveFuelCategories } from './vehicleFuel.js'
+import type { FuelCityHighway } from './fuelReal.js'
 import type { FuelEconomyEstimate } from './schemas.js'
 
 /** The reference-row fields matching needs — structurally satisfied by `registry.fuel_economy` rows. */
@@ -119,6 +120,49 @@ export function selectFuelEstimate(
   candidates.sort((a, b) => yearGap(a) - yearGap(b) || rank(a.source) - rank(b.source))
   const best = candidates[0]!
   return summarize(best.source, best.rows)
+}
+
+export type FuelSplitRow = FuelReferenceRow & {
+  fuelCategory: string
+  cityL100km: number | null
+  highwayL100km: number | null
+}
+
+/**
+ * City / highway figures for the header chip. Stricter than `selectFuelEstimate`, with no fallback: the row must burn
+ * one of the car's fuels, match its powertrain and have an engine within `CAPACITY_TOLERANCE` — the split comes from
+ * US cars only, and another engine's figures under a European car would mislead. Null without fuel or capacity.
+ */
+export function selectFuelCityHighway(rows: readonly FuelSplitRow[], criteria: FuelCriteria): FuelCityHighway | null {
+  const categories: readonly string[] = resolveFuelCategories(criteria.fuel)
+  const wanted = wantedPowertrains(resolveFuelCategories(criteria.fuel))
+  const capacity = criteria.capacity && criteria.capacity > 0 ? criteria.capacity : null
+  if (!wanted || !capacity) return null
+
+  const similar = closestYearRows(
+    rows.filter(
+      r =>
+        r.cityL100km != null &&
+        r.highwayL100km != null &&
+        wanted.includes(r.powertrain) &&
+        categories.includes(r.fuelCategory) &&
+        r.engineCc != null &&
+        Math.abs(r.engineCc - capacity) / capacity <= CAPACITY_TOLERANCE
+    ),
+    criteria.year
+  )
+  if (similar.length === 0) return null
+
+  const city = similar.map(r => r.cityL100km!)
+  const highway = similar.map(r => r.highwayL100km!)
+  return {
+    modelYear: similar[0]!.modelYear,
+    matches: similar.length,
+    cityMin: Math.min(...city),
+    cityMax: Math.max(...city),
+    highwayMin: Math.min(...highway),
+    highwayMax: Math.max(...highway)
+  }
 }
 
 export const FUEL_CLASSES = ['electric', 'hybrid', 'petrol', 'diesel', 'gas', 'hydrogen', 'unknown'] as const

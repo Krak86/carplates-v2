@@ -26,6 +26,7 @@ pnpm ingest:fuel      # fuel/CO2 reference data: EPA (fueleconomy.gov zip) + EEA
                        # server-side) -> registry.fuel_economy; --only epa|eea, --dry-run, --refresh. See PLAN.md
 pnpm ingest:fuel:csv  # load the committed fuel CSV (4 MB gz) — seconds, no downloads
 pnpm export:fuel:csv  # re-dump the table to that CSV — run after every real re-ingest
+                       # VPS: commit the CSV, let deploy-ingest finish, then `bash run-ingest.sh fuel-seed` (docs/deploy.md)
 ```
 
 ## Reviews, videos, 3D / 360°, news

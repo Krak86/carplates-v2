@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { matchModelRows, registryFuelClass, selectFuelEstimate } from './fuelMatch.js'
-import type { FuelReferenceRow } from './fuelMatch.js'
+import { matchModelRows, registryFuelClass, selectFuelCityHighway, selectFuelEstimate } from './fuelMatch.js'
+import type { FuelReferenceRow, FuelSplitRow } from './fuelMatch.js'
 
 type Row = FuelReferenceRow & { id: string }
 
@@ -84,5 +84,29 @@ describe('registryFuelClass', () => {
     expect(registryFuelClass('ЕЛЕКТРО АБО БЕНЗИН')).toBe('hybrid')
     expect(registryFuelClass('БЕНЗИН АБО ГАЗ')).toBe('petrol')
     expect(registryFuelClass(null)).toBe('unknown')
+  })
+})
+
+describe('selectFuelCityHighway', () => {
+  const split = (o: Partial<FuelSplitRow>): FuelSplitRow => ({
+    ...row({}),
+    fuelCategory: 'petrol',
+    cityL100km: 9,
+    highwayL100km: 6,
+    ...o
+  })
+  const car = { year: 2020, fuel: 'БЕНЗИН', capacity: 2494 }
+
+  it('ranges over rows with the same fuel and engine size', () => {
+    const r = selectFuelCityHighway([split({}), split({ cityL100km: 10.5, highwayL100km: 7 })], car)
+    expect(r).toEqual({ modelYear: 2020, matches: 2, cityMin: 9, cityMax: 10.5, highwayMin: 6, highwayMax: 7 })
+  })
+
+  it('never falls back to another engine or fuel, and needs both', () => {
+    expect(selectFuelCityHighway([split({ engineCc: 3500 })], car)).toBeNull()
+    expect(selectFuelCityHighway([split({ fuelCategory: 'diesel' })], car)).toBeNull()
+    expect(selectFuelCityHighway([split({ cityL100km: null })], car)).toBeNull()
+    expect(selectFuelCityHighway([split({})], { ...car, capacity: null })).toBeNull()
+    expect(selectFuelCityHighway([split({})], { year: 2020, capacity: 2494 })).toBeNull()
   })
 })

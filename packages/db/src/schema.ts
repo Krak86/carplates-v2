@@ -800,6 +800,9 @@ export const fuelEconomy = registry.table(
     l100km: real('l_100km'),
     co2GKm: real('co2_g_km'),
     evKwh100km: real('ev_kwh_100km'),
+    /** City / highway split, EPA rows only — see migrations/0126. */
+    cityL100km: real('city_l_100km'),
+    highwayL100km: real('highway_l_100km'),
     scrapedAt: timestamp('scraped_at', { withTimezone: true }).notNull().defaultNow()
   },
   t => [index('ix_fuel_economy_make_model').on(t.makeKey, t.modelKey, t.modelYear)]

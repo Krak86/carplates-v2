@@ -16,6 +16,7 @@ scripts/seed-data/*
 !scripts/seed-data/alarm-history.csv.gz
 !scripts/seed-data/fi-vehicle-stats.csv.gz
 !scripts/seed-data/fuel-real-world.csv.gz
+!scripts/seed-data/fuel-economy.csv.gz
 !scripts/seed-data/wiki-images.csv.gz
 !scripts/seed-data/model-generations.csv.gz
 !scripts/seed-data/wikispecs.csv.gz

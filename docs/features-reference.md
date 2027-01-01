@@ -556,6 +556,13 @@ The registry writes the body with a licence-category suffix (`КАБРІОЛЕТ
 
 `GET /api/fuel/powertrains` (`apps/api/src/fuel/powertrain-stats.service.ts`, contract `packages/shared/src/fuelPowertrains.ts` — own file, no offline-cache bust) is computed live from `registry.stats_fuel` (passenger cars; refreshed by `db:refresh-fuel-stats`, no extra table or ingest). Per fuel class: count, % of fleet, distinct brands/models, avg CO₂, top 50 models, top 30 brands, 30 rarest models with >= 5 cars (`RARE_MIN_CARS`, single-car rows are registry noise) and the model-year share trend (2000+, newest 15). Each model/brand row carries `classShare` (% of the class) and `modelShare`/`brandShare` (% of that model's cars, all fuels, that are this class). `hybrid` = hybrid + plug-in together: the registry fuel text cannot tell them apart. UI: `PowertrainPanel` (table + drill-down, default electric) above the CO₂ tabs; keys `fuel.pt.*`.
 
+## City / highway consumption chip (2027-01-01)
+
+- `FuelSplitChip` on the plate card and the VIN card (registry match needed for fuel and capacity); shares the `/api/fuel` query (`cityHighway`), no extra request.
+- Only EPA publishes the split (`city_l_100km` / `highway_l_100km`, migration 0126); EEA and RDW have the combined figure only. **Never derive city / highway from combined.**
+- `selectFuelCityHighway` (shared `fuelMatch.ts`) has no fallback: same fuel, powertrain and engine size (±12 %), model year ±3. Covers about 26 % of passenger cars; others show no chip.
+- Prod data: `run-ingest.sh fuel-seed`.
+
 ## Car generations
 
 Files: `packages/shared/src/generations.ts` (contract, own file; `pickGeneration`, `generationSpan`), `apps/api/src/generations/`, web `components/GenerationChip.tsx` + `.helpers.ts`, `scripts/src/generations.ts` + `generations-parse.ts`; migration 0061 `registry.model_generations`.

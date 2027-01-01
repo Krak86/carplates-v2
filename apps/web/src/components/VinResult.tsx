@@ -35,6 +35,7 @@ import FunDocsChip from '@/components/FunDocsChip'
 import OriginChip from '@/components/OriginChip'
 import VinFlagsChip from '@/components/vin-flags/VinFlagsChip'
 import UaAuctionChip from '@/components/ua-auctions/UaAuctionChip'
+import FuelSplitChip from '@/components/FuelSplitChip'
 import SteeringChip from '@/components/SteeringChip'
 import UpfitterBaseChip from '@/components/UpfitterBaseChip'
 import ModelNicknameChip from '@/components/ModelNicknameChip'
@@ -144,6 +145,13 @@ export default function VinResult({ data, searchedPlate = null }: Props): ReactN
             onOpenSection={() => setOriginOpenSignal(n => n + 1)}
           />
           <SteeringChip steering={fields.get('Steering Location')} />
+          <FuelSplitChip
+            brand={vehicle.brand}
+            model={vehicle.model}
+            year={vehicle.year}
+            fuel={registry?.actions[0]?.fuel}
+            capacity={registry?.actions[0]?.capacity}
+          />
           <CatalogModelChip brand={vehicle.brand} model={vehicle.model} />
           <UpfitterBaseChip brand={vehicle.brand} model={vehicle.model} />
           <ModelNicknameChip brand={vehicle.brand} model={vehicle.model} />

@@ -740,6 +740,8 @@ export {
   fuelRealWorldSchema,
   fuelRealYearRowSchema,
   fuelRealYearsResponseSchema,
+  fuelCityHighwaySchema,
+  type FuelCityHighway,
   type FuelEconomyWithRealResponse,
   type FuelRealModelRow,
   type FuelRealOverview,
@@ -812,12 +814,14 @@ export {
   CAPACITY_TOLERANCE,
   SOURCE_PRIORITY,
   matchModelRows,
+  selectFuelCityHighway,
   selectFuelEstimate,
   registryFuelClass,
   FUEL_CLASSES,
   type FuelClass,
   type FuelCriteria,
-  type FuelReferenceRow
+  type FuelReferenceRow,
+  type FuelSplitRow
 } from './fuelMatch.js'
 export {
   FUEL_REAL_MIN_N,

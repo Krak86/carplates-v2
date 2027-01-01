@@ -67,6 +67,8 @@ async function upsertAll(db: Db, rows: FuelEconomyInsert[]): Promise<void> {
           l100km: sql`excluded.l_100km`,
           co2GKm: sql`excluded.co2_g_km`,
           evKwh100km: sql`excluded.ev_kwh_100km`,
+          cityL100km: sql`excluded.city_l_100km`,
+          highwayL100km: sql`excluded.highway_l_100km`,
           scrapedAt: new Date()
         }
       })
@@ -126,6 +128,8 @@ const CSV_COLUMNS = [
   'l_100km',
   'co2_g_km',
   'ev_kwh_100km',
+  'city_l_100km',
+  'highway_l_100km',
   'scraped_at'
 ] as const
 
@@ -150,6 +154,8 @@ function rowToCsvRecord(r: FuelEconomyRow): Record<(typeof CSV_COLUMNS)[number],
     l_100km: numToCell(r.l100km),
     co2_g_km: numToCell(r.co2GKm),
     ev_kwh_100km: numToCell(r.evKwh100km),
+    city_l_100km: numToCell(r.cityL100km),
+    highway_l_100km: numToCell(r.highwayL100km),
     scraped_at: r.scrapedAt.toISOString()
   }
 }
@@ -172,6 +178,8 @@ function csvRecordToRow(rec: Record<string, string>): FuelEconomyInsert {
     l100km: cellToNum(rec.l_100km),
     co2GKm: cellToNum(rec.co2_g_km),
     evKwh100km: cellToNum(rec.ev_kwh_100km),
+    cityL100km: cellToNum(rec.city_l_100km),
+    highwayL100km: cellToNum(rec.highway_l_100km),
     scrapedAt: new Date(rec.scraped_at!)
   }
 }

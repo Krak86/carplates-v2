@@ -5827,3 +5827,7 @@ Plan and per-step notes: [bus-families-plan.md](bus-families-plan.md). Started f
 
 - `RegistrationTimeline` (plate history and the VIN page's registry history) now places dated recall campaigns of RDW, NHTSA and Transport Canada among the operations, worded "recall for this model". Up to 3 campaigns are separate steps; more are grouped into one expandable step per calendar year.
 - Pure helpers `timelineRecalls` / `groupRecalls` / `mergeMarkers` in `RegistrationTimeline.helpers.ts`, tested. Undated campaigns are left out. No API change. `car_timeline` left the `/features` list.
+
+## City / highway consumption chip (2027-01-01)
+
+Header chip from the EPA `city08` / `highway08` columns, previously dropped (migration 0126, `selectFuelCityHighway`, `FuelSplitChip`). EEA and the RDW open data publish only the combined figure, so there is no split for cars without a close US twin. Strict matching (fuel, powertrain, engine size) gives 3.48M of 13.37M passenger cars (26.1 %).

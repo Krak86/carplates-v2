@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2027-01-01',
-    version: 'v2.2260',
+    version: 'v2.2261',
     items: [
+      item(
+        'new',
+        'Витрата пального в місті та за містом: позначка на картці авто, коли є схожі машини з тим самим пальним і двигуном (за тестом EPA, США)',
+        'Расход топлива в городе и за городом: отметка на карточке авто, когда есть похожие машины с тем же топливом и двигателем (по тесту EPA, США)',
+        'City and highway fuel consumption: a chip on the car card when there are similar cars with the same fuel and engine (US EPA test)'
+      ),
       item(
         'new',
         'Atom-стрічка сайту /feed.xml: нові можливості та довідники у вашому рідері, окрема стрічка для кожної мови',

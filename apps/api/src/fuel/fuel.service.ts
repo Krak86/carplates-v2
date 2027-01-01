@@ -5,6 +5,7 @@ import {
   makeKey,
   matchModelRows,
   modelKey,
+  selectFuelCityHighway,
   selectFuelEstimate,
   selectFuelRealWorld
 } from '@carplates/shared'
@@ -27,7 +28,7 @@ export class FuelService {
     const { make, model, year } = query
     const mk = makeKey(make)
     const mdl = modelKey(model)
-    if (!mk || !mdl) return { make, model, year, estimate: null, realWorld: null }
+    if (!mk || !mdl) return { make, model, year, estimate: null, realWorld: null, cityHighway: null }
 
     const { db } = this.dbService
     const [makeRows, realRows] = await Promise.all([
@@ -41,12 +42,11 @@ export class FuelService {
       db.select().from(fuelRealWorld).where(eq(fuelRealWorld.makeKey, mk))
     ])
 
-    const estimate = selectFuelEstimate(matchModelRows(makeRows, mdl), {
-      year,
-      fuel: query.fuel,
-      capacity: query.capacity
-    })
+    const modelRows = matchModelRows(makeRows, mdl)
+    const criteria = { year, fuel: query.fuel, capacity: query.capacity }
+    const estimate = selectFuelEstimate(modelRows, criteria)
+    const cityHighway = selectFuelCityHighway(modelRows, criteria)
     const realWorld = selectFuelRealWorld(realRows, mdl, { year, fuel: query.fuel, capacity: query.capacity })
-    return { make, model, year, estimate, realWorld }
+    return { make, model, year, estimate, realWorld, cityHighway }
   }
 }

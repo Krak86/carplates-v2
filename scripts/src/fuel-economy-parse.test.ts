@@ -27,6 +27,13 @@ describe('parseEpaRow', () => {
     expect(row.fuelCategory).toBe('petrol')
   })
 
+  it('keeps the city / highway split in L/100km', () => {
+    const row = parseEpaRow({ ...base, city08: '28', highway08: '39' })!
+    expect(row.cityL100km).toBe(8.4)
+    expect(row.highwayL100km).toBe(6)
+    expect(parseEpaRow(base)!.cityL100km).toBeNull()
+  })
+
   it('treats a pure EV as 0 g/km tailpipe with kWh/100km', () => {
     const row = parseEpaRow({ ...base, fuelType1: 'Electricity', co2TailpipeGpm: '0', combE: '30', displ: '' })!
     expect(row.co2GKm).toBe(0)

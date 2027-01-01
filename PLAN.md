@@ -2471,3 +2471,10 @@ Details: `docs/plan-done.md`.
 After deploy:
 
 - [ ] Ask the chat "Статистика по краштестам. Кіасід." on prod: the answer names the page and the first link is `/safety`.
+
+## City / highway consumption chip (2027-01-01) ✅ built, awaiting deploy
+
+Details: `docs/plan-done.md`, runbook: `docs/deploy.md` "City / highway consumption".
+
+- [ ] After deploy (`api`, `ingest`, `web`; migration 0126 runs with the api): `bash run-ingest.sh fuel-seed` once; the count query in the runbook shows about 48,800 `epa` rows with a city value (`eea` stays 0).
+- [ ] After deploy, prod check: the plate page of a petrol Toyota Camry shows the city / highway chip, its chevron opens Emissions, and the text fits on a phone in ua / ru / en.
