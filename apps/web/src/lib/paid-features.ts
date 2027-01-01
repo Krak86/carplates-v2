@@ -22,7 +22,6 @@ export const AVAILABLE_PAID_FEATURES: readonly PaidFeature[] = []
 export const UPCOMING_FEATURES = [
   { id: 'year_pages', icon: '📅', status: 'planned' },
   { id: 'compare_extras', icon: '⚖️', status: 'planned' },
-  { id: 'mileage_check', icon: '🛣️', status: 'idea' },
   { id: 'car_timeline', icon: '🕒', status: 'idea' },
   { id: 'co2_class', icon: '🌿', status: 'idea' },
   { id: 'trust_counters', icon: '🔢', status: 'idea' },

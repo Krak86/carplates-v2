@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2027-01-01',
-    version: 'v2.2255',
+    version: 'v2.2256',
     items: [
+      item(
+        'new',
+        'Пробіг: введіть число від продавця й побачите, чи воно нижче, в межах чи вище типового для моделі та віку (за техоглядами у Фінляндії)',
+        'Пробег: введите число от продавца и увидите, ниже, в пределах или выше оно типичного для модели и возраста (по техосмотрам в Финляндии)',
+        "Mileage: enter the seller's number to see whether it is below, within or above what is typical for the model and age (inspections in Finland)"
+      ),
       item(
         'fix',
         'Прибрано службову розмітку з технічних даних і описів із Вікіпедії',

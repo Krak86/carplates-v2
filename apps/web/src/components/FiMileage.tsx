@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import ColumnChart from '@/components/charts/ColumnChart'
 import type { ChartColumn } from '@/components/charts/ColumnChart'
-import { ageOf, countYears, labelStep, mileageYears, roundKm } from '@/components/FiMileage.helpers'
+import { ageOf, countYears, kmVerdict, labelStep, mileageYears, parseKm, roundKm } from '@/components/FiMileage.helpers'
 import InfoPopover from '@/components/InfoPopover'
 import { typicalKmSpec } from '@/components/stat-card/helpers'
 import StatCardButton from '@/components/stat-card/StatCardButton'
@@ -52,6 +52,34 @@ function ShareRow({
         ))}
       </div>
       {note && <p className="mt-1 text-xs text-[var(--color-muted)]">{note}</p>}
+    </div>
+  )
+}
+
+/** "Seller says N km" against the typical range. The number lives in component state only: never stored or sent. */
+function SellerCheck({ p25, p75, locale }: { p25: number; p75: number; locale: string }): ReactNode {
+  const { t } = useTranslation()
+  const [text, setText] = useState('')
+  const value = parseKm(text)
+  const km = (v: number): string => roundKm(v).toLocaleString(locale)
+  return (
+    <div className="mt-2 border-t border-[var(--color-border)] pt-2">
+      <label className="flex flex-wrap items-center gap-2 text-sm">
+        {t('fi.sellerLabel')}
+        <input
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={11}
+          value={text}
+          onChange={e => setText(e.target.value)}
+          className="w-32 rounded-md border border-[var(--color-border)] bg-transparent px-2 py-1"
+        />
+      </label>
+      <p className="mt-1 text-sm font-medium" role="status">
+        {value != null && t(`fi.seller.${kmVerdict(value, p25, p75)}`, { lo: km(p25), hi: km(p75) })}
+      </p>
+      <p className="text-xs text-[var(--color-muted)]">{t('fi.sellerNote')}</p>
     </div>
   )
 }
@@ -159,6 +187,9 @@ export default function FiMileage({ brand, model, year, fuel, kind, defaultOpen 
                   <p className="text-xs text-[var(--color-muted)]">
                     {t('fi.middleHalf', { lo: km(mileage.p25), hi: km(mileage.p75) })}
                   </p>
+                )}
+                {mileage.p25 != null && mileage.p75 != null && (
+                  <SellerCheck key={name} p25={mileage.p25} p75={mileage.p75} locale={locale} />
                 )}
               </div>
             ) : (

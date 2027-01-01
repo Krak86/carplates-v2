@@ -5805,3 +5805,8 @@ Plan and per-step notes: [bus-families-plan.md](bus-families-plan.md). Started f
 
 - `/features` list: removed the two built items (AI chat, model photos) and reworded five partly built ones to what is left; 12 rows.
 - Ordered plan for the rest: `docs/whats-next-plan.md`.
+
+## Seller's mileage check (2027-01-01)
+
+- `FiMileage.tsx`: a "seller says N km" field under the median (result card and catalog model pages) says below, within or above the middle half (p25-p75) of Finnish inspection readings; hidden without p25 / p75.
+- Pure helpers `parseKm` / `kmVerdict` in `FiMileage.helpers.ts`, tested. No API change; the number stays in component state. `mileage_check` left the `/features` list.
