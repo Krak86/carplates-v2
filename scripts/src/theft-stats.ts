@@ -100,12 +100,19 @@ async function main(): Promise<void> {
       `${cases.length} of ${wanted.length} record(s) resolved to a catalog model (${viaRegistry} through the registry)`
     )
 
+    // Count the registry in one pass first, then join the aliases to the counts. Joined row by row, the planner expects a few thousand
+    // rows instead of 14 million and picks a nested loop of random reads that ran past the job's time limit on the VPS.
     const { rows: fleetRows } = await db.execute<{ slugs: string; region: string | null; n: number }>(sql`
-      SELECT a.make_slug || '/' || a.model_slug AS slugs, r.region, count(*)::int AS n
-      FROM registry.current_registration c
+      WITH c AS MATERIALIZED (
+        SELECT brand, model, left(plate, 2) AS prefix, count(*) AS n
+        FROM registry.current_registration
+        GROUP BY 1, 2, 3
+      )
+      SELECT a.make_slug || '/' || a.model_slug AS slugs, r.region, sum(c.n)::int AS n
+      FROM c
       JOIN registry.catalog_alias a ON a.brand = c.brand AND a.model = c.model
       JOIN registry.catalog_model m ON m.make_slug = a.make_slug AND m.model_slug = a.model_slug
-      LEFT JOIN registry.plate_regions r ON r.prefix = left(c.plate, 2)
+      LEFT JOIN registry.plate_regions r ON r.prefix = c.prefix
       GROUP BY 1, 2
     `)
     const fleet = new Map<string, number>()

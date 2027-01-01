@@ -27,6 +27,9 @@ const FAMILY_BRANDS: Readonly<Record<string, readonly string[]>> = {
   атаман: ['атаман', 'ataman'],
   'рута next': ['рута'],
   'заз daewoo': ['заз', 'daewoo'],
+  тата: ['tata', 'тата'],
+  мудан: ['mudan', 'мудан'],
+  volat: ['volat', 'мзкт'],
   камаз: ['камаз', 'kamaz'],
   краз: ['краз', 'kraz'],
   маз: ['маз', 'maz'],
@@ -65,12 +68,16 @@ export function registryBrands(family: string): readonly string[] {
   return FAMILY_BRANDS[key] ?? (key ? [key] : [])
 }
 
-/** The folded model code in a product title: no "(пригород)" note, no brand word, the first run that has a digit. */
+/** The folded model code in a product title: no "(пригород)" note, no brand word or "МАЗ-" prefix, the first run that has a digit. */
 export function productCode(title: string, brands: readonly string[]): string {
   const brandWords = new Set(brands.map(foldCode))
   const words = foldCode(title.replace(/\([^)]*\)/g, ' '))
     .split(' ')
     .filter(w => !brandWords.has(w))
+    .map(w => {
+      const dash = w.indexOf('-')
+      return brandWords.has(w.slice(0, dash)) ? w.slice(dash + 1) : w
+    })
   const at = words.findIndex(w => /\d/.test(w))
   if (at === -1) return words.join(' ')
   // "А 079.14": a lone letter or two before the number belongs to the code.

@@ -8,6 +8,7 @@ describe('productCode', () => {
   it('drops the note and the brand word, and folds look-alike letters', () => {
     expect(productCode('А079.13 (пригород)', ['баз'])).toBe('A079.13')
     expect(productCode('МАЗ 206068', registryBrands('Маз'))).toBe('206068')
+    expect(productCode('МАЗ-103', registryBrands('Маз'))).toBe('103')
     expect(productCode('Богдан А 092', ['богдан'])).toBe('A 092')
   })
 })
