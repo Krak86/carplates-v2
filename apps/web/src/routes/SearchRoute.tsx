@@ -61,6 +61,7 @@ import {
 import { specOf } from '@/lib/spec-identity'
 import { capture } from '@/lib/telemetry'
 import { formatVehicleLabel } from '@/lib/vehicle-label'
+import HomeCounters, { HOME_COUNTERS_BOX } from '@/components/HomeCounters'
 import StatsHubTeaser from '@/components/StatsHubTeaser'
 import HomeFuelSection from '@/routes/stats/HomeFuelSection'
 import HomeAuctionsSection from '@/routes/stats/HomeAuctionsSection'
@@ -541,6 +542,12 @@ export default function SearchRoute(): ReactNode {
 
         <Presence show={recognizeErrorKey === 'recognize.noPlate' && !!photo && photo.modelCars.length > 0}>
           {photo && <PhotoModelGuesses cars={photo.modelCars} secs={photo.modelSecs} />}
+        </Presence>
+
+        <Presence show={showHomeStats && online}>
+          <LazySection fallback={<div aria-hidden className={HOME_COUNTERS_BOX} />}>
+            <HomeCounters />
+          </LazySection>
         </Presence>
 
         <Presence show={showHomeStats}>

@@ -24,7 +24,6 @@ export const UPCOMING_FEATURES = [
   { id: 'compare_extras', icon: '⚖️', status: 'planned' },
   { id: 'car_timeline', icon: '🕒', status: 'idea' },
   { id: 'co2_class', icon: '🌿', status: 'idea' },
-  { id: 'trust_counters', icon: '🔢', status: 'idea' },
   { id: 'telegram_bot', icon: '✈️', status: 'idea' },
   { id: 'embed_widget', icon: '🧩', status: 'idea' },
   { id: 'atom_feed', icon: '📡', status: 'idea' },

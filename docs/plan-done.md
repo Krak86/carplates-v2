@@ -5810,3 +5810,8 @@ Plan and per-step notes: [bus-families-plan.md](bus-families-plan.md). Started f
 
 - `FiMileage.tsx`: a "seller says N km" field under the median (result card and catalog model pages) says below, within or above the middle half (p25-p75) of Finnish inspection readings; hidden without p25 / p75.
 - Pure helpers `parseKm` / `kmVerdict` in `FiMileage.helpers.ts`, tested. No API change; the number stays in component state. `mileage_check` left the `/features` list.
+
+## Home page counters (2027-01-01)
+
+- `components/HomeCounters.tsx`: one lazy line on the home page (registry records, number of sources, month the data runs up to), linking to `/data-status`. From `GET /api/data-status`; no API change. Tested.
+- The slot has a fixed minimum height, so nothing moves while loading or after a failed request (it stays empty). `trust_counters` left the `/features` list.

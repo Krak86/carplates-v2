@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2027-01-01',
-    version: 'v2.2256',
+    version: 'v2.2257',
     items: [
+      item(
+        'new',
+        'Головна сторінка: рядок із кількістю записів реєстру, джерел даних і тим, по який місяць є дані',
+        'Главная страница: строка с числом записей реестра, источников данных и тем, по какой месяц есть данные',
+        'Home page: one line with the number of registry records and data sources, and the month the data runs up to'
+      ),
       item(
         'new',
         'Пробіг: введіть число від продавця й побачите, чи воно нижче, в межах чи вище типового для моделі та віку (за техоглядами у Фінляндії)',
