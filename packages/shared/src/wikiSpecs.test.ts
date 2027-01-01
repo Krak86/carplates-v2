@@ -105,6 +105,13 @@ lead text`
   })
 })
 
+describe('expandWikitext: external links', () => {
+  it('keeps the label and drops the address and footnote marks', () => {
+    expect(expandWikitext('МАЗ-437041 [https://example.org/a [3]] ММЗ')).toEqual(['МАЗ-437041 ММЗ'])
+    expect(expandWikitext('[https://example.org/fee 2.0 (FE 8V)] 95 HP')).toEqual(['2.0 (FE 8V) 95 HP'])
+  })
+})
+
 describe('parseWikiSpecs: motorcycle infobox', () => {
   const specs = parseWikiSpecs(readFileSync(new URL('./fixtures/wiki/mt07.en.wikitext', import.meta.url), 'utf8'), {
     lang: 'en'

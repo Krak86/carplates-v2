@@ -2390,11 +2390,12 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 
 - [x] A research report (A1-A4) · [x] B wiki aliases (B1, B3; B2 skipped) · [x] C re-scrape photos and specs (C1-C3) · [x] D family-name chip and link-preview text (D1-D4) · [x] E browser check and docs (E1-E2)
 - [x] After deploy (C1 + C2 photos): `wiki-images-seed` run on the VPS, `АІ4852ОО` shows a photo on prod (2027-01-01).
-- [ ] After deploy (E1 wiki text fallback, D3 chip; `api` + `web`): purge the Cloudflare cache by prefix `carsua.app/api/wiki`, then check that `/АІ4852ОО` shows the Wikipedia intro under "About this vehicle" and the «Еталон» chip. No re-fetch and no new seed run (`wiki-images-seed` is done).
-- [ ] After deploy (D4, `api`): the link preview (description) of `carsua.app/АІ4852ОО` reads `БАЗ А079.14 «Еталон»`. No Cloudflare purge: plate pages are sent `no-cache`. A messenger may keep its old preview (Telegram: refresh it in `@WebpageBot`).
-- [ ] After deploy (owner, on the VPS): run the `SELECT` in [docs/deploy.md](docs/deploy.md) "Wrong wiki photos on prod"; if it lists rows, run the `DELETE` there and purge the Cloudflare prefix `carsua.app/api/wiki`.
-- [ ] After deploy (C3, owner, on the VPS; `ingest` + `api`): [docs/deploy.md](docs/deploy.md) "Generation chains and Wikipedia specs": count, `generations-seed`, `wikispecs-seed`, purge; a `МАЗ 437041` card shows the specs section.
+- [x] After deploy (E1 wiki text fallback, D3 chip; `api` + `web`): purge the Cloudflare cache by prefix `carsua.app/api/wiki`, then check that `/АІ4852ОО` shows the Wikipedia intro under "About this vehicle" and the «Еталон» chip. No re-fetch and no new seed run (`wiki-images-seed` is done).
+- [x] After deploy (D4, `api`): the link preview (description) of `carsua.app/АІ4852ОО` reads `БАЗ А079.14 «Еталон»`. No Cloudflare purge: plate pages are sent `no-cache`. A messenger may keep its old preview (Telegram: refresh it in `@WebpageBot`).
+- [ ] After deploy (owner, on the VPS): run the `SELECT` in [docs/deploy.md](docs/deploy.md) "Wrong wiki photos on prod"; if it lists rows, run the `DELETE` there (the edge cache expires in 24 h).
+- [x] After deploy (C3, owner, on the VPS; `ingest` + `api`): [docs/deploy.md](docs/deploy.md) "Generation chains and Wikipedia specs": count, `generations-seed`, `wikispecs-seed`, purge; a `МАЗ 437041` card shows the specs section. Done 2027-01-01: 1 217 / 1 207 rows, checked through the prod API.
 - [ ] After deploy (C3, owner, on the VPS): [docs/deploy.md](docs/deploy.md) "Extra photos scanned before the bus aliases": `SELECT`, then `DELETE`; after a few nights check that the `wiki-candidates` log has no Commons errors for those models.
+- [ ] After deploy (engine link markup, `ingest`): run `run-ingest.sh wikispecs-seed` once more ([docs/deploy.md](docs/deploy.md) "Generation chains and Wikipedia specs"); the `МАЗ 437041` engine line shows no address.
 
 ## Rules / skills compliance audit (2026-12-18): owner checks left
 

@@ -720,19 +720,23 @@ Not worth tuning at current traffic (Cloudflare cache + per-IP limits sit in fro
    First load of air-raid alert history (2026-11-04): after the `deploy-ingest` run for that commit finishes, `bash /opt/carsua/compose/run-ingest.sh alarm-history` once (downloads the MIT siren CSVs from GitHub, replaces `registry.alarm_history_daily`, ~1 min; the VPS has no pnpm and the image carries no `alarm-history.csv.gz`). Without it `/api/alarms/history` answers 404. No cron yet.
    One-off seed tables (`registry.tuning_links`, `oem_links`, `alarm_history_daily`): `run-ingest.sh seed-if-empty` loads their seed CSVs only into empty tables, and the MOT seed (`scripts/seed-data/mot.csv.gz`) into the `mot_*` tables when it holds more years than `mot_meta.years` (never a downgrade; the log says `mot: … skipped` or `loaded`). It runs by itself (non-fatal) after the migration in `deploy-api.sh` and at the end of `deploy-ingest.yml`; run it by hand if either log shows `warn: seed-if-empty failed` (the ingest image must be the one built with the three seed files). Verify with `ingest-status.sh` and a `count(*)` on each table (PLAN.md "One-off seed tables").
    First load of open data round 3 (2026-12-15): `run-ingest.sh traficom-seed` then `run-ingest.sh obfcm-seed` once (seconds; load the committed `fi-vehicle-stats.csv.gz` / `fuel-real-world.csv.gz`, which `.dockerignore` now lets into the ingest image), after the `deploy-ingest` run for the commit finished. The VPS has no pnpm, so `pnpm ingest:ratings:csv` does not work there. Then purge the Cloudflare cache for `/api/fi-stats` and `/api/fuel/real-world` (empty answers are cached up to 24 h).
-   Wiki photos fetched locally (not a first load): after committing `scripts/seed-data/wiki-images.csv.gz` (`pnpm export:wiki-images:csv`) and the `deploy-ingest` run for that commit, `run-ingest.sh wiki-images-seed` once. It upserts the whole CSV into `registry.wiki_image` with no Wikimedia requests; `--keep-ok` means a photo the live API stored is only replaced by another photo, never by `not_found`. Then purge the Cloudflare cache by **Prefix** `carsua.app/api/wiki` (no scheme, no `*`: a URL purge takes no wildcards).
+   Wiki photos fetched locally (not a first load): after committing `scripts/seed-data/wiki-images.csv.gz` (`pnpm export:wiki-images:csv`) and the `deploy-ingest` run for that commit, `run-ingest.sh wiki-images-seed` once. It upserts the whole CSV into `registry.wiki_image` with no Wikimedia requests; `--keep-ok` means a photo the live API stored is only replaced by another photo, never by `not_found`. No purge needed: `/api/wiki*` is edge-cached for 24 h (browser 1 h) and refreshes by itself. Only to see it sooner, purge by **Prefix** `carsua.app/api/wiki` (no scheme, no `*`: a URL purge takes no wildcards).
 
    **Wrong wiki photos on prod** (C2, 2027-01-01): `--keep-ok` never replaces a stored photo with "no photo", so delete a wrong row **before** the seed. `рута 20` (a rue plant) and `богдан df-30` (a corporation logo), from the compose directory with `COMPOSE_FILE=docker-compose.prod.yml`; look first, only those two models should be listed:
 
    ```bash
+   cd /opt/carsua/compose
+   export COMPOSE_FILE=docker-compose.prod.yml
    docker compose exec -T postgres psql -U carplates -d carplates -c "SELECT brand, model, year, status, title FROM registry.wiki_image WHERE title IN ('File:Ruta graveolens3.jpg', 'File:Korporaciya 20Bogdan 1.jpeg')"
    docker compose exec -T postgres psql -U carplates -d carplates -c "DELETE FROM registry.wiki_image WHERE title IN ('File:Ruta graveolens3.jpg', 'File:Korporaciya 20Bogdan 1.jpeg') RETURNING brand, model, year"
    bash run-ingest.sh wiki-images-seed
    ```
 
-   **Generation chains and Wikipedia specs** (C3, 2027-01-01): scraped and reviewed locally, exported (`pnpm export:generations:csv`, `export:wikispecs:csv`), committed; after the `deploy-ingest` run for that commit, load them by hand with `generations-seed` then `wikispecs-seed`. No cron job does it. Each **replaces its whole table**, so look first: the seed holds 1 217 generations and 1 207 spec rows, and a table with more rows than that has something the CSV lacks (export it before going on). Then purge the Cloudflare prefixes `carsua.app/api/generations` and `carsua.app/api/wikispecs`. From the compose directory with `COMPOSE_FILE=docker-compose.prod.yml`:
+   **Generation chains and Wikipedia specs** (C3, 2027-01-01): scraped and reviewed locally, exported (`pnpm export:generations:csv`, `export:wikispecs:csv`), committed; after the `deploy-ingest` run for that commit, load them by hand with `generations-seed` then `wikispecs-seed`. No cron job does it. Each **replaces its whole table**, so look first: the seed holds 1 217 generations and 1 207 spec rows, and a table with more rows than that has something the CSV lacks (export it before going on). No purge: neither endpoint is edge-cached.
 
    ```bash
+   cd /opt/carsua/compose
+   export COMPOSE_FILE=docker-compose.prod.yml
    docker compose exec -T postgres psql -U carplates -d carplates -c "SELECT (SELECT count(*) FROM registry.model_generations) AS generations, (SELECT count(*) FROM registry.model_spec_wiki) AS specs"
    bash run-ingest.sh generations-seed
    bash run-ingest.sh wikispecs-seed
@@ -741,6 +745,8 @@ Not worth tuning at current traffic (Cloudflare cache + per-IP limits sit in fro
    **Extra photos scanned before the bus aliases** (C3, 2027-01-01): `wiki-candidates` skips a model it has already scanned, so a model searched under its registry spelling keeps that result. Run **after** the `api` and `ingest` deploys that bring the alias rules. The `DELETE` removes only the scan marks; the nightly job then rescans those models (80 per night, most registrations first) and replaces their candidate rows:
 
    ```bash
+   cd /opt/carsua/compose
+   export COMPOSE_FILE=docker-compose.prod.yml
    W="(split_part(brand,' ',1) = 'баз' AND model ~ '^([аa]079|2215)') OR (split_part(brand,' ',1) IN ('богдан','bogdan') AND translate(replace(model,'-',''),'ан','ah') ~ '^a09[123]') OR (split_part(brand,' ',1) = 'ataman' AND translate(replace(model,'-',''),'ан','ah') ~ '^(a09[23]|d09216)') OR (split_part(brand,' ',1) = 'рута' AND model ~ '^25(\$|[^0-9])') OR (split_part(brand,' ',1) = 'маз' AND model LIKE '4370%')"
    docker compose exec -T postgres psql -U carplates -d carplates -c "SELECT brand, model, found, algo, scanned_at FROM registry.wiki_image_candidate_scan WHERE $W ORDER BY 1, 2"
    docker compose exec -T postgres psql -U carplates -d carplates -c "DELETE FROM registry.wiki_image_candidate_scan WHERE $W RETURNING brand, model"
