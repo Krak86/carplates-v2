@@ -74,6 +74,23 @@ export function wikiSearchName(registryBrandRaw: string, modelRaw: string): Wiki
   return null
 }
 
+/**
+ * Богдан / Ataman bus indexes (Cherkasy, Isuzu chassis). "а-09202", "a-092h6" → "a09202", "a092h6": the registry mixes
+ * Cyrillic and Latin look-alikes. Ataman D-093 has no article, and Богдан cars are VAZ indexes, so both fall through.
+ */
+function cherkasyBusAlias(brand: string, model: string): WikiSearchName | null {
+  const code = model.replace(/а/g, 'a').replace(/н/g, 'h').replace(/-/g, '')
+  if (brand === 'богдан' || brand === 'bogdan') {
+    const index = /^a(09[123])/.exec(code)?.[1]
+    return index ? named('Bogdan', `A${index}`, `Богдан А${index}`) : null
+  }
+  // The A092H6 article also lists the 09216 suburban (A) and special-purpose (D) buses.
+  if (/^(a092h6|[ad]09216)/.test(code)) return named('Ataman', 'A092H6')
+  if (code.startsWith('a092')) return named('Ataman', 'A092', 'Ataman А092')
+  if (code.startsWith('a093')) return named('Ataman', 'A093', 'Ataman А093')
+  return null
+}
+
 function brandAlias(brand: string, model: string): WikiSearchName | null {
   if (brand === 'geely') {
     if (/^mr-?7151/.test(model.replace(/\s/g, '-'))) return named('Geely', 'MK')
@@ -139,6 +156,15 @@ function brandAlias(brand: string, model: string): WikiSearchName | null {
     // 22154 and the LPG ("спг") rows are the same minibus.
     if (model.startsWith('2215')) return named('BAZ', '2215', 'БАЗ-2215')
   }
+  // Must stay above the VAZ check: `богдан` is in VAZ_BRANDS for the passenger cars it assembled.
+  if (brand === 'богдан' || brand === 'bogdan' || brand === 'ataman') {
+    const bus = cherkasyBusAlias(brand, model)
+    if (bus) return bus
+  }
+  // "25 пе", "25а нова", "25 d", "25 f" are modifications listed in the Рута 25 article.
+  if (brand === 'рута' && /^25(?!\d)/.test(model)) return named('Ruta', '25', 'Рута 25')
+  // 437040 / 437041 / 437043 are MAZ-4370 trucks; 4371xx (437141, 4371N2) is another article.
+  if (brand === 'маз' && model.startsWith('4370')) return named('MAZ', '4370', 'МАЗ-4370')
   if (brand === 'уаз') {
     if (/^(3909|3962|2206|3741|3303|452)/.test(model)) return named('UAZ', '452', 'УАЗ-452')
     if (/^(3151|469)/.test(model)) return named('UAZ', '469', 'УАЗ-469')

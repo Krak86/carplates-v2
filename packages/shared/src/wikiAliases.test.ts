@@ -122,6 +122,43 @@ describe('wikiSearchName', () => {
     expect(wikiSearchName('баз', 'а081.10')).toBeNull()
   })
 
+  it('maps Bogdan bus codes before the VAZ check, as the registry spells them', () => {
+    const a092 = { brand: 'Bogdan', model: 'A092', leadQuery: 'Богдан А092' }
+    expect(wikiSearchName('БОГДАН', 'А-09202')).toEqual(a092)
+    expect(wikiSearchName('богдан  а-09201', 'а-09201')).toEqual(a092)
+    expect(wikiSearchName('богдан', 'а-092')).toEqual(a092)
+    expect(wikiSearchName('богдан', 'а-092s4')).toEqual(a092)
+    expect(wikiSearchName('богдан', 'а-092н2')).toEqual(a092)
+    expect(wikiSearchName('bogdan', 'a092')).toEqual(a092)
+    expect(wikiSearchName('богдан  а-091', 'а-091')?.model).toBe('A091')
+    expect(wikiSearchName('богдан', 'а-09302')?.model).toBe('A093')
+    expect(wikiSearchName('богдан', 'а-069.21')).toBeNull()
+    expect(wikiSearchName('богдан  211040', '211040')?.model).toBe('2110')
+  })
+
+  it('maps Ataman bus codes to their articles', () => {
+    expect(wikiSearchName('ATAMAN', 'A-092H6')?.leadQuery).toBe('Ataman A092H6')
+    expect(wikiSearchName('ataman  a-09216', 'a-09216')?.model).toBe('A092H6')
+    expect(wikiSearchName('ataman', 'd-09216')?.model).toBe('A092H6')
+    expect(wikiSearchName('ataman', 'a-09204')?.leadQuery).toBe('Ataman А092')
+    expect(wikiSearchName('ataman', 'a092g9')?.model).toBe('A092')
+    expect(wikiSearchName('ataman  a-093h6', 'a-093h6')?.leadQuery).toBe('Ataman А093')
+    expect(wikiSearchName('ataman', 'd-093s2')).toBeNull()
+  })
+
+  it('maps the Ruta 25 van and the MAZ-4370 truck', () => {
+    const ruta = { brand: 'Ruta', model: '25', leadQuery: 'Рута 25' }
+    expect(wikiSearchName('РУТА', '25')).toEqual(ruta)
+    expect(wikiSearchName('рута  25а нова', '25а нова')).toEqual(ruta)
+    expect(wikiSearchName('рута', '25 пе')).toEqual(ruta)
+    expect(wikiSearchName('рута', '20')).toBeNull()
+    const maz = { brand: 'MAZ', model: '4370', leadQuery: 'МАЗ-4370' }
+    expect(wikiSearchName('МАЗ  437041-262', '437041-262')).toEqual(maz)
+    expect(wikiSearchName('маз', '437040-062')).toEqual(maz)
+    expect(wikiSearchName('маз', '437141-272')).toBeNull()
+    expect(wikiSearchName('маз', '5551')).toBeNull()
+  })
+
   it('leaves searchable models alone', () => {
     expect(wikiSearchName('toyota', 'camry')).toBeNull()
     expect(wikiSearchName('ваз', 'granta')).toBeNull()
