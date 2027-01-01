@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2027-01-01',
-    version: 'v2.2223',
+    version: 'v2.2236',
     items: [
+      item(
+        'fix',
+        'Сайт більше не відкривається порожньою сторінкою після оновлення',
+        'Сайт больше не открывается пустой страницей после обновления',
+        'The site no longer opens as a blank page after an update'
+      ),
       item(
         'new',
         'Ігри: у розділі «Грати деінде» з’явилася «Колія 67» - вантажівки та позашляховики в багнюці (відкривається в новій вкладці)',

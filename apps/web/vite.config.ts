@@ -24,6 +24,25 @@ const BRAND_COLOR = '#1d4ed8'
 const EXPORT_LIB =
   /[\\/]node_modules[\\/](jspdf|docx|html2canvas|canvg|dompurify|jszip|fflate|fast-png|iobuffer|pako|core-js|@babel[\\/]runtime|raf|rgbcolor|stackblur-canvas|svg-pathdata|performance-now)[\\/]/
 
+/** Fails the build when the app cannot start without an `export-*` chunk: the precache skips those (see EXPORT_LIB). */
+function noEagerExportChunks(): Plugin {
+  return {
+    name: 'no-eager-export-chunks',
+    generateBundle(_options, bundle) {
+      const queue = Object.values(bundle).flatMap(out => (out.type === 'chunk' && out.isEntry ? [out.fileName] : []))
+      const seen = new Set(queue)
+      for (const fileName of queue) {
+        if (fileName.startsWith('assets/export-')) this.error(`${fileName} is statically imported by the app entry`)
+        const chunk = bundle[fileName]
+        for (const next of chunk?.type === 'chunk' ? chunk.imports : []) {
+          if (!seen.has(next)) queue.push(next)
+          seen.add(next)
+        }
+      }
+    }
+  }
+}
+
 // Stable vendor chunks (a deploy that only touches app code keeps them cached) and pure-helper chunks per feature
 // area (many lazy sections share these — one cacheable file per area instead of one tiny file per pair of sections).
 // Only side-effect-free *.helpers / lib modules are grouped: grouping a component a lazy chunk shares with the entry
@@ -149,6 +168,7 @@ export default defineConfig({
     imagetools(),
     i18nFallback(),
     preloadHints(),
+    noEagerExportChunks(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,

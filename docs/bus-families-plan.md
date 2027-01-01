@@ -27,7 +27,7 @@ The order matters: each task needs the ones before it. Run `git status --short` 
 - [x] **A1. Sitemap + fetch/cache layer** (~60k): `scripts/src/ua-export-fetch.ts`: read `https://ua-export.com/sitemap.xml` -> product sitemap(s), list product URLs; polite fetch (`--rps 0.5`, generic UA, honour the robots.txt Disallow list, back off on 429); HTML cache in `scripts/.data/ua-export/` (git-ignored, check `.gitignore`). Pure URL-list parser + test.
 - [x] **A2. Product page parser** (~70k): `scripts/src/ua-export-parse.ts`: `product_title`, category breadcrumb (brand / family, e.g. `Автобусы > Эталон`), spec table rows -> Zod-validated `UaExportProduct`. Fixture = the saved A079.14 page (trimmed) under `scripts/src/fixtures/`; colocated `ua-export-parse.test.ts`.
 - [x] **A3. Registry cross-check report** (~80k): `scripts/src/ua-export-report.ts` + `pnpm report:ua-export` (scripts + root `package.json`). For each product: normalised code, registry count of matching `current_registration` rows (read-only SQL), whether `wikiSearchName` resolves, and the `wiki_image` status. Output: console top list + CSV in `scripts/.data/ua-export/report.csv`.
-Done outside the mini-tasks: the VPS job `wiki-images-seed` (E2 uses it), so C1/C2 photos reach prod from the committed CSV.
+      Done outside the mini-tasks: the VPS job `wiki-images-seed` (E2 uses it), so C1/C2 photos reach prod from the committed CSV.
 
 - [x] **A4. Run it + pick the candidates** (~50k): run the report once. Write a short findings list (family names, bus/truck families with registry volume and no wiki photo) into `docs/upfitters-plan.md`'s sibling `docs/bus-families-plan.md`, with the evidence per row. Add the command to `docs/commands-reference.md` (dev-only research).
 
@@ -39,30 +39,30 @@ Family names seen as site categories: **Эталон** (covers БАЗ А079 / А
 
 Buses first (B candidates):
 
-| Family, code | cars / photo | registry spelling (top) | `wiki_image` | article |
-|---|---|---|---|---|
-| БАЗ А079.14 | 4701 / 0 | баз, а079.14 | not_found 2477, none 2224 | uk БАЗ-А079, en BAZ A079, ru БАЗ А079 |
-| БАЗ А079.23 / .24 / .19 / .13 / .13Ш / .25 | 2825 / 1278, 1036 / 0, 955 / 0, 785 / 0, 629 / 0, 466 / 0 | баз, а079.NN (also "баз  а079.19" as brand) | none, not_found | same |
-| БАЗ 2215 | 1964 / 1942 | баз  2215, 2215 | mostly ok | uk/ru БАЗ-2215: **already covered**, no B1 rule needed for photos |
-| ЕТАЛОН А08116 (Ш) | 1484 / 0 | еталон, а08116ш-0000040 | none | **none found** for А081 in uk/ru/en (titles and search) |
-| ЕТАЛОН А08128 | 130 / 0 | еталон, а08128-0000030 | none | none found |
-| БАЗ А148 / .2 | 70 / 0 | баз  а148.2, а148.2 | none | uk БАЗ-А148 |
-| Богдан A09202 | 4002 / 0 | богдан | not_found 2142, none 1860 | uk/ru Богдан А092 |
-| Атаман D093S2 / A092H6 / A09216 | 2046 / 0, 1302 / 0, 231 / 0 | атаман | none | uk Ataman A092H6, en Ataman A092, ru Ataman А092 (D093: -) |
-| Рута 25 / 22 / 23 (site: Рута Next) | 2999 / 112, 1199 / 491, 464 / 0 | рута | mostly none | uk/ru Рута 25 (check it is the van) |
+| Family, code                               | cars / photo                                              | registry spelling (top)                    | `wiki_image`              | article                                                           |
+| ------------------------------------------ | --------------------------------------------------------- | ------------------------------------------ | ------------------------- | ----------------------------------------------------------------- |
+| БАЗ А079.14                                | 4701 / 0                                                  | баз, а079.14                               | not_found 2477, none 2224 | uk БАЗ-А079, en BAZ A079, ru БАЗ А079                             |
+| БАЗ А079.23 / .24 / .19 / .13 / .13Ш / .25 | 2825 / 1278, 1036 / 0, 955 / 0, 785 / 0, 629 / 0, 466 / 0 | баз, а079.NN (also "баз а079.19" as brand) | none, not_found           | same                                                              |
+| БАЗ 2215                                   | 1964 / 1942                                               | баз 2215, 2215                             | mostly ok                 | uk/ru БАЗ-2215: **already covered**, no B1 rule needed for photos |
+| ЕТАЛОН А08116 (Ш)                          | 1484 / 0                                                  | еталон, а08116ш-0000040                    | none                      | **none found** for А081 in uk/ru/en (titles and search)           |
+| ЕТАЛОН А08128                              | 130 / 0                                                   | еталон, а08128-0000030                     | none                      | none found                                                        |
+| БАЗ А148 / .2                              | 70 / 0                                                    | баз а148.2, а148.2                         | none                      | uk БАЗ-А148                                                       |
+| Богдан A09202                              | 4002 / 0                                                  | богдан                                     | not_found 2142, none 1860 | uk/ru Богдан А092                                                 |
+| Атаман D093S2 / A092H6 / A09216            | 2046 / 0, 1302 / 0, 231 / 0                               | атаман                                     | none                      | uk Ataman A092H6, en Ataman A092, ru Ataman А092 (D093: -)        |
+| Рута 25 / 22 / 23 (site: Рута Next)        | 2999 / 112, 1199 / 491, 464 / 0                           | рута                                       | mostly none               | uk/ru Рута 25 (check it is the van)                               |
 
 Trucks with volume and no photo:
 
-| Family, code | cars / photo | `wiki_image` | article |
-|---|---|---|---|
-| Tata 613 (site: Тата) | 5646 / 0 ("tata lpt 613") | none | en Tata LPT 613, ru TATA LPT-613 |
-| КамАЗ 65115 / 65117 / 5460 | 1586 / 0, 747 / 0, 395 / 0 | none | ru КАМАЗ-65115 (rest: -) |
-| КрАЗ 65101 / 65053 | 1142 / 0, 524 / 0 (already aliased to KrAZ) | not_found | uk/ru КрАЗ-6510, uk КрАЗ-65053 |
-| МАЗ 4370 (437041-262 etc.) / 5516, 5551 | 687 / 0 and smaller | none | uk/ru МАЗ-4370 |
-| Volvo FH / FM / FL | 37540 / 0, 6590 / 0, 1397 / 0 | none (a few not_found) | - |
-| Mercedes Actros / Atego / Axor | 14271 / 1965, 14019 / 4600, 2754 / 229 | none, not_found | - |
-| Renault 440 / 480 / 400 | 7695 / 0, 5344 / 0, 1870 / 0 | none | - (bare power numbers, may overcount) |
-| Ford 4142 / 3542 | 898 / 0, 652 / 0 | none | - |
+| Family, code                            | cars / photo                                | `wiki_image`           | article                               |
+| --------------------------------------- | ------------------------------------------- | ---------------------- | ------------------------------------- |
+| Tata 613 (site: Тата)                   | 5646 / 0 ("tata lpt 613")                   | none                   | en Tata LPT 613, ru TATA LPT-613      |
+| КамАЗ 65115 / 65117 / 5460              | 1586 / 0, 747 / 0, 395 / 0                  | none                   | ru КАМАЗ-65115 (rest: -)              |
+| КрАЗ 65101 / 65053                      | 1142 / 0, 524 / 0 (already aliased to KrAZ) | not_found              | uk/ru КрАЗ-6510, uk КрАЗ-65053        |
+| МАЗ 4370 (437041-262 etc.) / 5516, 5551 | 687 / 0 and smaller                         | none                   | uk/ru МАЗ-4370                        |
+| Volvo FH / FM / FL                      | 37540 / 0, 6590 / 0, 1397 / 0               | none (a few not_found) | -                                     |
+| Mercedes Actros / Atego / Axor          | 14271 / 1965, 14019 / 4600, 2754 / 229      | none, not_found        | -                                     |
+| Renault 440 / 480 / 400                 | 7695 / 0, 5344 / 0, 1870 / 0                | none                   | - (bare power numbers, may overcount) |
+| Ford 4142 / 3542                        | 898 / 0, 652 / 0                            | none                   | -                                     |
 
 Notes for B and C:
 
