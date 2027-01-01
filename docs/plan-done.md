@@ -5788,3 +5788,13 @@ https://koleya67.space-home.website/ added as a new-tab tile on `/play`: its CSP
 ## Blank page after a deploy (2027-01-01)
 
 `lib/export-verify.ts` became its own `export-verify-*` chunk, which the precache skips (`assets/export-*.js`) although the app entry imports it (through `WantedCheck`). Once a deploy removed the old file, a browser still on the old service worker got `index.html` for it: a blank page with no "Update" button. Found on the NHTSA prod check. Renamed to `lib/verify-sections.ts`; the build now fails (`noEagerExportChunks` in `apps/web/vite.config.ts`) if the entry statically imports an `export-*` chunk. A browser already stuck recovers once all tabs of the site are closed.
+
+## Bus families БАЗ / Еталон: wiki photos, article text, family names (2027-01-01)
+
+Plan and per-step notes: [bus-families-plan.md](bus-families-plan.md). Started from `АІ4852ОО` (БАЗ А079.14), a card with no photo or text.
+
+- Wiki aliases for БАЗ, Богдан, Ataman, Рута 25 and МАЗ-4370; photos re-scraped for those brands and seeded on prod. ЕТАЛОН has no article, so no alias.
+- Family-name chip from a curated table (features-reference "Bus family names").
+- Found in the browser check: the article intro never appeared, because the text lookup used the alias only for BMW. Fixed for every aliased brand.
+- Ingest fixes on the way: a model repeated in the brand or a cut-down engine size counted as an alias, the response cache ignored the query, and a photo of a maker's data plate could win.
+- Still open: C3 (extra photos and specs), D4 (optional plate page meta).

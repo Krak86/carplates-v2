@@ -2381,11 +2381,11 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 
 ## Bus families БАЗ / Еталон: wiki photos + family names (plan 2026-12-17)
 
-`АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md). Done: A1, A2, A3, A4, B1, B3, C1, C2, D1, D2, D3, E1.
+`АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md). Done: A1, A2, A3, A4, B1, B3, C1, C2, D1, D2, D3, E1, E2. Open: C3 and D4 (wanted, 2027-01-01). Write-up: plan-done "Bus families".
 
-- [x] A research report (A1-A4) · [x] B wiki aliases (B1, B3; B2 skipped) · [ ] C re-scrape photos and specs (C1-C3) · [ ] D family-name chip (D1-D4) · [ ] E browser check and docs (E1-E2)
+- [x] A research report (A1-A4) · [x] B wiki aliases (B1, B3; B2 skipped) · [ ] C re-scrape photos and specs (C1-C3) · [ ] D family-name chip (D1-D4) · [x] E browser check and docs (E1-E2)
 - [x] After deploy (C1 + C2 photos): `wiki-images-seed` run on the VPS, `АІ4852ОО` shows a photo on prod (2027-01-01).
-- [ ] After deploy (E1 wiki text fallback): purge the Cloudflare cache for `/api/wiki*`, then check that `/АІ4852ОО` shows the Wikipedia intro under "About this vehicle".
+- [ ] After deploy (E1 wiki text fallback, D3 chip; `api` + `web`): purge the Cloudflare cache by prefix `carsua.app/api/wiki`, then check that `/АІ4852ОО` shows the Wikipedia intro under "About this vehicle" and the «Еталон» chip. No re-fetch and no new seed run (`wiki-images-seed` is done).
 - [ ] After deploy (owner, on the VPS): run the `SELECT` in [docs/deploy.md](docs/deploy.md) "Wrong wiki photos on prod"; if it lists rows, run the `DELETE` there and purge the Cloudflare prefix `carsua.app/api/wiki`.
 
 ## Rules / skills compliance audit (2026-12-18): owner checks left
