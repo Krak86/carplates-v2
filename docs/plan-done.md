@@ -5799,3 +5799,8 @@ Plan and per-step notes: [bus-families-plan.md](bus-families-plan.md). Started f
 - Ingest fixes on the way: a model repeated in the brand or a cut-down engine size counted as an alias, the response cache ignored the query, and a photo of a maker's data plate could win.
 - The family name is also in the plate and VIN link-preview description (D4); the hide-a-repeated-brand rule is shared with the chip (`shownModelNickname`).
 - C3 (specs): added generation rows for Рута 25, МАЗ-4370, Ataman A093 and Богдан A093 (uk pins; the parser now reads the uk year fields and open ends), МАЗ-4370 specs, and a Богдан `093…` matcher rule. New manual VPS jobs `generations-seed` / `wikispecs-seed`: the two seed CSVs had no VPS loader. Extra photos are left to the nightly `wiki-candidates` job.
+
+## "What's next" refresh (2027-01-01)
+
+- `/features` list: removed the two built items (AI chat, model photos) and reworded five partly built ones to what is left; 12 rows.
+- Ordered plan for the rest: `docs/whats-next-plan.md`.

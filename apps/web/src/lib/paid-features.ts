@@ -20,9 +20,7 @@ export const AVAILABLE_PAID_FEATURES: readonly PaidFeature[] = []
  * own sale listings, AUTO.RIA ads and average price, Platesmania, foreign auction history.
  */
 export const UPCOMING_FEATURES = [
-  { id: 'ai_chat', icon: '🤖', status: 'planned' },
   { id: 'year_pages', icon: '📅', status: 'planned' },
-  { id: 'wiki_photos', icon: '🖼️', status: 'planned' },
   { id: 'compare_extras', icon: '⚖️', status: 'planned' },
   { id: 'mileage_check', icon: '🛣️', status: 'idea' },
   { id: 'car_timeline', icon: '🕒', status: 'idea' },

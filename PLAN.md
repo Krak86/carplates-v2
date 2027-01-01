@@ -435,6 +435,9 @@ above once scoped, or dropped if research says no.
 
 ### Actual — ready or in progress
 
+- **"What's next" ordered plan (2027-01-01):** [docs/whats-next-plan.md](docs/whats-next-plan.md) - quick tasks, longer tasks, then research (the `/features` list, in order).
+  - [ ] After deploy (owner): signed in, `/features` shows 12 "What's next" rows in ua / ru / en, no raw i18n keys.
+
 - [ ] **UI / integration / e2e tests (researched 2026-11-04, steps 1-6 built, step 7 deploy smoke + docs done 2026-12-01)** — real-Postgres integration suite, Playwright smoke (~10 specs), both gating deploy via `ci.yml`. Steps 1-7 (steps 1-6 done, step 7 partly: deploy smoke + docs done; `pnpm test:int` plumbing, DB specs, CI `integration` job, Playwright scaffold, smoke specs 1-10, e2e in CI; only optional extras left): [docs/TESTING_PLAN.md](docs/TESTING_PLAN.md).
   - [x] After next `deploy-api` run: the **GitHub Actions run log** (not Loki, the script prints over SSH) shows `smoke ok plate API` and `smoke ok SPA meta` (also in the run summary under "Blue/green switch") before the old colour stops (a deliberately broken tag must keep the old colour). **Observed on deploy run #27 (PR #312, 2026-12-01):** `smoke ok plate API ... -> 404`, `smoke ok SPA meta ... -> 200`, `api-green is live`, also in the run summary "Blue/green switch".
   - [ ] After deploy / next PRs (e2e in CI, step 6): (1) open a PR that changes only a `.md` file: the `integration` summary must say `e2e: false (docs-only change)` and skip the build/Playwright steps; a code PR says `true (code changed)`. (2) When a spec fails for real (or on a throwaway branch with one failing spec, not pushed without asking), open the `playwright-report` artifact and check the trace is inside. (3) ✅ Watch `integration` stays under ~5 min; if not, split e2e into its own job: **3 min 42 s** on deploy run #27 (2026-12-01; Playwright alone 47 s, 30 passed), no split needed. (4) Remove `target-size` / `label-content-name-mismatch` from `BASELINE_GAPS` in `e2e/tests/a11y.spec.ts` when accessibility-plan step 9 lands. (5) ✅ On a car with a photo, eyeball the darker photo badges ("DB", "Update photo") in light and dark: checked by hand 2026-12-01, all fine (uk + en). Open: (1), (2), (4).
@@ -903,13 +906,13 @@ owner records come from paid insurer / police / dealer databases we do not have;
       Where: a new `ResultSummary.tsx` in `apps/web/src/components/`, rendered at the top of `ResultCard.tsx`; reuse each section's own query so nothing new is fetched; keep "no data" visibly different from "no problems".
       Wording rule as for MOT: never "this car is fine", only "nothing found in <source> on <date>".
       ✅ 2026-11-09: built as `ResultSummary.tsx` + `use-result-summary.ts`, see `docs/plan-done.md` "Result summary strip".
-- [ ] **2. "Typical mileage for this model and age" + odometer sanity check.** carVertical draws the car's mileage against a typical-for-model line. We have pooled UK MOT mileage bands per model (`mot_stats`, see "UK MOT Common faults" in `docs/features-reference.md`).
+- [ ] **2. "Typical mileage for this model and age" + odometer sanity check.** (2027-01-01: typical mileage by age is built from Finnish data, `FiMileage.tsx`; left: the "seller says N km" input, task 2 in `docs/whats-next-plan.md`.) carVertical draws the car's mileage against a typical-for-model line. We have pooled UK MOT mileage bands per model (`mot_stats`, see "UK MOT Common faults" in `docs/features-reference.md`).
       Where: a card in the MOT section (or the summary strip) with a typical band by age; an optional input "seller says N km" -> "below / within / above the typical range in UK inspections of this model". localStorage only, nothing sent.
       Caveats: UK market, model level, bands with < `MOT_MIN_BAND_TESTS` stay "not enough data".
-- [ ] **3. One timeline per car.** carVertical's "Chronology" lists 8 dated events. Merge what we already have per plate / VIN: registry operation date, wanted record and found-wanted history (`stolen.in.ua`), SETAM / Prozorro lots, recalls by model year.
+- [ ] **3. One timeline per car.** (2027-01-01: `RegistrationTimeline` already merges registry, wanted and auction lots; left: recalls.) carVertical's "Chronology" lists 8 dated events. Merge what we already have per plate / VIN: registry operation date, wanted record and found-wanted history (`stolen.in.ua`), SETAM / Prozorro lots, recalls by model year.
       Where: a lazy `VehicleTimeline` section (`LazySection`, add its id to `sections` + `lib/share-section.ts`); pure merge helper in `helpers.ts` with a test; dates are what the source says, no guessing.
 - [ ] **4. CO2 class bar.** A 0 to 225+ g/km scale with a class badge (A to G, EU WLTP bands) next to the fuel badge, from `registry.fuel_economy` (EPA / EEA). Where: the existing fuel badge popover and `/fuel`. Check the band edges against the EU label rules before shipping.
-- [ ] **5. Depreciation curve with a "best time to sell" hint.** carVertical forecasts price by age. Ours would build on the value estimate (Belastingdienst BPM depreciation table) and the age of the car. **Check first:** listing prices from CarAPIS may only be shown to our own users and cached for days (About, `carapis`), so do not aggregate them into statistics.
+- [ ] **5. Depreciation curve with a "best time to sell" hint.** (2027-01-01: the value-by-age chart is built; left: the hint, research.) carVertical forecasts price by age. Ours would build on the value estimate (Belastingdienst BPM depreciation table) and the age of the car. **Check first:** listing prices from CarAPIS may only be shown to our own users and cached for days (About, `carapis`), so do not aggregate them into statistics.
 - [ ] **6. Trust counters on the home page.** carVertical shows "330M records, 1000 sources, 48 countries". Ours from `/data-status` and `/stats`: registry rows, number of sources, number of countries with data. Where: a one-line strip on the home page, loaded lazily, cached with the stats endpoints.
 - [ ] **7. Technical-inspection card.** carVertical shows "TO passed 04.2022, Poland". We only link out to the MVS HSC OTK protocol today; keep it a link-out unless an open dataset appears.
 - ⏳ **Not reusable (needs paid or private data):** damage diagram and repair-cost estimate, photos from past sales, odometer rollback verdict, ownership changes, taxi / rental / police checks (no open Ukrainian dataset known, not researched), factory option codes (no open decoder; NHTSA is US only).
@@ -2167,16 +2170,17 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 9.3 Exact pins (Boot 4.2.x, Java 25, .NET 10, Gradle, NuGet, image digests) in "Version pins", `apps.yml` jobs `spring` / `dotnet`, Dependabot
 - [ ] Phase 10 (plan 2026-12-19): Spring Boot 4.2 on Java 25 `services/spring`, one image `carsua-spring`, profiles `render` + `console`
   - [ ] 10.1 Skeleton: Gradle, Modulith, config + JSON logs, Dockerfile with `test` stage, local compose, healthy
+  - [ ] 10.8 Console base: DB role `console`, admin auth filter, CSRF for htmx, layout, vendored htmx
+  - [ ] 10.9 Console: missed-lookups page
+  - [ ] 10.10 Console: unmapped brand / model page (alias insert + queue `derived-refresh`)
+  - [ ] 10.11 Prod (console): compose, `deploy-spring.sh`, `deploy.yml` component, image scan, Caddy `/data-console/*`, headers test, admin links
+  - Deferred (2027-01-01, decide later): the PDF report, 10.2-10.7; the console (10.8-10.11) goes first
   - [ ] 10.2 `vehicleReportSchema` in shared + Nest `ReportsService` (no route yet)
   - [ ] 10.3 Renderer core: `POST /render/vehicle-report`, Thymeleaf A4 + openhtmltopdf/PDFBox, Noto Sans, ua/ru/en
   - [ ] 10.4 Renderer complete: all sections, sources + dates, page breaks
   - [ ] 10.5 Nest `GET /api/reports/plate/:plate.pdf` + `/vin/:vin.pdf` (flag, internal `spring_net`, throttle)
   - [ ] 10.6 Web "Download report (PDF)" button, i18n, tests
   - [ ] 10.7 Prod (render): compose, `deploy-spring.sh`, `deploy.yml` component, `SPRING_API_KEY`
-  - [ ] 10.8 Console base: DB role `console`, admin auth filter, CSRF for htmx, layout, vendored htmx
-  - [ ] 10.9 Console: missed-lookups page
-  - [ ] 10.10 Console: unmapped brand / model page (alias insert + queue `derived-refresh`)
-  - [ ] 10.11 Prod (console): compose, Caddy `/data-console/*`, headers test, admin links
 - [ ] Phase 11 (plan 2026-12-19): .NET 10 LTS `services/dotnet`, image `carsua-partners` (valuation dropped 2026-12-29)
   - [x] 11.1 Skeleton: solution, Minimal API + empty Blazor Web App, Dockerfiles (chiseled `aspnet`), local compose, healthy
   - [x] 11.2 Data spike: usable auction lots per catalog slug: NO-GO, 11.3-11.7 dropped (2026-12-29)
@@ -2212,6 +2216,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
     - [ ] 13.6 (optional) SharePoint list "data status" upsert + provisioning script
     - [ ] 13.7 (optional) Prod for 13.5 / 13.6: secrets, cron through the job pattern, `docs/deploy.md`, "After deploy" boxes
     - [ ] 13.8 (optional) Dataverse reference data: `carsua_make` / `carsua_model` from the catalog, solution in the repo, nightly idempotent upsert (never hard delete)
+    - [ ] 13.8b (optional, needs 13.8) C# Dataverse plug-in: validate `carsua_slug` on `carsua_make` / `carsua_model` (.NET Framework, own project)
   - C. Events and enrichment (needs 13.4):
     - [ ] 13.9 (optional) `/contact` + AI chat feedback -> Dataverse lead / case or SharePoint item through the BullMQ queue; privacy text updated first
     - [ ] 13.10 (optional, decision only) per-vehicle enrichment for Dynamics: legal check, keys, quotas, go / no-go (no-go drops 13.11-13.12)
