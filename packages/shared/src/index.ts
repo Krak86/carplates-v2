@@ -423,6 +423,7 @@ export {
   pickCommonsCandidate,
   scoreCommonsCandidate,
   scoreCommonsTitle,
+  titleMatchesAlias,
   titleMentionsModel,
   type CommonsCandidate
 } from './commonsImage.js'

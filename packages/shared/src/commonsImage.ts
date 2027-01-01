@@ -43,6 +43,14 @@ export function titleMentionsModel(title: string, model: string): boolean {
   return !key || normalize(title).includes(key)
 }
 
+/** Letters and digits of any script, so "БАЗ-А079" and "БАЗ А079" compare equal. */
+const compact = (value: string): string => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+
+/** Title guard for an alias search: the title carries the alias model (Latin) or the whole alias name (Cyrillic). */
+export function titleMatchesAlias(title: string, alias: { model: string; leadQuery: string }): boolean {
+  return titleMentionsModel(title, alias.model) || compact(title).includes(compact(alias.leadQuery))
+}
+
 /**
  * A year as regex source: only its digits, escaped, so it can never change the meaning of the pattern it is put into.
  * CodeQL js/regex-injection (CWE-400): a value built into a RegExp must be escaped (ReDoS / altered match).

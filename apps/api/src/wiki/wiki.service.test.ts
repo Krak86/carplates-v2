@@ -205,6 +205,33 @@ describe('WikiService', () => {
     expect(urls.find(u => u.includes('pithumbsize'))).toContain('en.wikipedia.org')
   })
 
+  const onlyFor = (search: string, title: string): void => {
+    vi.mocked(fetch).mockImplementation(async input => {
+      const url = new URL(String(input))
+      return url.searchParams.get('gsrsearch') === search && !url.searchParams.has('pithumbsize')
+        ? jsonResponse({ query: { pages: { 1: { title, extract: 'Bus.' } } } })
+        : jsonResponse({ query: {} })
+    })
+  }
+
+  it('searches the alias name when the registry spelling finds no article', async () => {
+    onlyFor('БАЗ-А079', 'БАЗ А079')
+    const { service } = makeService()
+
+    expect(await service.lookup('БАЗ', 'А079.14', 'ua')).toMatchObject({
+      found: true,
+      title: 'БАЗ А079',
+      articleLang: 'uk'
+    })
+  })
+
+  it('rejects an unrelated article returned for the alias name', async () => {
+    onlyFor('БАЗ-А079', 'Суспільне надбання')
+    const { service } = makeService()
+
+    expect(await service.lookup('БАЗ', 'А079.14', 'ua')).toMatchObject({ found: false })
+  })
+
   it('keeps the answer in memory and does not call fetch twice', async () => {
     routeFetch()
     const { service } = makeService()

@@ -11,8 +11,8 @@ ua-export.com is the УкравтоЭкспорт reseller shop: WooCommerce, ~8
 
 ## Status (2027-01-01)
 
-- Done: A1-A4, B1, B3, C1, C2, D1, D2, D3 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
-- Open: D4 (optional), then E1, E2. C3 is independent of D. Next: **E1**.
+- Done: A1-A4, B1, B3, C1, C2, D1, D2, D3, E1 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
+- Open: D4 (optional), then E2. C3 is independent of D. Next: **E2**.
 - D3: the chip is hidden when the name repeats the brand, so ЕТАЛОН cards show none.
 - Owner check still open: the two wrong wiki rows on prod (PLAN.md "After deploy" box).
 
@@ -147,7 +147,14 @@ Notes for B and C:
 
 ### E. Verify and docs
 
-- [ ] **E1. Browser check** (~60k): `pnpm dev` -> `/АІ4852ОО` (Commons hero with CC credit, БАЗ-А079 wiki intro, «Еталон» chip), a ЕТАЛОН А08116Ш plate (no nickname chip: it would repeat the brand), a СКС plate (upfitter chip unchanged), and the VIN `Y7FA07914B0007822`. `pnpm lint`, `pnpm type-check`, the shared + web suites.
+- [x] **E1. Browser check** (~60k): `pnpm dev` -> `/АІ4852ОО` (Commons hero with CC credit, БАЗ-А079 wiki intro, «Еталон» chip), a ЕТАЛОН А08116Ш plate (no nickname chip: it would repeat the brand), a СКС plate (upfitter chip unchanged), and the VIN `Y7FA07914B0007822`. `pnpm lint`, `pnpm type-check`, the shared + web suites.
+      **E1 notes (for E2):**
+
+- Found and fixed: the БАЗ wiki intro never appeared. `WikiService.lookup` applied the alias table to article text only for BMW. It now searches the alias name when the registry spelling finds nothing, guarded by `titleMatchesAlias` (shared). This covers every aliased brand, not only buses; pages that already had text are unchanged.
+- Passed on the dev server: `/АІ4852ОО` and the VIN (photo, CC credit, intro, chip), `ВІ5016АА` (ЕТАЛОН, no chip), `АІ1523ІХ` (СКС chip). The intro was checked in the English UI, and through the API in Ukrainian.
+- Lint 0 errors; shared, web and API suites green. Type-check green except `apps/landing`, whose content sync fails locally with `fetch failed`.
+- E2: document the fallback in `features-reference.md`. Purging `/api/wiki*` after deploy covers the text too.
+- E2: the release entry covers both the family-name chip and the wiki text fix. Before marking family D done in PLAN.md, ask the owner whether D4 is wanted; C3 stays open.
 - [ ] **E2. Docs** (~60k): `docs-after-feature` skill. Update `features-reference.md` (alias bullet in "Export, wiki text…", a new nickname section), `plan-done.md`, the PLAN.md item + "After deploy" box (prod: after `deploy-ingest`, `run-ingest.sh wiki-images-seed` once, no re-fetch; then purge the Cloudflare cache for `/api/wiki*`; check `/АІ4852ОО`), the release entry, the About page if a source line changes (none expected) and the app version.
 
 Total ≈ 1.0M tokens across 16 sessions. Biggest: B3 (~90k).
