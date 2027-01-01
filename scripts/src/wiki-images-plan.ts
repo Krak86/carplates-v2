@@ -15,10 +15,17 @@ export const MAX_NEAREST_GAP = 4
  * ("баз т713.22" + "т713.22"): a cleaner query, but not a new name, so it must not vouch for a Cyrillic article title
  * (that gave unrelated БАЗ models the factory logo).
  */
-export function searchName(brand: string, model: string): WikiSearchName & { aliased: boolean } {
+export function searchName(brand: string, model: string): WikiSearchName & { aliased: boolean; vouches: boolean } {
   const alias = wikiSearchName(brand, model)
-  if (!alias) return { brand, model, leadQuery: `${brand} ${model}`, aliased: false }
-  return { ...alias, aliased: !(alias.brand === brand.split(' ')[0] && alias.model === model) }
+  if (!alias) return { brand, model, leadQuery: `${brand} ${model}`, aliased: false, vouches: false }
+  const sameBrand = alias.brand === brand.split(' ')[0]
+  return {
+    ...alias,
+    aliased: !(sameBrand && alias.model === model),
+    // Only a new name may vouch for a Cyrillic title. A cut-down registry name is not one: "5334 ац 7.8-5334" loses
+    // its tank volume as an "engine size", and the civil defence troops' emblem became the truck's photo.
+    vouches: !(sameBrand && model.startsWith(alias.model))
+  }
 }
 
 /** Part of the response-cache file name: answers cached for one query must not be reused after an alias rule changes it. */

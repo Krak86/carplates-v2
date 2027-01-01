@@ -12,6 +12,9 @@ const MIN_ASPECT = 1.2
 const DETAIL_SHOT =
   /interior|engine|dashboard|cockpit|steering|wheel|badge|logo|emblem|seat|trunk|boot|headlight|taillight|detail|speedometer|odometer|console|\b(?:front|rear|second|third|back) rows?\b|cabin|inside|from behind|infotainment|upholstery/i
 
+/** A photo of the maker's data / VIN plate shows no vehicle at all: rejected, not just ranked down. */
+const DATA_PLATE = /\b(?:name|data|vin)[ _-]?plates?\b/i
+
 /** Title of an interior / engine / logo / wheel close-up, not a photo of the whole car. */
 export const isDetailShot = (title: string): boolean => DETAIL_SHOT.test(title)
 
@@ -73,6 +76,7 @@ export function scoreCommonsTitle(title: string, model: string, year: number, mo
   if (!hasStandaloneYear(title, year)) return null
   if (modelYearOnly && !isModelYearTitle(title, year)) return null
   if (!titleMentionsModel(title, model)) return null
+  if (DATA_PLATE.test(title)) return null
 
   let score = 10
   if (DETAIL_SHOT.test(title)) score -= 6

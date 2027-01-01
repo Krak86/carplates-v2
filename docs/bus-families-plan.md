@@ -99,10 +99,17 @@ Notes for B and C:
 - Fixed too: the response cache ignored the query, so pre-rule answers were reused (a route map for `а079.14 пе`). The cache file name now carries the query.
 - Commons answers `cirrussearch-too-busy-error` often; it is stored as 400 and not retried in-run. Re-run the same command (`--rps 0.5`) until `0 failed`.
 
-- [ ] **C2. B3 families' photos** (~40k): the same steps, one brand at a time: `богдан` (also picks the VAZ-badged Богдан cars that have no photo), `ataman`, `рута`, `маз`. `рута 25` rows that are already `ok` are skipped.
+- [x] **C2. B3 families' photos** (~40k): the same steps, one brand at a time: `богдан` (also picks the VAZ-badged Богдан cars that have no photo), `ataman`, `рута`, `маз`. `рута 25` rows that are already `ok` are skipped.
   - Skipped `ok` rows may hold a wrong photo from an earlier run (same two bugs as in C1): look at the brand's `origin = 'lead'` images too, not only the new ones.
   - Look at each distinct new image file (group the new `ok` rows by `image_url`), not a random sample of rows.
   - No `-alias` cache files need deleting first: the cache name carries the query now.
+    **C2 result (2027-01-01):** all four brands ingested to 0 failed, CSV re-exported, each distinct new image looked at.
+
+- Fixed on the way: a Commons title of a maker's data plate won as the only hit (`богдан а-091`); `scoreCommonsTitle` now rejects name / data / VIN plates.
+- Fixed too: an "engine size" cut (`5334 ац 7.8-5334`) counted as a new name, so a Cyrillic article vouched for it (civil defence emblem). `searchName` now returns `vouches`, false for a cut-down registry name.
+- Open, old `lead` rows from the pre-C1 bug (not deleted, waiting for the owner): `рута 20` shows the rue plant, `богдан df-30` the corporation logo.
+- Ataman A092 rows mostly show Bogdan-badged A092 buses: Commons matching checks the model code, not the brand.
+
 - [ ] **C3. Extra photos + infobox specs** (~70k): `wiki-candidates` for these brands. Check that `ingest:generations` / `ingest:wikispecs` follow the alias (`scripts/src/generations.ts:121`). If they do, run them for these models and re-export their seed CSVs. If not, note the gap in the plan doc and do not force it.
 
 ### D. Family names
