@@ -117,6 +117,11 @@ describe('partner key tier (Postgres)', () => {
     expect(await statuses(3, () => get(address, key, '/api/plate/stub'))).toEqual([200, 200, 429])
   })
 
+  it('gives a made-up key no way around the limits of a lookup route', async () => {
+    const address = nextIp()
+    expect(await statuses(3, () => get(address, 'nonsense', '/api/plate/stub'))).toEqual([200, 200, 429])
+  })
+
   it('refuses unknown, malformed, revoked and deletion-scheduled keys with 401', async () => {
     const address = nextIp()
     const revoked = await makeKey()
