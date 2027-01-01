@@ -283,6 +283,17 @@ describe('productionSpan in other editions', () => {
     })
   })
 
+  it('reads the uk bus and vehicle cards, including the open ends', () => {
+    const bus = (years: string): string =>
+      `{{Характеристики автобуса\n|Випуск, роки = ${years}\n|Місць для сидіння = 25\n}}`
+    expect(productionSpan(bus('[[2008]] — [[2014]]<br/>[[2017]] — [[2023]]'))).toEqual({ from: 2008, to: 2023 })
+    expect(productionSpan(bus('з [[2012]]'))).toEqual({ from: 2012, to: null })
+    expect(productionSpan('{{Картка:Автомобіль\n|виробництво = [[1998]] — даний час\n}}')).toEqual({
+      from: 1998,
+      to: null
+    })
+  })
+
   it('reads the de Motorrad Produktion von / bis pair', () => {
     const page = [
       '{{Infobox Motorrad',

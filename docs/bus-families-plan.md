@@ -11,10 +11,13 @@ ua-export.com is the УкравтоЭкспорт reseller shop: WooCommerce, ~8
 
 ## Status (2027-01-01)
 
-- Done: A1-A4, B1, B3, C1, C2, D1, D2, D3, D4, E1, E2 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
-- Open: C3 (independent).
-- Prod: the D3 chip, the D4 preview text and the wiki text fallback arrive with the next push to main; checks are the PLAN.md "After deploy" boxes.
-- No new cron job: aliases and family names are code, the live API fetches a missing photo or text on first view, and the C1 / C2 seed was a one-off. Only the nightly `wiki-candidates` job touches extra photos (see C3).
+- Done: A1-A4, B1, B3, C1, C2, C3, D1, D2, D3, D4, E1, E2 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
+- Open: only the PLAN.md "After deploy" boxes.
+- Prod: the D3 chip, the D4 preview text, the wiki text fallback and C3 arrive with the next push to main; checks are the PLAN.md "After deploy" boxes.
+- **When C3 reaches the VPS**, after the `deploy-api` and `deploy-ingest` runs of that push are green (commands in `docs/deploy.md`):
+  1. "Generation chains and Wikipedia specs": count both tables, run `generations-seed`, then `wikispecs-seed`, purge `carsua.app/api/generations` and `carsua.app/api/wikispecs`, check a `МАЗ 437041` card.
+  2. "Extra photos scanned before the bus aliases": `SELECT`, then `DELETE`. Nothing else to run: the nightly job rescans.
+- No new cron job: aliases and family names are code, the live API fetches a missing photo or text on first view, and the C1 / C2 and C3 seeds are run by hand. Only the nightly `wiki-candidates` job touches extra photos (see C3).
 - D3: the chip is hidden when the name repeats the brand, so ЕТАЛОН cards show none.
 - Owner check still open: the two wrong wiki rows on prod (PLAN.md "After deploy" box).
 
@@ -119,8 +122,16 @@ Notes for B and C:
 - Two old `lead` rows from the pre-C1 bug (`рута 20` rue plant, `богдан df-30` logo) were deleted and redone locally (now `not_found`); prod needs the step in `docs/deploy.md` "Wrong wiki photos on prod".
 - Ataman A092 rows mostly show Bogdan-badged A092 buses: Commons matching checks the model code, not the brand.
 
-- [ ] **C3. Extra photos + infobox specs** (~70k): `wiki-candidates` for these brands. Check that `ingest:generations` / `ingest:wikispecs` follow the alias (`scripts/src/generations.ts:121`). If they do, run them for these models and re-export their seed CSVs. If not, note the gap in the plan doc and do not force it.
+- [x] **C3. Extra photos + infobox specs** (~70k): `wiki-candidates` for these brands. Check that `ingest:generations` / `ingest:wikispecs` follow the alias (`scripts/src/generations.ts:121`). If they do, run them for these models and re-export their seed CSVs. If not, note the gap in the plan doc and do not force it.
   - `wiki-candidates` already follows the alias, but skips a model already scanned with the current `PAINT_ALGO` and has no rescan flag: models of these brands scanned before the alias rules (locally or on prod) keep their old result until their `registry.wiki_image_candidate_scan` rows are removed.
+
+**C3 result (2027-01-01):**
+
+- Both spec ingests follow the alias, and the card lookup resolves it. БАЗ А079 / 2215, Богдан A091 / A092 and Ataman A092 / D093 already had rows (also served by prod).
+- Added with uk title pins: Рута 25 (2008-2023), МАЗ-4370 (1998-), Ataman A093 (2012-), Богдан A093 (2009-2012). The parser now reads the uk year fields («Випуск, роки», «виробництво») and open ends («з 2012», «даний час»). The matcher takes Богдан `093…` to A093. Seeds re-exported (1 217 generations, 1 207 spec rows; no old line changed).
+- Seeds had no VPS loader: new manual jobs `generations-seed` / `wikispecs-seed`.
+- Extra photos: nightly VPS job only. Local scan table holds no rows for these brands; the prod `SELECT` / `DELETE` is in `docs/deploy.md`. The local dry run (one model per brand) **did not get through**: Commons answered `cirrussearch-too-busy-error` to every search. A failed search is not marked scanned, so the nightly job retries it.
+- Gaps: only МАЗ-4370 got specs (the spec parser does not read the uk bus card «Характеристики автобуса»), so the three other new rows show nothing on a card yet. Ataman `a-09306`-style codes do not reach the A093 row. A re-ingest of Богдан A092 would close its open end at 2015 (`--dry-run` only; row kept).
 
 ### D. Family names
 

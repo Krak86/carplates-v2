@@ -17,6 +17,8 @@ scripts/seed-data/*
 !scripts/seed-data/fi-vehicle-stats.csv.gz
 !scripts/seed-data/fuel-real-world.csv.gz
 !scripts/seed-data/wiki-images.csv.gz
+!scripts/seed-data/model-generations.csv.gz
+!scripts/seed-data/wikispecs.csv.gz
 !scripts/seed-data/ai-corpus
 services
 apps/wp-carsua

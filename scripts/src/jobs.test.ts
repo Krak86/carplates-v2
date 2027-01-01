@@ -19,6 +19,8 @@ describe('jobs', () => {
     expect(isJobName('rdw-recalls')).toBe(true)
     expect(isJobName('ca-recalls')).toBe(true)
     expect(isJobName('wiki-paint')).toBe(true)
+    expect(isJobName('generations-seed')).toBe(true)
+    expect(isJobName('wikispecs-seed')).toBe(true)
     expect(isJobName('toString')).toBe(false)
     expect(isJobName('nope')).toBe(false)
   })

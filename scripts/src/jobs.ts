@@ -46,6 +46,13 @@ export const JOBS = {
     command: 'tsx src/wiki-images.ts --from-csv seed-data/wiki-images.csv.gz --keep-ok',
     timeoutMin: 20
   },
+  // Manual only (no cron entry): load the committed generation chains and Wikipedia specs after they were scraped and reviewed locally.
+  // Each REPLACES its whole table (registry.model_generations / model_spec_wiki; nothing else writes them), so run generations first.
+  'generations-seed': {
+    command: 'tsx src/generations.ts --from-csv seed-data/model-generations.csv.gz',
+    timeoutMin: 5
+  },
+  'wikispecs-seed': { command: 'tsx src/wikispecs.ts --from-csv seed-data/wikispecs.csv.gz', timeoutMin: 5 },
   // Manual only (no cron entry), safe after every deploy: loads the 3dtuning / oem-links / alarm-history seed CSVs (baked into the image) into
   // the tables that are still EMPTY; a table with rows is skipped.
   'seed-if-empty': { command: 'tsx src/seed-if-empty.ts', timeoutMin: 5 },

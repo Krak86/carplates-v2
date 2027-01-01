@@ -150,7 +150,7 @@ pnpm ingest:wanted-history   # stolen.in.ua history backfill of FOUND cars (see 
 pnpm ingest:wanted-history:csv   # load the committed seed (seed-data/wanted-history{,-ids,-pages}.csv.gz) instead of re-scraping stolen.in.ua (hours)
 pnpm export:wanted-history:csv   # re-dump the scraped rows + resume tables to those CSVs - run after every real backfill
 pnpm ingest:generations   # car generations (Wikidata + Wikipedia) for the top 300 registry models -> registry.model_generations; ~10 min, cached in scripts/.data/generations/. --limit N, --only "brand model", --dry-run (prints table + coverage), --refresh. Chip via GET /api/generations
-pnpm ingest:generations:csv   # load the committed seed (seed-data/model-generations.csv.gz) — part of ingest:ratings:csv
+pnpm ingest:generations:csv   # load the committed seed (seed-data/model-generations.csv.gz) — part of ingest:ratings:csv. On the VPS: `run-ingest.sh generations-seed`, then `wikispecs-seed`
 pnpm export:generations:csv   # re-dump the table to that CSV — run after every real re-ingest
 pnpm ingest:brand-origin   # vehicle origin (ORIGIN_PLAN.md): Wikidata (CC0) brand country / founded / HQ / ownership -> registry.brand_origin_period + brand_ownership, keyed on brandSlug(); cached in scripts/.data/brand-origin/. --report (no write), --dry-run, --refresh, --top N, --show skoda,volvo. Overrides: scripts/src/brand-origin-overrides.ts
 pnpm ingest:brand-pronounce   # brand pronunciation (docs/brand-pronounce-plan.md): Wikipedia en/uk/ru lead wikitext + scripts/src/brand-pronounce-overrides.csv -> registry.brand_pronunciation for every catalog make; cached in scripts/.data/brand-pronounce/; --dry-run / --refresh. Probe: pnpm --filter @carplates/scripts brand-pronounce:probe [--list].

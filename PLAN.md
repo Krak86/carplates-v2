@@ -2381,13 +2381,15 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 
 ## Bus families БАЗ / Еталон: wiki photos + family names (plan 2026-12-17)
 
-`АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md). Done: A1, A2, A3, A4, B1, B3, C1, C2, D1, D2, D3, D4, E1, E2. Open: C3. Write-up: plan-done "Bus families".
+`АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md). Done: A1, A2, A3, A4, B1, B3, C1, C2, D1, D2, D3, D4, E1, E2, C3. Nothing open but the "After deploy" boxes. Write-up: plan-done "Bus families".
 
-- [x] A research report (A1-A4) · [x] B wiki aliases (B1, B3; B2 skipped) · [ ] C re-scrape photos and specs (C1-C3) · [x] D family-name chip and link-preview text (D1-D4) · [x] E browser check and docs (E1-E2)
+- [x] A research report (A1-A4) · [x] B wiki aliases (B1, B3; B2 skipped) · [x] C re-scrape photos and specs (C1-C3) · [x] D family-name chip and link-preview text (D1-D4) · [x] E browser check and docs (E1-E2)
 - [x] After deploy (C1 + C2 photos): `wiki-images-seed` run on the VPS, `АІ4852ОО` shows a photo on prod (2027-01-01).
 - [ ] After deploy (E1 wiki text fallback, D3 chip; `api` + `web`): purge the Cloudflare cache by prefix `carsua.app/api/wiki`, then check that `/АІ4852ОО` shows the Wikipedia intro under "About this vehicle" and the «Еталон» chip. No re-fetch and no new seed run (`wiki-images-seed` is done).
 - [ ] After deploy (D4, `api`): the link preview (description) of `carsua.app/АІ4852ОО` reads `БАЗ А079.14 «Еталон»`. No Cloudflare purge: plate pages are sent `no-cache`. A messenger may keep its old preview (Telegram: refresh it in `@WebpageBot`).
 - [ ] After deploy (owner, on the VPS): run the `SELECT` in [docs/deploy.md](docs/deploy.md) "Wrong wiki photos on prod"; if it lists rows, run the `DELETE` there and purge the Cloudflare prefix `carsua.app/api/wiki`.
+- [ ] After deploy (C3, owner, on the VPS; `ingest` + `api`): [docs/deploy.md](docs/deploy.md) "Generation chains and Wikipedia specs": count, `generations-seed`, `wikispecs-seed`, purge; a `МАЗ 437041` card shows the specs section.
+- [ ] After deploy (C3, owner, on the VPS): [docs/deploy.md](docs/deploy.md) "Extra photos scanned before the bus aliases": `SELECT`, then `DELETE`; after a few nights check that the `wiki-candidates` log has no Commons errors for those models.
 
 ## Rules / skills compliance audit (2026-12-18): owner checks left
 
