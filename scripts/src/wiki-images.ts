@@ -53,7 +53,6 @@ import {
   titleMentionsModel,
   wikiImageKey,
   wikiImageRowValues,
-  wikiSearchName,
   wikipediaSearchUrl
 } from '@carplates/shared'
 import type {
@@ -72,7 +71,7 @@ import { inArray, sql } from 'drizzle-orm'
 
 import { FailureLog } from './wiki-images-failures.js'
 import type { FailureStage } from './wiki-images-failures.js'
-import { planYears, resolveYearImage } from './wiki-images-plan.js'
+import { cacheQueryTag, planYears, resolveYearImage, searchName } from './wiki-images-plan.js'
 import type { YearPlan } from './wiki-images-plan.js'
 
 const DATA_DIR = join(import.meta.dirname, '..', '.data', 'wiki-images')
@@ -227,15 +226,10 @@ type Work = {
 type Stats = { ok: number; notFound: number; failed: number; rows: number }
 
 /** What Commons / Wikipedia are searched for: the registry name, or its alias (factory index → marketing name). */
-const searchOf = (g: ModelGroup): { brand: string; model: string; leadQuery: string; aliased: boolean } => {
-  const alias = wikiSearchName(g.brand, g.model)
-  return alias
-    ? { ...alias, aliased: true }
-    : { brand: g.brand, model: g.model, leadQuery: `${g.brand} ${g.model}`, aliased: false }
-}
+const searchOf = (g: ModelGroup): ReturnType<typeof searchName> => searchName(g.brand, g.model)
 
 const slug = (g: ModelGroup): string =>
-  `${`${g.brand}__${g.model}`.replace(/[^a-z0-9]+/g, '-').slice(0, 80)}-${createHash('sha1').update(groupId(g.brand, g.model)).digest('hex').slice(0, 8)}${searchOf(g).aliased ? '-alias' : ''}`
+  `${`${g.brand}__${g.model}`.replace(/[^a-z0-9]+/g, '-').slice(0, 80)}-${createHash('sha1').update(groupId(g.brand, g.model)).digest('hex').slice(0, 8)}${cacheQueryTag(g.brand, g.model)}`
 
 function readCache<T>(kind: string, g: ModelGroup, refresh: boolean): T | undefined {
   const path = join(DATA_DIR, kind, `${slug(g)}.json`)
@@ -640,7 +634,7 @@ async function main(): Promise<void> {
         const due = row?.status === 'failed' && (args.all || !row.nextRetryAt || row.nextRetryAt.getTime() <= now)
         return due || retryIds.has(groupId(g.brand, g.model))
       }
-      if (args.aliased) return !!wikiSearchName(g.brand, g.model) && (args.refresh || row?.status !== 'ok')
+      if (args.aliased) return searchOf(g).aliased && (args.refresh || row?.status !== 'ok')
       if (g.total < args.minCars) return false
       if (args.retryNotFound) return row?.status === 'not_found'
       if (args.refresh || !row) return true

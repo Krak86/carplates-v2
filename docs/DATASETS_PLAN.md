@@ -1040,7 +1040,7 @@ Stage J "Wiki / model normalization state" list). Every new model-keyed source w
 - **M2 — feed the matcher.** `vdbCandidateKeys` / `matchVdbModel` try the family (so `ЗАЗ|lanos` hits the same VehiclesDB / RDW / recall row as `Daewoo|lanos`).
   Measure before / after with `stats_vdb` coverage and the RDW match count; a changed number needs an explanation, not a shrug. Keep "a miss hides the section".
 - **M3 — cheap photo rules** from the verified `not_found` list: Geely `jl7162`, ZAZ `t13010`, Chrysler `gr.voyager`, Citroen `c1sx` → C1, Skoda `octavia a8`; then
-  `--aliased` pre-warm, re-export `wiki-images.csv.gz`, delete the brand's `-alias` cache files first (cache is not keyed by the query). Re-run
+  `--aliased` pre-warm, re-export `wiki-images.csv.gz` (no cache files to delete first: the cache name carries the query). Re-run
   `pnpm wiki-images:coverage` and note the new figure (now 99.1 % of cars / 88.0 % of groups).
 - **M4 — stats grouping (separate step, optional).** Group `stats_by_model` by family (Lanos is 63 raw pairs / 335,210 cars): a new migration + `pnpm db:refresh-stats`
   (slow, ~15+ min) + `pnpm db:refresh-derived`. Raw rows stay keyed by raw brand/model; the family is an extra column or a view, never a rewrite. Ask the owner before

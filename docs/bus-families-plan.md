@@ -87,12 +87,22 @@ Notes for B and C:
 
 **Run notes for C1 / C2 (checked in `wiki-images.ts`, 2027-01-01):**
 
-- `--aliased` picks every aliased model of the brand whose stored row is not `ok` (`not_found` included, whatever `next_retry_at` says; `--min-cars` is ignored). So **do not pass `--refresh`**: it redoes the `ok` rows too and may replace good photos.
+- `--aliased` picks every renamed model of the brand (a model only repeated in the brand does not count) whose stored row is not `ok` (`not_found` included, whatever `next_retry_at` says; `--min-cars` is ignored). So **do not pass `--refresh`**: it redoes the `ok` rows too and may replace good photos.
 - `--brand X` also takes "X model" brands (`баз  а079.14`). `--all-kinds` is required: buses and trucks are not passenger cars.
 - Wikipedia answered HTTP 429 to quick ad-hoc API calls during B3: keep `--rps 1` or lower, and check `scripts/.data/wiki-images/failed.json` afterwards (`--retry-failed`).
 
-- [ ] **C1. БАЗ photos** (~40k; ЕТАЛОН has no alias since B2 was skipped): count the brand's rows by status, then `pnpm ingest:wiki-images --aliased --all-kinds --brand баз --rps 1` (`--dry-run` first). Compare the counts with SQL, then `pnpm export:wiki-images:csv`.
+- [x] **C1. БАЗ photos** (~40k; ЕТАЛОН has no alias since B2 was skipped): count the brand's rows by status, then `pnpm ingest:wiki-images --aliased --all-kinds --brand баз --rps 1` (`--dry-run` first). Compare the counts with SQL, then `pnpm export:wiki-images:csv`.
+
+**C1 result (2027-01-01):** all 84 aliased БАЗ models have an `ok` model row (before: 4 `ok`, 5 `not_found`); CSV re-exported. Most А079 rows share one lead photo (the en article's Фастів-Київ bus), some have a Commons А079.07 / .24 photo, new 2215 rows have `BAZ Delfin.jpg`. Each distinct new file was looked at.
+
+- Fixed on the way: a model repeated in the brand (`баз  т713.22`) counted as an alias, so any Cyrillic article vouched for it (factory logo, a Богдан bus). `--aliased` now takes renames only (`searchName`).
+- Fixed too: the response cache ignored the query, so pre-rule answers were reused (a route map for `а079.14 пе`). The cache file name now carries the query.
+- Commons answers `cirrussearch-too-busy-error` often; it is stored as 400 and not retried in-run. Re-run the same command (`--rps 0.5`) until `0 failed`.
+
 - [ ] **C2. B3 families' photos** (~40k): the same steps, one brand at a time: `богдан` (also picks the VAZ-badged Богдан cars that have no photo), `ataman`, `рута`, `маз`. `рута 25` rows that are already `ok` are skipped.
+  - Skipped `ok` rows may hold a wrong photo from an earlier run (same two bugs as in C1): look at the brand's `origin = 'lead'` images too, not only the new ones.
+  - Look at each distinct new image file (group the new `ok` rows by `image_url`), not a random sample of rows.
+  - No `-alias` cache files need deleting first: the cache name carries the query now.
 - [ ] **C3. Extra photos + infobox specs** (~70k): `wiki-candidates` for these brands. Check that `ingest:generations` / `ingest:wikispecs` follow the alias (`scripts/src/generations.ts:121`). If they do, run them for these models and re-export their seed CSVs. If not, note the gap in the plan doc and do not force it.
 
 ### D. Family names
