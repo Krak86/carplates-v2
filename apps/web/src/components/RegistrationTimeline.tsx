@@ -7,6 +7,10 @@ import type { TFunction } from 'i18next'
 
 import CopyButton from '@/components/CopyButton'
 import InfoPopover from '@/components/InfoPopover'
+import MarketFlag from '@/components/MarketFlag'
+import { formatRecallDate } from '@/components/RdwRecalls.helpers'
+import { groupRecalls, mergeMarkers, timelineRecalls } from '@/components/RegistrationTimeline.helpers'
+import type { RecallGroup, TimelineMarker, TimelineRecall } from '@/components/RegistrationTimeline.helpers'
 import Timeline from '@/components/Timeline'
 import type { TimelineItem } from '@/components/Timeline'
 import {
@@ -21,8 +25,8 @@ import {
   timelineLots
 } from '@/components/ua-auctions/helpers'
 import { cn } from '@/lib/cn'
-import { toIntlLocale } from '@/lib/intl'
-import { auctionLotsQuery, wantedQuery } from '@/lib/queries'
+import { htmlLang, toIntlLocale } from '@/lib/intl'
+import { auctionLotsQuery, caRecallsQuery, nhtsaRecallsQuery, rdwRecallsQuery, wantedQuery } from '@/lib/queries'
 import { depMapsUrl } from '@/lib/maps'
 import { type OperCategory, operCategory, operInfoKey } from '@/lib/oper-info'
 import { plateRegionLabel } from '@/lib/plate-region'
@@ -49,37 +53,21 @@ type Props = {
   currentPlate?: string
   /** Plate / VIN to look up Ukrainian auction lots for; each lot becomes a marker among the operations. Omit for none. */
   auctionKeys?: { plate: string | null; vin: string | null }
+  /**
+   * Model to show dated recall campaigns for: the same brand / model / year the card's recall section gets, so both
+   * share one cache. Omit for none.
+   */
+  recallCar?: { brand: string | null; model: string | null; year: number | null }
 }
 
-/** Puts each lot marker into the action items at its position (`at` = index in the action list, ascending after the sort). */
 /** A lot sold without an auction (Prozorro) has no date, so it gets the wording without a month. */
 function timelineKey(lot: AuctionLot, dated: boolean): string {
   const kind = lot.sold ? 'sold' : lot.status === OPEN_STATUS ? 'open' : 'notSold'
   return `uaAuctions.timeline.${dated || kind === 'open' ? kind : `${kind}Undated`}`
 }
 
-function mergeLots(items: TimelineItem[], lots: readonly { at: number; item: TimelineItem }[]): TimelineItem[] {
-  const merged = [...items]
-  ;[...lots]
-    .sort((a, b) => a.at - b.at)
-    .forEach((l, i) => {
-      merged.splice(l.at + i, 0, l.item)
-    })
-  return merged
-}
-
-/** Where a dated marker goes in a newest-first list: above the first action registered on or before `day` (a full date or a month). */
-function insertIndex(actions: readonly Registration[], day: string | null): number {
-  const at = actions.findIndex(a => !!a.dReg && !!day && a.dReg.slice(0, day.length) <= day)
-  return at === -1 ? actions.length : at
-}
-
 /** Wanted-list events of this plate / VIN as timeline markers: put on the list (taking date) and, once known, taken off. */
-function wantedMarkers(
-  data: WantedResponse | undefined,
-  t: TFunction,
-  locale: string
-): { day: string | null; item: TimelineItem }[] {
+function wantedMarkers(data: WantedResponse | undefined, t: TFunction, locale: string): TimelineMarker[] {
   const fmt = (iso: string): string => new Date(iso).toLocaleDateString(locale)
   const events: { id: string; icon: string; key: string; iso: string | null }[] = []
 
@@ -111,13 +99,61 @@ function wantedMarkers(
     }))
 }
 
+/** Recall campaigns as timeline markers. They match the model, not this car, and the wording says so. */
+function recallMarkers(groups: readonly RecallGroup[], t: TFunction, locale: string): TimelineMarker[] {
+  const line = (r: TimelineRecall): ReactNode => (
+    <>
+      <MarketFlag market={r.market} className="inline-block h-3 w-4" />{' '}
+      <span className="sr-only">{t(`recalls.market.${r.market}`)}: </span>
+      {r.labelKey ? t(r.labelKey) : (r.text ?? '-')}
+    </>
+  )
+
+  return groups.map(group => {
+    const [first, ...rest] = group.recalls
+    return {
+      day: group.date,
+      item: {
+        key: `recall-${group.id}`,
+        highlight: false,
+        content:
+          first && rest.length === 0 ? (
+            <div className="text-sm">
+              <span aria-hidden>📣</span>{' '}
+              <span className="font-medium">
+                {t('recalls.timeline.one', { date: formatRecallDate(first.date, locale) })}
+              </span>
+              <div className="text-[var(--color-muted)]">{line(first)}</div>
+            </div>
+          ) : (
+            <details className="text-sm">
+              <summary className="cursor-pointer">
+                <span aria-hidden>📣</span>{' '}
+                <span className="font-medium">
+                  {t('recalls.timeline.group', { count: group.recalls.length, year: group.date.slice(0, 4) })}
+                </span>
+              </summary>
+              <ul className="mt-1 space-y-1 text-[var(--color-muted)]">
+                {group.recalls.map(r => (
+                  <li key={r.id}>
+                    {formatRecallDate(r.date, locale)} · {line(r)}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )
+      }
+    }
+  })
+}
+
 /**
  * Registration actions as a shipping-style vertical timeline: a point + connecting arrow per step.
  * `actions` arrives newest-first (the API's history order) and is rendered in that order, latest on
  * top — but the connecting arrows point up, since that's the direction the dates actually run in
  * (each step is newer than the one below it).
  */
-export default function RegistrationTimeline({ actions, currentPlate, auctionKeys }: Props): ReactNode {
+export default function RegistrationTimeline({ actions, currentPlate, auctionKeys, recallCar }: Props): ReactNode {
   const { t, i18n } = useTranslation()
   const keys = auctionKeys ?? { plate: null, vin: null }
   const lots =
@@ -125,9 +161,16 @@ export default function RegistrationTimeline({ actions, currentPlate, auctionKey
   const wanted = useQuery({ ...wantedQuery(keys.plate, keys.vin), enabled: !!keys.plate || !!keys.vin }).data
   const locale = toIntlLocale(i18n.language)
 
-  const lotItems = timelineLots(lots).map(lot => ({
-    at: insertIndex(actions, lotMonthOf(lot)),
-    lot,
+  const [brand, model, year] = [recallCar?.brand ?? '', recallCar?.model ?? '', recallCar?.year ?? null]
+  const hasBrand = !!(brand && model)
+  const hasModel = hasBrand && !!year
+  const rdw = useQuery({ ...rdwRecallsQuery(brand, model), enabled: hasBrand }).data
+  const nhtsa = useQuery({ ...nhtsaRecallsQuery(brand, model, year ?? 0), enabled: hasModel }).data
+  const ca = useQuery({ ...caRecallsQuery(brand, model, year ?? 0), enabled: hasModel }).data
+  const recalls = timelineRecalls({ rdw, nhtsa, ca }, year, htmlLang(i18n.language) ?? 'en')
+
+  const lotMarkers: TimelineMarker[] = timelineLots(lots).map(lot => ({
+    day: lotMonthOf(lot),
     item: {
       key: `lot-${lotKey(lot)}`,
       highlight: lot.sold,
@@ -170,7 +213,8 @@ export default function RegistrationTimeline({ actions, currentPlate, auctionKey
   return (
     <Timeline
       arrows="up"
-      items={mergeLots(
+      items={mergeMarkers(
+        actions,
         actions.map((action, index) => {
           // Foreign/transit prefixes and plateless (2026+) rows have no oblast match — say so rather than going blank.
           const region = plateRegionLabel(action.plate, t, i18n.language)
@@ -188,6 +232,8 @@ export default function RegistrationTimeline({ actions, currentPlate, auctionKey
 
           return {
             key: `${action.dReg}-${action.operCode}`,
+            // Explicit: a marker newer than the latest operation must not leave it without the "current" dot.
+            highlight: index === 0,
             content: (
               <>
                 <div className="flex items-center justify-between gap-4">
@@ -288,7 +334,7 @@ export default function RegistrationTimeline({ actions, currentPlate, auctionKey
             )
           }
         }),
-        [...lotItems, ...wantedMarkers(wanted, t, locale).map(m => ({ at: insertIndex(actions, m.day), item: m.item }))]
+        [...lotMarkers, ...wantedMarkers(wanted, t, locale), ...recallMarkers(groupRecalls(recalls), t, locale)]
       )}
     />
   )

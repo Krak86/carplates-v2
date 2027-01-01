@@ -39,6 +39,9 @@ export const JOBS = {
   // Upserts (ON CONFLICT DO UPDATE), safe to repeat; the VPS has no pnpm, so this is the VPS twin of ingest:traficom:csv / ingest:obfcm:csv.
   'traficom-seed': { command: 'tsx src/traficom.ts --from-csv seed-data/fi-vehicle-stats.csv.gz', timeoutMin: 10 },
   'obfcm-seed': { command: 'tsx src/obfcm.ts --from-csv seed-data/fuel-real-world.csv.gz', timeoutMin: 10 },
+  // Manual only (no cron entry): upserts the committed EPA / EEA fuel reference CSV (~4 MB gz) — needed once after migration 0126 so
+  // the city / highway columns get values; the VPS twin of ingest:fuel:csv.
+  'fuel-seed': { command: 'tsx src/fuel-economy.ts --from-csv seed-data/fuel-economy.csv.gz', timeoutMin: 20 },
   // Manual only (no cron entry): loads the committed wiki-images CSV (~2 MB gz, baked into the image) into the already filled
   // registry.wiki_image after photos were fetched locally, so the VPS makes no Wikimedia requests. `--keep-ok`: a photo the live API
   // stored is never replaced by a `not_found` row. Safe to repeat; the VPS twin of ingest:wiki-images:csv.

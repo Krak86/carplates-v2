@@ -6,6 +6,13 @@ the car reviews/videos/3D/360°/press family, fuel-economy design notes, the Wik
 planned work stays in `PLAN.md`. When an item finishes, move its write-up here
 and leave a one-line ✅ entry in the PLAN.md backlog.
 
+## Atom feed, steps 1-3 (2027-01-01)
+
+- `/feed.xml` (`?lang=`): release days with `new` items and the `/read` guides, newest 50. No migration or ingest. Conventions: features-reference "Sitemap, robots and rate limits".
+- Guide publish dates and leads moved from the web to `packages/shared/src/guides.ts`.
+- `/releases#<date>` now opens that month and scrolls to the day. `atom_feed` left the `/features` list.
+- Not built: monthly stats post (step 4), auction lots and data-freshness items (step 5).
+
 ## NHTSA recalls and complaints offline (2026-12-31)
 
 Why: on 2026-12-16 api.nhtsa.gov answered in 5-30 s or 502/504, the 10 s timeout turned that into 502, the web blocks hid, and the in-memory cache was lost on each restart.
@@ -5805,3 +5812,31 @@ Plan and per-step notes: [bus-families-plan.md](bus-families-plan.md). Started f
 
 - `/features` list: removed the two built items (AI chat, model photos) and reworded five partly built ones to what is left; 12 rows.
 - Ordered plan for the rest: `docs/whats-next-plan.md`.
+
+## Seller's mileage check (2027-01-01)
+
+- `FiMileage.tsx`: a "seller says N km" field under the median (result card and catalog model pages) says below, within or above the middle half (p25-p75) of Finnish inspection readings; hidden without p25 / p75.
+- Pure helpers `parseKm` / `kmVerdict` in `FiMileage.helpers.ts`, tested. No API change; the number stays in component state. `mileage_check` left the `/features` list.
+
+## Home page counters (2027-01-01)
+
+- `components/HomeCounters.tsx`: one lazy line on the home page (registry records, number of sources, month the data runs up to), linking to `/data-status`. From `GET /api/data-status`; no API change. Tested.
+- The slot has a fixed minimum height, so nothing moves while loading or after a failed request (it stays empty). `trust_counters` left the `/features` list.
+
+## Recalls in the car's timeline (2027-01-01)
+
+- `RegistrationTimeline` (plate history and the VIN page's registry history) now places dated recall campaigns of RDW, NHTSA and Transport Canada among the operations, worded "recall for this model". Up to 3 campaigns are separate steps; more are grouped into one expandable step per calendar year.
+- Pure helpers `timelineRecalls` / `groupRecalls` / `mergeMarkers` in `RegistrationTimeline.helpers.ts`, tested. Undated campaigns are left out. No API change. `car_timeline` left the `/features` list.
+
+## City / highway consumption chip (2027-01-01)
+
+Header chip from the EPA `city08` / `highway08` columns, previously dropped (migration 0126, `selectFuelCityHighway`, `FuelSplitChip`). EEA and the RDW open data publish only the combined figure, so there is no split for cars without a close US twin. Strict matching (fuel, powertrain, engine size) gives 3.48M of 13.37M passenger cars (26.1 %).
+
+## Docs sync, release notes and About (2027-01-01)
+
+Covers everything since the previous sync (`5c9d7b43`, 2026-12-31). Per-feature write-ups were already in place.
+
+- About: features "home counters", "recalls in the history", "city / highway consumption", "mileage check", "bus family names" (brief + detail); the compare text matches the mirrored layout; NHTSA, EPA and Traficom source texts updated. No new data source since the last sync (Koleya 67 was added with its feature).
+- Releases (2027-01-01, v2.2262): bus and truck photos, the About update; MAZ-4370 specs is now `data` and the bus link preview `improved`, so they are not mailed as new features.
+- README: history checks, NHTSA bulk files, bus families, Atom feed.
+- `CLAUDE.md`: two pointers that load on their own were removed.

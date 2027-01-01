@@ -12,7 +12,7 @@ ua-export.com is the УкравтоЭкспорт reseller shop: WooCommerce, ~8
 ## Status (2027-01-01)
 
 - Done: A1-A4, B1, B3, C1, C2, C3, D1, D2, D3, D4, E1, E2 (B2 skipped). C1 / C2 photos are seeded on prod; `/АІ4852ОО` shows one.
-- Open: only the PLAN.md "After deploy" boxes. The prod checks and the C3 seeds were done on 2027-01-01; the notes below predate that.
+- Open: only the PLAN.md "After deploy" boxes. The prod checks and the C3 seeds were done on 2027-01-01; the notes below predate that. Wrong photos deleted and extra-photo scan marks cleared the same day; left: check the `wiki-candidates` log after a few nights.
 - Prod: the D3 chip, the D4 preview text, the wiki text fallback and C3 arrive with the next push to main; checks are the PLAN.md "After deploy" boxes.
 - **When C3 reaches the VPS**, after the `deploy-api` and `deploy-ingest` runs of that push are green (commands in `docs/deploy.md`):
   1. "Generation chains and Wikipedia specs": count both tables, run `generations-seed`, then `wikispecs-seed`, purge `carsua.app/api/generations` and `carsua.app/api/wikispecs`, check a `МАЗ 437041` card.

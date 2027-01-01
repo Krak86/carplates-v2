@@ -411,6 +411,7 @@ Snapshot of what's actually next, split from what still needs a decision
 before it's buildable. Not a phase — items here get folded into Phases 2-5
 above once scoped, or dropped if research says no.
 
+- ✅ **Atom feed `/feed.xml` (2027-01-01)** - releases and guides per language; monthly stats post still open, see "Atom feed" below and plan-done.
 - ✅ **Home blocks, brand line, quiz full screen (2026-10-31)** - see plan-done "Home blocks, brand line, quiz full screen".
 - ✅ **Upload size limits (2026-12-21)** - see plan-done "Upload size limits, one named range per solution".
 - ✅ **Property-based fuzz tests (2026-12-21)** - `fast-check` in shared + api, first finding fixed (invisible characters in a pasted plate); see plan-done "Property-based fuzz tests, immune memory". Open (optional): a weekly random-seed fuzz run in `security.yml`.
@@ -906,14 +907,14 @@ owner records come from paid insurer / police / dealer databases we do not have;
       Where: a new `ResultSummary.tsx` in `apps/web/src/components/`, rendered at the top of `ResultCard.tsx`; reuse each section's own query so nothing new is fetched; keep "no data" visibly different from "no problems".
       Wording rule as for MOT: never "this car is fine", only "nothing found in <source> on <date>".
       ✅ 2026-11-09: built as `ResultSummary.tsx` + `use-result-summary.ts`, see `docs/plan-done.md` "Result summary strip".
-- [ ] **2. "Typical mileage for this model and age" + odometer sanity check.** (2027-01-01: typical mileage by age is built from Finnish data, `FiMileage.tsx`; left: the "seller says N km" input, task 2 in `docs/whats-next-plan.md`.) carVertical draws the car's mileage against a typical-for-model line. We have pooled UK MOT mileage bands per model (`mot_stats`, see "UK MOT Common faults" in `docs/features-reference.md`).
+- [x] **2. "Typical mileage for this model and age" + odometer sanity check.** ✅ 2027-01-01: built from Finnish data (not UK MOT) in `FiMileage.tsx`, with the "seller says N km" check; see `docs/plan-done.md` "Seller's mileage check". carVertical draws the car's mileage against a typical-for-model line. We have pooled UK MOT mileage bands per model (`mot_stats`, see "UK MOT Common faults" in `docs/features-reference.md`).
       Where: a card in the MOT section (or the summary strip) with a typical band by age; an optional input "seller says N km" -> "below / within / above the typical range in UK inspections of this model". localStorage only, nothing sent.
       Caveats: UK market, model level, bands with < `MOT_MIN_BAND_TESTS` stay "not enough data".
-- [ ] **3. One timeline per car.** (2027-01-01: `RegistrationTimeline` already merges registry, wanted and auction lots; left: recalls.) carVertical's "Chronology" lists 8 dated events. Merge what we already have per plate / VIN: registry operation date, wanted record and found-wanted history (`stolen.in.ua`), SETAM / Prozorro lots, recalls by model year.
+- [x] **3. One timeline per car.** ✅ 2027-01-01: `RegistrationTimeline` merges registry, wanted, auction lots and dated recalls of the model; see `docs/plan-done.md` "Recalls in the car's timeline". Not built as a separate `VehicleTimeline` section. carVertical's "Chronology" lists 8 dated events. Merge what we already have per plate / VIN: registry operation date, wanted record and found-wanted history (`stolen.in.ua`), SETAM / Prozorro lots, recalls by model year.
       Where: a lazy `VehicleTimeline` section (`LazySection`, add its id to `sections` + `lib/share-section.ts`); pure merge helper in `helpers.ts` with a test; dates are what the source says, no guessing.
 - [ ] **4. CO2 class bar.** A 0 to 225+ g/km scale with a class badge (A to G, EU WLTP bands) next to the fuel badge, from `registry.fuel_economy` (EPA / EEA). Where: the existing fuel badge popover and `/fuel`. Check the band edges against the EU label rules before shipping.
 - [ ] **5. Depreciation curve with a "best time to sell" hint.** (2027-01-01: the value-by-age chart is built; left: the hint, research.) carVertical forecasts price by age. Ours would build on the value estimate (Belastingdienst BPM depreciation table) and the age of the car. **Check first:** listing prices from CarAPIS may only be shown to our own users and cached for days (About, `carapis`), so do not aggregate them into statistics.
-- [ ] **6. Trust counters on the home page.** carVertical shows "330M records, 1000 sources, 48 countries". Ours from `/data-status` and `/stats`: registry rows, number of sources, number of countries with data. Where: a one-line strip on the home page, loaded lazily, cached with the stats endpoints.
+- [x] **6. Trust counters on the home page.** ✅ 2027-01-01: registry records, number of sources and month of the latest data, linking to `/data-status` (`HomeCounters.tsx`, see `docs/plan-done.md` "Home page counters"). The number of countries with data was left out.
 - [ ] **7. Technical-inspection card.** carVertical shows "TO passed 04.2022, Poland". We only link out to the MVS HSC OTK protocol today; keep it a link-out unless an open dataset appears.
 - ⏳ **Not reusable (needs paid or private data):** damage diagram and repair-cost estimate, photos from past sales, odometer rollback verdict, ownership changes, taxi / rental / police checks (no open Ukrainian dataset known, not researched), factory option codes (no open decoder; NHTSA is US only).
 - **Gaps the page already lists** (`OUR_GAPS`): encumbrance check, registration history, owner count, accident history, odometer, history abroad, past sale ads, plate photo gallery (ties to the Platesmania item), commercial use, own listings.
@@ -2303,7 +2304,7 @@ Done: `/s/<plate|vin|alarms>/<section>` aliases (own preview + `og:url`, then SP
 - [ ] After deploy v2.1456 (owner): alarms links are now `/s/losses` and `/s/map` (old `/s/alarms/<section>` still served); share a fresh `/s/losses` in Telegram. A `/s/alarms/losses` that unfurled as the map was Telegram's own cache: prod returned the losses tags for it (checked with a Telegram UA)
 - [ ] Optional: per-section og cards for plate sections (today they reuse the plate card; a render per section multiplies the expensive card work)
 
-## Atom feed (idea 2026-11-21, plan only, nothing built)
+## Atom feed (steps 1-3 built 2027-01-01, awaiting deploy)
 
 Research result: worth it only as one small feed. The release log (`packages/shared/src/releases/<yyyy-mm>.ts`, ua/ru/en, tagged `new|improved|data|fix`) is already feed-shaped and `SeoController` (`apps/api/src/spa/`) already serves `/sitemap.xml` + `/robots.txt`, so no migration, ingest or seed CSV. Weakness: a releases-only feed goes quiet whenever no features ship, so it needs content that changes without a release.
 
@@ -2322,16 +2323,23 @@ Research result: worth it only as one small feed. The release log (`packages/sha
 - Path must NOT be under `/api/` (`robots.txt` has `Disallow: /api/`): e.g. `/feed.xml`, served by `SeoController`.
 - Atom, with a stable `id` per item; releases need a per-day anchor (`/releases#<date>`) and the page must scroll to it.
 - `<link rel="alternate" type="application/atom+xml">` in the page head per language; list it in the "Agent discovery" section.
-- Cache-Control + Cloudflare rule (see the matching `.claude/skills/` checklist "new `/api/*` endpoint (edge cache)", adapt for a non-`/api` route).
+- Cache-Control + Cloudflare rule (skill `nestjs-new-endpoint`, adapted for a non-`/api` route).
 - UI-visible strings: "-" not an em dash.
+
+**Checked 2027-01-01 (before step 1):**
+
+- The route goes next to `sitemap.xml` in `apps/api/src/spa/seo/seo.controller.ts`.
+- The guide list (`ARTICLES`, `GUIDE_META`) lives in `apps/web/src/routes/read/`: the API cannot import it. Move the feed fields to `packages/shared` (one source), do not copy them.
+- `apps/web/vite.config.ts` needs `/feed.xml` twice: the dev proxy (beside `/sitemap.xml`) and `navigateFallbackDenylist`, else the PWA answers it with `index.html`.
 
 **Steps:**
 
-- [ ] 1. Pure serializer (`apps/api/src/feed/`): releases + guides, XML escaping, `new`-items-only filter, tests
-- [ ] 2. Route in `SeoController`, per-language feeds, head `<link>`, release-day anchor on `/releases`
-- [ ] 3. Edge cache + docs (`features-reference.md` "Sitemap, robots and rate limits", `checklists.md` docs-after-feature, release entry + `LATEST_RELEASE_DATE`)
+- [x] (2027-01-01) 1. Pure serializer (`apps/api/src/feed/`): releases + guides, XML escaping, `new`-items-only filter, tests
+- [x] (2027-01-01) 2. Route in `SeoController`, per-language feeds, head `<link>`, release-day anchor on `/releases`
+- [x] (2027-01-01) 3. Edge cache + docs (`features-reference.md` "Sitemap, robots and rate limits", skill `docs-after-feature`); remove `atom_feed` from `UPCOMING_FEATURES` and its `paid.soon.atom_feed` strings
 - [ ] 4. Monthly stats post (generator shared with the digest mail if it fits)
 - [ ] 5. Optional: batched auction-lots item (own caching) and a data-freshness feed
+- [ ] After deploy (owner): in Cloudflare add the Cache Rule "Cache Atom feed" (`docs/deploy.md`), then `curl -sI https://carsua.app/feed.xml` twice shows `cf-cache-status: MISS` then `HIT`
 - [ ] After deploy (owner): validate the feed (W3C feed validator), subscribe in one reader, check `robots.txt` does not block it
 
 ## Admin logs (Vector + Loki + B2 archive) (plan 2026-11-26, steps 1-5 of 5 built)
@@ -2392,10 +2400,10 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 - [x] After deploy (C1 + C2 photos): `wiki-images-seed` run on the VPS, `АІ4852ОО` shows a photo on prod (2027-01-01).
 - [x] After deploy (E1 wiki text fallback, D3 chip; `api` + `web`): purge the Cloudflare cache by prefix `carsua.app/api/wiki`, then check that `/АІ4852ОО` shows the Wikipedia intro under "About this vehicle" and the «Еталон» chip. No re-fetch and no new seed run (`wiki-images-seed` is done).
 - [x] After deploy (D4, `api`): the link preview (description) of `carsua.app/АІ4852ОО` reads `БАЗ А079.14 «Еталон»`. No Cloudflare purge: plate pages are sent `no-cache`. A messenger may keep its old preview (Telegram: refresh it in `@WebpageBot`).
-- [ ] After deploy (owner, on the VPS): run the `SELECT` in [docs/deploy.md](docs/deploy.md) "Wrong wiki photos on prod"; if it lists rows, run the `DELETE` there (the edge cache expires in 24 h).
+- [x] After deploy (owner, on the VPS): run the `SELECT` in [docs/deploy.md](docs/deploy.md) "Wrong wiki photos on prod"; if it lists rows, run the `DELETE` there (the edge cache expires in 24 h). Done 2027-01-01: 2 rows deleted, `wiki-images-seed` re-run.
 - [x] After deploy (C3, owner, on the VPS; `ingest` + `api`): [docs/deploy.md](docs/deploy.md) "Generation chains and Wikipedia specs": count, `generations-seed`, `wikispecs-seed`, purge; a `МАЗ 437041` card shows the specs section. Done 2027-01-01: 1 217 / 1 207 rows, checked through the prod API.
-- [ ] After deploy (C3, owner, on the VPS): [docs/deploy.md](docs/deploy.md) "Extra photos scanned before the bus aliases": `SELECT`, then `DELETE`; after a few nights check that the `wiki-candidates` log has no Commons errors for those models.
-- [ ] After deploy (engine link markup, `ingest`): run `run-ingest.sh wikispecs-seed` once more ([docs/deploy.md](docs/deploy.md) "Generation chains and Wikipedia specs"); the `МАЗ 437041` engine line shows no address.
+- [ ] After deploy (C3, owner, on the VPS): [docs/deploy.md](docs/deploy.md) "Extra photos scanned before the bus aliases": `SELECT` and `DELETE` done 2027-01-01 (31 scan marks); after a few nights check that the `wiki-candidates` log has no Commons errors for those models.
+- [x] After deploy (engine link markup, `ingest`): run `run-ingest.sh wikispecs-seed` once more ([docs/deploy.md](docs/deploy.md) "Generation chains and Wikipedia specs"); the `МАЗ 437041` engine line shows no address. Done, checked through the prod API.
 
 ## Rules / skills compliance audit (2026-12-18): owner checks left
 
@@ -2463,3 +2471,10 @@ Details: `docs/plan-done.md`.
 After deploy:
 
 - [ ] Ask the chat "Статистика по краштестам. Кіасід." on prod: the answer names the page and the first link is `/safety`.
+
+## City / highway consumption chip (2027-01-01) ✅ built, awaiting deploy
+
+Details: `docs/plan-done.md`, runbook: `docs/deploy.md` "City / highway consumption".
+
+- [ ] After deploy (`api`, `ingest`, `web`; migration 0126 runs with the api): `bash run-ingest.sh fuel-seed` once; the count query in the runbook shows about 48,800 `epa` rows with a city value (`eea` stays 0).
+- [ ] After deploy, prod check: the plate page of a petrol Toyota Camry shows the city / highway chip, its chevron opens Emissions, and the text fits on a phone in ua / ru / en.

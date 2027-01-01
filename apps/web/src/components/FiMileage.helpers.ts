@@ -18,6 +18,24 @@ export const labelStep = (columns: number, maxLabels = 8): number => Math.max(1,
 /** Round a km figure to the nearest 1,000 (these are medians of inspection readings, not precise values). */
 export const roundKm = (km: number): number => Math.round(km / 1000) * 1000
 
+export type KmVerdict = 'below' | 'within' | 'above'
+
+/** A typed mileage as a whole number of km; digits with optional thousands separators ("120 000", "120,000"), else null. */
+export function parseKm(text: string): number | null {
+  const s = text.trim()
+  if (!/^(\d{1,7}|\d{1,3}([\s.,]\d{3}){1,2})$/.test(s)) return null
+  return Number(s.replace(/\D/g, ''))
+}
+
+/**
+ * Where a mileage falls against the middle half (p25-p75) of inspection readings. The bounds are rounded like the ones on
+ * screen, so a number equal to a shown bound is "within".
+ */
+export function kmVerdict(km: number, p25: number, p75: number): KmVerdict {
+  if (km < roundKm(p25)) return 'below'
+  return km > roundKm(p75) ? 'above' : 'within'
+}
+
 const range = (v: number | null | undefined): { min: number; median: number; max: number } | null =>
   v == null ? null : { min: v, median: v, max: v }
 

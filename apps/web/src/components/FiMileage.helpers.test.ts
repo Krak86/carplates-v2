@@ -1,7 +1,16 @@
 import type { FiMatch, FiYear } from '@carplates/shared'
 import { describe, expect, it } from 'vitest'
 
-import { ageOf, countYears, fiMatchToRdwSpecs, labelStep, mileageYears, roundKm } from './FiMileage.helpers'
+import {
+  ageOf,
+  countYears,
+  fiMatchToRdwSpecs,
+  kmVerdict,
+  labelStep,
+  mileageYears,
+  parseKm,
+  roundKm
+} from './FiMileage.helpers'
 
 const year = (y: number, n: number, p50: number | null, reliable: boolean | null): FiYear => ({
   year: y,
@@ -25,6 +34,18 @@ describe('fi mileage helpers', () => {
     expect(labelStep(5)).toBe(1)
     expect(labelStep(30)).toBe(4)
     expect(roundKm(120_499)).toBe(120_000)
+  })
+
+  it('parses a typed mileage, with or without thousands separators', () => {
+    for (const s of ['120000', ' 120 000 ', '120,000', '120.000', '120\u00a0000']) expect(parseKm(s)).toBe(120000)
+    for (const s of ['', 'abc', '-5', '120.5', '12,00', '12345678']) expect(parseKm(s)).toBeNull()
+  })
+
+  it('places a mileage against the shown (rounded) middle half', () => {
+    expect(kmVerdict(99_999, 100_400, 180_000)).toBe('below')
+    expect(kmVerdict(100_000, 100_400, 180_000)).toBe('within')
+    expect(kmVerdict(180_000, 100_400, 179_600)).toBe('within')
+    expect(kmVerdict(180_001, 100_400, 180_000)).toBe('above')
   })
 
   it('turns Traficom specs into an RDW-shaped block, or null when empty', () => {

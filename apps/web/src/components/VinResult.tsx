@@ -35,6 +35,7 @@ import FunDocsChip from '@/components/FunDocsChip'
 import OriginChip from '@/components/OriginChip'
 import VinFlagsChip from '@/components/vin-flags/VinFlagsChip'
 import UaAuctionChip from '@/components/ua-auctions/UaAuctionChip'
+import FuelSplitChip from '@/components/FuelSplitChip'
 import SteeringChip from '@/components/SteeringChip'
 import UpfitterBaseChip from '@/components/UpfitterBaseChip'
 import ModelNicknameChip from '@/components/ModelNicknameChip'
@@ -42,7 +43,7 @@ import { specOf } from '@/lib/spec-identity'
 import { useCardMotion } from '@/hooks/useCardMotion'
 import { ukraineFromActions } from '@/components/OriginSection.helpers'
 import VinVehicleSummary from '@/components/vin/VinVehicleSummary'
-import { countryIso, toFieldMap } from '@/components/vin/helpers'
+import { countryIso, toFieldMap, typicalLookup } from '@/components/vin/helpers'
 import { useVinFallback } from '@/components/vin/use-vin-fallback'
 import { hasImportOperation } from '@/lib/auction-sites'
 import { useUiStore } from '@/store/ui-store'
@@ -144,6 +145,13 @@ export default function VinResult({ data, searchedPlate = null }: Props): ReactN
             onOpenSection={() => setOriginOpenSignal(n => n + 1)}
           />
           <SteeringChip steering={fields.get('Steering Location')} />
+          <FuelSplitChip
+            brand={vehicle.brand}
+            model={vehicle.model}
+            year={vehicle.year}
+            fuel={registry?.actions[0]?.fuel}
+            capacity={registry?.actions[0]?.capacity}
+          />
           <CatalogModelChip brand={vehicle.brand} model={vehicle.model} />
           <UpfitterBaseChip brand={vehicle.brand} model={vehicle.model} />
           <ModelNicknameChip brand={vehicle.brand} model={vehicle.model} />
@@ -173,7 +181,7 @@ export default function VinResult({ data, searchedPlate = null }: Props): ReactN
               </span>
             </div>
 
-            <VinRegistryHistory registry={registry} vin={data.vin} />
+            <VinRegistryHistory registry={registry} vin={data.vin} car={typicalLookup(fields, fallback)} />
           </div>
         )}
 

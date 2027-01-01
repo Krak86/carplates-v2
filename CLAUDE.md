@@ -12,7 +12,7 @@ Docs are huge: **grep `^## ` headings, never read whole**. `PLAN.md` (backlog, v
 
 ## Rules and skills
 
-Area conventions load by path (`.claude/rules/`). Task checklists are skills (`nestjs-new-endpoint`, `react-new-public-route`, `vps-deploy-change`, `docs-after-feature`, `new-technology`): invoke the matching one before the change. In vendored library skills **our rules and CLAUDE.md win**; never hand-edit the upstream body.
+Area conventions load by path (`.claude/rules/`). Task checklists are project skills: invoke the matching one before the change. In vendored library skills **our rules and CLAUDE.md win**; never hand-edit the upstream body.
 
 ## Always
 
@@ -22,7 +22,7 @@ Area conventions load by path (`.claude/rules/`). Task checklists are skills (`n
 - **VPS: no passwords anywhere** (SSH key-only): never suggest `sudo …`; root-on-host recipe is in `ci-docker-vps`.
 - **Commands for the VPS are Ubuntu bash, paste-ready** from a fresh `deploy` login in `~`: start the block with `cd /opt/carsua/compose` and
   `export COMPOSE_FILE=docker-compose.prod.yml`; no `sudo`, no Windows / PowerShell syntax; say what output to expect.
-- `pnpm format` first (not `scripts/src/fixtures`). Code and test conventions: `.claude/rules/ts-code.md`.
+- `pnpm format` first (not `scripts/src/fixtures`).
 
 ## Workflow
 

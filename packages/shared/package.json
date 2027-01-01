@@ -15,6 +15,10 @@
       "types": "./dist/fuzz.d.ts",
       "default": "./dist/fuzz.js"
     },
+    "./guides": {
+      "types": "./dist/guides.d.ts",
+      "default": "./dist/guides.js"
+    },
     "./releases": {
       "types": "./dist/releases.d.ts",
       "default": "./dist/releases.js"

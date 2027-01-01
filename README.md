@@ -68,6 +68,10 @@ v2 is the spiritual successor of [Krak86/carplates](https://github.com/Krak86/ca
 - **AI and models** page (`/ai`): every model and AI service, where it runs and which features use it
 - **Fun cards** (`/fun-cards`): novelty documents with an always-on SPECIMEN mark; face picker, auto colour and photo background replacement run on the device
 - **Container monitoring**: statuses and details on `/admin`, email alerts and `GET /readyz`
+- **Car history and checks**: dated model recalls on the registration timeline, a check of the seller's mileage against Finnish inspection readings, and city / highway consumption (EPA)
+- **US recalls and owner complaints** come from NHTSA bulk files in our own Postgres (`pnpm ingest:nhtsa-odi`, weekly); VIN decoding stays live
+- **Ukrainian buses and trucks**: wiki photos, article text and curated family names («Еталон», «Дельфін»)
+- **Atom feed** of new features and guides: `/feed.xml` (`?lang=ru`, `?lang=en`)
 
 pnpm monorepo · Node 24 · React 19 + Vite 8 · NestJS 12 + Fastify · Drizzle + Postgres 18.
 
@@ -105,7 +109,7 @@ road-safety tables. Per-command details: [docs/commands-reference.md](docs/comma
 
 Not seeded on purpose (live feeds, run on a schedule on the VPS, see [docs/SCHEDULE.md](docs/SCHEDULE.md)): `ingest:wanted` (National Police
 wanted vehicles), `ingest:wanted-plates` (Garpun), `ingest:auctions` (SETAM), `ingest:prozorro`, `ingest:auction-proceedings` (debtors register, reasons for SETAM lots), `ingest:news`, `ingest:social`,
-`ingest:dtp:patrol`, `ingest:rdw-recalls`, `ingest:ca-recalls`. `pnpm setup:demo` runs the light keyless ones once; `pnpm sync:real` runs all of them (and the external datasets), or run any by hand to fill its card locally.
+`ingest:dtp:patrol`, `ingest:rdw-recalls`, `ingest:ca-recalls`, `ingest:nhtsa-odi`. `pnpm setup:demo` runs the light keyless ones once; `pnpm sync:real` runs all of them (and the external datasets), or run any by hand to fill its card locally.
 Also not seeded: `registry.missed_lookups` (user telemetry), `stats_*` (rebuilt by `db:refresh-derived`) and `app.*` (accounts).
 
 Manual alternative (the five rating loads only, no other seed data):
@@ -135,7 +139,7 @@ pnpm ingest -- --year 2024 --limit 100000
 
 `pnpm db:migrate` creates everything — `registry.registrations` (full history),
 `registry.euroncap_ratings`/`jncap_ratings`/`cncap_ratings`/`kncap_ratings`/`iihs_ratings`
-(one plain table per scraped crash-test source — NHTSA has none, it's
+(one plain table per scraped crash-test source — NHTSA has only a cache, it's
 proxied live instead), `registry.ingested_resources` (idempotency
 bookkeeping), the static `registry.plate_regions` lookup (populated by the
 migration itself, no separate step), and every materialized view

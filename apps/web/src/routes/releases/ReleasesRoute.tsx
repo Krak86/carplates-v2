@@ -1,12 +1,14 @@
 import { useQueries, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router'
 
 import Card from '@/components/ui/Card'
 import type { Lang } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { LATEST_RELEASE_DATE } from '@/routes/releases/latest'
+import { releaseAnchor } from '@/routes/releases/anchor'
 import { RELEASE_MONTHS, releaseMonthQuery } from '@/routes/releases/months'
 import { RELEASE_GROUPS, RELEASE_GROUP_ICON } from '@/routes/releases/types'
 import type { ReleaseGroup } from '@/routes/releases/types'
@@ -36,13 +38,24 @@ export default function ReleasesRoute(): ReactNode {
 
   const formatMonth = new Intl.DateTimeFormat(DATE_LOCALE[lang], { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
+  // `/releases#2027-01-01` (the Atom feed links there): open that month and scroll to the day.
+  const anchor = releaseAnchor(useLocation().hash)
+  const isOpenMonth = (month: string, idx: number): boolean => toggled[month] ?? (idx === 0 || month === anchor?.month)
+
   const queryClient = useQueryClient()
   const results = useQueries({
     queries: RELEASE_MONTHS.map((month, idx) => ({
       ...releaseMonthQuery(month),
-      enabled: !!group || (toggled[month] ?? idx === 0)
+      enabled: !!group || isOpenMonth(month, idx)
     }))
   })
+
+  // Wait for every requested month: one still loading above the target would push it down after the scroll.
+  const anchorDate = anchor && results.every(r => !r.isFetching) ? anchor.date : null
+
+  useEffect(() => {
+    if (anchorDate) document.getElementById(anchorDate)?.scrollIntoView()
+  }, [anchorDate])
 
   // Months are newest-first; a month still loading keeps its header (no count yet), a loaded empty one is hidden.
   const months = RELEASE_MONTHS.map((month, idx) => {
@@ -91,7 +104,7 @@ export default function ReleasesRoute(): ReactNode {
       </Card>
 
       {months.map((m, pos) => {
-        const isOpen = toggled[m.month] ?? m.idx === 0
+        const isOpen = isOpenMonth(m.month, m.idx)
 
         return (
           // Keyed by filter so the sections ease in again when the tag filter changes.
@@ -147,7 +160,7 @@ export default function ReleasesRoute(): ReactNode {
               <div className="min-h-0 overflow-hidden">
                 <div className="pt-2">
                   {m.days?.map(day => (
-                    <Card key={day.date} className="mb-3 last:mb-0">
+                    <Card key={day.date} id={day.date} className="mb-3 scroll-mt-20 last:mb-0">
                       <h3 className="mb-2 text-lg font-semibold">
                         <time dateTime={day.date}>{formatDate.format(new Date(day.date))}</time>
                         {(day.date === LATEST_RELEASE_DATE ? __APP_VERSION__ : day.version) && (

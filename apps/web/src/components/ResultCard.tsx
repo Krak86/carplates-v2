@@ -61,6 +61,7 @@ import GenerationChip from '@/components/GenerationChip'
 import SizeClassChip from '@/components/size/SizeClassChip'
 import VdbChips from '@/components/VdbChips'
 import FieldRow from '@/components/FieldRow'
+import FuelSplitChip from '@/components/FuelSplitChip'
 import OwnershipLine from '@/components/ownership/OwnershipLine'
 import VinFlagsChip from '@/components/vin-flags/VinFlagsChip'
 import PlateSegments from '@/components/PlateSegments'
@@ -427,6 +428,14 @@ export default function ResultCard({ data }: Props): ReactNode {
                   onOpenSection={() => setOriginOpenSignal(n => n + 1)}
                 />
                 <SteeringChip steering={vinFields?.get('Steering Location')} />
+                <FuelSplitChip
+                  brand={spec.brand}
+                  model={spec.model}
+                  year={c.makeYear}
+                  fuel={c.fuel}
+                  capacity={c.capacity}
+                  onOpenSection={() => setEmissionsOpenSignal(n => n + 1)}
+                />
                 <SizeClassChip
                   brand={spec.brand}
                   model={spec.model}
@@ -819,6 +828,7 @@ export default function ResultCard({ data }: Props): ReactNode {
                 actions={plateHistory.data.actions}
                 currentPlate={data.plate}
                 auctionKeys={{ plate: data.plate, vin: hasVin ? c.vin : null }}
+                recallCar={{ brand: spec.brand, model: spec.model, year: c.makeYear }}
               />
             )}
 

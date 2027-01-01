@@ -1,8 +1,12 @@
-import { Controller, Get, Header, Inject } from '@nestjs/common'
+import { Controller, Get, Header, Inject, Query } from '@nestjs/common'
 import { ApiExcludeController } from '@nestjs/swagger'
+import { RELEASES } from '@carplates/shared/releases'
 
-import { CatalogService } from '../../catalog/catalog.service.js'
-import { loadEnv } from '../../env.js'
+import { CatalogService } from '@/catalog/catalog.service.js'
+import { loadEnv } from '@/env.js'
+import { FEED_PATH } from '@/feed/feed-link.js'
+import { renderFeed } from '@/feed/feed.js'
+import { resolveLang, type Lang } from '@/spa/spa-text.js'
 import { INDEXNOW_KEY } from './indexnow.js'
 import { renderCatalogSitemap, renderRobots, renderSitemap, renderSitemapIndex } from './sitemap.js'
 
@@ -11,6 +15,9 @@ import { renderCatalogSitemap, renderRobots, renderSitemap, renderSitemapIndex }
 @Controller()
 export class SeoController {
   private readonly siteUrl = loadEnv().PUBLIC_SITE_URL.replace(/\/+$/, '')
+
+  /** The content only changes with a deploy, so each language is rendered once. */
+  private readonly feeds = new Map<Lang, string>()
 
   constructor(@Inject(CatalogService) private readonly catalog: CatalogService) {}
 
@@ -33,6 +40,18 @@ export class SeoController {
   @Header('cache-control', 'public, max-age=86400')
   async sitemapCars(): Promise<string> {
     return renderCatalogSitemap(this.siteUrl, await this.catalog.indexable(), await this.catalog.indexableMakes())
+  }
+
+  /** Atom feed of site updates and guides, one per language. Outside `/api/`, which robots.txt blocks. */
+  @Get(FEED_PATH.slice(1))
+  @Header('content-type', 'application/atom+xml; charset=utf-8')
+  @Header('cache-control', 'public, max-age=3600')
+  feed(@Query('lang') rawLang?: unknown): string {
+    // Anything but a known language (or a repeated parameter) is the default feed.
+    const lang = resolveLang(rawLang)
+    const cached = this.feeds.get(lang) ?? renderFeed(this.siteUrl, lang, RELEASES)
+    this.feeds.set(lang, cached)
+    return cached
   }
 
   @Get('robots.txt')

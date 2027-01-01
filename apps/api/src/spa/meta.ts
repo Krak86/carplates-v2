@@ -1,3 +1,4 @@
+import { FEED_TITLE, feedUrl } from '@/feed/feed-link.js'
 import { OG_HEIGHT, OG_WIDTH } from './og/og-card.js'
 import { DEFAULT_LANG, LANGS, OG_LOCALE, SITE_NAME, type Lang } from './spa-text.js'
 
@@ -71,6 +72,7 @@ export function renderMetaTags(m: MetaInput): string {
     `<meta name="twitter:description" content="${esc(m.description)}">`,
     `<meta name="twitter:image" content="${esc(m.image)}">`,
     `<link rel="canonical" href="${esc(canonical)}">`,
+    `<link rel="alternate" type="application/atom+xml" title="${esc(FEED_TITLE[m.lang])}" href="${esc(feedUrl(m.siteUrl, m.lang))}">`,
     ...(m.alternates
       ? alternateLinks(m.siteUrl, m.path).map(
           a => `<link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}">`

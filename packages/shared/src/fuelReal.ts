@@ -40,9 +40,21 @@ export const fuelRealWorldSchema = z.object({
 })
 export type FuelRealWorld = z.infer<typeof fuelRealWorldSchema>
 
-/** `/api/fuel`: the label estimate (unchanged) plus the optional OBFCM block. Clients that parse with `fuelEconomyResponseSchema` simply do not see `realWorld`. */
+/** City / highway ranges of similar cars with the same fuel and engine size (`selectFuelCityHighway`, EPA rows only). */
+export const fuelCityHighwaySchema = z.object({
+  modelYear: z.number().int(),
+  matches: z.number().int(),
+  cityMin: z.number(),
+  cityMax: z.number(),
+  highwayMin: z.number(),
+  highwayMax: z.number()
+})
+export type FuelCityHighway = z.infer<typeof fuelCityHighwaySchema>
+
+/** `/api/fuel`: the label estimate (unchanged) plus the optional OBFCM block and city / highway split. Clients that parse with `fuelEconomyResponseSchema` simply do not see `realWorld`. */
 export const fuelEconomyWithRealResponseSchema = fuelEconomyResponseSchema.extend({
-  realWorld: fuelRealWorldSchema.nullable().optional()
+  realWorld: fuelRealWorldSchema.nullable().optional(),
+  cityHighway: fuelCityHighwaySchema.nullable().optional()
 })
 export type FuelEconomyWithRealResponse = z.infer<typeof fuelEconomyWithRealResponseSchema>
 

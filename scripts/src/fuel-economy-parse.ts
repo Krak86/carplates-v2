@@ -34,6 +34,8 @@ const num = (v: string | undefined): number | null => {
   return Number.isFinite(n) ? n : null
 }
 
+const mpgToL100 = (mpg: number | null): number | null => (mpg ? Math.round((MPG_TO_L_100KM / mpg) * 10) / 10 : null)
+
 /** One fueleconomy.gov `vehicles.csv` record (header-name keyed) → a normalized row, or null if unusable. */
 export function parseEpaRow(rec: Record<string, string>): FuelEconomyInsert | null {
   const make = rec.make?.trim()
@@ -52,6 +54,7 @@ export function parseEpaRow(rec: Record<string, string>): FuelEconomyInsert | nu
   const kwhPer100mi = num(rec.combE)
   const displ = num(rec.displ)
   const isEv = category === 'electric'
+  const burnsLiquid = !isEv && category !== 'hydrogen'
   if (co2GPerMile == null && !isEv) return null
 
   return {
@@ -68,7 +71,9 @@ export function parseEpaRow(rec: Record<string, string>): FuelEconomyInsert | nu
     powertrain: epaPowertrain(rec.atvType),
     engineCc: displ ? Math.round(displ * 1000) : null,
     cylinders: num(rec.cylinders),
-    l100km: !isEv && category !== 'hydrogen' && mpg ? Math.round((MPG_TO_L_100KM / mpg) * 10) / 10 : null,
+    l100km: burnsLiquid ? mpgToL100(mpg) : null,
+    cityL100km: burnsLiquid ? mpgToL100(num(rec.city08)) : null,
+    highwayL100km: burnsLiquid ? mpgToL100(num(rec.highway08)) : null,
     co2GKm: isEv ? 0 : Math.round(gramsPerMileToGramsPerKm(co2GPerMile!)),
     evKwh100km: kwhPer100mi ? Math.round((kwhPer100mi / KM_PER_MILE) * 10) / 10 : null
   }
