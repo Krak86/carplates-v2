@@ -106,6 +106,16 @@ pnpm ingest:youtube-videos:csv   # load the committed YouTube videos CSV — sec
 pnpm export:youtube-videos:csv   # re-dump the table to that CSV — run after every real run
 ```
 
+## ua-export.com research report (dev only)
+
+Local research aid for `docs/bus-families-plan.md`: which model codes and family names lack wiki photos. Nothing from the site goes into the DB or the app.
+
+```bash
+pnpm report:ua-export --top 80  # registry count + wiki_image status per site product -> console + scripts/.data/ua-export/report.csv (gitignored)
+                                # read-only SQL; uncached pages are crawled at 0.5 rps (1075 URLs, ~36 min, resumable).
+                                # --limit N = first N URLs (overwrites report.csv). Never run two crawls at once
+```
+
 ## VehiclesDB, derived rollups, bundles
 
 ```bash
