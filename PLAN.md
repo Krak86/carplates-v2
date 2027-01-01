@@ -2380,7 +2380,7 @@ Done: migration 0119, `scripts/src/vin-patterns.ts` (part of `db:refresh-derived
 
 ## Bus families БАЗ / Еталон: wiki photos + family names (plan 2026-12-17)
 
-`АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md). Done: A1, A2, A3, A4.
+`АІ4852ОО` is a `БАЗ А079.14` bus with no photo or wiki text: `wikiAliases.ts` has no БАЗ / ЕТАЛОН rule (~20.5k + ~2.7k registry rows). Plan: wiki aliases, a re-scrape, and a curated family-name chip («Еталон», «Дельфін»). ua-export.com is a local research aid only (nothing stored or shown). Mini-tasks of under 150k tokens each, one per session: [docs/bus-families-plan.md](docs/bus-families-plan.md). Done: A1, A2, A3, A4, B1.
 
 - [ ] A research report (A1-A4) · [ ] B wiki aliases (B1-B3) · [ ] C re-scrape photos and specs (C1-C3) · [ ] D family-name chip (D1-D4) · [ ] E browser check and docs (E1-E2)
 

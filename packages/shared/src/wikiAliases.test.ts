@@ -108,6 +108,20 @@ describe('wikiSearchName', () => {
     expect(wikiSearchName('land rover', 'range rover')).toBeNull()
   })
 
+  it('maps BAZ bus codes, as the registry spells them', () => {
+    const a079 = { brand: 'BAZ', model: 'A079', leadQuery: 'БАЗ-А079' }
+    expect(wikiSearchName('БАЗ', 'А079.14')).toEqual(a079)
+    expect(wikiSearchName('БАЗ  А079.23', 'А079.23')).toEqual(a079)
+    expect(wikiSearchName('баз  а079.20 эталон', 'а079.20 эталон')).toEqual(a079)
+    expect(wikiSearchName('баз', 'а079.13ш')).toEqual(a079)
+    expect(wikiSearchName('баз', 'а079')).toEqual(a079)
+    expect(wikiSearchName('баз  a079.01-09', 'a079.01-09')).toEqual(a079)
+    expect(wikiSearchName('баз  22154', '22154')?.leadQuery).toBe('БАЗ-2215')
+    expect(wikiSearchName('баз', '2215 спг')?.model).toBe('2215')
+    expect(wikiSearchName('баз', 'т713.13')).toBeNull()
+    expect(wikiSearchName('баз', 'а081.10')).toBeNull()
+  })
+
   it('leaves searchable models alone', () => {
     expect(wikiSearchName('toyota', 'camry')).toBeNull()
     expect(wikiSearchName('ваз', 'granta')).toBeNull()

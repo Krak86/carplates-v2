@@ -74,13 +74,13 @@ Notes for B and C:
 
 ### B. Wiki aliases (`packages/shared/src/wikiAliases.ts` `brandAlias`)
 
-- [ ] **B1. БАЗ rules** (~50k): `баз` + `а079*` (any suffix, model inside the brand too, look-alike `A`/`А`, `Ш`, `эталон` tail) -> `named('BAZ', 'A079', 'БАЗ-А079')`; `2215`/`22154` -> `БАЗ-2215`; `т713*` only if A4 found an article. Tests in `wikiAliases.test.ts` with the real spellings above. Then build `@carplates/shared`.
-- [ ] **B2. ЕТАЛОН rules** (~50k): verify the А081 article title via the Wikipedia API (uk/en), then `еталон`/`эталон` + `а081*`/`а-081*`/`а08116ш-…` -> that article. Tests + build.
+- [x] **B1. БАЗ rules** (~50k): `баз` + `а079*` (any suffix, model inside the brand too, look-alike `A`/`А`, `Ш`, `эталон` tail) -> `named('BAZ', 'A079', 'БАЗ-А079')`; `2215`/`22154` -> `БАЗ-2215`; `т713*` only if A4 found an article. Tests in `wikiAliases.test.ts` with the real spellings above. Then build `@carplates/shared`.
+- **B2. ЕТАЛОН rules - skipped:** A4 found no А081 article in uk/ru/en, so there is no alias target. ЕТАЛОН А081 still gets its family name in D2.
 - [ ] **B3. Other families from A4** (~90k): one tested rule per family that has an article (e.g. Богдан А09x, Рута, ЛАЗ, МАЗ bus codes), with no guessing. Touch `aliasUnification.test.ts` only if a family key changes. Build.
 
 ### C. Re-scrape photos and specs (local real DB: no TRUNCATE / bulk DELETE)
 
-- [ ] **C1. БАЗ + ЕТАЛОН photos** (~40k): delete those brands' `-alias` cache files under `scripts/.data/wiki-images/{search,lead*}/`, then `pnpm ingest:wiki-images --aliased --all-kinds --min-cars 1 --brand баз --rps 1` (and `--brand еталон`) with `--refresh` (the old `not_found` rows wait for `next_retry_at`). Check with SQL, then `pnpm export:wiki-images:csv`.
+- [ ] **C1. БАЗ photos** (~40k; ЕТАЛОН has no alias since B2 was skipped): `БАЗ 2215` already has mostly `ok` photos and `--refresh` may replace them, so compare its rows before and after. Delete the brand's `-alias` cache files under `scripts/.data/wiki-images/{search,lead*}/`, then `pnpm ingest:wiki-images --aliased --all-kinds --min-cars 1 --brand баз --rps 1` with `--refresh` (the old `not_found` rows wait for `next_retry_at`). Check with SQL, then `pnpm export:wiki-images:csv`.
 - [ ] **C2. B3 families' photos** (~40k): the same steps, one brand at a time.
 - [ ] **C3. Extra photos + infobox specs** (~70k): `wiki-candidates` for these brands. Check that `ingest:generations` / `ingest:wikispecs` follow the alias (`scripts/src/generations.ts:121`). If they do, run them for these models and re-export their seed CSVs. If not, note the gap in the plan doc and do not force it.
 

@@ -133,6 +133,12 @@ function brandAlias(brand: string, model: string): WikiSearchName | null {
     if (/^320[3-6]/.test(model)) return named('PAZ', '3205', 'ПАЗ-3205')
     if (model.startsWith('672')) return named('PAZ', '672', 'ПАЗ-672')
   }
+  // All A079 variants (".14", ".23 эталон", "Ш") share one article; the registry types "а" in Cyrillic or Latin.
+  if (brand === 'баз') {
+    if (/^[аa]079/.test(model)) return named('BAZ', 'A079', 'БАЗ-А079')
+    // 22154 and the LPG ("спг") rows are the same minibus.
+    if (model.startsWith('2215')) return named('BAZ', '2215', 'БАЗ-2215')
+  }
   if (brand === 'уаз') {
     if (/^(3909|3962|2206|3741|3303|452)/.test(model)) return named('UAZ', '452', 'УАЗ-452')
     if (/^(3151|469)/.test(model)) return named('UAZ', '469', 'УАЗ-469')
