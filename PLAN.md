@@ -2291,6 +2291,22 @@ Baseline (2026-12-01, real browser) confirmed the keyboard/name/landmark leads a
 - [ ] After deploy (plate guesses, `web`): searching `Так, ААА 1234 ВВ.` on carsua.app offers АА1234ВВ.
 - [ ] After deploy (session 10, `web`): on a phone and on desktop, Listen on a ua / ru / en reply reads it to the end, Stop and a new question silence it; the button is absent where the device has no voice for the language; a make without a clip still reads its pronunciation.
 
+## AI model pins and update check (2027-01-02)
+
+✅ `pnpm ai:check` + weekly issue (`ai-models.yml`), every Hugging Face model pinned to a revision, TinyASR / Silero VAD relabelled
+on `/ai`. Write-up `docs/plan-done.md` "AI model pins and update check".
+
+Known candidates (each is its own change; none taken here):
+
+- [ ] TinyASR English model `en.tzf.gz` (uploaded 2027-01-02): needs engine version 11, so the vendored `tinyasr` moves too; the `en-ru-uk` pack is unchanged.
+- [ ] llama.cpp b13741 -> b13917: needs the VPS speed check (`infra/vps/llm-bench.sh`), then both image pins (compose + bench script). On 2027-01-02 GHCR had no `server-b13917` image yet; `pnpm ai:check` names the newest build that has one.
+- [ ] YuNet `2026may` (`opencv_zoo`): server face blur and the browser face crop, with an eval run on each.
+- [ ] `rapidocr-onnxruntime` 1.4.4 -> its successor package `rapidocr` (VIN / document text).
+- [ ] Silero VAD: the version of the file TinyASR ships is not recorded (upstream is v6.3).
+- [ ] After deploy (`api`): the deploy is green (the image build now loads e5 from the cache with downloads off) and a semantic search on carsua.app still returns results.
+- [ ] After deploy (`web`): on a phone or desktop that had downloaded offline translation or the 3D effect before, both start with no new download.
+- [ ] After deploy (owner): Actions -> "AI model updates" -> "Run workflow" creates one issue labelled `ai-models` with no "unknown" rows from GitHub. Optional: add `GEMINI_API_KEY` as a **Repository secret** (Settings → Secrets and variables → Actions → Repository secrets) for the Gemini row.
+
 ## Later, conditional
 
 Checked and skipped: Derzhstat "Транспорт України" yearbook (2026-11-05) - national transport activity totals, no vehicle/fleet/accident data; see `docs/DATASETS_PLAN.md` "Skipped (with reason)".

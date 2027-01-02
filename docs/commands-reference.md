@@ -186,6 +186,7 @@ pnpm ingest:social:csv  /  export:social:csv  # seed-data/social-posts.csv.gz �
 pnpm ingest:recall-texts:csv  /  export:recall-texts:csv  # seed-data/recall-texts.csv.gz — the NLLB translations of recall texts (GPU-hours to redo); load AFTER the recalls CSVs, last step of ingest:ratings:csv
                        # Not seeded on purpose: missed_lookups (user telemetry), stats_* (db:refresh-derived), registrations (ingest:full), app.* (accounts)
 pnpm ingest:winner360:csv  /  export:winner360:csv  # seed-data/winner360.csv.gz — snapshot of the dealer stock for offline setup; a live ingest:winner360 replaces it (part of ingest:ratings:csv)
+pnpm ai:check   # every AI model / engine pin vs its upstream (Hugging Face, GitHub, PyPI); report only, --out report.md; a failed lookup says "unknown". GITHUB_TOKEN avoids the anonymous GitHub limit, GEMINI_API_KEY adds the Gemini row. Weekly in CI: ai-models.yml keeps one issue
 pnpm ai:index   # embed help / catalog / recall / mot docs into app.ai_chunks (pgvector); re-run after a corpus or dictionary change; on the VPS: bash /opt/carsua/compose/run-ingest.sh ai-index
 pnpm ai:golden   # 34 golden semantic-search queries against the dev DB (scripts/src/ai-golden-set.ts)
 pnpm ai:golden:export   # misses promoted in the admin Vectors triage queue, printed as paste-ready GOLDEN entries (read-only, never writes ai-golden-set.ts)

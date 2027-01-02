@@ -4,7 +4,13 @@
  */
 import { join } from 'node:path'
 
-import { env, pipeline, RawImage } from '@huggingface/transformers'
+import {
+  AutoModelForSemanticSegmentation,
+  AutoProcessor,
+  env,
+  ImageSegmentationPipeline,
+  RawImage
+} from '@huggingface/transformers'
 import sharp from 'sharp'
 
 import { PAINT_SCAN_WIDTH, scanPaint } from './wiki-paint-core.js'
@@ -13,13 +19,21 @@ import type { PaintScanResult } from './wiki-paint-core.js'
 export const PAINT_DATA_DIR = join(import.meta.dirname, '..', '.data', 'wiki-paint')
 export const PAINT_USER_AGENT = 'carsua.app-ingest/1.0 (+https://carsua.app)'
 const MODEL = 'Xenova/segformer-b0-finetuned-ade-512-512'
+/** Hugging Face commit of the weights (`pnpm ai:check` compares it with upstream). */
+const MODEL_REVISION = 'd3e5499fa8701ff0453ca940a8dfeae39b2f1504'
 
 export type Segmenter = (img: RawImage) => Promise<{ label: string; mask: RawImage }[]>
 
 /** Loads the q8 SegFormer (downloaded once into `.data/wiki-paint/hf-cache`). */
 export async function loadSegmenter(): Promise<Segmenter> {
   env.cacheDir = join(PAINT_DATA_DIR, 'hf-cache')
-  return (await pipeline('image-segmentation', MODEL, { dtype: 'q8' })) as unknown as Segmenter
+  const revision = MODEL_REVISION
+  // Not `pipeline()`: in transformers.js 4.3.2 it looks for the model's files on `main` whatever `revision` says.
+  const [processor, model] = await Promise.all([
+    AutoProcessor.from_pretrained(MODEL, { revision }),
+    AutoModelForSemanticSegmentation.from_pretrained(MODEL, { revision, dtype: 'q8' })
+  ])
+  return new ImageSegmentationPipeline({ task: 'image-segmentation', processor, model }) as unknown as Segmenter
 }
 
 /** Car probability (0-255) at `w x h`, or null when SegFormer found no `car`. */

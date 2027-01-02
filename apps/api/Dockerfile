@@ -18,7 +18,8 @@ COPY tsconfig.base.json ./
 COPY packages/ai packages/ai
 # Semantic search embeds queries locally (multilingual-e5-small, q8, ~120 MB): bake the weights in now, because the running container is
 # read_only with no Hugging Face access (the api sets localOnly). Before the app sources so a code change does not download them again.
-RUN pnpm --filter @carplates/ai build   && cd packages/ai   && node --input-type=module -e "import { embed } from './dist/index.js'; await embed(['warm up'], 'passage', { cacheDir: '/models' })"
+RUN pnpm --filter @carplates/ai build   && cd packages/ai   && node --input-type=module -e "import { embed } from './dist/index.js'; await embed(['warm up'], 'passage', { cacheDir: '/models' })" \
+  && node --input-type=module -e "import { embed } from './dist/index.js'; await embed(['warm up'], 'passage', { cacheDir: '/models', localOnly: true })"
 COPY packages/shared packages/shared
 COPY packages/db packages/db
 COPY apps/api apps/api

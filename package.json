@@ -46,6 +46,7 @@
     "setup:real": "pnpm --filter @carplates/scripts setup:real",
     "sync:real": "pnpm --filter @carplates/scripts sync:real",
     "smoke:local": "pnpm --filter @carplates/scripts smoke:local",
+    "ai:check": "pnpm --filter @carplates/scripts ai:check",
     "local:wp": "pnpm --filter @carplates/scripts local:wp",
     "dev:all": "concurrently -n app,admin,landing \"pnpm dev\" \"pnpm dev:ng\" \"pnpm dev:landing\"",
     "local:down": "docker compose -f infra/docker-compose.yml --profile cms --profile logs --profile wp --profile dotnet stop && docker compose -f infra/docker-compose.alpr.yml stop && docker compose -f infra/docker-compose.asr.yml stop",

@@ -1351,3 +1351,16 @@ Conventions: `.claude/rules/console-next.md`; write-ups: `docs/plan-done.md`, `d
 - Rules for updating it: `.claude/rules/ai-models.md`. `models.test.ts` compares `pins` with the ALPR lock file and
   `requirements.in`, the `.onnx` files of ALPR and web, the ASR Dockerfile, the compose `.gguf`, `GEMINI_CHAT_MODEL`'s
   default and the `Xenova/` / `onnx-community/` ids in the TS sources. It does not see feature wiring.
+- **Revision pins (2027-01-02):** every Hugging Face model is loaded at a commit (`EMBEDDING_REVISION`, `OPUS_REVISIONS`,
+  `DEPTH_MODEL_REVISION`, `NLLB_REVISION`, the SegFormer constant). **Load components (`AutoTokenizer` / `AutoProcessor` +
+  `AutoModelFor*`) and build the pipeline class by hand:** in transformers.js 4.3.2 `pipeline({ revision })` still looks for the
+  file list on `main`, so an offline load (the read-only api container, a browser without network) loses the tokenizer.
+- **Browser cache:** a revision is part of the cache URL. A "downloaded" flag is `<value>@<revision>` (`flagForRevision`), a load
+  drops the other revisions' files, and `adoptUnpinnedFiles` moves files saved under `main` to the first pins
+  (`UNPINNED_REVISIONS`, never extended on a bump).
+- **Bumping e5:** if the ONNX or tokenizer hashes differ, stored vectors are stale: re-embed every chunk.
+- **`pnpm ai:check`** (`scripts/src/ai-check*.ts`) reads each pin from the file that holds it; a reader that finds nothing throws.
+  A model pinned somewhere new needs a reader in `ai-check-pins.ts`, and a new committed `.onnx` a source in
+  `COMMITTED_SOURCES`. The weekly workflow writes one issue labelled `ai-models`; a closed one reopens only when the set of updates changes.
+- **Speech runtime:** `services/asr` does not use ONNX Runtime. The vendored `tinyasr` (no dependencies) runs its own `.tzf`
+  recognizer and reads only the weights out of `silero_vad.onnx`, both with its own Rust code.

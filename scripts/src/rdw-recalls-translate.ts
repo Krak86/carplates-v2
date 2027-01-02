@@ -18,17 +18,14 @@
  * penalty; if it still fails, the whole text gets NO row for that language and keeps showing the Dutch original.
  */
 import { writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { caRecalls, createDb, rdwRecallModels, rdwRecalls, rdwRecallTexts, recallTextHash } from '@carplates/db'
 import { splitCaText } from '@carplates/shared'
-import { env, pipeline } from '@huggingface/transformers'
 import { and, eq } from 'drizzle-orm'
 
+import { loadNllb } from './nllb.js'
 import { applyGlossary } from './rdw-recalls-glossary.js'
 
-const MODEL = 'Xenova/nllb-200-distilled-600M'
 const NLLB: Record<string, string> = { en: 'eng_Latn', uk: 'ukr_Cyrl', ru: 'rus_Cyrl' }
 const CHUNK = 100 // texts per save point
 
@@ -111,12 +108,7 @@ function isDegenerate(source: string, out: string): boolean {
 type Translator = (segments: string[], lang: string, from?: 'nl' | 'en') => Promise<(string | null)[]>
 
 async function loadTranslator(args: Args): Promise<Translator> {
-  env.cacheDir = join(dirname(fileURLToPath(import.meta.url)), '..', '.cache', 'models')
-  const tr = await pipeline(
-    'translation',
-    MODEL,
-    args.device === 'dml' ? { device: 'dml', dtype: 'fp16' } : { dtype: 'q8' }
-  )
+  const tr = await loadNllb(args.device)
   const run = async (segment: string, lang: string, from: 'nl' | 'en', penalty: number): Promise<string> => {
     const res = (await tr(segment, {
       src_lang: from === 'en' ? 'eng_Latn' : 'nld_Latn',

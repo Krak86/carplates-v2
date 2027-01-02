@@ -231,6 +231,9 @@ Scripts only (shell or `apps/api/.env`; none are needed for `pnpm ingest:all`): 
 `SKETCHFAB_TOKEN` (optional, raises the Sketchfab rate limit), `CLOUDFLARE_TUNNEL_TOKEN` (`pnpm tunnel --hostname`), `SHRINK_MAX` / `SHRINK_Q`
 (ALPR `eval.mjs --shrink`), `HC_PING_<JOB>` (healthchecks.io ping URLs for the VPS cron jobs, in `/opt/carsua/env/ingest.env`).
 
+The weekly "AI model updates" workflow (`ai-models.yml`) can also list Gemini models: it reads an optional **Repository secret**
+`GEMINI_API_KEY` (that job has no `environment:`, so the `production` secret is not visible to it).
+
 CI-only GitHub secrets (never read by the app): `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `POSTGRES_PASSWORD`,
 `CF_ORIGIN_CERT`, `CF_ORIGIN_KEY`, `CF_API_TOKEN`, `CF_ZONE_ID`, `CF_ANALYTICS_TOKEN` (maps to the API's `CLOUDFLARE_API_TOKEN`), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`,
 `BACKUP_BUCKET`, `HC_PING_BACKUP` and the `HC_PING_*` list in docs/deploy.md.

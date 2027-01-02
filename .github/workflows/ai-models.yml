@@ -1,0 +1,41 @@
+name: AI model updates
+
+# Weekly: compares the pinned AI models and engines with upstream (`pnpm ai:check`) and keeps ONE issue with the result.
+# Report only - it never changes a pin. Dependabot covers packages and images, not model weights, the vendored tinyasr or llama.cpp.
+
+on:
+  schedule:
+    - cron: '43 5 * * 1' # Mondays 05:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ai-models
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: check pins
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          filter: '@carplates/scripts...'
+      - name: Compare pins with upstream
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Only to list the Gemini models; without the secret that row says "unknown".
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: pnpm --silent ai:check --out ai-check.md
+      - name: Create or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash infra/ci/ai-check-issue.sh ai-check.md
