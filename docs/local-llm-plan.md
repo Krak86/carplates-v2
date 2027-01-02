@@ -79,7 +79,7 @@ The chat already has 4 assistants (Olena, Andrii, Maria, Taras), one per convers
 - [x] 5. Record who answered
 - [x] 5b. Model chip and colleague handover
 - [x] 6. VPS container and deploy (built 2026-12-28; the deploy check is the owner's, see PLAN.md)
-- [ ] 7. Texts, docs, switch on
+- [ ] 7. Texts, docs, switch on - switched on: production runs `local_first` since about 2026-12-28; `legal.privacy.assistant.p` still names only Google Gemini
 - [ ] 8. Local tool calls (optional) - cancelled, 1b failed
 
 ## Sessions
@@ -209,6 +209,7 @@ Open carsua.app during a run. Afterwards `/opt/carsua/models` keeps the 3.4 GB f
 - **From session 5b:** chip and handover are built; the **Cloud** chip goes live with the first deploy, before this session, so the release entry covers it. The About and features texts may describe the chip and handover as they are in `ChatModelBadge.tsx` / `ChatHandover.tsx`. The ua / ru handover texts were not looked at on screen: check them in the browser (dev, `AI_CHAT_FAKE=true`, first word `!slow`).
 - **From session 6:** after setting the variable and re-running "Deploy API", the run summary must say `llm: healthy (AI_CHAT_MODE=…)`; `llm: warn` means the api answers without the model (details in the step log). The first switch also checks the real model in this container. Setting and checking: `docs/deploy.md` "Local chat model". The variable may be Repository or Environment `production` (the deploy job sees both); the inventory lists it as Environment `production`, like `GEMINI_CHAT_MODEL`. Still before the switch: judge the quality answers from the QAT file (session 1's box).
 - **You:** set `gemini_first` (local is used only when Gemini cannot answer), re-run "Deploy API", ask in ua / ru / en, watch the admin numbers and `docker stats` for a week, then try `local_first`. **Rollback = `gemini`.**
+- **Switched (checked 2027-01-02):** the GitHub variable is `local_first`; the `gemini_first` week was skipped, and the QAT answers of session 1 are still not judged.
 
 ### 8. Local tool calls (optional, about 70-90k)
 
