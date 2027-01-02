@@ -1,10 +1,10 @@
 # GIS plan: PostGIS + raion fleet map
 
-## Status (2027-01-02): stages 0 and 1 built, no site change
+## Status (2027-01-02): stages 0, 1 and 2 built, not deployed
 
 - [x] Stage 0 - KOATUU to raion crosswalk (gate passed, results below)
 - [x] Stage 1 - PostGIS in the Postgres image (built and verified locally, not deployed)
-- [ ] Stage 2 - raion rollup, API, `/stats` map
+- [x] Stage 2 - raion rollup, API, `/stats` map (built and verified locally, not deployed)
 - [ ] Stage 3 - road geometry, QGIS (separate approval)
 
 ## Facts already checked (local real registry, 2027-01-01)
@@ -103,6 +103,14 @@ Starting point (2027-01-02):
 - Web: an "Oblasts / Raions" switch above the map in `StatsRoute.tsx`, kept in the URL. New lazy `RaionMap.tsx` reuses `alarmGeographyQuery('raions')`, `choroplethColor`, `useRovingRegions` and `DataTableDisclosure`. `StatsMap` stays as is. Clicking a raion shows its models, fuel, hazards and auctions.
 - `scripts/src/seed.ts`: use real codes from the crosswalk; it makes random ones today, so the demo map would be empty.
 - Texts in ua / ru / en; About credits for the codes dataset; `/data-status` row; skill `docs-after-feature`.
+
+### Stage 2 results (2027-01-02, local real registry; not deployed)
+
+- `pnpm db:refresh-raion-stats`: about 33 s; 1,720 rows.
+- Passenger cars: 12,361,717 in a raion + 76,824 unresolved + 932,649 without a code = 13,371,190, the same filter counted directly. 138 of 139 raions have cars (not the Chornobyl zone).
+- All 792 hazard sections of 2025 and all 4,489 car lots with coordinates fall inside a raion.
+- Lviv, Odesa, Kharkiv and Kyiv land in the right raion; 139 valid shapes.
+- Added to the plan: the ingest image now carries the raion GeoJSON and the crosswalk CSV; `seed-if-empty` builds the rollup once; `raion-stats` is also a manual job. Hazard and auction counts change only when the rollup is rebuilt (after a registry load, or that job).
 
 ## Stage 3 - later, separate approval
 

@@ -42,6 +42,7 @@ const COUNT_TABLES: Readonly<Record<string, readonly string[]>> = {
   iihs: ['iihs_ratings'],
   vehiclesdb: ['vdb_models'],
   rdwSpecs: ['rdw_specs'],
+  koatuuRaion: ['koatuu_raion'],
   fuel: ['fuel_economy'],
   fuelRealWorld: ['fuel_real_world'],
   traficom: ['fi_vehicle_stats'],

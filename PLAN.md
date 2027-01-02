@@ -436,10 +436,13 @@ above once scoped, or dropped if research says no.
 
 ### Actual — ready or in progress
 
-- **GIS: PostGIS + raion fleet map (2027-01-02):** [docs/gis-plan.md](docs/gis-plan.md) - stages 0 (KOATUU to raion crosswalk) and 1 (PostGIS image) done, no site change yet; stage 2 next.
+- **GIS: PostGIS + raion fleet map (2027-01-02):** [docs/gis-plan.md](docs/gis-plan.md) - stages 0 (KOATUU to raion crosswalk), 1 (PostGIS image) and 2 (raion level on the `/stats` map) done, not deployed yet; stage 3 needs separate approval.
   - [x] Before stage 2: village-council rule, hand list of renamed settlements, source-category fix (2027-01-02; 99.35% of vehicles with a code resolved)
   - [x] Stage 1 - PostGIS in the Postgres image (2027-01-02, local only; migration `0127_postgis`)
-  - [ ] Stage 2 - raion rollup, API, `/stats` map
+  - [x] Stage 2 - raion rollup, API, `/stats` map (2027-01-02, local only; migration `0128_stats_raion`)
+  - [ ] After deploy (stage 2): the `deploy-ingest` log of `seed-if-empty` shows `loaded 139 raion shape(s)` and `wrote … row(s): 138 raion(s)`. If it does not, run `cd /opt/carsua/compose && bash run-ingest.sh raion-stats`.
+  - [ ] After deploy (stage 2): `curl -s https://carsua.app/api/stats/raions | head -c 300` has `hazardYear` and a non-empty `raions` (if it is empty, purge that URL in Cloudflare after the rollup ran); `/stats?tab=registry&view=map&level=raions` paints the map on a phone and a desktop; `/data-status` shows the codes row with a record count.
+  - [ ] After deploy (stage 2): a backup completes (`bash /opt/carsua/compose/backup.sh nightly`).
   - [ ] After deploy (stage 1, `api`): the deploy restarts Postgres (brief errors; push at night) and builds the image on the VPS first; the log reaches `migrating…` then `applied: 0127_postgis.sql`.
   - [ ] After deploy (stage 1): `docker compose ps postgres` is healthy on `carsua-postgres:18.7-pgvector0.8.7-postgis3.7.1`; `SELECT extname, extversion FROM pg_extension` lists `postgis` 3.7.1, `vector` 0.8.7, `pg_trgm`.
   - [ ] After deploy (stage 1): `https://carsua.app/healthz` shows `"db":"up"`, a plate page and search work, `bash /opt/carsua/compose/backup.sh nightly` ends without errors. Never roll the database back to the old image.

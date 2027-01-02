@@ -21,6 +21,7 @@ export const DERIVED_REFRESH_SCRIPTS = [
   'src/origin-stats.ts',
   'src/region-brand-stats.ts',
   'src/region-facet-stats.ts',
+  'src/raion-stats.ts',
   'src/catalog-build.ts',
   'src/ownership-stats.ts',
   'src/theft-stats.ts',

@@ -119,6 +119,7 @@ import {
   getRegionBrandStats,
   getBrandStats,
   getRegionFacetStats,
+  getRaionStats,
   getSizeModels,
   getStatsDistribution,
   getStatsTop,
@@ -347,6 +348,10 @@ export function brandStatsQuery() {
 
 export function regionFacetStatsQuery() {
   return queryOptions({ queryKey: ['stats', 'region-facets'], queryFn: getRegionFacetStats, staleTime: Infinity })
+}
+
+export function raionStatsQuery() {
+  return queryOptions({ queryKey: ['stats', 'raions'], queryFn: getRaionStats, staleTime: Infinity })
 }
 
 export function evStatsQuery() {

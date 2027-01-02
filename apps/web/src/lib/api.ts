@@ -130,6 +130,7 @@ import {
   originStatsResponseSchema,
   regionBrandStatsResponseSchema,
   regionFacetStatsResponseSchema,
+  raionStatsResponseSchema,
   brandStatsResponseSchema,
   sizeModelsResponseSchema,
   vehiclePhotosResponseSchema,
@@ -297,6 +298,7 @@ import type {
   OriginStatsResponse,
   RegionBrandStatsResponse,
   RegionFacetStatsResponse,
+  RaionStatsResponse,
   BrandStatsResponse,
   SizeModelsResponse,
   VehicleColor,
@@ -552,6 +554,10 @@ export async function getBrandStats(): Promise<BrandStatsResponse> {
 
 export async function getRegionFacetStats(): Promise<RegionFacetStatsResponse> {
   return regionFacetStatsResponseSchema.parse(await getJson('/api/stats/region-facets'))
+}
+
+export async function getRaionStats(): Promise<RaionStatsResponse> {
+  return raionStatsResponseSchema.parse(await getJson('/api/stats/raions'))
 }
 
 export async function getEvStats(): Promise<EvStatsResponse> {

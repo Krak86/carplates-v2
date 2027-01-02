@@ -12,10 +12,14 @@ import { createDb, refreshCurrentRegistration, refreshStats, registrations } fro
 import type { RegistrationInsert } from '@carplates/db'
 import { normalizePlate, REGIONS } from '@carplates/shared'
 
+import { readCsv } from './csv-io.js'
+import { KOATUU_RAION_CSV } from './raion-load.js'
 import { BODIES, COLORS, FUELS, makeVin, MODELS, OPERS, pick, PLATE_LETTERS, rng } from './reference.js'
 
 const TOTAL = 1000
 const REGION_PREFIXES = Object.keys(REGIONS)
+/** Real settlement codes of the crosswalk (filled in `main`), so the demo raion map is not empty. */
+let koatuuCodes: string[] = []
 
 function plate(r: () => number): string {
   const prefix = pick(r, REGION_PREFIXES)
@@ -37,7 +41,7 @@ function row(
   return {
     plate: plateNo,
     person: 'P',
-    regAddrKoatuu: String(Math.floor(r() * 9_000_000_000) + 1_000_000_000),
+    regAddrKoatuu: pick(r, koatuuCodes),
     operCode: oper.code,
     operName: oper.name,
     dReg: `${year}-${month}-${day}`,
@@ -62,6 +66,8 @@ function row(
 
 async function main(): Promise<void> {
   const r = rng(42)
+  koatuuCodes = ((await readCsv(KOATUU_RAION_CSV))?.records ?? []).flatMap(row => (row.koatuu ? [row.koatuu] : []))
+  if (koatuuCodes.length === 0) throw new Error('no KOATUU codes in ' + KOATUU_RAION_CSV)
   const rows: RegistrationInsert[] = []
 
   // Fixed rows the verification steps rely on.
