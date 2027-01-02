@@ -9,7 +9,7 @@ public sealed class PortalOptions
     public const string KeysDirectoryVariable = "PARTNERS_KEYS_DIR";
 
     /// <summary>The public API's OpenAPI page; in production the portal shares its origin, so a path is enough.</summary>
-    public const string DefaultOpenApiUrl = "/.well-known/openapi";
+    public const string DefaultOpenApiUrl = "/.well-known/openapi.json";
 
     /// <summary>Where the portal reaches the API, server to server.</summary>
     public string ApiUrl { get; set; } = "";
