@@ -194,3 +194,55 @@ describe('findPlateOrVin', () => {
     expect(findPlateOrVin(question)).toBeNull()
   })
 })
+
+// Gaps found by mutation testing (`pnpm test:mutation`).
+describe('repairOcrPlate look-alikes', () => {
+  it.each([
+    ['ВНО234АА', 'ВН0234АА'],
+    ['ВНІ234АА', 'ВН1234АА'],
+    ['ВНВ234АА', 'ВН8234АА'],
+    ['BCZ345AA', 'BC2345AA'],
+    ['BCS345AA', 'BC5345AA'],
+    ['5C1234AA', 'SC1234AA']
+  ])('repairs %s by slot', (read, plate) => {
+    expect(repairOcrPlate(read)).toBe(plate)
+  })
+
+  it('counts 9 as a digit when picking the shape', () => {
+    expect(repairOcrPlate('KAE09999')).toBe('KA9999EO')
+  })
+
+  it('does not repair a 7-char read (Soviet length)', () => {
+    expect(repairOcrPlate('2432OBA')).toBe('2432OBA')
+  })
+})
+
+describe('plate shapes match the whole string', () => {
+  it.each(['X11AA1234', '11AA12345', 'BE7116AAX', 'KAEO38811'])('%s is not a UA plate', value => {
+    expect(isUaPlate(value)).toBe(false)
+  })
+
+  it.each(['24320ВАКМ', 'П8388ДПК'])('%s is not a Soviet plate', value => {
+    expect(isSovietPlate(value)).toBe(false)
+  })
+
+  it.each(['1AX22925', 'AX22925ABCE'])('%s is not a short series', value => {
+    expect(isShortSeriesPlate(value)).toBe(false)
+  })
+
+  it('allows letters after the digits in a short series', () => {
+    expect(isShortSeriesPlate('AX229AB')).toBe(true)
+  })
+})
+
+describe('findPlateOrVin false positives', () => {
+  it.each([
+    'ABCDEFGHJKLMNPRST', // 17 VIN letters, no digit: a word, not a VIN
+    'ABCDEFGHI12345678', // I is not in the VIN alphabet
+    'WVWZZZ1JZXW0000012', // 18 chars
+    'BE7116AAX', // a plate shape running into more letters
+    'ЖЖ1234ЖЖ' // right shape, letters that no plate carries
+  ])('finds nothing in "%s"', text => {
+    expect(findPlateOrVin(text)).toBeNull()
+  })
+})

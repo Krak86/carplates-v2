@@ -15,6 +15,10 @@ apps/web/dist/
 .astro/
 coverage/
 
+# mutation testing (pnpm test:mutation)
+.stryker-tmp/
+**/reports/mutation/
+
 # env / secrets
 .env
 .env.*

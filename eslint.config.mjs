@@ -39,6 +39,9 @@ export default tseslint.config(
       '**/dist/**',
       '**/.cache/**',
       '**/coverage/**',
+      // mutation testing output (pnpm test:mutation)
+      '**/.stryker-tmp/**',
+      '**/reports/mutation/**',
       '**/.vite/**',
       'eslint-rules/**',
       '.claude/mods/**',

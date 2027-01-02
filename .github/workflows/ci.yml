@@ -30,6 +30,7 @@ jobs:
         env:
           CONTENT_SOURCE: offline
       - run: pnpm lint
+      - run: pnpm lint:arch # import cycles and package borders (.dependency-cruiser.mjs)
       - run: pnpm format:check
         continue-on-error: true # advisory: docs-only formatting drift must not block the deploy chain
       - run: pnpm test

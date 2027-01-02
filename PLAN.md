@@ -417,7 +417,8 @@ above once scoped, or dropped if research says no.
 - ✅ **Feed links in the UI (2027-01-02)** - `/releases#feed`, footer, bell, `/features`; see plan-done.
 - ✅ **Home blocks, brand line, quiz full screen (2026-10-31)** - see plan-done "Home blocks, brand line, quiz full screen".
 - ✅ **Upload size limits (2026-12-21)** - see plan-done "Upload size limits, one named range per solution".
-- ✅ **Property-based fuzz tests (2026-12-21)** - `fast-check` in shared + api, first finding fixed (invisible characters in a pasted plate); see plan-done "Property-based fuzz tests, immune memory". Open (optional): a weekly random-seed fuzz run in `security.yml`.
+- ✅ **Property-based fuzz tests (2026-12-21)** - `fast-check` in shared + api, first finding fixed (invisible characters in a pasted plate); see plan-done "Property-based fuzz tests, immune memory". Weekly random-seed fuzz run, `lint:arch` and mutation testing added 2027-01-02; open boxes (after-deploy checks) in `docs/testing-extras-plan.md`.
+  - [ ] After deploy (testing extras, 2027-01-02): Deploy run green (api, web, ingest, console rebuild); carsua.app plate search and the console open; next scheduled ingest job succeeds; Security workflow run by hand has a green `fuzz`; `check` shows the `lint:arch` step. Details: `docs/testing-extras-plan.md`.
   - [ ] After deploy: `curl -F image=@tiny.jpg https://carsua.app/api/recognize/plate/local` (file under 1 KiB) answers 400 and a 4.5 MB file answers 413 (Caddy or api, either is fine); a normal photo search and a photo share still work.
 - [ ] **Dependency bump (2026-12-29: `@huggingface/transformers` 4.4.0 on `onnxruntime-web` 1.31.1, `docx` 9.21.0, `react-i18next` 18, `nodemailer` 11).** After deploy (owner): on carsua.app an on-device translation (nl→uk) works with no `csp` or console errors; a Word export opens; a sign-in code mail arrives.
 - [ ] **Admin server tab: chart read-out and request path chips (2026-12-31).** After deploy (owner): on `/admin?tab=server` hover (or tap) both charts, click a request path chip and see its row open, check the bar captions.
@@ -427,9 +428,9 @@ above once scoped, or dropped if research says no.
 - [ ] **Translated `NO_ANSWER` and the chat notice (2026-12-28).** After deploy with `AI_CHAT_MODE=local_first` (owner): "Що таке відкликання (recall) авто?" shows no "Немаї відповіді"; Gemini takes over when the local model has no answer.
 - [ ] **Chat notice names both models (2026-12-29).** After deploy (owner): in a mixed `AI_CHAT_MODE` the chat notice names Gemma and Gemini; after a handover both model "?" open.
 - [ ] **Refusals in a sentence + recall help text (2026-12-28).** After deploy (owner): on the VPS `bash /opt/carsua/compose/run-ingest.sh ai-index` (after the ingest image with the new help text is deployed); then "Що таке відкликання (recall) авто?" in the chat gets the explanation, and a question the help does not cover goes to Gemini.
-- [ ] **Local chat model, container and deploy (`docs/local-llm-plan.md` session 6, built 2026-12-28, not deployed).** Ships with the mode at `gemini`.
-  - [ ] After deploy (owner): "Deploy API" summary shows `llm: off (AI_CHAT_MODE is gemini)`; `/opt/carsua/compose` `ps llm` shows nothing running.
-  - [ ] After deploy (owner): the chat answers as before in ua / ru / en; each answer now has a **Cloud** chip with a `?` (model id, where it runs).
+- [ ] **Local chat model, container and deploy (`docs/local-llm-plan.md` session 6, built 2026-12-28, not deployed).** Production now runs `local_first` (checked 2027-01-02).
+  - [ ] After deploy (owner): "Deploy API" summary shows `llm: healthy (AI_CHAT_MODE=local_first)`; `/opt/carsua/compose` `ps llm` shows it running.
+  - [ ] After deploy (owner): the chat answers in ua / ru / en; each model answer has a **Local** or **Cloud** chip with a `?` (model name, where it runs).
 - ✅ **One import convention for every JS app (2026-12-21)** - see plan-done "Import convention". Migration is file by file, not a rewrite.
   - [ ] After deploy: the API build now runs `tsc-alias` (`apps/api` `build`); the first `deploy-api` run must build the image, boot and pass `/healthz` (a leftover `@/` in `dist/` would crash on start).
   - [ ] Backlog: convert `../` imports to `@/` when a file in `apps/api` (~536 imports, 260 files) or `apps/landing` (~100, 15 files) is edited; `pnpm lint` shows them as warnings. Once the counts are near zero, raise `no-restricted-imports` to `error` in the root `eslint.config.mjs` and `apps/landing/eslint.config.mjs`.
