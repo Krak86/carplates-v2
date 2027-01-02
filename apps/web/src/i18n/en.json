@@ -2335,6 +2335,8 @@
   "stats.map.level.oblasts": "Oblasts",
   "stats.map.level.raions": "Raions",
   "stats.raions.caption": "Passenger cars by raion of registration address, data to the end of 2025",
+  "stats.raions.search": "Find a raion",
+  "stats.raions.searchHint": "Type a raion or oblast name",
   "stats.raions.select": "Raion",
   "stats.raions.choose": "Choose a raion",
   "stats.raions.oblast": "Oblast",

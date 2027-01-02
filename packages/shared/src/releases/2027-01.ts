@@ -5,8 +5,14 @@ import type { ReleaseDay } from './core.js'
 export const DAYS: readonly ReleaseDay[] = [
   {
     date: '2027-01-02',
-    version: 'v2.2267',
+    version: 'v2.2270',
     items: [
+      item(
+        'improved',
+        'Мапа районів: пошук району за назвою',
+        'Карта районов: поиск района по названию',
+        'Raion map: search for a raion by name'
+      ),
       item(
         'new',
         'Статистика, мапа: рівень районів - легкові авто за адресою реєстрації, топ моделі, паливо, аварійні ділянки та аукціони по кожному району',

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { geoMercator, geoPath } from 'd3-geo'
@@ -13,7 +13,7 @@ import { regionOfOblast } from '@/routes/alarms/geo-match'
 import type { AlarmGeoProperties } from '@/routes/alarms/geo-match'
 import { choroplethColor } from '@/routes/stats/helpers'
 import RaionDetails from '@/routes/stats/RaionDetails'
-import { indexRaionStats, logShade, raionKey } from '@/routes/stats/RaionMap.helpers'
+import { findRaion, indexRaionStats, logShade, raionKey } from '@/routes/stats/RaionMap.helpers'
 import StatsMapSkeleton from '@/routes/stats/StatsMapSkeleton'
 import { useUiStore } from '@/store/ui-store'
 
@@ -35,6 +35,8 @@ export default function RaionMap(): ReactNode {
   const [selected, setSelected] = useState<string | null>(null)
   const [hover, setHover] = useState<Hover | null>(null)
   const [zoom, setZoom] = useState(1)
+  const [query, setQuery] = useState('')
+  const suggestionsId = useId()
   const frameRef = useRef<HTMLDivElement>(null)
 
   const shapes = (geography.data?.features ?? []).map(feature => {
@@ -69,6 +71,11 @@ export default function RaionMap(): ReactNode {
     const fleet = byKey.get(key)?.fleet ?? 0
     return fleet > 0 ? numberFormat.format(fleet) : t('stats.map.noData')
   }
+  const pick = (key: string | null): void => {
+    setSelected(key)
+    setQuery('')
+  }
+  const searchOptions = shapes.map(s => ({ key: s.key, raion: s.raion, label: `${s.raion}, ${oblastName(s.oblast)}` }))
   const selectedShape = shapes.find(s => s.key === selected)
   const hovered = shapes.find(s => s.key === hover?.key)
 
@@ -138,7 +145,7 @@ export default function RaionMap(): ReactNode {
           >
             {shapes.map(shape => {
               const fleet = byKey.get(shape.key)?.fleet ?? 0
-              const handlePick = (): void => setSelected(shape.key)
+              const handlePick = (): void => pick(shape.key)
               return (
                 <path
                   key={shape.key}
@@ -194,11 +201,35 @@ export default function RaionMap(): ReactNode {
         )}
       </div>
 
+      {/* The browser's own suggestion list does the search; nothing leaves the page. */}
+      <label className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        {t('stats.raions.search')}
+        <input
+          type="search"
+          list={suggestionsId}
+          value={query}
+          placeholder={t('stats.raions.searchHint')}
+          autoComplete="off"
+          onChange={e => {
+            const text = e.target.value
+            const key = findRaion(searchOptions, text)
+            setQuery(text)
+            if (key) setSelected(key)
+          }}
+          className="min-w-0 flex-1 rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-1.5 text-base sm:max-w-sm sm:text-sm"
+        />
+      </label>
+      <datalist id={suggestionsId}>
+        {searchOptions.map(o => (
+          <option key={o.key} value={o.label} />
+        ))}
+      </datalist>
+
       <label className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {t('stats.raions.select')}
         <select
           value={selected ?? ''}
-          onChange={e => setSelected(e.target.value || null)}
+          onChange={e => pick(e.target.value || null)}
           className="min-w-0 flex-1 rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-1.5 text-sm sm:flex-none"
         >
           <option value="">{t('stats.raions.choose')}</option>

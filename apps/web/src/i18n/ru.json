@@ -2813,6 +2813,8 @@
   "stats.map.level.oblasts": "Области",
   "stats.map.level.raions": "Районы",
   "stats.raions.caption": "Легковые авто по району адреса регистрации, данные до конца 2025 года",
+  "stats.raions.search": "Поиск района",
+  "stats.raions.searchHint": "Название района или области",
   "stats.raions.select": "Район",
   "stats.raions.choose": "Выберите район",
   "stats.raions.oblast": "Область",

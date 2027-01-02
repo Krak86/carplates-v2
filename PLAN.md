@@ -436,7 +436,7 @@ above once scoped, or dropped if research says no.
 
 ### Actual — ready or in progress
 
-- **GIS: PostGIS + raion fleet map (2027-01-02):** [docs/gis-plan.md](docs/gis-plan.md) - stages 0 (KOATUU to raion crosswalk), 1 (PostGIS image) and 2 (raion level on the `/stats` map) done, not deployed yet; stage 3 needs separate approval.
+- **GIS: PostGIS + raion fleet map (2027-01-02):** [docs/gis-plan.md](docs/gis-plan.md) - stages 0 (KOATUU to raion crosswalk), 1 (PostGIS image) and 2 (raion level on the `/stats` map) done and deployed 2027-01-02 (PR #463); stage 3 needs separate approval.
   - [x] Before stage 2: village-council rule, hand list of renamed settlements, source-category fix (2027-01-02; 99.35% of vehicles with a code resolved)
   - [x] Stage 1 - PostGIS in the Postgres image (2027-01-02, local only; migration `0127_postgis`)
   - [x] Stage 2 - raion rollup, API, `/stats` map (2027-01-02, local only; migration `0128_stats_raion`)
@@ -444,13 +444,14 @@ above once scoped, or dropped if research says no.
   - [x] Before merge: pre-PostGIS backup on the VPS (`backup nightly ok (20270102T101452Z)`, 2027-01-02).
   - [ ] Before merge (owner): the backup R2 key was printed by `rclone -vv`. Create a new R2 token (Object Read & Write, `carsua-backups` only) and replace the `production` secrets `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`.
   - [ ] After deploy (owner): the first backup with the new key ends `ok`, then delete the old R2 token.
-  - [ ] After deploy: mark stages 1-2 as deployed here and in the status of `docs/gis-plan.md`.
-  - [ ] After deploy (stage 2): the `deploy-ingest` log of `seed-if-empty` shows `loaded 139 raion shape(s)` and `wrote … row(s): 138 raion(s)`. If it does not, run `cd /opt/carsua/compose && bash run-ingest.sh raion-stats`.
-  - [ ] After deploy (stage 2): `curl -s https://carsua.app/api/stats/raions | head -c 300` has `hazardYear` and a non-empty `raions` (if it is empty, purge that URL in Cloudflare after the rollup ran); `/stats?tab=registry&view=map&level=raions` paints the map on a phone and a desktop; `/data-status` shows the codes row with a record count.
+  - [x] After deploy: mark stages 1-2 as deployed here and in the status of `docs/gis-plan.md`.
+  - [x] After deploy (stage 2): the `deploy-ingest` log of `seed-if-empty` shows `loaded 139 raion shape(s)` and `wrote … row(s): 138 raion(s)`. If it does not, run `cd /opt/carsua/compose && bash run-ingest.sh raion-stats`.
+  - [x] After deploy (stage 2): `curl -s https://carsua.app/api/stats/raions | head -c 300` has `hazardYear` and a non-empty `raions` (if it is empty, purge that URL in Cloudflare after the rollup ran); `/stats?tab=registry&view=map&level=raions` paints the map on a phone and a desktop; `/data-status` shows the codes row with a record count.
   - [ ] After deploy (stage 2): a backup completes (`bash /opt/carsua/compose/backup.sh nightly`).
-  - [ ] After deploy (stage 1, `api`): the deploy restarts Postgres (brief errors; push at night) and builds the image on the VPS first; the log reaches `migrating…` then `applied: 0127_postgis.sql`.
+  - [x] After deploy (stage 1, `api`): the deploy restarts Postgres (brief errors; push at night) and builds the image on the VPS first; the log reaches `migrating…` then `applied: 0127_postgis.sql`.
   - [ ] After deploy (stage 1): `docker compose ps postgres` is healthy on `carsua-postgres:18.7-pgvector0.8.7-postgis3.7.1`; `SELECT extname, extversion FROM pg_extension` lists `postgis` 3.7.1, `vector` 0.8.7, `pg_trgm`.
   - [ ] After deploy (stage 1): `https://carsua.app/healthz` shows `"db":"up"`, a plate page and search work, `bash /opt/carsua/compose/backup.sh nightly` ends without errors (a first-attempt `501` followed by `Attempt 2/3 succeeded` is not one). Never roll the database back to the old image.
+  - [ ] After deploy (raion search): typing a raion name on `/stats?tab=registry&view=map&level=raions` suggests and opens it, on a phone and a desktop.
   - [ ] Later, not blocking: every `rclone` upload to R2 logs `501 NotImplemented` on attempt 1, also on an unlocked prefix (2027-01-02, `rclone` v1.60.1); find the cause. Do not paste `rclone -vv` output anywhere: it prints the keys.
 
 - **"What's next" ordered plan (2027-01-01):** [docs/whats-next-plan.md](docs/whats-next-plan.md) - quick tasks, longer tasks, then research (the `/features` list, in order).
