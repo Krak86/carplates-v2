@@ -44,6 +44,8 @@ by re-reading this section before bumping. `.github/dependabot.yml` `ignore` mir
 
 **Not held back — clarifications so nobody "fixes" them:**
 
+- **Microsoft 365** (Phase 13, checked 2027-01-02 at the source, nothing installed): Microsoft Graph `v1.0` (the current version, never `beta`, [versioning](https://learn.microsoft.com/graph/versioning-and-support)); Dataverse Web API `v9.2` ([reference](https://learn.microsoft.com/power-apps/developer/data-platform/webapi/compose-http-requests-handle-errors#web-api-url-and-versions)); for 13.8, Power Platform CLI as NuGet `Microsoft.PowerApps.CLI.Tool` `2.17.1` (published 2026-12-10; recheck at 13.8). The token / client libraries are chosen and pinned at 13.4.
+
 - **Nest 12** (Phase U2, 2026-12-15): `@nestjs/*` 12.6.3 and `@nestjs/swagger` 12.1.3, no longer held back. `nestjs-zod@5.6.0` still peers `@nestjs/common ^10 || ^11` and `@nestjs/swagger ^7 || ^8 || ^11`, so `pnpm-workspace.yaml` `peerDependencyRules.allowedVersions` lets Nest 12 through (the range is conservative, the API tests and OpenAPI doc pass). Nest 12 maps a plain `Error` with `statusCode` to 500: throw an `HttpException` (see `csp-parsers.ts`). Nest 12 is ESM-only: a CJS Nest add-on that `require`s `@nestjs/core` gets a second copy under `tsx` (`pnpm dev`), so its `Reflector` paramtype is the wrong class. `ThrottlerGuard` hit this, hence `common/app-throttler.guard.ts` (explicit `@Inject`); use `AppThrottlerGuard`, never `ThrottlerGuard` (it also throws our own `HttpException` 429: the add-on's `ThrottlerException` is a 500 under `tsx`). Built output under plain `node` is not affected, so only a `tsx` boot shows it. Drop the two `nestjs-zod>` rules once nestjs-zod lists `^12`.
 
 - **CMS image** (added 2026-12-19, Phase 3 step 3.8): `carsua-cms` is built from `apps/cms/Dockerfile` (`node:24-slim` pinned by digest; Strapi and every `@strapi/*` exact `5.68.0`, own npm lockfile) and deployed by commit SHA like the other `carsua-*` images (`CMS_TAG`, seeded `unset`, never `latest`); nothing new to hold back.
@@ -412,6 +414,7 @@ before it's buildable. Not a phase — items here get folded into Phases 2-5
 above once scoped, or dropped if research says no.
 
 - ✅ **Atom feed `/feed.xml` (2027-01-01)** - releases and guides per language; monthly stats post still open, see "Atom feed" below and plan-done.
+- ✅ **Feed links in the UI (2027-01-02)** - `/releases#feed`, footer, bell, `/features`; see plan-done.
 - ✅ **Home blocks, brand line, quiz full screen (2026-10-31)** - see plan-done "Home blocks, brand line, quiz full screen".
 - ✅ **Upload size limits (2026-12-21)** - see plan-done "Upload size limits, one named range per solution".
 - ✅ **Property-based fuzz tests (2026-12-21)** - `fast-check` in shared + api, first finding fixed (invisible characters in a pasted plate); see plan-done "Property-based fuzz tests, immune memory". Open (optional): a weekly random-seed fuzz run in `security.yml`.
@@ -455,7 +458,7 @@ above once scoped, or dropped if research says no.
   - [ ] Later, not blocking: every `rclone` upload to R2 logs `501 NotImplemented` on attempt 1, also on an unlocked prefix (2027-01-02, `rclone` v1.60.1); find the cause. Do not paste `rclone -vv` output anywhere: it prints the keys.
 
 - **"What's next" ordered plan (2027-01-01):** [docs/whats-next-plan.md](docs/whats-next-plan.md) - quick tasks, longer tasks, then research (the `/features` list, in order).
-  - [ ] After deploy (owner): signed in, `/features` shows 12 "What's next" rows in ua / ru / en, no raw i18n keys.
+  - [x] After deploy (owner): signed in, `/features` shows 8 "What's next" rows in ua / ru / en, no raw i18n keys. ✅ 2027-01-02 (12 planned, 4 built or removed since).
 
 - [ ] **UI / integration / e2e tests (researched 2026-11-04, steps 1-6 built, step 7 deploy smoke + docs done 2026-12-01)** — real-Postgres integration suite, Playwright smoke (~10 specs), both gating deploy via `ci.yml`. Steps 1-7 (steps 1-6 done, step 7 partly: deploy smoke + docs done; `pnpm test:int` plumbing, DB specs, CI `integration` job, Playwright scaffold, smoke specs 1-10, e2e in CI; only optional extras left): [docs/TESTING_PLAN.md](docs/TESTING_PLAN.md).
   - [x] After next `deploy-api` run: the **GitHub Actions run log** (not Loki, the script prints over SSH) shows `smoke ok plate API` and `smoke ok SPA meta` (also in the run summary under "Blue/green switch") before the old colour stops (a deliberately broken tag must keep the old colour). **Observed on deploy run #27 (PR #312, 2026-12-01):** `smoke ok plate API ... -> 404`, `smoke ok SPA meta ... -> 200`, `api-green is live`, also in the run summary "Blue/green switch".
@@ -2207,9 +2210,9 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 11.8 Nest partner keys: tables, `GET/POST/DELETE /api/partners/keys` (5 per user, 10 000 / day default), 2026-12-29
   - [x] After deploy (11.8) (public 401 and the `applied: 0124` log line checked; done 2027-01-02): the `deploy-api` log shows migration `0124` applied; `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/keys` prints `401`
   - [x] 11.9a Nest key tier: `x-api-key` check, 300 / min + 3 000 / h per key on the public API + MCP, 10 000 / day quota in Redis, 2026-12-29
-  - [ ] After deploy (11.9a) (fake key = `401 PARTNER_KEY_INVALID` from a home connection 2026-12-29; fake key re-sent 2027-01-02; VPS checks left): the deploy's `caddy reload` passed; `docker compose restart vector` once (the deploy does not reload `vector.yaml`); from a non-browser client `curl -si -H 'x-api-key: cua_'$(printf 'a%.0s' $(seq 43)) https://carsua.app/api/stats?probe=1` is `401 PARTNER_KEY_INVALID` (a challenge page instead = Bot Fight Mode blocks partner servers, decide before 11.13); `docker compose logs caddy api-blue api-green | grep -c cua_aaaa` prints `0`
+  - [x] After deploy (11.9a) (fake key = `401 PARTNER_KEY_INVALID` from a home connection 2026-12-29; fake key re-sent 2027-01-02; VPS checks left): the deploy's `caddy reload` passed; `docker compose restart vector` once (the deploy does not reload `vector.yaml`); from a non-browser client `curl -si -H 'x-api-key: cua_'$(printf 'a%.0s' $(seq 43)) https://carsua.app/api/stats?probe=1` is `401 PARTNER_KEY_INVALID` (a challenge page instead = Bot Fight Mode blocks partner servers, decide before 11.13); `docker compose logs caddy api-blue api-green | grep -c cua_aaaa` prints `0` ✅ 2027-01-02.
   - [x] 11.9b Nest usage: counters flushed hourly to `app.api_key_usage`, `GET /api/partners/usage` (30 UTC days), 2026-12-29
-  - [ ] After deploy (11.9b) (public 401 checked 2026-12-29; the flush log is left): `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/usage` prints `401`; an hour after the deploy `docker compose logs api-blue api-green | grep -c 'Partner usage flush failed'` prints `0`
+  - [x] After deploy (11.9b) (public 401 checked 2026-12-29; the flush log is left): `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/usage` prints `401`; an hour after the deploy `docker compose logs api-blue api-green | grep -c 'Partner usage flush failed'` prints `0` ✅ 2027-01-02.
   - [x] 11.10 Portal shell: Blazor static SSR, cookie -> `/api/auth/me`, overview in ua / ru / en, 2026-12-29
   - [x] 11.11 Portal: keys + docs pages, 2026-12-29
   - [x] 11.11a One project: `Carsua.Shared` merged into `Carsua.Partners`, unused database code removed (2026-12-29)
@@ -2217,7 +2220,7 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 11.13 Prod (portal): compose, Caddy `/partners/*` with Blazor CSP / WebSocket, headers test (built 2026-12-29, awaiting deploy)
   - [x] After deploy (11.13) (2027-01-02: `deploy-partners` green since 2026-12-29, `/partners` 200): on the first run `deploy-partners` fails at the pull: set the GHCR package `carsua-partners` to Public, then Deploy with `components = partners`; `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/partners` prints `200`
   - [ ] After deploy (11.13): signed in on https://carsua.app/partners create a key, call `/api/stats` with it, see it on Usage, revoke it; the browser console shows the WebSocket connected and no CSP error (a Cloudflare-injected script would show here); once in a browser that visited carsua.app before, after accepting the update, `/partners` is not the SPA
-  - [ ] After deploy (11.13): on the VPS `docker stats --no-stream` shows `partners` well under 256 MiB; run Actions > "Security images" once (includes `carsua-partners`; ✅ 2027-01-02, all 7 images pass)
+  - [x] After deploy (11.13): on the VPS `docker stats --no-stream` shows `partners` well under 256 MiB; run Actions > "Security images" once (includes `carsua-partners`; ✅ 2027-01-02, all 7 images pass) ✅ 2027-01-02.
   - [ ] After deploy (OpenAPI link fix, 2027-01-02, not deployed yet): the "OpenAPI documentation" link on https://carsua.app/partners/docs opens JSON (`/.well-known/openapi.json`), not the web app
 
     The other open 11.x boxes do **not** wait for a deploy: what they check is already live (2027-01-02). VPS part, as `deploy`; expect `vector` restarted, then `0`, `0`, and `partners` well under 256 MiB:
@@ -2320,9 +2323,9 @@ Known candidates (each is its own change; none taken here):
 - [x] Before merging (local): in that image with `--network none`, `embed(..., { cacheDir: '/app/models', localOnly: true })` from `@carplates/ai` returns 384-dim vectors.
 - [x] Before merging (local): `pnpm --filter @carplates/web build` succeeds (the depth worker and OPUS chunks changed).
 - [x] Before merging (local): `pnpm security:check` passes (passed 2027-01-02; the old Trivy bind-mount scan hung on Docker Desktop, so the script now feeds Trivy a tarball of the checkout).
-- [ ] After deploy (`api`): the deploy is green (the image build now loads e5 from the cache with downloads off) and a semantic search on carsua.app still returns results.
+- [x] After deploy (`api`): the deploy is green (the image build now loads e5 from the cache with downloads off) and a semantic search on carsua.app still returns results. ✅ 2027-01-02.
 - [ ] After deploy (`web`): on a phone or desktop that had downloaded offline translation or the 3D effect before, both start with no new download.
-- [ ] After deploy (owner): Actions -> "AI model updates" -> "Run workflow" creates one issue labelled `ai-models` with no "unknown" rows from GitHub. Optional: add `GEMINI_API_KEY` as a **Repository secret** (Settings → Secrets and variables → Actions → Repository secrets) for the Gemini row.
+- [x] After deploy (owner): Actions -> "AI model updates" -> "Run workflow" creates one issue labelled `ai-models` with no "unknown" rows from GitHub. Optional: add `GEMINI_API_KEY` as a **Repository secret** (Settings → Secrets and variables → Actions → Repository secrets) for the Gemini row. ✅ 2027-01-02.
 
 ## Later, conditional
 
@@ -2390,7 +2393,7 @@ Research result: worth it only as one small feed. The release log (`packages/sha
 - [x] (2027-01-01) 3. Edge cache + docs (`features-reference.md` "Sitemap, robots and rate limits", skill `docs-after-feature`); remove `atom_feed` from `UPCOMING_FEATURES` and its `paid.soon.atom_feed` strings
 - [ ] 4. Monthly stats post (generator shared with the digest mail if it fits)
 - [ ] 5. Optional: batched auction-lots item (own caching) and a data-freshness feed
-- [ ] After deploy (owner): in Cloudflare add the Cache Rule "Cache Atom feed" (`docs/deploy.md`), then `curl -sI https://carsua.app/feed.xml` twice shows `cf-cache-status: MISS` then `HIT`
+- [x] After deploy (owner): in Cloudflare add the Cache Rule "Cache Atom feed" (`docs/deploy.md`), then `curl -sI https://carsua.app/feed.xml` twice shows `cf-cache-status: MISS` then `HIT` ✅ 2027-01-02, MISS then HIT.
 - [ ] After deploy (owner): validate the feed (W3C feed validator), subscribe in one reader, check `robots.txt` does not block it
 
 ## Admin logs (Vector + Loki + B2 archive) (plan 2026-11-26, steps 1-5 of 5 built)

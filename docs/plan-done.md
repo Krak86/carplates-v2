@@ -5859,3 +5859,7 @@ Nothing watched model weights, the vendored tinyasr or llama.cpp.
 - Browser: files and flags saved before the pin are adopted, so nobody downloads twice. Checked in Chrome for OPUS (no request to
   Hugging Face after adoption); depth loads from its pinned URLs.
 - `/ai`: TinyASR and Silero VAD said "ONNX Runtime"; both run in tinyasr's own Rust code.
+
+## Follow the feed from the site (2027-01-02)
+
+The Atom feed had no visible link. Added the `FeedFollow` block on `/releases` and links to it from the footer, the bell panel and `/features`.

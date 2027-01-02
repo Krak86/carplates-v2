@@ -54,6 +54,14 @@ export default function NewsBellPanel({ seen, onNavigate }: Props): ReactNode {
       >
         {t('releases.bell.all')}
       </Link>
+      <Link
+        viewTransition
+        to="/releases#feed"
+        onClick={onNavigate}
+        className="mt-1 block text-center text-xs text-[var(--color-muted)] hover:underline"
+      >
+        {t('releases.feed.link')}
+      </Link>
     </div>
   )
 }

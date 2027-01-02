@@ -460,6 +460,73 @@ Backblaze B2 is **not** involved (it only holds the `carsua-logs` archive); no n
 8. **First admin** (after the 3.8 deploy): open `https://cms.carsua.app/admin` through Access, create the super admin, then Settings → API Tokens → create the `builds` token (see below), and upload one image to check R2 (`curl -I` the returned `https://media.carsua.app/...` URL: 200, and no file under `public/uploads` in the container).
 9. **Later, not now**: Cloudflare Pages deploy hook (Phase 5) and console revalidate secret (Phase 6) for step 3.7's webhooks; Astro / Next build token variables.
 
+## Microsoft 365: owner checklist (Phase 13.0, optional, 2027-01-02)
+
+Steps for the owner, from the state in [stack-expansion-plan.md](stack-expansion-plan.md) "Phase 13". No code, no deploy, no VPS. Keep the tenant: **do not create a new one** and do not sign up for the Developer Plan.
+
+**Deadline: the Dynamics 365 trial ends 2027-02-15** (already extended once). Steps 13.4-13.9 can only be tested against real Microsoft services before then, or with paid licences.
+
+### Values and where they live
+
+GitHub: [Settings → Environments](https://github.com/Krak86/carplates-v2/settings/environments) → `production`. The repo is public: a secret value never goes into a file, a commit or a screenshot. Nothing reads these entries until 13.7; the names are fixed at 13.4.
+
+| Value                                                           | Secret? | GitHub entry                     | Recorded here                          |
+| --------------------------------------------------------------- | ------- | -------------------------------- | -------------------------------------- |
+| Tenant ID                                                       | no      | variable `MS_TENANT_ID`          | `9d30eb40-8d9f-4071-995f-082a9a518f37` |
+| Application (client) ID                                         | no      | variable `MS_CLIENT_ID`          | _step 3_                               |
+| Certificate, public (`.crt`)                                    | no      | variable `MS_CLIENT_CERT`        | expires: _step 2_                      |
+| **Certificate private key** (`.key`)                            | **yes** | **secret** `MS_CLIENT_KEY`       | never                                  |
+| SharePoint site ID                                              | no      | variable `MS_SHAREPOINT_SITE_ID` | _step 5_                               |
+| Dataverse environment URL (`https://<org>.crm<n>.dynamics.com`) | no      | variable `MS_DATAVERSE_URL`      | _step 6_                               |
+
+No client secret is created. Portal deep links below are shortcuts and may move; the menu path next to each one is the fallback.
+
+### Steps
+
+1. **Turn recurring billing off** (still on on 2027-01-02, so the card is charged from 2027-02-16). [Microsoft 365 admin center → Billing → Your products](https://go.microsoft.com/fwlink/p/?linkid=842054) → the Dynamics 365 Sales Premium trial → turn off **recurring billing** ([how](https://learn.microsoft.com/microsoft-365/commerce/extend-your-trial#cancel-your-free-trial-subscription)). Works when: the subscription page shows recurring billing **off** and an expiry date of 2027-02-15.
+2. **Make a certificate** on your machine, in Git Bash, outside the repo:
+
+   ```bash
+   mkdir -p ~/carsua-ms365 && cd ~/carsua-ms365
+   MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:2048 -sha256 -days 365 -nodes \
+     -subj "/CN=carsua-integration" -keyout carsua-ms365.key -out carsua-ms365.crt
+   openssl x509 -in carsua-ms365.crt -noout -fingerprint -sha1 -enddate
+   ```
+
+   Works when: two files exist and the last command prints a fingerprint and `notAfter=`. Write that date into the table and set a reminder a month earlier. The key is not password protected: keep a copy in your password manager, nowhere else. Microsoft calls a self-signed certificate fine for testing and advises a CA-issued one for production; for a trial sandbox that holds public data we accept self-signed.
+
+3. **Register the app.** [Entra admin center → App registrations](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade) (Entra ID → App registrations) → **New registration**: name `carsua-integration`, **Accounts in this organizational directory only**, no redirect URI. Works when: **Overview** shows the Application (client) ID, and the Directory (tenant) ID matches the table. Then **Certificates & secrets → Certificates → Upload certificate** → `carsua-ms365.crt`. Works when: the row shows a thumbprint equal to the fingerprint from step 2 (without colons).
+4. **Graph permission.** Same app → **API permissions → Add a permission → Microsoft Graph → Application permissions** → `Sites.Selected` → add, then **Grant admin consent**. Remove the default delegated `User.Read`. Works when: the list holds one row, `Sites.Selected`, type Application, with a green "Granted" status. On its own it opens **no** site.
+5. **One SharePoint site, then the grant.**
+   - [SharePoint admin center → Active sites](https://go.microsoft.com/fwlink/?linkid=2185220) → **Create** → **Communication site**, name `carsua`, yourself as owner. Works when: `https://<tenant>.sharepoint.com/sites/carsua` opens. **If creation fails or asks for a licence, stop and send a screenshot**: no SharePoint licence is listed, and nothing is signed up for without deciding first.
+   - [Graph Explorer](https://developer.microsoft.com/en-us/graph/graph-explorer), signed in as yourself. Under **Modify permissions** consent to `Sites.FullControl.All` with **Consent on behalf of your organization** ticked (so that the portal can revoke it below).
+   - `GET https://graph.microsoft.com/v1.0/sites/<tenant>.sharepoint.com:/sites/carsua` → 200; copy `id` (three comma-separated parts): that is the site ID.
+   - `POST https://graph.microsoft.com/v1.0/sites/<site id>/permissions` with the body below → **201 Created** ([reference](https://learn.microsoft.com/graph/api/site-post-permissions)). A `GET` on the same URL then lists `carsua-integration` once, role `write`.
+
+     ```json
+     {
+       "roles": ["write"],
+       "grantedToIdentities": [{ "application": { "id": "<client id>", "displayName": "carsua-integration" } }]
+     }
+     ```
+
+   - **Take the broad permission back:** [Entra admin center](https://entra.microsoft.com) → Entra ID → Enterprise apps → All applications → **Graph Explorer** → Permissions → **Admin consent** tab → `Sites.FullControl.All` → **…** → Revoke ([how](https://learn.microsoft.com/entra/identity/enterprise-apps/manage-application-permissions)). Works when: it is gone from that tab.
+6. **Dataverse role.** [Power Platform admin center → Environments](https://admin.powerplatform.microsoft.com/environments) (Manage → Environments) → **D365-Sales-Dev** (not the default environment, it has no Dataverse). Copy the **Environment URL** from the details into the table. Then **Settings → Users + permissions → Security roles → New role**: name `Carsua integration`, root business unit, **Include App Opener privileges off**, no table privileges yet. Works when: the role is in the list. The `carsua_*` tables and their privileges come at 13.8.
+7. **Application user.** Same environment → **Settings → Users + permissions → Application users → New app user** → add `carsua-integration`, root business unit, security role `Carsua integration` **only** (never System Administrator) → Create ([how](https://learn.microsoft.com/power-platform/admin/manage-application-users)). Works when: the list shows it as Active with that one role. It needs no licence.
+8. **GitHub.** Add the variables and the one secret from the table to the `production` environment (the secret's value is the whole `.key` file, the `MS_CLIENT_CERT` value the whole `.crt` file). Works when: both lists show the names. Then fill the table above.
+
+**Then send screenshots** of steps 1, 3-4, the `GET .../permissions` answer, the revoked tab and step 7, and confirm. Token sign-in with the certificate is first exercised by code (13.4).
+
+**Not asked for, on purpose:** any other Graph permission, a client secret, a Dynamics or Dataverse API permission on the app registration (access comes from the application user), the Dataverse MCP server. 13.9 (lead or case) would widen the Dataverse role and is decided there.
+
+### What stops when the trial ends
+
+- Microsoft states that a subscription-based trial environment (`D365-Sales-Dev`) lasts as long as its subscription ([trial environments](https://learn.microsoft.com/power-platform/admin/trial-environments)), and that after a trial ends the account information and data are permanently deleted ([subscription ends](https://learn.microsoft.com/microsoft-365/commerce/what-if-my-subscription-expires#what-happens-when-your-trial-ends)). **Plan for the environment, its tables, role and application user to be gone on 2027-02-15.** Export what you want to keep before then; from 13.8 the solution lives in the repo.
+- Every job that writes to Dataverse would fail from that day: keep the flags off.
+- Keeping the environment means **Convert to production**, which needs paid Dataverse capacity. No free path: there is no second extension, and the Developer Plan no longer creates an environment.
+
+**Not confirmed** on an official page: whether there is any grace period for this trial (the same article also describes Expired 30 days / Disabled 90 days, for paid subscriptions); whether the app registration and tenant survive once the trial is the only product besides Entra ID Free; which licence, if any, the SharePoint site depends on; whether the `write` site role lets the 13.6 script create a list (if not, create the list by hand or raise the role then).
+
 ## Partner portal (`carsua.app/partners`, stack expansion 11.13)
 
 Blazor app (`services/dotnet`) in the container `partners` (image `ghcr.io/…/carsua-partners`, port 8080, `mem_limit: 256m`, on `edge` only). No secrets and no database.
