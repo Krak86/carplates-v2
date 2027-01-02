@@ -50,7 +50,7 @@ export default function NewsBellPanel({ seen, onNavigate }: Props): ReactNode {
         viewTransition
         to="/releases"
         onClick={onNavigate}
-        className="mt-3 block text-center text-sm font-medium text-[var(--color-primary)] hover:underline"
+        className="mt-2 block py-1 text-center text-sm font-medium text-[var(--color-primary)] hover:underline"
       >
         {t('releases.bell.all')}
       </Link>
@@ -58,7 +58,7 @@ export default function NewsBellPanel({ seen, onNavigate }: Props): ReactNode {
         viewTransition
         to="/releases#feed"
         onClick={onNavigate}
-        className="mt-1 block text-center text-xs text-[var(--color-muted)] hover:underline"
+        className="block py-1 text-center text-xs text-[var(--color-muted)] hover:underline"
       >
         {t('releases.feed.link')}
       </Link>

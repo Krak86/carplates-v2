@@ -26,7 +26,8 @@ export default function NewsBellSkeleton(): ReactNode {
         ))}
       </div>
 
-      <Skeleton className="mx-auto mt-3 h-4 w-24" />
+      <Skeleton className="mx-auto mt-3 h-5 w-24" />
+      <Skeleton className="mx-auto mt-2 h-5 w-32" />
     </div>
   )
 }
