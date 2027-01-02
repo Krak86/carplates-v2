@@ -12,7 +12,7 @@
 set -euo pipefail
 export LC_ALL=C.UTF-8 # decimal point in $EPOCHREALTIME; grep -P needs a UTF-8 locale
 
-IMAGE='ghcr.io/ggml-org/llama.cpp:server-b13741@sha256:f4f011fbe563d864a1cac994d9f12962c58ce6b2cc62eaf75da758a85e2fb6b2'
+IMAGE='ghcr.io/ggml-org/llama.cpp:server-b13897@sha256:97ba96a1de11d6adfabc751797ad481a32078097ee369770007db538b44e67a4'
 NAME=carsua-llm-bench
 BENCH_HOME="${BENCH_HOME:-/opt/carsua}"
 CPUS="${CPUS:-4}"

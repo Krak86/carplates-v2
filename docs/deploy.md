@@ -473,8 +473,8 @@ GitHub: [Settings → Environments](https://github.com/Krak86/carplates-v2/setti
 | Value                                                           | Secret? | GitHub entry                     | Recorded here                          |
 | --------------------------------------------------------------- | ------- | -------------------------------- | -------------------------------------- |
 | Tenant ID                                                       | no      | variable `MS_TENANT_ID`          | `9d30eb40-8d9f-4071-995f-082a9a518f37` |
-| Application (client) ID                                         | no      | variable `MS_CLIENT_ID`          | _step 3_                               |
-| Certificate, public (`.crt`)                                    | no      | variable `MS_CLIENT_CERT`        | expires: _step 2_                      |
+| Application (client) ID                                         | no      | variable `MS_CLIENT_ID`          | `41001b61-0321-47bb-8614-3e8c7a1bbbcd` |
+| Certificate, public (`.crt`)                                    | no      | variable `MS_CLIENT_CERT`        | expires: `2028-01-02`                  |
 | **Certificate private key** (`.key`)                            | **yes** | **secret** `MS_CLIENT_KEY`       | never                                  |
 | SharePoint site ID                                              | no      | variable `MS_SHAREPOINT_SITE_ID` | _step 5_                               |
 | Dataverse environment URL (`https://<org>.crm<n>.dynamics.com`) | no      | variable `MS_DATAVERSE_URL`      | _step 6_                               |
@@ -483,8 +483,8 @@ No client secret is created. Portal deep links below are shortcuts and may move;
 
 ### Steps
 
-1. **Turn recurring billing off** (still on on 2027-01-02, so the card is charged from 2027-02-16). [Microsoft 365 admin center → Billing → Your products](https://go.microsoft.com/fwlink/p/?linkid=842054) → the Dynamics 365 Sales Premium trial → turn off **recurring billing** ([how](https://learn.microsoft.com/microsoft-365/commerce/extend-your-trial#cancel-your-free-trial-subscription)). Works when: the subscription page shows recurring billing **off** and an expiry date of 2027-02-15.
-2. **Make a certificate** on your machine, in Git Bash, outside the repo:
+1. **Turn recurring billing off** (**done 2027-01-02**: cancellation scheduled for 2027-02-15, no charge). [Microsoft 365 admin center → Billing → Your products](https://go.microsoft.com/fwlink/p/?linkid=842054) → the Dynamics 365 Sales Premium trial → **Edit recurring billing** → **Cancel on expiration** → Save → reason → **Continue cancelling** → **Confirm cancellation** (the review screen must say access lasts until the term ends) (the portal on 2027-01-02; [Microsoft's page](https://learn.microsoft.com/microsoft-365/commerce/renew-your-subscription) calls it recurring billing **Off**). Not **Cancel subscription**. Works when: the subscription page shows recurring billing off, status Active and an expiry date of 2027-02-15.
+2. **Make a certificate** (**done 2027-01-02**) on your machine, in Git Bash, outside the repo:
 
    ```bash
    mkdir -p ~/carsua-ms365 && cd ~/carsua-ms365
@@ -495,9 +495,9 @@ No client secret is created. Portal deep links below are shortcuts and may move;
 
    Works when: two files exist and the last command prints a fingerprint and `notAfter=`. Write that date into the table and set a reminder a month earlier. The key is not password protected: keep a copy in your password manager, nowhere else. Microsoft calls a self-signed certificate fine for testing and advises a CA-issued one for production; for a trial sandbox that holds public data we accept self-signed.
 
-3. **Register the app.** [Entra admin center → App registrations](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade) (Entra ID → App registrations) → **New registration**: name `carsua-integration`, **Accounts in this organizational directory only**, no redirect URI. Works when: **Overview** shows the Application (client) ID, and the Directory (tenant) ID matches the table. Then **Certificates & secrets → Certificates → Upload certificate** → `carsua-ms365.crt`. Works when: the row shows a thumbprint equal to the fingerprint from step 2 (without colons).
-4. **Graph permission.** Same app → **API permissions → Add a permission → Microsoft Graph → Application permissions** → `Sites.Selected` → add, then **Grant admin consent**. Remove the default delegated `User.Read`. Works when: the list holds one row, `Sites.Selected`, type Application, with a green "Granted" status. On its own it opens **no** site.
-5. **One SharePoint site, then the grant.**
+3. **Register the app** (**done 2027-01-02**). [Entra admin center → App registrations](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade) (Entra ID → App registrations) → **New registration**: name `carsua-integration`, **Single tenant only** (formerly "Accounts in this organizational directory only"), no redirect URI. Works when: **Overview** shows the Application (client) ID, and the Directory (tenant) ID matches the table. Then **Certificates & secrets → Certificates → Upload certificate** → `carsua-ms365.crt`. Works when: the row shows a thumbprint equal to the fingerprint from step 2 (without colons).
+4. **Graph permission** (**done 2027-01-02**). Same app → **API permissions → Add a permission → Microsoft Graph → Application permissions** → `Sites.Selected` → add, then **Grant admin consent**. Remove the default delegated `User.Read`. Works when: the list holds one row, `Sites.Selected`, type Application, with a green "Granted" status. On its own it opens **no** site.
+5. **One SharePoint site, then the grant** (site `https://carsuaapp.sharepoint.com/sites/carsua` created 2027-01-02, no licence prompt; the grant is next).
    - [SharePoint admin center → Active sites](https://go.microsoft.com/fwlink/?linkid=2185220) → **Create** → **Communication site**, name `carsua`, yourself as owner. Works when: `https://<tenant>.sharepoint.com/sites/carsua` opens. **If creation fails or asks for a licence, stop and send a screenshot**: no SharePoint licence is listed, and nothing is signed up for without deciding first.
    - [Graph Explorer](https://developer.microsoft.com/en-us/graph/graph-explorer), signed in as yourself. Under **Modify permissions** consent to `Sites.FullControl.All` with **Consent on behalf of your organization** ticked (so that the portal can revoke it below).
    - `GET https://graph.microsoft.com/v1.0/sites/<tenant>.sharepoint.com:/sites/carsua` → 200; copy `id` (three comma-separated parts): that is the site ID.
@@ -525,7 +525,9 @@ No client secret is created. Portal deep links below are shortcuts and may move;
 - Every job that writes to Dataverse would fail from that day: keep the flags off.
 - Keeping the environment means **Convert to production**, which needs paid Dataverse capacity. No free path: there is no second extension, and the Developer Plan no longer creates an environment.
 
-**Not confirmed** on an official page: whether there is any grace period for this trial (the same article also describes Expired 30 days / Disabled 90 days, for paid subscriptions); whether the app registration and tenant survive once the trial is the only product besides Entra ID Free; which licence, if any, the SharePoint site depends on; whether the `write` site role lets the 13.6 script create a list (if not, create the list by hand or raise the role then).
+The portal's cancellation screen (2027-01-02) says access lasts until 2027-02-15 and the data is then retained for 90 days before deletion. Retained is not usable: plan for no access after the 15th.
+
+**Not confirmed** on an official page: whether the retained data can be recovered, and how, without paying; whether the app registration and tenant survive once the trial is the only product besides Entra ID Free; which licence, if any, the SharePoint site depends on (creating it asked for none); whether the `write` site role lets the 13.6 script create a list (if not, create the list by hand or raise the role then).
 
 ## Partner portal (`carsua.app/partners`, stack expansion 11.13)
 
