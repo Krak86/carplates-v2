@@ -447,10 +447,10 @@ above once scoped, or dropped if research says no.
   - [x] After deploy: mark stages 1-2 as deployed here and in the status of `docs/gis-plan.md`.
   - [x] After deploy (stage 2): the `deploy-ingest` log of `seed-if-empty` shows `loaded 139 raion shape(s)` and `wrote … row(s): 138 raion(s)`. If it does not, run `cd /opt/carsua/compose && bash run-ingest.sh raion-stats`.
   - [x] After deploy (stage 2): `curl -s https://carsua.app/api/stats/raions | head -c 300` has `hazardYear` and a non-empty `raions` (if it is empty, purge that URL in Cloudflare after the rollup ran); `/stats?tab=registry&view=map&level=raions` paints the map on a phone and a desktop; `/data-status` shows the codes row with a record count.
-  - [ ] After deploy (stage 2): a backup completes (`bash /opt/carsua/compose/backup.sh nightly`).
+  - [x] After deploy (stage 2): a backup completes (`bash /opt/carsua/compose/backup.sh nightly`).
   - [x] After deploy (stage 1, `api`): the deploy restarts Postgres (brief errors; push at night) and builds the image on the VPS first; the log reaches `migrating…` then `applied: 0127_postgis.sql`.
-  - [ ] After deploy (stage 1): `docker compose ps postgres` is healthy on `carsua-postgres:18.7-pgvector0.8.7-postgis3.7.1`; `SELECT extname, extversion FROM pg_extension` lists `postgis` 3.7.1, `vector` 0.8.7, `pg_trgm`.
-  - [ ] After deploy (stage 1): `https://carsua.app/healthz` shows `"db":"up"`, a plate page and search work, `bash /opt/carsua/compose/backup.sh nightly` ends without errors (a first-attempt `501` followed by `Attempt 2/3 succeeded` is not one). Never roll the database back to the old image.
+  - [x] After deploy (stage 1): `docker compose ps postgres` is healthy on `carsua-postgres:18.7-pgvector0.8.7-postgis3.7.1`; `SELECT extname, extversion FROM pg_extension` lists `postgis` 3.7.1, `vector` 0.8.7, `pg_trgm`.
+  - [x] After deploy (stage 1): `https://carsua.app/healthz` shows `"db":"up"`, a plate page and search work, `bash /opt/carsua/compose/backup.sh nightly` ends without errors (a first-attempt `501` followed by `Attempt 2/3 succeeded` is not one). Never roll the database back to the old image.
   - [ ] After deploy (raion search): typing a raion name on `/stats?tab=registry&view=map&level=raions` suggests and opens it, on a phone and a desktop.
   - [ ] Later, not blocking: every `rclone` upload to R2 logs `501 NotImplemented` on attempt 1, also on an unlocked prefix (2027-01-02, `rclone` v1.60.1); find the cause. Do not paste `rclone -vv` output anywhere: it prints the keys.
 
