@@ -61,6 +61,11 @@ export default function FeaturesRoute(): ReactNode {
             </Link>
           </li>
           <li>
+            <Link to="/releases#feed" className="text-[var(--color-primary)] hover:underline">
+              {t('releases.feed.link')}
+            </Link>
+          </li>
+          <li>
             <Link to="/about#brief" className="text-[var(--color-primary)] hover:underline">
               {t('features.briefLink')}
             </Link>

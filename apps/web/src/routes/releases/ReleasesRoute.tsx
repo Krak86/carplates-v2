@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 
+import FeedFollow from '@/components/FeedFollow'
 import Card from '@/components/ui/Card'
 import type { Lang } from '@/i18n'
 import { cn } from '@/lib/cn'
@@ -39,7 +40,8 @@ export default function ReleasesRoute(): ReactNode {
   const formatMonth = new Intl.DateTimeFormat(DATE_LOCALE[lang], { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
   // `/releases#2027-01-01` (the Atom feed links there): open that month and scroll to the day.
-  const anchor = releaseAnchor(useLocation().hash)
+  const { hash } = useLocation()
+  const anchor = releaseAnchor(hash)
   const isOpenMonth = (month: string, idx: number): boolean => toggled[month] ?? (idx === 0 || month === anchor?.month)
 
   const queryClient = useQueryClient()
@@ -56,6 +58,11 @@ export default function ReleasesRoute(): ReactNode {
   useEffect(() => {
     if (anchorDate) document.getElementById(anchorDate)?.scrollIntoView()
   }, [anchorDate])
+
+  // `/releases#feed` (footer, bell, features page): also works when already on this page.
+  useEffect(() => {
+    if (hash === '#feed') document.getElementById('feed')?.scrollIntoView()
+  }, [hash])
 
   // Months are newest-first; a month still loading keeps its header (no count yet), a loaded empty one is hidden.
   const months = RELEASE_MONTHS.map((month, idx) => {
@@ -102,6 +109,8 @@ export default function ReleasesRoute(): ReactNode {
           ))}
         </div>
       </Card>
+
+      <FeedFollow />
 
       {months.map((m, pos) => {
         const isOpen = isOpenMonth(m.month, m.idx)

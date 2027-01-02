@@ -249,6 +249,8 @@ export default defineConfig({
           /^\/readyz/,
           /^\/sitemap\.xml$/,
           /^\/robots\.txt$/,
+          // Agent discovery files and the public OpenAPI JSON (linked from /partners/docs): real files, not app routes.
+          /^\/\.well-known\//,
           // Atom feed (SeoController). No `$`: Workbox matches path + query (`?lang=`).
           /^\/feed\.xml/,
           // The Angular admin is a separate static app (Caddy, base href /admin-ng/): never answer it with this SPA's index.html.

@@ -25,7 +25,8 @@ const LEGAL_LINKS = [
   { to: '/contact', key: 'contact.footerLink' },
   { to: '/sitemap', key: 'nav.sitemap' },
   { to: '/data-status', key: 'nav.dataStatus' },
-  { to: '/discuss', key: 'report.footer' }
+  { to: '/discuss', key: 'report.footer' },
+  { to: '/releases#feed', key: 'releases.feed.link' }
 ] as const
 
 /** Shortcut links shown at the bottom of every page. */
