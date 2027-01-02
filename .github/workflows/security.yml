@@ -130,6 +130,27 @@ jobs:
           sarif_file: opengrep.sarif
           category: opengrep
 
+  # fuzz: the property tests (*.fuzz.test.ts) with many more cases and a new random seed each week. PR runs keep the pinned seed (ci.yml).
+  # Replay a failure with the FUZZ_SEED printed in the log, then fix the source module and pin the case in that property's `examples`.
+  fuzz:
+    name: fuzz (random seed)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+      - run: pnpm --filter @carplates/shared --filter @carplates/db --filter @carplates/ai build # the api reads their dist/
+      - name: Fuzz shared and api
+        env:
+          FUZZ_RUNS: '50000'
+        run: |
+          FUZZ_SEED=$((RANDOM * 32768 + RANDOM))
+          echo "FUZZ_SEED=$FUZZ_SEED"
+          FUZZ_SEED="$FUZZ_SEED" pnpm --filter @carplates/shared --filter @carplates/api exec vitest run .fuzz.test --testTimeout=600000
+
   # codeql: GitHub's deeper static analysis (data-flow, e.g. user input reaching a dangerous call); also in the Security tab.
   codeql:
     name: codeql

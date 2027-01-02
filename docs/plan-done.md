@@ -5863,3 +5863,12 @@ Nothing watched model weights, the vendored tinyasr or llama.cpp.
 ## Follow the feed from the site (2027-01-02)
 
 The Atom feed had no visible link. Added the `FeedFollow` block on `/releases` and links to it from the footer, the bell panel and `/features`.
+
+## Weekly fuzz, architecture check, mutation testing (2027-01-02)
+
+Full plan and per-step notes: `docs/testing-extras-plan.md`.
+
+- `security.yml` job `fuzz`: 50000 cases, random seed, weekly and manual.
+- `dependency-cruiser` 18.9.1: `pnpm lint:arch` in the required `check` job. The code was already clean (0 cycles), so no source change.
+- Stryker 10.3.0 in `packages/shared`: `pnpm test:mutation`, local only. New tests took `plate.ts` to 97% and `vin-read.ts` from 61% to 84%. No bug found.
+- No OPA, no mandatory admin approval (solo admin), no mutation score gate in CI.

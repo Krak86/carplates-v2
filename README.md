@@ -284,7 +284,7 @@ See [CLAUDE.md](CLAUDE.md) for conventions and [PLAN.md](PLAN.md) for the roadma
 
 ## Security and testing
 
-- **Tests:** `pnpm test` (Vitest unit), `pnpm test:int` (API integration against a dedicated `carplates_test` Postgres, runs in CI), coverage to SonarQube Cloud.
+- **Tests:** `pnpm test` (Vitest unit), `pnpm test:int` (API integration against a dedicated `carplates_test` Postgres, runs in CI), `pnpm e2e` (Playwright), property-based fuzz tests (random seed weekly), `pnpm lint:arch` (import cycles and package borders), `pnpm test:mutation` (local mutation testing), coverage to SonarQube Cloud.
 - **Pentest:** `pnpm pentest` runs 11 scripted probes plus a ZAP active scan against a throwaway local stack; ZAP baseline also runs weekly in GitHub CI
   ([docs/pentest-lab.md](docs/pentest-lab.md)). Localhost only, never the live site.
 - **Supply chain and images:** Trivy image scans, ESLint injection rules, sandboxed third-party embeds, signed provenance + SBOM for released images,
