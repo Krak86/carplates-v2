@@ -2218,6 +2218,19 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] After deploy (11.13) (2027-01-02: `deploy-partners` green since 2026-12-29, `/partners` 200): on the first run `deploy-partners` fails at the pull: set the GHCR package `carsua-partners` to Public, then Deploy with `components = partners`; `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/partners` prints `200`
   - [ ] After deploy (11.13): signed in on https://carsua.app/partners create a key, call `/api/stats` with it, see it on Usage, revoke it; the browser console shows the WebSocket connected and no CSP error (a Cloudflare-injected script would show here); once in a browser that visited carsua.app before, after accepting the update, `/partners` is not the SPA
   - [ ] After deploy (11.13): on the VPS `docker stats --no-stream` shows `partners` well under 256 MiB; run Actions > "Security images" once (includes `carsua-partners`; ✅ 2027-01-02, all 7 images pass)
+  - [ ] After deploy (OpenAPI link fix, 2027-01-02, not deployed yet): the "OpenAPI documentation" link on https://carsua.app/partners/docs opens JSON (`/.well-known/openapi.json`), not the web app
+
+    The other open 11.x boxes do **not** wait for a deploy: what they check is already live (2027-01-02). VPS part, as `deploy`; expect `vector` restarted, then `0`, `0`, and `partners` well under 256 MiB:
+
+    ```bash
+    cd /opt/carsua/compose
+    export COMPOSE_FILE=docker-compose.prod.yml
+    docker compose restart vector
+    docker compose logs caddy api-blue api-green | grep -c cua_aaaa
+    docker compose logs api-blue api-green | grep -c 'Partner usage flush failed'
+    docker stats --no-stream | grep -E 'NAME|partners'
+    ```
+
 - [ ] Phase 12 (optional, plan 2026-12-19): core API rewrite in Spring / .NET / FastAPI, folded in from [docs/alt-backends-plan.md](docs/alt-backends-plan.md); prod stays NestJS
   - [ ] 12.1 Plate vectors, goldens recorder, 501 parity decision
   - [ ] 12.2a / 12.2b Conformance suite (healthz, plate, VIN, errors; then stats, search, headers, 429)
