@@ -131,7 +131,11 @@ export default function RaionMap(): ReactNode {
           onKeyDown={roving.onKeyDown}
           onFocus={roving.onFocus}
         >
-          <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="h-auto" style={{ width: `${zoom * 100}%` }}>
+          <svg
+            viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+            className="h-auto"
+            style={{ width: `${zoom * 100}%`, maxHeight: zoom === 1 ? '70vh' : undefined }}
+          >
             {shapes.map(shape => {
               const fleet = byKey.get(shape.key)?.fleet ?? 0
               const handlePick = (): void => setSelected(shape.key)

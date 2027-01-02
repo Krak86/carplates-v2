@@ -111,6 +111,8 @@ Starting point (2027-01-02):
 - All 792 hazard sections of 2025 and all 4,489 car lots with coordinates fall inside a raion.
 - Lviv, Odesa, Kharkiv and Kyiv land in the right raion; 139 valid shapes.
 - Added to the plan: the ingest image now carries the raion GeoJSON and the crosswalk CSV; `seed-if-empty` builds the rollup once; `raion-stats` is also a manual job. Hazard and auction counts change only when the rollup is rebuilt (after a registry load, or that job).
+- Real-browser check (2027-01-02, desktop and phone, light and dark): map, hover, click, list, zoom, Oblasts/Raions URL, About and `/data-status` rows; no console errors. It found the map cut off by the 70vh frame at zoom 1 on desktop, fixed in `RaionMap.tsx` (`maxHeight` at zoom 1).
+- Not checked: `apps/landing` type-check stopped on `fetch failed` (Stage 2 does not touch it); shared and web tests and every other type-check passed.
 
 ## Stage 3 - later, separate approval
 
