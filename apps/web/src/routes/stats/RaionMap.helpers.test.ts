@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { indexRaionStats, logShade, parseMapLevel, raionKey } from '@/routes/stats/RaionMap.helpers'
+import { findRaion, indexRaionStats, logShade, parseMapLevel, raionKey } from '@/routes/stats/RaionMap.helpers'
 
 describe('parseMapLevel', () => {
   it('falls back to oblasts', () => {
@@ -35,5 +35,21 @@ describe('indexRaionStats', () => {
       auctions: 0
     }
     expect(indexRaionStats([entry]).get(raionKey('Львівська', 'Львівський'))).toBe(entry)
+  })
+})
+
+describe('findRaion', () => {
+  const options = [
+    { key: 'a', raion: 'Львівський', label: 'Львівський, Львівська область' },
+    { key: 'b', raion: 'Новий', label: 'Новий, Одна область' },
+    { key: 'c', raion: 'Новий', label: 'Новий, Друга область' }
+  ]
+
+  it('takes a suggestion or a unique name, and nothing partial or ambiguous', () => {
+    expect(findRaion(options, ' новий, друга область ')).toBe('c')
+    expect(findRaion(options, 'ЛЬВІВСЬКИЙ')).toBe('a')
+    expect(findRaion(options, 'Новий')).toBeUndefined()
+    expect(findRaion(options, 'Льві')).toBeUndefined()
+    expect(findRaion(options, '')).toBeUndefined()
   })
 })

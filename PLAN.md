@@ -436,16 +436,23 @@ above once scoped, or dropped if research says no.
 
 ### Actual — ready or in progress
 
-- **GIS: PostGIS + raion fleet map (2027-01-02):** [docs/gis-plan.md](docs/gis-plan.md) - stages 0 (KOATUU to raion crosswalk), 1 (PostGIS image) and 2 (raion level on the `/stats` map) done, not deployed yet; stage 3 needs separate approval.
+- **GIS: PostGIS + raion fleet map (2027-01-02):** [docs/gis-plan.md](docs/gis-plan.md) - stages 0 (KOATUU to raion crosswalk), 1 (PostGIS image) and 2 (raion level on the `/stats` map) done and deployed 2027-01-02 (PR #463); stage 3 needs separate approval.
   - [x] Before stage 2: village-council rule, hand list of renamed settlements, source-category fix (2027-01-02; 99.35% of vehicles with a code resolved)
   - [x] Stage 1 - PostGIS in the Postgres image (2027-01-02, local only; migration `0127_postgis`)
   - [x] Stage 2 - raion rollup, API, `/stats` map (2027-01-02, local only; migration `0128_stats_raion`)
-  - [ ] After deploy (stage 2): the `deploy-ingest` log of `seed-if-empty` shows `loaded 139 raion shape(s)` and `wrote … row(s): 138 raion(s)`. If it does not, run `cd /opt/carsua/compose && bash run-ingest.sh raion-stats`.
-  - [ ] After deploy (stage 2): `curl -s https://carsua.app/api/stats/raions | head -c 300` has `hazardYear` and a non-empty `raions` (if it is empty, purge that URL in Cloudflare after the rollup ran); `/stats?tab=registry&view=map&level=raions` paints the map on a phone and a desktop; `/data-status` shows the codes row with a record count.
-  - [ ] After deploy (stage 2): a backup completes (`bash /opt/carsua/compose/backup.sh nightly`).
-  - [ ] After deploy (stage 1, `api`): the deploy restarts Postgres (brief errors; push at night) and builds the image on the VPS first; the log reaches `migrating…` then `applied: 0127_postgis.sql`.
-  - [ ] After deploy (stage 1): `docker compose ps postgres` is healthy on `carsua-postgres:18.7-pgvector0.8.7-postgis3.7.1`; `SELECT extname, extversion FROM pg_extension` lists `postgis` 3.7.1, `vector` 0.8.7, `pg_trgm`.
-  - [ ] After deploy (stage 1): `https://carsua.app/healthz` shows `"db":"up"`, a plate page and search work, `bash /opt/carsua/compose/backup.sh nightly` ends without errors. Never roll the database back to the old image.
+  - Order: the R2 key box first, then merge `stage` into `main` at night (Postgres restarts), then the "After deploy" boxes: stage 1 before stage 2.
+  - [x] Before merge: pre-PostGIS backup on the VPS (`backup nightly ok (20270102T101452Z)`, 2027-01-02).
+  - [ ] Before merge (owner): the backup R2 key was printed by `rclone -vv`. Create a new R2 token (Object Read & Write, `carsua-backups` only) and replace the `production` secrets `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`.
+  - [ ] After deploy (owner): the first backup with the new key ends `ok`, then delete the old R2 token.
+  - [x] After deploy: mark stages 1-2 as deployed here and in the status of `docs/gis-plan.md`.
+  - [x] After deploy (stage 2): the `deploy-ingest` log of `seed-if-empty` shows `loaded 139 raion shape(s)` and `wrote … row(s): 138 raion(s)`. If it does not, run `cd /opt/carsua/compose && bash run-ingest.sh raion-stats`.
+  - [x] After deploy (stage 2): `curl -s https://carsua.app/api/stats/raions | head -c 300` has `hazardYear` and a non-empty `raions` (if it is empty, purge that URL in Cloudflare after the rollup ran); `/stats?tab=registry&view=map&level=raions` paints the map on a phone and a desktop; `/data-status` shows the codes row with a record count.
+  - [x] After deploy (stage 2): a backup completes (`bash /opt/carsua/compose/backup.sh nightly`).
+  - [x] After deploy (stage 1, `api`): the deploy restarts Postgres (brief errors; push at night) and builds the image on the VPS first; the log reaches `migrating…` then `applied: 0127_postgis.sql`.
+  - [x] After deploy (stage 1): `docker compose ps postgres` is healthy on `carsua-postgres:18.7-pgvector0.8.7-postgis3.7.1`; `SELECT extname, extversion FROM pg_extension` lists `postgis` 3.7.1, `vector` 0.8.7, `pg_trgm`.
+  - [x] After deploy (stage 1): `https://carsua.app/healthz` shows `"db":"up"`, a plate page and search work, `bash /opt/carsua/compose/backup.sh nightly` ends without errors (a first-attempt `501` followed by `Attempt 2/3 succeeded` is not one). Never roll the database back to the old image.
+  - [ ] After deploy (raion search): typing a raion name on `/stats?tab=registry&view=map&level=raions` suggests and opens it, on a phone and a desktop.
+  - [ ] Later, not blocking: every `rclone` upload to R2 logs `501 NotImplemented` on attempt 1, also on an unlocked prefix (2027-01-02, `rclone` v1.60.1); find the cause. Do not paste `rclone -vv` output anywhere: it prints the keys.
 
 - **"What's next" ordered plan (2027-01-01):** [docs/whats-next-plan.md](docs/whats-next-plan.md) - quick tasks, longer tasks, then research (the `/features` list, in order).
   - [ ] After deploy (owner): signed in, `/features` shows 12 "What's next" rows in ua / ru / en, no raw i18n keys.
@@ -2198,9 +2205,9 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 11.2 Data spike: usable auction lots per catalog slug: NO-GO, 11.3-11.7 dropped (2026-12-29)
   - [x] 11.2a Remove the `valuation` skeleton (tests move to partners first), drop it from the CI matrix
   - [x] 11.8 Nest partner keys: tables, `GET/POST/DELETE /api/partners/keys` (5 per user, 10 000 / day default), 2026-12-29
-  - [ ] After deploy (11.8) (public 401 checked 2026-12-29; the log line is left): the `deploy-api` log shows migration `0124` applied; `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/keys` prints `401`
+  - [x] After deploy (11.8) (public 401 and the `applied: 0124` log line checked; done 2027-01-02): the `deploy-api` log shows migration `0124` applied; `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/keys` prints `401`
   - [x] 11.9a Nest key tier: `x-api-key` check, 300 / min + 3 000 / h per key on the public API + MCP, 10 000 / day quota in Redis, 2026-12-29
-  - [ ] After deploy (11.9a) (fake key = `401 PARTNER_KEY_INVALID` from a home connection 2026-12-29; VPS checks left): the deploy's `caddy reload` passed; `docker compose restart vector` once (the deploy does not reload `vector.yaml`); from a non-browser client `curl -si -H 'x-api-key: cua_'$(printf 'a%.0s' $(seq 43)) https://carsua.app/api/stats?probe=1` is `401 PARTNER_KEY_INVALID` (a challenge page instead = Bot Fight Mode blocks partner servers, decide before 11.13); `docker compose logs caddy api-blue api-green | grep -c cua_aaaa` prints `0`
+  - [ ] After deploy (11.9a) (fake key = `401 PARTNER_KEY_INVALID` from a home connection 2026-12-29; fake key re-sent 2027-01-02; VPS checks left): the deploy's `caddy reload` passed; `docker compose restart vector` once (the deploy does not reload `vector.yaml`); from a non-browser client `curl -si -H 'x-api-key: cua_'$(printf 'a%.0s' $(seq 43)) https://carsua.app/api/stats?probe=1` is `401 PARTNER_KEY_INVALID` (a challenge page instead = Bot Fight Mode blocks partner servers, decide before 11.13); `docker compose logs caddy api-blue api-green | grep -c cua_aaaa` prints `0`
   - [x] 11.9b Nest usage: counters flushed hourly to `app.api_key_usage`, `GET /api/partners/usage` (30 UTC days), 2026-12-29
   - [ ] After deploy (11.9b) (public 401 checked 2026-12-29; the flush log is left): `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/api/partners/usage` prints `401`; an hour after the deploy `docker compose logs api-blue api-green | grep -c 'Partner usage flush failed'` prints `0`
   - [x] 11.10 Portal shell: Blazor static SSR, cookie -> `/api/auth/me`, overview in ua / ru / en, 2026-12-29
@@ -2208,9 +2215,22 @@ Learning playground on the latest versions: GraphQL (Apollo Server 6 + Pothos, A
   - [x] 11.11a One project: `Carsua.Shared` merged into `Carsua.Partners`, unused database code removed (2026-12-29)
   - [x] 11.12 Portal: usage page (streamed tables, interactive chart island), 2026-12-29
   - [x] 11.13 Prod (portal): compose, Caddy `/partners/*` with Blazor CSP / WebSocket, headers test (built 2026-12-29, awaiting deploy)
-  - [ ] After deploy (11.13): on the first run `deploy-partners` fails at the pull: set the GHCR package `carsua-partners` to Public, then Deploy with `components = partners`; `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/partners` prints `200`
+  - [x] After deploy (11.13) (2027-01-02: `deploy-partners` green since 2026-12-29, `/partners` 200): on the first run `deploy-partners` fails at the pull: set the GHCR package `carsua-partners` to Public, then Deploy with `components = partners`; `curl -s -o /dev/null -w '%{http_code}' https://carsua.app/partners` prints `200`
   - [ ] After deploy (11.13): signed in on https://carsua.app/partners create a key, call `/api/stats` with it, see it on Usage, revoke it; the browser console shows the WebSocket connected and no CSP error (a Cloudflare-injected script would show here); once in a browser that visited carsua.app before, after accepting the update, `/partners` is not the SPA
-  - [ ] After deploy (11.13): on the VPS `docker stats --no-stream` shows `partners` well under 256 MiB; run Actions > "Security images" once (includes `carsua-partners`)
+  - [ ] After deploy (11.13): on the VPS `docker stats --no-stream` shows `partners` well under 256 MiB; run Actions > "Security images" once (includes `carsua-partners`; ✅ 2027-01-02, all 7 images pass)
+  - [ ] After deploy (OpenAPI link fix, 2027-01-02, not deployed yet): the "OpenAPI documentation" link on https://carsua.app/partners/docs opens JSON (`/.well-known/openapi.json`), not the web app
+
+    The other open 11.x boxes do **not** wait for a deploy: what they check is already live (2027-01-02). VPS part, as `deploy`; expect `vector` restarted, then `0`, `0`, and `partners` well under 256 MiB:
+
+    ```bash
+    cd /opt/carsua/compose
+    export COMPOSE_FILE=docker-compose.prod.yml
+    docker compose restart vector
+    docker compose logs caddy api-blue api-green | grep -c cua_aaaa
+    docker compose logs api-blue api-green | grep -c 'Partner usage flush failed'
+    docker stats --no-stream | grep -E 'NAME|partners'
+    ```
+
 - [ ] Phase 12 (optional, plan 2026-12-19): core API rewrite in Spring / .NET / FastAPI, folded in from [docs/alt-backends-plan.md](docs/alt-backends-plan.md); prod stays NestJS
   - [ ] 12.1 Plate vectors, goldens recorder, 501 parity decision
   - [ ] 12.2a / 12.2b Conformance suite (healthz, plate, VIN, errors; then stats, search, headers, 429)
@@ -2283,6 +2303,26 @@ Baseline (2026-12-01, real browser) confirmed the keyboard/name/landmark leads a
 - [ ] After deploy (session 8, `web` + Caddy; after the session 6 box): (1) reload Caddy if the deploy did not, then `curl -sI https://carsua.app/` shows `microphone=(self)`; (2) owner tries the search microphone on Android and iPhone: permission prompt, a phrase fills the field, silence stops the recording, the recording indicator goes off; (3) the same in the chat: a dictated question sends itself.
 - [ ] After deploy (plate guesses, `web`): searching `Так, ААА 1234 ВВ.` on carsua.app offers АА1234ВВ.
 - [ ] After deploy (session 10, `web`): on a phone and on desktop, Listen on a ua / ru / en reply reads it to the end, Stop and a new question silence it; the button is absent where the device has no voice for the language; a make without a clip still reads its pronunciation.
+
+## AI model pins and update check (2027-01-02)
+
+✅ `pnpm ai:check` + weekly issue (`ai-models.yml`), every Hugging Face model pinned to a revision, TinyASR / Silero VAD relabelled
+on `/ai`. Write-up `docs/plan-done.md` "AI model pins and update check".
+
+Known candidates (each is its own change; none taken here):
+
+- [ ] TinyASR English model `en.tzf.gz` (uploaded 2027-01-02): needs engine version 11, so the vendored `tinyasr` moves too; the `en-ru-uk` pack is unchanged.
+- [ ] llama.cpp b13741 -> b13917: needs the VPS speed check (`infra/vps/llm-bench.sh`), then both image pins (compose + bench script). On 2027-01-02 GHCR had no `server-b13917` image yet; `pnpm ai:check` names the newest build that has one.
+- [ ] YuNet `2026may` (`opencv_zoo`): server face blur and the browser face crop, with an eval run on each.
+- [ ] `rapidocr-onnxruntime` 1.4.4 -> its successor package `rapidocr` (VIN / document text).
+- [ ] Silero VAD: the version of the file TinyASR ships is not recorded (upstream is v6.3).
+- [x] Before merging (local): `docker build -f apps/api/Dockerfile -t carsua-api:aipin .` succeeds (the build loads e5 with downloads off).
+- [x] Before merging (local): in that image with `--network none`, `embed(..., { cacheDir: '/app/models', localOnly: true })` from `@carplates/ai` returns 384-dim vectors.
+- [x] Before merging (local): `pnpm --filter @carplates/web build` succeeds (the depth worker and OPUS chunks changed).
+- [x] Before merging (local): `pnpm security:check` passes (passed 2027-01-02; the old Trivy bind-mount scan hung on Docker Desktop, so the script now feeds Trivy a tarball of the checkout).
+- [ ] After deploy (`api`): the deploy is green (the image build now loads e5 from the cache with downloads off) and a semantic search on carsua.app still returns results.
+- [ ] After deploy (`web`): on a phone or desktop that had downloaded offline translation or the 3D effect before, both start with no new download.
+- [ ] After deploy (owner): Actions -> "AI model updates" -> "Run workflow" creates one issue labelled `ai-models` with no "unknown" rows from GitHub. Optional: add `GEMINI_API_KEY` as a **Repository secret** (Settings → Secrets and variables → Actions → Repository secrets) for the Gemini row.
 
 ## Later, conditional
 

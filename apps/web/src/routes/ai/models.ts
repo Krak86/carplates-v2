@@ -134,7 +134,7 @@ export const AI_MODELS: readonly AiModel[] = [
     place: 'server',
     url: 'https://huggingface.co/TelegramMessenger/TinyASR',
     license: 'Apache-2.0',
-    runtime: 'ONNX Runtime',
+    runtime: 'tinyasr (Rust)',
     features: ['voice'],
     pins: ['en-ru-uk.tzf.gz']
   },
@@ -144,7 +144,7 @@ export const AI_MODELS: readonly AiModel[] = [
     place: 'server',
     url: 'https://github.com/snakers4/silero-vad',
     license: 'MIT',
-    runtime: 'ONNX Runtime',
+    runtime: 'tinyasr (Rust)',
     features: ['voice'],
     pins: ['silero_vad.onnx.gz']
   },

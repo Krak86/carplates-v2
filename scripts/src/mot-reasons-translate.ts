@@ -23,12 +23,11 @@ import { fileURLToPath } from 'node:url'
 
 import { createDb, motReasons } from '@carplates/db'
 import { GENERATED_MOT_REASON_LABELS, hasHandWrittenMotReasonLabel } from '@carplates/shared'
-import { env, pipeline } from '@huggingface/transformers'
 import { asc } from 'drizzle-orm'
 
 import { applyMotGlossary } from './mot-reasons-glossary.js'
+import { loadNllb } from './nllb.js'
 
-const MODEL = 'Xenova/nllb-200-distilled-600M'
 const TARGETS = [
   ['ua', 'ukr_Cyrl'],
   ['ru', 'rus_Cyrl']
@@ -100,8 +99,7 @@ function isDegenerate(source: string, out: string): boolean {
 type Translator = (text: string, target: string, source?: string) => Promise<string | null>
 
 async function loadTranslator(device: Args['device']): Promise<Translator> {
-  env.cacheDir = join(dirname(fileURLToPath(import.meta.url)), '..', '.cache', 'models')
-  const tr = await pipeline('translation', MODEL, device === 'dml' ? { device: 'dml', dtype: 'fp16' } : { dtype: 'q8' })
+  const tr = await loadNllb(device)
   const run = async (text: string, target: string, source: string, penalty: number): Promise<string> => {
     const res = (await tr(text, {
       src_lang: source,

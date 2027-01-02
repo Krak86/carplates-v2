@@ -24,3 +24,10 @@ Update it **in the same change** when you:
 Each change also needs the `ai.*` strings in ua / ru / en. A new model gets `pins` (the repo id, file name or model id as
 the repo writes it). `models.test.ts` catches unlisted and stale pins in the places it scans; a model pinned somewhere new
 needs a new source in that test. It cannot catch a feature change: that is on this rule.
+
+## Pins
+
+- A Hugging Face model is always loaded at a `revision`, and never through `pipeline()` (`docs/features-reference.md`
+  "AI and models page": offline loads break).
+- `pnpm ai:check` must see every pin: a new place needs a reader in `scripts/src/ai-check-pins.ts`, a new committed `.onnx`
+  a source in `ai-check-upstream.ts`. It reports only; a bump is its own change with its own check (e5: re-embed if the files changed).

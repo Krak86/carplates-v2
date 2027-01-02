@@ -60,13 +60,13 @@ Sign in with a fresh `@example.com` address (a repeat for the same one may send 
 
 ## Environment
 
-| Variable               | What                                                               | Local default (compose)            |
-| ---------------------- | ------------------------------------------------------------------ | ---------------------------------- |
-| `PARTNERS_API_URL`     | API base URL, server to server. Required                           | `http://host.docker.internal:3000` |
-| `PARTNERS_SIGN_IN_URL` | Sign-in page as the browser sees it. Required                      | `http://localhost:5173/login`      |
-| `TRUST_PROXY`          | Client IP from `X-Forwarded-For`; only behind a proxy that sets it | off                                |
-| `PARTNERS_OPENAPI_URL` | OpenAPI page linked from the docs; default `/.well-known/openapi`  | `http://localhost:3000/...`        |
-| `PARTNERS_KEYS_DIR`    | Where form-token keys are kept; unset = memory                     | `/keys` (volume `partners_keys`)   |
+| Variable               | What                                                                   | Local default (compose)            |
+| ---------------------- | ---------------------------------------------------------------------- | ---------------------------------- |
+| `PARTNERS_API_URL`     | API base URL, server to server. Required                               | `http://host.docker.internal:3000` |
+| `PARTNERS_SIGN_IN_URL` | Sign-in page as the browser sees it. Required                          | `http://localhost:5173/login`      |
+| `TRUST_PROXY`          | Client IP from `X-Forwarded-For`; only behind a proxy that sets it     | off                                |
+| `PARTNERS_OPENAPI_URL` | OpenAPI JSON linked from the docs; default `/.well-known/openapi.json` | `http://localhost:3000/...`        |
+| `PARTNERS_KEYS_DIR`    | Where form-token keys are kept; unset = memory                         | `/keys` (volume `partners_keys`)   |
 
 The pages need the API and, for signing in, the web on the host (`pnpm dev`): the `carsua_sid` cookie set on `localhost` is shared across ports.
 

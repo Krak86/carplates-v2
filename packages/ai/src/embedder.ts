@@ -1,7 +1,12 @@
-import { env, pipeline, type FeatureExtractionPipeline } from '@huggingface/transformers'
+import { AutoModel, AutoTokenizer, env, FeatureExtractionPipeline } from '@huggingface/transformers'
 
 /** Model id stored in `app.ai_chunks.model`; a different id means the row must be re-embedded. */
 export const EMBEDDING_MODEL = 'Xenova/multilingual-e5-small'
+/**
+ * Hugging Face commit of the weights. A new revision may move the vectors: then every stored chunk needs `pnpm ai:index`
+ * with a new model id, so check the file hashes first (`pnpm ai:check`).
+ */
+export const EMBEDDING_REVISION = '761b726dd34fb83930e26aab4e9ac3899aa1fa78'
 /** Must equal `AI_EMBEDDING_DIMENSIONS` in `@carplates/db` (the `vector(384)` column). */
 export const EMBEDDING_DIMENSIONS = 384
 
@@ -18,12 +23,25 @@ export type EmbedderOptions = {
 
 let extractor: Promise<FeatureExtractionPipeline> | undefined
 
+/**
+ * Not `pipeline()`: in transformers.js 4.3.2 it looks for the model's files on `main` whatever `revision` says, so an
+ * offline load from a pinned cache would come up without its tokenizer.
+ */
+async function loadPinned(): Promise<FeatureExtractionPipeline> {
+  const revision = EMBEDDING_REVISION
+  const [tokenizer, model] = await Promise.all([
+    AutoTokenizer.from_pretrained(EMBEDDING_MODEL, { revision }),
+    AutoModel.from_pretrained(EMBEDDING_MODEL, { revision, dtype: 'q8' })
+  ])
+  return new FeatureExtractionPipeline({ task: 'feature-extraction', tokenizer, model })
+}
+
 /** Lazy singleton: the first call loads (and, if needed, downloads) the model; later calls reuse it. */
 function load(options: EmbedderOptions): Promise<FeatureExtractionPipeline> {
   extractor ??= (async (): Promise<FeatureExtractionPipeline> => {
     if (options.cacheDir) env.cacheDir = options.cacheDir
     if (options.localOnly) env.allowRemoteModels = false
-    return (await pipeline('feature-extraction', EMBEDDING_MODEL, { dtype: 'q8' })) as FeatureExtractionPipeline
+    return loadPinned()
   })().catch((err: unknown) => {
     extractor = undefined // a failed load (offline, disk) must not poison later calls
     throw err

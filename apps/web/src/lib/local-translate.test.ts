@@ -1,17 +1,28 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-import { detectOptions, opusSteps, translateLocally } from './local-translate'
+import { detectOptions, opusSteps, translateLocally, OPUS_REVISIONS } from './local-translate'
 
-const { pipeline, dispose, translator } = vi.hoisted(() => {
+const { load, dispose, translator } = vi.hoisted(() => {
   const dispose = vi.fn(async () => {})
   const translator = Object.assign(
     vi.fn(async (s: string) => [{ translation_text: `T(${s})` }]),
     { dispose }
   )
-  return { pipeline: vi.fn(async () => translator), dispose, translator }
+  return { load: vi.fn(async () => ({})), dispose, translator }
 })
 
-vi.mock(import('@huggingface/transformers'), () => ({ pipeline, env: { backends: { onnx: {} } } }) as never)
+vi.mock(
+  import('@huggingface/transformers'),
+  () =>
+    ({
+      AutoTokenizer: { from_pretrained: load },
+      AutoModelForSeq2SeqLM: { from_pretrained: load },
+      TranslationPipeline: function () {
+        return translator
+      },
+      env: { backends: { onnx: {} } }
+    }) as never
+)
 vi.mock(import('./ort-env'), () => ({ configureOrtEnv: vi.fn() }))
 
 describe('opusSteps', () => {
@@ -37,7 +48,7 @@ describe('detectOptions', () => {
 
 describe('translateLocally (opus)', () => {
   beforeEach(() => {
-    pipeline.mockClear()
+    load.mockClear()
     dispose.mockClear()
     translator.mockClear()
   })
@@ -45,7 +56,14 @@ describe('translateLocally (opus)', () => {
   it('disposes the pipeline of every step', async () => {
     const out = await translateLocally('opus', 'Hallo', 'nl', 'ua', () => {})
     expect(out).toBe('T(T(Hallo))')
-    expect(pipeline).toHaveBeenCalledTimes(2)
+    // tokenizer + model per step, each from its pinned revision
+    expect(load).toHaveBeenCalledTimes(4)
+    for (const pair of ['nl-en', 'en-uk']) {
+      expect(load).toHaveBeenCalledWith(
+        `Xenova/opus-mt-${pair}`,
+        expect.objectContaining({ revision: OPUS_REVISIONS[pair] })
+      )
+    }
     expect(dispose).toHaveBeenCalledTimes(2)
   })
 

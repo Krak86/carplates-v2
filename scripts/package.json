@@ -97,6 +97,7 @@
     "export:alarm-history:csv": "tsx src/ingest-alarm-history.ts --export-csv seed-data/alarm-history.csv.gz",
     "ingest:losses": "tsx src/ingest-losses.ts",
     "ingest:dream": "tsx src/ingest-dream.ts",
+    "ai:check": "tsx src/ai-check.ts",
     "ai:index": "tsx src/ai-index.ts",
     "ai:golden": "tsx src/ai-golden.ts",
     "ai:golden:export": "tsx src/ai-golden-export.ts",

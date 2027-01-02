@@ -1,10 +1,10 @@
 # GIS plan: PostGIS + raion fleet map
 
-## Status (2027-01-02): stages 0, 1 and 2 built, not deployed
+## Status (2027-01-02): stages 0, 1 and 2 deployed (PR #463)
 
 - [x] Stage 0 - KOATUU to raion crosswalk (gate passed, results below)
-- [x] Stage 1 - PostGIS in the Postgres image (built and verified locally, not deployed)
-- [x] Stage 2 - raion rollup, API, `/stats` map (built and verified locally, not deployed)
+- [x] Stage 1 - PostGIS in the Postgres image (deployed 2027-01-02)
+- [x] Stage 2 - raion rollup, API, `/stats` map (deployed 2027-01-02)
 - [ ] Stage 3 - road geometry, QGIS (separate approval)
 
 ## Facts already checked (local real registry, 2027-01-01)

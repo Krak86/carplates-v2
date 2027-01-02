@@ -495,6 +495,8 @@ One job: the **Blazor partner portal** (`/partners/*`, the typical .NET frontend
 
   **Handoff (2026-12-29, 11.13 done, not pushed):** verified locally: `caddy adapt`, the runtime image built without the test contexts, the real vhost + `:8081` in front of that image (forged XFF replaced, the portal's passed on, other routes 404, key create, usage page with WebSocket under the CSP, no console errors). Not run: CI, `service-test.sh`, the deploy workflow, anything behind Cloudflare. Boxes: PLAN.md "After deploy (11.13)".
 
+  **Prod checks (2027-01-02, from outside and from GitHub):** deployed; `/partners`, `/partners/docs`, `/keys`, `/usage` 200, ua / ru / en; keys and usage APIs 401 anonymous, a fake key 401 `PARTNER_KEY_INVALID`; CSP and `no-store` present; a POST without an antiforgery token 400; the Blazor negotiate offers WebSockets (the socket itself was not opened); migration `0124` applied; "Security images" green; portal `test` stage 158 / 158. Found: the docs page linked `/.well-known/openapi`, which serves the web app (the API publishes JSON only), fixed to `/.well-known/openapi.json`, not deployed yet. Left: the signed-in end-to-end test and the VPS checks in PLAN.md.
+
 #### Phase 12 - Core API rewrite in Spring, .NET, FastAPI (optional; `docs/alt-backends-plan.md`)
 
 Learning / showcase, not a need: prod stays on NestJS. The older plan re-implements a core slice (healthz, plate, VIN, stats, search, SPA, `501` for the rest) in the three stacks and switches between them with one env var (`API_APP`), the Twelve-Factor way, guarded by a golden conformance suite. Spring and .NET reuse the Phase 10 / 11 skeletons, rules and CI jobs; FastAPI is the only new stack. Open only after Phases 10-11 and when there is appetite.
@@ -521,6 +523,16 @@ Why: a real integration story for the Microsoft world with the data we already h
 **A. Pull: Microsoft tools consume what we already publish (no code in `apps/api`)**
 
 - [ ] 13.0 (optional, owner gate) Tenant and app registration: a sandbox tenant (Microsoft 365 Developer Program or a trial; check current eligibility), a Power Apps developer environment with Dataverse, an Entra app registration (certificate preferred over a client secret), tenant id and the owner checklist in `docs/deploy.md`. `new-technology` verdict into the decisions log, exact pins into "Version pins". No code. Without this, steps 13.4+ stay unbuilt (13.1-13.3 can still be tried with a free Power Automate account).
+
+  **State (2027-01-02, owner screenshots; 13.0 not started):**
+
+  - Tenant ID `9d30eb40-8d9f-4071-995f-082a9a518f37` (not a secret), Entra ID Free, the owner is Global Administrator, no app registrations yet.
+  - Dynamics 365 Sales Premium trial, licence assigned to the owner, extended once (the only extension) to **2027-02-15**. Recurring billing was still **on** after the extension (paid from 2027-02-16, a card is attached): the owner turns it off ([cancel a trial](https://learn.microsoft.com/microsoft-365/commerce/cancel-your-subscription)).
+  - Environment `D365-Sales-Dev` (trial, subscription-based, France) has Dataverse; the default environment (United States) has none, so build in `D365-Sales-Dev`.
+  - The SharePoint admin center opens; no SharePoint licence is listed. Try creating a site before signing up for another trial (13.5 / 13.6).
+  - Copilot Studio opens; no Copilot Credits and no Copilot Studio licence, so 13.3 probably needs the free trial, which cannot publish ([licensing](https://learn.microsoft.com/microsoft-copilot-studio/billing-licensing)).
+  - Microsoft has deprecated unmanaged developer environments, so the free Power Apps Developer Plan no longer creates one ([developer plan](https://learn.microsoft.com/power-platform/developer/plan)).
+
 - [ ] 13.1 (optional) Power Platform custom connector from `/.well-known/openapi.json`: import it (OpenAPI 3 vs 2.0 limits), list what the importer rejects, apply the fixes either in the connector file only or, if generic, in the public doc (extend `public-doc.test.ts`). Commit `integrations/power-platform/` (connector definition + `apiProperties.json`, no secrets) and a README with one sample Power Automate flow (weekly stats to a mailbox). Done = a flow calls `/api/stats/*` from the tenant.
 - [ ] 13.2 (optional) Power BI over the public API / exports: a Power Query M script and a `.pbit` template in `integrations/power-bi/` (registrations by brand / month, EV share, wanted trend), anonymous web source, scheduled refresh note (no gateway, no direct Postgres access). Done = the template refreshes in the Power BI service.
 - [ ] 13.3 (optional) Copilot Studio agent over `POST /api/mcp`: add the MCP server as a tool source, ask three example questions, write down what works and what Copilot Studio cannot call (aggregates only today). Done = a short guide in `integrations/copilot-studio/README.md`. **13.3b (optional, user-visible):** a Copilot Studio snippet in the `/mcp` page (`helpers.ts` client snippets, i18n ua / ru / en, tests).

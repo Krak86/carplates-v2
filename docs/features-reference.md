@@ -537,6 +537,7 @@ tables equal the statute, so edit it with them. A pair is the region at issue, n
 
 - **Map brand logos (2026-10-29):** `StatsMap` `logos` draws the biggest brand per region from `GET /api/stats/region-brands` (`stats_region_brand`, top 5 per region folded by `brandSlug`, rebuilt by `pnpm db:refresh-region-brand-stats`, part of `db:refresh-derived`; `foldRegionBrands` in `scripts/src/region-brand-fold.ts`). `/stats` turns it on with `?logos=1`; `/wanted` leaves it off. Region keys are the Ukrainian `REGIONS` names, as for the choropleth.
 - **Map modes (2026-10-29):** `StatsMap` `mode` (`?mode=brand|model|fuel|origin|ev`, `parseMapMode`) picks what the markers show; per-region numbers for all but `brand` come from `GET /api/stats/region-facets` (`stats_region_facet`, rebuilt by `pnpm db:refresh-region-facet-stats`, part of `db:refresh-derived`). `regionMarker` is the single place that maps a mode to a chip; overlaps go through `spreadLogos`. EV share = electric-only fuel rows / fleet.
+- **Raion search (2027-01-02):** a `<datalist>` field above the raion `<select>` in `RaionMap`, client only; `findRaion` (`RaionMap.helpers.ts`) opens a raion on a whole "raion, oblast" suggestion or a unique name.
 - **Raion map (2027-01-02):** `?level=raions` on the region map swaps `StatsMap` for the lazy `RaionMap` (dimension, metric and marker controls are hidden). Numbers: `GET /api/stats/raions[?oblast=]` from `stats_raion`, rebuilt by `pnpm db:refresh-raion-stats` (`scripts/src/raion-rollup.ts`, part of `db:refresh-derived`), which first reloads `geo.raion` (from `ukraine-alarm-raions.geojson`) and `registry.koatuu_raion` (from `seed-data/koatuu-raion.csv.gz`). Passenger cars only, by registration address code; unresolved or missing codes are "no raion". Publish raion totals only; model / fuel cells under 10 (`MIN_CELL`) are never stored. PostGIS is used only at rebuild time (hazard and auction points), so the API does not depend on it. Colours are log-scaled. Keys are the `o` / `n` names of the GeoJSON.
 - **Plate card PNG (2026-10-29):** `lib/plate-card.ts` `renderPlateCardPng` draws the 1200x630 share card on a canvas (fixed dark palette, accent from the `--label-1` token with an sRGB fallback); `usePlateCardActions` takes the fact from `rankingBadges()[0]` and shares the file via `navigator.canShare`, else `downloadBlob`. Link previews stay API-side (`apps/api/src/spa/`).
 - **OG card flag (2026-10-29):** `og-card.ts` adds the region flag (`CardInput.flagPng`, from `public/og-flags/<id>.png`, rebuilt by `pnpm --filter scripts build:og-flags`; resvg cannot read WebP) and `carsua.app`. `REGION_IDS` lives in `@carplates/shared`: rebuild it after editing.
@@ -1350,3 +1351,16 @@ Conventions: `.claude/rules/console-next.md`; write-ups: `docs/plan-done.md`, `d
 - Rules for updating it: `.claude/rules/ai-models.md`. `models.test.ts` compares `pins` with the ALPR lock file and
   `requirements.in`, the `.onnx` files of ALPR and web, the ASR Dockerfile, the compose `.gguf`, `GEMINI_CHAT_MODEL`'s
   default and the `Xenova/` / `onnx-community/` ids in the TS sources. It does not see feature wiring.
+- **Revision pins (2027-01-02):** every Hugging Face model is loaded at a commit (`EMBEDDING_REVISION`, `OPUS_REVISIONS`,
+  `DEPTH_MODEL_REVISION`, `NLLB_REVISION`, the SegFormer constant). **Load components (`AutoTokenizer` / `AutoProcessor` +
+  `AutoModelFor*`) and build the pipeline class by hand:** in transformers.js 4.3.2 `pipeline({ revision })` still looks for the
+  file list on `main`, so an offline load (the read-only api container, a browser without network) loses the tokenizer.
+- **Browser cache:** a revision is part of the cache URL. A "downloaded" flag is `<value>@<revision>` (`flagForRevision`), a load
+  drops the other revisions' files, and `adoptUnpinnedFiles` moves files saved under `main` to the first pins
+  (`UNPINNED_REVISIONS`, never extended on a bump).
+- **Bumping e5:** if the ONNX or tokenizer hashes differ, stored vectors are stale: re-embed every chunk.
+- **`pnpm ai:check`** (`scripts/src/ai-check*.ts`) reads each pin from the file that holds it; a reader that finds nothing throws.
+  A model pinned somewhere new needs a reader in `ai-check-pins.ts`, and a new committed `.onnx` a source in
+  `COMMITTED_SOURCES`. The weekly workflow writes one issue labelled `ai-models`; a closed one reopens only when the set of updates changes.
+- **Speech runtime:** `services/asr` does not use ONNX Runtime. The vendored `tinyasr` (no dependencies) runs its own `.tzf`
+  recognizer and reads only the weights out of `silero_vad.onnx`, both with its own Rust code.

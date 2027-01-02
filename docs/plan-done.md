@@ -5844,3 +5844,18 @@ Covers everything since the previous sync (`5c9d7b43`, 2026-12-31). Per-feature 
 - Releases (2027-01-01, v2.2262): bus and truck photos, the About update; MAZ-4370 specs is now `data` and the bus link preview `improved`, so they are not mailed as new features.
 - README: history checks, NHTSA bulk files, bus families, Atom feed.
 - `CLAUDE.md`: two pointers that load on their own were removed.
+
+## AI model pins and update check (2027-01-02)
+
+Nothing watched model weights, the vendored tinyasr or llama.cpp.
+
+- `pnpm ai:check` compares every pin with upstream and prints what changed with the new revision and sha256. Pins are read from the
+  files that hold them. A failed or rate-limited lookup is "unknown". `ai-models.yml` runs it on Mondays and keeps one issue.
+- e5, OPUS-MT (3 pairs), Depth Anything, NLLB and SegFormer are pinned to a revision. Each repo's last change was before this
+  project first used it (e5: 2025-07-22), so the pin is what was already served.
+- Checked: e5 vectors from the old unpinned load and from the pinned one are byte-identical, also offline, so stored search
+  embeddings stay valid (the production cache itself was not read).
+- `pipeline({ revision })` in transformers.js 4.3.2 still discovers files on `main`: models are now assembled from their parts.
+- Browser: files and flags saved before the pin are adopted, so nobody downloads twice. Checked in Chrome for OPUS (no request to
+  Hugging Face after adoption); depth loads from its pinned URLs.
+- `/ai`: TinyASR and Silero VAD said "ONNX Runtime"; both run in tinyasr's own Rust code.

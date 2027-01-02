@@ -1,13 +1,21 @@
 import { useSyncExternalStore } from 'react'
 
+import { flagForRevision } from '@/lib/local-models'
+
 import { createLru, DEPTH_INPUT_MAX_SIDE, fitWithin } from './helpers'
-import { hasWebGpu, type DepthBackend, type DepthRequest, type DepthResponse } from './depth-types'
+import {
+  DEPTH_MODEL_REVISION,
+  hasWebGpu,
+  type DepthBackend,
+  type DepthRequest,
+  type DepthResponse
+} from './depth-types'
 import type { DepthMap } from './types'
 
 /**
  * Set once the model finished loading: the consent popup then says "no download" and the effect starts by itself.
  * The value names the backend whose files are cached (`1` = wasm int8, `gpu` = WebGPU fp16), so a device that already
- * holds one never silently downloads the other.
+ * holds one never silently downloads the other. Saved as `<value>@<revision>` (`flagForRevision`).
  */
 const CACHED_FLAG = 'hero-depth-cached'
 const GPU_FLAG_VALUE = 'gpu'
@@ -35,7 +43,7 @@ function setStatus(next: DepthStatus): void {
 
 function cachedFlag(): string | null {
   try {
-    return localStorage.getItem(CACHED_FLAG)
+    return flagForRevision(localStorage.getItem(CACHED_FLAG), DEPTH_MODEL_REVISION)
   } catch {
     return null
   }
@@ -53,7 +61,8 @@ function wantsWebGpu(): boolean {
 
 function markCached(backend: DepthBackend): void {
   try {
-    localStorage.setItem(CACHED_FLAG, backend === 'webgpu' ? GPU_FLAG_VALUE : '1')
+    const value = backend === 'webgpu' ? GPU_FLAG_VALUE : '1'
+    localStorage.setItem(CACHED_FLAG, `${value}@${DEPTH_MODEL_REVISION}`)
   } catch {
     /* private mode / disabled storage: the files stay in Cache Storage, only the flag is lost */
   }

@@ -7,6 +7,8 @@
  * Nothing is downloaded by detection: `detectOptions` only asks the browser and reads a local "already downloaded" flag.
  */
 
+import { adoptUnpinnedFiles, dropOtherRevisions, flagForRevision } from './local-models'
+
 export type TranslatorId = 'chrome' | 'opus'
 
 /** `ready`: translates now; `download`: needs a one-time download first; `unavailable`: cannot translate this pair. */
@@ -23,6 +25,13 @@ type Progress = (percent: number | null) => void
 
 /** Approximate download size (MB) of the quantized encoder + decoder of each OPUS-MT pair, from the Hugging Face repos. */
 export const OPUS_PAIR_SIZE_MB: Readonly<Record<string, number>> = { 'nl-en': 110, 'en-uk': 105, 'en-ru': 107 }
+
+/** Hugging Face commit of each pair's repo `Xenova/opus-mt-<pair>` (`pnpm ai:check` compares them with upstream). */
+export const OPUS_REVISIONS: Readonly<Record<string, string>> = {
+  'nl-en': '82c42d95d1508037cbe7172d85fd4e940a2f3584',
+  'en-uk': 'e6ca587292984b343fd829b6430ed55858496525',
+  'en-ru': 'e050376e960175e8ddc5cff85025dc8436cddd68'
+}
 
 const OPUS_CACHED_PREFIX = 'opus-mt-cached:'
 
@@ -41,7 +50,7 @@ export function opusSteps(from: string, to: string): string[] {
 
 const readCached = (pair: string): boolean => {
   try {
-    return localStorage.getItem(OPUS_CACHED_PREFIX + pair) === '1'
+    return flagForRevision(localStorage.getItem(OPUS_CACHED_PREFIX + pair), OPUS_REVISIONS[pair] ?? '') === '1'
   } catch {
     return false
   }
@@ -49,7 +58,7 @@ const readCached = (pair: string): boolean => {
 
 const markCached = (pair: string): void => {
   try {
-    localStorage.setItem(OPUS_CACHED_PREFIX + pair, '1')
+    localStorage.setItem(OPUS_CACHED_PREFIX + pair, `1@${OPUS_REVISIONS[pair]}`)
   } catch {
     // private mode / blocked storage: the browser cache still holds the files, we only forget the flag
   }
@@ -125,11 +134,11 @@ function opusOption(from: string, to: string): LocalOption {
 }
 
 async function translateWithOpus(text: string, from: string, to: string, onProgress: Progress): Promise<string> {
-  const [{ pipeline, env }, { configureOrtEnv }] = await Promise.all([
+  const [{ AutoModelForSeq2SeqLM, AutoTokenizer, TranslationPipeline, env }, { configureOrtEnv }] = await Promise.all([
     import('@huggingface/transformers'),
     import('./ort-env')
   ])
-  // Self-hosted runtime (strict CSP), set before the first pipeline() call.
+  // Self-hosted runtime (strict CSP), set before the first model load.
   configureOrtEnv(env, navigator.userAgent, 'gpu' in navigator)
   const pairs = opusSteps(from, to)
   const sentences = splitSentences(text)
@@ -138,15 +147,27 @@ async function translateWithOpus(text: string, from: string, to: string, onProgr
   const totalMb = pairs.reduce((sum, p) => sum + (OPUS_PAIR_SIZE_MB[p] ?? 0), 0)
   let current: string[] = sentences
   for (const pair of pairs) {
-    const translator = await pipeline('translation', `Xenova/opus-mt-${pair}`, {
-      dtype: 'q8',
+    const modelId = `Xenova/opus-mt-${pair}`
+    const revision = OPUS_REVISIONS[pair]
+    if (!revision) throw new Error(`no pinned model for ${pair}`)
+    await adoptUnpinnedFiles(modelId, revision)
+    const options = {
+      revision,
       progress_callback: (p: { status?: string; file?: string; loaded?: number; total?: number }) => {
         if (p.status !== 'progress' || !p.file || !p.total) return
         files.set(`${pair}/${p.file}`, { loaded: p.loaded ?? 0, total: p.total })
         const loaded = [...files.values()].reduce((sum, f) => sum + f.loaded, 0)
         onProgress(Math.min(99, Math.round((loaded / 1048576 / Math.max(totalMb, 1)) * 100)))
       }
-    })
+    }
+    // Not `pipeline()`: in transformers.js 4.3.2 it looks for the model's files on `main` whatever `revision` says,
+    // which breaks an offline load of the pinned files.
+    const [tokenizer, model] = await Promise.all([
+      AutoTokenizer.from_pretrained(modelId, options),
+      AutoModelForSeq2SeqLM.from_pretrained(modelId, { ...options, dtype: 'q8' })
+    ])
+    const translator = new TranslationPipeline({ task: 'translation', tokenizer, model })
+    await dropOtherRevisions(modelId, revision)
     try {
       markCached(pair)
       resetInPlaceEngines() // the models are cached now: "translate here" buttons may appear

@@ -71,5 +71,9 @@ describe('RaionMap a11y', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^Стрийський, / }))
     expect(screen.queryByText('VOLKSWAGEN GOLF')).toBeNull()
+
+    const search = container.querySelector('input[type="search"]') as HTMLInputElement
+    fireEvent.change(search, { target: { value: 'львівський' } })
+    expect(screen.getByText('VOLKSWAGEN GOLF')).toBeTruthy()
   })
 })

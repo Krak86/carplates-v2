@@ -13,7 +13,7 @@ public sealed class DocsPageTests
 
         var (_, html) = await portal.GetAsync("/partners/docs");
 
-        Assert.Contains("href=\"/.well-known/openapi\"", html);
+        Assert.Contains("href=\"/.well-known/openapi.json\"", html);
         Assert.Contains("apps/wp-carsua", html);
         Assert.Contains("x-api-key", html);
         Assert.Empty(api.Requests);
