@@ -2303,10 +2303,10 @@ Known candidates (each is its own change; none taken here):
 - [ ] YuNet `2026may` (`opencv_zoo`): server face blur and the browser face crop, with an eval run on each.
 - [ ] `rapidocr-onnxruntime` 1.4.4 -> its successor package `rapidocr` (VIN / document text).
 - [ ] Silero VAD: the version of the file TinyASR ships is not recorded (upstream is v6.3).
-- [ ] Before merging (local): `docker build -f apps/api/Dockerfile -t carsua-api:aipin .` succeeds (the build loads e5 with downloads off).
-- [ ] Before merging (local): in that image with `--network none`, `embed(..., { cacheDir: '/app/models', localOnly: true })` from `@carplates/ai` returns 384-dim vectors.
-- [ ] Before merging (local): `pnpm --filter @carplates/web build` succeeds (the depth worker and OPUS chunks changed).
-- [ ] Before merging (local): `pnpm security:check` passes (new workflow and `infra/ci/ai-check-issue.sh`; no result yet on 2027-01-02, write its log to a file, no `| tail`).
+- [x] Before merging (local): `docker build -f apps/api/Dockerfile -t carsua-api:aipin .` succeeds (the build loads e5 with downloads off).
+- [x] Before merging (local): in that image with `--network none`, `embed(..., { cacheDir: '/app/models', localOnly: true })` from `@carplates/ai` returns 384-dim vectors.
+- [x] Before merging (local): `pnpm --filter @carplates/web build` succeeds (the depth worker and OPUS chunks changed).
+- [x] Before merging (local): `pnpm security:check` passes (passed 2027-01-02; the old Trivy bind-mount scan hung on Docker Desktop, so the script now feeds Trivy a tarball of the checkout).
 - [ ] After deploy (`api`): the deploy is green (the image build now loads e5 from the cache with downloads off) and a semantic search on carsua.app still returns results.
 - [ ] After deploy (`web`): on a phone or desktop that had downloaded offline translation or the 3D effect before, both start with no new download.
 - [ ] After deploy (owner): Actions -> "AI model updates" -> "Run workflow" creates one issue labelled `ai-models` with no "unknown" rows from GitHub. Optional: add `GEMINI_API_KEY` as a **Repository secret** (Settings → Secrets and variables → Actions → Repository secrets) for the Gemini row.
