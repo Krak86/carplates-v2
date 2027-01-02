@@ -394,10 +394,11 @@ services:
     logging: *logging
 
   postgres:
-    # Official Postgres + pgvector, built on the host from infra/postgres/Dockerfile (exact base digest + pgvector version inside).
+    # Official Postgres + pgvector + PostGIS, built on the host from infra/postgres/Dockerfile (exact base digest + package versions inside).
     build: ./postgres
-    image: carsua-postgres:18.7-pgvector0.8.7
+    image: carsua-postgres:18.7-pgvector0.8.7-postgis3.7.1
     restart: unless-stopped
+    stop_grace_period: 2m # a fast shutdown checkpoints up to shared_buffers; the 10 s default would SIGKILL it into crash recovery
     env_file: ../env/postgres.env # POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB
     # Sized for the 8 GB box: hot set is current_registration + indexes (~9 GB), so most of it lives in the OS cache.
     command:

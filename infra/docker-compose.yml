@@ -21,8 +21,10 @@ x-wp-env: &wp-env
 
 services:
   postgres:
-    # Official Postgres + pgvector (infra/postgres/Dockerfile); `pnpm db:up` rebuilds it when the Dockerfile changes.
+    # Official Postgres + pgvector + PostGIS (infra/postgres/Dockerfile); `pull_policy: build` = every `up` (`pnpm db:up`, `setup:*`)
+    # rebuilds it when the Dockerfile changes (layer-cached, so a no-op otherwise).
     build: ./postgres
+    pull_policy: build
     image: carsua-postgres:dev
     restart: unless-stopped
     environment:

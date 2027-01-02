@@ -561,6 +561,8 @@ Setup on the VPS (a new server first needs First-time setup steps 1-3: Docker, `
 `cd /opt/carsua/compose && export COMPOSE_FILE=docker-compose.prod.yml; set -a; . /opt/carsua/env/backup.env; set +a`.
 Dumps carry no roles; the server role keeps the `POSTGRES_PASSWORD` secret. **Encrypted dumps (`*.dump.age`) must be decrypted first, and the private key stays on your own machine, never on the VPS.** Download the object (R2 dashboard, or `rclone` with the same `R2:` remote), then `age -d -i carsua-backup.key -o restore.dump restore.dump.age` locally. To get it into the server: **A** (no `-j`) can stream it: `age -d -i carsua-backup.key f.dump.age | ssh deploy@<vps> 'cd /opt/carsua/compose && docker compose -f docker-compose.prod.yml exec -T postgres pg_restore --clean --if-exists --no-owner -U carplates -d carplates'` (nothing plaintext lands on the VPS). **B** uses `pg_restore -j 4`, which needs a seekable file: `scp` the decrypted `restore.dump` to `/opt/carsua/backups/`, restore, then `shred -u` / `rm` it. A pre-2026-11-29 plaintext `*.dump` needs no decryption. The commands below show the plaintext path; swap in the decrypted file. Tested 2026-11-29 (local decrypt, scratch `postgres:18.6`, create schemas `app` and `registry` first on a bare container).
 
+Since migration `0127_postgis`, restore only into our own Postgres image (`infra/postgres/Dockerfile`, on the VPS the compose `postgres` service): a plain `postgres:18` has no PostGIS, so the `geo` schema of a `full` dump fails there. This also covers scratch restores, and it rules out rolling the database back to an older image.
+
 **A. Lost or corrupted app data (VPS alive): nightly tables only.** Stop the api (or use maintenance mode) first.
 
 ```bash

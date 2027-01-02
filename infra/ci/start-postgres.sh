@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds infra/postgres (official Postgres + pgvector) and starts it on localhost:5432 for the integration / a11y jobs.
+# Builds infra/postgres (official Postgres + pgvector + PostGIS) and starts it on localhost:5432 for the integration / a11y jobs.
 # A `services:` container cannot be built from a Dockerfile, so the jobs call this as their first step.
 # `--build-only` stops after the image build (service-test.sh: Testcontainers starts its own container from it).
-# POSTGRES_USER is a superuser, so the specs can CREATE DATABASE carplates_test and the migration can CREATE EXTENSION vector.
+# POSTGRES_USER is a superuser, so the specs can CREATE DATABASE carplates_test and the migrations can CREATE EXTENSION vector / postgis.
 set -euo pipefail
 # shellcheck source=infra/ci/retry.sh
 source "$(dirname "$0")/retry.sh"

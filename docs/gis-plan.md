@@ -1,9 +1,9 @@
 # GIS plan: PostGIS + raion fleet map
 
-## Status (2027-01-01): Stage 0 built, no site change
+## Status (2027-01-02): stages 0 and 1 built, no site change
 
 - [x] Stage 0 - KOATUU to raion crosswalk (gate passed, results below)
-- [ ] Stage 1 - PostGIS in the Postgres image
+- [x] Stage 1 - PostGIS in the Postgres image (built and verified locally, not deployed)
 - [ ] Stage 2 - raion rollup, API, `/stats` map
 - [ ] Stage 3 - road geometry, QGIS (separate approval)
 
@@ -14,9 +14,8 @@
 - 2026 rows name only the service centre (`ТСЦ 5141`, about 140 centres).
 - Coordinates: `dtp_hazard_section` 792 of 834, `prozorro_auctions` 4,604 of 14,407.
 - Shapes in `apps/web/public/ukraine-alarm-*.geojson`: 27 oblasts, 139 raions, 1,769 hromadas; props `o` (oblast), `n` (name), no codes; rings reversed for d3.
-- PGDG trixie has `postgresql-18-postgis-3` 3.7.1+dfsg-1.pgdg13+1 (amd64). The current image is 673 MB.
+- PGDG trixie has `postgresql-18-postgis-3` 3.7.1+dfsg-1.pgdg13+1 (amd64). The image was 673 MB before Stage 1 (sizes after: "Stage 1 results").
 - Codes dataset: https://zenodo.org/records/18863103 (`koatuu.csv` 19.8 MB, `katottg.csv` 11.4 MB, CC BY 4.0). Both have `code,name,level,region,full_address,parent_code,district,council,category,category_name,settlement`; UTF-8 with BOM.
-- Not checked: the match rate of the crosswalk, and the PostGIS image size.
 
 ## Context
 
@@ -70,11 +69,19 @@ Check inputs (gitignored, `scripts/.data/koatuu-raion/`): `official/kodifikator.
 - `infra/postgres/Dockerfile`: add `postgresql-18-postgis-3=3.7.1+dfsg-1.pgdg13+1` and the matching `-scripts` package, both pinned; update the header comment.
 - `infra/docker-compose.prod.yml`: new image tag `18.7-pgvector0.8.7-postgis3.7.1`.
 - `infra/vps/deploy-api.sh`: add `wait_healthy postgres` before "migrating". The new tag recreates Postgres, and today nothing waits for it. Fail the deploy if it is not healthy.
-- New migration `0126_postgis.sql` (take the next free number): `CREATE EXTENSION IF NOT EXISTS postgis`, schema `geo`, table `geo.raion` (oblast, name, `geometry(MultiPolygon, 4326)`, GiST index).
+- New migration `0127_postgis.sql`: `CREATE EXTENSION IF NOT EXISTS postgis`, schema `geo`, table `geo.raion` (oblast, name, `geometry(MultiPolygon, 4326)`, GiST index).
 - CI, a11y, ZAP and the .NET / Java tests build from the same Dockerfile, so they pick it up. Update the "Postgres + pgvector" wording in `docs/local-setup.md`.
 - Follow the skills `new-technology`, `vps-deploy-change`, `docker-build-strategies`.
 
 **Risks:** a short Postgres restart on that deploy (brief errors; announce or do it at night). PostGIS pulls in GDAL and other libraries, so the image grows; measure it. After the migration, **do not roll back to the old image**: geo tables and `pg_dump` would fail without the library. Take a backup first.
+
+### Stage 1 results (2027-01-02, local; not deployed)
+
+- Image: 673 MB -> 1.01 GB in `docker images` (compressed 169 -> 252 MB, files in the container 472 -> 711 MiB).
+- Real local DB: `0127_postgis` applied; `postgis` 3.7.1, `vector` 0.8.7, `pg_trgm` 1.6; 24,721,694 registration rows as before. `geo.raion` is **empty** (loader = Stage 2).
+- Scratch DB: all migrations from empty; the 139 GeoJSON raions loaded valid with `ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(g), 4326)), 3))`; Lviv, Odesa, Kharkiv in the right raion; dump and restore matched.
+- Not run: API integration, .NET and Java tests on the new image. Prod checks: boxes in `PLAN.md`.
+- Added to the plan: `pull_policy: build` on the dev Postgres (else `db:up` / `setup:*` keep the old image), `stop_grace_period: 2m` on prod, a restore note in `docs/deploy.md`.
 
 ## Stage 2 - raion rollup, API and map
 
