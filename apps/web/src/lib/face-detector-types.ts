@@ -9,8 +9,8 @@ export type FaceResponse =
   { type: 'faces'; id: number; faces: FaceBox[] } | { type: 'error'; id: number; message: string }
 
 /** The YuNet model (MIT) that `services/alpr` uses for the share blur, served to the browser. */
-export const FACE_MODEL_URL = '/models/face-detection-yunet-2023mar.onnx'
-/** The model's input shape is fixed. */
+export const FACE_MODEL_URL = '/models/face-detection-yunet-2026may.onnx'
+/** The model takes any size; a fixed square keeps the cost per photo bounded. */
 export const FACE_INPUT_SIZE = 640
 /** Same thresholds as `services/alpr/anonymize.py`. */
 export const FACE_MIN_SCORE = 0.5

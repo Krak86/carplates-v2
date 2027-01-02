@@ -126,7 +126,7 @@ export const AI_MODELS: readonly AiModel[] = [
     license: 'MIT',
     runtime: 'OpenCV',
     features: ['faceBlur'],
-    pins: ['face_detection_yunet_2023mar.onnx']
+    pins: ['face_detection_yunet_2026may.onnx']
   },
   {
     id: 'asr',
@@ -195,7 +195,7 @@ export const AI_MODELS: readonly AiModel[] = [
     license: 'MIT',
     runtime: 'ONNX Runtime Web',
     features: ['faceCrop'],
-    pins: ['face-detection-yunet-2023mar.onnx']
+    pins: ['face-detection-yunet-2026may.onnx']
   },
   {
     id: 'modnet',

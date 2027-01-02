@@ -165,8 +165,8 @@ const yunet: Source = async (http, pin) => {
 }
 
 const COMMITTED_SOURCES: Readonly<Record<string, Source>> = {
-  'face-detection-yunet-2023mar.onnx': yunet,
-  'face_detection_yunet_2023mar.onnx': yunet,
+  'face-detection-yunet-2026may.onnx': yunet,
+  'face_detection_yunet_2026may.onnx': yunet,
   'modnet-q8.onnx': fromHfFile('Xenova/modnet', 'onnx/model_quantized.onnx'),
   'yolox_nano.onnx': fromLatestRelease('Megvii-BaseDetection/YOLOX', 'yolox_nano.onnx'),
   'plate-detector.onnx': fromLatestRelease('ankandrew/open-image-models', 'yolo-v9-t-384-license-plates-end2end.onnx')

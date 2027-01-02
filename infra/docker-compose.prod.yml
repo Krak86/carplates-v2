@@ -126,7 +126,7 @@ services:
   # it when AI_CHAT_MODE is not `gemini` (after downloading the model file to ../models and checking its sha256) and stops it otherwise.
   # CPU, memory and server flags are the ones of the speed check (infra/vps/llm-bench.sh): re-run it before changing them or the image.
   llm:
-    image: ghcr.io/ggml-org/llama.cpp:server-b13741@sha256:f4f011fbe563d864a1cac994d9f12962c58ce6b2cc62eaf75da758a85e2fb6b2 # exact pin (PLAN.md "Version pins"); bump by hand
+    image: ghcr.io/ggml-org/llama.cpp:server-b13897@sha256:97ba96a1de11d6adfabc751797ad481a32078097ee369770007db538b44e67a4 # exact pin (PLAN.md "Version pins"); bump by hand
     profiles: [llm]
     restart: unless-stopped
     command:

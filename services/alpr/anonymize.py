@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps
 
-MODEL_PATH = Path(__file__).parent / "models" / "face_detection_yunet_2023mar.onnx"
+MODEL_PATH = Path(__file__).parent / "models" / "face_detection_yunet_2026may.onnx"
 
 # Recall over precision: a missed face is a privacy leak, a false positive is a blurred patch. YuNet's own default
 # (0.9) misses profiles and small faces.
