@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 // Images are pinned by digest (the tag only documents the version); bump both together.
 export const ZAP_IMAGE =
   'ghcr.io/zaproxy/zaproxy:stable@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af'
-// Built from infra/postgres (official Postgres + pgvector), the same image as dev, CI and prod.
+// Built from infra/postgres (official Postgres + pgvector + PostGIS), the same image as dev, CI and prod.
 const POSTGRES_IMAGE = 'carsua-postgres:pentest'
 const POSTGRES_CONTEXT = resolve(fileURLToPath(import.meta.url), '../../postgres')
 

@@ -24,6 +24,7 @@ import {
   statsOrigin,
   statsRegionBrand,
   statsRegionFacet,
+  statsRaion,
   statsByRegion,
   statsByRegionYear,
   statsByYear,
@@ -46,6 +47,7 @@ import {
   originStatsResponseSchema,
   regionBrandStatsResponseSchema,
   regionFacetStatsResponseSchema,
+  raionStatsResponseSchema,
   brandStatsResponseSchema,
   sizeModelsResponseSchema,
   statsFieldResponseSchema,
@@ -69,6 +71,8 @@ import type {
   OriginStatsResponse,
   RegionBrandStatsResponse,
   RegionFacetStatsResponse,
+  RaionStatsQuery,
+  RaionStatsResponse,
   BrandStatsResponse,
   SizeModelsResponse,
   StatsFieldDimension,
@@ -85,6 +89,7 @@ import { FuelStatsService } from '../fuel/fuel-stats.service.js'
 import { SafetyStatsService } from '../safety/safety-stats.service.js'
 import { foldMonthlyStats } from './stats-monthly.js'
 import { foldOwnership } from './stats-ownership.js'
+import { foldRaionStats } from './stats-raions.js'
 import { foldOriginStats } from './stats-origin.js'
 
 // Leaderboard depth — must match MAX_TOP_N in apps/web/src/routes/stats/helpers.ts.
@@ -303,6 +308,12 @@ export class StatsService {
       regions.set(r.region, entry)
     }
     return regionFacetStatsResponseSchema.parse({ regions: [...regions.values()] })
+  }
+
+  /** Passenger cars, hazards and auction lots per raion (a rollup rebuilt by `db:refresh-raion-stats`). */
+  async raions(query: RaionStatsQuery): Promise<RaionStatsResponse> {
+    const rows = await this.dbService.db.select().from(statsRaion).orderBy(desc(statsRaion.n))
+    return raionStatsResponseSchema.parse(foldRaionStats(rows, query.oblast))
   }
 
   /** Per-model body + dimensions behind the /read explainers and the size explorer (a rollup rebuilt by `db:refresh-spec-stats`). */

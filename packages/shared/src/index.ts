@@ -309,6 +309,13 @@ export { evSplitSchema, evStatsResponseSchema, type EvSplit, type EvStatsRespons
 export { regionBrandStatsResponseSchema, type RegionBrandStatsResponse } from './regionBrandStats.js'
 export { regionFacetStatsResponseSchema, type RegionFacetStatsResponse } from './regionFacetStats.js'
 export {
+  raionStatsQuerySchema,
+  raionStatsResponseSchema,
+  type RaionStats,
+  type RaionStatsQuery,
+  type RaionStatsResponse
+} from './raionStats.js'
+export {
   HAZARD_KINDS,
   roadSafetyCausesResponseSchema,
   roadSafetyHazardsQuerySchema,

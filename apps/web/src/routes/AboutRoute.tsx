@@ -116,7 +116,13 @@ const SOURCES: readonly Source[] = [
     icon: '/icons/sources/github.webp'
   },
   { key: 'osm', label: 'OpenStreetMap', url: 'https://www.openstreetmap.org', tile: 'bg-green-700' },
-  // No logo: a plain tile (UN OCHA COD-AB outlines on the alerts and fleet maps).
+  {
+    key: 'koatuu',
+    label: 'KOATUU / KATOTTG codes (Zenodo)',
+    url: 'https://zenodo.org/records/18863103',
+    tile: 'bg-sky-700'
+  },
+  // No logo: a plain tile (UN OCHA COD-AB outlines on the alerts, fleet and raion maps).
   { key: 'ocha', label: 'UN OCHA COD-AB', url: 'https://data.humdata.org/dataset/cod-ab-ukr', tile: 'bg-sky-700' },
   { key: 'autoria', label: 'Auto.RIA / OLX', url: 'https://auto.ria.com', tile: 'bg-slate-500' },
   { key: 'infocar', label: 'infocar.ua', url: 'https://www.infocar.ua', icon: '/icons/infocar.png' },
@@ -453,6 +459,7 @@ const FEATURES = [
   'lookup',
   'voice',
   'statsHub',
+  'raionMap',
   'homeCounters',
   'notFound',
   'speed',

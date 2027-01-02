@@ -62,7 +62,7 @@ jobs:
         # --inplace: Caddy bind-mounts single files, and a rename would leave the container on the old inode.
         run: |
           rsync -az --inplace infra/docker-compose.prod.yml infra/Caddyfile infra/vector.yaml infra/loki.yaml infra/maintenance.html infra/vps/backup.sh infra/vps/cf-firewall.sh infra/vps/host-audit.sh infra/vps/restore-replay-deletions.sh infra/vps/lib.sh vps:/opt/carsua/compose/
-          # The Postgres image (official base + pgvector) is built on the host from this folder.
+          # The Postgres image (official base + pgvector + PostGIS) is built on the host from this folder.
           rsync -az --delete infra/postgres/ vps:/opt/carsua/compose/postgres/
           # Baseline only: the live file is rewritten daily by cf-firewall.sh, a plain rsync would revert it to this snapshot.
           rsync -az --inplace --ignore-existing infra/cloudflare-ips.caddy vps:/opt/carsua/compose/
@@ -181,7 +181,7 @@ jobs:
           files: >-
             /robots.txt /sitemap.xml /sitemap-pages.xml /sitemap-cars.xml /api/stats /api/stats/top /api/stats/distribution
             /api/stats/size-models /api/stats/ev /api/stats/imports /api/stats/origin /api/stats/region-brands /api/stats/brands
-            /api/stats/region-facets /api/stats/ownership /api/stats/vin-flags /api/auctions/prices
+            /api/stats/region-facets /api/stats/raions /api/stats/ownership /api/stats/vin-flags /api/auctions/prices
             /feed.xml /feed.xml?lang=ru /feed.xml?lang=en
           warn-on-failure: robots.txt/sitemap/stats cache purge failed; purge manually
 

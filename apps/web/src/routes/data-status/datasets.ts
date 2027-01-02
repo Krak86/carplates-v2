@@ -159,6 +159,14 @@ export const DATASETS: readonly Dataset[] = [
     cadence: 'halfYearly',
     refreshedOn: '2026-10-13'
   },
+  {
+    id: 'koatuuRaion',
+    name: 'KOATUU / KATOTTG codes: settlement to raion',
+    to: '/stats',
+    cadence: 'yearly',
+    addedOn: '2027-01-02',
+    refreshedOn: '2027-01-02'
+  },
   { id: 'rdwSpecs', name: 'RDW: vehicle specs (NL)', cadence: 'halfYearly', refreshedOn: '2026-10-09' },
   {
     id: 'fuel',

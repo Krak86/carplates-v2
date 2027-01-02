@@ -6,6 +6,10 @@ the car reviews/videos/3D/360°/press family, fuel-economy design notes, the Wik
 planned work stays in `PLAN.md`. When an item finishes, move its write-up here
 and leave a one-line ✅ entry in the PLAN.md backlog.
 
+## GIS stage 2: raion level on the /stats map (2027-01-02)
+
+`/stats?tab=registry&view=map&level=raions`: passenger cars per raion of the registration address (data to the end of 2025), and on a click the raion's top models, fuel, 2025 hazard sections and Prozorro.Sale car lots. `GET /api/stats/raions?oblast=`, migration 0128. Plan and numbers: docs/gis-plan.md; conventions: features-reference "Raion map".
+
 ## Atom feed, steps 1-3 (2027-01-01)
 
 - `/feed.xml` (`?lang=`): release days with `new` items and the `/read` guides, newest 50. No migration or ingest. Conventions: features-reference "Sitemap, robots and rate limits".

@@ -1,6 +1,11 @@
 import { Controller, Get, Header, Inject, Param, Query } from '@nestjs/common'
 import { ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger'
-import { STATS_FIELD_DIMENSIONS, ownershipQuerySchema, statsFieldDimensionSchema } from '@carplates/shared'
+import {
+  STATS_FIELD_DIMENSIONS,
+  ownershipQuerySchema,
+  raionStatsQuerySchema,
+  statsFieldDimensionSchema
+} from '@carplates/shared'
 import type {
   DistributionResponse,
   EvStatsResponse,
@@ -12,6 +17,8 @@ import type {
   OriginStatsResponse,
   RegionBrandStatsResponse,
   RegionFacetStatsResponse,
+  RaionStatsQuery,
+  RaionStatsResponse,
   BrandStatsResponse,
   SizeModelsResponse,
   StatsFieldDimension,
@@ -146,6 +153,16 @@ export class StatsController {
   })
   regionFacets(): Promise<RegionFacetStatsResponse> {
     return this.statsService.regionFacets()
+  }
+
+  @Get('raions')
+  @Header('Cache-Control', STATS_CACHE)
+  @ApiOkResponse({
+    description:
+      'Passenger cars per raion of the registration address, data to the end of 2025 { hazardYear, unresolved, noCode, raions: [{ oblast, raion, fleet, models, fuels, hazards, concentrations, auctions }] }. Optional oblast (Ukrainian name without "область"). Model and fuel cells under 10 are left out. Raion codes: zenodo.org/records/18863103 (CC BY 4.0).'
+  })
+  raions(@Query(zodParam(raionStatsQuerySchema)) query: RaionStatsQuery): Promise<RaionStatsResponse> {
+    return this.statsService.raions(query)
   }
 
   @Get('field/:dimension')

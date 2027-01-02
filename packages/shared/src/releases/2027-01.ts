@@ -4,6 +4,18 @@ import type { ReleaseDay } from './core.js'
 /** 2027-01: newest day first. */
 export const DAYS: readonly ReleaseDay[] = [
   {
+    date: '2027-01-02',
+    version: 'v2.2267',
+    items: [
+      item(
+        'new',
+        'Статистика, мапа: рівень районів - легкові авто за адресою реєстрації, топ моделі, паливо, аварійні ділянки та аукціони по кожному району',
+        'Статистика, карта: уровень районов - легковые авто по адресу регистрации, топ модели, топливо, аварийные участки и аукционы по каждому району',
+        'Statistics map: a raion level - passenger cars by registration address, with top models, fuel, hazardous road sections and auctions for each raion'
+      )
+    ]
+  },
+  {
     date: '2027-01-01',
     version: 'v2.2262',
     items: [

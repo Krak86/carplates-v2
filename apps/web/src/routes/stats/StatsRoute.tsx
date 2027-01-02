@@ -27,6 +27,8 @@ import {
 import { DEFAULT_MAP_MODE, MAP_MODES, parseMapMode } from '@/routes/stats/StatsMap.helpers'
 import type { MapMode } from '@/routes/stats/StatsMap.helpers'
 import RegionTopStrip from '@/routes/stats/RegionTopStrip'
+import { DEFAULT_MAP_LEVEL, MAP_LEVELS, parseMapLevel } from '@/routes/stats/RaionMap.helpers'
+import type { MapLevel } from '@/routes/stats/RaionMap.helpers'
 import StatsMapSkeleton from '@/routes/stats/StatsMapSkeleton'
 import StatsSkeleton from '@/routes/stats/StatsSkeleton'
 import StatsTable from '@/routes/stats/StatsTable'
@@ -54,6 +56,7 @@ import {
 import type { StatsDimension, StatsMetric, StatsTab, StatsView } from '@/routes/stats/types'
 
 const StatsMap = lazy(() => import('@/routes/stats/StatsMap'))
+const RaionMap = lazy(() => import('@/routes/stats/RaionMap'))
 // Below the fold and optional (hidden on a miss): their queries start when they scroll near.
 const FinlandFleetPanel = lazy(() => import('@/routes/stats/FinlandFleetPanel'))
 const LongevityPanel = lazy(() => import('@/routes/stats/LongevityPanel'))
@@ -107,6 +110,9 @@ export default function StatsRoute(): ReactNode {
   }
   const showLogos = searchParams.get('logos') === '1'
   const mapMode = parseMapMode(searchParams.get('mode'))
+  const mapLevel = parseMapLevel(searchParams.get('level'))
+  // The raion map has its own numbers (passenger cars by address): the dimension, metric and marker controls do not apply.
+  const raionMap = view === 'map' && mapLevel === 'raions'
   const effectiveDim = view === 'map' ? 'region' : dim
   const visibleDimensions =
     view === 'map' ? (['region'] as const satisfies readonly StatsDimension[]) : STATS_DIMENSIONS
@@ -149,6 +155,15 @@ export default function StatsRoute(): ReactNode {
       const params = new URLSearchParams(prev)
       if (next === DEFAULT_MAP_MODE) params.delete('mode')
       else params.set('mode', next)
+      return params
+    })
+  }
+
+  const handleMapLevelChange = (next: MapLevel): void => {
+    setSearchParams(prev => {
+      const params = new URLSearchParams(prev)
+      if (next === DEFAULT_MAP_LEVEL) params.delete('level')
+      else params.set('level', next)
       return params
     })
   }
@@ -310,7 +325,7 @@ export default function StatsRoute(): ReactNode {
 
             {tab === 'registry' && (
               <>
-                <div className="mb-4 flex items-center gap-2">
+                <div className="mb-4 flex flex-wrap items-center gap-2">
                   <div className="inline-flex gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-1">
                     {STATS_VIEWS.map(v => (
                       <button
@@ -332,6 +347,31 @@ export default function StatsRoute(): ReactNode {
                   <SectionInfo section="statsTable" title={t('stats.table.title')} />
 
                   {view === 'map' && (
+                    <div
+                      role="group"
+                      aria-label={t('stats.map.level')}
+                      className="inline-flex gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-1"
+                    >
+                      {MAP_LEVELS.map(level => (
+                        <button
+                          key={level}
+                          type="button"
+                          aria-pressed={level === mapLevel}
+                          onClick={() => handleMapLevelChange(level)}
+                          className={cn(
+                            'rounded-md border px-3 py-1 text-sm transition-colors duration-200',
+                            level === mapLevel
+                              ? 'border-transparent bg-[var(--color-primary)] text-[var(--color-primary-fg)]'
+                              : 'border-transparent text-[var(--color-muted)] hover:bg-[var(--color-bg)] hover:text-[var(--color-fg)]'
+                          )}
+                        >
+                          {t(`stats.map.level.${level}`)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {view === 'map' && !raionMap && (
                     <div className="flex flex-wrap items-center gap-3">
                       <label className="flex items-center gap-2 text-sm">
                         <input
@@ -366,7 +406,7 @@ export default function StatsRoute(): ReactNode {
                   )}
                 </div>
 
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div className={cn('mb-4 flex flex-wrap items-center justify-between gap-2', raionMap && 'hidden')}>
                   <div className="flex flex-wrap gap-1 rounded-lg bg-[var(--color-bg)]/85 p-1 backdrop-blur-sm">
                     {visibleDimensions.map(d => (
                       <button
@@ -404,8 +444,14 @@ export default function StatsRoute(): ReactNode {
                   </div>
                 </div>
 
-                <div key={`${view}-${effectiveDim}-${metric}`} className="animate-fade-in">
-                  {view === 'map' ? (
+                <div key={`${view}-${mapLevel}-${effectiveDim}-${metric}`} className="animate-fade-in">
+                  {raionMap ? (
+                    <LoadErrorBoundary compact>
+                      <Suspense fallback={<StatsMapSkeleton />}>
+                        <RaionMap />
+                      </Suspense>
+                    </LoadErrorBoundary>
+                  ) : view === 'map' ? (
                     <LoadErrorBoundary compact>
                       <Suspense fallback={<StatsMapSkeleton />}>
                         <StatsMap

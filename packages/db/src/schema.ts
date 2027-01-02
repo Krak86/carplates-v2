@@ -2301,6 +2301,28 @@ export const statsRegionFacet = registry.table(
 )
 export type StatsRegionFacetInsert = typeof statsRegionFacet.$inferInsert
 
+/** KOATUU settlement code -> 2020 raion (`geo.raion` keys); unresolved codes have no row. See migration 0128. */
+export const koatuuRaion = registry.table('koatuu_raion', {
+  koatuu: text('koatuu').primaryKey(),
+  oblast: text('oblast').notNull(),
+  raion: text('raion').notNull(),
+  method: text('method').notNull()
+})
+
+/** The raion level of the /stats map. Rebuilt by scripts/src/raion-stats.ts; facets in migration 0128. */
+export const statsRaion = registry.table(
+  'stats_raion',
+  {
+    facet: text('facet').notNull(),
+    oblast: text('oblast').notNull(),
+    raion: text('raion').notNull(),
+    value: text('value').notNull(),
+    n: integer('n').notNull()
+  },
+  t => [primaryKey({ columns: [t.facet, t.oblast, t.raion, t.value] })]
+)
+export type StatsRaionInsert = typeof statsRaion.$inferInsert
+
 /**
  * Passenger cars per origin ('import' | 'dealer'), year of that operation, VIN build country ('' = unknown) and model. Backs
  * the /read/imports article. Rebuilt by scripts/src/imports-stats.ts; see migration 0073.

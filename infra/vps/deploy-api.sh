@@ -17,9 +17,16 @@ set_env "API_TAG_${NEW^^}" "$TAG"
 pull_image "api-$NEW"
 
 # Stateful services first (no-ops when already up). `up -d` never recreates them unless their definition changed.
-# Postgres is built on the host (infra/postgres/Dockerfile, layer-cached): a bumped base / pgvector version changes the tag in the compose file.
+# Postgres is built on the host (infra/postgres/Dockerfile, layer-cached): a bumped base / extension version changes the tag in the compose file.
 docker compose build postgres
 docker compose up -d postgres redis alpr caddy loki vector
+# A new Postgres image tag recreates the container: nothing below may run before it accepts connections again (5 min, to cover a
+# crash recovery).
+if ! wait_healthy postgres 150; then
+  echo "postgres did not become healthy (status=$HEALTH_STATUS); keeping $OLD" >&2
+  docker compose logs --tail 80 postgres </dev/null >&2 || true
+  exit 1
+fi
 # Speech service: only once deploy-asr.sh has succeeded (before that there is no image). The api works without it.
 grep -q '^ASR_TAG=unset$' .env || docker compose up -d asr </dev/null || echo "warn: asr did not start, voice input is off" >&2
 # The api does not depend on Redis (it throttles per process without it), but start counting shared from the first request.
