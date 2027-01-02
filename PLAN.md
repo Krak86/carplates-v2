@@ -436,8 +436,8 @@ above once scoped, or dropped if research says no.
 
 ### Actual — ready or in progress
 
-- **GIS: PostGIS + raion fleet map (2027-01-02):** [docs/gis-plan.md](docs/gis-plan.md) - stage 0 (KOATUU to raion crosswalk) passed, no site change yet.
-  - [ ] Decide before stage 2: village-council rule in the matcher, hand-written rename list (both change the crosswalk; see "Open after stage 0")
+- **GIS: PostGIS + raion fleet map (2027-01-02):** [docs/gis-plan.md](docs/gis-plan.md) - stages 0 (KOATUU to raion crosswalk) and 1 (PostGIS image) done, no site change yet; stage 2 next.
+  - [x] Before stage 2: village-council rule, hand list of renamed settlements, source-category fix (2027-01-02; 99.35% of vehicles with a code resolved)
   - [x] Stage 1 - PostGIS in the Postgres image (2027-01-02, local only; migration `0127_postgis`)
   - [ ] Stage 2 - raion rollup, API, `/stats` map
   - [ ] After deploy (stage 1, `api`): the deploy restarts Postgres (brief errors; push at night) and builds the image on the VPS first; the log reaches `migrating…` then `applied: 0127_postgis.sql`.

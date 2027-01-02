@@ -1,13 +1,15 @@
 /**
  * Pure part of the KOATUU (old settlement code) → 2020 raion crosswalk. The source has both code lists but no mapping,
- * so settlements are matched by name inside an oblast. Anything not certain is unresolved, never guessed.
+ * so settlements are matched by name inside an oblast. A repeated name, or a renamed village that landed on a namesake,
+ * is decided by the other settlements of its village council. Anything not certain is unresolved, never guessed.
  */
+import { HAND_LIST } from './koatuu-raion-hand-list.js'
 
 export type CodeRow = { code: string; name: string; level: string; category: string }
 
 export type Raion = { oblast: string; raion: string }
 
-export type Method = 'name' | 'old-raion' | 'city' | 'city-district'
+export type Method = 'name' | 'village-council' | 'old-raion' | 'city' | 'city-district' | 'hand-list'
 
 export type Unresolved = 'no-name' | 'ambiguous' | 'not-settlement'
 
@@ -98,7 +100,9 @@ function settlementIndex(katottg: readonly CodeRow[]): Map<string, Candidate[]> 
   const raions = raionNames(katottg)
   const index = new Map<string, Candidate[]>()
   for (const r of katottg) {
-    if (r.level !== '4' || r.category === CITY_DISTRICT) continue
+    // The source marks hundreds of villages as city districts (`Р`), so the category cannot filter them out here. A
+    // real district is named "… район" and matches no settlement.
+    if (r.level !== '4') continue
     const raion = raions.get(r.code.slice(0, 6))
     if (!raion) continue
     const key = `${r.code.slice(2, 4)}|${nameKey(r.name)}`
@@ -138,12 +142,42 @@ function candidatesFor(r: CodeRow, named: Candidate[]): Candidate[] {
   return cities.length > 0 ? cities : same
 }
 
+/** New raion → number of settlements matched by a unique name. */
+type Votes = Map<string, number>
+
+function vote(votes: Map<string, Votes>, key: string, raion: string): void {
+  const tally = votes.get(key) ?? new Map<string, number>()
+  tally.set(raion, (tally.get(raion) ?? 0) + 1)
+  votes.set(key, tally)
+}
+
+/** The raion with the most votes, unless two share the top. */
+function leader(tally: Votes | undefined): string | null {
+  const [first, second] = [...(tally ?? [])].sort((a, b) => b[1] - a[1])
+  return first && first[1] !== second?.[1] ? first[0] : null
+}
+
+/**
+ * The raion of at least two village-council neighbours that all agree. One neighbour, or a split council, is not enough
+ * to move a settlement to a raion where its name does not occur. `own` is the settlement's own vote, left out.
+ */
+function agreed(tally: Votes | undefined, own?: string): string | null {
+  const others = [...(tally ?? [])]
+    .map(([raion, n]) => [raion, raion === own ? n - 1 : n] as const)
+    .filter(t => t[1] > 0)
+  const [first, second] = others
+  return first && !second && first[1] >= 2 ? first[0] : null
+}
+
 export function buildCrosswalk(koatuu: readonly CodeRow[], katottg: readonly CodeRow[]): Map<string, Resolution> {
   const index = settlementIndex(katottg)
   const out = new Map<string, Resolution>()
-  const repeated: { code: string; raions: Set<string> }[] = []
-  /** Old raion (first five digits) → new raion → number of settlements matched by a unique name. */
-  const votes = new Map<string, Map<string, number>>()
+  const repeated: { code: string; city: boolean; raions: Set<string> }[] = []
+  const unique: { code: string; city: boolean; raion: string }[] = []
+  /** Keyed by old raion (first five digits of the code). */
+  const oldRaions = new Map<string, Votes>()
+  /** Keyed by village council (first eight digits): its settlements went into one hromada, so into one raion. */
+  const councils = new Map<string, Votes>()
   const districts: string[] = []
 
   for (const r of koatuu) {
@@ -162,6 +196,11 @@ export function buildCrosswalk(koatuu: readonly CodeRow[], katottg: readonly Cod
       out.set(r.code, { method: null, reason: 'not-settlement' })
       continue
     }
+    const listed = HAND_LIST[r.code]
+    if (listed && nameKey(listed.was) === nameKey(r.name)) {
+      out.set(r.code, { oblast, raion: listed.raion, method: 'hand-list' })
+      continue
+    }
     const candidates = candidatesFor(r, index.get(`${prefix}|${nameKey(r.name)}`) ?? [])
     const raions = new Set(candidates.map(c => c.raion))
     const [only] = raions
@@ -169,20 +208,30 @@ export function buildCrosswalk(koatuu: readonly CodeRow[], katottg: readonly Cod
       out.set(r.code, { method: null, reason: 'no-name' })
     } else if (raions.size === 1) {
       out.set(r.code, { oblast, raion: only, method: 'name' })
-      const old = r.code.slice(0, 5)
-      const tally = votes.get(old) ?? new Map<string, number>()
-      tally.set(only, (tally.get(only) ?? 0) + 1)
-      votes.set(old, tally)
+      unique.push({ code: r.code, city: isCity(r), raion: only })
+      vote(oldRaions, r.code.slice(0, 5), only)
+      vote(councils, r.code.slice(0, 8), only)
     } else {
-      repeated.push({ code: r.code, raions })
+      repeated.push({ code: r.code, city: isCity(r), raions })
     }
   }
 
-  for (const { code, raions } of repeated) {
-    const [first, second] = [...(votes.get(code.slice(0, 5)) ?? [])].sort((a, b) => b[1] - a[1])
-    const winner = first && first[1] !== second?.[1] ? first[0] : null
+  // A unique name its council disagrees with is a renamed village that landed on a namesake.
+  for (const { code, city, raion } of unique) {
+    const council = city ? null : agreed(councils.get(code.slice(0, 8)), raion)
     const oblast = OBLASTS[code.slice(0, 2)]
-    if (winner && oblast && raions.has(winner)) out.set(code, { oblast, raion: winner, method: 'old-raion' })
+    if (oblast && council && council !== raion) out.set(code, { oblast, raion: council, method: 'village-council' })
+  }
+
+  for (const { code, city, raions } of repeated) {
+    const oblast = OBLASTS[code.slice(0, 2)]
+    if (!oblast) continue
+    const tally = councils.get(code.slice(0, 8))
+    const near = leader(tally)
+    const council = near && raions.has(near) ? near : city ? null : agreed(tally)
+    const old = leader(oldRaions.get(code.slice(0, 5)))
+    if (council) out.set(code, { oblast, raion: council, method: 'village-council' })
+    else if (old && raions.has(old)) out.set(code, { oblast, raion: old, method: 'old-raion' })
     else out.set(code, { method: null, reason: 'ambiguous' })
   }
 

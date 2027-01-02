@@ -122,6 +122,7 @@ pnpm report:ua-export --top 80  # registry count + wiki_image status per site pr
 ```bash
 pnpm --filter @carplates/scripts build:koatuu-raion  # rewrites scripts/seed-data/koatuu-raion.csv.gz + prints coverage from
                                 # current_registration (read-only SQL); downloads the code lists into scripts/.data/koatuu-raion/ once
+                                # renamed settlements: scripts/src/koatuu-raion-hand-list.ts (add only codifier-checked entries)
 ```
 
 ## VehiclesDB, derived rollups, bundles

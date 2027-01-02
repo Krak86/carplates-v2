@@ -48,21 +48,25 @@ Output: seed CSV `koatuu, oblast, raion, method`, keyed to the `o` / `n` names i
 
 ### Stage 0 results (2027-01-02, local real registry)
 
-- `pnpm --filter @carplates/scripts build:koatuu-raion` writes `scripts/seed-data/koatuu-raion.csv.gz` (35,252 codes).
-- Resolved: 15,154,606 of 15,626,439 vehicles with a code = **96.98%** (90.62% of all 16,723,888). Lowest: Луганська 84.3%, Житомирська 93.4%, Дніпропетровська 93.7%.
-- Unresolved: 425,240 no name match (mostly renamed since KOATUU), 37,315 ambiguous, 9,273 not a settlement.
-- 50-code check (34 `old-raion`, 10 `name`, 6 `city-district`) against the official codifier of 07.07.2026: 49 agree, 1 wrong (5122784004). The codifier has no KOATUU codes, so it is a check by name and neighbouring villages.
+- `pnpm --filter @carplates/scripts build:koatuu-raion` writes `scripts/seed-data/koatuu-raion.csv.gz` (35,926 codes; 35,252 at first).
+- Resolved: **99.35%** of the 15,626,439 vehicles with a code (15,524,295; 92.83% of all 16,723,888). At first 96.98%. Lowest oblasts: Крим 95.68% (was 95.50%), Луганська 97.81% (84.31%), Одеська 98.55% (96.70%). Житомирська 93.36% -> 99.28%, Дніпропетровська 93.72% -> 99.24%.
+- Unresolved vehicles: no name match 425,240 -> 82,977, ambiguous 37,315 -> 9,889, not a settlement 9,273 (same).
 - All raion names match the codifier (136), including the 9 the dataset lacks.
-- Known weakness of `old-raion`: a split old raion sends a repeated name to the majority side (Дашів 0521255400). Settlements of the same village council (first 8 digits) point elsewhere for 7,961 `old-raion` and 5,363 `name` vehicles. Possible fix, not built: let the village council decide before the raion majority.
+- 50-code check of the first version (34 `old-raion`, 10 `name`, 6 `city-district`) against the official codifier of 07.07.2026: 49 agreed, 1 wrong (5122784004, fixed since). The codifier has no KOATUU codes, so it is a check by name and neighbouring villages.
 - Stage 2 still has to wire the seed CSV loader and credit the source (CC BY 4.0).
 
-### Open after stage 0
+### After stage 0: three changes (2027-01-02)
 
-1. Village-council rule (`koatuu-raion-match.ts`): for a repeated name, let the settlements sharing the code's first 8 digits decide (same hromada) before the old-raion majority. Also worth checking against `name` matches (renamed village landing on a namesake).
-2. Hand-written rename list (old KOATUU name -> current name) for the big unmatched cities: Новоград-Волинський, Сєвєродонецьк, Новомосковськ, Васильків, Червоноград, Южноукраїнськ, Володимир-Волинський, then the rest of the script's "largest unresolved" list. Each entry must be checked against an official source, not guessed.
-3. Either change needs a re-run of `build:koatuu-raion` and updated results above.
+1. **Village council** (method `village-council`, 648,195 vehicles). Settlements sharing the code's first 8 digits decide a repeated name before the old-raion majority. They also override a `name` match (a renamed village on a namesake), but only when at least two agree, none disagrees and the settlement is not a city: a single neighbour would have moved Волноваха (6,460 vehicles) wrongly.
+2. **Source categories.** The Zenodo list marks 475 villages as city districts (`Р`), and the matcher dropped them. Keeping them resolved places such as Великі Лучки and exposed false `name` matches.
+3. **Hand list** (`koatuu-raion-hand-list.ts`, 30 codes, 279,376 vehicles): the renamed cities and the rest of the "largest unresolved" list. 27 carry the same KATOTTG code in an earlier codifier edition, 3 (Звягель, Володимир, Кам'янка) the same hromada. Not every entry is a rename: some were wrong categories or spellings in Zenodo.
 
-Check inputs (gitignored, `scripts/.data/koatuu-raion/`): `official/kodifikator.xlsx` (ministry codifier 07.07.2026, `mindev.gov.ua`; columns: 4 code levels, extra, category O/P/H/M/C/X/B/K, name; apostrophes are `’`, normalize with `nameKey`), `wikidata/raions.csv` (P1077 = KOATUU; query per oblast prefix, one query times out), `codes.csv` (registry code counts). The comparison scripts were temporary and are not in the repo.
+- **Codes that changed raion: 202 (15,308 vehicles)**, 2 of them now unresolved (Авдіївка 7424980501, Ясногородка 3222789201: the earlier match was a namesake). Full list: `scripts/.data/koatuu-raion/changed-raion.tsv` (gitignored).
+- Codifier check of all 202: 156 have the name, and 18 the old name, in the council neighbours' hromada. 26 are not confirmed that way: 17 have the name elsewhere in the new raion (the largest, Костянтинівка 2323081201, 3,316 vehicles), 9 do not have it in the raion, plus the 2 unresolved.
+- 5122784004 is now Березівський (Курісівська hromada) and 0521255400 Гайсинський (Дашівська hromada), both as in the codifier.
+- Known limits: one agreeing neighbour still decides a repeated name, and the codifier does not confirm all of those. Of 545 codes left unmatched before the hand list, 298 had exactly one name match in the earlier edition, so a codifier join could replace more hand entries.
+
+Check inputs (gitignored, `scripts/.data/koatuu-raion/`): `official/kodifikator.xlsx` (ministry codifier 07.07.2026, `mindev.gov.ua`; columns: 4 code levels, extra, category O/P/H/M/C/X/B/K, name; apostrophes are `’`, normalize with `nameKey`), `official/kodifikator-earlier.xlsx` (same site, `uploaded-files/kodifikator.xlsx`: names before the 19.09.2024 renamings, although its header is dated 12.01.2021; older category letter `T`), `rows.json` / `rows-earlier.json` (both parsed), `wikidata/raions.csv` (P1077 = KOATUU; query per oblast prefix, one query times out), `codes.csv` (registry code counts). The comparison scripts were temporary and are not in the repo.
 
 ## Stage 1 - PostGIS in the image
 
@@ -84,6 +88,13 @@ Check inputs (gitignored, `scripts/.data/koatuu-raion/`): `official/kodifikator.
 - Added to the plan: `pull_policy: build` on the dev Postgres (else `db:up` / `setup:*` keep the old image), `stop_grace_period: 2m` on prod, a restore note in `docs/deploy.md`.
 
 ## Stage 2 - raion rollup, API and map
+
+Starting point (2027-01-02):
+
+- The crosswalk is committed as `scripts/seed-data/koatuu-raion.csv.gz`: `koatuu, oblast, raion, method`, one row per resolved code; `method` is `name`, `village-council`, `old-raion`, `city`, `city-district` or `hand-list`. Unresolved codes are absent, so count them as "no raion", never guess.
+- Loading it needs only that CSV. `build:koatuu-raion` is a manual rebuild (it needs the gitignored downloads), not part of any seed chain.
+- `geo.raion` (migration `0127_postgis`) exists and is empty; the load expression that gave 139 valid shapes is in "Stage 1 results".
+- Migration numbers: take the next free one.
 
 - Migration: `registry.koatuu_raion` (crosswalk) and `registry.stats_raion` (facet, oblast, raion, value, n; facets `fleet`, `model`, `fuel`, `hazard`, `auction`) + Drizzle entries in `packages/db/src/schema.ts`.
 - Loaders: `geo.raion` from the existing raion GeoJSON (`ST_GeomFromGeoJSON` + `ST_MakeValid`) and the crosswalk CSV. Wire both into the seed chain, `seed-if-empty`, and `local/sources.ts`.
