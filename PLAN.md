@@ -2481,5 +2481,5 @@ After deploy:
 
 Details: `docs/plan-done.md`, runbook: `docs/deploy.md` "City / highway consumption".
 
-- [ ] After deploy (`api`, `ingest`, `web`; migration 0126 runs with the api): `bash run-ingest.sh fuel-seed` once; the count query in the runbook shows about 48,800 `epa` rows with a city value (`eea` stays 0).
-- [ ] After deploy, prod check: the plate page of a petrol Toyota Camry shows the city / highway chip, its chevron opens Emissions, and the text fits on a phone in ua / ru / en.
+- [x] After deploy (`api`, `ingest`, `web`; migration 0126 runs with the api): `bash run-ingest.sh fuel-seed` once; the count query in the runbook shows about 48,800 `epa` rows with a city value (`eea` stays 0). Done 2027-01-02: 271,686 rows imported, `epa` 48,755 of 50,405 with city, `eea` 0 of 221,281.
+- [x] After deploy, prod check: the plate page of a petrol Toyota Camry shows the city / highway chip, its chevron opens Emissions, and the text fits on a phone in ua / ru / en. Done 2027-01-02 (375 px viewport, 2020 Camry 2.5; chevron checked in en).
